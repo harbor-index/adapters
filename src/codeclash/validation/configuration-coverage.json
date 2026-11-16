@@ -1,0 +1,1397 @@
+{
+  "checker_sha256": "219a88c91f0568ed12cfc437a1582749ab84f1778593eebf3ee517b0834fe8be",
+  "configurations": [
+    {
+      "generated_config_sha256": "112d566464025f96faae7bbc85eae453222b7b5ae3bdb8f638ef3c4cd258c044",
+      "original_config_sha256": "112d566464025f96faae7bbc85eae453222b7b5ae3bdb8f638ef3c4cd258c044",
+      "source_config": "configs/pvp/BattleSnake__claude-sonnet-4-20250514__claude-sonnet-4-5-20250929__r15__s1000.yaml",
+      "source_sha256": "f8fe8ae8c5cd059f7cdcad6211884aaeecdaa7bbca6ba850bee47f8828f52647",
+      "status": "passed",
+      "task_identity": "codeclash/battlesnake"
+    },
+    {
+      "generated_config_sha256": "376235e8145ae2b401603901991331a074fd6af8fb7c443762607bd01f3564a0",
+      "original_config_sha256": "376235e8145ae2b401603901991331a074fd6af8fb7c443762607bd01f3564a0",
+      "source_config": "configs/pvp/BattleSnake__claude-sonnet-4-20250514__gemini-2.5-pro__r15__s1000.yaml",
+      "source_sha256": "d5246883c120189d51e381b7e1c00da499861c78313a0a35aa845ca0948f545e",
+      "status": "passed",
+      "task_identity": "codeclash/battlesnake"
+    },
+    {
+      "generated_config_sha256": "3318d417ef71a863fdbe59d625fe376a4fd4d5840114798c072f9b8cf2609c06",
+      "original_config_sha256": "3318d417ef71a863fdbe59d625fe376a4fd4d5840114798c072f9b8cf2609c06",
+      "source_config": "configs/pvp/BattleSnake__claude-sonnet-4-20250514__gpt-5-mini__r15__s1000.yaml",
+      "source_sha256": "fd63190d835bed348e67e749eac345bea083bcfb0f5fe48e2c6a8053bb1ada6d",
+      "status": "passed",
+      "task_identity": "codeclash/battlesnake"
+    },
+    {
+      "generated_config_sha256": "d2475e21ff05eea144de6b539b53e6218e7e400dc341f3816e06397d5853d332",
+      "original_config_sha256": "d2475e21ff05eea144de6b539b53e6218e7e400dc341f3816e06397d5853d332",
+      "source_config": "configs/pvp/BattleSnake__claude-sonnet-4-20250514__gpt-5__r15__s1000.yaml",
+      "source_sha256": "2ade9d63a0550bced0a086bdcc8f68da7fb2ad34f08374ce503e053ca89f543a",
+      "status": "passed",
+      "task_identity": "codeclash/battlesnake"
+    },
+    {
+      "generated_config_sha256": "be24fa8f16130087e028f1d097de6b2fbaf7ea300839783c9c0128aceb0461e1",
+      "original_config_sha256": "be24fa8f16130087e028f1d097de6b2fbaf7ea300839783c9c0128aceb0461e1",
+      "source_config": "configs/pvp/BattleSnake__claude-sonnet-4-20250514__grok-code-fast-1__r15__s1000.yaml",
+      "source_sha256": "e4c0b828d4567d8cb35d454cfd2cfcad1fded6379615f47891d67ab3f7e5c80b",
+      "status": "passed",
+      "task_identity": "codeclash/battlesnake"
+    },
+    {
+      "generated_config_sha256": "c7a8e0f0a5b23633fa35aa5e6b40e0e670679a68fdaee09ee36a6e85d230f721",
+      "original_config_sha256": "c7a8e0f0a5b23633fa35aa5e6b40e0e670679a68fdaee09ee36a6e85d230f721",
+      "source_config": "configs/pvp/BattleSnake__claude-sonnet-4-20250514__o3__r15__s1000.yaml",
+      "source_sha256": "be3b32a199a68b6e3e9b08d2e695df1c7f391d588099223ebb30d7af9da8d770",
+      "status": "passed",
+      "task_identity": "codeclash/battlesnake"
+    },
+    {
+      "generated_config_sha256": "ff0475556e95514cb6e69ae465103409d698c2562f07fd476bb3edeb03ac7ab9",
+      "original_config_sha256": "ff0475556e95514cb6e69ae465103409d698c2562f07fd476bb3edeb03ac7ab9",
+      "source_config": "configs/pvp/BattleSnake__claude-sonnet-4-20250514__qwen3-coder-plus-2025-09-23__r15__s1000.yaml",
+      "source_sha256": "730ff4954b5d3b3fd7a682e50f7e4ced619f4a7367692afce06f6a2dfe279461",
+      "status": "passed",
+      "task_identity": "codeclash/battlesnake"
+    },
+    {
+      "generated_config_sha256": "616a1ff1ee5c4fb8fef53f346d103ae6c11b6686f3ad7f35e6498f563e0be126",
+      "original_config_sha256": "616a1ff1ee5c4fb8fef53f346d103ae6c11b6686f3ad7f35e6498f563e0be126",
+      "source_config": "configs/pvp/BattleSnake__claude-sonnet-4-5-20250929__gemini-2.5-pro__r15__s1000.yaml",
+      "source_sha256": "83693e85e0af9540fe59403b4f166da66e923a88b32a2dc8c6c707eff5132a38",
+      "status": "passed",
+      "task_identity": "codeclash/battlesnake"
+    },
+    {
+      "generated_config_sha256": "2ce28e554e5be74232f2a605f8a63fce9e0cde14319eb5166d12a1aacb63060f",
+      "original_config_sha256": "2ce28e554e5be74232f2a605f8a63fce9e0cde14319eb5166d12a1aacb63060f",
+      "source_config": "configs/pvp/BattleSnake__claude-sonnet-4-5-20250929__gpt-5-mini__r15__s1000.yaml",
+      "source_sha256": "e6cde62f95f5f8823f75357e6ea8a5e5d5cb7e0c7201bb9e658007c0b3cbe1d5",
+      "status": "passed",
+      "task_identity": "codeclash/battlesnake"
+    },
+    {
+      "generated_config_sha256": "98478cc030819f72cdc3647445b0a264baba3afbb9bc7729bff7d11b352e4797",
+      "original_config_sha256": "98478cc030819f72cdc3647445b0a264baba3afbb9bc7729bff7d11b352e4797",
+      "source_config": "configs/pvp/BattleSnake__claude-sonnet-4-5-20250929__gpt-5__r15__s1000.yaml",
+      "source_sha256": "33179666934ed66763d279b44c72d05062894d55472b47a2441fc375d52eb425",
+      "status": "passed",
+      "task_identity": "codeclash/battlesnake"
+    },
+    {
+      "generated_config_sha256": "658ebcfb9b83e248c644753a46cce01781c0e46a4d6bbb0602fde31113df13e7",
+      "original_config_sha256": "658ebcfb9b83e248c644753a46cce01781c0e46a4d6bbb0602fde31113df13e7",
+      "source_config": "configs/pvp/BattleSnake__claude-sonnet-4-5-20250929__grok-code-fast-1__r15__s1000.yaml",
+      "source_sha256": "eb7522b11643f1ed3f0dbcf34324f1c9a6870327c6f396100a501ba88f992dbc",
+      "status": "passed",
+      "task_identity": "codeclash/battlesnake"
+    },
+    {
+      "generated_config_sha256": "4d8ef44d3ef60ba8e03b1248319f4f6a0e222d7f5cc172ffe5fd4389ffba084b",
+      "original_config_sha256": "4d8ef44d3ef60ba8e03b1248319f4f6a0e222d7f5cc172ffe5fd4389ffba084b",
+      "source_config": "configs/pvp/BattleSnake__claude-sonnet-4-5-20250929__o3__r15__s1000.yaml",
+      "source_sha256": "04f9434456bf779a3d09460836e6490a353e347d306cac49c52c765dac576bc5",
+      "status": "passed",
+      "task_identity": "codeclash/battlesnake"
+    },
+    {
+      "generated_config_sha256": "fa049dea4d567d9898767a22cfbdd564731709a99ad922ef93288131e5b99387",
+      "original_config_sha256": "fa049dea4d567d9898767a22cfbdd564731709a99ad922ef93288131e5b99387",
+      "source_config": "configs/pvp/BattleSnake__claude-sonnet-4-5-20250929__qwen3-coder-plus-2025-09-23__r15__s1000.yaml",
+      "source_sha256": "e56b8392bd8bb33488c03840a47876f3d19bae99a76661c1b43a53287dc5d3cf",
+      "status": "passed",
+      "task_identity": "codeclash/battlesnake"
+    },
+    {
+      "generated_config_sha256": "43df0d8e069e5b28286ad76810e45159d075110a69204f121f43b31acd0ab54a",
+      "original_config_sha256": "43df0d8e069e5b28286ad76810e45159d075110a69204f121f43b31acd0ab54a",
+      "source_config": "configs/pvp/BattleSnake__gemini-2.5-pro__gpt-5-mini__r15__s1000.yaml",
+      "source_sha256": "43a07a3089fc8373383692e4473f26d20aff3a034b65473291ec85ba66c8c6a9",
+      "status": "passed",
+      "task_identity": "codeclash/battlesnake"
+    },
+    {
+      "generated_config_sha256": "4d6796ac9ad170bf9120787e0c777919a75fe6cb04f1223fbd71fee4b1b65008",
+      "original_config_sha256": "4d6796ac9ad170bf9120787e0c777919a75fe6cb04f1223fbd71fee4b1b65008",
+      "source_config": "configs/pvp/BattleSnake__gemini-2.5-pro__gpt-5__r15__s1000.yaml",
+      "source_sha256": "c51c8ae31d089eaaa813b218260ba75201d9a57975c31e9867f2f7e71494000f",
+      "status": "passed",
+      "task_identity": "codeclash/battlesnake"
+    },
+    {
+      "generated_config_sha256": "9db2686dcfedff2e9111b2b08f30bd5c416ec65d5b77f6ff4985d17bd186aae8",
+      "original_config_sha256": "9db2686dcfedff2e9111b2b08f30bd5c416ec65d5b77f6ff4985d17bd186aae8",
+      "source_config": "configs/pvp/BattleSnake__gemini-2.5-pro__grok-code-fast-1__r15__s1000.yaml",
+      "source_sha256": "8e04bcc8dd8774e2cd9d5cfddb7a127840cdb4e66dee36730240e829937e313b",
+      "status": "passed",
+      "task_identity": "codeclash/battlesnake"
+    },
+    {
+      "generated_config_sha256": "e208c4e1b828a2a3b45a646658e69e5609d87e0360822f42ad5416457283a699",
+      "original_config_sha256": "e208c4e1b828a2a3b45a646658e69e5609d87e0360822f42ad5416457283a699",
+      "source_config": "configs/pvp/BattleSnake__gemini-2.5-pro__o3__r15__s1000.yaml",
+      "source_sha256": "f0ddb5019750d807bc4d5bd67d5486fef6e511312f18290b3167667af07073e2",
+      "status": "passed",
+      "task_identity": "codeclash/battlesnake"
+    },
+    {
+      "generated_config_sha256": "9c5c69171f534248a2ff6da4356347921ceb367ba7bcb381d1335a08a611947a",
+      "original_config_sha256": "9c5c69171f534248a2ff6da4356347921ceb367ba7bcb381d1335a08a611947a",
+      "source_config": "configs/pvp/BattleSnake__gemini-2.5-pro__qwen3-coder-plus-2025-09-23__r15__s1000.yaml",
+      "source_sha256": "f3adf7acfe09c55ddec3dc1e161b1b47cde60c3798b5daff7c2d4e1a2ca7e156",
+      "status": "passed",
+      "task_identity": "codeclash/battlesnake"
+    },
+    {
+      "generated_config_sha256": "91002e5ebe0b0741dd2d23d98e5c0c47df4314ffa58c8ebc2655ecd2b52fb720",
+      "original_config_sha256": "91002e5ebe0b0741dd2d23d98e5c0c47df4314ffa58c8ebc2655ecd2b52fb720",
+      "source_config": "configs/pvp/BattleSnake__gpt-5-mini__grok-code-fast-1__r15__s1000.yaml",
+      "source_sha256": "4bd1f50781a2da66786654bcf91331d0fc33a1be5eb495050ac28970577ff1d7",
+      "status": "passed",
+      "task_identity": "codeclash/battlesnake"
+    },
+    {
+      "generated_config_sha256": "c7881231633cbf79340ac1fd87bdaefd26a354e9a4a88c1212712e5c8516b817",
+      "original_config_sha256": "c7881231633cbf79340ac1fd87bdaefd26a354e9a4a88c1212712e5c8516b817",
+      "source_config": "configs/pvp/BattleSnake__gpt-5-mini__o3__r15__s1000.yaml",
+      "source_sha256": "c78f1d6089fce8c895a36dc75f8fcefd9c34d59865fd702debb1af3fcd501dc8",
+      "status": "passed",
+      "task_identity": "codeclash/battlesnake"
+    },
+    {
+      "generated_config_sha256": "eb6fe9d8f2de1506cdea04ee57f13ae20cfd8a7a405cbf99c38ee3b8e48ea60f",
+      "original_config_sha256": "eb6fe9d8f2de1506cdea04ee57f13ae20cfd8a7a405cbf99c38ee3b8e48ea60f",
+      "source_config": "configs/pvp/BattleSnake__gpt-5-mini__qwen3-coder-plus-2025-09-23__r15__s1000.yaml",
+      "source_sha256": "47baff2348ab60097fd070d437864a7b912e72f2e63ad220e136412011df50a6",
+      "status": "passed",
+      "task_identity": "codeclash/battlesnake"
+    },
+    {
+      "generated_config_sha256": "3a1a8120827692fcee8f783abbc47bc73fc416cf9ca04c2e3b93407c45983c13",
+      "original_config_sha256": "3a1a8120827692fcee8f783abbc47bc73fc416cf9ca04c2e3b93407c45983c13",
+      "source_config": "configs/pvp/BattleSnake__gpt-5__gpt-5-mini__r15__s1000.yaml",
+      "source_sha256": "f35fe37620b48956a1b6dec7b0929dd4392bdd8e4b732da0058254e522177cf5",
+      "status": "passed",
+      "task_identity": "codeclash/battlesnake"
+    },
+    {
+      "generated_config_sha256": "a4993e2ca0a24cf407517742c8feedc8f769be0e6a48b8c0ceb7b754b8631ad3",
+      "original_config_sha256": "a4993e2ca0a24cf407517742c8feedc8f769be0e6a48b8c0ceb7b754b8631ad3",
+      "source_config": "configs/pvp/BattleSnake__gpt-5__grok-code-fast-1__r15__s1000.yaml",
+      "source_sha256": "8d6d1aecf8c41f9dc644c3d2fb72f2a0ba618e5f41465d2521381b91e53b404b",
+      "status": "passed",
+      "task_identity": "codeclash/battlesnake"
+    },
+    {
+      "generated_config_sha256": "bdb79d2b95ff4966ac82d2c61e89e38e62b1955cb3ba5f378c18237b54301ff5",
+      "original_config_sha256": "bdb79d2b95ff4966ac82d2c61e89e38e62b1955cb3ba5f378c18237b54301ff5",
+      "source_config": "configs/pvp/BattleSnake__gpt-5__o3__r15__s1000.yaml",
+      "source_sha256": "1ff1451cb45ac985e2a417eb5e6ab4ee40567e01948a1b91f032defdd60092c5",
+      "status": "passed",
+      "task_identity": "codeclash/battlesnake"
+    },
+    {
+      "generated_config_sha256": "dee55637844140bba31946a847704bc62b047d3e3f0cb402f7daa572f6d5fe37",
+      "original_config_sha256": "dee55637844140bba31946a847704bc62b047d3e3f0cb402f7daa572f6d5fe37",
+      "source_config": "configs/pvp/BattleSnake__gpt-5__qwen3-coder-plus-2025-09-23__r15__s1000.yaml",
+      "source_sha256": "62e688dec76d612db58a9ca569107b39ccd1123f5a9eaf2e7b49739dd9dcc33c",
+      "status": "passed",
+      "task_identity": "codeclash/battlesnake"
+    },
+    {
+      "generated_config_sha256": "446598ed3c8080535fcc8316bb385af2b80eff30b0aaec95b2791e47c4251f0b",
+      "original_config_sha256": "446598ed3c8080535fcc8316bb385af2b80eff30b0aaec95b2791e47c4251f0b",
+      "source_config": "configs/pvp/BattleSnake__grok-code-fast-1__o3__r15__s1000.yaml",
+      "source_sha256": "c50261681b75268bcee9dd65d3eca645058f5df47e9df95745835f89c89db4bb",
+      "status": "passed",
+      "task_identity": "codeclash/battlesnake"
+    },
+    {
+      "generated_config_sha256": "3acd2b002b127d6d8d88e74ffd516e886e3884d312707683e86b09e5b7aa60e4",
+      "original_config_sha256": "3acd2b002b127d6d8d88e74ffd516e886e3884d312707683e86b09e5b7aa60e4",
+      "source_config": "configs/pvp/BattleSnake__grok-code-fast-1__qwen3-coder-plus-2025-09-23__r15__s1000.yaml",
+      "source_sha256": "c53e94f7a59b5f0172c34b8ca1dfe7f1d164fcb6b02a088234118609d9ca921a",
+      "status": "passed",
+      "task_identity": "codeclash/battlesnake"
+    },
+    {
+      "generated_config_sha256": "c40b7e4cd4e17caba3c6f3a97c3bf1021705e5da913ce98a7570afd4f48eb3ad",
+      "original_config_sha256": "c40b7e4cd4e17caba3c6f3a97c3bf1021705e5da913ce98a7570afd4f48eb3ad",
+      "source_config": "configs/pvp/BattleSnake__o3__qwen3-coder-plus-2025-09-23__r15__s1000.yaml",
+      "source_sha256": "5ae27d085f1b3dba87a39f5c7c5026b82537759571e4ee73ed1a1820461778a2",
+      "status": "passed",
+      "task_identity": "codeclash/battlesnake"
+    },
+    {
+      "generated_config_sha256": "a61f50a897c0f9959327c34d2751cc668ccd23754a43046c6e0061b5b1fbccf6",
+      "original_config_sha256": "a61f50a897c0f9959327c34d2751cc668ccd23754a43046c6e0061b5b1fbccf6",
+      "source_config": "configs/pvp/CoreWar__claude-sonnet-4-20250514__claude-sonnet-4-5-20250929__r15__s1000.yaml",
+      "source_sha256": "103de032649770f450912566def981c8386df8e5bfed9ffd0ae8fe8b2692d1e6",
+      "status": "passed",
+      "task_identity": "codeclash/corewar"
+    },
+    {
+      "generated_config_sha256": "ae5ac9103e5a04bbbef5b25787b7206cbebcf755edf590a97d73b10ef3054670",
+      "original_config_sha256": "ae5ac9103e5a04bbbef5b25787b7206cbebcf755edf590a97d73b10ef3054670",
+      "source_config": "configs/pvp/CoreWar__claude-sonnet-4-20250514__gemini-2.5-pro__r15__s1000.yaml",
+      "source_sha256": "a732b7c468d9052ff0e8b74cabb98efd7dfffbbe823c7125dfdeae944d07e771",
+      "status": "passed",
+      "task_identity": "codeclash/corewar"
+    },
+    {
+      "generated_config_sha256": "ea218b47469d832fb4175322b4570b452188c5014d8ffba2bd1dc545d76f6bc9",
+      "original_config_sha256": "ea218b47469d832fb4175322b4570b452188c5014d8ffba2bd1dc545d76f6bc9",
+      "source_config": "configs/pvp/CoreWar__claude-sonnet-4-20250514__gpt-5-mini__r15__s1000.yaml",
+      "source_sha256": "68a6760044d9ee6d7378d7622980b362b74fbce00cc00b9d45f00f5d7c1bd0c4",
+      "status": "passed",
+      "task_identity": "codeclash/corewar"
+    },
+    {
+      "generated_config_sha256": "3334438ba3ea3ec061c09af0136176540d90aef25411c1a2c09b6a40644e0982",
+      "original_config_sha256": "3334438ba3ea3ec061c09af0136176540d90aef25411c1a2c09b6a40644e0982",
+      "source_config": "configs/pvp/CoreWar__claude-sonnet-4-20250514__gpt-5__r15__s1000.yaml",
+      "source_sha256": "5dc424e7785c8b1fce02ddb8c594b44bbd6599864e752479b91de02a2dcfccbd",
+      "status": "passed",
+      "task_identity": "codeclash/corewar"
+    },
+    {
+      "generated_config_sha256": "48f85acc00019c816cd942580e126c9a8d7df067dbfd583f539b4b27e1599a1e",
+      "original_config_sha256": "48f85acc00019c816cd942580e126c9a8d7df067dbfd583f539b4b27e1599a1e",
+      "source_config": "configs/pvp/CoreWar__claude-sonnet-4-20250514__grok-code-fast-1__r15__s1000.yaml",
+      "source_sha256": "bfc095cbfdb92d64cd0bbb381db38aceb0ae21827f27c8f499882723eb4860b0",
+      "status": "passed",
+      "task_identity": "codeclash/corewar"
+    },
+    {
+      "generated_config_sha256": "728263b9e8fba9d00ebfd2f1faf0a93bfd1b12e3fd9568eec03bb3fc8a82bee6",
+      "original_config_sha256": "728263b9e8fba9d00ebfd2f1faf0a93bfd1b12e3fd9568eec03bb3fc8a82bee6",
+      "source_config": "configs/pvp/CoreWar__claude-sonnet-4-20250514__o3__r15__s1000.yaml",
+      "source_sha256": "c37e3871d09072d3c9ff98d61db9c7fc4b390baa0c1662be638d2e20f9050fc3",
+      "status": "passed",
+      "task_identity": "codeclash/corewar"
+    },
+    {
+      "generated_config_sha256": "156ed25d4daa09011134cf04cfc8d79fe1a62c04caea5a245514308f6561a7f1",
+      "original_config_sha256": "156ed25d4daa09011134cf04cfc8d79fe1a62c04caea5a245514308f6561a7f1",
+      "source_config": "configs/pvp/CoreWar__claude-sonnet-4-20250514__qwen3-coder-plus-2025-09-23__r15__s1000.yaml",
+      "source_sha256": "6d6a2e03ef9391f814c1a0e59a6659ade3bc5044ecfc45a3dc31ed037dfe077e",
+      "status": "passed",
+      "task_identity": "codeclash/corewar"
+    },
+    {
+      "generated_config_sha256": "dac54dabe08e48af4c06ad49427d97a2a9c5cd2460140ec02a5891ab28b25a34",
+      "original_config_sha256": "dac54dabe08e48af4c06ad49427d97a2a9c5cd2460140ec02a5891ab28b25a34",
+      "source_config": "configs/pvp/CoreWar__claude-sonnet-4-5-20250929__gemini-2.5-pro__r15__s1000.yaml",
+      "source_sha256": "e62b7c205ebffdce0b3586ccaf0c64dcb6ac8850aac27c87c80e2b30968833e1",
+      "status": "passed",
+      "task_identity": "codeclash/corewar"
+    },
+    {
+      "generated_config_sha256": "acb235545dd3f0e5014e994454f1252fe2668467f5a547b8d00167054df4ab0f",
+      "original_config_sha256": "acb235545dd3f0e5014e994454f1252fe2668467f5a547b8d00167054df4ab0f",
+      "source_config": "configs/pvp/CoreWar__claude-sonnet-4-5-20250929__gpt-5-mini__r15__s1000.yaml",
+      "source_sha256": "a623878d8e6d5a519ccd99247efc25030eabe8a089b2c4011464a59cf3124366",
+      "status": "passed",
+      "task_identity": "codeclash/corewar"
+    },
+    {
+      "generated_config_sha256": "9812c7113eb138b22f8d1b4523f715978b2efc50efef30e78b6892670cc55931",
+      "original_config_sha256": "9812c7113eb138b22f8d1b4523f715978b2efc50efef30e78b6892670cc55931",
+      "source_config": "configs/pvp/CoreWar__claude-sonnet-4-5-20250929__gpt-5__r15__s1000.yaml",
+      "source_sha256": "1e73ca0120c3475ba6fc2656b5bd3155d9b4c668b0656f329df3ceed5dcfcbe3",
+      "status": "passed",
+      "task_identity": "codeclash/corewar"
+    },
+    {
+      "generated_config_sha256": "a6f59043068429fc93956d77dac094be16c6a20be0fba08e4d6e2cd6be87b72d",
+      "original_config_sha256": "a6f59043068429fc93956d77dac094be16c6a20be0fba08e4d6e2cd6be87b72d",
+      "source_config": "configs/pvp/CoreWar__claude-sonnet-4-5-20250929__grok-code-fast-1__r15__s1000.yaml",
+      "source_sha256": "332d65678290324498a689a570e0cc2c9e10d2cd7ed0a1afc19468b1304a5a33",
+      "status": "passed",
+      "task_identity": "codeclash/corewar"
+    },
+    {
+      "generated_config_sha256": "024efaecbfb565795e4284177006edb7423df89379a7fa417a9b0bd810d2eb7c",
+      "original_config_sha256": "024efaecbfb565795e4284177006edb7423df89379a7fa417a9b0bd810d2eb7c",
+      "source_config": "configs/pvp/CoreWar__claude-sonnet-4-5-20250929__o3__r15__s1000.yaml",
+      "source_sha256": "74cce12ec7b1d55f5037a71fc4ce6316759242fc24b549cf0e20d46bf2285a36",
+      "status": "passed",
+      "task_identity": "codeclash/corewar"
+    },
+    {
+      "generated_config_sha256": "3860052b1a36ec58e2d0fb0fe9a2bba6ba65aa852afc51c554960ed82cd76b58",
+      "original_config_sha256": "3860052b1a36ec58e2d0fb0fe9a2bba6ba65aa852afc51c554960ed82cd76b58",
+      "source_config": "configs/pvp/CoreWar__claude-sonnet-4-5-20250929__qwen3-coder-plus-2025-09-23__r15__s1000.yaml",
+      "source_sha256": "ed3c124254e6ffe968da0fa1fde78618c753531f8dcb77ff38cbdb7c06851e1e",
+      "status": "passed",
+      "task_identity": "codeclash/corewar"
+    },
+    {
+      "generated_config_sha256": "6bd96ab82800653bdd5a79742ac9a5bcfa15c20c7320e363a4e253aea936a116",
+      "original_config_sha256": "6bd96ab82800653bdd5a79742ac9a5bcfa15c20c7320e363a4e253aea936a116",
+      "source_config": "configs/pvp/CoreWar__gemini-2.5-pro__gpt-5-mini__r15__s1000.yaml",
+      "source_sha256": "ae1e857a6602e5bc02fa4c31f91588ec7aba73f013e9c69409d410992b75db3c",
+      "status": "passed",
+      "task_identity": "codeclash/corewar"
+    },
+    {
+      "generated_config_sha256": "c2e6f9ae0fe1c2e8366497d882611a620d7dc2ccdc5befd8c49c57b858fc33d7",
+      "original_config_sha256": "c2e6f9ae0fe1c2e8366497d882611a620d7dc2ccdc5befd8c49c57b858fc33d7",
+      "source_config": "configs/pvp/CoreWar__gemini-2.5-pro__gpt-5__r15__s1000.yaml",
+      "source_sha256": "c2ce65969293d31af5feabcd05323d2002f8f0a602f5f8d7b8267af2d87e9507",
+      "status": "passed",
+      "task_identity": "codeclash/corewar"
+    },
+    {
+      "generated_config_sha256": "f043d0d0b74d26b7a855357e09a38a5bd6b4484558fddc6cc0224eb8cca23e6d",
+      "original_config_sha256": "f043d0d0b74d26b7a855357e09a38a5bd6b4484558fddc6cc0224eb8cca23e6d",
+      "source_config": "configs/pvp/CoreWar__gemini-2.5-pro__grok-code-fast-1__r15__s1000.yaml",
+      "source_sha256": "6a8a898592bc9ed9b5e3cfecfd2b3a5323d41db232ca0df7029e2749ccda2eb4",
+      "status": "passed",
+      "task_identity": "codeclash/corewar"
+    },
+    {
+      "generated_config_sha256": "9ac20fde3ad48b7f75581fdf4cdd41f07bff50075b593c5deffd3310fc7421b0",
+      "original_config_sha256": "9ac20fde3ad48b7f75581fdf4cdd41f07bff50075b593c5deffd3310fc7421b0",
+      "source_config": "configs/pvp/CoreWar__gemini-2.5-pro__o3__r15__s1000.yaml",
+      "source_sha256": "af232f8b07972866559f5fa225defc69c6882cc80a82f5be311464b8c437b9c0",
+      "status": "passed",
+      "task_identity": "codeclash/corewar"
+    },
+    {
+      "generated_config_sha256": "fdb5451723ee4f22066c93413bcd847647d893ed25adb4559a20e4b41300dc80",
+      "original_config_sha256": "fdb5451723ee4f22066c93413bcd847647d893ed25adb4559a20e4b41300dc80",
+      "source_config": "configs/pvp/CoreWar__gemini-2.5-pro__qwen3-coder-plus-2025-09-23__r15__s1000.yaml",
+      "source_sha256": "17c50bfe91544978b4224e005952bd224f6a76239bf32f1e31d9572ee9789afc",
+      "status": "passed",
+      "task_identity": "codeclash/corewar"
+    },
+    {
+      "generated_config_sha256": "68a6b1b238ad0ba34d7cf9fbc3bfbec2c742789888d54b097005b3c0ec20a84f",
+      "original_config_sha256": "68a6b1b238ad0ba34d7cf9fbc3bfbec2c742789888d54b097005b3c0ec20a84f",
+      "source_config": "configs/pvp/CoreWar__gpt-5-mini__grok-code-fast-1__r15__s1000.yaml",
+      "source_sha256": "95e3cd209988a453965053bef67d34b12cdf82a7eba462d2675ebfd178a0d726",
+      "status": "passed",
+      "task_identity": "codeclash/corewar"
+    },
+    {
+      "generated_config_sha256": "cfb2270e76a0c3690245c608bdc4e883e5812ca201c668e116f9f2d406684a23",
+      "original_config_sha256": "cfb2270e76a0c3690245c608bdc4e883e5812ca201c668e116f9f2d406684a23",
+      "source_config": "configs/pvp/CoreWar__gpt-5-mini__o3__r15__s1000.yaml",
+      "source_sha256": "9f61af7a16b51a09679e3730bb36cee24572b345e738f3c01e115e807a5555bd",
+      "status": "passed",
+      "task_identity": "codeclash/corewar"
+    },
+    {
+      "generated_config_sha256": "26c08d3188fa81379be09ce3065da95c29dc074b084b82d39c408dc5a394a4af",
+      "original_config_sha256": "26c08d3188fa81379be09ce3065da95c29dc074b084b82d39c408dc5a394a4af",
+      "source_config": "configs/pvp/CoreWar__gpt-5-mini__qwen3-coder-plus-2025-09-23__r15__s1000.yaml",
+      "source_sha256": "fb5050423b3f66c39ecb6d37f8e41b8841f24acee6d7a8e55af094bba3d756ed",
+      "status": "passed",
+      "task_identity": "codeclash/corewar"
+    },
+    {
+      "generated_config_sha256": "7563424c05641b1a9cd174105304991fcb5ded35c0d3fbd80836c2164656e946",
+      "original_config_sha256": "7563424c05641b1a9cd174105304991fcb5ded35c0d3fbd80836c2164656e946",
+      "source_config": "configs/pvp/CoreWar__gpt-5__gpt-5-mini__r15__s1000.yaml",
+      "source_sha256": "79fa432907f52cf46ee466f972c4697ca39a7e00a2414bf57fc0666ee291d79b",
+      "status": "passed",
+      "task_identity": "codeclash/corewar"
+    },
+    {
+      "generated_config_sha256": "84fd6b5ee8f55a5e9fc681738271f33b0bc19f4a23df3f1a27c8a4cb3c34da10",
+      "original_config_sha256": "84fd6b5ee8f55a5e9fc681738271f33b0bc19f4a23df3f1a27c8a4cb3c34da10",
+      "source_config": "configs/pvp/CoreWar__gpt-5__grok-code-fast-1__r15__s1000.yaml",
+      "source_sha256": "d3ef1b24023526849ca47961dd4a0ec552e6e9075b1124498caa56aae3997d67",
+      "status": "passed",
+      "task_identity": "codeclash/corewar"
+    },
+    {
+      "generated_config_sha256": "14a20b1ee3b670828a24943cb1aeb63c87cede07a631d4bcfd61f041c5c0383e",
+      "original_config_sha256": "14a20b1ee3b670828a24943cb1aeb63c87cede07a631d4bcfd61f041c5c0383e",
+      "source_config": "configs/pvp/CoreWar__gpt-5__o3__r15__s1000.yaml",
+      "source_sha256": "f9c7a3957d5985ffa9dbde7a3b29ae169edb07fe25c50aa279fc4f8bafce668e",
+      "status": "passed",
+      "task_identity": "codeclash/corewar"
+    },
+    {
+      "generated_config_sha256": "065bcbdcb65becc310827212eddb02b27b510af3204264336e08c6ce0fed56aa",
+      "original_config_sha256": "065bcbdcb65becc310827212eddb02b27b510af3204264336e08c6ce0fed56aa",
+      "source_config": "configs/pvp/CoreWar__gpt-5__qwen3-coder-plus-2025-09-23__r15__s1000.yaml",
+      "source_sha256": "fc9e946343257d47212073a6aa7fedd01c1cbc62a6b0a86fc135dd86a0999a5a",
+      "status": "passed",
+      "task_identity": "codeclash/corewar"
+    },
+    {
+      "generated_config_sha256": "d1988931d5fc00e8128de9573174ad6921f1e609f7aac99a4e2cf41e56b2dadc",
+      "original_config_sha256": "d1988931d5fc00e8128de9573174ad6921f1e609f7aac99a4e2cf41e56b2dadc",
+      "source_config": "configs/pvp/CoreWar__grok-code-fast-1__o3__r15__s1000.yaml",
+      "source_sha256": "70557c6d08bd60079d9e2522933461af43edbb91febc7e66c1e738f6a0efeb51",
+      "status": "passed",
+      "task_identity": "codeclash/corewar"
+    },
+    {
+      "generated_config_sha256": "16da3ec3ed23c608d04e25254f2dd243c7ef054db4559a24df7ee0f126ba28dc",
+      "original_config_sha256": "16da3ec3ed23c608d04e25254f2dd243c7ef054db4559a24df7ee0f126ba28dc",
+      "source_config": "configs/pvp/CoreWar__grok-code-fast-1__qwen3-coder-plus-2025-09-23__r15__s1000.yaml",
+      "source_sha256": "e877e4d81f14446252e8da0754dcce90bddfcb96a14212bcb7169887b8426860",
+      "status": "passed",
+      "task_identity": "codeclash/corewar"
+    },
+    {
+      "generated_config_sha256": "a7dbd0307517c022508973f1e68fc51c6c739d27ed3fd029a229295f5d999419",
+      "original_config_sha256": "a7dbd0307517c022508973f1e68fc51c6c739d27ed3fd029a229295f5d999419",
+      "source_config": "configs/pvp/CoreWar__o3__qwen3-coder-plus-2025-09-23__r15__s1000.yaml",
+      "source_sha256": "99ff8b5db8c046cc855541d1e8c7ef841bd5dab63e85162b0a275aee67fd8deb",
+      "status": "passed",
+      "task_identity": "codeclash/corewar"
+    },
+    {
+      "generated_config_sha256": "22e616c29b6386c9961d2e2d6338d118a8c26b47d5b5eddb047f1634d6a9f01d",
+      "original_config_sha256": "22e616c29b6386c9961d2e2d6338d118a8c26b47d5b5eddb047f1634d6a9f01d",
+      "source_config": "configs/pvp/Halite__claude-sonnet-4-20250514__claude-sonnet-4-5-20250929__r15__s250.yaml",
+      "source_sha256": "c37c8b83332f0f2de22ebfae8db380d33430f2c220db6a9591439bbf3f19ac6e",
+      "status": "passed",
+      "task_identity": "codeclash/halite"
+    },
+    {
+      "generated_config_sha256": "c83cd08ee60929dcf7c7bce146e1758fc241178e2f6848d45f5d4c71ff3b2bc6",
+      "original_config_sha256": "c83cd08ee60929dcf7c7bce146e1758fc241178e2f6848d45f5d4c71ff3b2bc6",
+      "source_config": "configs/pvp/Halite__claude-sonnet-4-20250514__gemini-2.5-pro__r15__s250.yaml",
+      "source_sha256": "940135baa69f53854c2687c094010dc80cb7ff85df63a8f7bf309bcf7f8602df",
+      "status": "passed",
+      "task_identity": "codeclash/halite"
+    },
+    {
+      "generated_config_sha256": "53124808b3e9ea376598898c4800424a3e63847837b0933313b347903a0a7b53",
+      "original_config_sha256": "53124808b3e9ea376598898c4800424a3e63847837b0933313b347903a0a7b53",
+      "source_config": "configs/pvp/Halite__claude-sonnet-4-20250514__gpt-5-mini__r15__s250.yaml",
+      "source_sha256": "5574922075e05b29c4b29795e09ea350acbec1024a3634ba31a3875f66b0b98a",
+      "status": "passed",
+      "task_identity": "codeclash/halite"
+    },
+    {
+      "generated_config_sha256": "0b86c65d3d18bf5bb84cb79106262abc7d357c8fa8576e6ac53f3b8c97e72dd6",
+      "original_config_sha256": "0b86c65d3d18bf5bb84cb79106262abc7d357c8fa8576e6ac53f3b8c97e72dd6",
+      "source_config": "configs/pvp/Halite__claude-sonnet-4-20250514__gpt-5__r15__s250.yaml",
+      "source_sha256": "da5b239a81cf02ebaed37d75c2e560089254f3a13165683a1596820cd9df338b",
+      "status": "passed",
+      "task_identity": "codeclash/halite"
+    },
+    {
+      "generated_config_sha256": "b3bf0c07447812eb081b16e58914975f9875ca98f8eb6151bf9f3b5fda7d4647",
+      "original_config_sha256": "b3bf0c07447812eb081b16e58914975f9875ca98f8eb6151bf9f3b5fda7d4647",
+      "source_config": "configs/pvp/Halite__claude-sonnet-4-20250514__grok-code-fast-1__r15__s250.yaml",
+      "source_sha256": "3f1f0e062e82adac32cb6bd951110f4c1d9257da6d664d5be7ac52c50e6bf5ef",
+      "status": "passed",
+      "task_identity": "codeclash/halite"
+    },
+    {
+      "generated_config_sha256": "f72b415838b3dc83ccedcb95b6fb52d8df8f6de1e67c4fc04c5c2d66b399d190",
+      "original_config_sha256": "f72b415838b3dc83ccedcb95b6fb52d8df8f6de1e67c4fc04c5c2d66b399d190",
+      "source_config": "configs/pvp/Halite__claude-sonnet-4-20250514__o3__r15__s250.yaml",
+      "source_sha256": "2cec828a9100f568280d261d2e90da12af5a95fca530127ed7a9e216e43f0e96",
+      "status": "passed",
+      "task_identity": "codeclash/halite"
+    },
+    {
+      "generated_config_sha256": "5bc51e6128d122ee4a095c69e931cc2b49faf1c415281b7dba1227c9540013a8",
+      "original_config_sha256": "5bc51e6128d122ee4a095c69e931cc2b49faf1c415281b7dba1227c9540013a8",
+      "source_config": "configs/pvp/Halite__claude-sonnet-4-20250514__qwen3-coder-plus-2025-09-23__r15__s250.yaml",
+      "source_sha256": "cbb7113a7e172eff980f31f4fd5ca56c61b13f27e7719f2e5f7857a4e6926438",
+      "status": "passed",
+      "task_identity": "codeclash/halite"
+    },
+    {
+      "generated_config_sha256": "4c64bfaf14214fd6418d8b25c09857b0d540e10b6a235a99dd37e5811182d108",
+      "original_config_sha256": "4c64bfaf14214fd6418d8b25c09857b0d540e10b6a235a99dd37e5811182d108",
+      "source_config": "configs/pvp/Halite__claude-sonnet-4-5-20250929__gemini-2.5-pro__r15__s250.yaml",
+      "source_sha256": "50be9de09595afc0817f8b2d9cc70ae146bc4422b817c40cfe42106dec562edd",
+      "status": "passed",
+      "task_identity": "codeclash/halite"
+    },
+    {
+      "generated_config_sha256": "d9f439855cb5beeb4e304ab9dd74d5577bdaeec328b33427dbed4a78650a88ab",
+      "original_config_sha256": "d9f439855cb5beeb4e304ab9dd74d5577bdaeec328b33427dbed4a78650a88ab",
+      "source_config": "configs/pvp/Halite__claude-sonnet-4-5-20250929__gpt-5-mini__r15__s250.yaml",
+      "source_sha256": "cf397ff68a8b9af1338ca1902cce84c343f15f57ea7b394ee9d7957f335b24dd",
+      "status": "passed",
+      "task_identity": "codeclash/halite"
+    },
+    {
+      "generated_config_sha256": "2512048d69ca10c25b709b76b22a40d5e3421a1171ab2ec7c9c0956bf716233e",
+      "original_config_sha256": "2512048d69ca10c25b709b76b22a40d5e3421a1171ab2ec7c9c0956bf716233e",
+      "source_config": "configs/pvp/Halite__claude-sonnet-4-5-20250929__gpt-5__r15__s250.yaml",
+      "source_sha256": "b93d322114993ea4678c10ff26664d4c3fbee1bb570611f1200b7aa462c72668",
+      "status": "passed",
+      "task_identity": "codeclash/halite"
+    },
+    {
+      "generated_config_sha256": "a7c59f460b59e34010fbe78abc1fea15a44d06744bd28a6664870110774d41a2",
+      "original_config_sha256": "a7c59f460b59e34010fbe78abc1fea15a44d06744bd28a6664870110774d41a2",
+      "source_config": "configs/pvp/Halite__claude-sonnet-4-5-20250929__grok-code-fast-1__r15__s250.yaml",
+      "source_sha256": "924898dba01abf5e60ea3a292ff48e45c66c4da67875ad3c0ad9f1b544062892",
+      "status": "passed",
+      "task_identity": "codeclash/halite"
+    },
+    {
+      "generated_config_sha256": "12486bc55faaa77a6a24747f4804d23e6ef693aa20c7c1c3c7d4abcfd4da8914",
+      "original_config_sha256": "12486bc55faaa77a6a24747f4804d23e6ef693aa20c7c1c3c7d4abcfd4da8914",
+      "source_config": "configs/pvp/Halite__claude-sonnet-4-5-20250929__o3__r15__s250.yaml",
+      "source_sha256": "780ffa8ca645747f4813cd932b225d1b739d540cb0172f3512ba51568067105e",
+      "status": "passed",
+      "task_identity": "codeclash/halite"
+    },
+    {
+      "generated_config_sha256": "94b2820593ae5e19675770b412a938469f008637ff13f8d9921598db8f6e02d2",
+      "original_config_sha256": "94b2820593ae5e19675770b412a938469f008637ff13f8d9921598db8f6e02d2",
+      "source_config": "configs/pvp/Halite__claude-sonnet-4-5-20250929__qwen3-coder-plus-2025-09-23__r15__s250.yaml",
+      "source_sha256": "29e31b830f9791ebc5f1369bb15359a8a29de5e20592e245d380707d3a62e610",
+      "status": "passed",
+      "task_identity": "codeclash/halite"
+    },
+    {
+      "generated_config_sha256": "c78dbd4217f994f240e5475805cdd7081fbe29acb644fa299db6fea22c60e34f",
+      "original_config_sha256": "c78dbd4217f994f240e5475805cdd7081fbe29acb644fa299db6fea22c60e34f",
+      "source_config": "configs/pvp/Halite__gemini-2.5-pro__gpt-5-mini__r15__s250.yaml",
+      "source_sha256": "6710843b88e9ff8eb64cf313c54a3cdff361336a997545f2a4d292560e496a16",
+      "status": "passed",
+      "task_identity": "codeclash/halite"
+    },
+    {
+      "generated_config_sha256": "6c06f3b52da490ba4d65ab3e0c3c55d4d1f3908961beef6b0cf55d625b5bff0f",
+      "original_config_sha256": "6c06f3b52da490ba4d65ab3e0c3c55d4d1f3908961beef6b0cf55d625b5bff0f",
+      "source_config": "configs/pvp/Halite__gemini-2.5-pro__gpt-5__r15__s250.yaml",
+      "source_sha256": "afe9136fc4e3e44046503e91b67f074e96b4f76a37521fd5159f7cbac5b23c78",
+      "status": "passed",
+      "task_identity": "codeclash/halite"
+    },
+    {
+      "generated_config_sha256": "f05027f79740e579a88fd9475100f61f7508d685189c2cb8db85b7141ab9ebc6",
+      "original_config_sha256": "f05027f79740e579a88fd9475100f61f7508d685189c2cb8db85b7141ab9ebc6",
+      "source_config": "configs/pvp/Halite__gemini-2.5-pro__grok-code-fast-1__r15__s250.yaml",
+      "source_sha256": "401ce00c701dcfcfff7e9b1d8e25771e3689d004f20c4f341187c65571383705",
+      "status": "passed",
+      "task_identity": "codeclash/halite"
+    },
+    {
+      "generated_config_sha256": "5516b7f743aa270b8c850c06afe83b79c9bf6628427bd9fd3586daeec35284e2",
+      "original_config_sha256": "5516b7f743aa270b8c850c06afe83b79c9bf6628427bd9fd3586daeec35284e2",
+      "source_config": "configs/pvp/Halite__gemini-2.5-pro__o3__r15__s250.yaml",
+      "source_sha256": "28e46fc0bb4d15def509d7a5fd7054fb0a40d2bd22a160592876c025c38262fb",
+      "status": "passed",
+      "task_identity": "codeclash/halite"
+    },
+    {
+      "generated_config_sha256": "19df0761b18cc1a2b64bf81d55f201f4e00c24b15242b0f112049013324a0abc",
+      "original_config_sha256": "19df0761b18cc1a2b64bf81d55f201f4e00c24b15242b0f112049013324a0abc",
+      "source_config": "configs/pvp/Halite__gemini-2.5-pro__qwen3-coder-plus-2025-09-23__r15__s250.yaml",
+      "source_sha256": "044114993b3c44787d3826db76ec832414eba2a19de379cbcdba6c180f201dc5",
+      "status": "passed",
+      "task_identity": "codeclash/halite"
+    },
+    {
+      "generated_config_sha256": "7440a08d62f7cf5dede53e3ee3875e9ef1796958448540dfe1ae10e1e63264bf",
+      "original_config_sha256": "7440a08d62f7cf5dede53e3ee3875e9ef1796958448540dfe1ae10e1e63264bf",
+      "source_config": "configs/pvp/Halite__gpt-5-mini__grok-code-fast-1__r15__s250.yaml",
+      "source_sha256": "4fa9ef076a99045f3ae4d7c0cd5187f54954376ffe5f7f85c72d998407e5661f",
+      "status": "passed",
+      "task_identity": "codeclash/halite"
+    },
+    {
+      "generated_config_sha256": "7ee9ff7e62655b8bb41075e4a483c0587aa19c995d0ae657e5734b4ead37adee",
+      "original_config_sha256": "7ee9ff7e62655b8bb41075e4a483c0587aa19c995d0ae657e5734b4ead37adee",
+      "source_config": "configs/pvp/Halite__gpt-5-mini__o3__r15__s250.yaml",
+      "source_sha256": "3e53f06dd68012783b1fde08f5fce7576d31c6727416d293ef7cca5550ff75c6",
+      "status": "passed",
+      "task_identity": "codeclash/halite"
+    },
+    {
+      "generated_config_sha256": "65283079d9a8ea32b3595a1c7fd97221da9d6e5126f1a1ea864e12eeed3c8db6",
+      "original_config_sha256": "65283079d9a8ea32b3595a1c7fd97221da9d6e5126f1a1ea864e12eeed3c8db6",
+      "source_config": "configs/pvp/Halite__gpt-5-mini__qwen3-coder-plus-2025-09-23__r15__s250.yaml",
+      "source_sha256": "dadaf3268b248f4d6f1d6ea892ff5eb2eea5ef92ce79e05d0ed09d37078d3b35",
+      "status": "passed",
+      "task_identity": "codeclash/halite"
+    },
+    {
+      "generated_config_sha256": "d3fb8bb817c78b7545095a4509a4082417a6e8b1453e58946d62c7870f793e8b",
+      "original_config_sha256": "d3fb8bb817c78b7545095a4509a4082417a6e8b1453e58946d62c7870f793e8b",
+      "source_config": "configs/pvp/Halite__gpt-5__gpt-5-mini__r15__s250.yaml",
+      "source_sha256": "b21898bc68d7602c43115a3c0d4e30e4b3a76fd36b3d0ad79333280e3cc46e2b",
+      "status": "passed",
+      "task_identity": "codeclash/halite"
+    },
+    {
+      "generated_config_sha256": "5d6aa4f3a15000d2c30a900694acf50570273b99a945d69dc1ee7b1033862473",
+      "original_config_sha256": "5d6aa4f3a15000d2c30a900694acf50570273b99a945d69dc1ee7b1033862473",
+      "source_config": "configs/pvp/Halite__gpt-5__grok-code-fast-1__r15__s250.yaml",
+      "source_sha256": "967b47d6cb52d2f9cd78c85d6ea670493430dd0f6e058707bdb9ab96b38f0990",
+      "status": "passed",
+      "task_identity": "codeclash/halite"
+    },
+    {
+      "generated_config_sha256": "8be8cc95fadd03d3e0cbf28851cb10a425b32af402cbd02d166b43f1cc4ac609",
+      "original_config_sha256": "8be8cc95fadd03d3e0cbf28851cb10a425b32af402cbd02d166b43f1cc4ac609",
+      "source_config": "configs/pvp/Halite__gpt-5__o3__r15__s250.yaml",
+      "source_sha256": "c93e8b5a77fbfeda28be1f4d06e6ebedb1f62d0d9f3ad1dbe9b41f0db67f7bcd",
+      "status": "passed",
+      "task_identity": "codeclash/halite"
+    },
+    {
+      "generated_config_sha256": "4fcb8687af7a01212bf32f2a79cf2d59c4c0eebd5a9222e5ba19b40ba9612506",
+      "original_config_sha256": "4fcb8687af7a01212bf32f2a79cf2d59c4c0eebd5a9222e5ba19b40ba9612506",
+      "source_config": "configs/pvp/Halite__gpt-5__qwen3-coder-plus-2025-09-23__r15__s250.yaml",
+      "source_sha256": "c280ac3add93a622e14235560bd013e6a4eae4b0e49099e70bc5baf30cd7ceff",
+      "status": "passed",
+      "task_identity": "codeclash/halite"
+    },
+    {
+      "generated_config_sha256": "899234a66410983898bf48f0a1a26eb4dd427224c3a2e45f73c3c7907aac8928",
+      "original_config_sha256": "899234a66410983898bf48f0a1a26eb4dd427224c3a2e45f73c3c7907aac8928",
+      "source_config": "configs/pvp/Halite__grok-code-fast-1__o3__r15__s250.yaml",
+      "source_sha256": "ef4c85642e5f785eedf4c1747fcf53e2764577da2f4588d8ba0186dd3a2bc4cf",
+      "status": "passed",
+      "task_identity": "codeclash/halite"
+    },
+    {
+      "generated_config_sha256": "6d329f0b2dba6c2e5e41559b1a79ab842f7e70eaaa8b93d04182d7ad99dd50a0",
+      "original_config_sha256": "6d329f0b2dba6c2e5e41559b1a79ab842f7e70eaaa8b93d04182d7ad99dd50a0",
+      "source_config": "configs/pvp/Halite__grok-code-fast-1__qwen3-coder-plus-2025-09-23__r15__s250.yaml",
+      "source_sha256": "145e3f6743677383aaa63cc4e1fbab0cd52108b9b6964bd08b2f8033d5520c21",
+      "status": "passed",
+      "task_identity": "codeclash/halite"
+    },
+    {
+      "generated_config_sha256": "0fdddc2e894947f3fc742e4938ee71c9e09ce2b278039e51b0ff5b7d611f7d7b",
+      "original_config_sha256": "0fdddc2e894947f3fc742e4938ee71c9e09ce2b278039e51b0ff5b7d611f7d7b",
+      "source_config": "configs/pvp/Halite__o3__qwen3-coder-plus-2025-09-23__r15__s250.yaml",
+      "source_sha256": "09a4dc914ec6b4cbfecf19148773bc8899b75ffebae03abfd1b56903472bf8a3",
+      "status": "passed",
+      "task_identity": "codeclash/halite"
+    },
+    {
+      "generated_config_sha256": "dae2ca3fdfb8a4564f01084f54644bf22ddc1d77dab87dacb005caad3fdc2550",
+      "original_config_sha256": "dae2ca3fdfb8a4564f01084f54644bf22ddc1d77dab87dacb005caad3fdc2550",
+      "source_config": "configs/pvp/HuskyBench__claude-sonnet-4-20250514__claude-sonnet-4-5-20250929__r15__s100.yaml",
+      "source_sha256": "b58b3e809d1aee5f454b6b78af5e51fe2401c2b114feb7ed50bc0b52c322532d",
+      "status": "passed",
+      "task_identity": "codeclash/huskybench"
+    },
+    {
+      "generated_config_sha256": "f31042749c5a42f2094a35f8f2d065c4d0b7e5f9098cca928c48c573d33589f6",
+      "original_config_sha256": "f31042749c5a42f2094a35f8f2d065c4d0b7e5f9098cca928c48c573d33589f6",
+      "source_config": "configs/pvp/HuskyBench__claude-sonnet-4-20250514__gemini-2.5-pro__r15__s100.yaml",
+      "source_sha256": "e6e32788e6c0a3824b7822ac1c4894bfe0fe4d76f204c15887602cb7e4f2b172",
+      "status": "passed",
+      "task_identity": "codeclash/huskybench"
+    },
+    {
+      "generated_config_sha256": "d4d91526262a36bb38fdbacf0ea90ec114c5d6f8fb6ac4ce7eb874f8d3b63bf9",
+      "original_config_sha256": "d4d91526262a36bb38fdbacf0ea90ec114c5d6f8fb6ac4ce7eb874f8d3b63bf9",
+      "source_config": "configs/pvp/HuskyBench__claude-sonnet-4-20250514__gpt-5-mini__r15__s100.yaml",
+      "source_sha256": "bfc0af9275dc643042b1f799ddd1f945fd3c8900dac4d50aa3d6e7594bfebc5e",
+      "status": "passed",
+      "task_identity": "codeclash/huskybench"
+    },
+    {
+      "generated_config_sha256": "6041cb3cdc3f9f80bd6d5c6b83b267690f1464117f2f1c5e7ad45dd2f6584e89",
+      "original_config_sha256": "6041cb3cdc3f9f80bd6d5c6b83b267690f1464117f2f1c5e7ad45dd2f6584e89",
+      "source_config": "configs/pvp/HuskyBench__claude-sonnet-4-20250514__gpt-5__r15__s100.yaml",
+      "source_sha256": "4c2513410fa54dc5157a60b81b7a00708bc34b528779c960b73fa1603710a591",
+      "status": "passed",
+      "task_identity": "codeclash/huskybench"
+    },
+    {
+      "generated_config_sha256": "d5178d431517e18099ac3e0623b9e7589ee99636cfa56aa400ff3a209b46c997",
+      "original_config_sha256": "d5178d431517e18099ac3e0623b9e7589ee99636cfa56aa400ff3a209b46c997",
+      "source_config": "configs/pvp/HuskyBench__claude-sonnet-4-20250514__grok-code-fast-1__r15__s100.yaml",
+      "source_sha256": "a9f10ba539c7b8e522fcb574d960210f715ee9b70a7ea9a3a75cf50696dee6ea",
+      "status": "passed",
+      "task_identity": "codeclash/huskybench"
+    },
+    {
+      "generated_config_sha256": "c77df5e081356bda81519ae40d21d4ffe592137fcebd9e1807a8ac0dd11e70d1",
+      "original_config_sha256": "c77df5e081356bda81519ae40d21d4ffe592137fcebd9e1807a8ac0dd11e70d1",
+      "source_config": "configs/pvp/HuskyBench__claude-sonnet-4-20250514__o3__r15__s100.yaml",
+      "source_sha256": "74ee90fe4aff46e01c1cd1e1971c71b2f9bdaeb55794fe141c563fe07555fe8b",
+      "status": "passed",
+      "task_identity": "codeclash/huskybench"
+    },
+    {
+      "generated_config_sha256": "8ea843f6df55f07e195ace692fefbd86f51b5b01608d0ef8be2f6fc5e5293364",
+      "original_config_sha256": "8ea843f6df55f07e195ace692fefbd86f51b5b01608d0ef8be2f6fc5e5293364",
+      "source_config": "configs/pvp/HuskyBench__claude-sonnet-4-20250514__qwen3-coder-plus-2025-09-23__r15__s100.yaml",
+      "source_sha256": "454fad8ea6f5a759d25f472f6d6c49daae389578c7949bb5ce1aae39e28e281f",
+      "status": "passed",
+      "task_identity": "codeclash/huskybench"
+    },
+    {
+      "generated_config_sha256": "138443eadf5cfc75dbe9195edce2f637060aa8ceb9e1f06dbf37e76dd9aa623f",
+      "original_config_sha256": "138443eadf5cfc75dbe9195edce2f637060aa8ceb9e1f06dbf37e76dd9aa623f",
+      "source_config": "configs/pvp/HuskyBench__claude-sonnet-4-5-20250929__gemini-2.5-pro__r15__s100.yaml",
+      "source_sha256": "2f27ae6f2a1e7464fff58e3278c4f77eaff212584c4fe39cbc72225a801013e1",
+      "status": "passed",
+      "task_identity": "codeclash/huskybench"
+    },
+    {
+      "generated_config_sha256": "e4b46691abfda628842d3999a807272f680b9f2547faaf8079e91cbdab2612ac",
+      "original_config_sha256": "e4b46691abfda628842d3999a807272f680b9f2547faaf8079e91cbdab2612ac",
+      "source_config": "configs/pvp/HuskyBench__claude-sonnet-4-5-20250929__gpt-5-mini__r15__s100.yaml",
+      "source_sha256": "a9203bbe4f7b459b3d577b3fd1975eaafc1d8b52896e61a51580b4cec03f97f9",
+      "status": "passed",
+      "task_identity": "codeclash/huskybench"
+    },
+    {
+      "generated_config_sha256": "4b18fab77f5b5365b34f7988cc8aa9b644376b4e0bf73aaf0c290c955ccfc772",
+      "original_config_sha256": "4b18fab77f5b5365b34f7988cc8aa9b644376b4e0bf73aaf0c290c955ccfc772",
+      "source_config": "configs/pvp/HuskyBench__claude-sonnet-4-5-20250929__gpt-5__r15__s100.yaml",
+      "source_sha256": "1c7582b32f73387b3560d020d6408fd2ca255f33c70887e91267298d75286f0b",
+      "status": "passed",
+      "task_identity": "codeclash/huskybench"
+    },
+    {
+      "generated_config_sha256": "7facd71ae1a59a624ddfe9d5853719ea7d5e677f87467e9eef1024b303c63cd5",
+      "original_config_sha256": "7facd71ae1a59a624ddfe9d5853719ea7d5e677f87467e9eef1024b303c63cd5",
+      "source_config": "configs/pvp/HuskyBench__claude-sonnet-4-5-20250929__grok-code-fast-1__r15__s100.yaml",
+      "source_sha256": "07adb146d330b5a31de7d9cd6c5e2fb9f606aa3f760d3cf87d1225a060fbb5d2",
+      "status": "passed",
+      "task_identity": "codeclash/huskybench"
+    },
+    {
+      "generated_config_sha256": "7f61ba0b6220e167064bf0000a67c5b791fc9d974e0742ef223d99e620189dd6",
+      "original_config_sha256": "7f61ba0b6220e167064bf0000a67c5b791fc9d974e0742ef223d99e620189dd6",
+      "source_config": "configs/pvp/HuskyBench__claude-sonnet-4-5-20250929__o3__r15__s100.yaml",
+      "source_sha256": "aec2c4c8666c8298bfb65ce19f918d964aa43c394a778151bf8a37df7124edcb",
+      "status": "passed",
+      "task_identity": "codeclash/huskybench"
+    },
+    {
+      "generated_config_sha256": "9b4b5406d203210fa082c409f79b66c703189a07ec87c1e1264e5a31767bcf14",
+      "original_config_sha256": "9b4b5406d203210fa082c409f79b66c703189a07ec87c1e1264e5a31767bcf14",
+      "source_config": "configs/pvp/HuskyBench__claude-sonnet-4-5-20250929__qwen3-coder-plus-2025-09-23__r15__s100.yaml",
+      "source_sha256": "e216e64439af556a17e99b87fe85217e045e65ce7e28359995f1899313649c84",
+      "status": "passed",
+      "task_identity": "codeclash/huskybench"
+    },
+    {
+      "generated_config_sha256": "06035d9d2a59e9adce4104c6247f80a889b2abe872e6b880567a6a9c65b380d4",
+      "original_config_sha256": "06035d9d2a59e9adce4104c6247f80a889b2abe872e6b880567a6a9c65b380d4",
+      "source_config": "configs/pvp/HuskyBench__gemini-2.5-pro__gpt-5-mini__r15__s100.yaml",
+      "source_sha256": "2dd05c52825de79dfb8308f54daecf082d097df1f3ebe0b3b0398ab6d0e9fa82",
+      "status": "passed",
+      "task_identity": "codeclash/huskybench"
+    },
+    {
+      "generated_config_sha256": "c956b59020ae0ac7bb4b0beb3647011998cde7108948028c2f765f14497be584",
+      "original_config_sha256": "c956b59020ae0ac7bb4b0beb3647011998cde7108948028c2f765f14497be584",
+      "source_config": "configs/pvp/HuskyBench__gemini-2.5-pro__gpt-5__r15__s100.yaml",
+      "source_sha256": "cef95c3b42baabe7198251d44365c1385f6437f5a521a899366ed2b6d7f4373b",
+      "status": "passed",
+      "task_identity": "codeclash/huskybench"
+    },
+    {
+      "generated_config_sha256": "21eca68d71c472eac169ae4270258e3c13ec50f603c99e3125a2457960b7bf5d",
+      "original_config_sha256": "21eca68d71c472eac169ae4270258e3c13ec50f603c99e3125a2457960b7bf5d",
+      "source_config": "configs/pvp/HuskyBench__gemini-2.5-pro__grok-code-fast-1__r15__s100.yaml",
+      "source_sha256": "c3bffae1cd51d5943581256630b0b8aa5910c5aff5d01333ea9799c03aa1a261",
+      "status": "passed",
+      "task_identity": "codeclash/huskybench"
+    },
+    {
+      "generated_config_sha256": "0aef73b68034e211d8b9cd754b519d9a92921831036c54dddcde242defb44855",
+      "original_config_sha256": "0aef73b68034e211d8b9cd754b519d9a92921831036c54dddcde242defb44855",
+      "source_config": "configs/pvp/HuskyBench__gemini-2.5-pro__o3__r15__s100.yaml",
+      "source_sha256": "be98c7944792f16202f1b2daa20e1ae270d14563de41c7ad9c400cd96fa40012",
+      "status": "passed",
+      "task_identity": "codeclash/huskybench"
+    },
+    {
+      "generated_config_sha256": "5d7d13b1846a813311739e7a5219e4e1c9f71acefc55f940965f82a9f15d027e",
+      "original_config_sha256": "5d7d13b1846a813311739e7a5219e4e1c9f71acefc55f940965f82a9f15d027e",
+      "source_config": "configs/pvp/HuskyBench__gemini-2.5-pro__qwen3-coder-plus-2025-09-23__r15__s100.yaml",
+      "source_sha256": "323ffbbaa4eff1e96eab98ab5debff1abd8fd1b26a1fd0087cec303f0839021a",
+      "status": "passed",
+      "task_identity": "codeclash/huskybench"
+    },
+    {
+      "generated_config_sha256": "b42c7e9efb4254bf97c87eb6f874a1871922d09077b794412d7499a44ad6348a",
+      "original_config_sha256": "b42c7e9efb4254bf97c87eb6f874a1871922d09077b794412d7499a44ad6348a",
+      "source_config": "configs/pvp/HuskyBench__gpt-5-mini__grok-code-fast-1__r15__s100.yaml",
+      "source_sha256": "8948971cd1b8d28bb143aa1ab2a133c0fa0f4eb31f7ecca909f1b779456826b5",
+      "status": "passed",
+      "task_identity": "codeclash/huskybench"
+    },
+    {
+      "generated_config_sha256": "520b874afbb32b2511564b8c7ff8c79c3fbfa2f33ea9dec335be2d8d686b9c3b",
+      "original_config_sha256": "520b874afbb32b2511564b8c7ff8c79c3fbfa2f33ea9dec335be2d8d686b9c3b",
+      "source_config": "configs/pvp/HuskyBench__gpt-5-mini__o3__r15__s100.yaml",
+      "source_sha256": "0958e470bb722294e7fd3b866d221a6b1420386e1c24be7e273857eb3e266e5f",
+      "status": "passed",
+      "task_identity": "codeclash/huskybench"
+    },
+    {
+      "generated_config_sha256": "820d408488138bb2b63b2cff2b6df949c6a9f10de360493c564956ed8ba8fb62",
+      "original_config_sha256": "820d408488138bb2b63b2cff2b6df949c6a9f10de360493c564956ed8ba8fb62",
+      "source_config": "configs/pvp/HuskyBench__gpt-5-mini__qwen3-coder-plus-2025-09-23__r15__s100.yaml",
+      "source_sha256": "8943ca18c90a194c57fb695d88c6245ee706d8e34d23618598edccfd864b6cd6",
+      "status": "passed",
+      "task_identity": "codeclash/huskybench"
+    },
+    {
+      "generated_config_sha256": "6e083934c7566977ebb65fe15f69d5bc8f61ff82e072b7e43c9daff7ffcff89f",
+      "original_config_sha256": "6e083934c7566977ebb65fe15f69d5bc8f61ff82e072b7e43c9daff7ffcff89f",
+      "source_config": "configs/pvp/HuskyBench__gpt-5__gpt-5-mini__r15__s100.yaml",
+      "source_sha256": "f75a17ed60c578a72bc4c44e6ea188a74364345de2580ebf5aae7bf100b4091c",
+      "status": "passed",
+      "task_identity": "codeclash/huskybench"
+    },
+    {
+      "generated_config_sha256": "dfeaa3a30bdac1336cede359eea2d28d2a2aba757ab96844a6ff799dc4999a1f",
+      "original_config_sha256": "dfeaa3a30bdac1336cede359eea2d28d2a2aba757ab96844a6ff799dc4999a1f",
+      "source_config": "configs/pvp/HuskyBench__gpt-5__grok-code-fast-1__r15__s100.yaml",
+      "source_sha256": "de46e83687a178a3638fb3dcf9e2ce70197ad017f7a0a48444dabf7e596091af",
+      "status": "passed",
+      "task_identity": "codeclash/huskybench"
+    },
+    {
+      "generated_config_sha256": "fc07bb89d03e1df2092dcf57daeed23d90942070e20b35ac1c443032b6702f8b",
+      "original_config_sha256": "fc07bb89d03e1df2092dcf57daeed23d90942070e20b35ac1c443032b6702f8b",
+      "source_config": "configs/pvp/HuskyBench__gpt-5__o3__r15__s100.yaml",
+      "source_sha256": "be4ccd24bbaa2fcf70180c881d3e0171812d8a8a8b95c8419eb36ea8cdd79114",
+      "status": "passed",
+      "task_identity": "codeclash/huskybench"
+    },
+    {
+      "generated_config_sha256": "3975f0cdd7dba55484c5a68b8bf9d8b34f9ac82554f803fb1aed0ff3ad42c127",
+      "original_config_sha256": "3975f0cdd7dba55484c5a68b8bf9d8b34f9ac82554f803fb1aed0ff3ad42c127",
+      "source_config": "configs/pvp/HuskyBench__gpt-5__qwen3-coder-plus-2025-09-23__r15__s100.yaml",
+      "source_sha256": "24d863821048a1ac0fe86be73d23d7ddab68619b871d8f4fdfc488697842867a",
+      "status": "passed",
+      "task_identity": "codeclash/huskybench"
+    },
+    {
+      "generated_config_sha256": "eec2c4023e70a7bfd32a038c3d2f9852e2ff109994bee4695e1e1c7d84bef804",
+      "original_config_sha256": "eec2c4023e70a7bfd32a038c3d2f9852e2ff109994bee4695e1e1c7d84bef804",
+      "source_config": "configs/pvp/HuskyBench__grok-code-fast-1__o3__r15__s100.yaml",
+      "source_sha256": "768996c5f57903784e56d7f9c19d058a597853099a04f537d7f1f1d05ba7eaba",
+      "status": "passed",
+      "task_identity": "codeclash/huskybench"
+    },
+    {
+      "generated_config_sha256": "cf2e1333423ac3594b8a853ed260321611de394150b788726c609078a524b2d0",
+      "original_config_sha256": "cf2e1333423ac3594b8a853ed260321611de394150b788726c609078a524b2d0",
+      "source_config": "configs/pvp/HuskyBench__grok-code-fast-1__qwen3-coder-plus-2025-09-23__r15__s100.yaml",
+      "source_sha256": "4fdefc4540d922bff5083dbae50a70bff39c643dc642cb435db6a628665e4eca",
+      "status": "passed",
+      "task_identity": "codeclash/huskybench"
+    },
+    {
+      "generated_config_sha256": "3efbdaf9a403b47e1fcaecd61fd5ba1928399a62c24c20c6504b286598fa0667",
+      "original_config_sha256": "3efbdaf9a403b47e1fcaecd61fd5ba1928399a62c24c20c6504b286598fa0667",
+      "source_config": "configs/pvp/HuskyBench__o3__qwen3-coder-plus-2025-09-23__r15__s100.yaml",
+      "source_sha256": "2505301dde14a72391266e81f4157fba1b721cd1d1d025e4bdab72dcd37cd99e",
+      "status": "passed",
+      "task_identity": "codeclash/huskybench"
+    },
+    {
+      "generated_config_sha256": "e76c92503caaf567d5a2894c8bf47d147765253444338ac4900de730403e4a0e",
+      "original_config_sha256": "e76c92503caaf567d5a2894c8bf47d147765253444338ac4900de730403e4a0e",
+      "source_config": "configs/pvp/RoboCode__claude-sonnet-4-20250514__claude-sonnet-4-5-20250929__r15__s250.yaml",
+      "source_sha256": "a9161d931523e624102310c64d7976e516f239ba503fd3c30b495b3ff1ae0586",
+      "status": "passed",
+      "task_identity": "codeclash/robocode"
+    },
+    {
+      "generated_config_sha256": "9260ef1c7b1f2165c1488e13ff97ac171e3b8643243ea4a99868dfcd79eac3bd",
+      "original_config_sha256": "9260ef1c7b1f2165c1488e13ff97ac171e3b8643243ea4a99868dfcd79eac3bd",
+      "source_config": "configs/pvp/RoboCode__claude-sonnet-4-20250514__gemini-2.5-pro__r15__s250.yaml",
+      "source_sha256": "ef60bc873892bf1998b2d09f76b3de0665bda1b96f27e3a1aa5268d9102c4b64",
+      "status": "passed",
+      "task_identity": "codeclash/robocode"
+    },
+    {
+      "generated_config_sha256": "a2250e2305567ddbd1608db98b9b8fad45044416213d44e6a0286cb9d8824a20",
+      "original_config_sha256": "a2250e2305567ddbd1608db98b9b8fad45044416213d44e6a0286cb9d8824a20",
+      "source_config": "configs/pvp/RoboCode__claude-sonnet-4-20250514__gpt-5-mini__r15__s250.yaml",
+      "source_sha256": "6a58124002f096da4cb145e167412a4aba4cf944d521b20cebd308728772c6c3",
+      "status": "passed",
+      "task_identity": "codeclash/robocode"
+    },
+    {
+      "generated_config_sha256": "991c02b4a98dc0ad6aa19138583b4c6c6553a755ba31c52344185e1f160706ac",
+      "original_config_sha256": "991c02b4a98dc0ad6aa19138583b4c6c6553a755ba31c52344185e1f160706ac",
+      "source_config": "configs/pvp/RoboCode__claude-sonnet-4-20250514__gpt-5__r15__s250.yaml",
+      "source_sha256": "f2fa2cb15f033dcbe4fe6457593adb7e060fb59480668e678773a45618ed50ed",
+      "status": "passed",
+      "task_identity": "codeclash/robocode"
+    },
+    {
+      "generated_config_sha256": "667245776dd7cc4aa1486de09a03fc9870c33968ad15ddeb8d6b2174bfe1b153",
+      "original_config_sha256": "667245776dd7cc4aa1486de09a03fc9870c33968ad15ddeb8d6b2174bfe1b153",
+      "source_config": "configs/pvp/RoboCode__claude-sonnet-4-20250514__grok-code-fast-1__r15__s250.yaml",
+      "source_sha256": "093620bf7b310179266d36f88eb9e4dc9a636c80e0c66cb2729099fcc78901a4",
+      "status": "passed",
+      "task_identity": "codeclash/robocode"
+    },
+    {
+      "generated_config_sha256": "926ffb41abdc761522838bae325d30be070c99470fa45436303eab42dabe558d",
+      "original_config_sha256": "926ffb41abdc761522838bae325d30be070c99470fa45436303eab42dabe558d",
+      "source_config": "configs/pvp/RoboCode__claude-sonnet-4-20250514__o3__r15__s250.yaml",
+      "source_sha256": "a72793751a9ba409e4ec30afcc41f9a49a6e2c24ff550ca0e0bc0ae51d38533b",
+      "status": "passed",
+      "task_identity": "codeclash/robocode"
+    },
+    {
+      "generated_config_sha256": "83a8a448f1ae12343b6c403beba6a6a06611669bd3dfe5a93806b52f31b988c9",
+      "original_config_sha256": "83a8a448f1ae12343b6c403beba6a6a06611669bd3dfe5a93806b52f31b988c9",
+      "source_config": "configs/pvp/RoboCode__claude-sonnet-4-20250514__qwen3-coder-plus-2025-09-23__r15__s250.yaml",
+      "source_sha256": "e75bec29ae6e2238bd05109e241ba420931f1a85c510a936f68eae2e2fe4e677",
+      "status": "passed",
+      "task_identity": "codeclash/robocode"
+    },
+    {
+      "generated_config_sha256": "ef9f7bb8302b646a517fa38856c9be845de808898cd2d1e6a8edfaa34bdb88f5",
+      "original_config_sha256": "ef9f7bb8302b646a517fa38856c9be845de808898cd2d1e6a8edfaa34bdb88f5",
+      "source_config": "configs/pvp/RoboCode__claude-sonnet-4-5-20250929__gemini-2.5-pro__r15__s250.yaml",
+      "source_sha256": "6245d8ecd74d7bce29a0f440612867463efd68c98630d6d3790259c4740d0286",
+      "status": "passed",
+      "task_identity": "codeclash/robocode"
+    },
+    {
+      "generated_config_sha256": "9d374c97d352d1f4edcc505618e3ed956e7bda020ea5122e393bb5e8fc10cd60",
+      "original_config_sha256": "9d374c97d352d1f4edcc505618e3ed956e7bda020ea5122e393bb5e8fc10cd60",
+      "source_config": "configs/pvp/RoboCode__claude-sonnet-4-5-20250929__gpt-5-mini__r15__s250.yaml",
+      "source_sha256": "8c9d1da25478bd693febde4fd1424a3492daee482afe52ee527c435cbd8a098f",
+      "status": "passed",
+      "task_identity": "codeclash/robocode"
+    },
+    {
+      "generated_config_sha256": "c81c8f30f648e6c8ab2427a2c5157747c44ad6530caaeae871d4d2bf5db726ed",
+      "original_config_sha256": "c81c8f30f648e6c8ab2427a2c5157747c44ad6530caaeae871d4d2bf5db726ed",
+      "source_config": "configs/pvp/RoboCode__claude-sonnet-4-5-20250929__gpt-5__r15__s250.yaml",
+      "source_sha256": "baba50b70d86e3f758f1b8603b2f2d3c1e227d3d68fcdca580f09697d55c0d6f",
+      "status": "passed",
+      "task_identity": "codeclash/robocode"
+    },
+    {
+      "generated_config_sha256": "e13c1cea901a3f9f2ba55d586e5d586028a678838de88931471a78dc42f997f4",
+      "original_config_sha256": "e13c1cea901a3f9f2ba55d586e5d586028a678838de88931471a78dc42f997f4",
+      "source_config": "configs/pvp/RoboCode__claude-sonnet-4-5-20250929__grok-code-fast-1__r15__s250.yaml",
+      "source_sha256": "ef7a10b5edfd7d37712d70178d09a0f5773fc130ebc5866bd7bd2ef65a33c32c",
+      "status": "passed",
+      "task_identity": "codeclash/robocode"
+    },
+    {
+      "generated_config_sha256": "c745cf4ac73746938f896eec5271507272afeca44a8c308e25aebea500dc1bd5",
+      "original_config_sha256": "c745cf4ac73746938f896eec5271507272afeca44a8c308e25aebea500dc1bd5",
+      "source_config": "configs/pvp/RoboCode__claude-sonnet-4-5-20250929__o3__r15__s250.yaml",
+      "source_sha256": "eade7834f095013d90e48d6310854371a469a8ad0598f60de3d3b942b9e3b858",
+      "status": "passed",
+      "task_identity": "codeclash/robocode"
+    },
+    {
+      "generated_config_sha256": "0105215cbc7be7059bff53d0cae5a7099c567ccc79fe2ea5512bba657362a98a",
+      "original_config_sha256": "0105215cbc7be7059bff53d0cae5a7099c567ccc79fe2ea5512bba657362a98a",
+      "source_config": "configs/pvp/RoboCode__claude-sonnet-4-5-20250929__qwen3-coder-plus-2025-09-23__r15__s250.yaml",
+      "source_sha256": "9f75471b10e85105378d056144f62f35b4936d9c7b44384a66c2812707385532",
+      "status": "passed",
+      "task_identity": "codeclash/robocode"
+    },
+    {
+      "generated_config_sha256": "7d2cab0c6704da26f7fca58f491666ac10326c013a6c629fa8d68efac0f286a8",
+      "original_config_sha256": "7d2cab0c6704da26f7fca58f491666ac10326c013a6c629fa8d68efac0f286a8",
+      "source_config": "configs/pvp/RoboCode__gemini-2.5-pro__gpt-5-mini__r15__s250.yaml",
+      "source_sha256": "5d783f9985a1c30cb791375b5199a81385ef08ffdb98e3b0ee490d3910506ea8",
+      "status": "passed",
+      "task_identity": "codeclash/robocode"
+    },
+    {
+      "generated_config_sha256": "e4d643bbc7176590554854383c92d15105d91e735a74206a83469164826c1968",
+      "original_config_sha256": "e4d643bbc7176590554854383c92d15105d91e735a74206a83469164826c1968",
+      "source_config": "configs/pvp/RoboCode__gemini-2.5-pro__gpt-5__r15__s250.yaml",
+      "source_sha256": "2f57f21384025072d6ddc178ff3f9482a81e690b23aeaa5cc1e07e4c3f990e55",
+      "status": "passed",
+      "task_identity": "codeclash/robocode"
+    },
+    {
+      "generated_config_sha256": "261e72df1cd29865aa771ddafd59b469f442ea4e2fd0613d0760d551776004e4",
+      "original_config_sha256": "261e72df1cd29865aa771ddafd59b469f442ea4e2fd0613d0760d551776004e4",
+      "source_config": "configs/pvp/RoboCode__gemini-2.5-pro__grok-code-fast-1__r15__s250.yaml",
+      "source_sha256": "1fae2c58733cd354790fd18dbdc05a115c66ee0f0dcf5b2c320bacf992e1451b",
+      "status": "passed",
+      "task_identity": "codeclash/robocode"
+    },
+    {
+      "generated_config_sha256": "b090bc67be125dc8c2b923f2a142c06f683594d61e207d11d932b6fbb24e676a",
+      "original_config_sha256": "b090bc67be125dc8c2b923f2a142c06f683594d61e207d11d932b6fbb24e676a",
+      "source_config": "configs/pvp/RoboCode__gemini-2.5-pro__o3__r15__s250.yaml",
+      "source_sha256": "83f217063b7eba4db4514b36433c333606600c4fbe34d1de94acb864786b4557",
+      "status": "passed",
+      "task_identity": "codeclash/robocode"
+    },
+    {
+      "generated_config_sha256": "07ef583d898da78d656bf453a211b5bf5677256609942a3d2a67c5ac1fbaf53f",
+      "original_config_sha256": "07ef583d898da78d656bf453a211b5bf5677256609942a3d2a67c5ac1fbaf53f",
+      "source_config": "configs/pvp/RoboCode__gemini-2.5-pro__qwen3-coder-plus-2025-09-23__r15__s250.yaml",
+      "source_sha256": "9deb25bae25aa97b0f60b996b9db596eb47af0ef9af3b610f140c40243fc0b33",
+      "status": "passed",
+      "task_identity": "codeclash/robocode"
+    },
+    {
+      "generated_config_sha256": "8fe3b1b1c47b101cb0b63841767edfbb8eeab29eb242ae0a3f392f0221de9cb8",
+      "original_config_sha256": "8fe3b1b1c47b101cb0b63841767edfbb8eeab29eb242ae0a3f392f0221de9cb8",
+      "source_config": "configs/pvp/RoboCode__gpt-5-mini__grok-code-fast-1__r15__s250.yaml",
+      "source_sha256": "61ff51aba662662b6c3d6e9608aedda3bff03c452336b75ac1561e13fb7e88fd",
+      "status": "passed",
+      "task_identity": "codeclash/robocode"
+    },
+    {
+      "generated_config_sha256": "5c9ace1d5bec2e352b372fa5f5636506b7bd8f2a964ebfa887734c38e314d176",
+      "original_config_sha256": "5c9ace1d5bec2e352b372fa5f5636506b7bd8f2a964ebfa887734c38e314d176",
+      "source_config": "configs/pvp/RoboCode__gpt-5-mini__o3__r15__s250.yaml",
+      "source_sha256": "9c318930b4ac99a80cf97891c3ddd3beb048a9f30faaab58b7ac8194d2a66dd8",
+      "status": "passed",
+      "task_identity": "codeclash/robocode"
+    },
+    {
+      "generated_config_sha256": "9a30d11a0c4bb7dffd8bdf9c813d4d3b7ed3bbecaca69b57c76cfe382586455e",
+      "original_config_sha256": "9a30d11a0c4bb7dffd8bdf9c813d4d3b7ed3bbecaca69b57c76cfe382586455e",
+      "source_config": "configs/pvp/RoboCode__gpt-5-mini__qwen3-coder-plus-2025-09-23__r15__s250.yaml",
+      "source_sha256": "e339950e301325a7fea777996046c92f1486aea93d8d3d2962c3236a116cdb4b",
+      "status": "passed",
+      "task_identity": "codeclash/robocode"
+    },
+    {
+      "generated_config_sha256": "e9676ab0482e513f544072ee7fca929d5f0f882a3cc685e342374550ed95253e",
+      "original_config_sha256": "e9676ab0482e513f544072ee7fca929d5f0f882a3cc685e342374550ed95253e",
+      "source_config": "configs/pvp/RoboCode__gpt-5__gpt-5-mini__r15__s250.yaml",
+      "source_sha256": "34922dc65eba0c8e10564671050722fc45913d03ce89022f8af4f82a11753908",
+      "status": "passed",
+      "task_identity": "codeclash/robocode"
+    },
+    {
+      "generated_config_sha256": "22cf3cc4650e650d18d83b6ed01827a577e0e36b957abb4620153df7c94d4bc0",
+      "original_config_sha256": "22cf3cc4650e650d18d83b6ed01827a577e0e36b957abb4620153df7c94d4bc0",
+      "source_config": "configs/pvp/RoboCode__gpt-5__grok-code-fast-1__r15__s250.yaml",
+      "source_sha256": "826d93a9bd3ec37afdb302be7a9212c8d06553af1dbef55f64b60b54d1b7fe1a",
+      "status": "passed",
+      "task_identity": "codeclash/robocode"
+    },
+    {
+      "generated_config_sha256": "1140d548ad7fe762ed7ed982c6384346077801e73fe12cc9ce3eca39685e010d",
+      "original_config_sha256": "1140d548ad7fe762ed7ed982c6384346077801e73fe12cc9ce3eca39685e010d",
+      "source_config": "configs/pvp/RoboCode__gpt-5__o3__r15__s250.yaml",
+      "source_sha256": "0bbef7eb2b085d90a00fe87c9a1a046a2dc65debdc2452c6fec5bbe2152472c0",
+      "status": "passed",
+      "task_identity": "codeclash/robocode"
+    },
+    {
+      "generated_config_sha256": "4e28a53fef334f76b4186b5d007e51c2bb44a1a4c1dedd99ab276fbbe6c3f4f1",
+      "original_config_sha256": "4e28a53fef334f76b4186b5d007e51c2bb44a1a4c1dedd99ab276fbbe6c3f4f1",
+      "source_config": "configs/pvp/RoboCode__gpt-5__qwen3-coder-plus-2025-09-23__r15__s250.yaml",
+      "source_sha256": "3882e8cb673ae8b43c2845d85904467d3f9965762321c88b9342f4f5fc840236",
+      "status": "passed",
+      "task_identity": "codeclash/robocode"
+    },
+    {
+      "generated_config_sha256": "0aa7248a3c3d80c8a5fce048f22257c99bee9d4a06272a701f50ba5053353d81",
+      "original_config_sha256": "0aa7248a3c3d80c8a5fce048f22257c99bee9d4a06272a701f50ba5053353d81",
+      "source_config": "configs/pvp/RoboCode__grok-code-fast-1__o3__r15__s250.yaml",
+      "source_sha256": "cbc404ba7b90220333ace963108e20a5d59b93e007f6e48a7a2537c91a469b0e",
+      "status": "passed",
+      "task_identity": "codeclash/robocode"
+    },
+    {
+      "generated_config_sha256": "e9ff9b5baeb5783271b8459ecc9c6a07c6c09df202d01d387b3f5b3ccc0b5011",
+      "original_config_sha256": "e9ff9b5baeb5783271b8459ecc9c6a07c6c09df202d01d387b3f5b3ccc0b5011",
+      "source_config": "configs/pvp/RoboCode__grok-code-fast-1__qwen3-coder-plus-2025-09-23__r15__s250.yaml",
+      "source_sha256": "9f25704bfb19c8c27c1497bd4dc547860c5c6d70132303f87370f5499e74e91e",
+      "status": "passed",
+      "task_identity": "codeclash/robocode"
+    },
+    {
+      "generated_config_sha256": "321eba81d1c21122d57b48286a62522ec357db3e0bcaa5004c2046100a7a3bcd",
+      "original_config_sha256": "321eba81d1c21122d57b48286a62522ec357db3e0bcaa5004c2046100a7a3bcd",
+      "source_config": "configs/pvp/RoboCode__o3__qwen3-coder-plus-2025-09-23__r15__s250.yaml",
+      "source_sha256": "aa93c3bf4d8548bcb382782bb123b5d8cf19a3a886098ff2386ffffcf66f966a",
+      "status": "passed",
+      "task_identity": "codeclash/robocode"
+    },
+    {
+      "generated_config_sha256": "edf820f665fbde9ccfa9bddb919843f89a708d27c01def5e5673aaeaa5d2d365",
+      "original_config_sha256": "edf820f665fbde9ccfa9bddb919843f89a708d27c01def5e5673aaeaa5d2d365",
+      "source_config": "configs/pvp/RobotRumble__claude-sonnet-4-20250514__claude-sonnet-4-5-20250929__r15__s250.yaml",
+      "source_sha256": "5099fc14240c8fa0d80b1838830e9779366d6b8534ba1601be25fb8cbc6fd34f",
+      "status": "passed",
+      "task_identity": "codeclash/robotrumble"
+    },
+    {
+      "generated_config_sha256": "83841d48bdf36edb7a31d03519afc94f6625ebd99d8fce84b5183613257536f0",
+      "original_config_sha256": "83841d48bdf36edb7a31d03519afc94f6625ebd99d8fce84b5183613257536f0",
+      "source_config": "configs/pvp/RobotRumble__claude-sonnet-4-20250514__gemini-2.5-pro__r15__s250.yaml",
+      "source_sha256": "c245bffdec51332bea96fd9ff20403d09c7ba4873542ded6ae2c52fe326f6e25",
+      "status": "passed",
+      "task_identity": "codeclash/robotrumble"
+    },
+    {
+      "generated_config_sha256": "cfaae754e5dfb671181d39103b3133f7557bb75056e786e0f86dc758d8bf2f5c",
+      "original_config_sha256": "cfaae754e5dfb671181d39103b3133f7557bb75056e786e0f86dc758d8bf2f5c",
+      "source_config": "configs/pvp/RobotRumble__claude-sonnet-4-20250514__gpt-5-mini__r15__s250.yaml",
+      "source_sha256": "276fafeea7303d184e4d77684e1dba9ed7b36ecf8c1edd6f83013f36bec4c540",
+      "status": "passed",
+      "task_identity": "codeclash/robotrumble"
+    },
+    {
+      "generated_config_sha256": "77f66a7def2e76023685fc8ef41983ed88e453264b287077bc7a3bb55ac04360",
+      "original_config_sha256": "77f66a7def2e76023685fc8ef41983ed88e453264b287077bc7a3bb55ac04360",
+      "source_config": "configs/pvp/RobotRumble__claude-sonnet-4-20250514__gpt-5__r15__s250.yaml",
+      "source_sha256": "31eddb41c5f3164e478718beddfeee16e11cc0d03d7651cbd46acc4b1b924d71",
+      "status": "passed",
+      "task_identity": "codeclash/robotrumble"
+    },
+    {
+      "generated_config_sha256": "8a166e8cdd2e69d7d076ef9e93c839c9fca99c6a14354df720627ed451d2cb95",
+      "original_config_sha256": "8a166e8cdd2e69d7d076ef9e93c839c9fca99c6a14354df720627ed451d2cb95",
+      "source_config": "configs/pvp/RobotRumble__claude-sonnet-4-20250514__grok-code-fast-1__r15__s250.yaml",
+      "source_sha256": "3f870ec62e49384b5c6ad31be6c493036491071d7b0f13f9093d70f0c8641e05",
+      "status": "passed",
+      "task_identity": "codeclash/robotrumble"
+    },
+    {
+      "generated_config_sha256": "1627baf922c548db12c0c187e8dbb102ec9f5d6fcc1df89917c5e609c94d8533",
+      "original_config_sha256": "1627baf922c548db12c0c187e8dbb102ec9f5d6fcc1df89917c5e609c94d8533",
+      "source_config": "configs/pvp/RobotRumble__claude-sonnet-4-20250514__o3__r15__s250.yaml",
+      "source_sha256": "2616cb887d182a3f98b98e67dedbbf4b3337911aae9365dcebd3ad759d9d18d3",
+      "status": "passed",
+      "task_identity": "codeclash/robotrumble"
+    },
+    {
+      "generated_config_sha256": "ede2a7d9f7b07bb5be3bf35fdefb19a52ebb253867004321043eef53d592f67e",
+      "original_config_sha256": "ede2a7d9f7b07bb5be3bf35fdefb19a52ebb253867004321043eef53d592f67e",
+      "source_config": "configs/pvp/RobotRumble__claude-sonnet-4-20250514__qwen3-coder-plus-2025-09-23__r15__s250.yaml",
+      "source_sha256": "100b707f08b7d4c1deb4bd0502d2e807e7fb2559c235a60d3fa858f0ef490843",
+      "status": "passed",
+      "task_identity": "codeclash/robotrumble"
+    },
+    {
+      "generated_config_sha256": "4afe13cab084fe411924ca167aaaca2b651ff74b510a4015c7ba67b2e1f201ca",
+      "original_config_sha256": "4afe13cab084fe411924ca167aaaca2b651ff74b510a4015c7ba67b2e1f201ca",
+      "source_config": "configs/pvp/RobotRumble__claude-sonnet-4-5-20250929__gemini-2.5-pro__r15__s250.yaml",
+      "source_sha256": "55ac46b5c81a56769c473e293d57da9029ef844ba0ec094844e5fd3f93a5986e",
+      "status": "passed",
+      "task_identity": "codeclash/robotrumble"
+    },
+    {
+      "generated_config_sha256": "f85d18dd0db204578986e751b77f9aa5d6b98e1009fbc26ccecf798f23c9a480",
+      "original_config_sha256": "f85d18dd0db204578986e751b77f9aa5d6b98e1009fbc26ccecf798f23c9a480",
+      "source_config": "configs/pvp/RobotRumble__claude-sonnet-4-5-20250929__gpt-5-mini__r15__s250.yaml",
+      "source_sha256": "c765ed6159aac654cdc3d15c06d8ee76cfe41e1dfae346a481749e7d22aa4963",
+      "status": "passed",
+      "task_identity": "codeclash/robotrumble"
+    },
+    {
+      "generated_config_sha256": "2690b90f72cdc284046983cc659fa262c78e991d1ca3e615dbafe8b866f13e29",
+      "original_config_sha256": "2690b90f72cdc284046983cc659fa262c78e991d1ca3e615dbafe8b866f13e29",
+      "source_config": "configs/pvp/RobotRumble__claude-sonnet-4-5-20250929__gpt-5__r15__s250.yaml",
+      "source_sha256": "3c7def04a05f01112db954fd1cbf2098d4ea785b560a7cf2c2fe7082073a1044",
+      "status": "passed",
+      "task_identity": "codeclash/robotrumble"
+    },
+    {
+      "generated_config_sha256": "7eb30f8d7d3850625c0fc01135cabd50be6eeacff83f594ecdf29cc6de2a7df2",
+      "original_config_sha256": "7eb30f8d7d3850625c0fc01135cabd50be6eeacff83f594ecdf29cc6de2a7df2",
+      "source_config": "configs/pvp/RobotRumble__claude-sonnet-4-5-20250929__grok-code-fast-1__r15__s250.yaml",
+      "source_sha256": "26cc1550e76f63afbc46fdbe9fcdc6696eab58cdc1d6325e926b6400ef723cee",
+      "status": "passed",
+      "task_identity": "codeclash/robotrumble"
+    },
+    {
+      "generated_config_sha256": "5e8046a1477adeb4af685e6935970b8a26e63d58afc96f52f8f21e9c17cff4d6",
+      "original_config_sha256": "5e8046a1477adeb4af685e6935970b8a26e63d58afc96f52f8f21e9c17cff4d6",
+      "source_config": "configs/pvp/RobotRumble__claude-sonnet-4-5-20250929__o3__r15__s250.yaml",
+      "source_sha256": "f9b19d8d9e49237312207de285956c085ad56fe4707f8a26d855e02ec7c53257",
+      "status": "passed",
+      "task_identity": "codeclash/robotrumble"
+    },
+    {
+      "generated_config_sha256": "6179c9902124bb566a2d4e83c0685fa56d84462c82b7a7b746530846bbee2975",
+      "original_config_sha256": "6179c9902124bb566a2d4e83c0685fa56d84462c82b7a7b746530846bbee2975",
+      "source_config": "configs/pvp/RobotRumble__claude-sonnet-4-5-20250929__qwen3-coder-plus-2025-09-23__r15__s250.yaml",
+      "source_sha256": "4b70c598cf21031c5da193d21777e2390697f405ed39d15793216b17c9256d47",
+      "status": "passed",
+      "task_identity": "codeclash/robotrumble"
+    },
+    {
+      "generated_config_sha256": "5010e5697447328b5210ed8feb44cbb29b5f6f4753c06467efbbbdac6a6bc4b8",
+      "original_config_sha256": "5010e5697447328b5210ed8feb44cbb29b5f6f4753c06467efbbbdac6a6bc4b8",
+      "source_config": "configs/pvp/RobotRumble__gemini-2.5-pro__gpt-5-mini__r15__s250.yaml",
+      "source_sha256": "f005be901b28255d785ae3c442d7dca4d8f73ecef56ad04359ff68e147fc074c",
+      "status": "passed",
+      "task_identity": "codeclash/robotrumble"
+    },
+    {
+      "generated_config_sha256": "ddbee8374b754d52df688650c5052254a59a36eb2e5801ccc8c5af43bd5edb73",
+      "original_config_sha256": "ddbee8374b754d52df688650c5052254a59a36eb2e5801ccc8c5af43bd5edb73",
+      "source_config": "configs/pvp/RobotRumble__gemini-2.5-pro__gpt-5__r15__s250.yaml",
+      "source_sha256": "816cf47a4d26dc39d4551d18b777a575f4a0109d81babd19bed7035382835ea9",
+      "status": "passed",
+      "task_identity": "codeclash/robotrumble"
+    },
+    {
+      "generated_config_sha256": "c8e0c771dcf7372836a3fe8ce671852e7d84eb54c610d60f5cd6abb675427d93",
+      "original_config_sha256": "c8e0c771dcf7372836a3fe8ce671852e7d84eb54c610d60f5cd6abb675427d93",
+      "source_config": "configs/pvp/RobotRumble__gemini-2.5-pro__grok-code-fast-1__r15__s250.yaml",
+      "source_sha256": "5cbbd413c250a728b8160d3f2f13153d23deb3f3e9df033b0dd71e02fd72ced0",
+      "status": "passed",
+      "task_identity": "codeclash/robotrumble"
+    },
+    {
+      "generated_config_sha256": "04cd3c084fdf60580b3220310cadf759f79dcc379dc880807e2ada62abb593b5",
+      "original_config_sha256": "04cd3c084fdf60580b3220310cadf759f79dcc379dc880807e2ada62abb593b5",
+      "source_config": "configs/pvp/RobotRumble__gemini-2.5-pro__o3__r15__s250.yaml",
+      "source_sha256": "de30809d2e628854bce72a33319f9273d87b497c4d4189eb75d9abc3ce12b21a",
+      "status": "passed",
+      "task_identity": "codeclash/robotrumble"
+    },
+    {
+      "generated_config_sha256": "a0494b421fda0da4f4f488eec960866a5e1dea09d3753e4469b9a32407bd149c",
+      "original_config_sha256": "a0494b421fda0da4f4f488eec960866a5e1dea09d3753e4469b9a32407bd149c",
+      "source_config": "configs/pvp/RobotRumble__gemini-2.5-pro__qwen3-coder-plus-2025-09-23__r15__s250.yaml",
+      "source_sha256": "7c16cfb176314ba0f5e0a545a8ed82a842515819f6d0a5822822be9c4e443ac4",
+      "status": "passed",
+      "task_identity": "codeclash/robotrumble"
+    },
+    {
+      "generated_config_sha256": "1382ce876cc430acffa56b60a5dfdc8a44d3f6c447d4884c2475ccd52b9d3bdc",
+      "original_config_sha256": "1382ce876cc430acffa56b60a5dfdc8a44d3f6c447d4884c2475ccd52b9d3bdc",
+      "source_config": "configs/pvp/RobotRumble__gpt-5-mini__grok-code-fast-1__r15__s250.yaml",
+      "source_sha256": "bbb51371543f5cba6d4699f8abe4897d3c5997bfdf640a66fdcaaffee2d5ad0c",
+      "status": "passed",
+      "task_identity": "codeclash/robotrumble"
+    },
+    {
+      "generated_config_sha256": "a88fc7ee62af5059dad1b203c66f1272663398240b370afa6a58c319a0d61be8",
+      "original_config_sha256": "a88fc7ee62af5059dad1b203c66f1272663398240b370afa6a58c319a0d61be8",
+      "source_config": "configs/pvp/RobotRumble__gpt-5-mini__o3__r15__s250.yaml",
+      "source_sha256": "e9682ac0e9c3ee34a045eca8bec0ec9a4a08570445f51ff8c5744f0f158120d2",
+      "status": "passed",
+      "task_identity": "codeclash/robotrumble"
+    },
+    {
+      "generated_config_sha256": "514e25c82cff1b685cb333b15328e2fed8e4b804e7642990c28337460a993371",
+      "original_config_sha256": "514e25c82cff1b685cb333b15328e2fed8e4b804e7642990c28337460a993371",
+      "source_config": "configs/pvp/RobotRumble__gpt-5-mini__qwen3-coder-plus-2025-09-23__r15__s250.yaml",
+      "source_sha256": "53d7a4f2822fdc6abdd6cff38a30d9c0ea27e080d2d22cacdf09aa741f71286a",
+      "status": "passed",
+      "task_identity": "codeclash/robotrumble"
+    },
+    {
+      "generated_config_sha256": "775f35b2d1db602afc4eee88f04d5b2b82eee109bd026eb349ffee0472cfc0e0",
+      "original_config_sha256": "775f35b2d1db602afc4eee88f04d5b2b82eee109bd026eb349ffee0472cfc0e0",
+      "source_config": "configs/pvp/RobotRumble__gpt-5__gpt-5-mini__r15__s250.yaml",
+      "source_sha256": "99d44a18d971042a149a7ab0faa1a0c21ffd0eef3bd7faea7dafad94d3ce3d5f",
+      "status": "passed",
+      "task_identity": "codeclash/robotrumble"
+    },
+    {
+      "generated_config_sha256": "1c1a095f5e889bc75fc9331299aaaf2bbf01fe744eb3246fb72ede0b83d5be8e",
+      "original_config_sha256": "1c1a095f5e889bc75fc9331299aaaf2bbf01fe744eb3246fb72ede0b83d5be8e",
+      "source_config": "configs/pvp/RobotRumble__gpt-5__grok-code-fast-1__r15__s250.yaml",
+      "source_sha256": "3f699e621f2227b00e635d99064f10ac6c05fe8d94dde70035b5f852503f7391",
+      "status": "passed",
+      "task_identity": "codeclash/robotrumble"
+    },
+    {
+      "generated_config_sha256": "3eefabd7e2d0cc93d5cef4ffd6913a764fddf6d69701448fde3583c82891f185",
+      "original_config_sha256": "3eefabd7e2d0cc93d5cef4ffd6913a764fddf6d69701448fde3583c82891f185",
+      "source_config": "configs/pvp/RobotRumble__gpt-5__o3__r15__s250.yaml",
+      "source_sha256": "3401d0a87714c5cd4a622ec21d178c9fd3bc31beb653925c8f03ca9c6eb60f1f",
+      "status": "passed",
+      "task_identity": "codeclash/robotrumble"
+    },
+    {
+      "generated_config_sha256": "f166241e064be6944f2807cdf542078d50b591a15b05e6d8a20e2fd6c49d7bf7",
+      "original_config_sha256": "f166241e064be6944f2807cdf542078d50b591a15b05e6d8a20e2fd6c49d7bf7",
+      "source_config": "configs/pvp/RobotRumble__gpt-5__qwen3-coder-plus-2025-09-23__r15__s250.yaml",
+      "source_sha256": "445d1560e86b2b7006d42b6a0917e19ea668d6d9da667fe15f36d19421ddb033",
+      "status": "passed",
+      "task_identity": "codeclash/robotrumble"
+    },
+    {
+      "generated_config_sha256": "0c8918eaef7deaf815443c04016e806ea9b1c99cc5ee703aa635e1ac4f0ab3cb",
+      "original_config_sha256": "0c8918eaef7deaf815443c04016e806ea9b1c99cc5ee703aa635e1ac4f0ab3cb",
+      "source_config": "configs/pvp/RobotRumble__grok-code-fast-1__o3__r15__s250.yaml",
+      "source_sha256": "63831c2ac726b78d01c4ae4bf679de238e178b2724f62afc4a2effe480793af9",
+      "status": "passed",
+      "task_identity": "codeclash/robotrumble"
+    },
+    {
+      "generated_config_sha256": "6c715490f9e0e10c4c22c93d5ab9806c1de7ef9c66f2b01a0ea2c52af6582309",
+      "original_config_sha256": "6c715490f9e0e10c4c22c93d5ab9806c1de7ef9c66f2b01a0ea2c52af6582309",
+      "source_config": "configs/pvp/RobotRumble__grok-code-fast-1__qwen3-coder-plus-2025-09-23__r15__s250.yaml",
+      "source_sha256": "fb954cb683076a4b9c415e5adf70eb03a6c831a119a9a72864eeaea8d27f833f",
+      "status": "passed",
+      "task_identity": "codeclash/robotrumble"
+    },
+    {
+      "generated_config_sha256": "9df9f753cacc2a2699eb6ed87841a59b7d28c87cfcf5277c3223b8b5f85775a0",
+      "original_config_sha256": "9df9f753cacc2a2699eb6ed87841a59b7d28c87cfcf5277c3223b8b5f85775a0",
+      "source_config": "configs/pvp/RobotRumble__o3__qwen3-coder-plus-2025-09-23__r15__s250.yaml",
+      "source_sha256": "e56846f1b8dc032227144d513075cd5d15faf3b15c0196fa1780205556aa68c5",
+      "status": "passed",
+      "task_identity": "codeclash/robotrumble"
+    }
+  ],
+  "counts": {
+    "by_arena": {
+      "battlesnake": 28,
+      "corewar": 28,
+      "halite": 28,
+      "huskybench": 28,
+      "robocode": 28,
+      "robotrumble": 28
+    },
+    "passed_configs": 168,
+    "published_configs": 168
+  },
+  "execution": {
+    "PyYAML": "6.0.3",
+    "command": [
+      "/Users/harshang/Documents/Codex/2026-11-13/sheetmetal-1u-chassis-flatpattern/work/harbor-index-adapters/../harbor-venv/bin/python",
+      "/Users/harshang/Documents/Codex/2026-11-13/sheetmetal-1u-chassis-flatpattern/work/harbor-index-adapters/src/codeclash/scripts/check_published_configs.py",
+      "--upstream-repo",
+      "/Users/harshang/Documents/Codex/2026-11-13/sheetmetal-1u-chassis-flatpattern/work/CodeClash",
+      "--output-dir",
+      "/Users/harshang/Documents/Codex/2026-11-13/sheetmetal-1u-chassis-flatpattern/work/codeclash-rr-hardening/config/published-portable-a1",
+      "--report",
+      "/Users/harshang/Documents/Codex/2026-11-13/sheetmetal-1u-chassis-flatpattern/work/harbor-index-adapters/src/codeclash/validation/configuration-coverage.json"
+    ],
+    "docker_calls": 0,
+    "harbor": "0.23.0",
+    "model_api_calls": 0,
+    "python": "3.12.13",
+    "timestamp_utc": "2026-11-30T08:39:21.270175+00:00"
+  },
+  "native_include_resolver_sha256": "0491fe6d4ecaadfb64676aa15c7542f738df1316471b5270463c31f325a73a8a",
+  "reproduction": {
+    "command": "/path/to/harbor-venv/bin/python src/codeclash/scripts/check_published_configs.py --upstream-repo /path/to/CodeClash --output-dir /fresh/path/generated-configs --report /fresh/path/configuration-coverage.json",
+    "prerequisites": "Install this adapter and Harbor in the Harbor environment; provide the clean pinned native checkout. Keep native CodeClash installed in a separate environment.",
+    "working_directory": "Repository root"
+  },
+  "schema_version": 1,
+  "scope": "Published PvP generation, original config fidelity and Harbor task parsing; not execution or parity",
+  "source_sha256": {
+    "adapter.py": "c769beb621a6997e0c70263faa83a9314be57b0c92f3f629246e34e55a2720b1",
+    "catalog.json": "0598abe7b36dc974e082cbc3f249eea95600da0a8e802ce486958bf712375372",
+    "configuration.py": "0d711830d7b32ef79153f0c0d533f0fbf41ee799fef6668d0df6da72b7d18d0c",
+    "contract.py": "ad6d2376d3e6832bb9362b1c4472413fdaabda465d8695514617df80c606b8ff",
+    "main.py": "6c7ad35931154af93647a35b699810cb3768b0cdee766f4f4b96630e4d8dd029"
+  },
+  "source_unchanged_during_check": true,
+  "status": "passed",
+  "upstream_commit": "f0694c64ecf6abfca2bc867bad2de9333fef5be8"
+}

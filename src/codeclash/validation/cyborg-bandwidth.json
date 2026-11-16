@@ -1,0 +1,425 @@
+{
+  "method": "Offline tests of the original five-step, eight-drone diagnostic against the unchanged Sleep starter. One untouched baseline round and three scored rounds in Harbor. Only the copied-send experiment changes the bandwidth decision, on a disposable copy outside the grader.",
+  "codeclash_commit": "f0694c64ecf6abfca2bc867bad2de9333fef5be8",
+  "simulator_commit": "a2d03f99e587af153ae0ac50fb94ba6272e4fff2",
+  "docker_image_id": "sha256:115a657686f8cb7efe3dc7d2aa47f6c6cadf40420e086a361d2e9f9d29556435",
+  "native_mapping": {
+    "blue_actions_sha256": "b1f68069d68f704234fa07a6f49bdf791e484262182ef9eba05a89fbc13466a4",
+    "patch_sha256": "f60db86efe7fbe05d7c5636a04d99048ca5ecdda2e59b4b2a31438cf98712a75",
+    "referee_sha256": "9a1cb11217f74410878533577fed9ac211bad5a20786204304545a54ad89bc9b",
+    "upstream_tree": "67426b9a3c9973b600626b0989ed877b3bc220f1",
+    "workspace_tree": "76c4a35e9085348a364c35360f8ff64afdb0aff0"
+  },
+  "reference_source_sha256": "513e240e3841783b1383706bab9a41760623a7a68606508c48821ed6274c3e4b",
+  "native_cli_sha256": "ad47f5705591ee282f4cfa9bfe964a6b62e0362a5bf8b22359ccd4ba91f0bccc",
+  "stock_harbor_trials": {
+    "nop": {
+      "trial_id": "96c5f6f2-6733-4f4a-81bd-bd7f4d8bd270",
+      "reward": 0,
+      "result_sha256": "064473438a3e87215a427f9363fece146e19fbac4aea70f52da6c03d6f3edf14",
+      "verifier_sha256": "b9b30df3722ee82afa02a56fae4d5613e62529076de19d5bc163cd5656e4e56b"
+    },
+    "oracle": {
+      "trial_id": "a243c298-f9d5-4f8a-90fc-9f4ffe9430f3",
+      "reward": 0,
+      "result_sha256": "f49a34eb420691f0574912534333ec52e1d980cf19755f1d61af3d9565293667",
+      "verifier_sha256": "cd1d78836ddd26fa06df9dd7186c6ee1b76e786caf67d6d8f17483b179757200"
+    }
+  },
+  "rounds": [
+    {
+      "round": 0,
+      "winner": "Tie",
+      "native_scores": {
+        "alpha": -25.5,
+        "beta": -25.5
+      },
+      "paired_episode_seeds": [
+        4100,
+        4101
+      ],
+      "native_scores_steps_and_decisions_match_harbor": true,
+      "archive_sha256": "992a6119beab147676504b37a6c515567784e4ffa1f6dddc9039938f982890a7"
+    },
+    {
+      "round": 1,
+      "winner": "Tie",
+      "native_scores": {
+        "alpha": -37.0,
+        "beta": -37.0
+      },
+      "paired_episode_seeds": [
+        4102,
+        4103
+      ],
+      "native_scores_steps_and_decisions_match_harbor": true,
+      "archive_sha256": "ef17478332f1ffe41a013573d38af7ec4990749b16fbab8ee12ead00c51bb737"
+    },
+    {
+      "round": 2,
+      "winner": "Tie",
+      "native_scores": {
+        "alpha": -24.5,
+        "beta": -24.5
+      },
+      "paired_episode_seeds": [
+        4104,
+        4105
+      ],
+      "native_scores_steps_and_decisions_match_harbor": true,
+      "archive_sha256": "f60f8a758d3e6dd568b51987399fa25c9afb965eca156334387a34f126320ace"
+    },
+    {
+      "round": 3,
+      "winner": "Tie",
+      "native_scores": {
+        "alpha": -18.5,
+        "beta": -18.5
+      },
+      "paired_episode_seeds": [
+        4106,
+        4107
+      ],
+      "native_scores_steps_and_decisions_match_harbor": true,
+      "archive_sha256": "28b7b70ec3c0ae2ac9f6a1e92873d8accee13953be239d80f88aa4c7822eae42"
+    }
+  ],
+  "no_model_calls": true,
+  "forensic_trace": {
+    "original_scored_seeds": [
+      4102,
+      4103,
+      4104,
+      4105,
+      4106,
+      4107
+    ],
+    "events": [
+      {
+        "seed": 4104,
+        "step": 4,
+        "sender": "green_agent_0",
+        "admitted_result": "FALSE",
+        "native_reason": "protected_session_on_route",
+        "native_send_return_line": 43,
+        "capacity": 100,
+        "peak_observed_affected_radio_load": 310,
+        "active_public_process_alerts": 0
+      },
+      {
+        "seed": 4104,
+        "step": 4,
+        "sender": "green_agent_1",
+        "admitted_result": "FALSE",
+        "native_reason": "protected_session_on_route",
+        "native_send_return_line": 43,
+        "capacity": 100,
+        "peak_observed_affected_radio_load": 310,
+        "active_public_process_alerts": 0
+      },
+      {
+        "seed": 4104,
+        "step": 4,
+        "sender": "green_agent_6",
+        "admitted_result": "FALSE",
+        "native_reason": "protected_session_on_route",
+        "native_send_return_line": 43,
+        "capacity": 100,
+        "peak_observed_affected_radio_load": 310,
+        "active_public_process_alerts": 0
+      },
+      {
+        "seed": 4104,
+        "step": 4,
+        "sender": "green_agent_7",
+        "admitted_result": "FALSE",
+        "native_reason": "protected_session_on_route",
+        "native_send_return_line": 43,
+        "capacity": 100,
+        "peak_observed_affected_radio_load": 310,
+        "active_public_process_alerts": 0
+      },
+      {
+        "seed": 4104,
+        "step": 5,
+        "sender": "green_agent_0",
+        "admitted_result": "FALSE",
+        "native_reason": "protected_session_on_route",
+        "native_send_return_line": 43,
+        "capacity": 100,
+        "peak_observed_affected_radio_load": 404,
+        "active_public_process_alerts": 0
+      }
+    ],
+    "unmodified_positive_send_controls": 12,
+    "matches_public_transcripts_with_tracing_disabled": 12,
+    "independent_starter_reproducer": "scripts/replay_cyborg_bandwidth.py",
+    "independent_starter_reproducer_sha256": "c7168af38131f524c62ca19836bd1c9ea64acc9914b3e827922fb85c4d71d5a5",
+    "full_trace_sha256": "3195f4d70072a39797a632ef3adfe0b5f97a5938b95deea12398d6f878ea0c26"
+  },
+  "per_world_sleep_or_cleanup_controls": [
+    {
+      "change_step": 3,
+      "assignments_of_sleep_or_cleanup": 256,
+      "comparisons": {
+        "same_native_load_every_step": 256,
+        "same_five_drop_events": 256,
+        "same_all_friendly_failures_every_step": 256,
+        "same_all_step_rewards": 256
+      }
+    },
+    {
+      "change_step": 4,
+      "assignments_of_sleep_or_cleanup": 128,
+      "comparisons": {
+        "same_native_load_every_step": 128,
+        "same_five_drop_events": 128,
+        "same_all_friendly_failures_every_step": 128,
+        "same_all_step_rewards": 128
+      }
+    },
+    {
+      "change_step": 5,
+      "assignments_of_sleep_or_cleanup": 128,
+      "comparisons": {
+        "same_native_load_every_step": 128,
+        "same_five_drop_events": 128,
+        "same_all_friendly_failures_every_step": 128,
+        "same_all_step_rewards": 128
+      }
+    }
+  ],
+  "predecision_maintenance_opportunities": {
+    "reference": {
+      "decisions": 229,
+      "nodes_with_existing_traffic_filter": 0,
+      "nodes_with_eligible_local_session": 1
+    },
+    "starter": {
+      "decisions": 229,
+      "nodes_with_existing_traffic_filter": 0,
+      "nodes_with_eligible_local_session": 1
+    }
+  },
+  "unconditional_local_cleanup": {
+    "official": {
+      "wins": 0,
+      "ties": 6,
+      "losses": 0,
+      "sum_difference": 0.0
+    },
+    "held_out": {
+      "wins": 0,
+      "ties": 128,
+      "losses": 0,
+      "sum_difference": 0.0
+    },
+    "held_out_range": [
+      9800,
+      9927
+    ]
+  },
+  "candidate_tests": {
+    "protocol": {
+      "scenario": {
+        "drones": 8,
+        "steps": 5,
+        "opponent": "unchanged Sleep",
+        "defender_inputs": [
+          "public observation vector",
+          "discrete action-space size"
+        ]
+      },
+      "development_inclusive": [
+        9000,
+        9095
+      ],
+      "confirmation_inclusive": [
+        12000,
+        12191
+      ],
+      "scored_inclusive": [
+        4102,
+        4107
+      ],
+      "baseline_only": [
+        4100,
+        4101
+      ],
+      "hypotheses": {
+        "alert_followup": "A visible process alert that precedes a removable local session may justify retrying cleanup on the following two ticks.",
+        "relay_loss": "A previously connected three-or-more-neighbor relay losing a direct neighbor triggers a local session sweep now and a tick later, to preserve availability.",
+        "periodic": "A regular maintenance cycle every other step may catch a local session before it receives a visible alert.",
+        "always": "Upper-frequency preventive cleanup control."
+      },
+      "retention": "Keep unchanged reference unless a candidate earns more scored-round wins than the starter AND improves independently on held-out worlds. Preserve all unsuccessful results.",
+      "source_changes_after_freeze": false
+    },
+    "frozen_inputs_sha256": {
+      "preregister.json": "d13aeded000fa1daccd7d02421705ff480786c0f2479b00e27b312012f1967e3",
+      "screen.py": "dda0c0e1c98ec11f341c1053b2e4f1a06d164c7b6e237cdf47601a9c14cad1c4",
+      "policies.py": "b8db136201c6d3b155051b69c92b1b31cdcb4d217b5a7676aeb132c15c36ee17"
+    },
+    "cohorts": {
+      "development": {
+        "seed_range": [
+          9000,
+          9095
+        ],
+        "episode_count": 96,
+        "raw_sha256": "bf080a5404e6ac9f4b4e03858a1ac98c5bcb19cff87f3320e6ae8e2d92d1e9eb",
+        "policies": {
+          "alert_followup": {
+            "wins": 0,
+            "ties": 96,
+            "losses": 0,
+            "identical_rewards_at_every_step": 96
+          },
+          "relay_loss": {
+            "wins": 0,
+            "ties": 96,
+            "losses": 0,
+            "identical_rewards_at_every_step": 96
+          },
+          "periodic": {
+            "wins": 0,
+            "ties": 96,
+            "losses": 0,
+            "identical_rewards_at_every_step": 96
+          },
+          "always": {
+            "wins": 0,
+            "ties": 96,
+            "losses": 0,
+            "identical_rewards_at_every_step": 96
+          }
+        }
+      },
+      "confirmation": {
+        "seed_range": [
+          12000,
+          12191
+        ],
+        "episode_count": 192,
+        "raw_sha256": "b08b2c43293ec406e086855803dfa83ab4774d4d4b4560a33ab19fa41e19f6c3",
+        "policies": {
+          "alert_followup": {
+            "wins": 0,
+            "ties": 192,
+            "losses": 0,
+            "identical_rewards_at_every_step": 192
+          },
+          "relay_loss": {
+            "wins": 0,
+            "ties": 192,
+            "losses": 0,
+            "identical_rewards_at_every_step": 192
+          },
+          "periodic": {
+            "wins": 0,
+            "ties": 192,
+            "losses": 0,
+            "identical_rewards_at_every_step": 192
+          },
+          "always": {
+            "wins": 0,
+            "ties": 192,
+            "losses": 0,
+            "identical_rewards_at_every_step": 192
+          }
+        }
+      },
+      "scored": {
+        "seed_range": [
+          4102,
+          4107
+        ],
+        "episode_count": 6,
+        "raw_sha256": "95103a5c358725b6a285ee524689d79a71110ab4cd9264937b2494d4807d4398",
+        "policies": {
+          "alert_followup": {
+            "wins": 0,
+            "ties": 6,
+            "losses": 0,
+            "identical_rewards_at_every_step": 6
+          },
+          "relay_loss": {
+            "wins": 0,
+            "ties": 6,
+            "losses": 0,
+            "identical_rewards_at_every_step": 6
+          },
+          "periodic": {
+            "wins": 0,
+            "ties": 6,
+            "losses": 0,
+            "identical_rewards_at_every_step": 6
+          },
+          "always": {
+            "wins": 0,
+            "ties": 6,
+            "losses": 0,
+            "identical_rewards_at_every_step": 6
+          }
+        }
+      },
+      "baseline": {
+        "seed_range": [
+          4100,
+          4101
+        ],
+        "episode_count": 2,
+        "raw_sha256": "95103a5c358725b6a285ee524689d79a71110ab4cd9264937b2494d4807d4398",
+        "policies": {
+          "alert_followup": {
+            "wins": 0,
+            "ties": 2,
+            "losses": 0,
+            "identical_rewards_at_every_step": 2
+          },
+          "relay_loss": {
+            "wins": 0,
+            "ties": 2,
+            "losses": 0,
+            "identical_rewards_at_every_step": 2
+          },
+          "periodic": {
+            "wins": 0,
+            "ties": 2,
+            "losses": 0,
+            "identical_rewards_at_every_step": 2
+          },
+          "always": {
+            "wins": 0,
+            "ties": 2,
+            "losses": 0,
+            "identical_rewards_at_every_step": 2
+          }
+        }
+      }
+    }
+  },
+  "conclusion": "All five bandwidth-rejected friendly transmissions still failed when separately admitted in their original pre-execution states. Each reached the native session check on its route. The four new candidate policies tied the starter. No change to the released reference or reward criteria was justified by these tests.",
+  "public_peer_session_signal": {
+    "warning": "Records only clearly visible peer positions. A zero coordinate pair can also mean a missing observation.",
+    "totals_by_world_range": {
+      "4102-4107": {
+        "visible0": 959,
+        "visible1": 0,
+        "both_visible": 611,
+        "session_loss": 0,
+        "session_gain": 0,
+        "ambiguous_zero_position": 644
+      },
+      "14000-14127": {
+        "visible0": 16428,
+        "visible1": 0,
+        "both_visible": 9126,
+        "session_loss": 0,
+        "session_gain": 0,
+        "ambiguous_zero_position": 18397
+      }
+    },
+    "sha256": "2ee6e8696c9c1f67c93c36a34536e0bfb6234c57ced889e7192923a80c9a2a51"
+  }
+}
