@@ -1,4 +1,5 @@
 version = "1.0"
+artifacts = ["/workspace/eval_answer.json"]
 
 [task]
 name = "{task_name}"
@@ -14,6 +15,7 @@ source_dataset = "openai/genebench-pro-public-package"
 source_revision = "{source_revision}"
 
 [verifier]
+environment_mode = "separate"
 timeout_sec = 120.0
 user = "root"
 

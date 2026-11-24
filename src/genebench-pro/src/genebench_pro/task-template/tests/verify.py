@@ -1,33 +1,28 @@
 """Evaluate the submitted answer with the upstream reference grader."""
 
 import json
+import sys
 from pathlib import Path
 from runpy import run_path
 
-# Isolated Python ignores agent-controlled environment and import directories.
-evaluate = run_path(str(Path(__file__).with_name("reference_grader.py")))["evaluate"]
 
-
-def main() -> int:
+def grade() -> bool:
     config = json.loads(Path("/tests/eval_config.json").read_text())
+    evaluate = run_path("/tests/reference_grader.py")["evaluate"]
     try:
         submission = json.loads(Path("/workspace/eval_answer.json").read_text())
-    except (OSError, UnicodeError, json.JSONDecodeError) as exc:
-        result = {"passed": False, "submission_error": str(exc)}
-    else:
         if not isinstance(submission, dict):
-            result = {"passed": False, "submission_error": "Expected a JSON object"}
-        else:
-            result = evaluate(config, submission)
+            raise ValueError("Expected a JSON object")
+    except (FileNotFoundError, ValueError) as exc:
+        print(f"Invalid eval_answer.json: {exc}")
+        return False
 
-    Path("/logs/verifier/result.json").write_text(
-        json.dumps(result, indent=2, allow_nan=False) + "\n"
-    )
-    passed = result["passed"]
-    Path("/logs/verifier/reward.txt").write_text("1\n" if passed else "0\n")
+    result = evaluate(config, submission)
     print(json.dumps(result, indent=2, allow_nan=False))
-    return 0 if passed else 1
+    return result["passed"]
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    passed = grade()
+    Path(sys.argv[1]).write_text("1\n" if passed else "0\n")
+    raise SystemExit(0 if passed else 1)

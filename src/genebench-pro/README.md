@@ -203,7 +203,7 @@ The adapter is an independent uv project with its own `pyproject.toml`,
   network access using the same cache directory.
 - Docker Desktop has its own virtual-disk capacity. Check that limit as well as
   host free space before building the scientific image.
-- Inspect `jobs/genebench-pro/<job>/<trial>/verifier/result.json` for the original
+- Inspect `jobs/genebench-pro/<job>/<trial>/verifier/test-stdout.txt` for the original
   grader decision and field diagnostics. The source grader's CLI exit code
   alone does not indicate whether a submission passed.
 
