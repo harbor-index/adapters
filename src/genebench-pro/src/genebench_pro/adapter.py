@@ -154,7 +154,7 @@ class GeneBenchProAdapter:
             target = destination / "environment" / relative
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(input_file, target)
-            input_paths.append(f"- `/workspace/{relative}`")
+            input_paths.append(f"- `{relative}`")
 
         upstream_id = problem["eval_id"]
         task_config = destination / "task.toml"

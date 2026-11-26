@@ -162,9 +162,8 @@ belong to the next step of the contribution guide.
   data and the reference grader checks final answer fields. The adapter retains
   the actual released prompts and grader behavior. Reasoning content is not
   scored.
-- **Output-path instruction:** the only appended instruction identifies the
-  workspace, permitted input paths, available tools and required answer file.
-  The original scientific prompt remains intact.
+- **Task instructions:** Both the GitHub fork and the Harbor adapter append the
+  input paths and the `eval_answer.json` output location to the released prompt.
 - **Published documentation checksums:** `checksums.sha256` contains stale
   hashes for the README and MIT license at this revision. All ten configs, all
   50 inputs, the manifest and grader match their published hashes. The license
