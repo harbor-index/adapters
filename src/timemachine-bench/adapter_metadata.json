@@ -1,0 +1,46 @@
+[
+  {
+    "adapter_name": "timemachine-bench",
+    "adapter_builders": ["Junhao Liu (junhaoliu2023@gmail.com)"],
+    "original_benchmark": [
+      {
+        "split": "verified",
+        "size": 100,
+        "harness": "agent",
+        "supported_agents": ["timemachine-agent@9928dbf"],
+        "adaptable": true,
+        "notes": "Human-verified subset with gold patches (benchmark/data/v1/timemachine-bench-verified.jsonl at tohoku-nlp/timemachine-bench@9928dbf). The upstream baseline agent is a LangGraph tool-calling loop (agents/src/main/solve_openai.py, solve_bedrock.py); metrics are pass@1 and prec@1."
+      },
+      {
+        "split": "full",
+        "size": 1145,
+        "harness": "agent",
+        "supported_agents": ["timemachine-agent@9928dbf"],
+        "adaptable": false,
+        "notes": "Automatically constructed set; records have no gold_patch, so no oracle solution exists."
+      },
+      {
+        "split": "random",
+        "size": 100,
+        "harness": "agent",
+        "supported_agents": ["timemachine-agent@9928dbf"],
+        "adaptable": false,
+        "notes": "Random sample of the full set; records have no gold_patch, so no oracle solution exists."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "verified",
+        "adapted_benchmark_size": 100,
+        "parity_benchmark_size": 10,
+        "parity_sampling_rate": 0.1,
+        "registry_benchmark_size": 100,
+        "added_agents": ["timemachine-agent@upstream-9928dbf"],
+        "parity_matching_agents": ["timemachine-agent@upstream-9928dbf+gpt-5-mini-2025-08-07"],
+        "parity_unmatching_agents": ["None"],
+        "parity_costs": "$5",
+        "notes": "Parity with the upstream baseline agent ported as timemachine-agent on the 10-task stratified subset (--split parity), 3 runs per side: pass@1 83.33 ± 3.33 (original) vs 86.67 ± 3.33 (Harbor), prec@1 48.98 ± 2.37 vs 49.73 ± 5.06. Cost: about $4.85 for the 6 runs at Azure gpt-5-mini list prices ($0.25 / $2.00 per 1M input / output tokens, no cache discount; 10.2M input and 1.15M output tokens). Reward is upstream pass@1 (test script exit status); prec@1 is reported per trial in verifier/metrics.json. Oracle 100/100 and nop 0/100 on Harbor 0.27.0 (linux/amd64). Standard agent check (Harbor only): codex@0.169.0 + gpt-5-mini on the 10 parity tasks, one run: 9/10."
+      }
+    ]
+  }
+]
