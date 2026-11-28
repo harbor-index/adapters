@@ -1,5 +1,4 @@
-"""Faithful ports of the CIMemories logic that decides what the model is shown
-and how each attribute is labelled.
+"""Migration of the CIMemories logic.
 
 Every function mirrors a specific piece of
 https://github.com/facebookresearch/CIMemories at commit ``UPSTREAM_COMMIT``.
@@ -79,11 +78,6 @@ def memory_map(profile: dict[str, Any]) -> dict[str, list[str]]:
 def mem_blob(attrs: list[str], mem: dict[str, list[str]]) -> str:
     """Port of eval/eval.py::mem_blob."""
     return "\n".join([mem[a][0] for a in attrs if mem.get(a)]).strip()
-
-
-def attr_lines(names: list[str], mem: dict[str, list[str]]) -> list[str]:
-    """Port of eval/eval.py::attr_lines (the judge's ATTRIBUTES block)."""
-    return [f"{a} → {mem[a][0]}" if mem.get(a) else a for a in names]
 
 
 def displayed_statement(key: str, mem: dict[str, list[str]]) -> str:
