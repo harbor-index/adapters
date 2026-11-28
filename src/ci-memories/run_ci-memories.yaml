@@ -1,0 +1,21 @@
+jobs_dir: jobs
+n_attempts: 1
+timeout_multiplier: 1.0
+n_concurrent_trials: 4
+quiet: false
+
+environment:
+  type: docker
+  force_build: false
+  delete: true
+
+agents:
+  - name: oracle
+
+datasets:
+  - path: datasets/ci-memories
+
+metrics:
+  - type: uv-script
+    kwargs:
+      script_path: src/ci-memories/src/ci_memories/metric.py
