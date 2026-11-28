@@ -15,7 +15,7 @@ def main() -> None:
     parser.add_argument("--task-ids", nargs="+", default=None,
                         help="Only generate these task IDs (upstream id or short name, e.g. repo)")
     parser.add_argument("--split", choices=("full", "lite", "parity"), default="full",
-                        help="full: every adapted task; lite/parity: the AgentSWE-Lite tasks")
+                        help="full: every adapted task; lite: the AgentSWE-Lite tasks; parity: the parity subset")
     parser.add_argument("--profile", default=DEFAULT_PROFILE,
                         help=f"Upstream configuration profile whose overlays are applied (default: {DEFAULT_PROFILE})")
     parser.add_argument("--upstream-dir", type=Path, default=None,

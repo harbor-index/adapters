@@ -28,6 +28,9 @@ SUPPORTED_TASKS = (
     "scientific-pdf-translation",
     "evidence-grounded-document-qa",
 )
+# repository-bug-repair's verifier sandboxes the repository tests with Landlock, which needs Linux 5.13+ on the
+# Docker host; parity runs on the other adapted tasks.
+PARITY_TASKS = ("database-analytics", "scientific-pdf-translation", "evidence-grounded-document-qa")
 AUTHORS = ("Jiahao Wang", "Hongjin Qian", "Yuyang Hu", "Jiajun Zhang", "Zheng Liu")
 TRUSTED_BROWSER_FILES = ("runtime-dependencies.manifest.json", "fonts.manifest.json", "assemble.py")
 EVALUATOR_PACKAGES = "curl strace"
@@ -145,7 +148,9 @@ class AgentSWEAdapter:
             data = json.loads(path.read_text(encoding="utf-8"))
             if data["id"] not in SUPPORTED_TASKS:
                 continue
-            if self.split in ("lite", "parity") and not data.get("lite"):
+            if self.split == "lite" and not data.get("lite"):
+                continue
+            if self.split == "parity" and data["id"] not in PARITY_TASKS:
                 continue
             if self.task_ids and data["id"] not in self.task_ids and data["short"] not in self.task_ids:
                 continue

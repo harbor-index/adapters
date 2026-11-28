@@ -186,7 +186,8 @@ Available flags:
 - `--limit` — generate only the first N tasks
 - `--overwrite` — overwrite existing tasks
 - `--task-ids` — only generate these tasks (upstream id or short name, e.g. `repo`)
-- `--split` — `full` (all adapted tasks), `lite` / `parity` (the AgentSWE-Lite tasks)
+- `--split` — `full` (all adapted tasks), `lite` (the AgentSWE-Lite tasks), `parity` (`db`, `pdf`, `qa`; see
+  [Parity](#comparison-with-original-benchmark-parity))
 - `--profile` — upstream configuration profile (default `lite-v1.1`)
 - `--upstream-dir` — use an existing AgentSWE checkout at the pinned commit instead of cloning
 - `--cache-dir` — where the pinned checkout is cloned (default `~/.cache/harbor-agentswe`)
@@ -197,8 +198,12 @@ Parity is in progress.
 
 | Agent | Model | Metric | Number of Runs | Dataset Size | Original Benchmark Performance | Harbor Adapter Performance |
 |-------|-------|--------|------------------|--------------|------------------------------|----------------------------|
-| agentswe-codex@0.144.1 | gpt-6.1-sol | held-out mean score | pending | 3 (Creation Lite) | pending | pending |
+| agentswe-codex@0.144.1 | gpt-6.1-sol | held-out mean score | pending | 3 (`db`, `pdf`, `qa`) | pending | pending |
 
+- **Tasks:** `database-analytics`, `scientific-pdf-translation` and `evidence-grounded-document-qa` (`--split parity`).
+  `repository-bug-repair` is validated with the oracle and `nop` only: its upstream verifier sandboxes the repository
+  tests with Landlock, which needs Linux 5.13 or newer on the Docker host (see
+  [Prerequisites](#installation--prerequisites)).
 - **Configuration (both sides):** Builder Codex 0.144.1 with the AgentSWE-Lite catalog and `gpt-6.1-sol` (effort
   `max`); runtime and judge `deepseek-v4.1-flash-1017` (`lite-v1.1` efforts: runtime `high`, judge `max`); formal
   protocol (10 dev rounds, 6 held-out cases, two cases evaluated at a time) with a 2 h Builder session on both sides
@@ -228,8 +233,8 @@ AGENTSWE_BUILDER_MODEL=gpt-6.1-sol
 AGENTSWE_BUILDER_EFFORT=max
 AGENTSWE_BUILDER_CONTEXT_WINDOW=272000
 EOF
-for task in repo db pdf; do python3 -m agentswe setup $task; done
-for task in repo db pdf; do for seed in 1 2 3; do
+for task in db pdf qa; do python3 -m agentswe setup $task; done
+for task in db pdf qa; do for seed in 1 2 3; do
   AGENTSWE_BUILDER_TIMEOUT_SEC=7200 python3 -m agentswe run $task --builder codex --seed $seed
 done; done
 python3 -m agentswe status
@@ -251,10 +256,10 @@ A run's score is its held-out mean (0–100) on each task; a parity run's score 
 
   | Family | Task (short name) | Lite | Status | Upstream requirements beyond this release |
   |---|---|---|---|---|
-  | Creation | `repository-bug-repair` (`repo`) | ✓ | adapted, parity | — |
+  | Creation | `repository-bug-repair` (`repo`) | ✓ | adapted | — |
   | Creation | `database-analytics` (`db`) | ✓ | adapted, parity | — |
   | Creation | `scientific-pdf-translation` (`pdf`) | ✓ | adapted, parity | — |
-  | Creation | `evidence-grounded-document-qa` (`qa`) | | adapted | — |
+  | Creation | `evidence-grounded-document-qa` (`qa`) | | adapted, parity | — |
   | Creation | `schema-guided-web-extraction` (`schema`) | | planned | Playwright browsers fetched at build time |
   | Creation | `formal-theorem-proving` (`formal`) | | planned | Lean release fetched by upstream setup |
   | Creation | `desktop-gui-automation` (`gui`) | | planned | GUI control plane and model relay services per case |
@@ -285,6 +290,9 @@ A run's score is its held-out mean (0–100) on each task; a parity run's score 
 ## Installation / Prerequisites
 
 - Linux x86-64 host with Docker (Compose ≥ 2.20); about 20 GB of disk per task for images and environments.
+- `repository-bug-repair` needs Linux 5.13 or newer on the Docker host: upstream's verifier runs the repository tests
+  under Landlock and seccomp, and without Landlock every real delivery ends as an evaluator infrastructure error, so
+  its score is withheld. Upstream's `doctor` does not check this.
 - Harbor 0.27.0 (`uv tool install harbor`) or the adapter's `parity` extra:
   ```bash
   cd src/agentswe

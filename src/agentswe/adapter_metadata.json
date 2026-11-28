@@ -41,7 +41,7 @@
           "None"
         ],
         "parity_costs": null,
-        "notes": "Work in progress. Adapted: the Creation tasks of AgentSWE-Lite (repository-bug-repair, database-analytics, scientific-pdf-translation) and evidence-grounded-document-qa; the parity subset is the three Lite tasks. Editing, Optimization and the other Creation tasks are excluded for now (see README)."
+        "notes": "Work in progress. Adapted: the Creation tasks of AgentSWE-Lite (repository-bug-repair, database-analytics, scientific-pdf-translation) and evidence-grounded-document-qa; the parity subset is database-analytics, scientific-pdf-translation and evidence-grounded-document-qa (repository-bug-repair's verifier needs Landlock, Linux 5.13+). The other 21 tasks are planned (see README)."
       }
     ]
   }
