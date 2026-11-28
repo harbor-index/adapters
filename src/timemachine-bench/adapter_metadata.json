@@ -39,7 +39,7 @@
         "parity_matching_agents": ["timemachine-agent@upstream-9928dbf+gpt-5-mini-2025-08-07"],
         "parity_unmatching_agents": ["None"],
         "parity_costs": "$5",
-        "notes": "Parity with the upstream baseline agent ported as timemachine-agent on the 10-task stratified subset (--split parity), 3 runs per side: pass@1 83.33 ± 3.33 (original) vs 86.67 ± 3.33 (Harbor), prec@1 48.98 ± 2.37 vs 49.73 ± 5.06. Cost: about $4.85 for the 6 runs at Azure gpt-5-mini list prices ($0.25 / $2.00 per 1M input / output tokens, no cache discount; 10.2M input and 1.15M output tokens). Reward is upstream pass@1 (test script exit status); prec@1 is reported per trial in verifier/metrics.json."
+        "notes": "Parity with the upstream baseline agent ported as timemachine-agent on the 10-task stratified subset (--split parity), 3 runs per side: pass@1 83.33 ± 3.33 (original) vs 86.67 ± 3.33 (Harbor), prec@1 48.98 ± 2.37 vs 49.73 ± 5.06. Cost: about $4.85 for the 6 runs at Azure gpt-5-mini list prices ($0.25 / $2.00 per 1M input / output tokens, no cache discount; 10.2M input and 1.15M output tokens). Reward is upstream pass@1 (test script exit status); prec@1 is reported per trial in verifier/metrics.json. Oracle 100/100 and nop 0/100 on Harbor 0.27.0 (linux/amd64). Standard agent check (Harbor only): codex@0.169.0 + gpt-5-mini on the 10 parity tasks, one run: 9/10."
       }
     ]
   }

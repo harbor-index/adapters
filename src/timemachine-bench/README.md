@@ -203,8 +203,8 @@ The reported values are mean ± sample SEM across three runs.
 ### Oracle and Other Agents
 
 - **Oracle:** 100/100 at reward 1.0 on Harbor 0.27.0, `linux/amd64` (x86_64), adapter commit `c66d05d`, with 0 exceptions; the environment check matched upstream on all 100 tasks.
-- **Null agent (`nop`):** all 100 tasks; result to be added.
-- **Standard agent (Harbor only):** codex@0.169.0 with gpt-5-mini on the 10 parity tasks; result to be added.
+- **Null agent (`nop`):** 0/100 on all 100 tasks, with 0 exceptions; no task passes without a fix.
+- **Standard agent (Harbor only):** codex@0.169.0 with gpt-5-mini on the 10 parity tasks, one run: 9/10, with 0 exceptions. The one failure (`MycroftAI/mycroft-messagebus-client`) ended its turn before making an edit, so no change was graded.
 
 ### Links
 
@@ -212,7 +212,7 @@ The reported values are mean ± sample SEM across three runs.
 - Original-side parity fork: [yyy1000/timemachine-bench](https://github.com/yyy1000/timemachine-bench/tree/458ab1d9d6dc8fa5ebc36422bb42c685a376c23d).
 - Adapter PR: [harbor-index/adapters#58](https://github.com/harbor-index/adapters/pull/58).
 - Dataset PR: [harbor-framework/harbor-datasets#320](https://github.com/harbor-framework/harbor-datasets/pull/320).
-- Parity results: [Harbor parity-experiments discussion #324](https://huggingface.co/datasets/harborframework/parity-experiments/discussions/324). The central repository exceeded the Hugging Face Hub's 1-million-file limit (HTTP 422), so the actual result bundle is mirrored at [elfgum/timemachine-bench-parity-experiments](https://huggingface.co/datasets/elfgum/timemachine-bench-parity-experiments/tree/6c0516d128714fc5739cee752396ecf7d2009fda/adapters/timemachine-bench).
+- Parity results: [Harbor parity-experiments discussion #324](https://huggingface.co/datasets/harborframework/parity-experiments/discussions/324). The central repository exceeded the Hugging Face Hub's 1-million-file limit (HTTP 422), so the actual result bundle is mirrored at [elfgum/timemachine-bench-parity-experiments](https://huggingface.co/datasets/elfgum/timemachine-bench-parity-experiments/tree/396939c36133bd26ca93bd5dfd6bace3eaeba7a6/adapters/timemachine-bench).
 
 ### Reproducing Parity
 
