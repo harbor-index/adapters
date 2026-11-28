@@ -1,0 +1,31 @@
+# Standard CLI agent on the 150-item parity split, on Daytona (adapted side
+# only; the parity comparison uses ltb-direct). Shows that an agent working in
+# the container can read the instruction and write /app/output/translation.txt.
+#
+#   (from src/last-translation)  uv run last-translation --split parity --output-dir ../../datasets/last-translation-parity
+#   (from the repository root)
+#   export OPENAI_API_KEY=...
+#   export OPENAI_BASE_URL=...
+#   export LTB_JUDGE_MODEL=gpt-6-luna
+#   export DAYTONA_API_KEY=...
+#   uv run --project src/last-translation --extra parity harbor run \
+#     -c src/last-translation/run_last-translation_codex.yaml --job-name codex-parity-run1
+#
+# The agent phase has no network. The harness allows the model endpoint it
+# resolves for the agent (the host of OPENAI_BASE_URL), so Codex reaches the
+# model and nothing else; the reference translations are public online.
+# Web search stays off.
+jobs_dir: jobs
+n_attempts: 1
+n_concurrent_trials: 8
+environment:
+  type: daytona
+  delete: true
+agents:
+  - name: codex
+    model_name: openai/gpt-6-luna
+    kwargs:
+      version: "0.171.0"
+      web_search: disabled
+datasets:
+  - path: datasets/last-translation-parity

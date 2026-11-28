@@ -1,0 +1,26 @@
+[
+  {
+    "adapter_name": "last-translation",
+    "agent": "ltb-direct@1.0.0",
+    "model": "openai/gpt-6-luna",
+    "date": null,
+    "adapted_benchmark_size": 911,
+    "parity_benchmark_size": 150,
+    "number_of_runs": null,
+    "notes": "WIP: parity not run yet. Original side: parity/run_original.py (upstream's prompts, request and scoring at commit dff5868, against the same OpenAI-compatible endpoint). Harbor side: ltb-direct@1.0.0 via run_last-translation_parity.yaml. Judge: gpt-6-luna on both sides (upstream's leaderboard uses google/gemini-3.8-flash).",
+    "original_parity_repo": "https://github.com/zouharvi/last-translation-benchmark/tree/dff586840aa9adb0a7a1b23dc6cd642b0037323a",
+    "adapter_pr": [],
+    "dataset_pr": [],
+    "parity_pr": [],
+    "metrics": [
+      {
+        "benchmark_name": "Last Translation Benchmark (LTBv1-eval)",
+        "metric": "Pass rate (%)",
+        "original": null,
+        "harbor": null,
+        "original_runs": [],
+        "harbor_runs": []
+      }
+    ]
+  }
+]
