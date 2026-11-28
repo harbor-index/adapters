@@ -2,26 +2,54 @@
   {
     "adapter_name": "timemachine-bench",
     "agent": "timemachine-agent@upstream-9928dbf",
-    "model": "gpt-5-mini",
-    "date": null,
+    "model": "gpt-5-mini-2025-08-07",
+    "date": "2026-11-28",
     "adapted_benchmark_size": 100,
     "parity_benchmark_size": 10,
     "number_of_runs": 3,
-    "notes": "Planned, not yet run. Upstream baseline agent (agents/src/main/solve_openai.py at tohoku-nlp/timemachine-bench@9928dbf) on both sides: unmodified upstream harness on the original side, the same code as timemachine-agent on the Harbor side. Model gpt-5-mini through an OpenAI-compatible endpoint (Azure AI Foundry); the pinned langchain-openai drops temperature=0 for gpt-5 models, so both sides sample at the API default. 10-task stratified subset (--split parity), linux/amd64 on both sides.",
-    "original_parity_repo": "https://github.com/yyy1000/timemachine-bench/tree/harbor-parity",
+    "notes": "Agent: the upstream baseline agent (agents/src/main/solve_openai.py at tohoku-nlp/timemachine-bench@9928dbf, dependencies from upstream agents/uv.lock) on both sides. Original side: the unmodified upstream pipeline (run_init.sh, prepare_experiment.sh, run_solve_loop_openai.sh, loop_get_patch.sh, calc_metrics.py) driven by harbor_parity/run_parity.sh in the fork (runs at 38bf3b3; 458ab1d only adds documentation). Harbor side: the same agent code as timemachine-agent, Harbor 0.27.0 (tag v0.27.0, 96c86af), adapters@c66d05d, run_timemachine-bench_parity.yaml, one attempt per job (jobs timemachine-bench-parity-run1..3). Model: Azure AI Foundry deployment gpt-5-mini serving gpt-5-mini-2025-08-07 (version auto-upgrade off), OpenAI-compatible /openai/v1/ endpoint. Parameters are upstream's on both sides: system prompt, tools, at most 100 LLM calls and 10 test runs, 600 s per test run, tenacity 5 x 30 s retries; the pinned langchain-openai 0.3.33 drops temperature=0 for gpt-5 models, so both sides sample at the API default. Subset: 10-task stratified subset (--split parity). Both sides ran on one x86_64 Azure VM (8 vCPU, 32 GB, Docker 29.1.3), linux/amd64 images, base image mirror.gcr.io/python:3.12.11 at the same digest, and reached the endpoint through the same nginx relay with TCP keepalive (the VM dropped idle outbound connections, which hung long completions); requests and responses pass through unchanged. Upstream processes repositories one after another; Harbor ran 4 trials at a time (n_concurrent_trials: 4), each in its own container with its own conversation. Ramp-up: sanity on 5 tasks (5/5 on both sides) -> run 1 on both sides -> runs 2-3 on both sides. Failed or superseded attempts, all kept in the parity upload: an original smoke run on one task (base-image registry quota during the image build); a Harbor smoke trial whose LLM call hung (idle-connection drop, before the relay); a Harbor sanity launch with a CLI argument error (no trials); one sanity run per side that completed 5/5 before the final configuration and was repeated, the original side without the relay and the Harbor side with image-build artifacts still in /work, which upstream's agent never sees (adapter fixed in c66d05d, oracle re-run 100/100); original run 2 attempt 1 (date-filtered index down after a VM reboot, no LLM calls). pass@1 is the reward (test script exit status of the graded final state); prec@1 is upstream's line-level edit precision against the gold patch, averaged over all 10 tasks. Per-task pass counts over 3 runs (original / Harbor): exa 2/3, 3/3; sfneal/PillowImage 2/3, 3/3; LedgerHQ/marshmallow_dataclass 1/3, 0/3; joway/lemon 2/3, 2/3; the other 6 tasks 3/3 on both sides. Harbor's in-loop test result equals the separate verifier's reward in all 30 trials. Parity upload: harborframework/parity-experiments is over the Hub's 1,000,000-file limit, so the upload to discussion 324 was refused (HTTP 422); the same bundle is mirrored at https://huggingface.co/datasets/elfgum/timemachine-bench-parity-experiments/tree/6c0516d128714fc5739cee752396ecf7d2009fda/adapters/timemachine-bench until it can be pushed to the PR.",
+    "original_parity_repo": "https://github.com/yyy1000/timemachine-bench/tree/458ab1d9d6dc8fa5ebc36422bb42c685a376c23d",
     "adapter_pr": [
       "https://github.com/harbor-index/adapters/pull/58"
     ],
-    "dataset_pr": [],
-    "parity_pr": [],
+    "dataset_pr": [
+      "https://github.com/harbor-framework/harbor-datasets/pull/320"
+    ],
+    "parity_pr": [
+      "https://huggingface.co/datasets/harborframework/parity-experiments/discussions/324"
+    ],
     "metrics": [
       {
         "benchmark_name": "TimeMachine-bench",
         "metric": "pass@1 (%)",
-        "original": "pending",
-        "harbor": "pending",
-        "original_runs": [],
-        "harbor_runs": []
+        "original": "83.33 ± 3.33",
+        "harbor": "86.67 ± 3.33",
+        "original_runs": [
+          90.0,
+          80.0,
+          80.0
+        ],
+        "harbor_runs": [
+          80.0,
+          90.0,
+          90.0
+        ]
+      },
+      {
+        "benchmark_name": "TimeMachine-bench",
+        "metric": "prec@1 (%)",
+        "original": "48.98 ± 2.37",
+        "harbor": "49.73 ± 5.06",
+        "original_runs": [
+          44.25,
+          51.19,
+          51.5
+        ],
+        "harbor_runs": [
+          56.35,
+          39.79,
+          53.06
+        ]
       }
     ]
   }
