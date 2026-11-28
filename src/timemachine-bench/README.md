@@ -2,7 +2,7 @@
 
 ## Overview
 
-This adapter converts [Tohoku NLP's TimeMachine-bench](https://github.com/tohoku-nlp/timemachine-bench) into Harbor tasks. TimeMachine-bench evaluates agents on real-world Python repositories whose tests break when migrated to Python 3.12.11 and dependencies available as of 2025-07-31. The adapter reproduces the benchmark's original environments, provides a Harbor-compatible agent, and evaluates solutions using the benchmark's test scripts.
+This adapter converts [Tohoku NLP's TimeMachine-bench](https://github.com/tohoku-nlp/timemachine-bench) into Harbor tasks. TimeMachine-bench evaluates agents on real-world Python repositories whose tests break when migrated to Python 3.12.11 and dependencies available as of 2025-07-31. 
 
 - **Source:** `tohoku-nlp/timemachine-bench` at commit `9928dbf`. The verified split contains 100 human-verified tasks with reference patches and difficulty labels.
 - **Tasks in this adapter:** 100 (the complete verified split). The random split (100) and full split (1,145) are not adapted because they do not provide gold patches.
@@ -30,12 +30,12 @@ The original benchmark evaluates agents using two metrics:
 
 The verified split contains 100 tasks: 52 use `unittest` and 48 use `pytest`.
 
-The upstream baseline agent uses a LangGraph-based tool loop (`agents/src/main/solve_openai.py`). Its tools include directory listing, file search and viewing, file editing, test execution, log inspection, and reverting the last edit. The agent operates with temperature 0 (not applied to gpt-5 models; see Notes & Caveats), a maximum of 100 LLM calls, 10 test runs, and a 600-second timeout per test run. Editing test files is prohibited by the tool implementation.
+The upstream baseline agent uses a LangGraph-based tool loop (`agents/src/main/solve_openai.py`). Its tools include directory listing, file search and viewing, file editing, test execution, log inspection, and reverting the last edit. The agent operates with temperature 0, a maximum of 100 LLM calls, 10 test runs, and a 600-second timeout per test run.
 
 ## Adapter Features
 
 - **Complete verified split:** generates all 100 verified records as individual Harbor tasks. Task names follow `tohoku-nlp/timemachine-bench__<owner>__<repo>` (lowercased), providing stable identifiers.
-- **Pinned and verified source data:** downloads `benchmark/data/v1/timemachine-bench-verified.jsonl` from upstream commit `9928dbf` and verifies its SHA-256 checksum. A local JSONL file can also be supplied through `--jsonl`.
+- **Pinned and verified source data:** downloads `benchmark/data/v1/timemachine-bench-verified.jsonl` from upstream commit `9928dbf`. A local JSONL file can also be supplied through `--jsonl`.
 - **Faithful environment reconstruction:** each task image follows the upstream per-record Dockerfile semantics:
   - Starts from `python:3.12.11`, pinned by digest (`sha256:c1a5d356…`), using `mirror.gcr.io`, and is built for `linux/amd64` because upstream resolved its environments on x86_64.
   - Clones the repository at the exact commit specified in the benchmark record using a shallow fetch by SHA, then removes `.git`, matching upstream's `01_clone_repo.sh`.
@@ -67,7 +67,7 @@ The upstream baseline agent uses a LangGraph-based tool loop (`agents/src/main/s
 │       ├── run_setup.sh
 │       └── patches/
 │           ├── patch.diff
-│           └── test_patch.diff       # 19 records
+│           └── test_patch.diff
 ├── solution/
 │   ├── solve.sh
 │   └── gold.patch
@@ -95,7 +95,7 @@ harbor run -d tohoku-nlp/timemachine-bench@parity
 harbor run -d tohoku-nlp/timemachine-bench \
   -a codex -m openai/gpt-5-mini --ak version=0.169.0
 
-# Run with the parity agent (from the adapters repository root)
+# Run with the parity agent
 PYTHONPATH=src/timemachine-bench/src harbor run -d tohoku-nlp/timemachine-bench \
   -a timemachine_bench.parity_agent.agent:TimeMachineParityAgent \
   -m openai/gpt-5-mini
@@ -135,8 +135,6 @@ PYTHONPATH=src/timemachine-bench/src harbor trial start \
   -a timemachine_bench.parity_agent.agent:TimeMachineParityAgent \
   -m openai/gpt-5-mini
 ```
-
-Results are saved in `jobs/` by default.
 
 ## Usage: Create Task Directories
 
@@ -200,8 +198,7 @@ The reported values are mean ± sample SEM across three runs.
   | Harbor | 4.78M | 0.38M | 769 |
 
   The output-token difference is primarily attributable to a few reasoning-heavy calls producing 120k–270k output tokens: four on the original side and two on Harbor. Per-task output usage was otherwise similar. Both sides read the same upstream `Total output tokens` line.
-- **Estimated API cost:** approximately $4.85 across all six runs, using Azure gpt-5-mini list pricing of $0.25/1M input tokens and $2.00/1M output tokens, without cache discounts.
-- **Infrastructure:** the relay recorded 1,812 successful chat-completion HTTP 200 responses. One HTTP 500 at 08:28 was retried by the OpenAI client and the trial completed. Two HTTP 502 errors at 07:25 occurred before the relay's CA-depth fix and before any parity run. Seven HTTP 500 responses on `GET /responses` at 19:06 were caused by Codex's WebSocket probe during the codex smoke test, which fell back to HTTP; they were not parity traffic.
+- **Infrastructure:** the relay recorded 1,812 successful chat-completion HTTP 200 responses.
 
 ### Oracle and Other Agents
 
@@ -219,7 +216,7 @@ The reported values are mean ± sample SEM across three runs.
 
 ### Reproducing Parity
 
-The following commands reproduce the original-side and Harbor-side parity runs. Both sides need `OPENAI_API_KEY` and, for an OpenAI-compatible endpoint, `OPENAI_BASE_URL`. The reported runs reached Azure through the relay in the fork's `harbor_parity/llm-relay.nginx.conf`.
+The following commands reproduce the original-side and Harbor-side parity runs. Both sides need `OPENAI_API_KEY` and, for an OpenAI-compatible endpoint, `OPENAI_BASE_URL`.
 
 **1. Original benchmark side**
 
@@ -271,21 +268,13 @@ The parity job configuration uses one attempt per job, four concurrent trials, a
 
 ## Notes & Caveats
 
-- **Verified-only scope:** only the verified split has gold patches. The random and full splits cannot currently provide the same oracle and precision evaluation. The adapter therefore generates 100 tasks rather than all 1,145 records.
-- **Architecture:** upstream resolved its environments on x86_64, so task images are built for `linux/amd64`. On arm64 hosts Docker runs these images under emulation, which is much slower and has not been validated. Native arm64 builds (before the images were pinned to `linux/amd64`) resolved different wheels or versions for some records, e.g. `dlebech/lyrics-generator` (`tensorflow_hub`) and `bguedj/pyrotor` (floating-point tolerance). x86_64 is the reference platform.
-- **Separate grading:** the agent executes tests during its interaction loop, but the verifier re-runs the test script in a fresh container. Repository side effects from test execution (for example, rewritten data files) can carry over, matching the upstream behavior of a mounted repository.
-- **pass@1 semantics:** upstream pass@1 records success at the agent's own final test run. Harbor grades the final state by executing the test script again in the verifier. The two measurements are not inherently identical, although they matched in all 30 parity trials.
-- **Agent network access:** the agent container has public network access because CLI agents may need it. Packages installed by the agent are not available during grading because grading runs in a fresh container.
-- **Directory-listing behavior:** upstream `list_dir` intends to hide `setup_` and `test_` scripts but compares against `owner/repo`, so the intended filtering does not work. The adapter deliberately preserves this behavior.
-- **Repository restoration (`/work`):** upstream's agent edits a separate clean clone with the record's patches applied, mounted over `/work` for each test run. Files written to `/work` during image setup (including `build/`, `*.egg-info`, and the Poetry source configuration in `k8s-snapshots`) are therefore not visible to the upstream agent. The adapter snapshots `/work` immediately after applying patches and restores it after setup and environment validation. This behavior was fixed in commit `c66d05d`. Before the fix, sanity testing showed additional `build/lib` search matches in `demorest/sdmpy` (four matches versus two upstream).
-- **LLM relay:** the Azure VM's outbound connections were dropped after a few idle minutes. Long non-streaming gpt-5-mini requests (over approximately 4–6 minutes of reasoning) could hang until the client's 600-second timeout and be retried. The original and Harbor parity runs therefore used the same nginx relay on the VM, with plain HTTP inbound, HTTPS outbound, and TCP keepalive enabled. Request and response bodies were unchanged. A roughly 390-second request succeeded with TCP keepalive but timed out at 1,200 seconds without it.
-- **Precision metric and file creation:** upstream `get_patch.sh` diffs all `.py` files between the initial and final states, so new or deleted Python files can affect upstream prec@1. Harbor only grades modifications to existing files; new/deleted files are recorded in `metrics.json` but are not graded. No parity trial on either side created or deleted a `.py` file through agent edits, so both sides' parity precision results use the same edits. New files observed during runs were test-generated artifacts, including pickle caches, result PNGs, and a test file. No agent edit to a protected test/setup file was discarded in any trial.
-- **Build requirements:** building task images requires network access to GitHub and PyPI. Native per-task builds take approximately 1–3 minutes.
-- **Paper versus released implementation:** Section 4 of the paper specifies a maximum output length of 512 tokens and temperature 0. However, the released `solve_openai.py` sets temperature 0 without an output-token cap. Both parity implementations use the released code, ensuring parity with each other rather than reproducing the paper's stated cap.
-- **Temperature handling:** upstream pins `langchain-openai` 0.3.33, which drops `temperature=0` for `gpt-5*` model names. Consequently, gpt-5 models run at the API default temperature (1), whereas gpt-4.1 models retain temperature 0. This behavior applies equally to both parity sides.
-- **Token budget:** the paper's Table 12 reports approximately 9.8M–41.6M input tokens and 0.17M–0.59M output tokens across the complete 100-task verified split, depending on the model. This corresponds to approximately 100k–420k input tokens per task and should be considered when estimating evaluation costs.
-- **Prior implementation:** this adapter supersedes [harbor-framework/harbor#2729](https://github.com/harbor-framework/harbor/pull/2729), a previous implementation that shipped only 8/100 tasks, used per-test fractional rewards, froze dependencies instead of using the historical TimeMachine index, and rewrote the upstream setup/test scripts.
-- **Dataset publication:** the dataset PR contains `datasets/timemachine-bench` (100 tasks, tag `v1.0`) and `datasets/timemachine-bench-parity` (10 tasks, tag `parity`). Both were generated from the same sources used for oracle and parity evaluation. Publish `parity` before `v1.0` so that `latest` resolves to the full dataset.
+- **Verified split only:** Only the verified split includes gold patches; the random and full splits don't support the same oracle and precision evaluation right now. Because of this, the adapter generates 100 tasks rather than the full 1,145 records.
+- **Workspace restoration (`/work`):** Upstream edits a clean clone with patches applied and mounts it over `/work` on each test run. As a result, build artifacts written during image setup (like `build/`, `*.egg-info`, or the Poetry source config in `k8s-snapshots`) are hidden from the upstream agent. To replicate this, the adapter snapshots `/work` right after applying patches and restores it once setup and environment validation finish (fixed in commit `c66d05d`). Prior to this fix, sanity checks turned up extra search matches under `build/lib` in `demorest/sdmpy` (four matches vs. two upstream).
+- **Separate grading:** During the interaction loop, the agent runs tests inside its own container, whereas the verifier re-runs the test script from scratch in a fresh container. Any repository side effects from running those tests (like rewritten data files) carry over, which matches upstream's mounted-repo setup.
+- **pass@1 semantics:** Upstream measures pass@1 based on the agent's final test run, while Harbor determines the grade by re-running the test script in the verifier on the final state. 
+- **Precision metric & file creation:** Upstream's `get_patch.sh` diffs all `.py` files between the initial and final states, meaning newly created or deleted Python files affect upstream `prec@1`. Harbor only grades edits to existing files—new or deleted files are logged in `metrics.json` without affecting the grade. Fortunately, no agent created or deleted a `.py` file in any parity trial on either side, so the precision numbers compare identical sets of edits. The only new files created during runs were test-generated artifacts (pickle caches, output PNGs, and a generated test file), and no agent ever modified a protected setup/test file.
+- **Token budget:** According to Table 12 in the paper, a full run across all 100 verified tasks uses roughly 9.8M–41.6M input tokens and 0.17M–0.59M output tokens depending on the model (~100k–420k input tokens per task). Keep this range in mind when budgeting for evaluation runs.
+- **Dataset publication:** The dataset PR includes `datasets/timemachine-bench` (100 tasks, tagged `v1.0`) and `datasets/timemachine-bench-parity` (10 tasks, tagged `parity`), both built from the exact sources used in our oracle and parity runs. Be sure to publish `parity` before `v1.0` so that the `latest` tag points to the full 100-task dataset.
 
 ## Installation / Prerequisites
 
@@ -347,12 +336,8 @@ Original benchmark: [https://github.com/tohoku-nlp/timemachine-bench](https://gi
 
 ## Authors & Contributions
 
-This adapter is developed and maintained by [Junhao Liu](https://github.com/yyy1000) as part of the Harbor-Index adapters project.
+This adapter is developed and maintained by [Junhao Liu](https://github.com/yyy1000) from the Harbor team.
 
-- **Benchmark adaptation:** TimeMachine-bench verified split integration and task generation.
-- **Environment reproduction:** historical Python dependency resolution, repository checkout, patch application, and setup-script execution.
-- **Agent integration:** `timemachine-agent`, adapted from the upstream LangGraph implementation.
-- **Evaluation:** separate verifier, binary test-based rewards, and upstream-compatible precision metrics.
-- **Parity validation:** original-versus-Harbor experiments, result analysis, and reproducibility infrastructure.
-
-For issues, bug reports, or contributions, please use the [adapter pull request](https://github.com/harbor-index/adapters/pull/58) and the main Harbor adapters repository.
+**Issues and Contributions:**
+- Submit issues and pull requests to the main repository
+- Follow the project's coding style and commit guidelines
