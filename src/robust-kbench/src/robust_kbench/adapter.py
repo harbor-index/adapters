@@ -9,7 +9,7 @@ import shutil
 from pathlib import Path
 from typing import List, Optional
 
-from .utils import RAW_DATA_DIR, get_available_tasks
+from .utils import RAW_DATA_DIR, get_available_tasks, patch_func_source
 
 logger = logging.getLogger(__name__)
 
@@ -31,18 +31,16 @@ class RobustKBenchAdapter:
         limit: Optional[int] = None,
         overwrite: bool = False,
         task_ids: Optional[List[str]] = None,
-        include_h100_only: bool = False,
     ):
         self.output_dir = Path(output_dir)
         self.limit = limit
         self.overwrite = overwrite
         self.task_ids = set(task_ids) if task_ids else None
-        self.include_h100_only = include_h100_only
 
     def run(self) -> List[Path]:
         """Generate all task directories under self.output_dir."""
         self.output_dir.mkdir(parents=True, exist_ok=True)
-        available_tasks = get_available_tasks(include_h100_only=self.include_h100_only)
+        available_tasks = get_available_tasks()
 
         if self.task_ids:
             available_tasks = [t for t in available_tasks if t["task_id"] in self.task_ids]
@@ -90,20 +88,29 @@ class RobustKBenchAdapter:
         )
         (task_dir / "task.toml").write_text(rendered_toml, encoding="utf-8")
 
+        entrypoint_name = "forward" if pass_type == "forward" else "backward"
         rendered_instruction = (
             instruction_template.replace("{{task_name}}", task_name)
             .replace("{{pass_type}}", pass_type)
+            .replace("{{entrypoint_name}}", entrypoint_name)
         )
         (task_dir / "instruction.md").write_text(rendered_instruction, encoding="utf-8")
+
+        # Prepare patched func.py source (fixes upstream mnist_pool__forward TypeError)
+        raw_func_text = task_info["func_path"].read_text(encoding="utf-8")
+        patched_func_text = patch_func_source(task_id, raw_func_text).replace("\r\n", "\n")
 
         # 3. Copy environment directory
         env_dir = task_dir / "environment"
         env_dir.mkdir(parents=True, exist_ok=True)
         _copy_lf(TEMPLATE_DIR / "environment" / "Dockerfile", env_dir / "Dockerfile")
+        compose_src = TEMPLATE_DIR / "environment" / "docker-compose.yaml"
+        if compose_src.is_file():
+            _copy_lf(compose_src, env_dir / "docker-compose.yaml")
 
-        # Copy func.py and config.json into environment so Docker builds them into /app
-        shutil.copy2(task_info["func_path"], env_dir / "func.py")
-        shutil.copy2(task_info["config_path"], env_dir / "config.json")
+        # Stage func.py and config.json into environment so Docker builds them into /app
+        (env_dir / "func.py").write_bytes(patched_func_text.encode("utf-8"))
+        _copy_lf(task_info["config_path"], env_dir / "config.json")
 
         with open(env_dir / "Dockerfile", "a", encoding="utf-8", newline="\n") as df:
             df.write("\nCOPY func.py /app/func.py\n")
@@ -113,7 +120,7 @@ class RobustKBenchAdapter:
         tests_dir = task_dir / "tests"
         tests_dir.mkdir(parents=True, exist_ok=True)
         _copy_lf(TEMPLATE_DIR / "tests" / "test.sh", tests_dir / "test.sh")
-        _copy_lf(TEMPLATE_DIR / "tests" / "eval_verifier.py", tests_dir / "eval_verifier.py")
+        _copy_lf(TEMPLATE_DIR / "tests" / "grade.py", tests_dir / "grade.py")
 
         shutil.copytree(
             RAW_DATA_DIR / "robust_kbench",
@@ -123,11 +130,11 @@ class RobustKBenchAdapter:
 
         task_files_dir = tests_dir / "task_files"
         task_files_dir.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(task_info["func_path"], task_files_dir / f"func_{pass_type}.py")
-        shutil.copy2(task_info["config_path"], task_files_dir / f"config_{pass_type}.json")
+        (task_files_dir / f"func_{pass_type}.py").write_bytes(patched_func_text.encode("utf-8"))
+        _copy_lf(task_info["config_path"], task_files_dir / f"config_{pass_type}.json")
 
         (tests_dir / "meta.json").write_text(
-            json.dumps({"task_name": task_name, "pass_type": pass_type}, indent=2),
+            json.dumps({"task_name": task_name, "pass_type": pass_type, "task_id": task_id}, indent=2),
             encoding="utf-8",
         )
 

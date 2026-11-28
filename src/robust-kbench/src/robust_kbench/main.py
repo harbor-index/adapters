@@ -47,11 +47,6 @@ def parse_args(args=None):
         default=None,
         help="List of specific task IDs to generate (e.g. layernorm__forward).",
     )
-    parser.add_argument(
-        "--include-h100-only",
-        action="store_true",
-        help="Include tasks whose upstream golden kernel requires >100KB shared memory (H100-only).",
-    )
     return parser.parse_args(args)
 
 
@@ -62,7 +57,6 @@ def main():
         limit=args.limit,
         overwrite=args.overwrite,
         task_ids=args.task_ids,
-        include_h100_only=args.include_h100_only,
     )
     tasks = adapter.run()
     logger.info(f"Done! Generated {len(tasks)} tasks to {args.output_dir}")

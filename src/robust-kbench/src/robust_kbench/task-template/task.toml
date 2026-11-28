@@ -1,9 +1,15 @@
 schema_version = "1.0"
+artifacts = ["/app/kernel.cu"]
 
 [task]
 name = "robust-kbench/robust-kbench__{{task_id}}"
 authors = [
-    { name = "Sakana AI" }
+    { name = "Robert Tjarko Lange" },
+    { name = "Qi Sun" },
+    { name = "Aaditya Prasad" },
+    { name = "Maxence Faldor" },
+    { name = "Yujin Tang" },
+    { name = "David Ha" },
 ]
 keywords = ["cuda", "gpu", "kernel", "optimization", "pytorch", "robust-kbench"]
 
@@ -15,16 +21,18 @@ task_name = "{{task_name}}"
 pass_type = "{{pass_type}}"
 
 [verifier]
+environment_mode = "separate"
 network_mode = "public"
-timeout_sec = 600.0
+timeout_sec = 900.0
 
 [agent]
 network_mode = "public"
 timeout_sec = 1800.0
 
 [environment]
-build_timeout_sec = 900.0
+build_timeout_sec = 1800.0
 cpus = 4
 memory_mb = 16384
 storage_mb = 20480
 gpus = 1
+gpu_types = ["H100"]

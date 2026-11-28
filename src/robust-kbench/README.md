@@ -1,92 +1,93 @@
 # Harbor Adapter for Robust-KBench
 
 ## Overview
-This package is the official Harbor adapter for **Robust-KBench** ([Sakana AI](https://github.com/SakanaAI/robust-kbench), [arXiv:2509.14279](https://arxiv.org/abs/2509.14279)), a benchmark designed to evaluate LLMs and AI agents on generating robust, highly-optimized CUDA kernels for neural network building blocks and PyTorch operations.
+This package is the Harbor adapter for **Robust-KBench** ([SakanaAI/robust-kbench](https://github.com/SakanaAI/robust-kbench), pinned at upstream commit `078f5bab29934a822268d59a4e707d449abf9b4e`; paper: *Towards Robust Agentic CUDA Kernel Benchmarking, Verification, and Optimization*, [arXiv:2509.14279](https://arxiv.org/abs/2509.14279)).
 
 ## What is Robust-KBench?
-Existing CUDA kernel generation benchmarks (such as KernelBench) evaluate kernels only on a single fixed input shape and default initialization, allowing brittle kernels, memory-bounds violations, or overfitting to pass. Robust-KBench introduces rigorous **multi-input tensor shape checks** and **multi-initialization variance checks** across forward and backward operators before measuring speedups, ensuring only numerically sound, generalizable kernels are rewarded.
+Existing CUDA kernel generation benchmarks evaluate kernels on a single fixed input shape and default initialization, allowing brittle kernels or hardcoded dimensions to pass. Robust-KBench enforces **multi-input tensor shape checks** (`multi_input_configs`) and **multi-initialization variance checks** (`multi_init_configs`) across both forward and backward operators before measuring runtime speedup.
 
 ## Adapter Features
-- **Strict Robustness Settings**: Explicitly activates `multi_input_configs` and `multi_init_configs` for all tasks, adhering to Harbor's strict parity specifications.
-- **Offline & Bundled Assets**: Bundles core operator specifications and golden solutions so tasks can be generated completely offline.
-- **Ground Truth Verification (Oracle)**: Provides reference CUDA kernels from upstream Sakana AI, achieving 100% pass on all supported tasks.
-- **Isolated GPU Evaluation**: Configures containerized execution with `gpus = 1`, running PyTorch 2.6 with CUDA 12.8 (`nvcr.io/nvidia/pytorch:25.01-py3`), `NVIDIA_TF32_OVERRIDE=0`, and Ninja JIT compilation.
+- **Strict Robustness Verification**: Explicitly enables `multi_input_settings=True` and `multi_init_settings=True` in `correct_cuda_kernel(..., op_atol=1e-3, op_rtol=1e-3, num_correct_trials=5)`.
+- **Correctness Before Speedup**: `tests/grade.py` evaluates correctness first (`reward = 1` only if all multi-input/init checks pass), then measures single-config CUDA-event speedup (`eval_cuda_kernel` vs `torch_eval`, `warmup=25`, `rep=2000`; `torch.compile` baseline for `layernorm__forward`, native PyTorch otherwise) and records `fast_1` and `speedup` in `/logs/verifier/reward.json`.
+- **Isolated Separate Verifier**: Uses `[verifier] environment_mode = "separate"`, collecting only `/app/kernel.cu` as an artifact so agents cannot tamper with reference code or grading state.
+- **Pinned Reproducible Environment**: Pinned NGC PyTorch image (`nvcr.io/nvidia/pytorch:25.01-py3@sha256:96990c82825613c3bdeebb66675c7c91b0123f64a5895623316dc5b824e0d7a9`), `TORCH_CUDA_ARCH_LIST="9.0"`, `NVIDIA_TF32_OVERRIDE=0`, and `TORCH_ALLOW_TF32_CUBLAS_OVERRIDE=0`.
 
 ## Generated Task Structure
 Each generated Harbor task directory contains:
-- `task.toml`: Task metadata, hardware limits (1 GPU, 4 CPUs, 16GB RAM), and verifier timeouts.
-- `instruction.md`: Instruction prompt describing the operator mathematical definition, signature, and constraints.
-- `environment/Dockerfile`: Container environment based on `nvcr.io/nvidia/pytorch:25.01-py3` (CUDA 12.8) with build dependencies and `NVIDIA_TF32_OVERRIDE=0`.
-- `tests/test.sh`: Execution harness invoking `verifier.py` to compile and validate the agent's `/app/kernel.cu`.
-- `tests/eval_verifier.py`: Automated tester comparing outputs across multi-shape inputs and writing reward to `/logs/verifier/reward.txt`.
-- `solution/solve.sh`: Golden reference solution copying verified upstream CUDA kernel to `/app/kernel.cu`.
+- `task.toml`: Task metadata, 6 paper authors, hardware limits (1x H100 GPU, 4 CPUs, 16GB RAM), `environment_mode = "separate"`, and `artifacts = ["/app/kernel.cu"]`.
+- `instruction.md`: Prompt specifying `/app/kernel.cu`, required PyBind11 export (`forward` or `backward`), signature rules, H100 target, and grading policy.
+- `environment/Dockerfile` & `environment/docker-compose.yaml`: Pinned NGC 25.01 environment reserving 1 NVIDIA GPU per trial.
+- `tests/test.sh` & `tests/grade.py`: Initializer + grader writing `/logs/verifier/reward.json`, `reward.txt`, and `details.json`.
+- `solution/solve.sh` & `solution/reference.cu`: Oracle solution deploying the reference kernel to `/app/kernel.cu`.
 
 ## Run Evaluation
-To run the evaluation locally with Harbor:
+To run evaluation locally with Harbor using the reference configuration:
 ```bash
-# 1. Generate the task set
-uv run robust-kbench --output-dir ./tasks_output
+# 1. Generate the 13 curated tasks
+uv run robust-kbench --output-dir datasets/robust-kbench
 
-# 2. Run the oracle agent to verify 100% reward
-harbor run --dataset ./tasks_output --agent oracle
+# 2. Run with the reference YAML config (defaults to oracle, n_concurrent_trials: 1)
+harbor run -c src/robust-kbench/run_robust-kbench.yaml
+
+# Or invoke harbor run directly on the generated directory
+harbor run -p datasets/robust-kbench -a oracle -n 1
 ```
 
 ## Usage
-Inside the adapter package:
+Inside `src/robust-kbench`:
 ```bash
-# Sync dependencies
+# Sync dependencies (pure Python standard library, no GPU deps needed on host)
 uv sync
 
-# Generate all tasks
-uv run robust-kbench --output-dir /path/to/output
+# Generate all 13 curated tasks
+uv run robust-kbench --output-dir datasets/robust-kbench
 
-# Generate specific task
-uv run robust-kbench --output-dir /path/to/output --limit 5
+# Generate specific tasks
+uv run robust-kbench --output-dir datasets/robust-kbench --task-ids layernorm__forward mnist_pool__forward
 ```
 
 ## Comparison with Original Benchmark
-Below is the parity comparison between the original benchmark harness and the Harbor adapter:
+Parity experiments on NVIDIA H100 (`sm_90`) are pending confirmation with the Harbor team.
 
 | Agent | Model | Metric | Number of Runs | Dataset Size | Original Performance | Harbor Performance |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: |
-| oracle | ground_truth | correctness_rate | 2 | 11 | 1.0 +/- 0.0 | 1.0 +/- 0.0 |
+| TBD | TBD | reward | TBD | 13 | TBD | TBD |
 
-To reproduce the parity results:
+To reproduce once parity runs are configured:
 ```bash
-# 1. Generate the evaluation tasks
-uv run robust-kbench --output-dir ./eval_tasks
-
-# 2. Execute the oracle run
-harbor run --dataset ./eval_tasks --agent oracle --output-dir ./parity_results
+uv run robust-kbench --output-dir datasets/robust-kbench
+harbor run -p datasets/robust-kbench -a <agent> -m <model> -n 1
 ```
 
 ## Notes & Caveats
-- Requires an NVIDIA GPU supporting CUDA Compute Capability 8.0+ (Ampere, Hopper, Ada, or Blackwell) for compilation and execution.
-- In accordance with the Harbor spreadsheet instructions, correctness is graded before speedup, and KernelBench-derived duplicate tasks are omitted in favor of custom robust operators.
-- `mnist_conv_relu_pool__forward` is excluded by default because its upstream highlighted kernel allocates >100KB shared memory (H100-specific); pass `--include-h100-only` to generate it on H100 GPUs.
-- `NVIDIA_TF32_OVERRIDE=0` is set in the container so PyTorch reference outputs retain full FP32 precision on Ampere/Ada/Hopper/Blackwell GPUs during numerical parity checks (`atol=1e-3, rtol=1e-3`).
+- **Task Selection Audit (13 Included, 6 Excluded)**:
+  Out of 19 non-KernelBench `(operator, pass)` combinations in upstream `tasks/`:
+  - **12 included from `highlighted/`**: `layernorm__forward`, `llama_ffw__forward`, `llama_rmsnorm__forward`, `mnist_conv_relu_pool__forward`, `mnist_cross_entropy__{forward,backward}`, `mnist_linear__{forward,backward}`, `mnist_linear_relu__{forward,backward}`, `mnist_pool__backward`, `resnet_block__forward`.
+  - **1 included with upstream bugfix + ATen oracle**: `mnist_pool__forward` (`tasks/mnist_pool/func_forward.py` omits `kernel_size` in `Model.__init__`, causing `TypeError` on every config; patched to `def __init__(self, kernel_size: int = 2):` with a self-written ATen `at::max_pool2d` oracle).
+  - **6 excluded**: `layernorm__backward` (upstream `tasks/layernorm/backward.cu` fails `atol=1e-3` with `max_diff=0.0252`), `mnist_conv_relu_pool__backward` (non-highlighted starter), and 4 pairs without any `.cu` file (`llama_rmsnorm__backward`, `unet_conv2d__forward`, `unet_linear__{forward,backward}`).
+- **KernelBench Deduplication**: Upstream `tasks/kernelbench/` (200 problems) has empty `multi_input_configs`/`multi_init_configs` (`[{}]`) and no `.cu` solutions, and is already covered by `harbor-framework/adapters#111` (`kernelbench`), so it is excluded here.
+- **TF32 Precision Fix**: `NVIDIA_TF32_OVERRIDE=0` and `TORCH_ALLOW_TF32_CUBLAS_OVERRIDE=0` are set in the container so PyTorch reference runs preserve full FP32 precision during `atol=1e-3` checks on 4096-dim backward matmuls.
+- **Environment & Tolerance**: Upstream paper reports CUDA 12.4 + PyTorch 2.5.1 and `1e-5` in some scripts, whereas `run_kernel.py` defaults to `1e-3` and this adapter pins NGC 25.01 (CUDA 12.8, PyTorch 2.6.0a0) for H100 (`sm_90`) support.
+
+## Installation / Prerequisites
+- Python >= 3.10 and `uv`
+- NVIDIA H100 GPU (driver >= 570 for NGC 25.01)
+- Docker with NVIDIA Container Toolkit (`docker run --rm --gpus all ...`)
 
 ## Troubleshooting
-- **CUDA Device Not Found**: Ensure the NVIDIA Container Toolkit is installed on the host and Docker can access GPUs via `docker run --rm --gpus all nvidia/cuda:12.4.1-base-ubuntu22.04 nvidia-smi`.
-- **Ninja JIT Build Timeout**: If the kernel compilation exceeds the default timeout, increase `timeout_sec` in `task.toml`.
-- **Memory Limit / OOM**: For larger tensor dimensions in custom tasks, ensure Docker is allocated at least 16GB of system memory and 12GB of GPU VRAM.
-
-## Prerequisites
-- Python >= 3.10
-- NVIDIA GPU with driver installed and CUDA >= 12.0
-- Docker with NVIDIA Container Toolkit configured (`docker run --gpus all ...`)
-- `uv` package manager
+- **Image Build Timeout**: `nvcr.io/nvidia/pytorch:25.01-py3` is ~40 GB; pre-pull or build once before running `harbor run` if network bandwidth is limited (`build_timeout_sec` is set to `1800.0`).
+- **GPU Memory / Timing Noise**: Keep `n_concurrent_trials = 1` per GPU (`docker-compose.yaml` reserves 1 GPU per trial) so timing measurements do not contend on the same device.
 
 ## Citation
 ```bibtex
-@article{sakana2025robustkbench,
-  title={Robust-KBench: A Robustness-focused CUDA Kernel Generation Benchmark},
-  author={Sakana AI Team},
+@article{lange2025robustkbench,
+  title={Towards Robust Agentic CUDA Kernel Benchmarking, Verification, and Optimization},
+  author={Lange, Robert Tjarko and Sun, Qi and Prasad, Aaditya and Faldor, Maxence and Tang, Yujin and Ha, David},
   journal={arXiv preprint arXiv:2509.14279},
   year={2025}
 }
 ```
 
 ## Authors & Contributions
-- **Original Benchmark**: Sakana AI
+- **Original Benchmark**: Robert Tjarko Lange, Qi Sun, Aaditya Prasad, Maxence Faldor, Yujin Tang, David Ha (Sakana AI)
 - **Harbor Adapter Author**: zlanta (zlanta@users.noreply.github.com)

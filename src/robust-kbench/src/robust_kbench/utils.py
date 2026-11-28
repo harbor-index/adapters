@@ -2,72 +2,79 @@
 Utilities and dataset indexing for Robust-KBench.
 """
 
-import os
-import json
 from pathlib import Path
-from typing import Dict, List, Any, Optional
+from typing import Any, Dict, List
 
 PACKAGE_ROOT = Path(__file__).parent
 RAW_DATA_DIR = PACKAGE_ROOT / "raw_data"
 TASKS_DIR = RAW_DATA_DIR / "tasks"
 HIGHLIGHTED_DIR = RAW_DATA_DIR / "highlighted"
+ORACLES_DIR = PACKAGE_ROOT / "oracles"
+
+# Fixed list of 13 curated operator/pass pairs:
+# (task_dir_name, pass_type, oracle_source: "HL" | "SELF")
+CURATED_TASKS = [
+    ("layernorm", "forward", "HL"),
+    ("llama_ffw", "forward", "HL"),
+    ("llama_rmsnorm", "forward", "HL"),
+    ("mnist_conv_relu_pool", "forward", "HL"),
+    ("mnist_cross_entropy", "forward", "HL"),
+    ("mnist_cross_entropy", "backward", "HL"),
+    ("mnist_linear", "forward", "HL"),
+    ("mnist_linear", "backward", "HL"),
+    ("mnist_linear_relu", "forward", "HL"),
+    ("mnist_linear_relu", "backward", "HL"),
+    ("mnist_pool", "forward", "SELF"),
+    ("mnist_pool", "backward", "HL"),
+    ("resnet_block", "forward", "HL"),
+]
+
+MNIST_POOL_FWD_OLD = "    def __init__(self):\n"
+MNIST_POOL_FWD_NEW = "    def __init__(self, kernel_size: int = 2):\n"
 
 
-# Operators whose upstream highlighted kernel requires >100KB shared memory (H100-only)
-H100_ONLY_TASKS = {"mnist_conv_relu_pool__forward"}
+def get_available_tasks() -> List[Dict[str, Any]]:
+    """Return all 13 curated Robust-KBench task specifications."""
+    available: List[Dict[str, Any]] = []
 
-
-def get_available_tasks(include_h100_only: bool = False) -> List[Dict[str, Any]]:
-    """Scan raw_data and return all available (operator, pass_type) task specifications."""
-    available = []
-    if not TASKS_DIR.is_dir():
-        return available
-
-    for td in sorted(os.listdir(TASKS_DIR)):
+    for td, ptype, oracle_src in CURATED_TASKS:
         td_path = TASKS_DIR / td
-        if not td_path.is_dir():
-            continue
+        func_file = td_path / f"func_{ptype}.py"
+        conf_file = td_path / f"config_{ptype}.json"
 
-        for ptype in ["forward", "backward"]:
-            task_id = f"{td}__{ptype}"
-            if not include_h100_only and task_id in H100_ONLY_TASKS:
-                continue
+        if oracle_src == "HL":
+            golden_kernel = HIGHLIGHTED_DIR / td / ptype / "kernel.cu"
+        else:
+            golden_kernel = ORACLES_DIR / td / ptype / "kernel.cu"
 
-            func_file = td_path / f"func_{ptype}.py"
-            conf_file = td_path / f"config_{ptype}.json"
+        if not func_file.is_file() or not conf_file.is_file() or not golden_kernel.is_file():
+            raise FileNotFoundError(
+                f"Missing required files for {td}__{ptype}: "
+                f"func={func_file.is_file()}, conf={conf_file.is_file()}, oracle={golden_kernel.is_file()}"
+            )
 
-            # Prefer verified highlighted golden kernel over unoptimized tasks/*.cu starter
-            golden_kernel = None
-            cand_hl = HIGHLIGHTED_DIR / td / ptype / "kernel.cu"
-            if cand_hl.is_file():
-                golden_kernel = cand_hl
-
-            if func_file.is_file() and conf_file.is_file() and golden_kernel is not None:
-                available.append({
-                    "task_id": task_id,
-                    "task_name": td,
-                    "pass_type": ptype,
-                    "func_path": func_file,
-                    "config_path": conf_file,
-                    "golden_kernel_path": golden_kernel,
-                })
+        available.append({
+            "task_id": f"{td}__{ptype}",
+            "task_name": td,
+            "pass_type": ptype,
+            "oracle_source": oracle_src,
+            "func_path": func_file,
+            "config_path": conf_file,
+            "golden_kernel_path": golden_kernel,
+        })
 
     return available
 
 
-def extract_docstring_or_description(func_file_path: Path) -> str:
-    """Extract docstring or function signature description from PyTorch source."""
-    try:
-        with open(func_file_path, "r", encoding="utf-8") as f:
-            code = f.read()
-        if '"""' in code:
-            parts = code.split('"""')
-            if len(parts) >= 3:
-                return parts[1].strip()
-        elif "'''" in code:
-            parts = code.split("'''")
-            if len(parts) >= 3:
-                return parts[1].strip()
-    except Exception:
-        pass
-    return "Optimized CUDA kernel implementing forward/backward tensor transformations."
+def patch_func_source(task_id: str, func_text: str) -> str:
+    """Apply upstream bug fixes needed for specific tasks (e.g. mnist_pool__forward)."""
+    if task_id == "mnist_pool__forward":
+        if MNIST_POOL_FWD_NEW in func_text:
+            return func_text
+        count = func_text.count(MNIST_POOL_FWD_OLD)
+        if count != 1:
+            raise RuntimeError(
+                f"Expected 1 match for mnist_pool__forward patch, found {count}"
+            )
+        return func_text.replace(MNIST_POOL_FWD_OLD, MNIST_POOL_FWD_NEW)
+    return func_text

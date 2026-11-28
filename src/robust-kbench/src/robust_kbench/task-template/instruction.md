@@ -1,18 +1,29 @@
-# Task: Write Optimized & Robust CUDA Kernel for {{task_name}} ({{pass_type}} pass)
+# Task: Write Optimized & Robust CUDA Kernel for `{{task_name}}` (`{{pass_type}}` pass)
 
 ## Overview
 You are tasked with writing a custom CUDA kernel in C++ for the PyTorch operation defined in `/app/func.py`.
 
-Your implementation must be written to:
+Your complete CUDA C++ implementation must be written to:
 `/app/kernel.cu`
 
-## Requirements
-1. **Target File**: You must write your complete CUDA C++ implementation into `/app/kernel.cu`.
-2. **Interface**: Your CUDA file must export the required PyTorch C++ extension bindings using `PYBIND11_MODULE(TORCH_EXTENSION_NAME, m) { ... }` or provide a function callable via PyTorch's `load_inline`. The primary entrypoint function should match the signature of the PyTorch reference function in `/app/func.py`.
-3. **Correctness**: Your kernel will be compiled with PyTorch `ninja` JIT and evaluated against the reference PyTorch implementation across **multiple tensor batch sizes, shapes, and initialization distributions** specified in `/app/config.json`.
-4. **Tolerance**: Absolute tolerance `atol = 1e-3` and relative tolerance `rtol = 1e-3`. Any divergence beyond tolerance or memory violation (segfault / out-of-bounds) will result in a zero reward.
+## Interface & Compilation Requirements
+1. **Target File**: Write your complete CUDA C++ implementation into `/app/kernel.cu`.
+2. **PyBind11 Export**: Your file will be compiled directly from disk using `torch.utils.cpp_extension.load()`. You **must** export the entrypoint function named **`{{entrypoint_name}}`** via `PYBIND11_MODULE`:
+   ```cpp
+   PYBIND11_MODULE(TORCH_EXTENSION_NAME, m) {
+       m.def("{{entrypoint_name}}", &your_impl_fn, "{{task_name}} {{pass_type}} (CUDA)");
+   }
+   ```
+3. **Function Signature**: Match the signature expected by `/app/func.py`:
+   - For **forward** tasks, match `forward_fn(...)` / `Model.forward(...)` in `/app/func.py`.
+   - For **backward** tasks, match the `AutogradFunction.backward_fn(...)` calling convention in `/app/func.py` (taking the saved tensor tuple/tensors and upstream gradient(s)).
+
+## Target Hardware & Grading Policy
+- **Target Hardware**: 1x NVIDIA H100 (`sm_90`), CUDA 12.8.
+- **Correctness First**: Your kernel is compiled and evaluated against the reference PyTorch implementation across **all** `multi_input_configs` (varied shapes/batch sizes) and `multi_init_configs` (varied parameter initializations) in `/app/config.json`, using `atol = 1e-3` and `rtol = 1e-3` across 5 trials per configuration. Any numerical mismatch, compilation error, or runtime crash yields `reward = 0`.
+- **Speedup Measurement**: Only after passing all correctness checks, runtime speedup is measured against PyTorch (`torch.compile` for `layernorm__forward`, native PyTorch eager otherwise) using CUDA-event timing.
 
 ## Files in Workspace
 - `/app/func.py`: Reference PyTorch implementation for this operator.
-- `/app/config.json`: Configuration settings including input dimensions and test variants.
-- `/app/kernel.cu`: Where your CUDA kernel solution should be written.
+- `/app/config.json`: Input shapes, initialization settings, and shared configuration parameters.
+- `/app/kernel.cu`: Destination file for your CUDA kernel solution.

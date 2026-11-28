@@ -4,12 +4,7 @@ version = "0.1.0"
 description = "Harbor adapter for Sakana AI's robust-kbench (CUDA kernel robustness and optimization benchmark)"
 readme = "README.md"
 requires-python = ">=3.10"
-dependencies = [
-    "torch",
-    "ninja",
-    "pydantic",
-    "tqdm",
-]
+dependencies = []
 
 [project.scripts]
 robust-kbench = "robust_kbench.main:main"
