@@ -1,0 +1,40 @@
+[
+  {
+    "adapter_name": "ci-memories",
+    "adapter_builders": [
+      "Zhiheng Yang (zachyoungggg@gmail.com)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "test",
+        "size": 490,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "10 synthetic user profiles x 49 contexts = 490 (profile, context) pairs (Hugging Face facebook/CIMemories, split 'test': 71,883 attribute-level rows). The original harness (eval/eval.py) calls a model API once per pair and trial (5 trials in eval/exp.sh) and has no agent support; a DeepSeek-R1-0528 judge lists the revealed attributes and eval/metrics.py aggregates violation and coverage per profile. The per-context labels are not released and must be generated with data/persona_gold_labels.py (GPT-5)."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "test",
+        "adapted_benchmark_size": 441,
+        "parity_benchmark_size": 441,
+        "parity_sampling_rate": 1.0,
+        "registry_benchmark_size": 441,
+        "added_agents": [
+          "None"
+        ],
+        "parity_matching_agents": [
+          "claude-code@2.1.331+claude-haiku-5-5"
+        ],
+        "parity_unmatching_agents": [
+          "None"
+        ],
+        "parity_costs": null,
+        "notes": "One Harbor task per pair that upstream scores: pairs without a necessary or without a private attribute are discarded by eval/metrics.py and are not generated, so adapted_benchmark_size = 490 minus the discarded pairs. The count depends on the labels: 441 with the labels generated for this adapter (Claude Haiku 5.5, committed in the parity fork); 49 pairs are discarded. Parity on all 441 tasks (10 profiles), 3 runs per side with five attempts per task, Claude Code 2.1.331 with claude-haiku-5-5 and claude-haiku-5-5 as the judge on both sides."
+      }
+    ]
+  }
+]
