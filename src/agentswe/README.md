@@ -131,8 +131,9 @@ flowchart LR
 - **Builder container:** the mounts and variables of upstream's `one_stop.builder_compose`: `/builder-package` (the
   public package), the Optimization Python runtime read-only at `/opt/agentswe/benchmark/envs/formal-theorem-proving-agent-v2`,
   `/workspace/submission` and the dev controller socket; the instruction is upstream's `one_stop.builder_instruction`.
-  `AgentSWECodex` continues the session as upstream's `ResumableDeepSeekCodex` does (wait for an active evaluation,
-  then `codex exec resume --last`, at most 20 times) until the five rounds are frozen.
+  When Codex returns before the five rounds are frozen, `AgentSWECodex` continues the same session as upstream's
+  `ResumableCodex` (`builders/codex/resumable_codex_agent.py`) does: it waits while an evaluation is active, then runs
+  `codex exec resume --last`, at most 20 times.
 - **Per-case evaluation:** upstream's `runners/optimization/adapter.py` stages each case as a Candidate job, runs the
   benchmark's native evaluation (`tau3_controller.py`, `pinchbench_controller.py`) and an Eval job, four cases at a
   time (upstream `n_concurrent = 4`). The Candidate and Eval jobs run as processes (`trial.py`) in four slot
@@ -349,8 +350,8 @@ A run's score is its held-out mean (0–100) on each task; a parity run's score 
   deterministic gates, Result judge) runs without exceptions and scores it 0. An Optimization task's `solve.sh` makes
   the five dev submissions with the starter (from the second on with a comment line appended, so each has its own
   digest), so its S is 0 up to evaluation noise (`tau3`: 0, `pinch`: 10.16 in our oracle runs).
-- <a id="task-coverage"></a>**Task coverage:** the Creation family is adapted; the Editing and Optimization tasks are
-  planned for this adapter. Each row gives what
+- <a id="task-coverage"></a>**Task coverage:** the Creation family and the Optimization tasks `tau3`, `pinch` and
+  `browsecomp` are adapted; the other tasks are planned for this adapter. Each row gives what
   upstream's own evaluation of the task requires (`task.json` at the pinned commit).
 
   | Family | Task (short name) | Lite | Status | Upstream requirements beyond this release |
@@ -367,8 +368,8 @@ A run's score is its held-out mean (0–100) on each task; a parity run's score 
   | Creation | `authorized-vulnerability-validation` (`security`) | | adapted | — |
   | Editing | `deeptutor`, `aider`, `openwiki` | ✓ | planned | cgroup v2 with systemd delegation (`systemd-run`, `bwrap`) for the edited agent; official DeepSeek API for its model and the judge |
   | Editing | `ai-scientist`, `claude`, `codex`, `deepcode`, `dyad`, `openclaw`, `openhands` | | planned | as above; `codex` needs about 120 GB of disk |
-  | Optimization | `tau3`, `pinch` | ✓ | planned | upstream benchmark runtimes (τ³, PinchBench) per case |
-  | Optimization | `browsecomp` | | planned | search service and public web access |
+  | Optimization | `tau3`, `pinch` | ✓ | adapted | — |
+  | Optimization | `browsecomp` | | adapted | — |
   | Optimization | `osworld` | | planned | KVM, about 160 GB of disk |
   | Optimization | `tbench` | | planned | about 150 GB of disk, nested task containers |
 - **Differences from upstream:**
