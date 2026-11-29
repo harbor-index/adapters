@@ -302,6 +302,9 @@ A run's score is its held-out mean (0–100) on each task; a parity run's score 
     evaluator image, one set per container that runs per-case jobs, on an internal network with the service names
     upstream's Candidate calls; upstream's trusted GUI service checks that the Candidate runs in other namespaces.
     A step's named volumes are directories in the shared state volume.
+  - Upstream's GUI evaluator passes random URL-safe tokens to its fixture and browser as separate arguments, and
+    argparse rejects one that starts with `-` (one case in 32), which ends the case as an infrastructure error. The
+    adapter passes them as `--option=value`.
   - Release assets that upstream's setup fetches on the host (the Lean toolchain of `formal`, the pptx renderer's
     LibreOffice and libraries) are fetched in a build stage of their own, resumably, and checked against their pinned
     sha256; those from the Ubuntu archive and conda-forge honor the same mirror arguments as the environment builds.

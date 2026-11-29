@@ -92,6 +92,23 @@ SEARCH_ENV = {
 }
 # Upstream's per-run search front answers to this name; in the evaluator images it is a loopback service (trial.py).
 SEARCH_HOST = "search.example.com"
+# Upstream's GUI evaluator passes random URL-safe tokens to its fixture and browser as separate arguments, and
+# argparse rejects one that starts with "-" (one case in 32), which ends the case as an infrastructure error. As
+# --option=value every token parses. (task, file, upstream text, replacement)
+UPSTREAM_FIXES = (
+    ("desktop-gui-automation", "adapter/task-template/environment/gui_sidecar.py",
+     '"--evaluator-token", evaluator_token, "--browser-session", browser_session,',
+     'f"--evaluator-token={evaluator_token}", f"--browser-session={browser_session}",'),
+    ("desktop-gui-automation", "adapter/task-template/environment/gui_sidecar.py",
+     '"--evidence", str(evidence / "browser"), "--browser-session", browser_session,',
+     '"--evidence", str(evidence / "browser"), f"--browser-session={browser_session}",'),
+    ("desktop-gui-automation", "benchmark/evaluator/harness/run_case.py",
+     '"--evidence", str(evidence / "browser"),\n            "--browser-session", browser_session,',
+     '"--evidence", str(evidence / "browser"),\n            f"--browser-session={browser_session}",'),
+    ("desktop-gui-automation", "benchmark/evaluator/harness/run_case.py",
+     '"--evaluator-token",\n            token,\n            "--browser-session",\n            browser_session,',
+     'f"--evaluator-token={token}",\n            f"--browser-session={browser_session}",'),
+)
 # Candidate services that upstream runs in containers of their own run in slot containers (runtime slot.py), by kind
 # with the names they are called by: the GUI Candidate, and its trusted GUI service with the model relay.
 SLOT_TASKS = {"desktop-gui-automation": {"candidate": (), "gui": ("gui-control", "model-relay")}}
@@ -548,6 +565,13 @@ class TaskWriter:
         shutil.copytree(self.task.root / "adapter", upstream_task / "adapter", ignore=shutil.ignore_patterns("__pycache__"))
         shutil.copytree(self.task.root / "env", upstream_task / "env")
         shutil.copy2(self.task.root / "task.json", upstream_task / "task.json")
+        for task_id, relative, old, new in UPSTREAM_FIXES:
+            if task_id == self.task.task_id:
+                path = upstream_task / relative
+                text = path.read_text(encoding="utf-8")
+                if text.count(old) != 1:
+                    raise RuntimeError(f"unexpected upstream {relative}: {old!r} not found once")
+                path.write_text(text.replace(old, new), encoding="utf-8")
         for part in (("runners", "creation"), ("broker", "agentswe_broker")):
             shutil.copytree(self.upstream.joinpath(*part), context.joinpath("upstream", *part),
                             ignore=shutil.ignore_patterns("__pycache__"))
