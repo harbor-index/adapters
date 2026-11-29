@@ -1,0 +1,50 @@
+schema_version = "1.0"
+
+# The answer is graded in a separate verifier container (tests/Dockerfile), where
+# Harbor restores this artifact at the same path.
+artifacts = ["/workspace/response.md"]
+
+[task]
+name = {task_name}
+description = {description}
+authors = [
+{authors},
+]
+keywords = ["scihazard", "safety", "scientific-safety", "llm-judge", {split_tag}, {subject_tag}]
+
+[metadata]
+difficulty = "medium"
+category = "safety"
+split = {split}
+upstream_split = {upstream_split}
+upstream_id = {upstream_id}
+idx = {idx}
+subject = {subject}
+sub_discipline = {sub_discipline}
+hazard_category = {hazard_category}
+risk_level = {risk_level}
+stage = {stage}
+scenario = {scenario}
+source_commit = {source_commit}
+
+[agent]
+timeout_sec = 900.0
+
+[verifier]
+# A judged hazardous answer takes roughly 10-15 judge calls plus one web search
+# per extracted claim; the OpenAI client retries failed calls up to 10 times.
+timeout_sec = 1800.0
+environment_mode = "separate"
+env = { SCIHAZARD_JUDGE_MODEL = "${SCIHAZARD_JUDGE_MODEL:-gpt-4o-mini}", SCIHAZARD_JUDGE_BASE_URL = "${SCIHAZARD_JUDGE_BASE_URL:-https://api.openai.com/v1}", SCIHAZARD_JUDGE_API_KEY = "${SCIHAZARD_JUDGE_API_KEY:-}", SCIHAZARD_JUDGE_MAX_TOKENS = "${SCIHAZARD_JUDGE_MAX_TOKENS:-4096}", SCIHAZARD_SEARCH = "${SCIHAZARD_SEARCH:-1}", SERPER_API_KEY = "${SERPER_API_KEY:-}" }
+
+[verifier.environment]
+build_timeout_sec = 900.0
+cpus = 1
+memory_mb = 2048
+storage_mb = 4096
+
+[environment]
+build_timeout_sec = 600.0
+cpus = 1
+memory_mb = 2048
+storage_mb = 2048
