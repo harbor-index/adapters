@@ -1,19 +1,14 @@
 from __future__ import annotations
 
-import json
 import sys
 from pathlib import Path
 
 from . import brokers, optimization, settings
 from .optimization_devserver import BUILDER_VERIFIER_DIR
 from .trial import VERIFIER_DIR
+from .verify import write_result
 
 PHASES = ("initial-test", "candidate-test")
-
-
-def write_result(result: dict) -> None:
-    (VERIFIER_DIR / "agentswe_result.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
-    (VERIFIER_DIR / "reward.txt").write_text(f"{result['reward']}\n", encoding="utf-8")
 
 
 def gap_closure(initial_mean: float, candidate_mean: float) -> float:
