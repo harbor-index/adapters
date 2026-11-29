@@ -180,16 +180,38 @@ flowchart LR
   slot of its controller's case (see Differences from upstream). The per-case brokers (`responses_broker.py`,
   BrowseComp's `browsecomp_broker.py`) hold the RUNTIME key, and BrowseComp's broker the search key, and call the
   providers themselves, as upstream's per-case broker containers do.
+- **`osworld` and `tbench`:** their controllers start containers that a process in a slot cannot stand in for.
+  `osworld_controller.py` starts, through DesktopEnv's docker provider (docker-py), the digest-pinned provider
+  container (`happysixd/osworld-docker`), whose QEMU runs the pinned Ubuntu VM under KVM. Here it runs in a slot
+  service of its own (`evaluator-slot-osworld-provider`, built from the pinned provider image with the VM image and
+  boot files at the paths the controller mounts them), one VM at a time as upstream's admission gate admits them, in
+  a network namespace of its own per case; docker-py reaches it through a Docker Engine API endpoint
+  (`DOCKER_HOST=unix:///run/agentswe-docker/engine.sock`) that serves only the calls the provider needs.
+  `terminalbench_controller.py` migrates the case's official task with Harbor 0.20.0 (upstream's `site` patch
+  profile), builds its image and runs a nested Harbor job in its container: Harbor's Terminus-2 loop (or a frozen
+  command plan) and the official tests. Here each official task is migrated and stabilized at generation as the
+  controller does at run time and its image is built with the task (stages of the evaluator image for the dev
+  cases, of the verifier image for the held-out ones). The nested job runs in the case's slot with an environment of
+  the adapter's (`optimization_native_sandbox.py`): after checking that the migrated task's build context is the one
+  its image was built from, it runs the task's container as a bubblewrap container of the Editing family's docker
+  replacement, with a writable layer over the image, a bridge network of its own (NAT and DNS through the slot) and
+  the trial's mounts.
 - **Images:** the evaluator, its slots and the verifier start from upstream's `opt-python312` image (the pinned
   Ubuntu its native containers start from, with its CA bundle and Python 3.12 at `/python`) plus `nftables`, with the
   Optimization Python runtime and upstream's per-case runtime images (`opt-tau3-runtime`: τ²-bench at `/tau2`;
   `opt-pinchbench-runtime`: Node, OpenClaw, the PinchBench skill and PyYAML) at the paths the controllers mount them.
+  `osworld`'s images also hold the VM image (24 GB unpacked) and the OSWorld environment (upstream's locked venv,
+  with torch and CUDA wheels); `tbench`'s hold the task images, upstream's locked image archives, task build assets
+  and verifier wheelhouse, and Harbor 0.20.0 with the `site` patch profile.
 - **Network and providers:** the Builder reaches its model through the builder role broker, as in Creation. The
   evaluator, its slots and the verifier need egress to the runtime provider (`AGENTSWE_RUNTIME_*`, which also serves
   the judge calls at `AGENTSWE_JUDGE_EFFORT`); `browsecomp` also needs the search API (`AGENTSWE_SEARCH_*`) and the
   public web pages its Candidate visits through its broker.
 - **Lint:** `harbor lint --select ALL` reports `compose-additional-capabilities` for the eight slot services
-  (`NET_ADMIN`, for the nftables rule that confines a Candidate to loopback) and `root-agent` for the Builder.
+  (`NET_ADMIN`, for the nftables rule that confines a Candidate to loopback; `tbench`'s also `SYS_ADMIN`, for its
+  task containers) and `osworld`'s two provider slot services (`NET_ADMIN`, `SYS_NICE`, `SYS_ADMIN`), and
+  `root-agent` for the Builder. For `tbench` it also reports `unpinned-python-dependency` for six `pip install` lines
+  of official held-out task Dockerfiles, which are built as upstream's controller builds them.
 
 ## Generated Task Structure
 
@@ -528,6 +550,29 @@ A run's score is its held-out mean (0–100) on each task; a parity run's score 
     their Result-judge brokers; their copies pass the judge role broker to the latter.
   - The Builder session is 2 h; upstream's formal Editing session is 5 h (`builder_session_sec`,
     `--agent-timeout-multiplier 2.5`).
+- **Differences from upstream, `osworld` and `tbench`:**
+  - No container of the task runs privileged or reaches a Docker daemon. `osworld`'s provider container runs in a
+    slot service built from the provider image instead of a container the controller creates on the host's daemon,
+    and docker-py's calls reach a minimal Engine API that runs it there; its broker runs in the case's slot, as
+    `tau3`'s do.
+  - The assets upstream's setup fetches on the host are built into the images by its own setup code, resumably and
+    checked against their pinned sha256: `osworld`'s VM image and boot files, its OSWorld environment and source
+    tree; `tbench`'s locked image archives, task build assets, verifier wheelhouse and Harbor 0.20.0. `osworld`'s
+    controller settings are the AgentSWE-Lite profile's (`AGENTSWE_OSWORLD_SCHEMA_STRICT=0`).
+  - `tbench`'s task images are built with the task instead of by the controller at run time: from the official
+    tasks migrated with Harbor 0.20.0 and stabilized by the controller's own functions, with its build transport at
+    upstream's defaults (no apt or pip mirror, the Debian archive for the end-of-life Debian tasks). At run time the
+    controller still migrates and stabilizes the task, and the nested job's environment checks that the result's
+    build context is the one the image was built from. The controller's `docker image inspect` of the pinned base
+    images answers with their recorded identity (tags, digests, layer lists), and its `docker load` of a locked
+    image archive registers the image the archive's manifest and configuration name, whose layers the task image
+    already holds.
+  - `tbench`'s nested Harbor job runs in the case's slot as root instead of on the host, with the broker's published
+    port relayed onto the slot's loopback, where the job's Terminus-2 client reaches it. The task's container is a
+    bubblewrap container instead of a Docker container: its own PID, IPC, UTS, cgroup, mount and network namespaces,
+    Docker's default capabilities, a writable overlay layer over the task image on the state volume, and a network of
+    its own with NAT and DNS through the slot that reaches neither the slot's services nor the task's other
+    containers. Its processes run without new privileges, so setuid programs gain none.
 - **Large environments:** the Builder's environment reaches the verifier as one tarball (`scientific-pdf-translation`
   is about 3.6 GB), so a trial needs several GB of free Docker disk beyond its images.
 - **Variance:** a single build of the same configuration can score very differently; compare means over several runs.
@@ -549,6 +594,14 @@ A run's score is its held-out mean (0–100) on each task; a parity run's score 
   (bubblewrap's namespaces and mounts, the sandbox's loopback) and the per-case cgroups need. `harbor lint` reports
   the capabilities as `compose-additional-capabilities`; the Builder's `main` container and the separate verifier
   have none.
+- `osworld` needs KVM on the Docker host: its two provider slot services get `/dev/kvm`, `/dev/net/tun` and
+  `/dev/vhost-net`, `CAP_NET_ADMIN`, `CAP_SYS_NICE` and `CAP_SYS_ADMIN` (the provider's mount and network
+  namespaces), no AppArmor profile and IPv4 forwarding; each runs one VM of 2 cores and 4 GB at a time, upstream's
+  admission gate. Its images need about 160 GB of disk.
+- `tbench` needs a cgroup v2 Docker host. Its slot services run with `CAP_SYS_ADMIN` and `CAP_NET_ADMIN`, without
+  AppArmor and seccomp profiles (bubblewrap's `pivot_root`, the overlay layers), in cgroup namespaces of their own,
+  with IPv4 forwarding and an init: the least the task containers' sandboxes need. Its images need about 150 GB of
+  disk, and each running task container's layer takes disk on the state volume.
 - Harbor 0.27.0 (`uv tool install harbor`) or the adapter's `parity` extra:
   ```bash
   cd src/agentswe
