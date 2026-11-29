@@ -1,14 +1,18 @@
 from __future__ import annotations
 
 import fcntl
+import ipaddress
 import json
 import os
 import re
 import secrets
 import shutil
 import signal
+import socket
+import socketserver
 import subprocess
 import sys
+import threading
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -22,10 +26,10 @@ from .paths import RUNTIME
 # and a cgroup of its own (under its --cgroup-parent slice, as systemd's cgroup driver places it) for its resource
 # limits. Images resolve to root filesystems in the evaluator image (images.json next to this package, or the table
 # AGENTSWE_DOCKER_IMAGES names: tag -> id, root, top-level entries, workdir, cmd, env). Commands: run, create,
-# start [-a], inspect, image inspect, ps, rm, stop, kill, stats; networks host and none; bind mounts (-v, --mount
-# type=bind), --tmpfs, -e, --label, --cap-add, --cap-drop, --read-only, --memory, --memory-swap, --cpus,
-# --pids-limit, --cidfile, --cgroup-parent. No pulls, builds, bridge networks, published ports or non-root --user.
-# The container's cgroup subtree must be delegated first (cgroups.delegate).
+# start [-a], inspect, image inspect, ps, rm, stop, kill, stats; networks host, none and bridge; bind mounts
+# (-v, --mount type=bind), --tmpfs, -e, --label, --cap-add, --cap-drop, --read-only, --memory, --memory-swap, --cpus,
+# --pids-limit, --cidfile, --cgroup-parent. No pulls, builds, published ports or non-root --user. The container's
+# cgroup subtree must be delegated first (cgroups.delegate).
 # An image with a "layer" directory (on a file system overlayfs takes as its upper layer) gives each container a
 # writable root, as Docker's overlay2 driver does: the image's root under the container's own layer, mounted while it
 # runs and deleted with it.
@@ -52,8 +56,31 @@ REPEATED = {"-v", "--volume", "--mount", "-e", "--env", "--label", "-l", "--tmpf
             "--security-opt"}
 ALIASES = {"-d": "--detach", "-i": "--interactive", "-t": "--tty", "-w": "--workdir", "-u": "--user",
            "-m": "--memory", "--net": "--network", "-v": "--volume", "-e": "--env", "-l": "--label"}
-# Record fields of the evaluator only, not shown by `docker inspect`.
-PRIVATE = ("Command", "Cgroup", "Limits", "Tmpfs", "Layer")
+# Record fields of the evaluator only, not shown by `docker inspect`; Init is the container's pid 1.
+PRIVATE = ("Command", "Cgroup", "Limits", "Tmpfs", "Layer", "Init")
+# Bridge networks, as Docker's default bridge network gives a container: a network namespace of its own behind a veth
+# pair (asw<n> in the evaluator's namespace, eth0 in the container's) on a /30 of BRIDGE_POOL, NAT to the evaluator's
+# networks and name resolution through the evaluator's resolver (DNS threads of the process that started it). The
+# container reaches neither the evaluator's own services (but DNS), its networks nor other containers.
+BRIDGE_POOL = ipaddress.ip_network("10.250.0.0/16")
+VETH = "asw"
+BRIDGE_RULESET = """add table ip agentswe_docker
+flush table ip agentswe_docker
+add chain ip agentswe_docker postrouting {{ type nat hook postrouting priority 100; policy accept; }}
+add rule ip agentswe_docker postrouting ip saddr {pool} oifname != "{veth}*" masquerade
+add chain ip agentswe_docker input {{ type filter hook input priority 0; policy accept; }}
+add rule ip agentswe_docker input iifname "{veth}*" udp dport 53 accept
+add rule ip agentswe_docker input iifname "{veth}*" tcp dport 53 accept
+add rule ip agentswe_docker input iifname "{veth}*" ct state established,related accept
+add rule ip agentswe_docker input iifname "{veth}*" drop
+add chain ip agentswe_docker forward {{ type filter hook forward priority 0; policy accept; }}
+add rule ip agentswe_docker forward oifname "{veth}*" ct state established,related accept
+add rule ip agentswe_docker forward oifname "{veth}*" drop
+add rule ip agentswe_docker forward iifname "{veth}*" ip daddr {{ {local} }} drop
+"""
+DNS_TIMEOUT_SEC = 5
+# Files Docker writes for a bridge container, in place of the host's.
+BRIDGE_FILES = {"hostname": "/etc/hostname", "hosts": "/etc/hosts", "resolv.conf": "/etc/resolv.conf"}
 
 
 def now() -> str:
@@ -67,6 +94,10 @@ def fail(message: str, code: int = 1) -> int:
 
 def record_path(container_id: str) -> Path:
     return STATE / f"{container_id}.json"
+
+
+def bridge_file(record: dict, name: str) -> Path:
+    return STATE / f"{record['Id']}.{name}"
 
 
 def save(record: dict) -> None:
@@ -259,10 +290,10 @@ def bwrap_command(record: dict, image: dict, options: dict, command: list[str]) 
     arguments = [BWRAP, "--unshare-pid", "--unshare-ipc", "--unshare-uts", "--unshare-cgroup", "--die-with-parent",
                  "--hostname", record["Config"]["Hostname"]]
     network = record["HostConfig"]["NetworkMode"]
-    if network == "none":
+    if network in ("none", "bridge"):
         arguments.append("--unshare-net")
     elif network != "host":
-        raise SystemExit(f"docker: network {network!r} is not available in this evaluator (host or none)")
+        raise SystemExit(f"docker: network {network!r} is not available in this evaluator (host, none or bridge)")
     read_only = record["HostConfig"]["ReadonlyRootfs"]
     scratch = scratch_dirs(image, read_only)
     layer = record["Layer"]
@@ -272,9 +303,14 @@ def bwrap_command(record: dict, image: dict, options: dict, command: list[str]) 
     # As in a Docker container: /sys read-only, with the container's own cgroup (its cgroup namespace's root) there,
     # and the name resolution files of the host it runs on.
     arguments += ["--ro-bind", "/sys", "/sys", "--ro-bind", record["Cgroup"], "/sys/fs/cgroup"]
-    for path in HOST_FILES:
-        mount_point(image, top, {"Source": path, "Destination": path})
-        arguments += ["--ro-bind", path, path]
+    if network == "bridge":
+        for name, path in BRIDGE_FILES.items():
+            mount_point(image, top, {"Source": str(bridge_file(record, name)), "Destination": path})
+            arguments += ["--bind", str(bridge_file(record, name)), path]
+    else:
+        for path in HOST_FILES:
+            mount_point(image, top, {"Source": path, "Destination": path})
+            arguments += ["--ro-bind", path, path]
     for mount in record["Mounts"]:
         source = Path(mount["Source"])
         if not source.exists():
@@ -364,10 +400,22 @@ def finish(record: dict, status: int) -> None:
     cgroups.destroy(path)
     if record["Layer"]:
         release_layer(record, delete=record["HostConfig"]["AutoRemove"])
+    if record["HostConfig"]["NetworkMode"] == "bridge":
+        # Its network namespace, and with it its veth pair, went with its init.
+        del record["Network"]
     if record["HostConfig"]["AutoRemove"]:
-        record_path(record["Id"]).unlink(missing_ok=True)
+        forget(record)
     elif record_path(record["Id"]).exists():
         save(record)
+
+
+def forget(record: dict) -> None:
+    """Delete a removed container's record and the files Docker writes for a bridge container (its supervisor and the
+    CLI that removes it may both get here)."""
+    record_path(record["Id"]).unlink(missing_ok=True)
+    if record["HostConfig"]["NetworkMode"] == "bridge":
+        for name in BRIDGE_FILES:
+            bridge_file(record, name).unlink(missing_ok=True)
 
 
 def mount_layer(record: dict) -> None:
@@ -393,16 +441,140 @@ def release_layer(record: dict, delete: bool) -> None:
             shutil.rmtree(layer)
 
 
+def address(record: dict) -> None:
+    """A bridge container's /30 of BRIDGE_POOL, the lowest no other container holds, and the files Docker writes for
+    it: its name, its address and the evaluator's resolver options, with its gateway as the name server."""
+    with (STATE / "network.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        used = {other["Network"]["Index"] for other in records() if "Network" in other}
+        index = next(index for index in range(BRIDGE_POOL.num_addresses // 4) if index not in used)
+        base = BRIDGE_POOL.network_address + 4 * index
+        record["Network"] = {"Index": index, "Gateway": str(base + 1), "IPAddress": str(base + 2)}
+        save(record)
+    hostname, network = record["Config"]["Hostname"], record["Network"]
+    options = [line for line in Path("/etc/resolv.conf").read_text(encoding="utf-8").splitlines()
+               if line.startswith(("search", "options"))]
+    texts = {"hostname": f"{hostname}\n",
+             "hosts": f"127.0.0.1\tlocalhost\n::1\tlocalhost ip6-localhost ip6-loopback\n"
+                      f"{network['IPAddress']}\t{hostname}\n",
+             "resolv.conf": "".join(f"{line}\n" for line in (f"nameserver {network['Gateway']}", *options))}
+    for name, text in texts.items():
+        bridge_file(record, name).write_text(text, encoding="utf-8")
+
+
+def local_networks() -> list[str]:
+    """The networks the evaluator itself is on."""
+    links = json.loads(subprocess.run(["ip", "-j", "-4", "addr", "show"], capture_output=True, text=True,
+                                      check=True).stdout)
+    return sorted({str(ipaddress.ip_interface(f"{info['local']}/{info['prefixlen']}").network)
+                   for link in links if link["ifname"] != "lo" and not link["ifname"].startswith(VETH)
+                   for info in link["addr_info"]})
+
+
+def connect(record: dict) -> None:
+    """A bridge container's veth pair, its routes, the evaluator's NAT and isolation rules for it, and its DNS."""
+    network, init = record["Network"], record["Init"]
+    veth = f"{VETH}{network['Index']}"
+    inside = ["nsenter", f"--net=/proc/{init}/ns/net"]
+    for command in (["ip", "link", "add", veth, "type", "veth", "peer", "name", "eth0", "netns", str(init)],
+                    ["ip", "addr", "add", f"{network['Gateway']}/30", "dev", veth],
+                    ["ip", "link", "set", veth, "up"],
+                    [*inside, "ip", "addr", "add", f"{network['IPAddress']}/30", "dev", "eth0"],
+                    [*inside, "ip", "link", "set", "eth0", "up"],
+                    [*inside, "ip", "route", "add", "default", "via", network["Gateway"]]):
+        subprocess.run(command, check=True)
+    ruleset = BRIDGE_RULESET.format(pool=BRIDGE_POOL, veth=VETH, local=", ".join(local_networks()))
+    subprocess.run(["nft", "-f", "-"], input=ruleset, text=True, check=True)
+    serve_dns(network["Gateway"])
+
+
+class DnsQuery(socketserver.BaseRequestHandler):
+    """A bridge container's UDP query, answered by the evaluator's resolver; an unanswered one is lost as a dropped
+    datagram is, and the container's resolver asks again."""
+
+    def handle(self) -> None:
+        query, endpoint = self.request
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as upstream:
+            upstream.settimeout(DNS_TIMEOUT_SEC)
+            upstream.sendto(query, (self.server.resolver, 53))
+            try:
+                answer = upstream.recv(65535)
+            except TimeoutError:
+                return
+        endpoint.sendto(answer, self.client_address)
+
+
+class DnsStream(socketserver.StreamRequestHandler):
+    """A bridge container's TCP queries, each with its two-byte length, relayed to the evaluator's resolver."""
+
+    def handle(self) -> None:
+        with socket.create_connection((self.server.resolver, 53), timeout=DNS_TIMEOUT_SEC) as upstream:
+            answers = upstream.makefile("rb")
+            while length := self.rfile.read(2):
+                upstream.sendall(length + self.rfile.read(int.from_bytes(length, "big")))
+                size = answers.read(2)
+                self.wfile.write(size + answers.read(int.from_bytes(size, "big")))
+
+
+def serve_dns(address: str) -> None:
+    """The name server at a bridge container's gateway: threads of the process that started the container, which
+    lives as long as it."""
+    resolver = next(line.split()[1] for line in Path("/etc/resolv.conf").read_text(encoding="utf-8").splitlines()
+                    if line.startswith("nameserver"))
+    for server_type, handler in ((socketserver.ThreadingUDPServer, DnsQuery),
+                                 (socketserver.ThreadingTCPServer, DnsStream)):
+        server = server_type((address, 53), handler)
+        server.daemon_threads = True
+        server.resolver = resolver
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+
+
+def init_pid(descriptor: int) -> int | None:
+    """The pid of the container's init, which bubblewrap reports on --info-fd once it has created it (None: it exited
+    first)."""
+    data = b""
+    while not data.rstrip().endswith(b"}") and (chunk := os.read(descriptor, 4096)):
+        data += chunk
+    os.close(descriptor)
+    return json.loads(data)["child-pid"] if data.rstrip().endswith(b"}") else None
+
+
 def launch(record: dict) -> int:
-    """Start the container's init process in its own cgroup; returns its pid."""
+    """Start the container's init process in its own cgroup; returns the pid of bubblewrap. A bridge container's init
+    waits on --block-fd until its network is attached."""
     path = Path(record["Cgroup"])
     cgroups.create(path, record["Limits"])
     if record["Layer"]:
         mount_layer(record)
+    bridge = record["HostConfig"]["NetworkMode"] == "bridge"
+    if bridge:
+        address(record)
+    info, info_end = os.pipe()
+    block, block_end = os.pipe() if bridge else (None, None)
     pid = os.fork()
     if pid == 0:
         cgroups.join(path)
-        os.execv(BWRAP, record["Command"])
+        os.set_inheritable(info_end, True)
+        if bridge:
+            os.set_inheritable(block, True)
+        os.execv(BWRAP, [BWRAP, "--info-fd", str(info_end), *(["--block-fd", str(block)] if bridge else []),
+                         *record["Command"][1:]])
+    os.close(info_end)
+    if bridge:
+        os.close(block)
+    record["Init"] = init_pid(info)
+    if record["Init"] is None:
+        finish(record, wait(pid))
+        raise SystemExit(f"docker: container {record['Id']} did not start")
+    if bridge:
+        try:
+            connect(record)
+        except BaseException:
+            # Not left running without its network.
+            os.kill(pid, signal.SIGKILL)
+            finish(record, wait(pid))
+            raise
+        os.close(block_end)
     record["State"].update(Status="running", Running=True, Pid=pid, StartedAt=now())
     save(record)
     return pid
@@ -627,7 +799,7 @@ def remove(argv: list[str]) -> int:
         cgroups.destroy(Path(record["Cgroup"]))
         if record["Layer"]:
             release_layer(record, delete=True)
-        record_path(record["Id"]).unlink(missing_ok=True)
+        forget(record)
         print(reference)
     return code
 
