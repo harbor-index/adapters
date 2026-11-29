@@ -223,6 +223,13 @@ Parity is in progress: the original side is complete; Harbor run 3 is pending.
 - **Session limit:** on both sides the Builder session ends at the Harbor agent timeout. Harbor records it as an
   `AgentTimeoutError`, which upstream's Lite protocol accepts as the session limit; the frozen delivery is scored as
   usual.
+- **Standard agent:** Harbor's built-in `codex` agent (Codex 0.144.1, `deepseek-v4.1-flash-1017`, 30 min session)
+  also works as the Builder: one run each scored 16.7 on `db` and 20.0 on `qa`.
+
+  ```bash
+  harbor run -p datasets/agentswe -i database-analytics -i evidence-grounded-document-qa -a codex \
+    -m deepseek-v4.1-flash-1017 --ak version=0.144.1 --agent-timeout-multiplier 0.25
+  ```
 
 Reproduction (provider variables as in the table above):
 
@@ -263,7 +270,8 @@ A run's score is its held-out mean (0–100) on each task; a parity run's score 
 - **Oracle:** upstream ships no reference agents for Creation tasks, so no delivery is known to reach reward 1.0.
   `solution/solve.sh` delivers a valid null agent; the oracle run checks that the pipeline (freeze, Candidate job,
   deterministic gates, Result judge) runs without exceptions and scores it 0.
-- <a id="task-coverage"></a>**Task coverage:** the remaining tasks are planned for this adapter. Each row gives what
+- <a id="task-coverage"></a>**Task coverage:** the Creation family is adapted; the Editing and Optimization tasks are
+  planned for this adapter. Each row gives what
   upstream's own evaluation of the task requires (`task.json` at the pinned commit).
 
   | Family | Task (short name) | Lite | Status | Upstream requirements beyond this release |
