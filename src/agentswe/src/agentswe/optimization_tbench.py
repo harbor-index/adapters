@@ -35,11 +35,14 @@ RUNNER_ENV = {
 TRANSPORT = {"AGENTSWE_TERMINALBENCH_APT_MIRROR": "", "AGENTSWE_TERMINALBENCH_PIP_INDEX": "https://pypi.org/simple",
              "AGENTSWE_TERMINALBENCH_DEBIAN_ARCHIVE": ""}
 # A case runs its official task container, its broker and the nested Harbor job in its slot, which needs mount and
-# network namespaces for the container (CAP_SYS_ADMIN, unconfined AppArmor) and room for it: `harbor task migrate`
+# network namespaces for the container (CAP_SYS_ADMIN, no AppArmor or seccomp profile: overlay and pivot_root), packet
+# forwarding for its network, an init that reaps the container supervisors, and room for it: `harbor task migrate`
 # gives the task containers no resource limits.
 SLOT_CPUS, SLOT_MEMORY_MB = 4, 8192
-SANDBOX_PACKAGES = "bubblewrap iproute2 iptables"
-EDITING_RUNTIME = ("__init__.py", "docker.py", "cgroups.py", "paths.py")
+SLOT_SANDBOX = ("      - SYS_ADMIN\n    security_opt:\n      - apparmor=unconfined\n      - seccomp=unconfined\n"
+                "    sysctls:\n      - net.ipv4.ip_forward=1\n    cgroup: private\n    init: true\n")
+SANDBOX_PACKAGES = "bubblewrap iproute2"
+EDITING_RUNTIME = ("__init__.py", "cgroups.py", "docker.py", "paths.py", "systemd.py")
 INSTRUCTION = re.compile(r"(?ms)^(?P<line>[ \t]*(?P<keyword>[A-Za-z]+)\b.*?)(?<!\\)$")
 
 
@@ -219,8 +222,8 @@ class TbenchTaskWriter(NativeTaskWriter):
 
     def task_stages(self, name: str, locked: dict) -> str:
         """The official task's image as its stabilized Dockerfile builds it, as stages named tb-<task>-*: its build
-        context (the task's files, its build assets and verifier wheels), its own stages and the image's environment
-        and working directory as the container's process sees them."""
+        context (the task's files, its build assets and verifier wheels), its own stages, and the image's environment
+        (as a build step's shell starts with it: the image's and the build's proxy settings) and working directory."""
         record = self.migrate()[name]
         context = (f"FROM scratch AS tb-{name}-context\n"
                    f"COPY tbench/{name}/ /\n"
@@ -231,19 +234,27 @@ class TbenchTaskWriter(NativeTaskWriter):
         image = self.rewrite((record["dir"] / "Dockerfile").read_text(encoding="utf-8"), name, bases)
         config = (f"FROM tb-{name} AS tb-{name}-config\n"
                   f"USER root\n"
-                  f"RUN env -0 > /agentswe-env && pwd > /agentswe-workdir\n")
+                  f"RUN cat /proc/$$/environ > /agentswe-env && pwd > /agentswe-workdir\n")
         return context + "\n" + image + "\n" + config + "\n"
 
     @staticmethod
     def rewrite(dockerfile: str, name: str, bases: dict[str, str]) -> str:
         """The task's Dockerfile with its stages named tb-<name>-<stage> (the last one tb-<name>), its pinned and locked
-        base images at their pins, and the sources of its COPY instructions in its context stage."""
+        base images at their pins, its other Docker Hub images through the DOCKER_REGISTRY mirror (as the adapter's
+        own images), and the sources of its COPY instructions in its context stage."""
         aliases = [match.group(1).lower() for match in re.finditer(r"(?mi)^\s*FROM\s+.*?\s+AS\s+(\S+)\s*$", dockerfile)]
         froms = len(re.findall(r"(?mi)^\s*FROM\s", dockerfile))
         seen = 0
 
         def stage(value: str) -> str:
-            return f"tb-{name}-{value.lower()}" if value.lower() in aliases else value
+            if value.lower() in aliases:
+                return f"tb-{name}-{value.lower()}"
+            if value in bases:
+                return bases[value]
+            registry, _, path = value.partition("/")
+            if value == "scratch" or (path and ("." in registry or ":" in registry or registry == "localhost")):
+                return value
+            return f"${{DOCKER_REGISTRY}}/{value if path else 'library/' + value}"
 
         def instruction(match: re.Match) -> str:
             nonlocal seen
@@ -254,7 +265,7 @@ class TbenchTaskWriter(NativeTaskWriter):
                 options = [part for part in parts[1:] if part.startswith("--")]
                 image = next(part for part in parts[1:] if not part.startswith("--"))
                 alias = f"tb-{name}" if seen == froms else f"tb-{name}-{(parts[-1] if len(parts) > 2 and parts[-2].upper() == 'AS' else str(seen)).lower()}"
-                return " ".join(["FROM", *options, bases.get(image, stage(image)), "AS", alias])
+                return " ".join(["FROM", *options, stage(image), "AS", alias])
             if keyword == "COPY":
                 if "[" in line.split(None, 1)[1].lstrip()[:1]:
                     raise RuntimeError(f"{name}: COPY in JSON form is not supported: {line}")
@@ -288,5 +299,4 @@ class TbenchTaskWriter(NativeTaskWriter):
         caps = "    cap_add:\n      - NET_ADMIN\n"
         if services.count(caps) != slots:
             raise RuntimeError("unexpected Optimization slot services")
-        return services.replace(caps, caps + "      - SYS_ADMIN\n    security_opt:\n      - apparmor=unconfined\n"
-                                       "    cgroup: private\n")
+        return services.replace(caps, caps + SLOT_SANDBOX)
