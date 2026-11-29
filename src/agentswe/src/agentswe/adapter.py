@@ -198,12 +198,11 @@ class AgentSWEAdapter:
         self.cache_dir = cache_dir
 
     def select_tasks(self, upstream: Path) -> list[UpstreamTask]:
+        from .editing import EDITING_TASKS
         tasks = []
-        paths = [path for family in ("creation", "optimization")
-                 for path in sorted((upstream / "tasks" / family).glob("*/task.json"))]
-        for path in paths:
+        for path in sorted((upstream / "tasks").glob("*/*/task.json")):
             data = json.loads(path.read_text(encoding="utf-8"))
-            if data["id"] not in SUPPORTED_TASKS + OPTIMIZATION_TASKS:
+            if data["id"] not in SUPPORTED_TASKS + EDITING_TASKS + OPTIMIZATION_TASKS:
                 continue
             if self.split == "lite" and not data.get("lite"):
                 continue
@@ -217,6 +216,7 @@ class AgentSWEAdapter:
         return tasks[: self.limit] if self.limit else tasks
 
     def run(self) -> None:
+        from .editing import EditingTaskWriter
         from .optimization_native import optimization_writer
 
         upstream = ensure_upstream(self.upstream_dir, self.cache_dir)
@@ -231,7 +231,12 @@ class AgentSWEAdapter:
                     print(f"skip {task.task_id}: exists (use --overwrite)")
                     continue
                 shutil.rmtree(destination)
-            writer = optimization_writer(task) if task.family == "optimization" else TaskWriter
+            if task.family == "editing":
+                writer = EditingTaskWriter
+            elif task.family == "optimization":
+                writer = optimization_writer(task)
+            else:
+                writer = TaskWriter
             writer(upstream, task, self.profile, destination).write()
             print(f"wrote {destination}")
 

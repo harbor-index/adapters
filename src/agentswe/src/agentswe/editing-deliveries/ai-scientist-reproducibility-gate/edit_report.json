@@ -1,0 +1,8 @@
+{
+  "schema_version": "1.0",
+  "feature_summary": "Null delivery: AI Scientist is left unchanged.",
+  "changed_paths": ["docs/null-delivery.md"],
+  "commands_and_results": [],
+  "compatibility_notes": [],
+  "limitations": []
+}
