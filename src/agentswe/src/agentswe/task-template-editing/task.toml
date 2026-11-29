@@ -39,7 +39,9 @@ build_timeout_sec = 1800.0
 cpus = 1
 memory_mb = 2048
 storage_mb = 16384
-allow_internet = false
+# It only reads the Result. With allow_internet = false, Harbor would first start a probe container for its egress
+# control, which a busy Docker daemon can time out (then the verifier does not start).
+allow_internet = true
 workdir = "/var/agentswe-editing"
 
 # The Builder session ends with Harbor's agent phase; upstream's one-stop then freezes the latest accepted
