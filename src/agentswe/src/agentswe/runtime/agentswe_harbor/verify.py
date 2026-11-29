@@ -23,6 +23,18 @@ def write_result(result: dict) -> None:
     (VERIFIER_DIR / "reward.txt").write_text(f"{result['reward']}\n", encoding="utf-8")
 
 
+def keep_evidence() -> None:
+    """The per-case jobs reused /logs/verifier; keep this trial's held-out phase, its adapter logs and its jobs
+    there, scored or not (a phase that failed early may have written none of them)."""
+    clear(VERIFIER_DIR)
+    for source, name in ((settings.RUN_DIR / "evaluations" / PHASE_ID, "hidden_phase"),
+                         (settings.RUN_DIR / "controller_logs" / PHASE_ID, "hidden_logs")):
+        if source.is_dir():
+            shutil.copytree(source, VERIFIER_DIR / name, symlinks=True)
+    for job in settings.JOBS_DIR.glob(f"*{PHASE_ID}*"):
+        shutil.copytree(job, VERIFIER_DIR / "hidden_jobs" / job.name, symlinks=True)
+
+
 def main() -> int:
     """Held-out evaluation of the frozen delivery, as upstream one_stop.main runs it after the freeze. The reward is
     the held-out mean / 100; an evaluator-side failure exits without a reward instead of recording a zero."""
@@ -49,7 +61,7 @@ def main() -> int:
     with contextlib.ExitStack() as stack:
         judge_credential = brokers.evaluation_brokers(stack, providers, settings.RUN_DIR / "brokers-hidden")
         try:
-            summary, phase_dir = one_stop.run_adapter_phase(
+            summary, _ = one_stop.run_adapter_phase(
                 run_dir=settings.RUN_DIR, phase_id=PHASE_ID, candidate=candidate, cases=None,
                 benchmark=settings.TASK_DIR / "benchmark", env_prefix=settings.CANDIDATE_ENV_PREFIX,
                 trusted_env_prefix=settings.TRUSTED_ENV_PREFIX,
@@ -57,15 +69,12 @@ def main() -> int:
                 credential_file=judge_credential, jobs_dir=settings.JOBS_DIR, n_concurrent=settings.N_CONCURRENT,
             )
         except RuntimeError as exc:
+            keep_evidence()
             print(f"AgentSWE infrastructure error, score withheld: {exc}", file=sys.stderr)
             return 1
     if adapter.tree_digest(candidate) != frozen["digest"]:
         raise SystemExit("the frozen submission changed during the held-out evaluation")
-    # The per-case jobs reused /logs/verifier; keep this trial's evidence there.
-    clear(VERIFIER_DIR)
-    shutil.copytree(phase_dir, VERIFIER_DIR / "hidden_phase", symlinks=True)
-    for job in settings.JOBS_DIR.glob(f"*{PHASE_ID}*"):
-        shutil.copytree(job, VERIFIER_DIR / "hidden_jobs" / job.name, symlinks=True)
+    keep_evidence()
     write_result({
         "reward": round(summary["mean_score"] / 100.0, 6),
         "hidden_mean": summary["mean_score"],

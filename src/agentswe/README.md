@@ -311,7 +311,8 @@ A run's score is its held-out mean (0–100) on each task; a parity run's score 
 - **Image builds through a mirror or proxy:** set `AGENTSWE_DOCKER_REGISTRY` to a Docker Hub mirror and
   `AGENTSWE_BUILD_PROXY` (or a Docker client `proxies` configuration) for apt, conda, Node and Chrome downloads.
 - **Verifier exits without a reward:** an evaluator-side failure (provider error, broker failure, missing evidence);
-  see `/logs/verifier` and the per-case jobs under `hidden_jobs/` in the trial directory.
+  see `verify.log`, upstream's adapter log under `hidden_logs/` and the per-case jobs under `hidden_jobs/` in the
+  trial's `verifier/` directory.
 - **`submit_dev_candidate` reports the controller missing:** the `evaluator` sidecar failed to start; check its logs.
 
 ## Citation
