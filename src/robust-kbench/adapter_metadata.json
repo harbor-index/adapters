@@ -32,7 +32,7 @@
         "parity_sampling_rate": null,
         "registry_benchmark_size": 13,
         "parity_costs": null,
-        "notes": "Uses separate verifier container, pinned NGC 25.01 digest, NVIDIA_TF32_OVERRIDE=0, TORCH_ALLOW_TF32_CUBLAS_OVERRIDE=0, and includes upstream bugfix + ATen oracle for mnist_pool__forward."
+        "notes": "Uses separate verifier container, pinned pytorch/pytorch:2.9.1-cuda12.8-cudnn9-devel digest, NVIDIA_TF32_OVERRIDE=0, TORCH_ALLOW_TF32_CUBLAS_OVERRIDE=0, and includes upstream bugfix + ATen oracle for mnist_pool__forward."
       }
     ]
   }
