@@ -363,7 +363,7 @@ A run's score is its held-out mean (0–100) on each task; a parity run's score 
   | Editing | `deeptutor-adaptive-remediation` (`deeptutor`) | ✓ | adapted | — |
   | Editing | `aider-worktree-transaction` (`aider`) | ✓ | generated | — |
   | Editing | `openwiki-change-impact` (`openwiki`) | ✓ | generated | — |
-  | Editing | `deepcode-claim-traceability` (`deepcode`) | | generated | — |
+  | Editing | `deepcode-claim-traceability` (`deepcode`) | | adapted | — |
   | Editing | `openhands-effect-recovery` (`openhands`) | | generated | — |
   | Editing | `claude-policy-provenance` (`claude`) | | generated | — |
   | Editing | `ai-scientist-reproducibility-gate` (`ai-scientist`) | | generated | — |
