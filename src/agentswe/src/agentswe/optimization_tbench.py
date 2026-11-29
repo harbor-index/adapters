@@ -128,8 +128,9 @@ class TbenchTaskWriter(NativeTaskWriter):
             environment = task / "environment"
             abi = None
             if (environment / "wheels").is_dir():
-                abi = next(path.split("/")[0] for path in wheels
-                           if (environment / "wheels" / path.split("/")[1]).is_file())
+                # The wheelhouse patch_test_dependencies copied in, by its own choice: py312 and py313 share wheel
+                # names, so the files alone do not tell them apart.
+                abi = "py313" if task.name in controller.PY313_TASKS else "py312"
                 shutil.rmtree(environment / "wheels")
             entries = {path.relative_to(environment).as_posix(): sha256(path)
                        for path in sorted(environment.rglob("*")) if path.is_file()}
