@@ -276,16 +276,15 @@ Available flags:
 
 ## Comparison with Original Benchmark (Parity)
 
-Parity is in progress.
+Parity is in progress: the original side is complete; Harbor run 3 is pending.
 
 | Agent | Model | Metric | Number of Runs | Dataset Size | Original Benchmark Performance | Harbor Adapter Performance |
 |-------|-------|--------|------------------|--------------|------------------------------|----------------------------|
-| agentswe-codex@0.144.1 | gpt-6.1-sol | held-out mean score | pending | 3 (`db`, `pdf`, `qa`) | pending | pending |
+| agentswe-codex@0.144.1 | gpt-6.1-sol | held-out mean score | 3 | 3 (`db`, `pdf`, `qa`) | 20.79 ± 15.04 | pending |
 
+- **Runs:** original 12.37, 50.00, 0.00; Harbor 6.53, 31.83 (mean over the three tasks of each run's held-out mean).
 - **Tasks:** `database-analytics`, `scientific-pdf-translation` and `evidence-grounded-document-qa` (`--split parity`).
-  `repository-bug-repair` is validated with the oracle and `nop` only: its upstream verifier sandboxes the repository
-  tests with Landlock, which needs Linux 5.13 or newer on the Docker host (see
-  [Prerequisites](#installation--prerequisites)).
+  The other adapted tasks are validated with the oracle and `nop`.
 - **Configuration (both sides):** Builder Codex 0.144.1 with the AgentSWE-Lite catalog and `gpt-6.1-sol` (effort
   `max`); runtime and judge `deepseek-v4.1-flash-1017` (`lite-v1.1` efforts: runtime `high`, judge `max`); formal
   protocol (10 dev rounds, 6 held-out cases, two cases evaluated at a time) with the task's 2 h Builder session on
@@ -293,6 +292,13 @@ Parity is in progress.
 - **Session limit:** on both sides the Builder session ends at the Harbor agent timeout. Harbor records it as an
   `AgentTimeoutError`, which upstream's Lite protocol accepts as the session limit; the frozen delivery is scored as
   usual.
+- **Standard agent:** Harbor's built-in `codex` agent (Codex 0.144.1, `deepseek-v4.1-flash-1017`, 30 min session)
+  also works as the Builder: one run each scored 16.7 on `db` and 20.0 on `qa`.
+
+  ```bash
+  harbor run -p datasets/agentswe -i database-analytics -i evidence-grounded-document-qa -a codex \
+    -m deepseek-v4.1-flash-1017 --ak version=0.144.1 --agent-timeout-multiplier 0.25
+  ```
 
 Reproduction (provider variables as in the table above):
 
@@ -333,7 +339,8 @@ A run's score is its held-out mean (0–100) on each task; a parity run's score 
 - **Oracle:** upstream ships no reference agents for Creation tasks, so no delivery is known to reach reward 1.0.
   `solution/solve.sh` delivers a valid null agent; the oracle run checks that the pipeline (freeze, Candidate job,
   deterministic gates, Result judge) runs without exceptions and scores it 0.
-- <a id="task-coverage"></a>**Task coverage:** the remaining tasks are planned for this adapter. Each row gives what
+- <a id="task-coverage"></a>**Task coverage:** the Creation family is adapted; the Editing and Optimization tasks are
+  planned for this adapter. Each row gives what
   upstream's own evaluation of the task requires (`task.json` at the pinned commit).
 
   | Family | Task (short name) | Lite | Status | Upstream requirements beyond this release |
