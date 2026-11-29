@@ -551,7 +551,8 @@ class TaskWriter:
         for part in (("runners", "creation"), ("broker", "agentswe_broker")):
             shutil.copytree(self.upstream.joinpath(*part), context.joinpath("upstream", *part),
                             ignore=shutil.ignore_patterns("__pycache__"))
-        shutil.copytree(RUNTIME_DIR / "agentswe_harbor", context / "agentswe_harbor", ignore=shutil.ignore_patterns("__pycache__"))
+        shutil.copytree(RUNTIME_DIR / "agentswe_harbor", context / "agentswe_harbor",
+                        ignore=shutil.ignore_patterns("__pycache__", "optimization*"))
         shutil.copytree(RUNTIME_DIR / "bin", context / "bin")
         shutil.copytree(RUNTIME_DIR / "shims", context / "shims")
         self.copy_env_spec(context)
