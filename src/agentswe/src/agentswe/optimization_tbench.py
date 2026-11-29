@@ -279,8 +279,8 @@ class TbenchTaskWriter(NativeTaskWriter):
         return (super().native_final(hidden)
                 + f"COPY --from=tbench-assets {ASSET_HOME} {ASSET_HOME}\n"
                 + f"COPY --from=harbor-site {SITE_HARBOR} {SITE_HARBOR}\n"
-                + "COPY agentswe_editing /opt/agentswe-harbor/agentswe_editing\n"
                 + copies
+                + "COPY agentswe_editing /opt/agentswe-harbor/agentswe_editing\n"
                 + "ENV " + " \\\n    ".join(f"{key}={value}" for key, value in env.items()) + "\n")
 
     def slot_services(self, prefix: str, context: str, adapter, slots: int, cpus: float, memory_mb: int) -> str:
