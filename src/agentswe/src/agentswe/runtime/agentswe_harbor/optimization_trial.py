@@ -61,7 +61,7 @@ def broker(slot, compose: dict, task_dir: Path, trial_dir: Path, config: dict, c
         wait_healthy(slot, name)
         yield candidate_compose, {"network_mode": "no-network" if loopback else "public"}
         for hook in config["verifier"]["collect"]:
-            finished = slot.execute(name, ["sh", "-c", hook["command"]])
+            finished = slot.execute(name, ["sh", "-c", hook["command"]], hook["timeout_sec"])
             if finished["exit_code"]:
                 raise RuntimeError(f"collect hook in {BROKER} exited {finished['exit_code']}")
         for artifact in config["artifacts"]:
