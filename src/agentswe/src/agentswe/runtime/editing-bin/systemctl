@@ -1,0 +1,3 @@
+#!/bin/sh
+# systemctl on the evaluation host, for the transient units of systemd-run (agentswe_editing/systemd.py).
+PYTHONPATH=/opt/agentswe-editing exec /usr/bin/python3 -s -B -m agentswe_editing.systemd systemctl "$@"

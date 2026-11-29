@@ -1,0 +1,3 @@
+#!/bin/sh
+# systemd-run on the evaluation host: transient scopes in the evaluator's cgroup v2 subtree (agentswe_editing/systemd.py).
+PYTHONPATH=/opt/agentswe-editing exec /usr/bin/python3 -s -B -m agentswe_editing.systemd systemd-run "$@"

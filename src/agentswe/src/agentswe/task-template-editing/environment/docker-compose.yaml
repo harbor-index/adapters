@@ -1,0 +1,51 @@
+x-agentswe-build-args: &build-args
+{{BUILD_ARGS}}
+
+services:
+  # The Builder. It starts once the evaluator has published upstream's Builder task.
+  main:
+    platform: linux/amd64
+    build:
+      args: *build-args
+    depends_on:
+      evaluator:
+        condition: service_healthy
+    environment:
+{{BUILDER_ENV}}
+    volumes:
+      - agentswe-builder:/run/agentswe-builder:ro
+      - agentswe-builder-work:/run/agentswe-builder-work
+      - agentswe-controller:/run/agentswe-controller:ro
+
+  # Upstream's formal Editing run of the task (its one-stop with brokers, dev controller, lower-agent sandboxes,
+  # held-out cases and finalizer). It holds the cases, rubrics and provider keys; the Builder reaches it only through
+  # the controller socket and the builder broker. Its lower-agent sandboxes (bubblewrap) and per-case cgroups need
+  # CAP_SYS_ADMIN, CAP_NET_ADMIN (the sandbox's loopback), and no AppArmor or seccomp profile (mounts, pivot_root).
+  evaluator:
+    platform: linux/amd64
+    build:
+      context: ./evaluator
+      args: *build-args
+    cap_add:
+      - SYS_ADMIN
+      - NET_ADMIN
+    security_opt:
+      - apparmor=unconfined
+      - seccomp=unconfined
+    cgroup: private
+    environment:
+{{EVALUATOR_ENV}}
+    volumes:
+      - agentswe-builder:/run/agentswe-builder
+      - agentswe-builder-work:/run/agentswe-builder-work
+      - agentswe-controller:/run/agentswe-controller
+    healthcheck:
+      test: ["CMD", "test", "-f", "/var/agentswe-editing/builder-ready"]
+      interval: 5s
+      timeout: 5s
+      retries: 720
+
+volumes:
+  agentswe-builder:
+  agentswe-builder-work:
+  agentswe-controller:
