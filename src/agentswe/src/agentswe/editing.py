@@ -15,12 +15,13 @@ from types import SimpleNamespace
 
 from . import editing_extract
 from .adapter import (AUTHORS, BUILD_ARGS, BUILDER_ENV, BUILDER_SESSION_SEC, EVALUATION_ENV, RUNTIME_DIR,
-                      UPSTREAM_COMMIT, UPSTREAM_ROOT, TaskWriter)
+                      UPSTREAM_COMMIT, UPSTREAM_ROOT, TaskWriter, from_first)
 from .runtime.agentswe_editing.builder import OWN_PATH, builder_environment, holder, mount_key
 
 # Editing tasks the adapter generates. The README gives the reason for each excluded task.
 EDITING_TASKS = ("deeptutor-adaptive-remediation", "aider-worktree-transaction", "openwiki-change-impact",
-                 "deepcode-claim-traceability", "openhands-effect-recovery", "claude-policy-provenance")
+                 "deepcode-claim-traceability", "openhands-effect-recovery", "claude-policy-provenance",
+                 "ai-scientist-reproducibility-gate")
 EDITING_TEMPLATE_DIR = Path(__file__).resolve().parent / "task-template-editing"
 EDITING_RUNTIME = RUNTIME_DIR / "agentswe_editing"
 EDITING_BIN = RUNTIME_DIR / "editing-bin"
@@ -89,6 +90,11 @@ PROVIDER_RETARGETS = {
     "tasks/editing/claude-policy-provenance/tree/harbor/formal_one_stop.py": [
         ('os.environ.get("AGENTSWE_PROVIDER_URL", "https://api.deepseek.com/v1/responses")',
          'os.environ.get("AGENTSWE_PROVIDER_URL", "{runtime}/v1/responses")')],
+    "tasks/editing/ai-scientist-reproducibility-gate/tree/evaluator/lower_responses_broker.py": [
+        ('p.add_argument("--upstream", default="https://api.deepseek.com/v1/responses")',
+         'p.add_argument("--upstream", default="{runtime}/v1/responses")'),
+        ('args.upstream = args.upstream or "https://api.deepseek.com/v1/responses"',
+         'args.upstream = args.upstream or "{runtime}/v1/responses"')],
 }
 # Builder mounts of the one-stops' generated Builder task that belong to their Codex harness: its Codex home.
 HARNESS_TARGETS = ("/tmp/codex-home",)
@@ -324,13 +330,25 @@ class EditingTaskWriter(TaskWriter):
         env = self.task.env
         if env.get("build_on") == "host":
             return "", ""
-        if env["kind"] not in ("venv", "conda") or env.get("builder_image") not in self.stage_images():
-            raise RuntimeError(f"{self.task.task_id}: env {env['name']} of kind {env['kind']} is not built here")
         self.copy_env_spec(self.destination / "environment" / "evaluator")
-        stage = self.env_stage(env, "env-spec", "")
-        stage = stage.replace("FROM envbuilder AS envbuild", f"FROM {env['builder_image']} AS envbuild", 1)
+        if env["kind"] == "image" and env["image"] in self.stage_images():
+            # A file subset of an image, exported by upstream's recipe (its stage before `FROM scratch`).
+            lines = (self.task.root / "env" / env["dockerfile"]).read_text(encoding="utf-8").splitlines()
+            start, end = from_first(lines, "FROM "), from_first(lines, "FROM scratch")
+            body = [f"COPY {' '.join('env-spec/' + item for item in line.split()[1:-1])} {line.split()[-1]}"
+                    if line.startswith("COPY ") else line for line in lines[start + 1:end]]
+            export = lines[end + 1:][-1].split()
+            if export[:2] != ["COPY", "--from=src"]:
+                raise RuntimeError(f"unexpected upstream {env['dockerfile']}")
+            stage, source = "\n".join([f"FROM {env['image']} AS envbuild", *body]), export[2]
+        elif env["kind"] in ("venv", "conda") and env.get("builder_image") in self.stage_images():
+            stage = self.env_stage(env, "env-spec", "")
+            stage = stage.replace("FROM envbuilder AS envbuild", f"FROM {env['builder_image']} AS envbuild", 1)
+            source = env["mount"]
+        else:
+            raise RuntimeError(f"{self.task.task_id}: env {env['name']} of kind {env['kind']} is not built here")
         return stage + "\n", (f"# The task's environment, as upstream's setup builds it.\n"
-                              f"COPY --from=envbuild {env['mount']} {HOME}/envs/{env['name']}\n")
+                              f"COPY --from=envbuild {source} {HOME}/envs/{env['name']}\n")
 
     def editing_toml_values(self, layout: dict) -> dict[str, str]:
         protocol = self.task.data["protocol"]

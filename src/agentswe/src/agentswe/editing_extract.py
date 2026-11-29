@@ -10,6 +10,7 @@ from types import SimpleNamespace
 # a task's one-stop generates, from its rendered tree and stand-in run inputs, and prints its job config path.
 STAND_IN_TOKEN = "@controller-token@"
 STAND_IN_SESSION = "@builder-session@"
+FORMAL_BUILDER_TIMEOUT = 18000  # control/formal_commands.build_formal_command --builder-timeout
 
 
 def submission(run: Path) -> Path:
@@ -79,8 +80,14 @@ def claude(one_stop, run: Path, public: Path, controller, image: str) -> Path:
                                    provider_config=provider(run, "builder_broker_provider.toml"), image=image)
 
 
+def ai_scientist(one_stop, run: Path, public: Path, controller, image: str) -> Path:
+    contract = one_stop.builder_timeout_contract(FORMAL_BUILDER_TIMEOUT)
+    return one_stop.builder_config(run, public, submission(run), controller, provider(run, "builder_provider.toml"),
+                                   image, timeout_contract=contract)
+
+
 WRITERS = {"deeptutor": deeptutor, "aider": aider, "openwiki": openwiki, "deepcode": deepcode,
-           "openhands": openhands, "claude": claude}
+           "openhands": openhands, "claude": claude, "ai-scientist": ai_scientist}
 
 
 def main() -> None:
