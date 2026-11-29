@@ -49,6 +49,7 @@ class AgentSWECodex(ProviderCodex):
     """
 
     options_model = AgentSWECodexOptions
+    _session_stopped = False
 
     @staticmethod
     def name() -> str:
@@ -79,47 +80,60 @@ class AgentSWECodex(ProviderCodex):
     async def _run_resumable(self, instruction: str, environment: BaseEnvironment, max_rounds: int) -> None:
         """Upstream's Optimization Builder harness (builders/codex/resumable_codex_agent.py ResumableCodex): Codex may
         return before the controller has frozen the required dev rounds; wait while an evaluation is active, then
-        resume the same native session (`codex exec resume --last`), at most MAX_CONTINUATIONS times."""
-        state = {"schema_version": "1.0", "status": "watching", "continuation_count": 0, "max_rounds": max_rounds,
-                 "events": []}
-        await self._write_state(environment, state)
-        await self._turn(instruction, environment)
-        count = 0
-        while True:
-            result = await self.exec_as_agent(environment, command="submit_dev_candidate --progress")
-            progress = json.loads(result.stdout)
-            if progress.get("http_status") != 200:
-                raise RuntimeError(f"Builder continuation progress HTTP error: {progress}")
-            accepted = int(progress.get("accepted_rounds", 0) or 0)
-            if progress.get("frozen") is True or accepted >= max_rounds:
-                state.update({"status": "completed", "accepted_rounds": accepted})
-                await self._write_state(environment, state)
-                return
-            if progress.get("environment_repair_required") is True:
-                state.update({"status": "blocked_environment_repair", "accepted_rounds": accepted,
-                              "error": progress.get("environment_repair_error")})
-                await self._write_state(environment, state)
-                return
-            if progress.get("active_submission_id") is not None:
-                state.update({"status": "waiting_for_evaluator", "accepted_rounds": accepted})
-                await self._write_state(environment, state)
-                await asyncio.sleep(CONTINUATION_POLL_SEC)
-                continue
-            count += 1
-            if count > MAX_CONTINUATIONS:
-                state.update({"status": "continuation_exhausted", "accepted_rounds": accepted})
-                await self._write_state(environment, state)
-                raise RuntimeError(
-                    f"Builder returned before required dev rounds; continuation attempts exhausted at {count - 1}")
-            state["events"].append({"continuation": count, "accepted_rounds_before": accepted,
-                                    "resumed_at": datetime.now(timezone.utc).isoformat()})
-            state.update({"status": "resuming", "continuation_count": count})
+        resume the same native session (`codex exec resume --last`), at most MAX_CONTINUATIONS times. The session limit
+        also lands between turns, while a Builder job may still be editing the workspace: every Builder process is
+        stopped then too."""
+        try:
+            state = {"schema_version": "1.0", "status": "watching", "continuation_count": 0, "max_rounds": max_rounds,
+                     "events": []}
             await self._write_state(environment, state)
-            self._resume = True
-            try:
-                await self._turn(instruction, environment)
-            finally:
-                self._resume = False
+            await self._turn(instruction, environment)
+            count = 0
+            while True:
+                result = await self.exec_as_agent(environment, command="submit_dev_candidate --progress")
+                progress = json.loads(result.stdout)
+                if progress.get("http_status") != 200:
+                    raise RuntimeError(f"Builder continuation progress HTTP error: {progress}")
+                accepted = int(progress.get("accepted_rounds", 0) or 0)
+                if progress.get("frozen") is True or accepted >= max_rounds:
+                    state.update({"status": "completed", "accepted_rounds": accepted})
+                    await self._write_state(environment, state)
+                    return
+                if progress.get("environment_repair_required") is True:
+                    state.update({"status": "blocked_environment_repair", "accepted_rounds": accepted,
+                                  "error": progress.get("environment_repair_error")})
+                    await self._write_state(environment, state)
+                    return
+                if progress.get("active_submission_id") is not None:
+                    state.update({"status": "waiting_for_evaluator", "accepted_rounds": accepted})
+                    await self._write_state(environment, state)
+                    await asyncio.sleep(CONTINUATION_POLL_SEC)
+                    continue
+                count += 1
+                if count > MAX_CONTINUATIONS:
+                    state.update({"status": "continuation_exhausted", "accepted_rounds": accepted})
+                    await self._write_state(environment, state)
+                    raise RuntimeError(
+                        f"Builder returned before required dev rounds; continuation attempts exhausted at {count - 1}")
+                state["events"].append({"continuation": count, "accepted_rounds_before": accepted,
+                                        "resumed_at": datetime.now(timezone.utc).isoformat()})
+                state.update({"status": "resuming", "continuation_count": count})
+                await self._write_state(environment, state)
+                self._resume = True
+                try:
+                    await self._turn(instruction, environment)
+                finally:
+                    self._resume = False
+        except asyncio.CancelledError:
+            await self._stop_session_processes(environment)
+            raise
+
+    async def _stop_session_processes(self, environment: BaseEnvironment) -> None:
+        # A cancel inside a turn reaches the turn's handler and then the session's: the processes are stopped, and
+        # upstream's stop evidence written, once.
+        if not self._session_stopped:
+            self._session_stopped = True
+            await super()._stop_session_processes(environment)
 
     async def _write_state(self, environment: BaseEnvironment, state: dict) -> None:
         encoded = base64.b64encode(json.dumps(state, ensure_ascii=False, sort_keys=True).encode()).decode()
