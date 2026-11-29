@@ -8,7 +8,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from . import optimization, optimization_docker as docker, optimization_harbor, settings
+from . import harbor, optimization, optimization_docker as docker, optimization_harbor, settings
 from . import optimization_native_docker as cli
 
 # Harbor 0.20.0 with upstream's site patch profile, installed in the TerminalBench images (optimization_tbench.py).
@@ -86,8 +86,8 @@ def nested(ports: list[list], argv: list[str]) -> int:
     os.environ["AGENTSWE_DOCKER_IMAGES"] = str(IMAGES)
     cgroups.delegate()
     remove_sandboxes()
-    relays = [subprocess.Popen([sys.executable, "-m", "agentswe_harbor.optimization_native_relay", host, str(port),
-                                "127.0.0.1", str(target)], stdout=subprocess.PIPE) for host, port, target in ports]
+    relays = [subprocess.Popen([sys.executable, "-m", "agentswe_harbor.optimization_native_relay", f"{host}:{port}",
+                                f"127.0.0.1:{target}"], stdout=subprocess.PIPE) for host, port, target in ports]
     if not all(relay.stdout.readline() for relay in relays):
         raise RuntimeError(f"the case's published ports did not get their loopback relays: {ports}")
     code = subprocess.run([SITE_HARBOR, *argv]).returncode
@@ -105,7 +105,7 @@ def main() -> int:
         os.execv(SITE_HARBOR, [SITE_HARBOR, *argv])
     if nested_job(argv):
         return dispatch(Path(argv[2]))
-    return optimization_harbor.main()
+    return harbor.main(optimization_harbor.slots)
 
 
 if __name__ == "__main__":
