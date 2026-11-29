@@ -42,8 +42,13 @@ UPSTREAM_PARTS = (("agentswe",), ("runners", "editing"), ("broker", "agentswe_br
 # systemd and Docker replacements, the process observer of the OpenWiki and Codex evaluators (strace), the control
 # plane's requests, and venv for the pinned uv.
 EVALUATOR_PACKAGES = "bubblewrap util-linux procps curl strace python3-requests python3-venv"
-# Ubuntu packages of the host tools a task.json names by command.
-HOST_TOOL_PACKAGES = {"cc": "gcc", "xz": "xz-utils", "node": "nodejs"}
+# Ubuntu packages of the host tools a task.json names by command. `node` is not among them: OpenHands' environment
+# build and evaluator need node >= 22.12, which the evaluator gets from the builder-codex recipe (HOST_NODE).
+HOST_TOOL_PACKAGES = {"cc": "gcc", "xz": "xz-utils"}
+HOST_NODE = ("# The evaluation host's Node.js (node >= 22.12): the builder-codex recipe's.\n"
+             "COPY --from=builder-codex /opt/node /usr/local\n")
+# Host tools a task's environment build uses beyond its task.json list: Dyad's unpacks a Node .tar.xz.
+EXTRA_HOST_TOOLS = {"dyad-acceptance-driven": ("xz",)}
 # Images the evaluators `docker run` (task.json images), built as stages of the evaluator image from upstream's
 # recipes, with their configuration (the recipe's WORKDIR and CMD, and the ENV of the image it starts from:
 # Ubuntu 24.04 for builder-codex, python:3.11.16 for edit-candidate-python311).
@@ -341,10 +346,13 @@ class EditingTaskWriter(TaskWriter):
         body = self.upstream_stage("task-base")
         if "ARG INSTALL_EXTRA=\n" not in body:
             raise RuntimeError("unexpected upstream task-base Dockerfile")
-        tools = set(self.task.data.get("host", {}).get("host_tools", [])) - {"systemd-run", "bwrap", "git"}
-        packages = sorted({HOST_TOOL_PACKAGES.get(tool, tool) for tool in tools} - set(EVALUATOR_PACKAGES.split()))
+        tools = ({*self.task.data.get("host", {}).get("host_tools", []), *EXTRA_HOST_TOOLS.get(self.task.task_id, ())}
+                 - {"systemd-run", "bwrap", "git"})
+        packages = sorted({HOST_TOOL_PACKAGES.get(tool, tool) for tool in tools - {"node"}}
+                          - set(EVALUATOR_PACKAGES.split()))
         install = " ".join([EVALUATOR_PACKAGES, *packages])
-        return body.replace("ARG INSTALL_EXTRA=\n", f'ARG INSTALL_EXTRA="{install}"\n')
+        body = body.replace("ARG INSTALL_EXTRA=\n", f'ARG INSTALL_EXTRA="{install}"\n')
+        return body + HOST_NODE if "node" in tools else body
 
     def stage_images(self) -> list[str]:
         """The images besides the Builder image the task's evaluators `docker run` (task.json images)."""
