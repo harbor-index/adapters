@@ -9,6 +9,7 @@ import secrets
 import signal
 import sys
 import tarfile
+import time
 from pathlib import Path
 
 from . import optimization, optimization_docker as docker, optimization_native_relay as relay, settings
@@ -21,6 +22,7 @@ NATIVE = json.loads((Path(os.environ["AGENTSWE_HARBOR_ROOT"]) / "native.json").r
 IMAGES = NATIVE["images"]
 # Slot <name> is the compose service <AGENTSWE_SLOT_SERVICE>-<name>.
 SLOT_SERVICE = os.environ["AGENTSWE_SLOT_SERVICE"]
+SLOT_RELAY_SEC = 30
 TEMPLATE = re.compile(r"\{\{\s*(json\s+)?((?:\.\w+)+)\s*\}\}")
 
 
@@ -60,20 +62,47 @@ def published(value: str) -> tuple[str, int, int]:
     return host, port, int(parts[-1])
 
 
-def publish(slot, values: list[tuple[str, int, int]]) -> tuple[dict, list[list[int | str]]]:
-    """Relays from the controller's container to the slot service that runs the container."""
+def slot_relay(slot: int, port: int) -> dict:
+    """A relay in a case slot from a Unix socket of the state volume to a container's port on the slot's loopback."""
+    name = f"agentswe-relay-{secrets.token_hex(6)}"
+    path = settings.WORKER_DIR / f"{name}.sock"
+    spec = {"name": name, "id": secrets.token_hex(32), "detach": True, "remove": True, "mounts": [],
+            "env": {"PYTHONPATH": os.environ["PYTHONPATH"]}, "user": "root", "loopback": False,
+            "aliases": [], "command": [sys.executable, "-m", "agentswe_harbor.optimization_native_relay", str(path),
+                                       f"127.0.0.1:{port}"]}
+    optimization.request(slot, {"kind": "run", "spec": spec})
+    deadline = time.monotonic() + SLOT_RELAY_SEC
+    while not path.exists():
+        if time.monotonic() > deadline:
+            raise RuntimeError(f"the relay to port {port} in slot {slot} did not start")
+        time.sleep(0.1)
+    return {"slot": slot, "name": name, "path": str(path)}
+
+
+def publish(slot, values: list[tuple[str, int, int]]) -> tuple[dict, list[dict]]:
+    """Relays from the controller's container to the container's port: the case slots (numbered) refuse connections
+    from outside them, so a case slot's is reached through a relay in it; the OSWorld provider's slot service takes
+    them on its address."""
     ports, relays = {}, []
     for host, port, container in values:
-        pid, port = relay.start(host, port, f"{SLOT_SERVICE}-{slot}", container)
-        relays.append([pid, docker.process_start(pid)])
+        if isinstance(slot, int):
+            relays.append(slot_relay(slot, container))
+            target = relays[-1]["path"]
+        else:
+            target = f"{SLOT_SERVICE}-{slot}:{container}"
+        pid, port = relay.start(f"{host}:{port}", target)
+        relays.append({"pid": pid, "start": docker.process_start(pid)})
         ports.setdefault(f"{container}/tcp", []).append({"HostIp": host, "HostPort": str(port)})
     return ports, relays
 
 
 def unpublish(container: dict) -> None:
-    for pid, start in container.get("relays", []):
-        if docker.process_start(pid) == start:
-            os.kill(pid, signal.SIGTERM)
+    for item in container.get("relays", []):
+        if "slot" in item:
+            optimization.request(item["slot"], {"kind": "rm", "name": item["name"]})
+            Path(item["path"]).unlink(missing_ok=True)
+        elif docker.process_start(item["pid"]) == item["start"]:
+            os.kill(item["pid"], signal.SIGTERM)
 
 
 def run(args) -> int:
