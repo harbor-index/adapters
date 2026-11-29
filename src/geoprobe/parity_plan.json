@@ -1,0 +1,93 @@
+{
+  "status": "proposed_not_team_approved",
+  "revision": "geoprobe-parity-v1",
+  "scenario": 3,
+  "selection": "src/geoprobe/parity-selection.json",
+  "distinct_parity_tasks": 17,
+  "distinct_sanity_tasks": 5,
+  "selection_fraction": 0.10119047619047619,
+  "selection_basis": "one sample per (benchmark, task_family), minimum salted SHA256; no outcomes used",
+  "native_agent": {
+    "upstream_commit": "ce298e7952b9138fd05796e33a2b8de63a0e404c",
+    "harbor_agent": "geoprobe.agent:GeoProbeNativeAgent",
+    "provider": "openai-compatible",
+    "model": "gpt-4.1-mini-2025-04-14",
+    "model_status": "Deprecated; official shutdown 2027-01-14. Team endpoint availability must be confirmed; no alias substitution."
+  },
+  "native_settings": {
+    "temperature": 0,
+    "max_tokens_per_response": 4096,
+    "episode_total_tokens": 120000,
+    "max_code_turns": 12,
+    "episode_timeout_sec": 900,
+    "code_timeout_sec": 300,
+    "max_agent_attempts": 1,
+    "llm_num_retries": 0,
+    "concurrency": 1,
+    "sandbox": "upstream auto; record and match effective backend on both sides",
+    "images": "unchanged upstream JPEG bytes/order; longest edge 1280, quality 85"
+  },
+  "native_schedule": [
+    {
+      "stage": "sanity",
+      "tasks_per_side": 5,
+      "repetitions_per_side": 1
+    },
+    {
+      "stage": "formal_round_1",
+      "tasks_per_side": 17,
+      "repetitions_per_side": 1
+    },
+    {
+      "stage": "formal_rounds_2_3",
+      "tasks_per_side": 17,
+      "repetitions_per_side": 2
+    }
+  ],
+  "native_episode_count": 112,
+  "formal_runs_per_side": 3,
+  "native_budget_request_usd": 30,
+  "native_pause_at_measured_usd": 25,
+  "cost_basis": {
+    "input_per_million_usd": 0.4,
+    "output_per_million_usd": 1.6,
+    "source": "https://developers.openai.com/api/docs/models/gpt-4.1-mini",
+    "conservative_estimate_usd": 22.2380032,
+    "assumptions": "All accounted tokens charged at the output rate, with one 4096-token overrun allowance per episode. This is an estimate, not an enforced billing cap. Provider rates and usage reporting must be verified before launch."
+  },
+  "standard_cli_proposal": {
+    "agent": "codex@0.172.0",
+    "model": "gpt-5.4-mini-2026-03-17",
+    "tasks": "same 5 sanity IDs",
+    "runs": 1,
+    "side": "Harbor generalization demonstration, separate from native parity",
+    "reasoning_effort": "low",
+    "budget_request_usd": 10,
+    "pause_at_measured_usd": 8,
+    "status": "proposal; actual endpoint and standard-agent integration not yet verified",
+    "question": "Please confirm whether this separate demonstration is sufficient or whether matched original-side standard-CLI parity is required."
+  },
+  "total_budget_request_usd": 40,
+  "execution_gates": [
+    "Team approval of exact cohort/model/settings/budget",
+    "Scoped multimodal API key and endpoint with provider-side spending limit",
+    "Team decision on Docker validation versus Daytona requirement; Daytona compatibility currently unverified",
+    "Record effective sandbox and dependency equality on both sides",
+    "Measure real usage/cost during sanity before scaling"
+  ],
+  "stopping_policy": [
+    "Pause after either side of the sanity stage if transport, images, scoring, or usage accounting differ",
+    "Complete both sides of each round before starting the next",
+    "Preserve genuine agent failures; do not retry for a better score",
+    "Preserve infrastructure attempts; no automatic paid recovery without review",
+    "Pause at cost threshold, unknown usage, rate-limit/auth errors, or any protocol/configuration change"
+  ],
+  "reporting": [
+    "Per-protocol native primary metrics and validity/field counts",
+    "Raw per-run arrays, mean and sample SEM over 3 formal runs",
+    "Run-score range overlap for each metric; paired MSE only within the same native unit, no mixed-unit aggregate",
+    "Missing/invalid submissions never become zero error; absent valid-field metrics remain missing and cannot establish parity"
+  ],
+  "original_parity_repo": "https://github.com/Yizhao111/geoprobe-parity/tree/5e33ce641ae79df3e101eca7b3b4fda63a7733c3",
+  "adapter_contract_base": "7b4df9deb2381ae32f26e6cebec06aaa2975dc56"
+}

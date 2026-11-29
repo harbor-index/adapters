@@ -1,0 +1,136 @@
+{
+  "status": "proposed_not_team_approved",
+  "selection_revision": "geoprobe-parity-v1",
+  "dataset_commit": "5f729375eb35163a024625dd8ea72ac57a427a24",
+  "method": "One minimum SHA256(geoprobe-parity-v1:sample_id) per (benchmark, task_family); no answers or scores used",
+  "parity_ids": [
+    "vlm_depth__depth0000",
+    "vlm_focal__intr0013",
+    "vlm_intrinsics__intr0001",
+    "vlm_motion_camera__pair0008",
+    "vlm_motion_camera_large__pair0003",
+    "vlm_motion_fixed__pair0000",
+    "vlm_motion_real__real0003",
+    "vlm_pose__rt0006",
+    "vlm_pose__rt0008",
+    "vlm_pose__rt0022",
+    "vlm_pose__rt0023",
+    "vlm_reference__g0000_base_size_change",
+    "vlm_reference__g0000_camera_change_height_cm",
+    "vlm_reference__g0000_camera_change_height_ratio",
+    "vlm_reference__g0001_camera_change_taller",
+    "vlm_reference__g0002_base_size_invariance",
+    "vlm_size__desk0000_camera_change"
+  ],
+  "sanity_ids": [
+    "vlm_depth__depth0000",
+    "vlm_intrinsics__intr0001",
+    "vlm_motion_fixed__pair0000",
+    "vlm_pose__rt0022",
+    "vlm_reference__g0001_camera_change_taller"
+  ],
+  "strata": [
+    {
+      "benchmark": "vlm_depth",
+      "task_family": "sparse_camera_z",
+      "population": 12,
+      "sample_id": "vlm_depth__depth0000"
+    },
+    {
+      "benchmark": "vlm_focal",
+      "task_family": "centered_focal",
+      "population": 12,
+      "sample_id": "vlm_focal__intr0013"
+    },
+    {
+      "benchmark": "vlm_intrinsics",
+      "task_family": "camera_intrinsics",
+      "population": 24,
+      "sample_id": "vlm_intrinsics__intr0001"
+    },
+    {
+      "benchmark": "vlm_motion_camera",
+      "task_family": "object_motion",
+      "population": 12,
+      "sample_id": "vlm_motion_camera__pair0008"
+    },
+    {
+      "benchmark": "vlm_motion_camera_large",
+      "task_family": "object_motion",
+      "population": 12,
+      "sample_id": "vlm_motion_camera_large__pair0003"
+    },
+    {
+      "benchmark": "vlm_motion_fixed",
+      "task_family": "object_motion",
+      "population": 12,
+      "sample_id": "vlm_motion_fixed__pair0000"
+    },
+    {
+      "benchmark": "vlm_motion_real",
+      "task_family": "object_motion",
+      "population": 4,
+      "sample_id": "vlm_motion_real__real0003"
+    },
+    {
+      "benchmark": "vlm_pose",
+      "task_family": "mixed",
+      "population": 8,
+      "sample_id": "vlm_pose__rt0022"
+    },
+    {
+      "benchmark": "vlm_pose",
+      "task_family": "rotation",
+      "population": 6,
+      "sample_id": "vlm_pose__rt0008"
+    },
+    {
+      "benchmark": "vlm_pose",
+      "task_family": "stationary",
+      "population": 4,
+      "sample_id": "vlm_pose__rt0023"
+    },
+    {
+      "benchmark": "vlm_pose",
+      "task_family": "translation",
+      "population": 6,
+      "sample_id": "vlm_pose__rt0006"
+    },
+    {
+      "benchmark": "vlm_reference",
+      "task_family": "height_cm",
+      "population": 12,
+      "sample_id": "vlm_reference__g0000_camera_change_height_cm"
+    },
+    {
+      "benchmark": "vlm_reference",
+      "task_family": "height_ratio",
+      "population": 12,
+      "sample_id": "vlm_reference__g0000_camera_change_height_ratio"
+    },
+    {
+      "benchmark": "vlm_reference",
+      "task_family": "size_change",
+      "population": 4,
+      "sample_id": "vlm_reference__g0000_base_size_change"
+    },
+    {
+      "benchmark": "vlm_reference",
+      "task_family": "size_invariance",
+      "population": 4,
+      "sample_id": "vlm_reference__g0002_base_size_invariance"
+    },
+    {
+      "benchmark": "vlm_reference",
+      "task_family": "taller",
+      "population": 12,
+      "sample_id": "vlm_reference__g0001_camera_change_taller"
+    },
+    {
+      "benchmark": "vlm_size",
+      "task_family": "object_size",
+      "population": 12,
+      "sample_id": "vlm_size__desk0000_camera_change"
+    }
+  ]
+}

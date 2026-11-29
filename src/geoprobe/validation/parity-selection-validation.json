@@ -1,0 +1,76 @@
+{
+  "parity_tasks": 17,
+  "sanity_tasks": 5,
+  "matching_files_against_full_oracle_cohort": 529,
+  "known_native_wrapper_differences": [
+    {
+      "task": "vlm-size-desk0000-camera-change",
+      "file": "environment/run_public.py"
+    },
+    {
+      "task": "vlm-intrinsics-intr0001",
+      "file": "environment/run_public.py"
+    },
+    {
+      "task": "vlm-motion-fixed-pair0000",
+      "file": "environment/run_public.py"
+    },
+    {
+      "task": "vlm-motion-real-real0003",
+      "file": "environment/run_public.py"
+    },
+    {
+      "task": "vlm-reference-g0002-base-size-invariance",
+      "file": "environment/run_public.py"
+    },
+    {
+      "task": "vlm-depth-depth0000",
+      "file": "environment/run_public.py"
+    },
+    {
+      "task": "vlm-motion-camera-pair0008",
+      "file": "environment/run_public.py"
+    },
+    {
+      "task": "vlm-pose-rt0006",
+      "file": "environment/run_public.py"
+    },
+    {
+      "task": "vlm-reference-g0000-camera-change-height-cm",
+      "file": "environment/run_public.py"
+    },
+    {
+      "task": "vlm-focal-intr0013",
+      "file": "environment/run_public.py"
+    },
+    {
+      "task": "vlm-pose-rt0008",
+      "file": "environment/run_public.py"
+    },
+    {
+      "task": "vlm-reference-g0000-camera-change-height-ratio",
+      "file": "environment/run_public.py"
+    },
+    {
+      "task": "vlm-pose-rt0022",
+      "file": "environment/run_public.py"
+    },
+    {
+      "task": "vlm-reference-g0000-base-size-change",
+      "file": "environment/run_public.py"
+    },
+    {
+      "task": "vlm-reference-g0001-camera-change-taller",
+      "file": "environment/run_public.py"
+    },
+    {
+      "task": "vlm-pose-rt0023",
+      "file": "environment/run_public.py"
+    },
+    {
+      "task": "vlm-motion-camera-large-pair0003",
+      "file": "environment/run_public.py"
+    }
+  ],
+  "explanation": "The historical oracle cohort predates the previously disclosed final native failure-classification wrapper. Oracle does not execute that wrapper. Current generated wrappers match the separately validated final native implementation at historical adapter commit 7753f049964b9e6ba6d7c284e437418892e17670; scorer, oracle, verifier and other task files are unchanged. No new model parity is claimed."
+}
