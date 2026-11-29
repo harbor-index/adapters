@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import contextlib
 import json
 import os
 import re
@@ -11,14 +10,19 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import cgroups
+from . import cgroups, systemd
 from .paths import RUNTIME
 
 # The `docker` commands upstream's Editing evaluators run (broker containers, lower-agent containers), as
-# containers of bubblewrap: each one gets new PID, IPC and UTS namespaces, the image's root and the run's bind
-# mounts in a mount namespace of its own, its environment, its network mode, Docker's default capability set and a
-# cgroup of its own for its resource limits. Images resolve to root filesystems baked into the evaluator image
-# (images.json, written by the adapter).
+# containers of bubblewrap: each one gets new PID, IPC, UTS and cgroup namespaces, the image's root and the run's
+# bind mounts in a mount namespace of its own, its environment, its network mode, Docker's default capability set
+# and a cgroup of its own (under its --cgroup-parent slice, as systemd's cgroup driver places it) for its resource
+# limits. Images resolve to root filesystems in the evaluator image (images.json next to this package: tag -> id,
+# root, top-level entries, workdir, cmd, env). Commands: run, create, start [-a], inspect, image inspect, ps, rm,
+# stop, kill, stats; networks host and none; bind mounts (-v, --mount type=bind), --tmpfs, -e, --label, --cap-add,
+# --cap-drop, --read-only, --memory, --memory-swap, --cpus, --pids-limit, --cidfile, --cgroup-parent. No pulls,
+# builds, bridge networks, published ports or non-root --user. The container's cgroup subtree must be delegated
+# first (cgroups.delegate).
 STATE = Path("/run/agentswe-docker")
 CGROUP = cgroups.ROOT / "docker"
 IMAGES = json.loads((RUNTIME / "images.json").read_text(encoding="utf-8"))
@@ -27,15 +31,23 @@ DEFAULT_PATH = "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
 DEFAULT_CAPS = ("CAP_CHOWN", "CAP_DAC_OVERRIDE", "CAP_FOWNER", "CAP_FSETID", "CAP_KILL", "CAP_SETGID", "CAP_SETUID",
                 "CAP_SETPCAP", "CAP_NET_BIND_SERVICE", "CAP_NET_RAW", "CAP_SYS_CHROOT", "CAP_MKNOD",
                 "CAP_AUDIT_WRITE", "CAP_SETFCAP")
+# Kernel file systems and scratch directories every container gets of its own, whatever its image holds there.
+OWN_DIRS = ("proc", "dev", "sys")
+SCRATCH = ("/tmp", "/run", "/var/tmp", "/root")
+# Files Docker manages in every container: the host's name resolution.
+HOST_FILES = ("/etc/hosts", "/etc/resolv.conf")
+DEFAULT_STOP_SEC = 10.0
 # docker run/create options: flags, and options taking a value (repeatable ones collect a list).
 FLAGS = {"--rm", "-d", "--detach", "-i", "--interactive", "-t", "--tty", "--init", "--read-only"}
 VALUES = {"--name", "--network", "--net", "--cidfile", "--pull", "-w", "--workdir", "-u", "--user", "--entrypoint",
           "-m", "--memory", "--memory-swap", "--pids-limit", "--cpus", "--hostname", "--stop-timeout",
-          "--shm-size", "--ipc"}
-REPEATED = {"-v", "--volume", "-e", "--env", "--label", "-l", "--tmpfs", "--cap-drop", "--cap-add",
-            "--security-opt", "--add-host"}
+          "--shm-size", "--cgroup-parent"}
+REPEATED = {"-v", "--volume", "--mount", "-e", "--env", "--label", "-l", "--tmpfs", "--cap-drop", "--cap-add",
+            "--security-opt"}
 ALIASES = {"-d": "--detach", "-i": "--interactive", "-t": "--tty", "-w": "--workdir", "-u": "--user",
            "-m": "--memory", "--net": "--network", "-v": "--volume", "-e": "--env", "-l": "--label"}
+# Record fields of the evaluator only, not shown by `docker inspect`.
+PRIVATE = ("Command", "Cgroup", "Limits", "Tmpfs")
 
 
 def now() -> str:
@@ -67,6 +79,14 @@ def find(reference: str) -> dict | None:
     for record in records():
         if record["Id"].startswith(reference) or record["Name"] == "/" + reference:
             return record
+    return None
+
+
+def image_of(reference: str) -> tuple[str, dict] | None:
+    """An image by its tag or its id."""
+    for tag, image in IMAGES.items():
+        if reference in (tag, image["id"]):
+            return tag, image
     return None
 
 
@@ -106,18 +126,35 @@ def memory_bytes(value: str) -> int:
     return int(float(value[:-1]) * units[value[-1]]) if value[-1] in units else int(value)
 
 
-def limits(options: dict) -> dict[str, str]:
-    values = {}
-    if "--memory" in options:
-        memory = memory_bytes(options["--memory"])
-        values["memory.max"] = str(memory)
-        swap = options.get("--memory-swap")
-        values["memory.swap.max"] = "max" if swap == "-1" else str(memory_bytes(swap) - memory if swap else memory)
-    if "--pids-limit" in options:
-        values["pids.max"] = options["--pids-limit"]
-    if "--cpus" in options:
-        values["cpu.max"] = f"{int(float(options['--cpus']) * 100000)} 100000"
-    return values
+def resources(options: dict) -> tuple[dict, dict[str, str]]:
+    """The HostConfig resource fields Docker reports and the cgroup interface files that enforce them. As Docker
+    does, a memory limit without --memory-swap allows as much swap again."""
+    memory = memory_bytes(options["--memory"]) if "--memory" in options else 0
+    swap = options.get("--memory-swap")
+    host = {"Memory": memory,
+            "MemorySwap": -1 if swap == "-1" else memory_bytes(swap) if swap else 2 * memory,
+            "NanoCpus": int(float(options["--cpus"]) * 10 ** 9) if "--cpus" in options else 0,
+            "PidsLimit": int(options["--pids-limit"]) if "--pids-limit" in options else None}
+    files = {}
+    if memory:
+        files["memory.max"] = str(memory)
+        files["memory.swap.max"] = "max" if host["MemorySwap"] == -1 else str(host["MemorySwap"] - memory)
+    if host["PidsLimit"] is not None:
+        files["pids.max"] = str(host["PidsLimit"])
+    if host["NanoCpus"]:
+        files["cpu.max"] = f"{host['NanoCpus'] // 10000} 100000"
+    return host, files
+
+
+def mount_options(spec: str) -> dict:
+    """--mount type=bind,src=...,dst=...[,readonly]"""
+    fields = dict(item.split("=", 1) if "=" in item else (item, "true") for item in spec.split(","))
+    source = fields.get("source") or fields.get("src")
+    target = fields.get("target") or fields.get("destination") or fields.get("dst")
+    read_only = fields.get("readonly", fields.get("ro", "false")) in ("true", "1")
+    if fields.get("type") != "bind" or not source or not target:
+        raise SystemExit(f"docker: mount {spec!r} is not a bind mount of this evaluator")
+    return {"Source": source, "Destination": target, "RW": not read_only}
 
 
 def mounts(options: dict) -> list[dict]:
@@ -125,15 +162,25 @@ def mounts(options: dict) -> list[dict]:
     for spec in options.get("--volume", []):
         source, target, *rest = spec.split(":")
         flags = rest[0].split(",") if rest else []
-        unknown = set(flags) - {"ro", "rw"}
-        if unknown or not source.startswith("/"):
+        if set(flags) - {"ro", "rw"} or not source.startswith("/"):
             raise SystemExit(f"docker: volume {spec!r} is not a bind mount of this evaluator")
-        result.append({"Type": "bind", "Source": source, "Destination": target, "RW": "ro" not in flags})
+        result.append({"Source": source, "Destination": target, "RW": "ro" not in flags})
+    result += [mount_options(spec) for spec in options.get("--mount", [])]
+    return [{"Type": "bind", **mount, "Mode": "", "Propagation": "rprivate"} for mount in result]
+
+
+def tmpfs(options: dict) -> list[tuple[str, int | None]]:
+    """--tmpfs <path>[:<options>], with its size= limit."""
+    result = []
+    for spec in options.get("--tmpfs", []):
+        path, _, flags = spec.partition(":")
+        sizes = [memory_bytes(item[5:]) for item in flags.split(",") if item.startswith("size=")]
+        result.append((path, sizes[0] if sizes else None))
     return result
 
 
-def environment(image: dict, options: dict, container_id: str) -> dict[str, str]:
-    values = {"PATH": DEFAULT_PATH, "HOSTNAME": container_id[:12], **image.get("env", {})}
+def environment(image: dict, options: dict, hostname: str) -> dict[str, str]:
+    values = {"PATH": DEFAULT_PATH, "HOSTNAME": hostname, **image.get("env", {})}
     for item in options.get("--env", []):
         key, sep, value = item.partition("=")
         if sep:
@@ -145,49 +192,90 @@ def environment(image: dict, options: dict, container_id: str) -> dict[str, str]
 
 
 def capabilities(options: dict) -> list[str]:
-    drop = {name.upper() if name.upper().startswith("CAP_") else "CAP_" + name.upper()
-            for name in options.get("--cap-drop", [])}
-    add = {name.upper() if name.upper().startswith("CAP_") else "CAP_" + name.upper()
-           for name in options.get("--cap-add", [])}
+    def names(values):
+        return {name.upper() if name.upper().startswith("CAP_") else "CAP_" + name.upper() for name in values}
+    drop, add = names(options.get("--cap-drop", [])), names(options.get("--cap-add", []))
     base = set() if "CAP_ALL" in drop else set(DEFAULT_CAPS) - drop
     return sorted(base | add)
 
 
-def root_arguments(image: dict, read_only: bool) -> list[str]:
-    """The image's root: its top-level directories (symlinks kept), the container's own /proc, /dev and scratch."""
+def scratch_dirs(image: dict, read_only: bool) -> tuple[str, ...]:
+    """Writable scratch for a container with a writable root (Docker's container layer); a read-only container has
+    only the tmpfs mounts it asks for."""
+    return () if read_only else tuple(image.get("scratch", SCRATCH))
+
+
+def top_entries(image: dict, scratch: tuple[str, ...]) -> list[str]:
+    """The image root's top-level entries the container sees: the listed ones, or all but its kernel and scratch
+    directories."""
+    if "top" in image:
+        return image["top"]
+    hidden = {*OWN_DIRS, *(path.strip("/") for path in scratch)}
+    return sorted(name for name in os.listdir(image["root"]) if name not in hidden)
+
+
+def mount_point(image: dict, top: list[str], mount: dict) -> None:
+    """A bind target inside the image's directories exists there, as Docker creates it in the container's layer."""
+    destination = Path(mount["Destination"])
+    if len(destination.parts) < 3 or destination.parts[1] not in top:
+        return
+    point = Path(image["root"]) / destination.relative_to("/")
+    if point.exists() or point.is_symlink():
+        return
+    point.parent.mkdir(parents=True, exist_ok=True)
+    if Path(mount["Source"]).is_dir():
+        point.mkdir()
+    else:
+        point.touch()
+
+
+def root_arguments(image: dict, top: list[str], scratch: tuple[str, ...], read_only: bool) -> list[str]:
+    """The image's root: its top-level entries (symlinks kept), the container's own /proc, /dev and scratch."""
     root = Path(image["root"])
     arguments = []
-    for name in image["top"]:
+    for name in top:
         path = root / name
         if path.is_symlink():
             arguments += ["--symlink", os.readlink(path), f"/{name}"]
-        else:
+        elif path.is_dir():
             arguments += ["--ro-bind" if read_only or image.get("read_only_dirs", True) else "--bind",
                           str(path), f"/{name}"]
+        else:
+            arguments += ["--ro-bind", str(path), f"/{name}"]
     arguments += ["--proc", "/proc", "--dev", "/dev"]
-    for scratch in image.get("scratch", ["/tmp", "/run", "/var/tmp", "/root"]):
-        arguments += ["--tmpfs", scratch]
+    for path in scratch:
+        arguments += ["--tmpfs", path]
     return arguments
 
 
 def bwrap_command(record: dict, image: dict, options: dict, command: list[str]) -> list[str]:
-    arguments = [BWRAP, "--unshare-pid", "--unshare-ipc", "--unshare-uts", "--die-with-parent",
-                 "--hostname", record["Id"][:12]]
-    network = options.get("--network", "default")
+    arguments = [BWRAP, "--unshare-pid", "--unshare-ipc", "--unshare-uts", "--unshare-cgroup", "--die-with-parent",
+                 "--hostname", record["Config"]["Hostname"]]
+    network = record["HostConfig"]["NetworkMode"]
     if network == "none":
         arguments.append("--unshare-net")
     elif network != "host":
         raise SystemExit(f"docker: network {network!r} is not available in this evaluator (host or none)")
-    arguments += root_arguments(image, bool(options.get("--read-only")))
+    read_only = record["HostConfig"]["ReadonlyRootfs"]
+    scratch = scratch_dirs(image, read_only)
+    top = top_entries(image, scratch)
+    arguments += root_arguments(image, top, scratch, read_only)
+    # As in a Docker container: /sys read-only, with the container's own cgroup (its cgroup namespace's root) there,
+    # and the name resolution files of the host it runs on.
+    arguments += ["--ro-bind", "/sys", "/sys", "--ro-bind", record["Cgroup"], "/sys/fs/cgroup"]
+    for path in HOST_FILES:
+        mount_point(image, top, {"Source": path, "Destination": path})
+        arguments += ["--ro-bind", path, path]
     for mount in record["Mounts"]:
         source = Path(mount["Source"])
         if not source.exists():
             source.mkdir(parents=True)
+        mount_point(image, top, mount)
         arguments += ["--bind" if mount["RW"] else "--ro-bind", str(source), mount["Destination"]]
-    for spec in options.get("--tmpfs", []):
-        arguments += ["--tmpfs", spec.split(":")[0]]
+    for path, size in record["Tmpfs"]:
+        arguments += [*(["--size", str(size)] if size else []), "--tmpfs", path]
     workdir = record["Config"]["WorkingDir"]
-    arguments += ["--dir", workdir, "--chdir", workdir, "--clearenv"]
+    arguments += ["--dir", workdir, *(["--remount-ro", "/"] if read_only else []), "--chdir", workdir, "--clearenv"]
     for item in record["Config"]["Env"]:
         key, _, value = item.partition("=")
         arguments += ["--setenv", key, value]
@@ -199,14 +287,23 @@ def bwrap_command(record: dict, image: dict, options: dict, command: list[str]) 
     return [*arguments, "--", *command]
 
 
-def create(argv: list[str]) -> tuple[dict, dict, list[str]]:
+def cgroup_path(parent: str, container_id: str) -> Path:
+    """Where the container's processes run: docker-<id>.scope in its --cgroup-parent slice, else docker/<id>."""
+    if not parent:
+        return CGROUP / container_id
+    base = systemd.slice_path(parent) if parent.endswith(".slice") else cgroups.ROOT / parent.lstrip("/")
+    return base / f"docker-{container_id}.scope"
+
+
+def create(argv: list[str]) -> tuple[dict, dict]:
     options, rest = parse_options(argv)
     if not rest:
         raise SystemExit("docker: an image is required")
     reference, *command = rest
-    image = IMAGES.get(reference)
-    if image is None:
+    found = image_of(reference)
+    if found is None:
         raise SystemExit(f"Unable to find image '{reference}' locally (images of this evaluator: {sorted(IMAGES)})")
+    tag, image = found
     if "--entrypoint" in options:
         command = [options["--entrypoint"], *command]
     command = command or image.get("cmd", [])
@@ -215,28 +312,46 @@ def create(argv: list[str]) -> tuple[dict, dict, list[str]]:
         raise SystemExit(f'docker: Error response from daemon: Conflict. The container name "/{name}" is already in '
                          "use.")
     container_id = secrets.token_hex(32)
+    hostname = options.get("--hostname") or container_id[:12]
     labels = dict(item.split("=", 1) if "=" in item else (item, "") for item in options.get("--label", []))
+    host, files = resources(options)
+    parent = options.get("--cgroup-parent", "")
     record = {
-        "Id": container_id, "Name": "/" + name, "Created": now(), "Image": reference,
+        "Id": container_id, "Name": "/" + name, "Created": now(), "Image": image["id"],
         "Config": {"Image": reference, "Cmd": command, "Labels": labels, "User": options.get("--user", ""),
-                   "WorkingDir": options.get("--workdir") or image.get("workdir", "/"),
-                   "Env": [f"{key}={value}" for key, value in environment(image, options, container_id).items()]},
+                   "Hostname": hostname, "WorkingDir": options.get("--workdir") or image.get("workdir", "/"),
+                   "Env": [f"{key}={value}" for key, value in environment(image, options, hostname).items()],
+                   "StopTimeout": int(options["--stop-timeout"]) if "--stop-timeout" in options else None},
         "HostConfig": {"AutoRemove": bool(options.get("--rm")), "NetworkMode": options.get("--network", "default"),
-                       "ReadonlyRootfs": bool(options.get("--read-only")), "Limits": limits(options)},
+                       "ReadonlyRootfs": bool(options.get("--read-only")), **host, "CgroupParent": parent,
+                       "CapAdd": options.get("--cap-add"), "CapDrop": options.get("--cap-drop"),
+                       "SecurityOpt": options.get("--security-opt")},
         "Mounts": mounts(options),
-        "State": {"Status": "created", "Running": False, "Pid": 0, "ExitCode": 0, "StartedAt": "", "FinishedAt": ""},
+        "State": {"Status": "created", "Running": False, "Pid": 0, "ExitCode": 0, "OOMKilled": False, "Error": "",
+                  "StartedAt": "", "FinishedAt": ""},
+        "Cgroup": str(cgroup_path(parent, container_id)), "Limits": files, "Tmpfs": tmpfs(options),
     }
     record["Command"] = bwrap_command(record, image, options, command)
     save(record)
     if "--cidfile" in options:
         Path(options["--cidfile"]).write_text(container_id, encoding="utf-8")
-    return record, options, command
+    return record, options
+
+
+def oom_killed(path: Path) -> bool:
+    events = path / "memory.events"
+    if not events.is_file():
+        return False
+    counts = dict(line.split() for line in events.read_text(encoding="utf-8").splitlines())
+    return int(counts.get("oom_kill", "0")) > 0
 
 
 def finish(record: dict, status: int) -> None:
-    record["State"].update(Running=False, Status="exited", ExitCode=status, FinishedAt=now())
+    path = Path(record["Cgroup"])
+    record["State"].update(Running=False, Status="exited", ExitCode=status, OOMKilled=oom_killed(path),
+                           FinishedAt=now())
     # The container's other processes end with its init, as in a PID namespace of its own.
-    cgroups.destroy(CGROUP / record["Id"])
+    cgroups.destroy(path)
     if record["HostConfig"]["AutoRemove"]:
         record_path(record["Id"]).unlink(missing_ok=True)
     elif record_path(record["Id"]).exists():
@@ -245,8 +360,8 @@ def finish(record: dict, status: int) -> None:
 
 def launch(record: dict) -> int:
     """Start the container's init process in its own cgroup; returns its pid."""
-    path = CGROUP / record["Id"]
-    cgroups.create(path, record["HostConfig"]["Limits"])
+    path = Path(record["Cgroup"])
+    cgroups.create(path, record["Limits"])
     pid = os.fork()
     if pid == 0:
         cgroups.join(path)
@@ -282,9 +397,10 @@ def supervise(record: dict) -> None:
 
 
 def foreground(record: dict) -> int:
-    """`docker run` without -d: the CLI waits for the container and passes on the signals it receives."""
+    """`docker run` without -d and `docker start --attach`: the CLI waits for the container, its output is the
+    container's, and the signals the CLI receives go to the container."""
     pid = launch(record)
-    path = CGROUP / record["Id"]
+    path = Path(record["Cgroup"])
 
     def forward(signum, _frame):
         cgroups.signal_all(path, signum)
@@ -297,7 +413,7 @@ def foreground(record: dict) -> int:
 
 
 def run(argv: list[str]) -> int:
-    record, options, _ = create(argv)
+    record, options = create(argv)
     if options.get("--detach"):
         supervise(record)
         print(record["Id"])
@@ -305,33 +421,26 @@ def run(argv: list[str]) -> int:
     return foreground(record)
 
 
-def start(argv: list[str]) -> int:
-    for reference in argv:
-        record = find(reference)
-        if record is None:
-            return fail(f"Error response from daemon: No such container: {reference}")
-        if not refresh(record)["State"]["Running"]:
-            supervise(record)
-        print(reference)
+def create_command(argv: list[str]) -> int:
+    record, _ = create(argv)
+    print(record["Id"])
     return 0
 
 
-def inspect(argv: list[str]) -> int:
-    options, references = parse_inspect(argv)
-    found, code = [], 0
+def start(argv: list[str]) -> int:
+    attach = any(item in ("-a", "--attach") for item in argv)
+    references = [item for item in argv if not item.startswith("-")]
     for reference in references:
         record = find(reference)
         if record is None:
-            print(f"Error: No such object: {reference}", file=sys.stderr)
-            code = 1
+            return fail(f"Error response from daemon: No such container: {reference}")
+        if refresh(record)["State"]["Running"]:
             continue
-        found.append(public(refresh(record)))
-    if options.get("format"):
-        for record in found:
-            print(render(options["format"], record))
-    else:
-        print(json.dumps(found, indent=4))
-    return code
+        if attach:
+            return foreground(record)
+        supervise(record)
+        print(reference)
+    return 0
 
 
 def parse_inspect(argv: list[str]) -> tuple[dict, list[str]]:
@@ -355,7 +464,52 @@ def parse_inspect(argv: list[str]) -> tuple[dict, list[str]]:
 
 
 def public(record: dict) -> dict:
-    return {key: value for key, value in record.items() if key != "Command"}
+    return {key: value for key, value in record.items() if key not in PRIVATE}
+
+
+def image_record(tag: str, image: dict) -> dict:
+    env = {"PATH": DEFAULT_PATH, **image.get("env", {})}
+    return {"Id": image["id"], "RepoTags": [tag], "RepoDigests": [], "Architecture": "amd64", "Os": "linux",
+            "Config": {"Env": [f"{key}={value}" for key, value in env.items()], "Cmd": image.get("cmd", []),
+                       "WorkingDir": image.get("workdir", "/")}}
+
+
+def show(found: list[dict], options: dict) -> None:
+    if options.get("format"):
+        for value in found:
+            print(render(options["format"], value))
+    else:
+        print(json.dumps(found, indent=4))
+
+
+def inspect(argv: list[str]) -> int:
+    """Containers, and images by tag or id as the CLI falls back to them."""
+    options, references = parse_inspect(argv)
+    found, code = [], 0
+    for reference in references:
+        record = find(reference)
+        if record is not None:
+            found.append(public(refresh(record)))
+        elif image_of(reference) is not None:
+            found.append(image_record(*image_of(reference)))
+        else:
+            print(f"Error: No such object: {reference}", file=sys.stderr)
+            code = 1
+    show(found, options)
+    return code
+
+
+def image_inspect(argv: list[str]) -> int:
+    options, references = parse_inspect(argv)
+    found, code = [], 0
+    for reference in references:
+        if image_of(reference) is None:
+            print(f"Error response from daemon: No such image: {reference}", file=sys.stderr)
+            code = 1
+            continue
+        found.append(image_record(*image_of(reference)))
+    show(found, options)
+    return code
 
 
 def field(expression: str, record: dict) -> str:
@@ -380,6 +534,47 @@ def render(template: str, record: dict) -> str:
     return re.sub(r"\{\{(.*?)\}\}", lambda match: field(match.group(1), record), template)
 
 
+def ps(argv: list[str]) -> int:
+    """`docker ps` with -a, -q, --no-trunc and label, name, id and status filters."""
+    show_all = quiet = full = False
+    filters, index = [], 0
+    while index < len(argv):
+        item = argv[index]
+        if item in ("--filter", "-f"):
+            filters.append(argv[index + 1].split("=", 1))
+            index += 2
+            continue
+        for flag in item.lstrip("-") if item.startswith("-") and not item.startswith("--") else []:
+            show_all, quiet = show_all or flag == "a", quiet or flag == "q"
+        show_all, full = show_all or item == "--all", full or item == "--no-trunc"
+        quiet = quiet or item == "--quiet"
+        index += 1
+
+    def selected(record: dict) -> bool:
+        state = refresh(record)["State"]
+        for key, value in filters:
+            labels = record["Config"]["Labels"]
+            label, _, wanted = value.partition("=")
+            if key == "label" and (label not in labels or (wanted and labels[label] != wanted)):
+                return False
+            if key == "name" and value not in record["Name"]:
+                return False
+            if key == "id" and not record["Id"].startswith(value):
+                return False
+            if key == "status" and state["Status"] != value:
+                return False
+        return show_all or state["Running"]
+
+    listed = [record for record in records() if selected(record)]
+    if not quiet:
+        print("CONTAINER ID   IMAGE   STATUS   NAMES")
+    for record in listed:
+        identifier = record["Id"] if full else record["Id"][:12]
+        print(identifier if quiet else f"{identifier}   {record['Config']['Image']}   {record['State']['Status']}   "
+                                       f"{record['Name'].lstrip('/')}")
+    return 0
+
+
 def remove(argv: list[str]) -> int:
     force = any(item in ("-f", "--force") for item in argv)
     code = 0
@@ -388,19 +583,18 @@ def remove(argv: list[str]) -> int:
         if record is None:
             code = fail(f"Error response from daemon: No such container: {reference}")
             continue
-        if refresh(record)["State"]["Running"]:
-            if not force:
-                code = fail(f"Error response from daemon: cannot remove container \"{record['Name']}\": container is "
-                            "running: stop the container before removing or force remove")
-                continue
-        cgroups.destroy(CGROUP / record["Id"])
+        if refresh(record)["State"]["Running"] and not force:
+            code = fail(f"Error response from daemon: cannot remove container \"{record['Name']}\": container is "
+                        "running: stop the container before removing or force remove")
+            continue
+        cgroups.destroy(Path(record["Cgroup"]))
         record_path(record["Id"]).unlink(missing_ok=True)
         print(reference)
     return code
 
 
-def stop(argv: list[str], *, grace_default: float = 10.0) -> int:
-    grace, references, index = grace_default, [], 0
+def stop(argv: list[str]) -> int:
+    grace, references, index = None, [], 0
     while index < len(argv):
         if argv[index] in ("-t", "--time", "--timeout"):
             grace = float(argv[index + 1])
@@ -418,7 +612,8 @@ def stop(argv: list[str], *, grace_default: float = 10.0) -> int:
             code = fail(f"Error response from daemon: No such container: {reference}")
             continue
         if refresh(record)["State"]["Running"]:
-            cgroups.stop(CGROUP / record["Id"], grace)
+            timeout = record["Config"].get("StopTimeout")
+            cgroups.stop(Path(record["Cgroup"]), grace if grace is not None else timeout or DEFAULT_STOP_SEC)
             deadline = time.monotonic() + 10
             while (current := find(record["Id"])) is not None and refresh(current)["State"]["Running"] \
                     and time.monotonic() < deadline:
@@ -442,7 +637,7 @@ def kill(argv: list[str]) -> int:
         if record is None or not refresh(record)["State"]["Running"]:
             code = fail(f"Error response from daemon: cannot kill container: {reference}: container is not running")
             continue
-        cgroups.signal_all(CGROUP / record["Id"], signum)
+        cgroups.signal_all(Path(record["Cgroup"]), signum)
         print(reference)
     return code
 
@@ -453,7 +648,7 @@ def stats(argv: list[str]) -> int:
         record = find(reference)
         if record is None:
             return fail(f"Error response from daemon: No such container: {reference}")
-        path = CGROUP / record["Id"]
+        path = Path(record["Cgroup"])
         usage = int((path / "memory.current").read_text()) if path.is_dir() else 0
         print(json.dumps({"ID": record["Id"][:12], "Name": record["Name"].lstrip("/"), "MemUsage": f"{usage}B",
                           "PIDs": str(len(cgroups.pids(path)))}))
@@ -465,14 +660,16 @@ def version(_argv: list[str]) -> int:
     return 0
 
 
-COMMANDS = {"run": run, "start": start, "inspect": inspect, "rm": remove, "stop": stop, "kill": kill,
-            "stats": stats, "version": version}
+COMMANDS = {"run": run, "create": create_command, "start": start, "inspect": inspect, "rm": remove, "stop": stop,
+            "kill": kill, "stats": stats, "ps": ps, "version": version}
+# `docker container <command>` and `docker image inspect`.
+GROUPS = {("container", name): command for name, command in COMMANDS.items()} | {("image", "inspect"): image_inspect}
 
 
 def main() -> int:
     argv = sys.argv[1:]
-    if argv[:2] == ["container", "inspect"] or argv[:2] == ["container", "rm"]:
-        argv = argv[1:]
+    if tuple(argv[:2]) in GROUPS:
+        return GROUPS[tuple(argv[:2])](argv[2:])
     if not argv or argv[0] not in COMMANDS:
         raise SystemExit(f"docker {' '.join(argv[:2])}: not available in this evaluator")
     return COMMANDS[argv[0]](argv[1:])

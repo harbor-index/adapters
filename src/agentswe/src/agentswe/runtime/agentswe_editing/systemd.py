@@ -133,8 +133,30 @@ def relative(path: str) -> str:
     return "/" + str(Path(path).relative_to(cgroups.ROOT)).removeprefix(".")
 
 
+TIMESPAN_UNITS = (("y", 31557600 * 10 ** 6), ("month", 2629800 * 10 ** 6), ("w", 604800 * 10 ** 6),
+                  ("d", 86400 * 10 ** 6), ("h", 3600 * 10 ** 6), ("min", 60 * 10 ** 6), ("s", 10 ** 6), ("ms", 1000),
+                  ("us", 1))
+
+
 def usec(value: str) -> str:
-    return "infinity" if value == "infinity" else str(int(seconds(value) * 1_000_000))
+    """A *USec property as `systemctl show` prints it (systemd's format_timespan): "1min 30s", "3s", "1.500000s"."""
+    if value == "infinity":
+        return "infinity"
+    remaining = int(round(seconds(value) * 10 ** 6))
+    parts = []
+    for suffix, size in TIMESPAN_UNITS:
+        if remaining <= 0:
+            break
+        if remaining < size:
+            continue
+        whole, rest = divmod(remaining, size)
+        if remaining < 60 * 10 ** 6 and rest:
+            digits = len(str(size)) - 1
+            parts.append(f"{whole}.{rest:0{digits}d}{suffix}")
+            break
+        parts.append(f"{whole}{suffix}")
+        remaining = rest
+    return " ".join(parts) or "0"
 
 
 def loaded(unit: str) -> dict | None:
