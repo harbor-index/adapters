@@ -9,7 +9,7 @@ services:
       args: *build-args
     depends_on:{{SLOT_NAMES}}
     volumes:
-      - agentswe-state:/var/agentswe{{SLOTS}}
+      - agentswe-state:/var/agentswe{{VERIFIER_NATIVE}}{{SLOTS}}
 
 volumes:
-  agentswe-state:
+  agentswe-state:{{NATIVE_VOLUMES}}

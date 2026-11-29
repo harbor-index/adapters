@@ -33,6 +33,9 @@ SLOT_HOSTS = {
     "tau3-tool-agent-optimization-v1": ("model-broker",),
     "pinchbench-openclaw-agent-optimization-v1": ("model-broker",),
     "browsecomp-search-agent-optimization-v1": ("browsecomp-broker",),
+    # Their controllers' brokers are containers of the evaluator's own Docker daemon (optimization_native.py).
+    "terminalbench-code-agent-optimization-v1": (),
+    "osworld-desktop-agent-optimization-v1": (),
 }
 # Snapshots only the evaluator-owned grader reads (upstream mounts PinchBench's task definitions and grading
 # criteria into its grader container only).
@@ -43,6 +46,11 @@ EXTRA_CASE_SEC = {
     "tau3-tool-agent-optimization-v1": 3 * 1000,
     "pinchbench-openclaw-agent-optimization-v1": 3 * (120 + 600 + 90 + 700),
     "browsecomp-search-agent-optimization-v1": 3 * 2 * (960 + 120),
+    # The controller's attempts at its nested Harbor job's timeout (terminalbench_controller.py).
+    "terminalbench-code-agent-optimization-v1": 3 * 4200,
+    # The controller's attempts at its runtime's timeout (osworld_controller.py), for each of the n_concurrent cases
+    # that its VM admission gate runs one at a time.
+    "osworld-desktop-agent-optimization-v1": 4 * 5 * 2700,
 }
 # Decrypts an encrypted row bundle (task.json encrypted_rows) with upstream's agentswe/profiles.decrypt_rows.
 DECRYPT = ("import sys; from pathlib import Path; sys.path.insert(0, '/src'); from agentswe.profiles import decrypt_rows; "
@@ -107,6 +115,13 @@ class OptimizationTaskWriter(TaskWriter):
         for script in self.destination.rglob("*.sh"):
             script.chmod(0o755)
 
+    def render(self, relative: str, values: dict[str, str]) -> None:
+        super().render(relative, values | self.native_values(relative, values))
+
+    def native_values(self, relative: str, values: dict[str, str]) -> dict[str, str]:
+        """Template values of the tasks whose evaluators run a Docker daemon of their own (optimization_native.py)."""
+        return {"EVALUATOR_NATIVE": "", "VERIFIER_NATIVE": "", "NATIVE_VOLUMES": ""}
+
     def import_upstream(self):
         """runners/optimization/one_stop.py with the adapter.py and prompt_prior.py next to it."""
         for name in ("one_stop", "adapter", "prompt_prior", "runtime_contract"):
@@ -155,8 +170,8 @@ class OptimizationTaskWriter(TaskWriter):
             f"      - NET_ADMIN\n"
             f"    cpus: {cpus}\n"
             f"    mem_limit: {memory_mb}m\n"
-            f"    extra_hosts:{hosts}\n"
-            f"    volumes:\n"
+            + (f"    extra_hosts:{hosts}\n" if hosts else "")
+            + f"    volumes:\n"
             f"      - agentswe-state:/var/agentswe"
             for index in range(1, slots + 1)
         )
@@ -263,7 +278,7 @@ class OptimizationTaskWriter(TaskWriter):
             shutil.copytree(self.upstream.joinpath(*part), context.joinpath("upstream", *part),
                             ignore=shutil.ignore_patterns("__pycache__"))
         shutil.copytree(RUNTIME_DIR / "agentswe_harbor", context / "agentswe_harbor",
-                        ignore=shutil.ignore_patterns("__pycache__"))
+                        ignore=shutil.ignore_patterns("__pycache__", "optimization_native*"))
         shutil.copytree(RUNTIME_DIR / "optimization-bin", context / "bin")
         self.copy_env_spec(context)
         for image in self.runtime_images():

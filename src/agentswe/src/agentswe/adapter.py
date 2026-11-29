@@ -34,7 +34,7 @@ SUPPORTED_TASKS = (
     "desktop-gui-automation",
 )
 # Optimization tasks the adapter generates (optimization.py).
-OPTIMIZATION_TASKS = ("tau3-retail", "pinchbench-openclaw", "browsecomp")
+OPTIMIZATION_TASKS = ("tau3-retail", "pinchbench-openclaw", "browsecomp", "osworld")
 # The parity subset. repository-bug-repair and authorized-vulnerability-validation sandbox per-case code with Landlock,
 # which needs Linux 5.13+ on the Docker host.
 PARITY_TASKS = ("database-analytics", "scientific-pdf-translation", "evidence-grounded-document-qa")
@@ -217,7 +217,7 @@ class AgentSWEAdapter:
         return tasks[: self.limit] if self.limit else tasks
 
     def run(self) -> None:
-        from .optimization import OptimizationTaskWriter
+        from .optimization_native import optimization_writer
 
         upstream = ensure_upstream(self.upstream_dir, self.cache_dir)
         tasks = self.select_tasks(upstream)
@@ -231,7 +231,7 @@ class AgentSWEAdapter:
                     print(f"skip {task.task_id}: exists (use --overwrite)")
                     continue
                 shutil.rmtree(destination)
-            writer = OptimizationTaskWriter if task.family == "optimization" else TaskWriter
+            writer = optimization_writer(task) if task.family == "optimization" else TaskWriter
             writer(upstream, task, self.profile, destination).write()
             print(f"wrote {destination}")
 

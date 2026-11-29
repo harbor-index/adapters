@@ -32,7 +32,7 @@ services:
     volumes:
       - agentswe-submission:/workspace/submission
       - agentswe-state:/var/agentswe
-      - agentswe-controller:/run/agentswe-controller
+      - agentswe-controller:/run/agentswe-controller{{EVALUATOR_NATIVE}}
     healthcheck:
       test: ["CMD", "test", "-f", "/var/agentswe/ready"]
       interval: 10s
@@ -44,4 +44,4 @@ volumes:
   agentswe-submission:
   agentswe-controller:
   agentswe-runtime:
-  agentswe-state:
+  agentswe-state:{{NATIVE_VOLUMES}}
