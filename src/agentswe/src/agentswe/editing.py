@@ -227,14 +227,18 @@ class EditingTaskWriter(TaskWriter):
 
     def write_upstream(self, destination: Path) -> None:
         """Upstream's agentswe package, Editing control plane, all ten Editing tasks (setup renders and binds every
-        tree), the role broker, the profiles and images.json, with the provider retargets applied."""
+        tree), the role broker, the profiles and images.json, with the provider retargets of the control plane and
+        of this task's tree applied (the other trees are only rendered and audited)."""
         for part in UPSTREAM_PARTS:
             shutil.copytree(self.upstream.joinpath(*part), destination.joinpath(*part),
                             ignore=shutil.ignore_patterns("__pycache__"))
         shutil.copytree(self.upstream / "tasks" / "editing", destination / "tasks" / "editing",
                         ignore=shutil.ignore_patterns("__pycache__", "lang"), symlinks=True)
         shutil.copy2(self.upstream / "images" / "images.json", destination / "images" / "images.json")
+        own = ("runners/", f"tasks/editing/{self.task.task_id}/")
         for relative, replacements in PROVIDER_RETARGETS.items():
+            if not relative.startswith(own):
+                continue
             path = destination / relative
             text = path.read_text(encoding="utf-8")
             for old, new in replacements:
