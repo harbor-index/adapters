@@ -77,7 +77,9 @@ flowchart LR
 - **Freeze and held-out evaluation:** after the Builder exits, a `[[verifier.collect]]` hook calls upstream's
   `freeze_after_builder_exit` in the sidecar. The frozen delivery, the Builder's environment and the dev records are
   passed to a separate verifier (`tests/Dockerfile`, the only image with the held-out cases), which checks both
-  digests and runs upstream's `run_adapter_phase` on the held-out cases. Reward = held-out mean / 100.
+  digests and runs upstream's `run_adapter_phase` on the held-out cases. Reward = held-out mean / 100. The
+  environment travels as a tarball; tar skips Unix sockets, which upstream's digest records (a killed .NET process
+  leaves one in its temporary directory), so the sidecar lists them at freeze time and the verifier binds them again.
 - **Upstream broker topology:** Candidate → evaluator broker (`runners/creation/broker_v2.py`) → runtime role broker
   (`broker/agentswe_broker`) → provider; Result judge → judge role broker → provider; Builder → builder role broker
   (`--rate-limit-policy as_503`) → provider. Only the role brokers hold provider keys.
@@ -288,6 +290,13 @@ Parity is in progress: the original side is complete; Harbor run 3 is pending.
 - **Session limit:** on both sides the Builder session ends at the Harbor agent timeout. Harbor records it as an
   `AgentTimeoutError`, which upstream's Lite protocol accepts as the session limit; the frozen delivery is scored as
   usual.
+- **Standard agent:** Harbor's built-in `codex` agent (Codex 0.144.1, `deepseek-v4.1-flash-1017`, 30 min session)
+  also works as the Builder: one run each scored 16.7 on `db` and 20.0 on `qa`.
+
+  ```bash
+  harbor run -p datasets/agentswe -i database-analytics -i evidence-grounded-document-qa -a codex \
+    -m deepseek-v4.1-flash-1017 --ak version=0.144.1 --agent-timeout-multiplier 0.25
+  ```
 
 Reproduction (provider variables as in the table above):
 
@@ -333,7 +342,8 @@ A run's score is its held-out mean (0–100) on each task; a parity run's score 
   delivery (`tree/delivery`, which upstream says claims no formal score) scores 0, as it does upstream: its
   `mastery_remediation_status` tool requires a `topic_id`, which the release contract makes optional, and the case
   fixtures' first call omits it, so every case ends as a Candidate failure (`candidate_zero`).
-- <a id="task-coverage"></a>**Task coverage:** the remaining tasks are planned for this adapter. Each row gives what
+- <a id="task-coverage"></a>**Task coverage:** the Creation family and the Editing tasks marked adapted are adapted;
+  the other tasks are planned for this adapter. Each row gives what
   upstream's own evaluation of the task requires (`task.json` at the pinned commit).
 
   | Family | Task (short name) | Lite | Status | Upstream requirements beyond this release |
