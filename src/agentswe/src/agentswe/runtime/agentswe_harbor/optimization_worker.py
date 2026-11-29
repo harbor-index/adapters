@@ -269,9 +269,7 @@ def main() -> None:
     Eval jobs (trial.py) or the containers its native controller starts (optimization_docker.py)."""
     index = int(sys.argv[1])
     optimization.prepare_state()
-    ruleset = trial.LOOPBACK_RULESET.format(gid=grp.getgrnam(settings.LOOPBACK_GROUP).gr_gid,
-                                            uid=pwd.getpwnam(settings.SIDECAR_USER).pw_uid)
-    subprocess.run(["nft", "-f", "-"], input=ruleset, text=True, check=True)
+    trial.apply_loopback_ruleset()
     subprocess.run(["nft", "-f", "-"], input=SLOT_RULESET, text=True, check=True)
     slot = Slot(index)
     trial.remove(slot.directory)
