@@ -287,49 +287,30 @@ def readiness(record: dict) -> bool:
     return record.get("readiness_profile") == "single-dev-two-round-hidden-smoke-v1"
 
 
+def flat(digest: Callable[[bytes, dict], str | None], product: str = "candidate_repo_digest", **options) -> Records:
+    """The common layout: feedback_path, feedback_digest and feedback_digest_ack on the record, the product digest
+    in its build."""
+    return Records(feedback_path=lambda record: record["feedback_path"],
+                   feedback_digest=lambda record: record["feedback_digest"],
+                   ack=lambda record: record.get("feedback_digest_ack"),
+                   product=lambda record: record.get("build", {}).get(product), digest=digest, **options)
+
+
 RECORDS = {
-    "deeptutor-adaptive-remediation": Records(
-        feedback_path=lambda record: record["feedback_path"], feedback_digest=lambda record: record["feedback_digest"],
-        ack=lambda record: record.get("feedback_digest_ack"),
-        product=lambda record: record.get("build", {}).get("candidate_repo_digest"),
-        digest=canonical_digest(readiness)),
-    "aider-worktree-transaction": Records(
-        feedback_path=lambda record: record["feedback_path"], feedback_digest=lambda record: record["feedback_digest"],
-        ack=lambda record: record.get("feedback_digest_ack"),
-        product=lambda record: record.get("build", {}).get("candidate_repo_digest"), digest=file_digest),
+    "deeptutor-adaptive-remediation": flat(canonical_digest(readiness)),
+    "aider-worktree-transaction": flat(file_digest),
     "openwiki-change-impact": Records(
         feedback_path=lambda record: record["feedback"]["json"],
         feedback_digest=lambda record: record["feedback"]["feedback_digest"],
         ack=lambda record: record.get("revision", {}).get("feedback_digest"),
         product=lambda record: record.get("product_source_digest"), digest=canonical_digest(lambda record: True),
         product_required=True),
-    "deepcode-claim-traceability": Records(
-        feedback_path=lambda record: record["feedback_path"], feedback_digest=lambda record: record["feedback_digest"],
-        ack=lambda record: record.get("feedback_digest_ack"),
-        product=lambda record: record.get("build", {}).get("candidate_repo_digest"),
-        digest=canonical_digest(lambda record: False)),
-    "openhands-effect-recovery": Records(
-        feedback_path=lambda record: record["feedback_path"], feedback_digest=lambda record: record["feedback_digest"],
-        ack=lambda record: record.get("feedback_digest_ack"),
-        product=lambda record: record.get("build", {}).get("candidate_repo_digest"), digest=file_digest),
-    "claude-policy-provenance": Records(
-        feedback_path=lambda record: record["feedback_path"], feedback_digest=lambda record: record["feedback_digest"],
-        ack=lambda record: record.get("feedback_digest_ack"),
-        product=lambda record: record.get("build", {}).get("candidate_repo_digest"), digest=file_digest),
-    "ai-scientist-reproducibility-gate": Records(
-        feedback_path=lambda record: record["feedback_path"], feedback_digest=lambda record: record["feedback_digest"],
-        ack=lambda record: record.get("feedback_digest_ack"),
-        product=lambda record: record.get("build", {}).get("product_source_digest"), digest=file_digest,
-        product_required=True),
-    "dyad-acceptance-driven": Records(
-        feedback_path=lambda record: record["feedback_path"], feedback_digest=lambda record: record["feedback_digest"],
-        ack=lambda record: record.get("feedback_digest_ack"),
-        product=lambda record: record.get("build", {}).get("candidate_repo_digest"), digest=file_digest),
-    "codex-execution-residual": Records(
-        feedback_path=lambda record: record["feedback_path"], feedback_digest=lambda record: record["feedback_digest"],
-        ack=lambda record: record.get("feedback_digest_ack"),
-        product=lambda record: record.get("build", {}).get("product_source_digest"), digest=file_digest,
-        changed=codex_changed),
+    "deepcode-claim-traceability": flat(canonical_digest(lambda record: False)),
+    "openhands-effect-recovery": flat(file_digest),
+    "claude-policy-provenance": flat(file_digest),
+    "ai-scientist-reproducibility-gate": flat(file_digest, "product_source_digest", product_required=True),
+    "dyad-acceptance-driven": flat(file_digest),
+    "codex-execution-residual": flat(file_digest, "product_source_digest", changed=codex_changed),
 }
 # The function that runs the Builder's Harbor trial, per task: (module, name) in the one-stop's imports.
 BUILDER_RUNS = {
