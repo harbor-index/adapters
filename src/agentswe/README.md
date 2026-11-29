@@ -349,7 +349,7 @@ A run's score is its held-out mean (0–100) on each task; a parity run's score 
   `solution/solve.sh` delivers a valid null agent; the oracle run checks that the pipeline (freeze, Candidate job,
   deterministic gates, Result judge) runs without exceptions and scores it 0. An Optimization task's `solve.sh` makes
   the five dev submissions with the starter (from the second on with a comment line appended, so each has its own
-  digest), so its S is 0 up to evaluation noise (`tau3`: 0, `pinch`: 10.16 in our oracle runs).
+  digest), so its S is 0 up to evaluation noise (`tau3`: 0, `pinch`: 10.16, `browsecomp`: 3.09 in our oracle runs).
 - <a id="task-coverage"></a>**Task coverage:** the Creation family and the Optimization tasks `tau3`, `pinch` and
   `browsecomp` are adapted; the other tasks are planned for this adapter. Each row gives what
   upstream's own evaluation of the task requires (`task.json` at the pinned commit).
