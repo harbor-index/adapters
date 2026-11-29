@@ -16,13 +16,15 @@ from types import SimpleNamespace
 from . import editing_extract
 from .adapter import (AUTHORS, BUILD_ARGS, BUILDER_ENV, BUILDER_SESSION_SEC, EVALUATION_ENV, RUNTIME_DIR,
                       UPSTREAM_COMMIT, UPSTREAM_ROOT, TaskWriter)
-from .runtime.agentswe_editing.builder import OWN_PATH, mount_key
+from .runtime.agentswe_editing.builder import OWN_PATH, builder_environment, mount_key
 
 # Editing tasks the adapter generates. The README gives the reason for each excluded task.
-EDITING_TASKS = ("deeptutor-adaptive-remediation",)
+EDITING_TASKS = ("deeptutor-adaptive-remediation", "aider-worktree-transaction", "openwiki-change-impact",
+                 "deepcode-claim-traceability")
 EDITING_TEMPLATE_DIR = Path(__file__).resolve().parent / "task-template-editing"
 EDITING_RUNTIME = RUNTIME_DIR / "agentswe_editing"
 EDITING_BIN = RUNTIME_DIR / "editing-bin"
+NULL_DELIVERIES = Path(__file__).resolve().parent / "editing-deliveries"
 # AGENTSWE_HOME inside the evaluator: upstream's setup renders the control plane, the task trees, their a0 and their
 # environments there.
 HOME = "/opt/agentswe-home"
@@ -32,8 +34,22 @@ BUILDER_WORK = "/run/agentswe-builder-work"
 UPSTREAM_PARTS = (("agentswe",), ("runners", "editing"), ("broker", "agentswe_broker"), ("profiles",),
                   ("images", "edit-code-judge"))
 # Packages the evaluator adds to upstream's task-base: the sandbox (bubblewrap), the cgroup and mount tools of its
-# systemd and Docker replacements, the control plane's requests, and venv for the pinned uv.
-EVALUATOR_PACKAGES = "bubblewrap util-linux procps curl python3-requests python3-venv"
+# systemd and Docker replacements, the process observer of the OpenWiki and Codex evaluators (strace), the control
+# plane's requests, and venv for the pinned uv.
+EVALUATOR_PACKAGES = "bubblewrap util-linux procps curl strace python3-requests python3-venv"
+# Ubuntu packages of the host tools a task.json names by command.
+HOST_TOOL_PACKAGES = {"cc": "gcc", "xz": "xz-utils", "node": "nodejs"}
+# Images the evaluators `docker run` (task.json images), built as stages of the evaluator image from upstream's
+# recipes, with their configuration (the recipe's WORKDIR and CMD, and the ENV of the image it starts from:
+# Ubuntu 24.04 for builder-codex, python:3.11.16 for edit-candidate-python311).
+STAGE_IMAGES = {
+    "builder-codex": {"workdir": "/workspace", "cmd": ["tail", "-f", "/dev/null"], "env": {}},
+    "edit-candidate-python311": {
+        "workdir": "/workspace", "cmd": ["python3"],
+        "env": {"PATH": "/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+                "LANG": "C.UTF-8", "PYTHON_VERSION": "3.11.16"}},
+}
+IMAGES_ROOT = "/opt/agentswe-images"
 # Optional settings of upstream's Editing setup (docs/ENV.md): a0 source, release assets, Python and Node downloads.
 SETUP_ARGS = {
     "AGENTSWE_A0_SOURCE": "${AGENTSWE_A0_SOURCE:-}",
@@ -45,13 +61,28 @@ SETUP_ARGS = {
 UV_VERSION = "0.12.3"  # upstream editing_agentloop_v1.ensure_uv
 # The task brokers send the lower agent's and the Result judge's requests to the official DeepSeek API, a constant in
 # their source; upstream's broker/README.md has these constants point at the role brokers, which hold the provider
-# settings (AGENTSWE_RUNTIME_*, AGENTSWE_JUDGE_*). Each entry is replaced exactly once in the evaluator's copy.
-DEEPSEEK_RESPONSES = "https://api.deepseek.com/v1/responses"
-ROLE_PORTS = {"runtime": 18081, "judge": 18082}
+# settings (AGENTSWE_RUNTIME_*, AGENTSWE_JUDGE_*). The OpenWiki and DeepCode one-stops pass one provider URL to both
+# their lower and their Result-judge brokers; their copies pass the judge role broker to the latter. Each entry is
+# replaced exactly once in the evaluator's copy; {runtime} and {judge} are the role brokers' base URLs. The role
+# brokers listen on the evaluator's loopback, under a name of their own (the compose file's extra_hosts): OpenWiki
+# runs its lower broker as a host process instead of a container for a provider named 127.0.0.1 or localhost.
+ROLE_URLS = {"runtime": "http://agentswe-brokers:18081", "judge": "http://agentswe-brokers:18082"}
 PROVIDER_RETARGETS = {
-    "runners/editing/control/judge_broker_runtime.py": [(f"DEFAULT_UPSTREAM = '{DEEPSEEK_RESPONSES}'", "judge")],
+    "runners/editing/control/judge_broker_runtime.py": [
+        ("DEFAULT_UPSTREAM = 'https://api.deepseek.com/v1/responses'", "DEFAULT_UPSTREAM = '{judge}/v1/responses'")],
     "tasks/editing/deeptutor-adaptive-remediation/tree/agentloop/broker.py": [
-        (f"DEFAULT_UPSTREAM='{DEEPSEEK_RESPONSES}'", "runtime")],
+        ("DEFAULT_UPSTREAM='https://api.deepseek.com/v1/responses'", "DEFAULT_UPSTREAM='{runtime}/v1/responses'")],
+    "tasks/editing/aider-worktree-transaction/tree/evaluator/broker/lower_responses_broker.py": [
+        ('os.environ.get("AGENTSWE_PROVIDER_URL", "https://api.deepseek.com/v1/responses")',
+         'os.environ.get("AGENTSWE_PROVIDER_URL", "{runtime}/v1/responses")')],
+    "tasks/editing/openwiki-change-impact/tree/harbor/formal_one_stop.py": [
+        ('os.environ.get("AGENTSWE_UPSTREAM_BASE_URL", "https://api.deepseek.com")',
+         'os.environ.get("AGENTSWE_UPSTREAM_BASE_URL", "{runtime}")'),
+        ("start_result_judge(run_dir, credential, args.upstream, args.builder_image)",
+         'start_result_judge(run_dir, credential, "{judge}", args.builder_image)')],
+    "tasks/editing/deepcode-claim-traceability/tree/harbor/formal_one_stop.py": [
+        ('"https://api.deepseek.com",', '"{runtime}",'),
+        ("upstream=args.upstream, script=JUDGE_BROKER_SCRIPT", 'upstream="{judge}", script=JUDGE_BROKER_SCRIPT')],
 }
 # Builder mounts of the one-stops' generated Builder task that belong to their Codex harness: its Codex home.
 HARNESS_TARGETS = ("/tmp/codex-home",)
@@ -97,7 +128,10 @@ class EditingTaskWriter(TaskWriter):
             "EVALUATOR_ENV": self.yaml_mapping(EVALUATION_ENV | BUILDER_ENV, 6),
             "TASK_ID": self.task.task_id,
         })
+        image_stages, image_copies = self.image_stages()
         self.render_editing("environment/evaluator/Dockerfile", {
+            "IMAGE_STAGES": image_stages,
+            "IMAGE_COPIES": image_copies,
             "BASE_STAGE": self.base_stage(),
             "HOME": HOME,
             "UPSTREAM_ROOT": UPSTREAM_ROOT,
@@ -126,15 +160,19 @@ class EditingTaskWriter(TaskWriter):
     def builder_task(self) -> tuple[str, dict]:
         """Upstream's Builder task as the task's one-stop writes it (instruction, compose, resources), and the
         layout the Builder container gets it in."""
+        images = json.loads((self.upstream / "images" / "images.json").read_text(encoding="utf-8"))["images"]
         with tempfile.TemporaryDirectory() as tmp:
             home = Path(tmp) / "home"
-            mapping = self.runner.tokens(SimpleNamespace(home=home, get=lambda key: None))
+            # The tokens, image retargets and image pins of upstream's setup (editing_agentloop_v1.setup).
+            mapping = {**self.runner.tokens(SimpleNamespace(home=home, get=lambda key: None)),
+                       **self.runner.retargets(images), **self.runner.image_tokens(images)}
             tree = home / "editing" / "tasks" / self.task.task_id / "tree"
             self.runner.render_tree(self.task.root / "tree", tree, mapping)
             self.runner.render_tree(self.upstream / "runners" / "editing" / "control", home / "editing" / "control",
                                     mapping)
             written = subprocess.run([sys.executable, "-I", "-S", "-B", editing_extract.__file__, str(tree), self.key,
-                                      str(Path(tmp) / "run")], stdout=subprocess.PIPE, text=True, check=True)
+                                      str(Path(tmp) / "run"), str(self.task.data["protocol"]["max_dev_rounds"]),
+                                      images["builder-codex"]["tag"]], stdout=subprocess.PIPE, text=True, check=True)
             outputs = json.loads(written.stdout.splitlines()[-1])
             task = Path(json.loads(Path(outputs["config"]).read_text(encoding="utf-8"))["tasks"][0]["path"])
             instruction = (task / "instruction.md").read_text(encoding="utf-8")
@@ -143,7 +181,7 @@ class EditingTaskWriter(TaskWriter):
             service = json.loads((task / "environment" / "docker-compose.yaml").read_text())["services"]["main"]
             resources = tomllib.loads((task / "task.toml").read_text(encoding="utf-8"))["environment"]
             mounts = [self.classify(volume, Path(outputs["socket"])) for volume in service["volumes"]]
-        environment = {key: value for key, value in service.get("environment", {}).items()
+        environment = {key: value for key, value in builder_environment(service).items()
                        if value not in (editing_extract.STAND_IN_TOKEN, editing_extract.STAND_IN_SESSION)}
         layout = {"instruction_sha256": hashlib.sha256(instruction.encode()).hexdigest(), "mounts": mounts,
                   "static_environment": environment,
@@ -180,11 +218,10 @@ class EditingTaskWriter(TaskWriter):
         for relative, replacements in PROVIDER_RETARGETS.items():
             path = destination / relative
             text = path.read_text(encoding="utf-8")
-            for old, role in replacements:
+            for old, new in replacements:
                 if text.count(old) != 1:
                     raise RuntimeError(f"{relative}: expected one {old!r}")
-                text = text.replace(old, old.replace(DEEPSEEK_RESPONSES,
-                                                     f"http://127.0.0.1:{ROLE_PORTS[role]}/v1/responses"))
+                text = text.replace(old, new.format(**ROLE_URLS))
             path.write_text(text, encoding="utf-8")
 
     def write_runtime(self, context: Path, layout: dict) -> None:
@@ -196,12 +233,12 @@ class EditingTaskWriter(TaskWriter):
         (context / "agentswe_editing" / "images.json").write_text(json.dumps(images, indent=2) + "\n", encoding="utf-8")
 
     def runner_images(self) -> dict:
-        """The images the task's evaluators `docker run`, as root filesystems of the evaluator: the Builder image
-        (where upstream runs its brokers) is the evaluator's own Ubuntu 24.04 root with python3."""
+        """The images the task's evaluators `docker run`, as the roots of their build stages in the evaluator image.
+        Each has a stable id, which `docker image inspect` reports and setup renders where the trees pin it."""
         images = json.loads((self.upstream / "images" / "images.json").read_text(encoding="utf-8"))["images"]
-        host_root = {"root": "/", "top": ["usr", "bin", "sbin", "lib", "lib64", "etc"], "workdir": "/workspace",
-                     "cmd": ["tail", "-f", "/dev/null"]}
-        return {images["builder-codex"]["tag"]: host_root}
+        return {images[name]["tag"]: {"id": "sha256:" + hashlib.sha256(images[name]["tag"].encode()).hexdigest(),
+                                      "name": name, "root": f"{IMAGES_ROOT}/{name}", **STAGE_IMAGES[name]}
+                for name in self.stage_images()}
 
     def write_builder_context(self, layout: dict) -> None:
         context = self.destination / "environment"
@@ -217,7 +254,7 @@ class EditingTaskWriter(TaskWriter):
                     f'#!/bin/sh\nexec python3 /usr/local/libexec/agentswe/with_builder_env.py {mount["view"]} "$@"\n',
                     encoding="utf-8")
                 (commands / target.name).chmod(0o755)
-                lines.append(f"cp /tmp/builder-commands/{target.name} {target}")
+                lines.append(f"mkdir -p {target.parent} && cp /tmp/builder-commands/{target.name} {target}")
             else:
                 lines.append(f"mkdir -p {target.parent} && ln -sfn {mount['view']} {target}")
         self.render_editing("environment/Dockerfile", {
@@ -236,19 +273,39 @@ class EditingTaskWriter(TaskWriter):
         shutil.copytree(EDITING_RUNTIME, tests / "agentswe_editing", ignore=shutil.ignore_patterns("__pycache__"))
 
     def write_solution(self) -> None:
-        delivery = self.task.root / "tree" / "delivery"
+        """The task's reference delivery where upstream ships one, else a null delivery: the fixed entry points the
+        delivery contract requires, doing nothing."""
+        reference = self.task.root / "tree" / "delivery"
+        delivery = reference if reference.is_dir() else NULL_DELIVERIES / self.task.task_id
         shutil.copytree(delivery, self.destination / "solution" / "delivery")
-        self.render_editing("solution/solve.sh", {
-            "DELIVERY_NOTE": "the task's reference delivery (upstream tree/delivery).",
-            "DELIVERY": "mkdir -p /workspace/submission && cp /solution/delivery/* /workspace/submission/",
-        })
+        note = ("the task's reference delivery (upstream tree/delivery)." if reference.is_dir() else
+                "a null delivery (upstream ships no reference delivery for this task), so the expected reward is 0.")
+        self.render_editing("solution/solve.sh", {"DELIVERY_NOTE": note})
 
     def base_stage(self) -> str:
         body = self.upstream_stage("task-base")
         if "ARG INSTALL_EXTRA=\n" not in body:
             raise RuntimeError("unexpected upstream task-base Dockerfile")
-        tools = sorted(set(self.task.data.get("host", {}).get("host_tools", [])) - {"systemd-run", "bwrap", "git"})
-        return body.replace("ARG INSTALL_EXTRA=\n", f'ARG INSTALL_EXTRA="{" ".join([EVALUATOR_PACKAGES, *tools])}"\n')
+        tools = set(self.task.data.get("host", {}).get("host_tools", [])) - {"systemd-run", "bwrap", "git"}
+        packages = sorted({HOST_TOOL_PACKAGES.get(tool, tool) for tool in tools} - set(EVALUATOR_PACKAGES.split()))
+        install = " ".join([EVALUATOR_PACKAGES, *packages])
+        return body.replace("ARG INSTALL_EXTRA=\n", f'ARG INSTALL_EXTRA="{install}"\n')
+
+    def stage_images(self) -> list[str]:
+        """The images besides the Builder image the task's evaluators `docker run` (task.json images)."""
+        return [name for name in self.task.data["images"] if name in STAGE_IMAGES]
+
+    def image_stages(self) -> tuple[str, str]:
+        """Build stages of those images from upstream's recipes, and the copies of their roots into the evaluator."""
+        stages, copies = [], []
+        for name in self.stage_images():
+            lines = self.upstream_stage(name).splitlines()
+            lines[0] += f" AS {name}"
+            stages.append("\n".join(lines) + "\n")
+            copies.append(f"COPY --from={name} / {IMAGES_ROOT}/{name}/\n")
+        if copies:
+            copies.insert(0, "# The roots of the images the task's evaluators run containers of.\n")
+        return "".join(stages), "".join(copies)
 
     def editing_toml_values(self, layout: dict) -> dict[str, str]:
         protocol = self.task.data["protocol"]

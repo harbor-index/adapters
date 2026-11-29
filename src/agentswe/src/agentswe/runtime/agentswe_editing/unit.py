@@ -17,10 +17,11 @@ def main() -> int:
     sys.path[0] = str(one_stop.parent)
     sys.argv = [str(one_stop), *sys.argv[2:]]
     module = importlib.import_module(one_stop.stem)
-    for name, replacement in builder.replacements(task_id).items():
-        if not hasattr(module, name):
-            raise SystemExit(f"{one_stop}: no {name} to replace with the Harbor Builder bridge")
-        setattr(module, name, replacement)
+    for (name, attribute), replacement in builder.replacements(task_id).items():
+        target = sys.modules[name]
+        if not hasattr(target, attribute):
+            raise SystemExit(f"{one_stop}: {name} has no {attribute} to replace with the Harbor Builder bridge")
+        setattr(target, attribute, replacement)
     return module.main()
 
 

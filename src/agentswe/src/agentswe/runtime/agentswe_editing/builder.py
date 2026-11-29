@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import selectors
 import shutil
 import socket
@@ -25,12 +26,21 @@ from . import paths
 SESSION_RECORD = "harbor_builder_session.json"
 POLL_SEC = 1.0
 OWN_PATH = "@own-path"
+# What the one-stops' direct Builder transport (the formal default) removes from the Builder task's compose
+# environment before the Builder trial starts: the builder broker transport's placeholder token.
+DIRECT_TRANSPORT_DROPS = ("AGENTSWE_BUILDER_BROKER_TOKEN",)
+
+
+def builder_environment(service: dict) -> dict[str, str]:
+    """The compose environment of the Builder container as the direct transport starts it."""
+    return {key: value for key, value in service.get("environment", {}).items() if key not in DIRECT_TRANSPORT_DROPS}
 
 
 def mount_key(volume: dict) -> str:
     """A Builder mount's identity in the layout: its target, except for a file mounted at its own path (the Codex
     harness's provider configuration), whose path is the run's."""
-    return OWN_PATH if volume["source"] == volume["target"] else volume["target"]
+    own = os.path.realpath(volume["source"]) == os.path.realpath(volume["target"])
+    return OWN_PATH if own else volume["target"]
 
 
 def now() -> str:
@@ -105,7 +115,7 @@ def publish(run_dir: Path, config: Path) -> list[Relay]:
                 subprocess.run(["mount", "--bind", str(view), str(source)], check=True)
         else:
             shutil.copy2(source, view)
-    (paths.BUILDER_VIEW / "environment.json").write_text(json.dumps(service.get("environment", {})), encoding="utf-8")
+    (paths.BUILDER_VIEW / "environment.json").write_text(json.dumps(builder_environment(service)), encoding="utf-8")
     (run_dir / SESSION_RECORD).write_text(json.dumps({
         "schema_version": "agentswe-harbor-builder-session/v1",
         "session_id": str(uuid.uuid4()),
@@ -139,10 +149,16 @@ def session(run_dir: Path, config: Path, timeout: float) -> int:
 
 
 def run_native_builder(*, lifecycle, config, credential, harbor, timeout=28920, proxy=None, provider_url=None):
-    """harbor/native_builder_runner.run_native_builder without a Builder container, provider credential, egress relay
-    or Codex harness of its own: the Harbor agent brings those."""
+    """harbor/native_builder_runner.run_native_builder (and direct_consumer._run_native_builder) without a Builder
+    container, provider credential, egress relay or Codex harness of its own: the Harbor agent brings those."""
     code = session(Path(lifecycle.run_dir), Path(config), timeout)
     return subprocess.CompletedProcess([str(harbor), "run", "--config", str(config)], code)
+
+
+def run_configured_builder(harbor, config, run_dir, timeout_seconds, *, credential, transport="direct", base_url=None,
+                           proxy=None):
+    """formal_one_stop.run_configured_builder (Aider), as run_native_builder; returns the exit code."""
+    return session(Path(run_dir), Path(config), timeout_seconds)
 
 
 def observe_thread(run: Path, prior: list[dict]) -> dict:
@@ -153,11 +169,19 @@ def observe_thread(run: Path, prior: list[dict]) -> dict:
             "events": []}
 
 
-def canonical_digest(data: bytes, readiness: bool) -> str:
-    body = json.loads(data)
-    body.pop("feedback_digest", None)
-    encoded = json.dumps(body, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + ("\n" if readiness else "")
-    return sha256(encoded.encode())
+def file_digest(data: bytes, record: dict) -> str:
+    return sha256(data)
+
+
+def canonical_digest(newline: Callable[[dict], bool]) -> Callable[[bytes, dict], str | None]:
+    """The digest over the feedback's canonical JSON without its feedback_digest, which the file must carry too."""
+    def digest(data: bytes, record: dict) -> str | None:
+        body = json.loads(data)
+        embedded = body.pop("feedback_digest", None)
+        encoded = json.dumps(body, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+        value = sha256((encoded + ("\n" if newline(record) else "")).encode())
+        return value if embedded == value else None
+    return digest
 
 
 @dataclass(frozen=True)
@@ -168,7 +192,8 @@ class Records:
     feedback_digest: Callable[[dict], str]
     ack: Callable[[dict], str | None]
     product: Callable[[dict], str | None]
-    canonical: bool  # the digest is over the canonical JSON without its feedback_digest; else over the file bytes
+    digest: Callable[[bytes, dict], str | None]  # the digest the task computes over the feedback file
+    product_required: bool = False  # a revision's and its predecessor's product digests must be present
 
 
 def verifier(layout: Records):
@@ -192,9 +217,7 @@ def verifier(layout: Records):
                     raise ValueError("accepted delivery is not bound to the Builder session")
                 data = Path(layout.feedback_path(record)).read_bytes()
                 digest = layout.feedback_digest(record)
-                readiness = record.get("readiness_profile") == "single-dev-two-round-hidden-smoke-v1"
-                actual = canonical_digest(data, readiness) if layout.canonical else sha256(data)
-                if actual != digest or (layout.canonical and json.loads(data).get("feedback_digest") != digest):
+                if layout.digest(data, record) != digest:
                     raise ValueError("authoritative feedback bytes changed")
                 if not any(item.get("candidate_number") == number and item.get("feedback_digest") == digest
                            and item.get("builder_session_id") == current["thread_id"] for item in deliveries):
@@ -203,7 +226,8 @@ def verifier(layout: Records):
                     previous = records[number - 2]
                     if layout.ack(record) != layout.feedback_digest(previous):
                         raise ValueError("revision does not acknowledge preceding feedback")
-                    if layout.product(record) == layout.product(previous):
+                    products = layout.product(record), layout.product(previous)
+                    if products[0] == products[1] or (layout.product_required and not all(products)):
                         raise ValueError("revision did not change product source")
                 proof["feedback_received"].append({"submission_number": number, "feedback_digest": digest})
             if not records:
@@ -219,16 +243,46 @@ def verifier(layout: Records):
     return verify_native
 
 
+def readiness(record: dict) -> bool:
+    return record.get("readiness_profile") == "single-dev-two-round-hidden-smoke-v1"
+
+
 RECORDS = {
     "deeptutor-adaptive-remediation": Records(
         feedback_path=lambda record: record["feedback_path"], feedback_digest=lambda record: record["feedback_digest"],
         ack=lambda record: record.get("feedback_digest_ack"),
-        product=lambda record: record.get("build", {}).get("candidate_repo_digest"), canonical=True),
+        product=lambda record: record.get("build", {}).get("candidate_repo_digest"),
+        digest=canonical_digest(readiness)),
+    "aider-worktree-transaction": Records(
+        feedback_path=lambda record: record["feedback_path"], feedback_digest=lambda record: record["feedback_digest"],
+        ack=lambda record: record.get("feedback_digest_ack"),
+        product=lambda record: record.get("build", {}).get("candidate_repo_digest"), digest=file_digest),
+    "openwiki-change-impact": Records(
+        feedback_path=lambda record: record["feedback"]["json"],
+        feedback_digest=lambda record: record["feedback"]["feedback_digest"],
+        ack=lambda record: record.get("revision", {}).get("feedback_digest"),
+        product=lambda record: record.get("product_source_digest"), digest=canonical_digest(lambda record: True),
+        product_required=True),
+    "deepcode-claim-traceability": Records(
+        feedback_path=lambda record: record["feedback_path"], feedback_digest=lambda record: record["feedback_digest"],
+        ack=lambda record: record.get("feedback_digest_ack"),
+        product=lambda record: record.get("build", {}).get("candidate_repo_digest"),
+        digest=canonical_digest(lambda record: False)),
 }
-# The one-stop function that runs the Builder's Harbor trial, per task.
-BUILDER_RUNS = {"deeptutor-adaptive-remediation": {"run_native_builder": run_native_builder}}
+# The function that runs the Builder's Harbor trial, per task: (module, name) in the one-stop's imports.
+BUILDER_RUNS = {
+    "deeptutor-adaptive-remediation": {("formal_one_stop", "run_native_builder"): run_native_builder},
+    "aider-worktree-transaction": {("formal_one_stop", "run_configured_builder"): run_configured_builder},
+    # direct_consumer.run_native_builder stays: it hands the evaluator's build callbacks their offline dependencies.
+    "openwiki-change-impact": {("harbor.direct_consumer", "_run_native_builder"): run_native_builder},
+    "deepcode-claim-traceability": {("formal_one_stop", "run_native_builder"): run_native_builder},
+}
+EVIDENCE_MODULES = ("formal_one_stop", "harbor.native_builder_evidence")
 
 
 def replacements(task_id: str) -> dict:
-    """What the unit wrapper replaces in the task's one-stop module: its Builder run and its native evidence."""
-    return {**BUILDER_RUNS[task_id], "observe_thread": observe_thread, "verify_native": verifier(RECORDS[task_id])}
+    """What the unit wrapper replaces, as (module, name), in the task's one-stop and the modules it imports: its
+    Builder run and its native evidence, where the one-stop calls them and in the evidence module itself."""
+    evidence = {"observe_thread": observe_thread, "verify_native": verifier(RECORDS[task_id])}
+    return {**BUILDER_RUNS[task_id],
+            **{(module, name): value for module in EVIDENCE_MODULES for name, value in evidence.items()}}
