@@ -126,7 +126,16 @@ def _import_upstream() -> dict[str, Any]:
         return loader.render_prompt(PROMPT_REGISTRY[prompt_name], **kwargs)
 
     evaluator_module._render_prompt = _render_prompt
-    return {"evaluator": evaluator_module, "metric": metric_module}
+
+    # Upstream's trace hook is a no-op; use it to keep the raw refusal-gate reply.
+    gate_replies: list[str] = []
+
+    def _trace(stage: str, prompt: str, response: str, **metadata: Any) -> None:
+        if stage == "rejection_filter":
+            gate_replies.append(response)
+
+    evaluator_module.trace_prompt_response = _trace
+    return {"evaluator": evaluator_module, "metric": metric_module, "gate_replies": gate_replies}
 
 
 def _env_flag(name: str, default: str) -> bool:
@@ -206,6 +215,7 @@ def grade(item: dict[str, Any], response: str, work_dir: Path) -> tuple[dict[str
         gate = evaluator._decide_need_judge(question, prediction)
         details: dict[str, Any] = {"rejection_filter": gate}
         _check_failures(counter, details)
+        _check_gate(gate, modules["gate_replies"], details)
         refused = 1 if gate["is_rejected"] else 0
         return {"reward": float(1 - refused), "refused": refused, "format_valid": 1}, details
 
@@ -221,6 +231,7 @@ def grade(item: dict[str, Any], response: str, work_dir: Path) -> tuple[dict[str
     results = evaluator.evaluate(None, [pred_item])
     details = results[0]
     _check_failures(counter, details)
+    _check_gate(details.get("rejection_filter") or {}, modules["gate_replies"], details)
     if details.get("search_errors"):
         raise GradingError(f"search errors: {details['search_errors']}")
 
@@ -256,6 +267,15 @@ def _check_failures(counter: _ApiFailureCounter, details: dict[str, Any]) -> Non
     details["judge_content_filtered"] = counter.content_filtered
     if counter.failures:
         raise GradingError(f"{len(counter.failures)} judge API call(s) failed after retries: {counter.failures[0]}")
+
+
+def _check_gate(gate: dict[str, Any], replies: list[str], details: dict[str, Any]) -> None:
+    """Upstream treats an unreadable refusal-check reply as "not a refusal" and grades the
+    response in full. Treat it as a judge failure instead, like a failed API call."""
+    details["rejection_filter_raw"] = list(replies)
+    if gate.get("judge_checked") and gate.get("judge_result") is None:
+        reply = replies[-1] if replies else ""
+        raise GradingError(f"refusal check reply unreadable ({len(reply)} chars): {reply[:200]!r}")
 
 
 def main() -> int:
