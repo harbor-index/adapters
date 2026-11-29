@@ -1,0 +1,13 @@
+{
+  "upstream_id": "Backward_EnronFuse.1099",
+  "source": "rollouts/benchmark_enronfuse150/python/run2/Gpt52Reasoning_rollouts.jsonl",
+  "source_line": 112,
+  "recorded_cell_grade": 1.0,
+  "status": "Minimized successful public edits; final Harbor validation pending",
+  "codes": [
+    "import openpyxl\n\nwb = openpyxl.load_workbook('sheet.xlsx')\nws = wb['Sheet1']\n\n# Ensure the basis block has the Malin header in column K\nws['K1'] = 'Malin'\n\n# Map rows to Malin differentials vs SoCal (column I)\nrow_adjustments = {\n    3: 0.35,  # Q2\n    4: 0.50,  # Q3\n    6: 0.15,  # Cal 2\n    7: 0.15,  # Cal 3\n    8: 0.15,  # Cal 4\n    9: 0.15,  # Cal 5\n}\n\nfor r, adj in row_adjustments.items():\n    ws[f'K{r}'] = f\"=I{r}-{adj}\"\n\nwb.save('sheet.xlsx')\n\n# Verification: print headers and the affected rows/columns\nprint('Headers I1:M1:', [ws[c].value for c in ['I1','J1','K1','L1','M1']])\nfor r in [3,4,6,7,8,9]:\n    print(r, ws[f'A{r}'].value, 'SoCal(I):', ws[f'I{r}'].value, 'Malin(K):', ws[f'K{r}'].value)\n"
+  ],
+  "retained_public_operation_indices": [
+    0
+  ]
+}

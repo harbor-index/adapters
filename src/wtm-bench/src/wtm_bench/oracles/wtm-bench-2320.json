@@ -1,0 +1,13 @@
+{
+  "upstream_id": "Backward_EnronFuse.2320",
+  "source": "rollouts/benchmark_enronfuse150/python/run1/Gpt41Mini_rollouts.jsonl",
+  "source_line": 20,
+  "recorded_cell_grade": 1.0,
+  "status": "Minimized successful public edits; final Harbor validation pending",
+  "codes": [
+    "import openpyxl\nfrom openpyxl.chart import LineChart, Reference\n\nwb = openpyxl.load_workbook('sheet.xlsx')\nws = wb['6']\n\n# Create a line chart for monthly DAP and Morocco phosphate rock prices over time\nline_chart = LineChart()\nline_chart.title = \"Monthly DAP and Morocco Phosphate Rock Prices Over Time\"\nline_chart.style = 2\nline_chart.y_axis.title = 'Price ($/mt)'\nline_chart.x_axis.title = 'Date'\n\n# Using data from columns A (dates), B (DAP prices), and C (Morocco phosphate rock prices)\n# Data starts at row 7\n\n# Reference for data series for DAP prices\ndata_dap = Reference(ws, min_col=2, min_row=6, max_row=ws.max_row)\n\n# Reference for data series for Morocco phosphate rock prices\ndata_morocco = Reference(ws, min_col=3, min_row=6, max_row=ws.max_row)\n\n# Reference for date axis\ndates = Reference(ws, min_col=1, min_row=7, max_row=ws.max_row)\n\n# Add data series with titles from row 6 headers\nline_chart.add_data(data_dap, titles_from_data=True)\nline_chart.add_data(data_morocco, titles_from_data=True)\nline_chart.set_categories(dates)\n\n# Position chart in sheet\nws.add_chart(line_chart, \"E2\")\n\nwb.save('sheet.xlsx')\nprint('Chart added')"
+  ],
+  "retained_public_operation_indices": [
+    1
+  ]
+}

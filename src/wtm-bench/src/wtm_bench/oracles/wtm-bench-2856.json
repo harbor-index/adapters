@@ -1,0 +1,17 @@
+{
+  "upstream_id": "Backward_EnronFuse.2856",
+  "source": "rollouts/benchmark_enronfuse150/python/run1/ClaudeOpus46_rollouts.jsonl",
+  "source_line": 100,
+  "recorded_cell_grade": 1.0,
+  "status": "Minimized successful public edits; final Harbor validation pending",
+  "codes": [
+    "import openpyxl\n\nwb = openpyxl.load_workbook('sheet.xlsx')\nws = wb['Weekly Menu K-5 (3)']\n\n# 1. Add \"Actual Totals\" header in N3 (already merged N3:N4)\nws['N3'] = 'Actual Totals'\n\n# 2. Add \"Quantity Difference\" header in P3 (already merged P3:P4)\nws['P3'] = 'Quantity Difference'\n\n# 3. Add actual total formula for \"other\" vegetables in N13\nws['N13'] = '=SUM(D13,F13,H13,J13,L13)'\n\n# 4. Add actual total formula for total weekly vegetables in N18\n# Use the daily totals row sums, similar pattern to existing\nws['N18'] = '=SUM(D18,F18,H18,J18,L18)'\n\n# 5. Unmerge P6:P7 so we can write to P6\nws.unmerge_cells('P6:P7')\n\n# 6. Unmerge P14:P17 so we can write to P14\nws.unmerge_cells('P14:P17')\n\n# 7. Add Quantity Difference formulas\n# Fruit (row 6)\nws['P6'] = '=N6-O6'\n\n# Each vegetable line (rows 9-13)\nws['P9'] = '=N9-O9'      # dark green\nws['P10'] = '=N10-O10'    # red/orange\nws['P11'] = '=N11-O11'    # legumes\nws['P12'] = '=N12-O12'    # starchy\nws['P13'] = '=N13-O13'    # other\n\n# Additional vegetables (row 14)\nws['P14'] = '=N14-O14'\n\n# Total weekly vegetables (row 18)\nws['P18'] = '=N18-O18'\n\nwb.save('sheet.xlsx')\nprint('Done')\n",
+    "import openpyxl\n\nwb = openpyxl.load_workbook('sheet.xlsx')\nws = wb['Weekly Menu K-5 (3)']\n\n# Verify all the key cells\nrows_to_check = [3, 4, 6, 9, 10, 11, 12, 13, 14, 18]\nfor r in rows_to_check:\n    n_val = ws.cell(row=r, column=14).value  # N\n    o_val = ws.cell(row=r, column=15).value  # O\n    p_val = ws.cell(row=r, column=16).value  # P\n    label = ws.cell(row=r, column=1).value or ws.cell(row=r, column=2).value or ''\n    print(f\"Row {r:2d} | {str(label)[:40]:40s} | N={str(n_val):45s} | O={str(o_val):10s} | P={str(p_val)}\")\n",
+    "import openpyxl\n\nwb = openpyxl.load_workbook('sheet.xlsx')\nws = wb['Weekly Menu K-5 (3)']\n\n# Print rows 13, 14, 18 with columns N, O, P\nfor r in [13, 14, 18]:\n    print(f\"Row {r}:\")\n    for c_letter in ['A', 'B', 'N', 'O', 'P']:\n        val = ws[f'{c_letter}{r}'].value\n        if val is not None:\n            print(f\"  {c_letter}{r} = {repr(val)}\")\n    print()\n"
+  ],
+  "retained_public_operation_indices": [
+    6,
+    7,
+    8
+  ]
+}

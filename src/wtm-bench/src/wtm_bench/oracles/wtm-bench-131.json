@@ -1,0 +1,11 @@
+{
+  "upstream_id": "Backward_EnronFuse.131",
+  "source": "rollouts/benchmark_enronfuse150/python/run1/Gpt52Reasoning_rollouts.jsonl",
+  "source_line": 29,
+  "recorded_cell_grade": 0.3941,
+  "status": "reference-developed editing operations; replay validation pending",
+  "codes": [
+    "import sys\nsys.path.insert(0, '/solution')\nfrom edit_workbook import apply_edits\napply_edits('sheet.xlsx', {'new_sheets': [], 'cells': [['Sheet1', 'K13', '=K7'], ['Sheet1', 'L13', '=L7'], ['Sheet1', 'K15', '=-K9'], ['Sheet1', 'L15', '=-L9'], ['Sheet1', 'M15', '=-M9'], ['Sheet1', 'K16', '=K9-K8'], ['Sheet1', 'L16', '=L9-L8'], ['Sheet1', 'M16', '=M9-M8'], ['Sheet1', 'K19', '=SUM(K13:K18)'], ['Sheet1', 'L19', '=SUM(L13:L18)'], ['Sheet1', 'M19', '=SUM(M13:M18)'], ['Sheet1', 'K21', '=-K10'], ['Sheet1', 'L21', '=-L10'], ['Sheet1', 'M21', '=-M10'], ['Sheet1', 'K22', '=K19+K21'], ['Sheet1', 'L22', '=L19+L21'], ['Sheet1', 'M22', '=M19+M21']], 'charts': [], 'conditional_formatting': []})\n"
+  ],
+  "reference_development": "Formula expressions and artifact definitions from pinned target fixtures; no cached results or answer files"
+}

@@ -1,0 +1,11 @@
+{
+  "upstream_id": "Backward_EnronFuse.2422",
+  "source": "rollouts/benchmark_enronfuse150/python/run2/Gpt54Reasoning_rollouts.jsonl",
+  "source_line": 99,
+  "recorded_cell_grade": 0.6,
+  "status": "reference-developed editing operations; replay validation pending",
+  "codes": [
+    "import sys\nsys.path.insert(0, '/solution')\nfrom edit_workbook import apply_edits\napply_edits('sheet.xlsx', {'new_sheets': [], 'cells': [], 'charts': [{'type': 'LineChart', 'attributes': {'grouping': 'standard', 'varyColors': False}, 'series': [{'val': 'Plots!$E$16:$N$16', 'title_ref': 'Plots!$D$16'}, {'val': 'Plots!$E$17:$N$17', 'title_ref': 'Plots!$D$17'}, {'val': 'Plots!$E$18:$N$18', 'title_ref': 'Plots!$D$18'}, {'val': 'Plots!$E$19:$N$19', 'title_ref': 'Plots!$D$19'}, {'val': 'Plots!$E$20:$N$20', 'title_ref': 'Plots!$D$20'}, {'val': 'Plots!$E$21:$N$21', 'title_ref': 'Plots!$D$21'}, {'val': 'Plots!$E$22:$N$22', 'title_ref': 'Plots!$D$22'}, {'val': 'Plots!$E$23:$N$23', 'title_ref': 'Plots!$D$23'}, {'val': 'Plots!$E$24:$N$24', 'title_ref': 'Plots!$D$24'}, {'val': 'Plots!$E$25:$N$25', 'title_ref': 'Plots!$D$25'}], 'title': 'Propellant Mass as a Function of Mission Length (Case 3 and 4)', 'combined': [], 'sheet': 'Plots', 'anchor': 'O25'}], 'conditional_formatting': []})\n"
+  ],
+  "reference_development": "Formula expressions and artifact definitions from pinned target fixtures; no cached results or answer files"
+}

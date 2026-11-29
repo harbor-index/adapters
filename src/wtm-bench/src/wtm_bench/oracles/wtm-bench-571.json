@@ -1,0 +1,13 @@
+{
+  "upstream_id": "Backward_EnronFuse.571",
+  "source": "rollouts/benchmark_enronfuse150/python/run3/Gpt41Mini_rollouts.jsonl",
+  "source_line": 62,
+  "recorded_cell_grade": 1.0,
+  "status": "Minimized successful public edits; final Harbor validation pending",
+  "codes": [
+    "import openpyxl\n\nwb = openpyxl.load_workbook('sheet.xlsx')\nws = wb['Sheet1']\n\n# Insert new column for PVR Volume\nws.insert_cols(5)  # Insert before column 5 (E)\n\n# Set header for new column E\nws['E7'] = 'PVR Volume'\n\n# Compute PVR Volume as Gross Vol. × PVR % for rows 8 to 12 (assuming data ends there)\n# Formula in E8: =C8*D8/100\nfor row in range(8, 13):\n    ws.cell(row=row, column=5).value = f'=C{row}*D{row}/100'\n\nwb.save('sheet.xlsx')\nprint('Done')"
+  ],
+  "retained_public_operation_indices": [
+    0
+  ]
+}

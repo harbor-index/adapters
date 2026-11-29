@@ -1,0 +1,13 @@
+{
+  "upstream_id": "Backward_EnronFuse.2342",
+  "source": "rollouts/benchmark_enronfuse150/python/run3/Gpt54Mini_rollouts.jsonl",
+  "source_line": 139,
+  "recorded_cell_grade": 1.0,
+  "status": "Minimized successful public edits; final Harbor validation pending",
+  "codes": [
+    "import openpyxl\nfrom openpyxl.cell.cell import MergedCell\nwb = openpyxl.load_workbook('sheet.xlsx')\nws = wb['Weekly Menu K-5 (3)']\n\n# Use merged range top-left only; skip merged cells.\nfor coord, val in [('N2','Actual Totals'), ('N3','Actual Totals'), ('O2','Weekly Results/Totals'), ('O3','Required Totals (for the week)')]:\n    if not isinstance(ws[coord], MergedCell):\n        ws[coord] = val\n\nfor r in range(1, ws.max_row + 1):\n    parts = []\n    for col in ['D', 'F', 'H', 'J', 'L']:\n        c = ws[f'{col}{r}']\n        if c.value is not None and c.value != '':\n            parts.append(f'IFERROR({col}{r},0)')\n    target = ws[f'N{r}']\n    if not isinstance(target, MergedCell) and parts:\n        target.value = '=' + '+'.join(parts)\n\nwb.save('sheet.xlsx')\nprint('Done')"
+  ],
+  "retained_public_operation_indices": [
+    3
+  ]
+}

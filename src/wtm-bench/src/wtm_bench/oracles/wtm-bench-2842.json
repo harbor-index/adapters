@@ -1,0 +1,13 @@
+{
+  "upstream_id": "Backward_EnronFuse.2842",
+  "source": "rollouts/benchmark_enronfuse150/python/run2/ClaudeOpus46_rollouts.jsonl",
+  "source_line": 68,
+  "recorded_cell_grade": 1.0,
+  "status": "Minimized successful public edits; final Harbor validation pending",
+  "codes": [
+    "import openpyxl\nfrom openpyxl.chart import PieChart, Reference\nfrom openpyxl.chart.label import DataLabelList\n\nwb = openpyxl.load_workbook('sheet.xlsx')\nws = wb['Debriefing survey']\n\n# Row 12 is Q10: \"I need to learn a lot of library terms or other information before I can get going with this website.\"\n# C12=5, D12=3, E12=None(0), F12=1, G12=None(0)\n# Fill in zeros for empty cells so the chart has all categories\nfor col in ['C', 'D', 'E', 'F', 'G']:\n    cell = ws[f'{col}12']\n    if cell.value is None:\n        cell.value = 0\n\n# Create a pie chart\npie = PieChart()\npie.title = \"I need to learn a lot of library terms or other\\ninformation before I can get going with this website.\"\npie.style = 10\n\n# Data reference: C12:G12 (values)\ndata = Reference(ws, min_col=3, max_col=7, min_row=12, max_row=12)\n# Category labels: C2:G2 (Strongly Disagree, Disagree, Neutral, Agree, Strongly Agree)\ncats = Reference(ws, min_col=3, max_col=7, min_row=2, max_row=2)\n\npie.add_data(data, from_rows=True, titles_from_data=False)\npie.set_categories(cats)\n\n# Add data labels with percentage and category name\npie.dataLabels = DataLabelList()\npie.dataLabels.showPercent = True\npie.dataLabels.showCatName = True\npie.dataLabels.showVal = True\n\n# Size\npie.width = 18\npie.height = 12\n\n# Place chart starting at I2 on the Debriefing survey sheet\nws.add_chart(pie, \"I2\")\n\nwb.save('sheet.xlsx')\nprint('Done - Pie chart created!')\n"
+  ],
+  "retained_public_operation_indices": [
+    1
+  ]
+}

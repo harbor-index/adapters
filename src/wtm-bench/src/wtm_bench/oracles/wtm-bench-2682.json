@@ -1,0 +1,15 @@
+{
+  "upstream_id": "Backward_EnronFuse.2682",
+  "source": "rollouts/benchmark_enronfuse150/python/run3/Gpt54Reasoning_rollouts.jsonl",
+  "source_line": 96,
+  "recorded_cell_grade": 1.0,
+  "status": "Minimized successful public edits; final Harbor validation pending",
+  "codes": [
+    "import openpyxl\n\nwb = openpyxl.load_workbook('sheet.xlsx')\nws = wb['Mario Kart']\n\n# Add missing Average rows for Persons 1, 3, 4, and 6\nfor row in [9, 29, 39, 59]:\n    ws[f'A{row}'] = 'Average'\n    ws[f'B{row}'] = f'=AVERAGE(B{row-3}:B{row-1})'\n    ws[f'C{row}'] = f'=AVERAGE(C{row-3}:C{row-1})'\n\nwb.save('sheet.xlsx')\nprint('Added average rows')\n",
+    "import openpyxl\nwb = openpyxl.load_workbook('sheet.xlsx')\nws = wb['Mario Kart']\nfor r in [6,7,8,9,26,27,28,29,36,37,38,39,56,57,58,59]:\n    print(r, ws[f'A{r}'].value, ws[f'B{r}'].value, ws[f'C{r}'].value)\n"
+  ],
+  "retained_public_operation_indices": [
+    1,
+    2
+  ]
+}

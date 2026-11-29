@@ -1,0 +1,13 @@
+{
+  "upstream_id": "Backward_EnronFuse.655",
+  "source": "rollouts/benchmark_enronfuse150/python/run3/Gpt54Mini_rollouts.jsonl",
+  "source_line": 102,
+  "recorded_cell_grade": 1.0,
+  "status": "Minimized successful public edits; final Harbor validation pending",
+  "codes": [
+    "import openpyxl\nfrom openpyxl.utils import get_column_letter\n\nwb = openpyxl.load_workbook('sheet.xlsx')\nws = wb['Sheet1']\n\n# Insert new column E for PVR Volume, shifting existing columns right from E onward\nws.insert_cols(5)\nws['E7'] = 'PVR Volume'\n\n# Fill formula for PVR Volume as Gross Vol. × PVR %\nfor row in range(8, ws.max_row + 1):\n    if ws[f'C{row}'].value is not None and ws[f'D{row}'].value is not None:\n        ws[f'E{row}'] = f'=C{row}*D{row}'\n\nwb.save('sheet.xlsx')\nprint('Done')"
+  ],
+  "retained_public_operation_indices": [
+    0
+  ]
+}

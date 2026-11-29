@@ -1,0 +1,13 @@
+{
+  "upstream_id": "Backward_EnronFuse.1748",
+  "source": "rollouts/benchmark_enronfuse150/python/run3/Gpt54Mini_rollouts.jsonl",
+  "source_line": 70,
+  "recorded_cell_grade": 1.0,
+  "status": "Minimized successful public edits; final Harbor validation pending",
+  "codes": [
+    "import openpyxl\nwb = openpyxl.load_workbook('sheet.xlsx')\nws = wb['Sheet1']\n\n# Fill Reduced Flow from Mainline (west) minus Mainline (90 Days)\n# Mainline (west) is E19 annual, Mainline (90 Days) is E21 annual\nws['E20'] = '=E19-E21'\n# Set its 90-day annual figure to that result * 90\nws['F20'] = '=E20*90'\n\nwb.save('sheet.xlsx')\nprint('Updated E20 and F20')\nprint('E20 formula:', ws['E20'].value)\nprint('F20 formula:', ws['F20'].value)"
+  ],
+  "retained_public_operation_indices": [
+    0
+  ]
+}

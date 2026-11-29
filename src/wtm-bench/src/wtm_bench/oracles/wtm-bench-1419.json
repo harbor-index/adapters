@@ -1,0 +1,10 @@
+{
+  "upstream_id": "Backward_EnronFuse.1419",
+  "source": "rollouts/benchmark_enronfuse150/python/run3/Gpt54Mini_rollouts.jsonl",
+  "source_line": 30,
+  "recorded_cell_grade": 0.0,
+  "status": "candidate; replay validation pending",
+  "codes": [
+    "import openpyxl\nfrom openpyxl import Workbook\nfrom collections import Counter\n\nwb = openpyxl.load_workbook('sheet.xlsx')\nws = wb['Sheet1']\n\n# Read data rows and count employees by Job Grp (column J)\ncounts = Counter()\nfor row in ws.iter_rows(min_row=2, max_row=ws.max_row, values_only=True):\n    job_grp = row[9]  # column J\n    if job_grp is not None and job_grp != '':\n        counts[job_grp] += 1\n\n# Remove existing pivot if present in columns N/O area? We'll write summary starting at N1.\nstart_col = 14  # N\nws.cell(row=1, column=start_col, value='Job Grp')\nws.cell(row=1, column=start_col+1, value='Count of Employees')\n\nfor i, (job_grp, cnt) in enumerate(sorted(counts.items()), start=2):\n    ws.cell(row=i, column=start_col, value=job_grp)\n    ws.cell(row=i, column=start_col+1, value=cnt)\n\nwb.save('sheet.xlsx')\nprint('Pivot summary written to N1:O')\nprint(dict(sorted(counts.items())))"
+  ]
+}

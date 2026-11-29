@@ -1,0 +1,13 @@
+{
+  "upstream_id": "Backward_EnronFuse.1296",
+  "source": "rollouts/benchmark_enronfuse150/python/run1/Gpt54Mini_rollouts.jsonl",
+  "source_line": 34,
+  "recorded_cell_grade": 1.0,
+  "status": "Minimized successful public edits; final Harbor validation pending",
+  "codes": [
+    "import openpyxl\nwb = openpyxl.load_workbook('sheet.xlsx')\nws = wb['Total Bonus by Co (final)']\n\n# Find the first completely blank row after the data block and before the adjusted total note if possible.\n# Current sheet shows totals should go around row 12; insert a row there for TOTAL.\n# Add TOTAL row for bonus columns B:D and keep the adjusted total row below.\nws.insert_rows(12)\nws['A12'] = 'TOTAL'\nfor col in ['B','C','D']:\n    ws[f'{col}12'] = f'=SUM({col}2:{col}11)'\n\n# Copy the total FVP amount from D12 to the ADJUSTED TOTAL row (D13)\nws['D13'] = '=D12'\n\nwb.save('sheet.xlsx')\nprint('Done')"
+  ],
+  "retained_public_operation_indices": [
+    0
+  ]
+}

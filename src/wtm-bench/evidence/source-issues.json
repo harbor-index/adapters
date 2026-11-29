@@ -1,0 +1,302 @@
+{
+  "upstream_commit": "83d45ae601f3241ac7246613c67b765e48f93c06",
+  "dataset_revision": "c565125154df4a197611847d4a3197909f75d9b4",
+  "issues": [
+    {
+      "task": "Backward_EnronFuse.2183",
+      "native": {
+        "cell_grade": 0.8,
+        "score": 0.85,
+        "step_reward": 0.05,
+        "any_success": true,
+        "tool_rewards": [
+          0.05
+        ]
+      },
+      "adapter": {
+        "cell_grade": 0.8,
+        "score": 0.85,
+        "step_reward": 0.05,
+        "any_success": true,
+        "tool_rewards": [
+          0.05
+        ]
+      },
+      "workbook_metric": 0.8,
+      "recorded_execution_successes": [
+        true
+      ],
+      "source_caveat": null,
+      "reference_vs_itself": {
+        "total_reward": 0.8,
+        "mode": "values_only",
+        "effective_mode": "values_only",
+        "value_score": {
+          "score": 1.0,
+          "matched": 0,
+          "total": 0,
+          "details": []
+        },
+        "formula_score": {
+          "score": 0.0,
+          "matched": 0,
+          "total": 0,
+          "details": []
+        },
+        "chart_score": {
+          "score": 0.8,
+          "matched": 1,
+          "total": 1,
+          "details": [
+            "ScatterChart [glide ratio over stable flight ]: sim=0.80"
+          ]
+        },
+        "pivot_score": {
+          "score": 1.0,
+          "matched": 0,
+          "total": 0,
+          "details": []
+        },
+        "cond_fmt_score": {
+          "score": 1.0,
+          "matched": 0,
+          "total": 0,
+          "details": []
+        },
+        "table_score": {
+          "score": 1.0,
+          "matched": 0,
+          "total": 0,
+          "details": []
+        },
+        "new_sheet_score": {
+          "score": 1.0,
+          "matched": 0,
+          "total": 0,
+          "details": []
+        },
+        "component_weights": {
+          "chart": 1.0
+        }
+      },
+      "adapter_reference_vs_itself": 0.8
+    },
+    {
+      "task": "Backward_EnronFuse.2284",
+      "native": {
+        "cell_grade": 0.8,
+        "score": 0.85,
+        "step_reward": 0.05,
+        "any_success": true,
+        "tool_rewards": [
+          0.05
+        ]
+      },
+      "adapter": {
+        "cell_grade": 0.8,
+        "score": 0.85,
+        "step_reward": 0.05,
+        "any_success": true,
+        "tool_rewards": [
+          0.05
+        ]
+      },
+      "workbook_metric": 0.8,
+      "recorded_execution_successes": [
+        true
+      ],
+      "source_caveat": null,
+      "reference_vs_itself": {
+        "total_reward": 0.8,
+        "mode": "values_only",
+        "effective_mode": "values_only",
+        "value_score": {
+          "score": 1.0,
+          "matched": 0,
+          "total": 0,
+          "details": []
+        },
+        "formula_score": {
+          "score": 0.0,
+          "matched": 0,
+          "total": 0,
+          "details": []
+        },
+        "chart_score": {
+          "score": 0.8,
+          "matched": 1,
+          "total": 1,
+          "details": [
+            "ScatterChart [Sheet1]: sim=0.80"
+          ]
+        },
+        "pivot_score": {
+          "score": 1.0,
+          "matched": 0,
+          "total": 0,
+          "details": []
+        },
+        "cond_fmt_score": {
+          "score": 1.0,
+          "matched": 0,
+          "total": 0,
+          "details": []
+        },
+        "table_score": {
+          "score": 1.0,
+          "matched": 0,
+          "total": 0,
+          "details": []
+        },
+        "new_sheet_score": {
+          "score": 1.0,
+          "matched": 0,
+          "total": 0,
+          "details": []
+        },
+        "component_weights": {
+          "chart": 1.0
+        }
+      },
+      "adapter_reference_vs_itself": 0.8
+    },
+    {
+      "task": "Backward_EnronFuse.1419",
+      "native": {
+        "cell_grade": 0.0,
+        "score": 0.05,
+        "step_reward": 0.05,
+        "any_success": true,
+        "tool_rewards": [
+          0.05
+        ]
+      },
+      "adapter": {
+        "cell_grade": 0.0,
+        "score": 0.05,
+        "step_reward": 0.05,
+        "any_success": true,
+        "tool_rewards": [
+          0.05
+        ]
+      },
+      "workbook_metric": 0.0,
+      "recorded_execution_successes": [
+        true
+      ],
+      "source_caveat": null,
+      "initial_source_dimensions": "A1:L8",
+      "target_cache_records": 1505,
+      "target_cache_fields": [
+        "Full Name",
+        "Personnel Number",
+        "Street Address 1",
+        "Home Address.City",
+        "State",
+        "Zip Code",
+        "Personnel Area Description",
+        "Street",
+        "Personnel Area.City",
+        "Region / State",
+        "Company Code",
+        "Company Name",
+        "Job Group Short Description",
+        "Peer Group"
+      ],
+      "target_row_fields": [
+        "Region / State",
+        "State"
+      ],
+      "target_data_fields": [
+        "Count of Full Name"
+      ],
+      "prompt": "Task:\nSummarize the data with a pivot table that counts employees by Job Grp."
+    },
+    {
+      "task": "Backward_EnronFuse.1322",
+      "native": {
+        "cell_grade": 1.0,
+        "score": 1.0,
+        "step_reward": 0.05,
+        "any_success": true,
+        "tool_rewards": [
+          0.05
+        ]
+      },
+      "adapter": {
+        "cell_grade": 1.0,
+        "score": 1.0,
+        "step_reward": 0.05,
+        "any_success": true,
+        "tool_rewards": [
+          0.05
+        ]
+      },
+      "workbook_metric": 1.0,
+      "recorded_execution_successes": [
+        true
+      ],
+      "source_caveat": "Reference pivot uses ActDate and GrossMW/Price/TotalAmt; the released prompt instead asks for Dmd/Opt Charge Amt by Desk. The original prompt and target are preserved.",
+      "initial_source_dimensions": "A1:P39",
+      "target_cache_records": 38,
+      "target_cache_fields": [
+        "Counterparty",
+        "Deal Type",
+        "Act Date",
+        "Deal Number",
+        "Desk",
+        "Start Hour",
+        "End Hour",
+        "Total Hours",
+        "Dmd/Opt Charge MW",
+        "Dmd/Opt Charge Price",
+        "Dmd/Opt Charge Amt",
+        "Gross MW",
+        "MW Net of Line Loss",
+        "Price",
+        "Total Amt",
+        "Delivery Point"
+      ],
+      "target_row_fields": [
+        "Act Date"
+      ],
+      "target_data_fields": [
+        "Sum of Gross MW",
+        "Average of Price",
+        "Sum of Total Amt"
+      ],
+      "prompt": "Task:\nCreate a pivot summary of the July 2001 tranny data showing total Dmd/Opt Charge Amt by Desk."
+    },
+    {
+      "task": "Backward_EnronFuse.1682",
+      "native": {
+        "cell_grade": 1.0,
+        "score": 1.0,
+        "step_reward": 0.05,
+        "any_success": true,
+        "tool_rewards": [
+          0.05
+        ]
+      },
+      "adapter": {
+        "cell_grade": 1.0,
+        "score": 1.0,
+        "step_reward": 0.05,
+        "any_success": true,
+        "tool_rewards": [
+          0.05
+        ]
+      },
+      "workbook_metric": 1.0,
+      "recorded_execution_successes": [
+        true
+      ],
+      "source_caveat": "The target supplies Mainline (90 Days)=840000, which the released prompt and input omit; all outputs remain formula-derived.",
+      "missing_parameter": {
+        "cell": "Sheet1!E21",
+        "input": null,
+        "reference": 840000
+      }
+    }
+  ]
+}

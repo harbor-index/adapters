@@ -1,0 +1,13 @@
+{
+  "upstream_id": "Backward_EnronFuse.284",
+  "source": "rollouts/benchmark_enronfuse150/python/run3/Gpt41Mini_rollouts.jsonl",
+  "source_line": 97,
+  "recorded_cell_grade": 1.0,
+  "status": "Minimized successful public edits; final Harbor validation pending",
+  "codes": [
+    "import openpyxl\n\nwb = openpyxl.load_workbook('sheet.xlsx')\nws = wb['Options']\n\n# Insert Fed Tax (28%) and Medicare (1.45%) deductions in columns C and D for Gain/(Loss) rows\n# Deductions = Gain/(Loss) * rate\n\n# Add headers\nws['B7'] = 'Fed Tax (28%)'\nws['B9'] = 'Medicare (1.45%)'\n\n# Formulas for Fed Tax\nws['C7'] = '=-C6*0.28'\nws['D7'] = '=-D6*0.28'\n\n# Formulas for Medicare\nws['C9'] = '=-C6*0.0145'\nws['D9'] = '=-D6*0.0145'\n\nwb.save('sheet.xlsx')\nprint('Done')"
+  ],
+  "retained_public_operation_indices": [
+    0
+  ]
+}

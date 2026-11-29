@@ -1,0 +1,9 @@
+services:
+  main:
+    image: ${MAIN_IMAGE_NAME}
+    pull_policy: missing
+    init: true
+    command: ["sleep", "infinity"]
+    volumes:
+      - ./initial.xlsx:/tests/initial.xlsx:ro
+      - ./target.xlsx:/tests/target.xlsx:ro

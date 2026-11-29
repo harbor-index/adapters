@@ -1,0 +1,13 @@
+{
+  "upstream_id": "Backward_EnronFuse.1079",
+  "source": "rollouts/benchmark_enronfuse150/python/run3/ClaudeOpus46_rollouts.jsonl",
+  "source_line": 110,
+  "recorded_cell_grade": 1.0,
+  "status": "Minimized successful public edits; final Harbor validation pending",
+  "codes": [
+    "import openpyxl\nwb = openpyxl.load_workbook('sheet.xlsx')\nws = wb['Sheet1']\n\n# Add PG&E header in J1\nws['J1'] = 'PG&E'\n\n# Q2 (row 3): PG&E = SoCal + 0.1\nws['J3'] = '=I3+0.1'\n\n# Cal 2 - Cal 5 (rows 6-9): PG&E = SoCal + 0.18\nws['J6'] = '=I6+0.18'\nws['J7'] = '=I7+0.18'\nws['J8'] = '=I8+0.18'\nws['J9'] = '=I9+0.18'\n\nwb.save('sheet.xlsx')\nprint('Done')\n"
+  ],
+  "retained_public_operation_indices": [
+    2
+  ]
+}

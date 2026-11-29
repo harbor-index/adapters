@@ -1,0 +1,12 @@
+datasets:
+  - path: datasets/wtm-bench
+agents:
+  - name: oracle
+environment:
+  type: docker
+  # Keep cached images: Compose image pruning raced concurrent image exports locally.
+  # Harbor still removes task containers/networks with this setting.
+  delete: false
+orchestrator:
+  type: local
+  n_concurrent_trials: 2

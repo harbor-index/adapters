@@ -1,0 +1,14 @@
+services:
+  main:
+    image: ${MAIN_IMAGE_NAME}
+    pull_policy: missing
+    init: true
+    command: ["sh", "-c", "cp /fixtures/input.xlsx /workspace/workbook.xlsx && cp /fixtures/prompt.json /workspace/prompt.json && ln -s workbook.xlsx /workspace/sheet.xlsx && exec sleep infinity"]
+    volumes:
+      - ./input.xlsx:/fixtures/input.xlsx:ro
+      - ./prompt.json:/fixtures/prompt.json:ro
+    healthcheck:
+      test: ["CMD", "test", "-f", "/workspace/workbook.xlsx"]
+      interval: 1s
+      timeout: 5s
+      retries: 10

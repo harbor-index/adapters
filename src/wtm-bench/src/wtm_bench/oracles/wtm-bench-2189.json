@@ -1,0 +1,13 @@
+{
+  "upstream_id": "Backward_EnronFuse.2189",
+  "source": "rollouts/benchmark_enronfuse150/python/run3/ClaudeOpus46_rollouts.jsonl",
+  "source_line": 25,
+  "recorded_cell_grade": 1.0,
+  "status": "Minimized successful public edits; final Harbor validation pending",
+  "codes": [
+    "import openpyxl\nfrom openpyxl.chart import LineChart, Reference\n\nwb = openpyxl.load_workbook('sheet.xlsx')\nws = wb['Controlled Funding']\n\n# Data layout (rows 9-12, columns C-S for 1990-2006):\n# Row 9: Year headers (1990 in C9 to 2006 in S9)\n# Row 10: Special Education Support\n# Row 11: Media Services\n# Row 12: Education Services\n# C=col3 (1990), S=col19 (2006) => 17 columns\n\nchart = LineChart()\nchart.title = \"Controlled Funding Trends (1990-2006)\"\nchart.x_axis.title = \"Year\"\nchart.y_axis.title = \"Funding ($)\"\nchart.style = 10\nchart.width = 22\nchart.height = 14\n\n# Categories (years): row 9, columns C(3) to S(19)\ncats = Reference(ws, min_col=3, max_col=19, min_row=9)\n\n# Data series for each program (rows 10, 11, 12)\nfor row_num in [10, 11, 12]:\n    data = Reference(ws, min_col=3, max_col=19, min_row=row_num)\n    series_name = ws.cell(row=row_num, column=1).value\n    chart.add_data(data, from_rows=True)\n    # Set the series title\n    chart.series[-1].title = openpyxl.chart.series.SeriesLabel(v=series_name)\n\nchart.set_categories(cats)\n\n# Style the lines with markers\nfor s in chart.series:\n    s.graphicalProperties.line.width = 25000  # ~2pt\n    s.marker.symbol = 'circle'\n    s.marker.size = 5\n\n# Format y-axis to show numbers in millions-friendly format\nchart.y_axis.numFmt = '#,##0'\nchart.y_axis.scaling.min = 0\n\n# Add legend\nchart.legend.position = 'b'\n\n# Place chart below the data\nws.add_chart(chart, \"A14\")\n\nwb.save('sheet.xlsx')\nprint(\"Chart created successfully!\")\n"
+  ],
+  "retained_public_operation_indices": [
+    1
+  ]
+}
