@@ -58,6 +58,11 @@ BUILD_ARGS = {
     "http_proxy": "${AGENTSWE_BUILD_PROXY:-}",
     "https_proxy": "${AGENTSWE_BUILD_PROXY:-}",
 }
+# Origins of pinned downloads that have a mirror build arg (sha256-checked either way).
+DOWNLOAD_MIRRORS = {
+    "http://archive.ubuntu.com/ubuntu": "UBUNTU_ARCHIVE_URL",
+    "https://conda.anaconda.org/conda-forge": "CONDA_FORGE_URL",
+}
 # Runtime model and Result judge of the evaluation (profile lite-v1.1 defaults); None marks a required value.
 EVALUATION_ENV = {
     "AGENTSWE_RUNTIME_BASE_URL": "https://api.deepseek.com/v1",
@@ -281,47 +286,102 @@ class TaskWriter:
             "MAX_DEV_ROUNDS": str(protocol["max_dev_rounds"]),
             "VERIFIER_ENV": "\n".join(
                 f'{key} = "${{{key}}}"' if value is None else f'{key} = "${{{key}:-{value}}}"'
-                for key, value in EVALUATION_ENV.items()
+                for key, value in (EVALUATION_ENV | self.search_env()).items()
             ),
         }
 
     def env_build_stages(self) -> str:
-        """Upstream's environment build: images/env-builder/Dockerfile plus the build stage of
-        images/env-builder/env.Dockerfile, which runs agentswe-build-env on the task's env spec. Release assets that
-        upstream's setup fetches on the host (env.json "downloads") are fetched in a stage of their own, checked
-        against their pinned sha256 and handed over at setup's file:///spec/downloads/<name> paths."""
-        env_name = self.task.env["name"]
-        if self.task.env_prefix != f"/opt/agentswe/benchmark/envs/{env_name}":
-            raise RuntimeError(f"{self.task.task_id}: env mount {self.task.env_prefix} is not the env.Dockerfile path")
-        downloads = self.task.env.get("downloads", [])
-        images = self.upstream / "images" / "env-builder"
-        builder = (images / "Dockerfile").read_text(encoding="utf-8").splitlines()
+        """Upstream's environment build: images/env-builder/Dockerfile plus the build stage of the task's env."""
+        builder = (self.upstream / "images" / "env-builder" / "Dockerfile").read_text(encoding="utf-8").splitlines()
         builder[from_first(builder, "FROM ")] += " AS envbuilder"
-        env_lines = (images / "env.Dockerfile").read_text(encoding="utf-8").splitlines()
+        return "\n".join(builder) + "\n\n" + self.env_stage(self.task.env, "env-spec", "") + "\n"
+
+    def env_stage(self, env: dict, spec: str, suffix: str) -> str:
+        """The build stage of images/env-builder/env.Dockerfile, which runs agentswe-build-env on an env spec, as stage
+        envbuild<suffix>. Release assets that upstream's setup fetches on the host (env.json "downloads") are handed
+        over at setup's file:///spec/downloads/<name> paths."""
+        if env["mount"] != f"/opt/agentswe/benchmark/envs/{env['name']}":
+            raise RuntimeError(f"{self.task.task_id}: env mount {env['mount']} is not the env.Dockerfile path")
+        downloads = env.get("downloads", [])
+        env_lines = (self.upstream / "images" / "env-builder" / "env.Dockerfile").read_text(encoding="utf-8").splitlines()
         stage = "\n".join(env_lines[from_first(env_lines, "FROM "):from_first(env_lines, "FROM scratch")])
-        spec = "COPY env-spec /spec" + ("\nCOPY --from=envdownloads /downloads /spec/downloads" if downloads else "")
+        copy = f"COPY {spec} /spec" + (f"\nCOPY --from=envdownloads{suffix} /downloads /spec/downloads" if downloads else "")
         replacements = [
-            ("FROM ${ENV_BUILDER} AS build", "FROM envbuilder AS envbuild"),
-            ("ARG ENV_NAME\n", f"ARG ENV_NAME={env_name}\n"),
-            ("COPY --from=spec . /spec", spec),
+            ("FROM ${ENV_BUILDER} AS build", f"FROM envbuilder AS envbuild{suffix}"),
+            ("ARG ENV_NAME\n", f"ARG ENV_NAME={env['name']}\n"),
+            ("COPY --from=spec . /spec", copy),
         ] + [(f"ARG {item['build_arg']}=\n", f"ARG {item['build_arg']}=file:///spec/downloads/{item['name']}\n")
              for item in downloads if item.get("build_arg")]
         for old, new in replacements:
             if old not in stage:
                 raise RuntimeError(f"unexpected upstream env.Dockerfile: {old!r} not found")
             stage = stage.replace(old, new, 1)
-        # Resumable like upstream's host fetch: up to 30 resumptions on a partial file, timeout or reset.
+        return self.fetch_stage(f"envdownloads{suffix}", downloads) + stage
+
+    @staticmethod
+    def fetch_stage(name: str, downloads: list[dict]) -> str:
+        """Release assets that upstream's setup fetches on the host, fetched in a stage of their own, resumably like
+        setup (up to 30 resumptions on a partial file, timeout or reset), and checked against their pinned sha256.
+        Assets from the Ubuntu archive and conda-forge come through the mirror build args of the environment builds."""
+        if not downloads:
+            return ""
+        urls = [item["url"] for item in downloads]
+        args = ""
+        for origin, arg in DOWNLOAD_MIRRORS.items():
+            if any(url.startswith(origin + "/") for url in urls):
+                args += f"\nARG {arg}={origin}"
+                urls = [url.replace(origin + "/", f"${{{arg}}}/", 1) for url in urls]
         fetch = "".join(
             f"\nRUN for attempt in $(seq 30); do \\\n"
             f"      curl -fL -C - --retry 5 --retry-all-errors --connect-timeout 30 -sS"
-            f" -o /downloads/{item['name']} {item['url']} && break; \\\n"
+            f" -o /downloads/{item['name']} {url} && break; \\\n"
             f"      case $? in 18|28|56|92) ;; *) exit 1 ;; esac; \\\n"
             f"    done \\\n"
             f" && echo \"{item['sha256']}  /downloads/{item['name']}\" | sha256sum -c -"
-            for item in downloads
+            for item, url in zip(downloads, urls)
         )
-        fetch_stage = f"FROM envbuilder AS envdownloads\nRUN mkdir /downloads{fetch}\n\n" if downloads else ""
-        return "\n".join(builder) + "\n\n" + fetch_stage + stage + "\n"
+        return f"FROM envbuilder AS {name}{args}\nRUN mkdir /downloads{fetch}\n\n"
+
+    def extra_envs(self) -> list[tuple[Path, dict]]:
+        """The task's further envs (task.json "envs"), each with the spec of the task that owns it:
+        web-research-report's trusted source fetcher reads PDFs with the evidence-grounded-document-qa env."""
+        specs = {}
+        for path in (self.upstream / "tasks" / "creation").glob("*/env/env.json"):
+            env = json.loads(path.read_text(encoding="utf-8"))
+            specs[env["name"]] = (path.parent, env)
+        return [specs[name] for name in self.task.data["envs"][1:]]
+
+    def runner_env(self) -> dict[str, str]:
+        """task.json runner_config.env (task-specific evaluator paths), with upstream's $AGENTSWE_HOME/envs and
+        $AGENTSWE_HOME/deps at their places in the evaluator images."""
+        places = {f"$AGENTSWE_HOME/envs/{env['name']}": env["mount"] for _, env in self.extra_envs()}
+        places["$AGENTSWE_HOME/deps"] = DEPS_ROOT
+        values = {}
+        for key, value in (self.task.data["runner_config"].get("env") or {}).items():
+            for old, new in places.items():
+                value = value.replace(old, new)
+            if "$AGENTSWE_HOME" in value:
+                raise RuntimeError(f"{self.task.task_id}: no image path for {key}={value}")
+            values[key] = value
+        return values
+
+    def libreoffice(self) -> tuple[str, str]:
+        """Upstream images/pptx-libreoffice/Dockerfile (the pptx renderer's LibreOffice root) as stages, and the root
+        where setup exports it ($AGENTSWE_HOME/deps/libreoffice/root)."""
+        if "pptx-libreoffice" not in self.task.data["images"]:
+            return "", ""
+        image = json.loads((self.upstream / "images" / "images.json").read_text(encoding="utf-8"))["images"]["pptx-libreoffice"]
+        lines = (self.upstream / "images" / "pptx-libreoffice" / "Dockerfile").read_text(encoding="utf-8").splitlines()
+        stage = "\n".join(lines[from_first(lines, "FROM "):from_first(lines, "FROM scratch")])
+        for old, new in (("AS unpack", "AS libreoffice"),
+                         ("COPY downloads/ /downloads/", "COPY --from=libreoffice-downloads /downloads /downloads/")):
+            if old not in stage:
+                raise RuntimeError(f"unexpected upstream pptx-libreoffice Dockerfile: {old!r} not found")
+            stage = stage.replace(old, new, 1)
+        if image["exports"] != {"libreoffice-root": "$AGENTSWE_HOME/deps/libreoffice/root"}:
+            raise RuntimeError(f"unexpected pptx-libreoffice exports: {image['exports']}")
+        return (self.fetch_stage("libreoffice-downloads", image["downloads"]) + stage + "\n",
+                f"COPY --from=libreoffice /root-out {DEPS_ROOT}/libreoffice/root\n")
 
     def upstream_stage(self, image: str) -> str:
         """An upstream images/<image>/Dockerfile from its FROM line (Ubuntu digest, apt snapshot, pins)."""
@@ -438,10 +498,18 @@ class TaskWriter:
         shutil.copytree(RUNTIME_DIR / "shims", context / "shims")
         self.copy_env_spec(context)
         trusted_stages, trusted_final = self.trusted_browser(context)
+        office_stages, office_final = self.libreoffice()
+        env_stages_extra, env_final = "", ""
+        for spec, env in self.extra_envs():
+            shutil.copytree(spec, context / f"env-spec-{env['name']}")
+            env_stages_extra += self.env_stage(env, f"env-spec-{env['name']}", f"-{env['name']}") + "\n\n"
+            env_final += f"COPY --from=envbuild-{env['name']} {env['mount']} {env['mount']}\n"
+        runner = self.runner_env()
+        runner_final = "ENV " + " \\\n    ".join(f"{key}={value}" for key, value in runner.items()) + "\n" if runner else ""
         self.render("tests/Dockerfile" if hidden else "environment/evaluator/Dockerfile", {
             "ENV_BUILD_STAGES": env_stages,
-            "EXTRA_STAGES": trusted_stages,
-            "EXTRA_FINAL": trusted_final,
+            "EXTRA_STAGES": trusted_stages + env_stages_extra + office_stages,
+            "EXTRA_FINAL": trusted_final + env_final + office_final + runner_final,
             "BASE_STAGE": self.base_stage(),
             "ENV_PREFIX": self.task.env_prefix,
             "TASK_DIR": f"{UPSTREAM_ROOT}/tasks/{self.task.family}/{self.task.task_id}",
