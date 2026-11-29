@@ -48,7 +48,10 @@ class OsworldTaskWriter(NativeTaskWriter):
     def native_stages(self, hidden: bool) -> str:
         vm = f"setup.fetch_assets(cfg, {ASSETS.replace('{vm}', 'True')})"
         rest = f"setup.fetch_assets(cfg, {ASSETS.replace('{vm}', 'False')}); setup.uv_venv(cfg, spec['uv_venv'])"
-        return self.setup_stage("osworld-vm", vm) + self.setup_stage("osworld-assets", rest)
+        # The OSWorld environment's wheels (about 3 GB: torch, CUDA) two at a time, so that a stalled connection to
+        # the index restarts at most two of them from zero.
+        return (self.setup_stage("osworld-vm", vm)
+                + self.setup_stage("osworld-assets", rest, env="UV_CONCURRENT_DOWNLOADS=2 "))
 
     @property
     def assets_root(self) -> str:

@@ -89,13 +89,14 @@ class NativeTaskWriter(OptimizationTaskWriter):
         return {key: value.format(home=ASSET_HOME) for key, value in self.task.data["runner_config"]["env"].items()}
 
     @staticmethod
-    def setup_stage(name: str, calls: str) -> str:
+    def setup_stage(name: str, calls: str, env: str = "") -> str:
+        """A stage that runs upstream's setup calls; `env` prefixes variables of their own to the command."""
         return (f"FROM opt-python312-fetch AS {name}\n"
                 f"ARG PIP_INDEX_URL=https://pypi.org/simple\n"
                 f"COPY native-setup /src\n"
                 f"RUN --mount=type=cache,id=agentswe-{name},target={ASSET_HOME}/cache,sharing=locked \\\n"
                 f"    mkdir -p {ASSET_HOME}/tools && ln -sfn /python {ASSET_HOME}/tools/cpython-3.12 \\\n"
-                f' && AGENTSWE_HOME={ASSET_HOME} AGENTSWE_PIP_INDEX_URL="$PIP_INDEX_URL" /python/bin/python3 -c "'
+                f' && {env}AGENTSWE_HOME={ASSET_HOME} AGENTSWE_PIP_INDEX_URL="$PIP_INDEX_URL" /python/bin/python3 -c "'
                 + SETUP.format(calls=calls) + '"\n\n')
 
     def controller_service(self, verifier: bool) -> str:
