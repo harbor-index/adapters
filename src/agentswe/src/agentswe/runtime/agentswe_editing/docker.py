@@ -3,6 +3,7 @@ from __future__ import annotations
 import contextlib
 import json
 import os
+import re
 import secrets
 import signal
 import sys
@@ -234,9 +235,8 @@ def create(argv: list[str]) -> tuple[dict, dict, list[str]]:
 
 def finish(record: dict, status: int) -> None:
     record["State"].update(Running=False, Status="exited", ExitCode=status, FinishedAt=now())
-    path = CGROUP / record["Id"]
-    with contextlib.suppress(FileNotFoundError):
-        cgroups.remove(path)
+    # The container's other processes end with its init, as in a PID namespace of its own.
+    cgroups.destroy(CGROUP / record["Id"])
     if record["HostConfig"]["AutoRemove"]:
         record_path(record["Id"]).unlink(missing_ok=True)
     elif record_path(record["Id"]).exists():
@@ -358,15 +358,14 @@ def public(record: dict) -> dict:
     return {key: value for key, value in record.items() if key != "Command"}
 
 
-def render(template: str, record: dict) -> str:
-    """The Go templates upstream's evaluators pass to `docker inspect -f`: {{.Path.To.Field}} and {{json .Field}}."""
-    text = template.strip()
-    if not (text.startswith("{{") and text.endswith("}}")):
-        raise SystemExit(f"docker inspect: template {template!r} is not available in this evaluator")
-    expression = text[2:-2].strip()
+def field(expression: str, record: dict) -> str:
+    expression = expression.strip()
     as_json = expression.startswith("json ")
+    path = expression.removeprefix("json ").strip()
+    if not path.startswith("."):
+        raise SystemExit(f"docker inspect: template expression {expression!r} is not available in this evaluator")
     value = record
-    for part in expression.removeprefix("json ").strip().lstrip(".").split("."):
+    for part in path.lstrip(".").split("."):
         if part:
             value = value.get(part) if isinstance(value, dict) else None
     if as_json:
@@ -374,6 +373,11 @@ def render(template: str, record: dict) -> str:
     if isinstance(value, bool):
         return "true" if value else "false"
     return "" if value is None else str(value)
+
+
+def render(template: str, record: dict) -> str:
+    """The Go templates upstream's evaluators pass to `docker inspect -f`: {{.Path.To.Field}} and {{json .Field}}."""
+    return re.sub(r"\{\{(.*?)\}\}", lambda match: field(match.group(1), record), template)
 
 
 def remove(argv: list[str]) -> int:
@@ -389,10 +393,7 @@ def remove(argv: list[str]) -> int:
                 code = fail(f"Error response from daemon: cannot remove container \"{record['Name']}\": container is "
                             "running: stop the container before removing or force remove")
                 continue
-            cgroups.kill(CGROUP / record["Id"])
-            cgroups.wait_empty(CGROUP / record["Id"], 10)
-        with contextlib.suppress(FileNotFoundError):
-            cgroups.remove(CGROUP / record["Id"])
+        cgroups.destroy(CGROUP / record["Id"])
         record_path(record["Id"]).unlink(missing_ok=True)
         print(reference)
     return code
@@ -419,7 +420,7 @@ def stop(argv: list[str], *, grace_default: float = 10.0) -> int:
         if refresh(record)["State"]["Running"]:
             cgroups.stop(CGROUP / record["Id"], grace)
             deadline = time.monotonic() + 10
-            while (current := find(record["Id"])) is not None and current["State"]["Running"] \
+            while (current := find(record["Id"])) is not None and refresh(current)["State"]["Running"] \
                     and time.monotonic() < deadline:
                 time.sleep(0.05)
         print(reference)

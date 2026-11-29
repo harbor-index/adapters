@@ -33,6 +33,8 @@ services:
       - apparmor=unconfined
       - seccomp=unconfined
     cgroup: private
+    # Containers and scope monitors outlive the commands that start them, as under a host's init.
+    init: true
     environment:
 {{EVALUATOR_ENV}}
     volumes:

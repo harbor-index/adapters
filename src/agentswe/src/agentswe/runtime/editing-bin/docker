@@ -1,3 +1,4 @@
 #!/bin/sh
 # Docker on the evaluation host: containers of bubblewrap in the evaluator (agentswe_editing/docker.py).
-PYTHONPATH=/opt/agentswe-editing exec /usr/bin/python3 -s -B -m agentswe_editing.docker "$@"
+exec /usr/bin/python3 -I -B -c 'import sys; sys.path.insert(0, "/opt/agentswe-editing")
+from agentswe_editing.docker import main; sys.exit(main())' "$@"

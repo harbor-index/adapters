@@ -10,6 +10,8 @@ import subprocess
 import threading
 import time
 import uuid
+from collections.abc import Callable
+from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -91,9 +93,9 @@ def publish(run_dir: Path, config: Path) -> list[Relay]:
         raise RuntimeError(f"the one-stop's Builder mounts {sorted(volumes)} differ from the generated layout")
     relays = []
     for mount in layout["mounts"]:
-        source, view = Path(volumes[mount["key"]]["source"]), Path(mount["view"])
         if mount["kind"] == "harness":
             continue
+        source, view = Path(volumes[mount["key"]]["source"]), Path(mount["view"])
         view.parent.mkdir(parents=True, exist_ok=True)
         if mount["kind"] == "socket":
             relays.append(Relay(view, source))
@@ -116,13 +118,11 @@ def publish(run_dir: Path, config: Path) -> list[Relay]:
     return relays
 
 
-def run_native_builder(*, lifecycle, config, credential, harbor, timeout=28920, proxy=None, provider_url=None):
-    """Replaces the one-stop's Builder run (harbor/native_builder_runner.run_native_builder): no Builder container,
-    provider credential, egress relay or Codex harness of its own; the Harbor agent brings those. Returns 0 when
-    Harbor's agent phase ended (the agent exited or reached its timeout), 124 when the one-stop's own outer
-    deadline passed first, as upstream's runner reports an outer-deadline stop."""
-    run_dir = Path(lifecycle.run_dir)
-    relays = publish(run_dir, Path(config))
+def session(run_dir: Path, config: Path, timeout: float) -> int:
+    """The Builder session: published to the Builder container, over when Harbor's agent phase has ended (the agent
+    exited or reached its timeout) and the freeze hook says so. 0 then; 124 when the one-stop's own outer deadline
+    passed first, as upstream's runner reports an outer-deadline stop."""
+    relays = publish(run_dir, config)
     deadline = time.monotonic() + timeout
     while not paths.SESSION_ENDED.exists() and time.monotonic() < deadline:
         time.sleep(POLL_SEC)
@@ -135,6 +135,13 @@ def run_native_builder(*, lifecycle, config, credential, harbor, timeout=28920, 
     record.update(ended_at=now(), ended_by="harbor agent phase end" if code == 0 else "one-stop outer deadline",
                   exit_code=code)
     record_path.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
+    return code
+
+
+def run_native_builder(*, lifecycle, config, credential, harbor, timeout=28920, proxy=None, provider_url=None):
+    """harbor/native_builder_runner.run_native_builder without a Builder container, provider credential, egress relay
+    or Codex harness of its own: the Harbor agent brings those."""
+    code = session(Path(lifecycle.run_dir), Path(config), timeout)
     return subprocess.CompletedProcess([str(harbor), "run", "--config", str(config)], code)
 
 
@@ -146,52 +153,82 @@ def observe_thread(run: Path, prior: list[dict]) -> dict:
             "events": []}
 
 
-def feedback_digest(feedback: dict, readiness: bool) -> str | None:
-    body = dict(feedback)
+def canonical_digest(data: bytes, readiness: bool) -> str:
+    body = json.loads(data)
     body.pop("feedback_digest", None)
     encoded = json.dumps(body, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + ("\n" if readiness else "")
     return sha256(encoded.encode())
 
 
-def verify_native(run: Path, records: list[dict], deliveries: list[dict], observations: list[dict], *,
-                  allow_interrupted: bool = False) -> dict:
-    """Upstream's verify_native checks on the evaluator's own records: every accepted submission is bound to the one
-    Builder session, its feedback bytes are unchanged and their delivery has a socket-write receipt, each revision
-    acknowledges the preceding feedback and changes the product. The checks of the Codex harness's stream and
-    rollout (thread identity, CLI version, model, terminal event, the model-authored submit action) have no
-    counterpart for an arbitrary Harbor agent; the session ends with Harbor's agent phase."""
-    run = Path(run)
-    proof = {"schema_version": "agentswe-harbor-builder-evidence/v1", "valid": False, "errors": [],
-             "feedback_received": [], "revision_observed": False, "native_segments": [], "native_segment_count": 1,
-             "native_completed_turns": 0, "mechanism": "harbor_agent_session"}
-    try:
-        current = observe_thread(run, observations)
-        proof["native_thread_id"] = current["thread_id"]
-        proof["source_files"] = [{"path": current["path"], "sha256": current["sha256"]}]
-        if not records:
-            raise ValueError("no accepted submissions")
-        for number, record in enumerate(records, 1):
-            if record.get("builder_session_id") != current["thread_id"]:
-                raise ValueError("accepted delivery is not bound to the Builder session")
-            feedback = json.loads(Path(record["feedback_path"]).read_text(encoding="utf-8"))
-            readiness = record.get("readiness_profile") == "single-dev-two-round-hidden-smoke-v1"
-            if feedback_digest(feedback, readiness) != feedback.get("feedback_digest") \
-                    or feedback.get("feedback_digest") != record.get("feedback_digest"):
-                raise ValueError("authoritative feedback bytes changed")
-            if not any(item.get("candidate_number") == number and item.get("feedback_digest") == record["feedback_digest"]
-                       and item.get("builder_session_id") == current["thread_id"] for item in deliveries):
-                raise ValueError("feedback response has no successful socket-write receipt")
-            if number > 1:
-                if record.get("feedback_digest_ack") != records[number - 2]["feedback_digest"]:
-                    raise ValueError("revision does not acknowledge preceding feedback")
-                if record.get("build", {}).get("candidate_repo_digest") == \
-                        records[number - 2].get("build", {}).get("candidate_repo_digest"):
-                    raise ValueError("revision did not change product source")
-            proof["feedback_received"].append({"submission_number": number, "feedback_digest": record["feedback_digest"]})
-        digests = [record["feedback_digest"] for record in records]
-        if len(set(digests)) != len(digests):
-            raise ValueError("a feedback digest was acknowledged twice")
-        proof.update(valid=True, revision_observed=len(records) > 1, observed_stream_prefixes=observations)
-    except (OSError, ValueError, KeyError, TypeError) as exc:
-        proof["errors"].append(str(exc))
-    return proof
+@dataclass(frozen=True)
+class Records:
+    """Where a task's accepted records keep their feedback, its digest and acknowledgement, and the product digest
+    a revision must change, as the task's own native_builder_evidence.verify_native reads them."""
+    feedback_path: Callable[[dict], str]
+    feedback_digest: Callable[[dict], str]
+    ack: Callable[[dict], str | None]
+    product: Callable[[dict], str | None]
+    canonical: bool  # the digest is over the canonical JSON without its feedback_digest; else over the file bytes
+
+
+def verifier(layout: Records):
+    def verify_native(run: Path, records: list[dict], deliveries: list[dict], observations: list[dict], *,
+                      allow_interrupted: bool = False) -> dict:
+        """The task's verify_native checks on the evaluator's own records: every accepted submission is bound to
+        the one Builder session, its feedback bytes are unchanged and their delivery has a socket-write receipt,
+        each revision acknowledges the preceding feedback and changes the product, no feedback is acknowledged
+        twice. The checks of the Codex harness's stream and rollout (thread identity, CLI version, model and effort,
+        terminal event, the model-authored submit action) have no counterpart for an arbitrary Harbor agent; the
+        session ends with Harbor's agent phase."""
+        proof = {"schema_version": "agentswe-harbor-builder-evidence/v1", "valid": False, "errors": [],
+                 "feedback_received": [], "revision_observed": False, "native_segments": [], "native_segment_count": 1,
+                 "native_completed_turns": 0, "mechanism": "harbor_agent_session"}
+        try:
+            current = observe_thread(Path(run), observations)
+            proof["native_thread_id"] = current["thread_id"]
+            proof["source_files"] = [{"path": current["path"], "sha256": current["sha256"]}]
+            for number, record in enumerate(records, 1):
+                if record.get("builder_session_id") != current["thread_id"]:
+                    raise ValueError("accepted delivery is not bound to the Builder session")
+                data = Path(layout.feedback_path(record)).read_bytes()
+                digest = layout.feedback_digest(record)
+                readiness = record.get("readiness_profile") == "single-dev-two-round-hidden-smoke-v1"
+                actual = canonical_digest(data, readiness) if layout.canonical else sha256(data)
+                if actual != digest or (layout.canonical and json.loads(data).get("feedback_digest") != digest):
+                    raise ValueError("authoritative feedback bytes changed")
+                if not any(item.get("candidate_number") == number and item.get("feedback_digest") == digest
+                           and item.get("builder_session_id") == current["thread_id"] for item in deliveries):
+                    raise ValueError("feedback response has no successful socket-write receipt")
+                if number > 1:
+                    previous = records[number - 2]
+                    if layout.ack(record) != layout.feedback_digest(previous):
+                        raise ValueError("revision does not acknowledge preceding feedback")
+                    if layout.product(record) == layout.product(previous):
+                        raise ValueError("revision did not change product source")
+                proof["feedback_received"].append({"submission_number": number, "feedback_digest": digest})
+            if not records:
+                raise ValueError("no accepted submissions")
+            seen = [layout.feedback_digest(record) for record in records]
+            if len(set(seen)) != len(seen):
+                raise ValueError("a native Builder segment replayed an acknowledged feedback digest")
+            proof.update(valid=True, revision_observed=len(records) > 1, observed_stream_prefixes=observations)
+        except (OSError, ValueError, KeyError, TypeError) as exc:
+            proof["errors"].append(str(exc))
+        return proof
+
+    return verify_native
+
+
+RECORDS = {
+    "deeptutor-adaptive-remediation": Records(
+        feedback_path=lambda record: record["feedback_path"], feedback_digest=lambda record: record["feedback_digest"],
+        ack=lambda record: record.get("feedback_digest_ack"),
+        product=lambda record: record.get("build", {}).get("candidate_repo_digest"), canonical=True),
+}
+# The one-stop function that runs the Builder's Harbor trial, per task.
+BUILDER_RUNS = {"deeptutor-adaptive-remediation": {"run_native_builder": run_native_builder}}
+
+
+def replacements(task_id: str) -> dict:
+    """What the unit wrapper replaces in the task's one-stop module: its Builder run and its native evidence."""
+    return {**BUILDER_RUNS[task_id], "observe_thread": observe_thread, "verify_native": verifier(RECORDS[task_id])}

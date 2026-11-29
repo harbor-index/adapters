@@ -137,17 +137,24 @@ def usec(value: str) -> str:
     return "infinity" if value == "infinity" else str(int(seconds(value) * 1_000_000))
 
 
-def show_values(unit: str) -> dict[str, str]:
+def loaded(unit: str) -> dict | None:
+    """A unit's record while it is loaded: a collected scope is gone as soon as its cgroup is empty, before its
+    monitor has removed the cgroup."""
     record = read(unit)
+    if record is None or (record["kind"] == "scope" and not cgroups.populated(Path(record["cgroup"]))):
+        return None
+    return record
+
+
+def show_values(unit: str) -> dict[str, str]:
+    record = loaded(unit)
     if record is None:
         return {"Id": unit, "Names": unit, "Description": unit, "LoadState": "not-found", "ActiveState": "inactive",
                 "SubState": "dead", "ControlGroup": "", "MemoryMax": "infinity", "MemorySwapMax": "infinity",
                 "TasksMax": "infinity", "RuntimeMaxUSec": "infinity", "TimeoutStopUSec": "1min 30s"}
     properties = record["properties"]
-    active = record["kind"] == "slice" or cgroups.populated(Path(record["cgroup"]))
     values = {"Id": unit, "Names": unit, "Description": record["Description"], "LoadState": "loaded",
-              "ActiveState": "active" if active else "inactive", "SubState": "running" if active else "dead",
-              "ControlGroup": relative(record["cgroup"]) if active else "",
+              "ActiveState": "active", "SubState": "running", "ControlGroup": relative(record["cgroup"]),
               "MemoryMax": properties.get("MemoryMax", "infinity"),
               "MemorySwapMax": properties.get("MemorySwapMax", "infinity"),
               "TasksMax": properties.get("TasksMax", "infinity"),
@@ -184,7 +191,7 @@ def kill(args: list[str]) -> int:
     parser.add_argument("--kill-who", default="all", choices=("all",))
     parser.add_argument("--signal", "-s", default="SIGTERM")
     options = parser.parse_args(args)
-    record = read(options.unit)
+    record = loaded(options.unit)
     if record is None:
         print(f"Failed to kill unit {options.unit}: Unit {options.unit} not loaded.", file=sys.stderr)
         return 1
@@ -233,12 +240,3 @@ def systemctl(argv: list[str]) -> int:
     if not argv or argv[0] not in COMMANDS:
         raise SystemExit(f"systemctl: unsupported command {argv[:1]} in this evaluator")
     return COMMANDS[argv[0]](argv[1:])
-
-
-def main() -> int:
-    tool, *argv = sys.argv[1:]
-    return run(argv) if tool == "systemd-run" else systemctl(argv)
-
-
-if __name__ == "__main__":
-    sys.exit(main())

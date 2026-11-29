@@ -94,3 +94,12 @@ def remove(path: Path) -> None:
     for child in sorted((entry for entry in path.rglob("*") if entry.is_dir()), key=lambda entry: -len(entry.parts)):
         child.rmdir()
     path.rmdir()
+
+
+def destroy(path: Path) -> None:
+    """SIGKILL whatever is left in a cgroup and remove it, unless another process has removed it first."""
+    with contextlib.suppress(FileNotFoundError):
+        kill(path)
+        if not wait_empty(path, 10):
+            raise RuntimeError(f"cgroup {path} did not empty after SIGKILL")
+        remove(path)
