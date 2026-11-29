@@ -33,7 +33,7 @@ SUPPORTED_TASKS = (
 PARITY_TASKS = ("database-analytics", "scientific-pdf-translation", "evidence-grounded-document-qa")
 AUTHORS = ("Jiahao Wang", "Hongjin Qian", "Yuyang Hu", "Jiajun Zhang", "Zheng Liu")
 TRUSTED_BROWSER_FILES = ("runtime-dependencies.manifest.json", "fonts.manifest.json", "assemble.py")
-EVALUATOR_PACKAGES = "curl strace"
+EVALUATOR_PACKAGES = "curl strace nftables"
 # Unpacking the Builder environment and the environment digests before the held-out cases.
 VERIFIER_SETUP_SEC = 1800
 # Memory the evaluator and the verifier keep for upstream's broker stack and phase driver next to their per-case slot.
@@ -395,10 +395,12 @@ class TaskWriter:
         return environment["cpus"], environment["memory_mb"]
 
     def evaluator_caps(self) -> str:
-        """Upstream's Candidate verifier traces the repair worker (strace) only where task.json asks for it."""
-        if "strace" not in self.task.data.get("host", {}).get("host_tools", []):
-            return ""
-        return "\n    cap_add:\n      - SYS_PTRACE"
+        """NET_ADMIN for the per-case network policies (trial.py); upstream's Candidate verifier traces the repair
+        worker (strace) only where task.json asks for it."""
+        caps = ["NET_ADMIN"]
+        if "strace" in self.task.data.get("host", {}).get("host_tools", []):
+            caps.append("SYS_PTRACE")
+        return "\n    cap_add:" + "".join(f"\n      - {cap}" for cap in caps)
 
     def write_evaluator_context(self, context: Path, env_stages: str, hidden: bool) -> None:
         upstream_task = context / "upstream" / "tasks" / self.task.family / self.task.task_id

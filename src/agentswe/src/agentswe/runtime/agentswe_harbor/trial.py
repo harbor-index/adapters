@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import contextlib
+import grp
 import json
 import os
 import pwd
@@ -29,6 +30,16 @@ MOUNT_ROOTS = ("/tests", "/solution", "/submission", "/active-case", "/candidate
 HOST_TOOL_ROOTS = ("/usr/", "/etc/", "/lib/")
 # Large read-only trees (environments, trusted bundles) are linked instead of copied.
 LINKED_SOURCES = (settings.CANDIDATE_ENV_PREFIX, settings.TRUSTED_ENV_PREFIX, Path("/opt/agentswe-deps"))
+# Upstream gives each step the network policy of its per-case task.toml (the Candidate step the loopback host, the
+# verifier none) through Harbor's egress control for the step's container. Here the steps share a container with
+# the broker stack, so the policy applies to the step's processes: they run in the loopback group, whose egress
+# other than loopback this nftables rule rejects.
+LOOPBACK_HOSTS = {"127.0.0.1", "localhost"}
+LOOPBACK_RULESET = """add table inet agentswe_steps
+flush table inet agentswe_steps
+add chain inet agentswe_steps output {{ type filter hook output priority 0; policy accept; }}
+add rule inet agentswe_steps output meta skgid {gid} oifname != "lo" reject
+"""
 
 
 class AgentTimeoutError(Exception):
@@ -72,6 +83,16 @@ def remove_owned(uid: int, roots: tuple[Path, ...]) -> None:
 
 def linked(source: Path) -> bool:
     return any(source == root or root in source.parents for root in LINKED_SOURCES)
+
+
+def loopback_only(policy: dict) -> bool:
+    """Whether a step's network policy, as Harbor resolves it from the per-case task.toml, allows loopback only."""
+    mode = policy.get("network_mode", "public")
+    if mode == "public":
+        return False
+    if mode == "no-network" or (mode == "allowlist" and set(policy.get("allowed_hosts", [])) <= LOOPBACK_HOSTS):
+        return True
+    raise RuntimeError(f"unsupported per-case network policy: {mode} {policy.get('allowed_hosts')}")
 
 
 @contextlib.contextmanager
@@ -126,16 +147,19 @@ def kill_user_processes(uid: int) -> None:
                 os.kill(int(entry.name), signal.SIGKILL)
 
 
-def run_script(script: str, environment: dict[str, str], timeout: float, log: Path, user: str) -> int | None:
-    """Run a step script as `user`; None when it times out. Nothing the step started outlives it, and, as in
-    upstream's no-new-privileges containers, nothing it runs gains privileges (setuid binaries included)."""
+def run_script(script: str, environment: dict[str, str], timeout: float, log: Path, user: str,
+               loopback: bool) -> int | None:
+    """Run a step script as `user`, in the loopback group when its network policy allows loopback only; None
+    when it times out. Nothing the step started outlives it, and, as in upstream's no-new-privileges
+    containers, nothing it runs gains privileges (setuid binaries included)."""
     account = pwd.getpwnam(user)
     with log.open("wb") as output:
         process = subprocess.Popen(
             ["setpriv", "--no-new-privs", "bash", script],
             env={**BASE_ENV, "HOME": account.pw_dir, **environment}, cwd=WORKDIR,
             stdout=output, stderr=subprocess.STDOUT, start_new_session=True,
-            user=account.pw_uid, group=account.pw_gid, extra_groups=[],
+            user=account.pw_uid, extra_groups=[],
+            group=grp.getgrnam(settings.LOOPBACK_GROUP).gr_gid if loopback else account.pw_gid,
         )
         try:
             return process.wait(timeout=timeout)
@@ -172,21 +196,24 @@ def run_trial(task_dir: Path, trial_dir: Path) -> None:
     try:
         for directory, mode in LOG_DIRS.items():
             clear(directory, mode)
+        gid = grp.getgrnam(settings.LOOPBACK_GROUP).gr_gid
+        subprocess.run(["nft", "-f", "-"], input=LOOPBACK_RULESET.format(gid=gid), text=True, check=True)
         with step(task_dir, "solution", task_dir / "environment" / "docker-compose.yaml") as (environment, targets):
             # A job that runs the delivered submission runs it unprivileged: upstream isolates it in a container of
             # its own, here it shares the evaluator's.
             user = settings.CANDIDATE_USER if Path("/submission") in targets else config["agent"]["user"]
             code = run_script("/solution/solve.sh", environment, config["agent"]["timeout_sec"],
-                              AGENT_DIR / "oracle.txt", user)
+                              AGENT_DIR / "oracle.txt", user, loopback_only(config["environment"] | config["agent"]))
             if code is None:
                 raise AgentTimeoutError(f"solve.sh exceeded {config['agent']['timeout_sec']} s")
             if code:
                 (AGENT_DIR / "exit-code.txt").write_text(str(code), encoding="utf-8")
         with step(task_dir, "tests", task_dir / "tests" / "docker-compose.yaml") as (environment, _):
-            code = run_script("/tests/test.sh", environment, config["verifier"]["timeout_sec"],
-                              VERIFIER_DIR / "test-stdout.txt", config["verifier"]["user"])
+            verifier = config["verifier"]
+            code = run_script("/tests/test.sh", environment, verifier["timeout_sec"], VERIFIER_DIR / "test-stdout.txt",
+                              verifier["user"], loopback_only(verifier.get("environment", {}) | verifier))
             if code is None:
-                raise VerifierTimeoutError(f"test.sh exceeded {config['verifier']['timeout_sec']} s")
+                raise VerifierTimeoutError(f"test.sh exceeded {verifier['timeout_sec']} s")
         result["verifier_result"] = {"rewards": rewards(VERIFIER_DIR)}
     except Exception as exc:
         # Harbor records a trial's exception; upstream's assert_runtime_health then withholds the phase.

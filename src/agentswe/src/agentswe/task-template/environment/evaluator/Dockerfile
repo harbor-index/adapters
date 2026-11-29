@@ -5,7 +5,7 @@
 # Trusted runtime: the pristine task environment, never visible to the Builder.
 COPY --from=envbuild {{ENV_PREFIX}} /opt/agentswe-trusted-runtime
 {{EXTRA_FINAL}}
-RUN useradd --uid 10001 --create-home agentswe-candidate
+RUN useradd --uid 10001 --create-home agentswe-candidate && groupadd --gid 10002 agentswe-loopback
 COPY upstream {{UPSTREAM_ROOT}}
 COPY agentswe_harbor /opt/agentswe-harbor/agentswe_harbor
 COPY bin /opt/agentswe-harbor/bin

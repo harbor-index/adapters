@@ -71,7 +71,9 @@ flowchart LR
   mount and environment variable of the job's compose files recreated for that step only, and the trial written in
   Harbor's layout for upstream's collectors. As upstream does (`n_concurrent = 2`), dev rounds run two cases at a time:
   one in the `evaluator` sidecar and one in `evaluator-worker`, a second container from the same image. Candidates run
-  as an unprivileged user that cannot read the evaluator's files.
+  as an unprivileged user that cannot read the evaluator's files. Each step gets the network policy of its per-case
+  `task.toml` (Candidate: the loopback host only; verifier: no network): its processes run in a group whose egress
+  other than loopback an nftables rule rejects, the mechanism Harbor's egress control uses for a container.
 - **Freeze and held-out evaluation:** after the Builder exits, a `[[verifier.collect]]` hook calls upstream's
   `freeze_after_builder_exit` in the sidecar. The frozen delivery, the Builder's environment and the dev records are
   passed to a separate verifier (`tests/Dockerfile`, the only image with the held-out cases), which checks both
@@ -80,8 +82,9 @@ flowchart LR
   (`broker/agentswe_broker`) → provider; Result judge → judge role broker → provider; Builder → builder role broker
   (`--rate-limit-policy as_503`) → provider. Only the role brokers hold provider keys.
 - **Images:** built from upstream's pinned recipes (Ubuntu digest, apt snapshot, `env-builder` micromamba environments,
-  `trusted-browser` bundle), all `linux/amd64`. No privileged containers and no Docker socket; `repo` adds only
-  `SYS_PTRACE`, which its upstream verifier needs for `strace`.
+  `trusted-browser` bundle), all `linux/amd64`. No privileged containers and no Docker socket; the containers that run
+  per-case jobs add `NET_ADMIN` for that nftables rule, and `repo` also `SYS_PTRACE`, which its upstream verifier
+  needs for `strace` (`harbor lint` lists both as `compose-additional-capabilities`).
 - **Failures are not zeros:** an evaluator-side failure (provider or broker failure, missing evidence) withholds the
   score: the verifier exits without a reward, following upstream's `assert_runtime_health`.
 - **Builder harness:** `agentswe.codex_agent:AgentSWECodex` is upstream's `ProviderCodex` (Codex 0.144.1 with the
@@ -275,8 +278,8 @@ A run's score is its held-out mean (0–100) on each task; a parity run's score 
 - **Differences from upstream:**
   - Per-case jobs run as processes in the evaluator containers instead of each in a container of its own. The
     Candidate step runs as an unprivileged user without new privileges, each step sees only the mounts its compose
-    file declares, and whatever a Candidate leaves in scratch directories is removed when its trial ends. Upstream
-    also restricts a Candidate's network to the broker; here it shares the sidecar's network.
+    file declares, its network policy applies to its processes, and whatever a Candidate leaves in scratch
+    directories is removed when its trial ends.
   - The verifier runs the held-out cases one at a time (upstream: two at a time). This changes only wall time.
   - Every container that runs per-case jobs (`evaluator`, `evaluator-worker`, the separate verifier) has upstream's
     per-case resources (1 CPU, 4 GB, read from upstream's per-case `task.toml`); the `evaluator` and the verifier get
