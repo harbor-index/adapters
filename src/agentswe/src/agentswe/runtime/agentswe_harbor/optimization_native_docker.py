@@ -1,19 +1,22 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import re
 import secrets
 import signal
 import sys
+import tarfile
 from pathlib import Path
 
 from . import optimization, optimization_docker as docker, optimization_native_relay as relay, settings
 
 # The docker commands of upstream's OSWorld and TerminalBench controllers: optimization_docker.py's, plus labels,
 # published ports, --format, logs, ps, port and the images of their containers, which the adapter records with the
-# identity the controllers check (native.json: images, and what the engine API's slot service provides).
+# identity the controllers check (native.json: images, and what the engine API's slot service provides), and the
+# TerminalBench controller's `docker load` of its locked image archives.
 NATIVE = json.loads((Path(os.environ["AGENTSWE_HARBOR_ROOT"]) / "native.json").read_text(encoding="utf-8"))
 IMAGES = NATIVE["images"]
 # Slot <name> is the compose service <AGENTSWE_SLOT_SERVICE>-<name>.
@@ -157,11 +160,33 @@ def port(args) -> int:
 
 
 def image_inspect(args) -> int:
-    missing = [name for name in args.names if name not in IMAGES]
+    with docker.state() as data:
+        images = IMAGES | data.get("images", {})
+    missing = [name for name in args.names if name not in images]
     for name in missing:
         print(f"Error response from daemon: No such image: {name}", file=sys.stderr)
-    output([IMAGES[name] for name in args.names if name in IMAGES], args.format)
+    output([images[name] for name in args.names if name in images], args.format)
     return 1 if missing else 0
+
+
+def load(args) -> int:
+    """`docker load` of one of the task's locked image archives (native.json: archives): its images as the archive's
+    manifest and configs give them; their root filesystems are part of the task's images already."""
+    if args.input not in NATIVE["archives"].values():
+        return docker.fail(f"Error response from daemon: {args.input} is not an image archive of this task")
+    loaded = {}
+    with tarfile.open(args.input) as archive:
+        for entry in json.load(archive.extractfile("manifest.json")):
+            config = archive.extractfile(entry["Config"]).read()
+            layers = json.loads(config)["rootfs"]["diff_ids"]
+            for tag in entry["RepoTags"]:
+                loaded[tag] = {"Id": f"sha256:{hashlib.sha256(config).hexdigest()}", "RepoTags": [tag],
+                               "RepoDigests": [], "RootFS": {"Type": "layers", "Layers": layers}}
+    with docker.state() as data:
+        data.setdefault("images", {}).update(loaded)
+    for tag in loaded:
+        print(f"Loaded image: {tag}")
+    return 0
 
 
 def pull(args) -> int:
@@ -220,6 +245,9 @@ def parser() -> argparse.ArgumentParser:
     fetch.add_argument("-q", "--quiet", action="store_true")
     fetch.add_argument("image")
     fetch.set_defaults(handler=pull)
+    restore = sub.add_parser("load")
+    restore.add_argument("-i", "--input", required=True)
+    restore.set_defaults(handler=load)
     log = sub.add_parser("logs")
     log.add_argument("--tail", type=int, default=0)
     log.add_argument("container")
