@@ -164,13 +164,14 @@ flowchart LR
   records a reward of 0 with that status in `agentswe_result.json`.
 - **Session limit:** the agent timeout is upstream's formal Builder session, 16 h (`builder_session_sec` in upstream's
   `task.json`; the Creation tasks keep 2 h), because the dev evaluations count against the session (11–23 min each on
-  `tau3`, 11–15 min on `pinch` in our oracle runs) and a run that ends before its fifth accepted submission is not
-  scored. It is a cap: the session ends when the Builder stops after the fifth accepted submission.
+  `tau3`, 11–15 min on `pinch`, 25–27 min on `browsecomp` in our oracle runs) and a run that ends before its fifth
+  accepted submission is not scored. It is a cap: the session ends when the Builder stops after the fifth accepted submission.
 - **Builder container:** the mounts and variables of upstream's `one_stop.builder_compose`: `/builder-package` (the
   public package), the Optimization Python runtime read-only at `/opt/agentswe/benchmark/envs/formal-theorem-proving-agent-v2`,
   `/workspace/submission` and the dev controller socket; the instruction is upstream's `one_stop.builder_instruction`.
-  `AgentSWECodex` continues the session as upstream's `ResumableDeepSeekCodex` does (wait for an active evaluation,
-  then `codex exec resume --last`, at most 20 times) until the five rounds are frozen.
+  When Codex returns before the five rounds are frozen, `AgentSWECodex` continues the same session as upstream's
+  `ResumableCodex` (`builders/codex/resumable_codex_agent.py`) does: it waits while an evaluation is active, then runs
+  `codex exec resume --last`, at most 20 times.
 - **Per-case evaluation:** upstream's `runners/optimization/adapter.py` stages each case as a Candidate job, runs the
   benchmark's native evaluation (`tau3_controller.py`, `pinchbench_controller.py`) and an Eval job, four cases at a
   time (upstream `n_concurrent = 4`). The Candidate and Eval jobs run as processes (`trial.py`) in four slot
@@ -417,9 +418,12 @@ A run's score is its held-out mean (0–100) on each task; a parity run's score 
   delivery contract requires, doing nothing), through the dev controller like any Builder. `deeptutor`'s reference
   delivery (`tree/delivery`, which upstream says claims no formal score) scores 0, as it does upstream: its
   `mastery_remediation_status` tool requires a `topic_id`, which the release contract makes optional, and the case
-  fixtures' first call omits it, so every case ends as a Candidate failure (`candidate_zero`).
-- <a id="task-coverage"></a>**Task coverage:** the Creation family and the Editing tasks marked adapted are adapted;
-  the other tasks are planned for this adapter. Each row gives what
+  fixtures' first call omits it, so every case ends as a Candidate failure (`candidate_zero`). An Optimization task's
+  `solve.sh` makes the five dev submissions with the starter (from the second on with a comment line appended, so each
+  has its own digest), so its S is 0 up to evaluation noise (`tau3`: 0, `pinch`: 10.16 in our oracle runs).
+- <a id="task-coverage"></a>**Task coverage:** the Creation family, the Editing tasks marked adapted and the
+  Optimization tasks `tau3`, `pinch` and `browsecomp` are adapted; the other tasks are planned for this adapter. Each
+  row gives what
   upstream's own evaluation of the task requires (`task.json` at the pinned commit).
 
   | Family | Task (short name) | Lite | Status | Upstream requirements beyond this release |
@@ -437,8 +441,8 @@ A run's score is its held-out mean (0–100) on each task; a parity run's score 
   | Editing | `deeptutor-adaptive-remediation` (`deeptutor`) | ✓ | adapted | — |
   | Editing | `aider`, `openwiki` | ✓ | planned | cgroup v2 with systemd delegation (`systemd-run`, `bwrap`) for the edited agent; official DeepSeek API for its model and the judge |
   | Editing | `ai-scientist`, `claude`, `codex`, `deepcode`, `dyad`, `openclaw`, `openhands` | | planned | as above; `codex` needs about 120 GB of disk |
-  | Optimization | `tau3`, `pinch` | ✓ | planned | upstream benchmark runtimes (τ³, PinchBench) per case |
-  | Optimization | `browsecomp` | | planned | search service and public web access |
+  | Optimization | `tau3`, `pinch` | ✓ | adapted | — |
+  | Optimization | `browsecomp` | | adapted | — |
   | Optimization | `osworld` | | planned | KVM, about 160 GB of disk |
   | Optimization | `tbench` | | planned | about 150 GB of disk, nested task containers |
 - **Differences from upstream:**
