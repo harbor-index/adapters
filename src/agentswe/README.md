@@ -382,7 +382,9 @@ Available flags:
 
 The run ranges overlap: the original side's three runs span 0.00-50.00 and the Harbor side's two runs span
 6.53-31.83. A third Harbor run was not possible because `gpt-6.1-sol` became unavailable from the provider.
-Artifacts: [harborframework/parity-experiments#327](https://huggingface.co/datasets/harborframework/parity-experiments/discussions/327).
+Artifacts: [harborframework/parity-experiments#327](https://huggingface.co/datasets/harborframework/parity-experiments/discussions/327);
+that repository's file limit refused the push, so the bundle is mirrored at
+[wannabeyourfriend-hf/agentswe-parity-experiments](https://huggingface.co/datasets/wannabeyourfriend-hf/agentswe-parity-experiments).
 
 | Agent | Model | Metric | Number of Runs | Dataset Size | Original Benchmark Performance | Harbor Adapter Performance |
 |-------|-------|--------|------------------|--------------|------------------------------|----------------------------|
