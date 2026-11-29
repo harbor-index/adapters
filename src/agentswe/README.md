@@ -132,7 +132,9 @@ flowchart LR
   `[[verifier.collect]]` hook tells the one-stop, which then freezes, runs the held-out cases and the finalizer.
 - **Reward:** the separate verifier reads the run's `formal_aggregation.json` (Result / 100). A Builder session that
   ends without an accepted submission scores 0 (the protocol's rule); any other run without a published Result
-  withholds the score.
+  withholds the score. The run directory reaches the verifier as the trial's artifacts; once the Result is
+  published, the evaluator makes the directories its freeze left read-only (`deepcode`'s frozen candidate)
+  owner-writable, so that Harbor's unprivileged copy can fill them.
 
 ### Optimization family
 
