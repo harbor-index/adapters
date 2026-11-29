@@ -29,10 +29,10 @@
     "harbor_adapter": [
       {
         "split": "full",
-        "adapted_benchmark_size": 10,
+        "adapted_benchmark_size": 13,
         "parity_benchmark_size": 3,
         "parity_sampling_rate": 0.3,
-        "registry_benchmark_size": 10,
+        "registry_benchmark_size": 13,
         "added_agents": [
           "agentswe-codex@0.144.1"
         ],
@@ -41,7 +41,7 @@
           "None"
         ],
         "parity_costs": null,
-        "notes": "Work in progress. Adapted: the ten Creation tasks; the parity subset is database-analytics, scientific-pdf-translation and evidence-grounded-document-qa (repository-bug-repair and authorized-vulnerability-validation need Landlock, Linux 5.13+). The Editing and Optimization tasks are in progress (see README)."
+        "notes": "Work in progress. Adapted: the ten Creation tasks and the Optimization tasks tau3-retail, pinchbench-openclaw and browsecomp; the parity subset is database-analytics, scientific-pdf-translation and evidence-grounded-document-qa (repository-bug-repair and authorized-vulnerability-validation need Landlock, Linux 5.13+). The Editing and Optimization tasks are in progress (see README)."
       }
     ]
   }

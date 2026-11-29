@@ -33,6 +33,8 @@ SUPPORTED_TASKS = (
     "document-to-editable-pptx",
     "desktop-gui-automation",
 )
+# Optimization tasks the adapter generates (optimization.py).
+OPTIMIZATION_TASKS = ("tau3-retail", "pinchbench-openclaw", "browsecomp")
 # The parity subset. repository-bug-repair and authorized-vulnerability-validation sandbox per-case code with Landlock,
 # which needs Linux 5.13+ on the Docker host.
 PARITY_TASKS = ("database-analytics", "scientific-pdf-translation", "evidence-grounded-document-qa")
@@ -119,6 +121,7 @@ class UpstreamTask:
     root: Path
     data: dict
     env: dict
+    env_dir: Path
 
     @property
     def task_id(self) -> str:
@@ -148,6 +151,16 @@ def ensure_upstream(upstream_dir: Path | None, cache_dir: Path) -> Path:
         subprocess.run(["git", "clone", "--filter=blob:none", UPSTREAM_REPO, str(checkout)], check=True)
     subprocess.run(["git", "-C", str(checkout), "checkout", "--quiet", UPSTREAM_COMMIT], check=True)
     return checkout
+
+
+def env_spec_dir(upstream: Path, name: str) -> Path:
+    """The directory of the environment spec named `name`, found as upstream's setup finds it (Setup.find_env_spec):
+    the Optimization tasks share one spec."""
+    for path in sorted(upstream.glob("tasks/*/*/env/env.json")):
+        meta = json.loads(path.read_text(encoding="utf-8"))
+        if name == meta.get("name") or name in meta.get("aliases", []):
+            return path.parent
+    raise SystemExit(f"no environment spec named {name!r} under tasks/*/*/env")
 
 
 def copy_overlaid(task: UpstreamTask, sub: str, profile: str, destination: Path, ignore=None) -> None:
@@ -187,9 +200,11 @@ class AgentSWEAdapter:
     def select_tasks(self, upstream: Path) -> list[UpstreamTask]:
         from .editing import EDITING_TASKS
         tasks = []
-        for path in sorted((upstream / "tasks").glob("*/*/task.json")):
+        paths = [path for family in ("creation", "editing", "optimization")
+                 for path in sorted((upstream / "tasks" / family).glob("*/task.json"))]
+        for path in paths:
             data = json.loads(path.read_text(encoding="utf-8"))
-            if data["id"] not in SUPPORTED_TASKS + EDITING_TASKS:
+            if data["id"] not in SUPPORTED_TASKS + EDITING_TASKS + OPTIMIZATION_TASKS:
                 continue
             if self.split == "lite" and not data.get("lite"):
                 continue
@@ -197,12 +212,15 @@ class AgentSWEAdapter:
                 continue
             if self.task_ids and data["id"] not in self.task_ids and data["short"] not in self.task_ids:
                 continue
-            env = json.loads((path.parent / "env" / "env.json").read_text(encoding="utf-8"))
-            tasks.append(UpstreamTask(path.parent, data, env))
+            env_dir = env_spec_dir(upstream, data["envs"][0])
+            env = json.loads((env_dir / "env.json").read_text(encoding="utf-8"))
+            tasks.append(UpstreamTask(path.parent, data, env, env_dir))
         return tasks[: self.limit] if self.limit else tasks
 
     def run(self) -> None:
         from .editing import EditingTaskWriter
+        from .optimization import OptimizationTaskWriter
+
         upstream = ensure_upstream(self.upstream_dir, self.cache_dir)
         tasks = self.select_tasks(upstream)
         if not tasks:
@@ -215,12 +233,14 @@ class AgentSWEAdapter:
                     print(f"skip {task.task_id}: exists (use --overwrite)")
                     continue
                 shutil.rmtree(destination)
-            writer = EditingTaskWriter if task.family == "editing" else TaskWriter
+            writer = {"editing": EditingTaskWriter, "optimization": OptimizationTaskWriter}.get(task.family, TaskWriter)
             writer(upstream, task, self.profile, destination).write()
             print(f"wrote {destination}")
 
 
 class TaskWriter:
+    template_dir = TEMPLATE_DIR
+
     def __init__(self, upstream: Path, task: UpstreamTask, profile: str, destination: Path) -> None:
         self.upstream = upstream
         self.task = task
@@ -228,7 +248,7 @@ class TaskWriter:
         self.destination = destination
 
     def write(self) -> None:
-        shutil.copytree(TEMPLATE_DIR, self.destination, ignore=shutil.ignore_patterns("__pycache__"))
+        shutil.copytree(self.template_dir, self.destination, ignore=shutil.ignore_patterns("__pycache__"))
         one_stop, runtime_contract = self.import_upstream()
         env_stages = self.env_build_stages()
         evaluator = self.destination / "environment" / "evaluator"
@@ -281,7 +301,7 @@ class TaskWriter:
                 sys.path.remove(path)
 
     def render(self, relative: str, values: dict[str, str]) -> None:
-        text = (TEMPLATE_DIR / relative).read_text(encoding="utf-8")
+        text = (self.template_dir / relative).read_text(encoding="utf-8")
         for key, value in values.items():
             text = text.replace("{{" + key + "}}", value)
         leftover = re.findall(r"\{\{[A-Z_]+\}\}", text)
@@ -459,11 +479,11 @@ class TaskWriter:
         return stages, final
 
     def copy_env_spec(self, context: Path) -> None:
-        shutil.copytree(self.task.root / "env", context / "env-spec")
+        shutil.copytree(self.task.env_dir, context / "env-spec")
         shutil.copy2(self.upstream / "images" / "env-builder" / "agentswe-build-env", context / "agentswe-build-env")
 
     def has_fontconfig(self) -> bool:
-        return "/fontconfig-" in (self.task.root / "env" / "conda-explicit.txt").read_text(encoding="utf-8")
+        return "/fontconfig-" in (self.task.env_dir / "conda-explicit.txt").read_text(encoding="utf-8")
 
     def has_browsers(self) -> bool:
         """The env's post-build installs Playwright browsers into its browsers/ (desktop-gui-automation)."""
@@ -578,7 +598,8 @@ class TaskWriter:
         for part in (("runners", "creation"), ("broker", "agentswe_broker")):
             shutil.copytree(self.upstream.joinpath(*part), context.joinpath("upstream", *part),
                             ignore=shutil.ignore_patterns("__pycache__"))
-        shutil.copytree(RUNTIME_DIR / "agentswe_harbor", context / "agentswe_harbor", ignore=shutil.ignore_patterns("__pycache__"))
+        shutil.copytree(RUNTIME_DIR / "agentswe_harbor", context / "agentswe_harbor",
+                        ignore=shutil.ignore_patterns("__pycache__", "optimization*"))
         shutil.copytree(RUNTIME_DIR / "bin", context / "bin")
         shutil.copytree(RUNTIME_DIR / "shims", context / "shims")
         self.copy_env_spec(context)
