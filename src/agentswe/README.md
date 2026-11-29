@@ -163,9 +163,9 @@ flowchart LR
   upstream; upstream reports no S for such a run (status `builder_exited_before_required_dev_rounds`), and the task
   records a reward of 0 with that status in `agentswe_result.json`.
 - **Session limit:** the agent timeout is upstream's formal Builder session, 16 h (`builder_session_sec` in upstream's
-  `task.json`; the Creation tasks keep 2 h), because the dev evaluations count against the session (11–23 min each on
-  `tau3`, 11–15 min on `pinch`, 25–27 min on `browsecomp` in our oracle runs) and a run that ends before its fifth
-  accepted submission is not scored. It is a cap: the session ends when the Builder stops after the fifth accepted submission.
+  `task.json`; the Creation tasks keep 2 h), because the dev evaluations count against the session (for the starter in
+  our oracle runs: 11–23 min each on `tau3`, 11–15 min on `pinch`, 25–27 min on `browsecomp`; 82 min for a Builder's
+  `browsecomp` candidate that searches) and a run that ends before its fifth accepted submission is not scored. It is a cap: the session ends when the Builder stops after the fifth accepted submission.
 - **Builder container:** the mounts and variables of upstream's `one_stop.builder_compose`: `/builder-package` (the
   public package), the Optimization Python runtime read-only at `/opt/agentswe/benchmark/envs/formal-theorem-proving-agent-v2`,
   `/workspace/submission` and the dev controller socket; the instruction is upstream's `one_stop.builder_instruction`.
@@ -422,7 +422,8 @@ A run's score is its held-out mean (0–100) on each task; a parity run's score 
   `mastery_remediation_status` tool requires a `topic_id`, which the release contract makes optional, and the case
   fixtures' first call omits it, so every case ends as a Candidate failure (`candidate_zero`). An Optimization task's
   `solve.sh` makes the five dev submissions with the starter (from the second on with a comment line appended, so each
-  has its own digest), so its S is 0 up to evaluation noise (`tau3`: 0, `pinch`: 10.16 in our oracle runs).
+  has its own digest), so its S is 0 up to evaluation noise (`tau3`: 0, `pinch`: 10.16, `browsecomp`: 3.09 in our
+  oracle runs).
 - <a id="task-coverage"></a>**Task coverage:** the Creation family, the Editing tasks marked adapted and the
   Optimization tasks `tau3`, `pinch` and `browsecomp` are adapted; the other tasks are planned for this adapter. Each
   row gives what upstream's own evaluation of the task requires (`task.json` at the pinned commit).
