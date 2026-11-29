@@ -10,17 +10,28 @@ DevRev evaluates enterprise agents on a synthetic payments company's engineering
 
 ## Adapter Features
 
-| Task | Reference solution |
-|---|---|
-| `eng-l1-a`, `eng-l1-c` | Join unresolved customer cases to engineering issues on the shared product component. |
-| `eng-l1-b` | Counts all historical tickets and open or in-progress tickets per account, including accounts with zero open tickets. |
-| `eng-l2-a`, `eng-l2-b` | Compute deduplicated ARR by product area and rank customer-facing issues by revenue impact. |
-| `sales-l1-a` | Resolves Marcus Webb and his active opportunities, then ranks their accounts by unresolved ticket count. |
-| `sales-l2-a`, `sales-l2-b`, `sales-l2-c` | Reconcile open pipeline, customer decisions and unresolved commitments against the source call transcripts. |
-| `sales-l2-d` | Traverse the reporting hierarchy and identify sales activity, deal changes and call evidence within the specified week. |
-| `support-l1-a` | Searches the subjects of unresolved tickets for “refund” and ranks the matching accounts, with ticket IDs and subjects. |
-| `support-l1-b`, `support-l1-c` | Trace critical engineering issues to active opportunity ACV and identify the natural gap in median ticket age. |
-| `support-l2-a` | Read the P1 first-response thresholds from tier-specific MSAs and calculate calendar-hour exposure at the requested cutoff. |
+### Task index
+
+The 14 tasks cover engineering (5), sales (5) and support (4). Task IDs link to DevRev’s original prompts. The services column lists the business systems the reference solution queries. CRM holds accounts, tickets and opportunities, PM holds engineering issues and product components, and Files provides call transcripts and contract schedules.
+
+| Task | What the reference solution does | Services |
+|---|---|---|
+| [`eng-l1-a`](https://github.com/devrev/enterprise-bench/blob/6220f818b0cf678471168d2c626a12fcce24ccf6/tasks/eng-l1-a/instruction.md) | Match each open P1 support ticket to its product component and any open engineering issues on that component. Report the customer and its annual recurring revenue (ARR). | CRM, PM |
+| [`eng-l1-b`](https://github.com/devrev/enterprise-bench/blob/6220f818b0cf678471168d2c626a12fcce24ccf6/tasks/eng-l1-b/instruction.md) | Count all tickets and open or in-progress tickets for each account. Rank by the open count and include accounts with zero open tickets. | CRM |
+| [`eng-l1-c`](https://github.com/devrev/enterprise-bench/blob/6220f818b0cf678471168d2c626a12fcce24ccf6/tasks/eng-l1-c/instruction.md) | Match open high-priority or critical issues to accounts on the same product area. Rank accounts within each area by open ticket count. | CRM, PM |
+| [`eng-l2-a`](https://github.com/devrev/enterprise-bench/blob/6220f818b0cf678471168d2c626a12fcce24ccf6/tasks/eng-l2-a/instruction.md) | Rank product areas by ARR exposed to open P0 or P1 tickets. Count each affected account once per area and report the ticket count separately. | CRM, PM |
+| [`eng-l2-b`](https://github.com/devrev/enterprise-bench/blob/6220f818b0cf678471168d2c626a12fcce24ccf6/tasks/eng-l2-b/instruction.md) | Rank open engineering issues by ARR exposed. Identify paying accounts with open tickets on the same component and sum their ARR once per issue. | CRM, PM |
+| [`sales-l1-a`](https://github.com/devrev/enterprise-bench/blob/6220f818b0cf678471168d2c626a12fcce24ccf6/tasks/sales-l1-a/instruction.md) | Identify accounts tied to Marcus Webb’s active opportunities and rank them by unresolved ticket count. Report account ownership separately. [Ownership caveat](#notes--caveats) | CRM |
+| [`sales-l2-a`](https://github.com/devrev/enterprise-bench/blob/6220f818b0cf678471168d2c626a12fcce24ccf6/tasks/sales-l2-a/instruction.md) | Assess the health of Marcus Webb’s active sales pipeline using opportunity values, stages and customer calls to identify risks and opportunities. | CRM, Files |
+| [`sales-l2-b`](https://github.com/devrev/enterprise-bench/blob/6220f818b0cf678471168d2c626a12fcce24ccf6/tasks/sales-l2-b/instruction.md) | Find what is blocking the Vantara expansion deal and what the customer requires for it to move forward. Reconcile the opportunity with the call transcripts. | CRM, Files |
+| [`sales-l2-c`](https://github.com/devrev/enterprise-bench/blob/6220f818b0cf678471168d2c626a12fcce24ccf6/tasks/sales-l2-c/instruction.md) | Identify unresolved commitments Marcus Webb made to customers and group the outstanding actions by source call. | CRM, Files |
+| [`sales-l2-d`](https://github.com/devrev/enterprise-bench/blob/6220f818b0cf678471168d2c626a12fcce24ccf6/tasks/sales-l2-d/instruction.md) | Trace Sandra Park’s reporting hierarchy and summarize the team’s February 9–14, 2026 activity, deal changes and requests for help using CRM events and dated calls. | CRM, Files |
+| [`support-l1-a`](https://github.com/devrev/enterprise-bench/blob/6220f818b0cf678471168d2c626a12fcce24ccf6/tasks/support-l1-a/instruction.md) | Find open or in-progress tickets with “refund” in the subject. Rank accounts by matching ticket count and list the supporting tickets. | CRM |
+| [`support-l1-b`](https://github.com/devrev/enterprise-bench/blob/6220f818b0cf678471168d2c626a12fcce24ccf6/tasks/support-l1-b/instruction.md) | Link active P0-equivalent issues and unresolved tickets through their product component. Identify exposed opportunities and total their value once per opportunity. | CRM, PM |
+| [`support-l1-c`](https://github.com/devrev/enterprise-bench/blob/6220f818b0cf678471168d2c626a12fcce24ccf6/tasks/support-l1-c/instruction.md) | Rank accounts with at least two unresolved tickets by median ticket age. Use the largest gap between adjacent medians to identify the oldest group. | CRM |
+| [`support-l2-a`](https://github.com/devrev/enterprise-bench/blob/6220f818b0cf678471168d2c626a12fcce24ccf6/tasks/support-l2-a/instruction.md) | Read the tier-specific P1 first-response thresholds from contract schedules and compare them with open ticket ages at the April 13, 2026 cutoff. | CRM, Files |
+
+All 14 published tasks lacked a `solution/solve.sh` entry point. The adapter adds one to each task. The [per-task verification table](ORACLE_VALIDATION.md) records source-file checks, trial names, Harbor rewards and original judge scores.
 
 Each solution queries the released business interfaces and submits one answer to the task's HTTP endpoint. Solutions run independently of the verifier. The upstream verifier requires a judge credential.
 
