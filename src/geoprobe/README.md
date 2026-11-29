@@ -122,9 +122,7 @@ uv run geoprobe --data-root /path/to/frozen/data --split sanity --output-dir dat
 
 Not run. `parity_experiment.json` is intentionally empty; the repository validator will report its unmet parity requirement. Oracle checks and fake-provider transport checks must not be reported as model parity.
 
-Adapter tracking: [WIP PR #145](https://github.com/harbor-framework/adapters/pull/145). Dataset-registration and Hugging Face parity PRs have not been opened yet.
-
-The v2.0 contribution is being submitted separately to `harbor-index/adapters`, as directed by the current project website. The historical framework PR remains linked for provenance.
+Adapter tracking: [v2.0 WIP PR #63](https://github.com/harbor-index/adapters/pull/63), superseding [historical framework PR #145](https://github.com/harbor-framework/adapters/pull/145). Dataset-registration and Hugging Face parity PRs have not been opened yet. The v2.0 contribution follows the destination specified by the current project website; the earlier draft remains linked for provenance.
 
 | Agent | Model | Metric | Runs | Dataset Size | Original (mean ± SEM) | Harbor (mean ± SEM) |
 | --- | --- | --- | --- | --- | --- | --- |

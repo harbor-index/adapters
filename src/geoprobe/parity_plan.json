@@ -89,5 +89,6 @@
     "Missing/invalid submissions never become zero error; absent valid-field metrics remain missing and cannot establish parity"
   ],
   "original_parity_repo": "https://github.com/Yizhao111/geoprobe-parity/tree/5e33ce641ae79df3e101eca7b3b4fda63a7733c3",
-  "adapter_contract_base": "7b4df9deb2381ae32f26e6cebec06aaa2975dc56"
+  "adapter_contract_base": "7b4df9deb2381ae32f26e6cebec06aaa2975dc56",
+  "adapter_pr": "https://github.com/harbor-index/adapters/pull/63"
 }
