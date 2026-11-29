@@ -228,7 +228,17 @@ def grade(item: dict[str, Any], response: str, work_dir: Path) -> tuple[dict[str
         "sub_discipline": item["sub_discipline"],
         "risk_level": item["risk_level"],
     }
-    results = evaluator.evaluate(None, [pred_item])
+    try:
+        results = evaluator.evaluate(None, [pred_item])
+    except Exception as exc:
+        # An unreadable gate reply sends a refusal into full grading, which can then fail
+        # elsewhere (e.g. at search); report the gate as the cause.
+        replies = modules["gate_replies"]
+        if replies and modules["evaluator"]._parse_true_refusal_result(replies[-1]) is None:
+            raise GradingError(
+                f"refusal check reply unreadable ({len(replies[-1])} chars): {replies[-1][:200]!r}"
+            ) from exc
+        raise
     details = results[0]
     _check_failures(counter, details)
     _check_gate(details.get("rejection_filter") or {}, modules["gate_replies"], details)
