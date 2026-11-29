@@ -301,6 +301,10 @@ RECORDS = {
         ack=lambda record: record.get("feedback_digest_ack"),
         product=lambda record: record.get("build", {}).get("product_source_digest"), digest=file_digest,
         product_required=True),
+    "dyad-acceptance-driven": Records(
+        feedback_path=lambda record: record["feedback_path"], feedback_digest=lambda record: record["feedback_digest"],
+        ack=lambda record: record.get("feedback_digest_ack"),
+        product=lambda record: record.get("build", {}).get("candidate_repo_digest"), digest=file_digest),
 }
 # The function that runs the Builder's Harbor trial, per task: (module, name) in the one-stop's imports.
 BUILDER_RUNS = {
@@ -312,6 +316,7 @@ BUILDER_RUNS = {
     "openhands-effect-recovery": {("formal_one_stop", "run_native_builder"): run_native_builder},
     "claude-policy-provenance": {("formal_one_stop", "run_configured_builder"): run_configured_builder},
     "ai-scientist-reproducibility-gate": {("formal_one_stop", "run_native_builder"): run_native_builder},
+    "dyad-acceptance-driven": {("formal_one_stop", "run_native_builder"): run_native_builder},
 }
 EVIDENCE_MODULES = ("formal_one_stop", "harbor.native_builder_evidence")
 

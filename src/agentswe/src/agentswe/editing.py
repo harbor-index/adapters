@@ -21,7 +21,7 @@ from .runtime.agentswe_editing.builder import OWN_PATH, builder_environment, hol
 # Editing tasks the adapter generates. The README gives the reason for each excluded task.
 EDITING_TASKS = ("deeptutor-adaptive-remediation", "aider-worktree-transaction", "openwiki-change-impact",
                  "deepcode-claim-traceability", "openhands-effect-recovery", "claude-policy-provenance",
-                 "ai-scientist-reproducibility-gate")
+                 "ai-scientist-reproducibility-gate", "dyad-acceptance-driven")
 EDITING_TEMPLATE_DIR = Path(__file__).resolve().parent / "task-template-editing"
 EDITING_RUNTIME = RUNTIME_DIR / "agentswe_editing"
 EDITING_BIN = RUNTIME_DIR / "editing-bin"
@@ -62,7 +62,7 @@ SETUP_ARGS = {
 UV_VERSION = "0.12.3"  # upstream editing_agentloop_v1.ensure_uv
 # The task brokers send the lower agent's and the Result judge's requests to the official DeepSeek API, a constant in
 # their source; upstream's broker/README.md has these constants point at the role brokers, which hold the provider
-# settings (AGENTSWE_RUNTIME_*, AGENTSWE_JUDGE_*). The OpenWiki and DeepCode one-stops pass one provider URL to both
+# settings (AGENTSWE_RUNTIME_*, AGENTSWE_JUDGE_*). The OpenWiki, DeepCode and Dyad one-stops pass one provider URL to
 # their lower and their Result-judge brokers; their copies pass the judge role broker to the latter. Each entry is
 # replaced exactly once in the evaluator's copy; {runtime} and {judge} are the role brokers' base URLs. The role
 # brokers listen on the evaluator's loopback, under a name of their own (the compose file's extra_hosts): OpenWiki
@@ -95,6 +95,13 @@ PROVIDER_RETARGETS = {
          'p.add_argument("--upstream", default="{runtime}/v1/responses")'),
         ('args.upstream = args.upstream or "https://api.deepseek.com/v1/responses"',
          'args.upstream = args.upstream or "{runtime}/v1/responses"')],
+    "tasks/editing/dyad-acceptance-driven/tree/harbor/formal_one_stop.py": [
+        ('default=os.environ.get("AGENTSWE_PROVIDER_URL", "https://api.deepseek.com/v1/responses")',
+         'default=os.environ.get("AGENTSWE_PROVIDER_URL", "{runtime}/v1/responses")'),
+        ("port=public_judge_port, image=args.builder_image,\n            provider_url=args.provider_url,",
+         'port=public_judge_port, image=args.builder_image,\n            provider_url="{judge}/v1/responses",'),
+        ("port=result_judge_port, image=args.builder_image,\n            provider_url=args.provider_url,",
+         'port=result_judge_port, image=args.builder_image,\n            provider_url="{judge}/v1/responses",')],
 }
 # Builder mounts of the one-stops' generated Builder task that belong to their Codex harness: its Codex home.
 HARNESS_TARGETS = ("/tmp/codex-home",)
@@ -287,13 +294,21 @@ class EditingTaskWriter(TaskWriter):
         shutil.copytree(EDITING_RUNTIME, tests / "agentswe_editing", ignore=shutil.ignore_patterns("__pycache__"))
 
     def write_solution(self) -> None:
-        """The task's reference delivery where upstream ships one, else a null delivery: the fixed entry points the
-        delivery contract requires, doing nothing."""
-        reference = self.task.root / "tree" / "delivery"
-        delivery = reference if reference.is_dir() else NULL_DELIVERIES / self.task.task_id
-        shutil.copytree(delivery, self.destination / "solution" / "delivery")
-        note = ("the task's reference delivery (upstream tree/delivery)." if reference.is_dir() else
-                "a null delivery (upstream ships no reference delivery for this task), so the expected reward is 0.")
+        """The task's reference delivery where upstream ships one (tree/delivery, or a reference tree/solution.patch
+        with the delivery contract's two reports), else a null delivery: the fixed entry points the delivery
+        contract requires, doing nothing."""
+        reference, patch = self.task.root / "tree" / "delivery", self.task.root / "tree" / "solution.patch"
+        target = self.destination / "solution" / "delivery"
+        if reference.is_dir():
+            shutil.copytree(reference, target)
+            note = "the task's reference delivery (upstream tree/delivery)."
+        elif patch.is_file():
+            shutil.copytree(NULL_DELIVERIES / self.task.task_id, target)
+            shutil.copy2(patch, target / "solution.patch")
+            note = "the task's reference patch (upstream tree/solution.patch) with the contract's reports."
+        else:
+            shutil.copytree(NULL_DELIVERIES / self.task.task_id, target)
+            note = "a null delivery (upstream ships no reference delivery for this task), so the expected reward is 0."
         self.render_editing("solution/solve.sh", {"DELIVERY_NOTE": note})
 
     def base_stage(self) -> str:

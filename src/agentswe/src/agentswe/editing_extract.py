@@ -86,8 +86,14 @@ def ai_scientist(one_stop, run: Path, public: Path, controller, image: str) -> P
                                    image, timeout_contract=contract)
 
 
+def dyad(one_stop, run: Path, public: Path, controller, image: str) -> Path:
+    return one_stop.builder_config(run_dir=run, package=public, workspace=submission(run), lifecycle=controller,
+                                   provider_config=provider(run, "builder_provider.toml"), image=image,
+                                   broker_endpoint="")
+
+
 WRITERS = {"deeptutor": deeptutor, "aider": aider, "openwiki": openwiki, "deepcode": deepcode,
-           "openhands": openhands, "claude": claude, "ai-scientist": ai_scientist}
+           "openhands": openhands, "claude": claude, "ai-scientist": ai_scientist, "dyad": dyad}
 
 
 def main() -> None:
