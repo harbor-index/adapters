@@ -16,11 +16,11 @@ from types import SimpleNamespace
 from . import editing_extract
 from .adapter import (AUTHORS, BUILD_ARGS, BUILDER_ENV, BUILDER_SESSION_SEC, EVALUATION_ENV, RUNTIME_DIR,
                       UPSTREAM_COMMIT, UPSTREAM_ROOT, TaskWriter)
-from .runtime.agentswe_editing.builder import OWN_PATH, builder_environment, mount_key
+from .runtime.agentswe_editing.builder import OWN_PATH, builder_environment, holder, mount_key
 
 # Editing tasks the adapter generates. The README gives the reason for each excluded task.
 EDITING_TASKS = ("deeptutor-adaptive-remediation", "aider-worktree-transaction", "openwiki-change-impact",
-                 "deepcode-claim-traceability")
+                 "deepcode-claim-traceability", "openhands-effect-recovery", "claude-policy-provenance")
 EDITING_TEMPLATE_DIR = Path(__file__).resolve().parent / "task-template-editing"
 EDITING_RUNTIME = RUNTIME_DIR / "agentswe_editing"
 EDITING_BIN = RUNTIME_DIR / "editing-bin"
@@ -83,6 +83,12 @@ PROVIDER_RETARGETS = {
     "tasks/editing/deepcode-claim-traceability/tree/harbor/formal_one_stop.py": [
         ('"https://api.deepseek.com",', '"{runtime}",'),
         ("upstream=args.upstream, script=JUDGE_BROKER_SCRIPT", 'upstream="{judge}", script=JUDGE_BROKER_SCRIPT')],
+    "tasks/editing/openhands-effect-recovery/tree/evaluator/broker/candidate_broker.py": [
+        ('parser.add_argument("--upstream", default="https://api.deepseek.com")',
+         'parser.add_argument("--upstream", default="{runtime}")')],
+    "tasks/editing/claude-policy-provenance/tree/harbor/formal_one_stop.py": [
+        ('os.environ.get("AGENTSWE_PROVIDER_URL", "https://api.deepseek.com/v1/responses")',
+         'os.environ.get("AGENTSWE_PROVIDER_URL", "{runtime}/v1/responses")')],
 }
 # Builder mounts of the one-stops' generated Builder task that belong to their Codex harness: its Codex home.
 HARNESS_TARGETS = ("/tmp/codex-home",)
@@ -245,8 +251,10 @@ class EditingTaskWriter(TaskWriter):
         commands = context / "builder-commands"
         commands.mkdir()
         lines = []
-        for mount in layout["mounts"]:
-            if mount["kind"] == "harness":
+        mounts = [mount for mount in layout["mounts"] if mount["kind"] != "harness"]
+        for mount in mounts:
+            # A nested mount is reached through its holder's link (builder.publish places it there).
+            if holder(mount, mounts) is not None:
                 continue
             target = Path(mount["target"])
             if mount["kind"] == "command":
@@ -296,7 +304,8 @@ class EditingTaskWriter(TaskWriter):
         return [name for name in self.task.data["images"] if name in STAGE_IMAGES]
 
     def image_stages(self) -> tuple[str, str]:
-        """Build stages of those images from upstream's recipes, and the copies of their roots into the evaluator."""
+        """Build stages of those images from upstream's recipes, and the copies of their roots into the evaluator;
+        then the task's environment where upstream's generic setup builds it (env_stages)."""
         stages, copies = [], []
         for name in self.stage_images():
             lines = self.upstream_stage(name).splitlines()
@@ -305,7 +314,23 @@ class EditingTaskWriter(TaskWriter):
             copies.append(f"COPY --from={name} / {IMAGES_ROOT}/{name}/\n")
         if copies:
             copies.insert(0, "# The roots of the images the task's evaluators run containers of.\n")
-        return "".join(stages), "".join(copies)
+        env_stage, env_copy = self.env_stages()
+        return "".join(stages) + env_stage, "".join(copies) + env_copy
+
+    def env_stages(self) -> tuple[str, str]:
+        """An environment upstream's generic setup builds before the task runner's setup hook (env.json without
+        build_on host): upstream's env.Dockerfile stage on the env's builder image, exported where setup exports it
+        (AGENTSWE_HOME/envs/<name>)."""
+        env = self.task.env
+        if env.get("build_on") == "host":
+            return "", ""
+        if env["kind"] not in ("venv", "conda") or env.get("builder_image") not in self.stage_images():
+            raise RuntimeError(f"{self.task.task_id}: env {env['name']} of kind {env['kind']} is not built here")
+        self.copy_env_spec(self.destination / "environment" / "evaluator")
+        stage = self.env_stage(env, "env-spec", "")
+        stage = stage.replace("FROM envbuilder AS envbuild", f"FROM {env['builder_image']} AS envbuild", 1)
+        return stage + "\n", (f"# The task's environment, as upstream's setup builds it.\n"
+                              f"COPY --from=envbuild {env['mount']} {HOME}/envs/{env['name']}\n")
 
     def editing_toml_values(self, layout: dict) -> dict[str, str]:
         protocol = self.task.data["protocol"]

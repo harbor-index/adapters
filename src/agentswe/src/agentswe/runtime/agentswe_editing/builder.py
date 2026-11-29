@@ -43,6 +43,20 @@ def mount_key(volume: dict) -> str:
     return OWN_PATH if own else volume["target"]
 
 
+def holder(mount: dict, mounts: list[dict]) -> dict | None:
+    """The directory mount whose target holds this mount's target: a mount nested in another one."""
+    target = Path(mount["target"])
+    holders = [other for other in mounts if other["kind"] == "dir" and Path(other["target"]) in target.parents]
+    return max(holders, key=lambda other: len(Path(other["target"]).parts), default=None)
+
+
+def remove(path: Path) -> None:
+    if path.is_dir() and not path.is_symlink():
+        shutil.rmtree(path)
+    else:
+        path.unlink(missing_ok=True)
+
+
 def now() -> str:
     return datetime.now(timezone.utc).isoformat()
 
@@ -102,10 +116,16 @@ def publish(run_dir: Path, config: Path) -> list[Relay]:
     if set(volumes) != {mount["key"] for mount in layout["mounts"]}:
         raise RuntimeError(f"the one-stop's Builder mounts {sorted(volumes)} differ from the generated layout")
     relays = []
-    for mount in layout["mounts"]:
-        if mount["kind"] == "harness":
-            continue
+    mounts = [mount for mount in layout["mounts"] if mount["kind"] != "harness"]
+    # Holders first: a nested mount replaces what its holder's copy has at its target, as a bind mount does.
+    for mount in sorted(mounts, key=lambda item: len(Path(item["target"]).parts)):
         source, view = Path(volumes[mount["key"]]["source"]), Path(mount["view"])
+        outer = holder(mount, mounts)
+        if outer is not None:
+            seen = Path(outer["view"]) / Path(mount["target"]).relative_to(outer["target"])
+            remove(seen)
+            if seen != view:
+                seen.symlink_to(view)
         view.parent.mkdir(parents=True, exist_ok=True)
         if mount["kind"] == "socket":
             relays.append(Relay(view, source))
@@ -268,6 +288,14 @@ RECORDS = {
         ack=lambda record: record.get("feedback_digest_ack"),
         product=lambda record: record.get("build", {}).get("candidate_repo_digest"),
         digest=canonical_digest(lambda record: False)),
+    "openhands-effect-recovery": Records(
+        feedback_path=lambda record: record["feedback_path"], feedback_digest=lambda record: record["feedback_digest"],
+        ack=lambda record: record.get("feedback_digest_ack"),
+        product=lambda record: record.get("build", {}).get("candidate_repo_digest"), digest=file_digest),
+    "claude-policy-provenance": Records(
+        feedback_path=lambda record: record["feedback_path"], feedback_digest=lambda record: record["feedback_digest"],
+        ack=lambda record: record.get("feedback_digest_ack"),
+        product=lambda record: record.get("build", {}).get("candidate_repo_digest"), digest=file_digest),
 }
 # The function that runs the Builder's Harbor trial, per task: (module, name) in the one-stop's imports.
 BUILDER_RUNS = {
@@ -276,6 +304,8 @@ BUILDER_RUNS = {
     # direct_consumer.run_native_builder stays: it hands the evaluator's build callbacks their offline dependencies.
     "openwiki-change-impact": {("harbor.direct_consumer", "_run_native_builder"): run_native_builder},
     "deepcode-claim-traceability": {("formal_one_stop", "run_native_builder"): run_native_builder},
+    "openhands-effect-recovery": {("formal_one_stop", "run_native_builder"): run_native_builder},
+    "claude-policy-provenance": {("formal_one_stop", "run_configured_builder"): run_configured_builder},
 }
 EVIDENCE_MODULES = ("formal_one_stop", "harbor.native_builder_evidence")
 

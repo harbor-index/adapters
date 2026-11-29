@@ -1,3 +1,4 @@
+import hashlib
 import importlib
 import json
 import sys
@@ -54,7 +55,32 @@ def deepcode(one_stop, run: Path, public: Path, controller, image: str) -> Path:
                                        image=image)
 
 
-WRITERS = {"deeptutor": deeptutor, "aider": aider, "openwiki": openwiki, "deepcode": deepcode}
+def openhands(one_stop, run: Path, public: Path, controller, image: str) -> Path:
+    """The evaluator's prepared dependencies, its npm and its Docker networks are stand-ins here; the Builder task
+    mounts the dependencies and its compose file names a subnet, which the Builder container's layout ignores."""
+    from harbor import builder_dependencies
+    runtime = builder_dependencies.RUNTIME
+    (runtime / "baseline-install" / "node_modules").mkdir(parents=True)
+    (runtime / "npm-tooling" / "node_modules" / "npm").mkdir(parents=True)
+    for name in ("package.json", "package-lock.json"):
+        for directory in (public / "input" / "repository", runtime / "baseline-install"):
+            (directory / name).write_text("{}\n", encoding="utf-8")
+    (runtime / "baseline-install" / ".benchmark-lock-sha256").write_text(
+        hashlib.sha256(b"{}\n").hexdigest() + "\n", encoding="utf-8")
+    builder_dependencies.subprocess = SimpleNamespace(check_output=lambda *args, **kwargs: "10.5.0\n",
+                                                      run=lambda *args, **kwargs: SimpleNamespace(returncode=0))
+    one_stop._select_compose_subnet = lambda **kwargs: "10.255.0.0/24"
+    return one_stop.builder_config(run_dir=run, public=public, workspace=submission(run), lifecycle=controller,
+                                   provider_config=provider(run, "builder_broker_provider.toml"), image=image)
+
+
+def claude(one_stop, run: Path, public: Path, controller, image: str) -> Path:
+    return one_stop.builder_config(run_dir=run, public=public, workspace=submission(run), lifecycle=controller,
+                                   provider_config=provider(run, "builder_broker_provider.toml"), image=image)
+
+
+WRITERS = {"deeptutor": deeptutor, "aider": aider, "openwiki": openwiki, "deepcode": deepcode,
+           "openhands": openhands, "claude": claude}
 
 
 def main() -> None:

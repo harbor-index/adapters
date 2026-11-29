@@ -1,0 +1,6 @@
+{
+  "schema_version": "1.0",
+  "summary": "Null delivery: OpenHands is left unchanged.",
+  "changed_paths": ["src/hooks/null-delivery.md"],
+  "tests": []
+}
