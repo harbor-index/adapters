@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import json
 import os
 import sys
 from pathlib import Path
@@ -25,10 +24,10 @@ BUILDER_READY = STATE / "builder-ready"
 SESSION_ENDED = STATE / "builder-session-ended"
 UNIT_EXIT = STATE / "unit-exit.json"
 
-# Shared with the Builder container: the Builder's view of upstream's Builder task (read-only there), its writable
-# work directories, and the builder role broker token AgentSWECodex reads.
+# Shared with the Builder container: the Builder's view of upstream's Builder task (read-only there; its writable
+# directories are in /run/agentswe-builder-work, named by the layout), and the builder role broker token
+# AgentSWECodex reads.
 BUILDER_VIEW = Path("/run/agentswe-builder")
-BUILDER_WORK = Path("/run/agentswe-builder-work")
 CONTROLLER = Path("/run/agentswe-controller")
 # The Builder task layout the adapter derived from the task's one-stop (editing.builder_layout).
 LAYOUT = RUNTIME / "builder_layout.json"
@@ -47,10 +46,6 @@ def upstream_runner():
         sys.path.insert(0, str(UPSTREAM))
     from agentswe.runners import editing_agentloop_v1
     return editing_agentloop_v1
-
-
-def task() -> dict:
-    return json.loads((UPSTREAM / "tasks" / "editing" / TASK_ID / "task.json").read_text(encoding="utf-8"))
 
 
 def task_key() -> str:
