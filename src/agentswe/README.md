@@ -77,7 +77,9 @@ flowchart LR
 - **Freeze and held-out evaluation:** after the Builder exits, a `[[verifier.collect]]` hook calls upstream's
   `freeze_after_builder_exit` in the sidecar. The frozen delivery, the Builder's environment and the dev records are
   passed to a separate verifier (`tests/Dockerfile`, the only image with the held-out cases), which checks both
-  digests and runs upstream's `run_adapter_phase` on the held-out cases. Reward = held-out mean / 100.
+  digests and runs upstream's `run_adapter_phase` on the held-out cases. Reward = held-out mean / 100. The
+  environment travels as a tarball; tar skips Unix sockets, which upstream's digest records (a killed .NET process
+  leaves one in its temporary directory), so the sidecar lists them at freeze time and the verifier binds them again.
 - **Upstream broker topology:** Candidate → evaluator broker (`runners/creation/broker_v2.py`) → runtime role broker
   (`broker/agentswe_broker`) → provider; Result judge → judge role broker → provider; Builder → builder role broker
   (`--rate-limit-policy as_503`) → provider. Only the role brokers hold provider keys.
