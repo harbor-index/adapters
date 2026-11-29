@@ -20,16 +20,18 @@ RUNTIME_DIR = Path(__file__).resolve().parent / "runtime"
 UPSTREAM_ROOT = "/opt/agentswe-upstream"
 DEPS_ROOT = "/opt/agentswe-deps"
 
-# Creation tasks whose per-case jobs use only the `main` service and no host-fetched downloads. The README
-# gives the reason for each excluded task.
+# Creation tasks the adapter generates. The README gives the reason for each excluded task.
 SUPPORTED_TASKS = (
     "repository-bug-repair",
     "database-analytics",
     "scientific-pdf-translation",
     "evidence-grounded-document-qa",
+    "schema-guided-web-extraction",
+    "formal-theorem-proving",
+    "authorized-vulnerability-validation",
 )
-# repository-bug-repair's verifier sandboxes the repository tests with Landlock, which needs Linux 5.13+ on the
-# Docker host; parity runs on the other adapted tasks.
+# The parity subset. repository-bug-repair and authorized-vulnerability-validation sandbox per-case code with Landlock,
+# which needs Linux 5.13+ on the Docker host.
 PARITY_TASKS = ("database-analytics", "scientific-pdf-translation", "evidence-grounded-document-qa")
 AUTHORS = ("Jiahao Wang", "Hongjin Qian", "Yuyang Hu", "Jiajun Zhang", "Zheng Liu")
 TRUSTED_BROWSER_FILES = ("runtime-dependencies.manifest.json", "fonts.manifest.json", "assemble.py")
@@ -285,26 +287,41 @@ class TaskWriter:
 
     def env_build_stages(self) -> str:
         """Upstream's environment build: images/env-builder/Dockerfile plus the build stage of
-        images/env-builder/env.Dockerfile, which runs agentswe-build-env on the task's env spec."""
-        if self.task.env.get("downloads"):
-            raise RuntimeError(f"{self.task.task_id}: env.json downloads (host-fetched assets) are not supported")
+        images/env-builder/env.Dockerfile, which runs agentswe-build-env on the task's env spec. Release assets that
+        upstream's setup fetches on the host (env.json "downloads") are fetched in a stage of their own, checked
+        against their pinned sha256 and handed over at setup's file:///spec/downloads/<name> paths."""
         env_name = self.task.env["name"]
         if self.task.env_prefix != f"/opt/agentswe/benchmark/envs/{env_name}":
             raise RuntimeError(f"{self.task.task_id}: env mount {self.task.env_prefix} is not the env.Dockerfile path")
+        downloads = self.task.env.get("downloads", [])
         images = self.upstream / "images" / "env-builder"
         builder = (images / "Dockerfile").read_text(encoding="utf-8").splitlines()
         builder[from_first(builder, "FROM ")] += " AS envbuilder"
         env_lines = (images / "env.Dockerfile").read_text(encoding="utf-8").splitlines()
         stage = "\n".join(env_lines[from_first(env_lines, "FROM "):from_first(env_lines, "FROM scratch")])
-        for old, new in (
+        spec = "COPY env-spec /spec" + ("\nCOPY --from=envdownloads /downloads /spec/downloads" if downloads else "")
+        replacements = [
             ("FROM ${ENV_BUILDER} AS build", "FROM envbuilder AS envbuild"),
             ("ARG ENV_NAME\n", f"ARG ENV_NAME={env_name}\n"),
-            ("COPY --from=spec . /spec", "COPY env-spec /spec"),
-        ):
+            ("COPY --from=spec . /spec", spec),
+        ] + [(f"ARG {item['build_arg']}=\n", f"ARG {item['build_arg']}=file:///spec/downloads/{item['name']}\n")
+             for item in downloads if item.get("build_arg")]
+        for old, new in replacements:
             if old not in stage:
                 raise RuntimeError(f"unexpected upstream env.Dockerfile: {old!r} not found")
             stage = stage.replace(old, new, 1)
-        return "\n".join(builder) + "\n\n" + stage + "\n"
+        # Resumable like upstream's host fetch: up to 30 resumptions on a partial file, timeout or reset.
+        fetch = "".join(
+            f"\nRUN for attempt in $(seq 30); do \\\n"
+            f"      curl -fL -C - --retry 5 --retry-all-errors --connect-timeout 30 -sS"
+            f" -o /downloads/{item['name']} {item['url']} && break; \\\n"
+            f"      case $? in 18|28|56|92) ;; *) exit 1 ;; esac; \\\n"
+            f"    done \\\n"
+            f" && echo \"{item['sha256']}  /downloads/{item['name']}\" | sha256sum -c -"
+            for item in downloads
+        )
+        fetch_stage = f"FROM envbuilder AS envdownloads\nRUN mkdir /downloads{fetch}\n\n" if downloads else ""
+        return "\n".join(builder) + "\n\n" + fetch_stage + stage + "\n"
 
     def upstream_stage(self, image: str) -> str:
         """An upstream images/<image>/Dockerfile from its FROM line (Ubuntu digest, apt snapshot, pins)."""

@@ -263,12 +263,12 @@ A run's score is its held-out mean (0–100) on each task; a parity run's score 
   | Creation | `database-analytics` (`db`) | ✓ | adapted, parity | — |
   | Creation | `scientific-pdf-translation` (`pdf`) | ✓ | adapted, parity | — |
   | Creation | `evidence-grounded-document-qa` (`qa`) | | adapted, parity | — |
-  | Creation | `schema-guided-web-extraction` (`schema`) | | planned | Playwright browsers fetched at build time |
-  | Creation | `formal-theorem-proving` (`formal`) | | planned | Lean release fetched by upstream setup |
+  | Creation | `schema-guided-web-extraction` (`schema`) | | adapted | — |
+  | Creation | `formal-theorem-proving` (`formal`) | | adapted | — |
   | Creation | `desktop-gui-automation` (`gui`) | | planned | GUI control plane and model relay services per case |
   | Creation | `web-research-report` (`web`) | | planned | search service (Serper-compatible key) |
   | Creation | `document-to-editable-pptx` (`pptx`) | | planned | search service; LibreOffice renderer image |
-  | Creation | `authorized-vulnerability-validation` (`security`) | | planned | `NET_ADMIN` network sandbox per case |
+  | Creation | `authorized-vulnerability-validation` (`security`) | | adapted | — |
   | Editing | `deeptutor`, `aider`, `openwiki` | ✓ | planned | cgroup v2 with systemd delegation (`systemd-run`, `bwrap`) for the edited agent; official DeepSeek API for its model and the judge |
   | Editing | `ai-scientist`, `claude`, `codex`, `deepcode`, `dyad`, `openclaw`, `openhands` | | planned | as above; `codex` needs about 120 GB of disk |
   | Optimization | `tau3`, `pinch` | ✓ | planned | upstream benchmark runtimes (τ³, PinchBench) per case |
@@ -280,6 +280,12 @@ A run's score is its held-out mean (0–100) on each task; a parity run's score 
     Candidate step runs as an unprivileged user without new privileges, each step sees only the mounts its compose
     file declares, its network policy applies to its processes, and whatever a Candidate leaves in scratch
     directories is removed when its trial ends.
+  - The fixture service of a `security` case runs as a process of its own user next to its step, with its mounts
+    private to that user and no egress. The step reaches only its broker and the fixture's ports on loopback; the
+    `nft` and `iptables` rules that upstream's `solve.sh` adds in the case's own network namespace are accepted as
+    no-ops by shims, which refuse any other rule.
+  - Release assets that upstream's setup fetches on the host (the Lean toolchain of `formal`) are fetched in a build
+    stage of their own, resumably, and checked against their pinned sha256.
   - The Builder session is 2 h, the longest agent budget most Harbor Index tasks use; upstream's formal session is
     8 h (`--agent-timeout-multiplier 4`), which the paper's numbers use.
   - The verifier runs the held-out cases one at a time (upstream: two at a time). This changes only wall time.
@@ -299,9 +305,10 @@ A run's score is its held-out mean (0–100) on each task; a parity run's score 
 ## Installation / Prerequisites
 
 - Linux x86-64 host with Docker (Compose ≥ 2.20); about 20 GB of disk per task for images and environments.
-- `repository-bug-repair` needs Linux 5.13 or newer on the Docker host: upstream's verifier runs the repository tests
-  under Landlock and seccomp, and without Landlock every real delivery ends as an evaluator infrastructure error, so
-  its score is withheld. Upstream's `doctor` does not check this.
+- `repository-bug-repair` and `authorized-vulnerability-validation` need Linux 5.13 or newer on the Docker host:
+  upstream's evaluators run the repository tests and the candidate patches under Landlock and seccomp, and without
+  Landlock every real delivery ends as an evaluator infrastructure error, so its score is withheld. Upstream's
+  `doctor` does not check this.
 - Harbor 0.27.0 (`uv tool install harbor`) or the adapter's `parity` extra:
   ```bash
   cd src/agentswe
