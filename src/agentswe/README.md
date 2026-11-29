@@ -125,9 +125,9 @@ flowchart LR
   upstream; upstream reports no S for such a run (status `builder_exited_before_required_dev_rounds`), and the task
   records a reward of 0 with that status in `agentswe_result.json`.
 - **Session limit:** the agent timeout is upstream's formal Builder session, 16 h (`builder_session_sec` in upstream's
-  `task.json`; the Creation tasks keep 2 h), because the dev evaluations count against the session (11–23 min each on
-  `tau3`, 11–15 min on `pinch`, 25–27 min on `browsecomp` in our oracle runs) and a run that ends before its fifth
-  accepted submission is not scored. It is a cap: the session ends when the Builder stops after the fifth accepted submission.
+  `task.json`; the Creation tasks keep 2 h), because the dev evaluations count against the session (for the starter in
+  our oracle runs: 11–23 min each on `tau3`, 11–15 min on `pinch`, 25–27 min on `browsecomp`; 82 min for a Builder's
+  `browsecomp` candidate that searches) and a run that ends before its fifth accepted submission is not scored. It is a cap: the session ends when the Builder stops after the fifth accepted submission.
 - **Builder container:** the mounts and variables of upstream's `one_stop.builder_compose`: `/builder-package` (the
   public package), the Optimization Python runtime read-only at `/opt/agentswe/benchmark/envs/formal-theorem-proving-agent-v2`,
   `/workspace/submission` and the dev controller socket; the instruction is upstream's `one_stop.builder_instruction`.
