@@ -26,6 +26,11 @@ from . import paths
 SESSION_RECORD = "harbor_builder_session.json"
 POLL_SEC = 1.0
 OWN_PATH = "@own-path"
+# Read-only node_modules directories a Builder task mounts into its writable worktree (OpenClaw: one per package of
+# the environment's prewarmed baseline, a set the environment archive fixes, so the layout names the family). The
+# Builder container gets each one copied into the worktree, where Node's resolution finds it as under a bind mount.
+DEPENDENCIES = "@worktree-dependencies"
+WORKTREE = "/workspace/worktree"
 # What the one-stops' direct Builder transport (the formal default) removes from the Builder task's compose
 # environment before the Builder trial starts: the builder broker transport's placeholder token.
 DIRECT_TRANSPORT_DROPS = ("AGENTSWE_BUILDER_BROKER_TOKEN",)
@@ -38,9 +43,13 @@ def builder_environment(service: dict) -> dict[str, str]:
 
 def mount_key(volume: dict) -> str:
     """A Builder mount's identity in the layout: its target, except for a file mounted at its own path (the Codex
-    harness's provider configuration), whose path is the run's."""
-    own = os.path.realpath(volume["source"]) == os.path.realpath(volume["target"])
-    return OWN_PATH if own else volume["target"]
+    harness's provider configuration), whose path is the run's, and the worktree's dependency family."""
+    if os.path.realpath(volume["source"]) == os.path.realpath(volume["target"]):
+        return OWN_PATH
+    target = volume["target"]
+    if volume.get("read_only") and target.startswith(f"{WORKTREE}/") and target.endswith("/node_modules"):
+        return DEPENDENCIES
+    return target
 
 
 def holder(mount: dict, mounts: list[dict]) -> dict | None:
@@ -116,7 +125,7 @@ def publish(run_dir: Path, config: Path) -> list[Relay]:
     if set(volumes) != {mount["key"] for mount in layout["mounts"]}:
         raise RuntimeError(f"the one-stop's Builder mounts {sorted(volumes)} differ from the generated layout")
     relays = []
-    mounts = [mount for mount in layout["mounts"] if mount["kind"] != "harness"]
+    mounts = [mount for mount in layout["mounts"] if mount["kind"] not in ("harness", "dependencies")]
     # Holders first: a nested mount replaces what its holder's copy has at its target, as a bind mount does.
     for mount in sorted(mounts, key=lambda item: len(Path(item["target"]).parts)):
         source, view = Path(volumes[mount["key"]]["source"]), Path(mount["view"])
@@ -135,6 +144,11 @@ def publish(run_dir: Path, config: Path) -> list[Relay]:
                 subprocess.run(["mount", "--bind", str(view), str(source)], check=True)
         else:
             shutil.copy2(source, view)
+    for volume in service["volumes"]:
+        if mount_key(volume) == DEPENDENCIES:
+            outer = holder(volume, mounts)
+            shutil.copytree(volume["source"], Path(outer["view"]) / Path(volume["target"]).relative_to(outer["target"]),
+                            symlinks=True)
     (paths.BUILDER_VIEW / "environment.json").write_text(json.dumps(builder_environment(service)), encoding="utf-8")
     (run_dir / SESSION_RECORD).write_text(json.dumps({
         "schema_version": "agentswe-harbor-builder-session/v1",
@@ -173,6 +187,19 @@ def run_native_builder(*, lifecycle, config, credential, harbor, timeout=28920, 
     container, provider credential, egress relay or Codex harness of its own: the Harbor agent brings those."""
     code = session(Path(lifecycle.run_dir), Path(config), timeout)
     return subprocess.CompletedProcess([str(harbor), "run", "--config", str(config)], code)
+
+
+def run_native_codex_builder(*, lifecycle, config, credential, harbor, timeout=28920, proxy=None, provider_url=None):
+    """run_native_builder for a one-stop that reads the Builder's native Codex session itself: the native directory
+    AgentSWECodex writes its stream (codex.txt, live) and sessions to is the Builder trial's agent directory, where
+    upstream's Harbor Builder trial keeps them (<jobs_dir>/<job_name>/<trial>/agent)."""
+    job = json.loads(Path(config).read_text(encoding="utf-8"))
+    agent = Path(job["jobs_dir"]) / job["job_name"] / "builder__harbor" / "agent"
+    agent.mkdir(parents=True)
+    paths.NATIVE.mkdir(parents=True, exist_ok=True)
+    subprocess.run(["mount", "--bind", str(paths.NATIVE), str(agent)], check=True)
+    return run_native_builder(lifecycle=lifecycle, config=config, credential=credential, harbor=harbor,
+                              timeout=timeout)
 
 
 def run_configured_builder(harbor, config, run_dir, timeout_seconds, *, credential, transport="direct", base_url=None,
@@ -324,15 +351,23 @@ BUILDER_RUNS = {
     "ai-scientist-reproducibility-gate": {("formal_one_stop", "run_native_builder"): run_native_builder},
     "dyad-acceptance-driven": {("formal_one_stop", "run_native_builder"): run_native_builder},
     "codex-execution-residual": {("formal_one_stop", "run_configured_builder"): run_configured_builder_record},
+    "openclaw-channel-handoff": {("formal_one_stop", "run_native_builder"): run_native_codex_builder},
 }
 # Where the one-stop imports its native evidence functions from (Codex imports the module from its harbor/ dir).
 EVIDENCE_MODULES = {"codex-execution-residual": ("formal_one_stop", "native_builder_evidence")}
 DEFAULT_EVIDENCE_MODULES = ("formal_one_stop", "harbor.native_builder_evidence")
+# Tasks whose native evidence stays upstream's: OpenClaw's held-out suite checks the Builder's Codex rollout again in
+# a process of its own, so only AgentSWECodex, writing its native session (run_native_codex_builder), can be its
+# Builder.
+NATIVE_EVIDENCE_TASKS = ("openclaw-channel-handoff",)
 
 
 def replacements(task_id: str) -> dict:
     """What the unit wrapper replaces, as (module, name), in the task's one-stop and the modules it imports: its
-    Builder run and its native evidence, where the one-stop calls them and in the evidence module itself."""
+    Builder run and, unless the task keeps upstream's, its native evidence, where the one-stop calls them and in the
+    evidence module itself."""
+    if task_id in NATIVE_EVIDENCE_TASKS:
+        return BUILDER_RUNS[task_id]
     evidence = {"observe_thread": observe_thread, "verify_native": verifier(RECORDS[task_id])}
     modules = EVIDENCE_MODULES.get(task_id, DEFAULT_EVIDENCE_MODULES)
     return {**BUILDER_RUNS[task_id],

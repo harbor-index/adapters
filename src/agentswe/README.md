@@ -524,7 +524,15 @@ A run's score is its held-out mean (0–100) on each task; a parity run's score 
     bound to the Harbor agent session: feedback bytes, socket-write receipts, acknowledgements, product changes and
     replays are checked as upstream checks them; the checks that read the Codex rollout (thread identity, CLI
     version, model and effort, terminal event, the model-authored submit command) are not, so any Harbor agent can
-    be the Builder.
+    be the Builder. `openclaw` keeps upstream's checks, because its held-out suite verifies the rollout again in a
+    process of its own: its controller answers only a Builder whose live Codex stream it reads, so its Builder is
+    `AgentSWECodex` with `-m deepseek-flash` (effort `max`, Codex 0.144.1). The agent also writes its stream and
+    sessions to the native directory the task's metadata names (`agentswe_builder_native_dir`), which the evaluator
+    binds where upstream's Builder trial keeps them (`<jobs_dir>/<job>/<trial>/agent`); a Builder session that the
+    agent timeout cuts has no terminal event, so its score is withheld, as upstream's at its 5 h limit.
+  - `openclaw`'s Builder task mounts the prewarmed `node_modules` of its environment read-only into the writable
+    worktree, one per package. The Builder container gets them copied into the worktree instead, so they resolve
+    as they do under the bind mounts but are writable.
   - The task trees send the lower agent's and the Result judge's requests to the official DeepSeek API, a constant
     in their brokers; as upstream's `broker/README.md` describes, these constants point at the runtime and judge
     role brokers, which listen on the sidecar's loopback under the name `agentswe-brokers` and hold the provider

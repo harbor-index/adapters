@@ -29,6 +29,9 @@ UNIT_EXIT = STATE / "unit-exit.json"
 # AgentSWECodex reads.
 BUILDER_VIEW = Path("/run/agentswe-builder")
 CONTROLLER = Path("/run/agentswe-controller")
+# Where AgentSWECodex writes its Codex stream and sessions for a task whose one-stop reads them (the task's
+# agentswe_builder_native_dir metadata), in the Builder's writable volume.
+NATIVE = Path("/run/agentswe-builder-work/native")
 # The Builder task layout the adapter derived from the task's one-stop (editing.builder_layout).
 LAYOUT = RUNTIME / "builder_layout.json"
 

@@ -100,8 +100,32 @@ def codex(one_stop, run: Path, public: Path, controller, image: str) -> Path:
                                   public_cases=("dev_001", "dev_002"), compose_subnet="10.255.0.0/24")
 
 
+def openclaw(one_stop, run: Path, public: Path, controller, image: str) -> Path:
+    """The prewarmed baseline and the pinned Node and pnpm of the evaluator's environment are stand-ins here; the
+    Builder task mounts the toolchain and one node_modules directory per baseline package, a family the layout
+    names (builder.DEPENDENCIES)."""
+    from harbor import builder_dependencies
+    runtime = builder_dependencies.RUNTIME
+    baseline = runtime / "baseline" / "worktree"
+    for directory in (baseline / "node_modules", runtime / "node-v24.15.0-linux-x64", runtime / "lib/node_modules/pnpm"):
+        directory.mkdir(parents=True)
+    for name in ("package.json", "pnpm-lock.yaml", "pnpm-workspace.yaml"):
+        for directory in (public / "input" / "repository", baseline):
+            (directory / name).write_text("{}\n", encoding="utf-8")
+    # `node --version`, then `node pnpm.mjs --version`.
+    builder_dependencies.subprocess = SimpleNamespace(
+        check_output=lambda argv, **kwargs: "v24.15.0\n" if len(argv) == 2 else "11.15.1\n")
+    worktree = run / "builder_workspace" / "worktree"
+    worktree.mkdir(parents=True)
+    (worktree / "README.md").write_text("stand-in a0\n", encoding="utf-8")
+    controller.lifecycle = SimpleNamespace(max_dev_rounds=controller.max_dev_rounds)
+    return one_stop.builder_task(run_dir=run, public=public, workspace=submission(run), worktree=worktree,
+                                 controller=controller, provider_config=provider(run, "builder_provider.toml"))
+
+
 WRITERS = {"deeptutor": deeptutor, "aider": aider, "openwiki": openwiki, "deepcode": deepcode,
-           "openhands": openhands, "claude": claude, "ai-scientist": ai_scientist, "dyad": dyad, "codex": codex}
+           "openhands": openhands, "claude": claude, "ai-scientist": ai_scientist, "dyad": dyad, "codex": codex,
+           "openclaw": openclaw}
 
 
 def main() -> None:
