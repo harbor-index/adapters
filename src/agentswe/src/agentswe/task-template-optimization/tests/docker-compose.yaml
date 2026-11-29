@@ -1,0 +1,15 @@
+x-agentswe-build-args: &build-args
+{{BUILD_ARGS}}
+
+services:
+  # The held-out phases' controller; the slot services run the per-case jobs and native evaluations.
+  main:
+    platform: linux/amd64
+    build:
+      args: *build-args
+    depends_on:{{SLOT_NAMES}}
+    volumes:
+      - agentswe-state:/var/agentswe{{SLOTS}}
+
+volumes:
+  agentswe-state:
