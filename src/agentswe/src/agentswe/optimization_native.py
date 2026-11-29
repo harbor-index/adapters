@@ -23,8 +23,9 @@ SETUP = ("import json, sys; sys.path.insert(0, '/src'); from agentswe.config imp
 
 def optimization_writer(task: UpstreamTask) -> type[OptimizationTaskWriter]:
     from .optimization_osworld import OsworldTaskWriter
+    from .optimization_tbench import TbenchTaskWriter
 
-    return {"osworld": OsworldTaskWriter}.get(task.task_id, OptimizationTaskWriter)
+    return {"osworld": OsworldTaskWriter, "terminalbench": TbenchTaskWriter}.get(task.task_id, OptimizationTaskWriter)
 
 
 class NativeTaskWriter(OptimizationTaskWriter):

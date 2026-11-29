@@ -34,7 +34,7 @@ SUPPORTED_TASKS = (
     "desktop-gui-automation",
 )
 # Optimization tasks the adapter generates (optimization.py).
-OPTIMIZATION_TASKS = ("tau3-retail", "pinchbench-openclaw", "browsecomp", "osworld")
+OPTIMIZATION_TASKS = ("tau3-retail", "pinchbench-openclaw", "browsecomp", "osworld", "terminalbench")
 # The parity subset. repository-bug-repair and authorized-vulnerability-validation sandbox per-case code with Landlock,
 # which needs Linux 5.13+ on the Docker host.
 PARITY_TASKS = ("database-analytics", "scientific-pdf-translation", "evidence-grounded-document-qa")
