@@ -4,7 +4,7 @@
     "agent": "agentswe-codex@0.144.1",
     "model": "gpt-6.1-sol",
     "date": "2026-11-29",
-    "adapted_benchmark_size": 10,
+    "adapted_benchmark_size": 13,
     "parity_benchmark_size": 3,
     "number_of_runs": 3,
     "notes": "In progress: original side complete, Harbor run 3 pending. Both sides: Codex 0.144.1 with the AgentSWE-Lite catalog, builder gpt-6.1-sol (effort max), runtime and judge deepseek-v4.1-flash-1017 (lite-v1.1 efforts: runtime high, judge max), formal protocol with a 2 h Builder session. Original side: upstream AgentSWE 6643c739 `agentswe run <task> --builder codex`. Parity tasks (--split parity): database-analytics, scientific-pdf-translation, evidence-grounded-document-qa. Metric: held-out mean score (0-100) per run, averaged over the parity tasks.",

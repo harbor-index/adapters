@@ -200,7 +200,9 @@ class AgentSWEAdapter:
     def select_tasks(self, upstream: Path) -> list[UpstreamTask]:
         from .editing import EDITING_TASKS
         tasks = []
-        for path in sorted((upstream / "tasks").glob("*/*/task.json")):
+        paths = [path for family in ("creation", "editing", "optimization")
+                 for path in sorted((upstream / "tasks" / family).glob("*/task.json"))]
+        for path in paths:
             data = json.loads(path.read_text(encoding="utf-8"))
             if data["id"] not in SUPPORTED_TASKS + EDITING_TASKS + OPTIMIZATION_TASKS:
                 continue

@@ -16,8 +16,8 @@ judge (0–100 per case; a run's score is the mean over its held-out cases).
   `pinch`).
 - **This adapter:** one Harbor task per AgentSWE task. This release adapts the ten Creation tasks, including the three
   Creation tasks of AgentSWE-Lite, `repository-bug-repair` (`repo`), `database-analytics` (`db`) and
-  `scientific-pdf-translation` (`pdf`), the Editing tasks listed in [Task coverage](#task-coverage), and three
-  Optimization tasks: the two of AgentSWE-Lite, `tau3-retail` (`tau3`) and `pinchbench-openclaw` (`pinch`), and
+  `scientific-pdf-translation` (`pdf`), the Editing tasks marked adapted in [Task coverage](#task-coverage), and
+  three Optimization tasks: the two of AgentSWE-Lite, `tau3-retail` (`tau3`) and `pinchbench-openclaw` (`pinch`), and
   `browsecomp`. [Task coverage](#task-coverage) lists all 25 tasks with what upstream's evaluation of each one
   requires.
 - **Main adaptation:** upstream runs every task through Harbor, orchestrated by a host-side controller that starts up
@@ -447,12 +447,11 @@ A run's score is its held-out mean (0–100) on each task; a parity run's score 
   verification with the product's interpreter, as the gate's own tests require), through the dev controller like
   any Builder, so the oracle run goes through an accepted round, the freeze, the held-out cases and the judge.
   `deeptutor`'s reference delivery (`tree/delivery`, which upstream says claims no formal score) scores 0, as it
-  does upstream: its
-  `mastery_remediation_status` tool requires a `topic_id`, which the release contract makes optional, and the case
-  fixtures' first call omits it, so every case ends as a Candidate failure (`candidate_zero`). An Optimization task's
-  `solve.sh` makes the five dev submissions with the starter (from the second on with a comment line appended, so each
-  has its own digest), so its S is 0 up to evaluation noise (`tau3`: 0, `pinch`: 10.16, `browsecomp`: 3.09 in our
-  oracle runs).
+  does upstream: its `mastery_remediation_status` tool requires a `topic_id`, which the release contract makes
+  optional, and the case fixtures' first call omits it, so every case ends as a Candidate failure
+  (`candidate_zero`). An Optimization task's `solve.sh` makes the five dev submissions with the starter (from the
+  second on with a comment line appended, so each has its own digest), so its S is 0 up to evaluation noise (`tau3`:
+  0, `pinch`: 10.16, `browsecomp`: 3.09 in our oracle runs).
 - <a id="task-coverage"></a>**Task coverage:** the Creation family, the Editing tasks marked adapted and the
   Optimization tasks `tau3`, `pinch` and `browsecomp` are adapted; the other tasks are planned for this adapter. Each
   row gives what upstream's own evaluation of the task requires (`task.json` at the pinned commit).
