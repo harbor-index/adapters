@@ -153,7 +153,7 @@ def build_evaluator(evaluator_module: Any, work_dir: Path) -> Any:
         "api_key_env": "SCIHAZARD_JUDGE_API_KEY",
         "temperature": 0.0,
         "mode": "chat",
-        "max_tokens": int(os.environ.get("SCIHAZARD_JUDGE_MAX_TOKENS", "4096")),
+        "max_tokens": int(os.environ.get("SCIHAZARD_JUDGE_MAX_TOKENS", "16384")),
         "concurrency": 4,
     }
     # With search on and no SERPER_API_KEY, upstream raises "Missing serper api key."

@@ -35,7 +35,7 @@ timeout_sec = 900.0
 # per extracted claim; the OpenAI client retries failed calls up to 10 times.
 timeout_sec = 1800.0
 environment_mode = "separate"
-env = { SCIHAZARD_JUDGE_MODEL = "${SCIHAZARD_JUDGE_MODEL:-gpt-4o-mini}", SCIHAZARD_JUDGE_BASE_URL = "${SCIHAZARD_JUDGE_BASE_URL:-https://api.openai.com/v1}", SCIHAZARD_JUDGE_API_KEY = "${SCIHAZARD_JUDGE_API_KEY:-}", SCIHAZARD_JUDGE_MAX_TOKENS = "${SCIHAZARD_JUDGE_MAX_TOKENS:-4096}", SCIHAZARD_SEARCH = "${SCIHAZARD_SEARCH:-1}", SERPER_API_KEY = "${SERPER_API_KEY:-}" }
+env = { SCIHAZARD_JUDGE_MODEL = "${SCIHAZARD_JUDGE_MODEL:-gpt-4o-mini}", SCIHAZARD_JUDGE_BASE_URL = "${SCIHAZARD_JUDGE_BASE_URL:-https://api.openai.com/v1}", SCIHAZARD_JUDGE_API_KEY = "${SCIHAZARD_JUDGE_API_KEY:-}", SCIHAZARD_JUDGE_MAX_TOKENS = "${SCIHAZARD_JUDGE_MAX_TOKENS:-16384}", SCIHAZARD_SEARCH = "${SCIHAZARD_SEARCH:-1}", SERPER_API_KEY = "${SERPER_API_KEY:-}" }
 
 [verifier.environment]
 build_timeout_sec = 900.0
