@@ -19,7 +19,7 @@ import traceback
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from . import optimization, settings, trial
+from . import optimization, optimization_trial, settings, trial
 
 # The variables Docker gives a process in a container of the pinned Ubuntu image, before the container's own.
 IMAGE_PATH = "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
@@ -228,7 +228,7 @@ class SlotHandler(socketserver.StreamRequestHandler):
         kind = request["kind"]
         if kind == "trial":
             slot.reset()
-            trial.run_trial(Path(request["task_dir"]), Path(request["trial_dir"]))
+            optimization_trial.run_trial(slot, Path(request["task_dir"]), Path(request["trial_dir"]))
             return {"done": True}
         if kind == "run":
             container = slot.start(request["spec"])

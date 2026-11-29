@@ -46,9 +46,11 @@ def prepare_state() -> None:
         directory.chmod(0o700)
 
 
-def prepare(runtime: dict[str, str]) -> None:
+def prepare(providers: dict[str, dict[str, str]]) -> None:
     """The environment upstream's runner gives one_stop.py (agentswe/runners/optimization_native_v1.py), with the
-    evaluator credential file its brokers read: the RUNTIME key and the provider settings they lock on every call."""
+    evaluator credential file its brokers read: the RUNTIME key and the provider settings they lock on every call, and
+    for search tasks the search provider's key, base URL and wire."""
+    runtime = providers["runtime"]
     if runtime["wire"] != "responses":
         raise RuntimeError("upstream's Optimization brokers need a Responses-wire RUNTIME provider")
     provider = {
@@ -57,8 +59,14 @@ def prepare(runtime: dict[str, str]) -> None:
         "AGENTSWE_RUNTIME_EFFORT": runtime["effort"],
         "AGENTSWE_JUDGE_EFFORT": os.environ["AGENTSWE_JUDGE_EFFORT"],
     }
+    search = {}
+    if "search" in providers:
+        search = {"AGENTSWE_SEARCH_API_KEY": providers["search"]["api_key"],
+                  "AGENTSWE_SEARCH_BASE_URL": providers["search"]["base_url"],
+                  "AGENTSWE_SEARCH_WIRE": providers["search"]["wire"].lower()}
     prepare_state()
-    brokers.write_secret(KEYS_DIR, CREDENTIAL_FILE.name, {"AGENTSWE_RUNTIME_API_KEY": runtime["api_key"], **provider})
+    brokers.write_secret(KEYS_DIR, CREDENTIAL_FILE.name,
+                         {"AGENTSWE_RUNTIME_API_KEY": runtime["api_key"], **provider, **search})
     coordination = HOME / "coordination"
     os.environ.update({
         "AGENTSWE_HOME": str(HOME),

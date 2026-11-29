@@ -28,7 +28,7 @@ def main() -> int:
     S / 100. A Builder that ended before the required rounds gets no held-out evaluation and no S upstream, recorded
     here as a reward of 0; an evaluator-side failure exits without a reward instead."""
     providers = brokers.take_providers("runtime")
-    optimization.prepare(providers["runtime"])
+    optimization.prepare(providers)
     adapter, one_stop = optimization.import_upstream()
     run_dir = settings.RUN_DIR
     if not (run_dir / "freeze_manifest.json").is_file():

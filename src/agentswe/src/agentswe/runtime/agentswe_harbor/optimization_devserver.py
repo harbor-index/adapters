@@ -35,7 +35,7 @@ def main() -> None:
     # Only AgentSWECodex sends its model traffic through the builder role broker; other agents bring their own.
     roles = ("runtime", "builder") if os.environ.get("AGENTSWE_BUILDER_API_KEY") else ("runtime",)
     providers = brokers.take_providers(*roles)
-    optimization.prepare(providers["runtime"])
+    optimization.prepare(providers)
     adapter, one_stop = optimization.import_upstream()
     run_dir, benchmark = settings.RUN_DIR, optimization.BENCHMARK
     with contextlib.ExitStack() as stack:
