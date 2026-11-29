@@ -97,7 +97,7 @@ flowchart LR
 ```
 agentswe/
 ├── repository-bug-repair/
-│   ├── task.toml                      # agent 8 h, separate verifier, artifacts, freeze hook
+│   ├── task.toml                      # agent 2 h, separate verifier, artifacts, freeze hook
 │   ├── instruction.md                 # upstream Builder prompt
 │   ├── environment/
 │   │   ├── Dockerfile                 # Builder: task environment (private copy) + /builder-package
@@ -209,8 +209,8 @@ Parity is in progress.
   [Prerequisites](#installation--prerequisites)).
 - **Configuration (both sides):** Builder Codex 0.144.1 with the AgentSWE-Lite catalog and `gpt-6.1-sol` (effort
   `max`); runtime and judge `deepseek-v4.1-flash-1017` (`lite-v1.1` efforts: runtime `high`, judge `max`); formal
-  protocol (10 dev rounds, 6 held-out cases, two cases evaluated at a time) with a 2 h Builder session on both sides
-  (upstream `AGENTSWE_BUILDER_TIMEOUT_SEC=7200`; Harbor `--agent-timeout-multiplier 0.25`).
+  protocol (10 dev rounds, 6 held-out cases, two cases evaluated at a time) with the task's 2 h Builder session on
+  both sides (upstream `AGENTSWE_BUILDER_TIMEOUT_SEC=7200`).
 - **Session limit:** on both sides the Builder session ends at the Harbor agent timeout. Harbor records it as an
   `AgentTimeoutError`, which upstream's Lite protocol accepts as the session limit; the frozen delivery is scored as
   usual.
@@ -280,6 +280,8 @@ A run's score is its held-out mean (0–100) on each task; a parity run's score 
     Candidate step runs as an unprivileged user without new privileges, each step sees only the mounts its compose
     file declares, its network policy applies to its processes, and whatever a Candidate leaves in scratch
     directories is removed when its trial ends.
+  - The Builder session is 2 h, the longest agent budget most Harbor Index tasks use; upstream's formal session is
+    8 h (`--agent-timeout-multiplier 4`), which the paper's numbers use.
   - The verifier runs the held-out cases one at a time (upstream: two at a time). This changes only wall time.
   - Every container that runs per-case jobs (`evaluator`, `evaluator-worker`, the separate verifier) has upstream's
     per-case resources (1 CPU, 4 GB, read from upstream's per-case `task.toml`); the `evaluator` and the verifier get
@@ -291,7 +293,8 @@ A run's score is its held-out mean (0–100) on each task; a parity run's score 
 - **Large environments:** the Builder's environment reaches the verifier as one tarball (`scientific-pdf-translation`
   is about 3.6 GB), so a trial needs several GB of free Docker disk beyond its images.
 - **Variance:** a single build of the same configuration can score very differently; compare means over several runs.
-- **Cost and time:** a formal run is up to 8 h of Builder session plus up to 10 dev evaluations and 6 held-out cases.
+- **Cost and time:** a trial is up to 2 h of Builder session (8 h with `--agent-timeout-multiplier 4`) plus up to 10
+  dev evaluations and 6 held-out cases.
 
 ## Installation / Prerequisites
 

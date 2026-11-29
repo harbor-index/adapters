@@ -5,8 +5,6 @@
 # runtime and judge: deepseek-v4.1-flash-1017; builder role broker: gpt-6.1-sol, effort max.
 jobs_dir: jobs
 n_attempts: 3
-# 2 h Builder session on both sides (the formal session is 8 h).
-agent_timeout_multiplier: 0.25
 n_concurrent_trials: 3
 environment:
   type: docker

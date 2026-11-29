@@ -36,6 +36,9 @@ TRUSTED_BROWSER_FILES = ("runtime-dependencies.manifest.json", "fonts.manifest.j
 EVALUATOR_PACKAGES = "curl strace nftables"
 # Unpacking the Builder environment and the environment digests before the held-out cases.
 VERIFIER_SETUP_SEC = 1800
+# Builder session: 2 h, the longest agent budget of 78 of the 80 Harbor Index v1 tasks (leaderboard runs keep each
+# task's timeout). Upstream's formal session is 8 h (task.json builder_session_sec): --agent-timeout-multiplier 4.
+BUILDER_SESSION_SEC = 7200
 # Memory the evaluator and the verifier keep for upstream's broker stack and phase driver next to their per-case slot.
 BROKER_STACK_MB = 1024
 
@@ -271,7 +274,7 @@ class TaskWriter:
             "COMMIT": UPSTREAM_COMMIT,
             "PROFILE": self.profile,
             "ENV_PREFIX_RELATIVE": self.task.env_prefix.lstrip("/"),
-            "BUILDER_TIMEOUT": f"{float(protocol['builder_session_sec'])}",
+            "BUILDER_TIMEOUT": f"{float(BUILDER_SESSION_SEC)}",
             "VERIFIER_TIMEOUT": f"{float(verifier_timeout)}",
             "MAX_DEV_ROUNDS": str(protocol["max_dev_rounds"]),
             "VERIFIER_ENV": "\n".join(
