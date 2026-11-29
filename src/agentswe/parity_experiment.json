@@ -4,24 +4,26 @@
     "agent": "agentswe-codex@0.144.1",
     "model": "gpt-6.1-sol",
     "date": "2026-11-29",
-    "adapted_benchmark_size": 4,
+    "adapted_benchmark_size": 10,
     "parity_benchmark_size": 3,
-    "number_of_runs": 0,
-    "notes": "In progress. Both sides: Codex 0.144.1 with the AgentSWE-Lite catalog, builder gpt-6.1-sol (effort max), runtime and judge deepseek-v4.1-flash-1017 (lite-v1.1 efforts: runtime high, judge max), formal protocol with a 2 h Builder session. Original side: upstream AgentSWE 6643c739 `agentswe run <task> --builder codex`. Parity tasks (--split parity): database-analytics, scientific-pdf-translation, evidence-grounded-document-qa. Metric: held-out mean score (0-100) per run, averaged over the parity tasks.",
+    "number_of_runs": 3,
+    "notes": "In progress: original side complete, Harbor run 3 pending. Both sides: Codex 0.144.1 with the AgentSWE-Lite catalog, builder gpt-6.1-sol (effort max), runtime and judge deepseek-v4.1-flash-1017 (lite-v1.1 efforts: runtime high, judge max), formal protocol with a 2 h Builder session. Original side: upstream AgentSWE 6643c739 `agentswe run <task> --builder codex`. Parity tasks (--split parity): database-analytics, scientific-pdf-translation, evidence-grounded-document-qa. Metric: held-out mean score (0-100) per run, averaged over the parity tasks.",
     "original_parity_repo": "https://github.com/VectorSpaceLab/AgentSWE/tree/6643c7398b2d7dd58b32b6a3a829e564ab68a23f",
     "adapter_pr": [
       "https://github.com/harbor-index/adapters/pull/60"
     ],
-    "dataset_pr": [],
+    "dataset_pr": [
+      "https://github.com/harbor-framework/harbor-datasets/pull/322"
+    ],
     "parity_pr": [],
     "metrics": [
       {
         "benchmark_name": "AgentSWE",
         "metric": "held-out mean score",
-        "original": "pending",
+        "original": "20.79 ± 15.04",
         "harbor": "pending",
-        "original_runs": [],
-        "harbor_runs": []
+        "original_runs": [12.37, 50.0, 0.0],
+        "harbor_runs": [6.53, 31.83]
       }
     ]
   }

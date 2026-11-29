@@ -207,16 +207,15 @@ Available flags:
 
 ## Comparison with Original Benchmark (Parity)
 
-Parity is in progress.
+Parity is in progress: the original side is complete; Harbor run 3 is pending.
 
 | Agent | Model | Metric | Number of Runs | Dataset Size | Original Benchmark Performance | Harbor Adapter Performance |
 |-------|-------|--------|------------------|--------------|------------------------------|----------------------------|
-| agentswe-codex@0.144.1 | gpt-6.1-sol | held-out mean score | pending | 3 (`db`, `pdf`, `qa`) | pending | pending |
+| agentswe-codex@0.144.1 | gpt-6.1-sol | held-out mean score | 3 | 3 (`db`, `pdf`, `qa`) | 20.79 ± 15.04 | pending |
 
+- **Runs:** original 12.37, 50.00, 0.00; Harbor 6.53, 31.83 (mean over the three tasks of each run's held-out mean).
 - **Tasks:** `database-analytics`, `scientific-pdf-translation` and `evidence-grounded-document-qa` (`--split parity`).
-  `repository-bug-repair` is validated with the oracle and `nop` only: its upstream verifier sandboxes the repository
-  tests with Landlock, which needs Linux 5.13 or newer on the Docker host (see
-  [Prerequisites](#installation--prerequisites)).
+  The other adapted tasks are validated with the oracle and `nop`.
 - **Configuration (both sides):** Builder Codex 0.144.1 with the AgentSWE-Lite catalog and `gpt-6.1-sol` (effort
   `max`); runtime and judge `deepseek-v4.1-flash-1017` (`lite-v1.1` efforts: runtime `high`, judge `max`); formal
   protocol (10 dev rounds, 6 held-out cases, two cases evaluated at a time) with the task's 2 h Builder session on

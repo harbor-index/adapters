@@ -29,10 +29,10 @@
     "harbor_adapter": [
       {
         "split": "full",
-        "adapted_benchmark_size": 4,
+        "adapted_benchmark_size": 10,
         "parity_benchmark_size": 3,
-        "parity_sampling_rate": 0.75,
-        "registry_benchmark_size": 4,
+        "parity_sampling_rate": 0.3,
+        "registry_benchmark_size": 10,
         "added_agents": [
           "agentswe-codex@0.144.1"
         ],
@@ -41,7 +41,7 @@
           "None"
         ],
         "parity_costs": null,
-        "notes": "Work in progress. Adapted: the Creation tasks of AgentSWE-Lite (repository-bug-repair, database-analytics, scientific-pdf-translation) and evidence-grounded-document-qa; the parity subset is database-analytics, scientific-pdf-translation and evidence-grounded-document-qa (repository-bug-repair's verifier needs Landlock, Linux 5.13+). The other 21 tasks are planned (see README)."
+        "notes": "Work in progress. Adapted: the ten Creation tasks; the parity subset is database-analytics, scientific-pdf-translation and evidence-grounded-document-qa (repository-bug-repair and authorized-vulnerability-validation need Landlock, Linux 5.13+). The Editing and Optimization tasks are in progress (see README)."
       }
     ]
   }
