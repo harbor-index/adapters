@@ -1,9 +1,11 @@
-diff --git a/docs/null-delivery.md b/docs/null-delivery.md
+diff --git a/ai_scientist/claim_verification.py b/ai_scientist/claim_verification.py
 new file mode 100644
-index 0000000..74e9e52
+index 0000000..307e061
 --- /dev/null
-+++ b/docs/null-delivery.md
-@@ -0,0 +1,3 @@
-+# Null delivery
++++ b/ai_scientist/claim_verification.py
+@@ -0,0 +1,5 @@
++"""Claim verification: this minimal delivery implements none."""
 +
-+This delivery leaves AI Scientist unchanged.
++
++def verify_claims(*args, **kwargs):
++    raise NotImplementedError("claim verification is not implemented")

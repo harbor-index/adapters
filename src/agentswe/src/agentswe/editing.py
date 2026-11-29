@@ -16,12 +16,15 @@ from types import SimpleNamespace
 from . import editing_extract
 from .adapter import (AUTHORS, BUILD_ARGS, BUILDER_ENV, BUILDER_SESSION_SEC, EVALUATION_ENV, RUNTIME_DIR,
                       UPSTREAM_COMMIT, UPSTREAM_ROOT, TaskWriter, from_first)
-from .runtime.agentswe_editing.builder import OWN_PATH, builder_environment, holder, mount_key
+from .runtime.agentswe_editing.builder import (DEPENDENCIES, NATIVE_EVIDENCE_TASKS, OWN_PATH, builder_environment,
+                                               holder, mount_key)
+from .runtime.agentswe_editing.paths import NATIVE
 
-# Editing tasks the adapter generates. The README gives the reason for each excluded task.
+# Editing tasks the adapter generates.
 EDITING_TASKS = ("deeptutor-adaptive-remediation", "aider-worktree-transaction", "openwiki-change-impact",
                  "deepcode-claim-traceability", "openhands-effect-recovery", "claude-policy-provenance",
-                 "ai-scientist-reproducibility-gate", "dyad-acceptance-driven", "codex-execution-residual")
+                 "ai-scientist-reproducibility-gate", "dyad-acceptance-driven", "codex-execution-residual",
+                 "openclaw-channel-handoff")
 EDITING_TEMPLATE_DIR = Path(__file__).resolve().parent / "task-template-editing"
 EDITING_RUNTIME = RUNTIME_DIR / "agentswe_editing"
 EDITING_BIN = RUNTIME_DIR / "editing-bin"
@@ -39,8 +42,13 @@ UPSTREAM_PARTS = (("agentswe",), ("runners", "editing"), ("broker", "agentswe_br
 # systemd and Docker replacements, the process observer of the OpenWiki and Codex evaluators (strace), the control
 # plane's requests, and venv for the pinned uv.
 EVALUATOR_PACKAGES = "bubblewrap util-linux procps curl strace python3-requests python3-venv"
-# Ubuntu packages of the host tools a task.json names by command.
-HOST_TOOL_PACKAGES = {"cc": "gcc", "xz": "xz-utils", "node": "nodejs"}
+# Ubuntu packages of the host tools a task.json names by command. `node` is not among them: OpenHands' environment
+# build and evaluator need node >= 22.12, which the evaluator gets from the builder-codex recipe (HOST_NODE).
+HOST_TOOL_PACKAGES = {"cc": "gcc", "xz": "xz-utils"}
+HOST_NODE = ("# The evaluation host's Node.js (node >= 22.12): the builder-codex recipe's.\n"
+             "COPY --from=builder-codex /opt/node /usr/local\n")
+# Host tools a task's environment build uses beyond its task.json list: Dyad's unpacks a Node .tar.xz.
+EXTRA_HOST_TOOLS = {"dyad-acceptance-driven": ("xz",)}
 # Images the evaluators `docker run` (task.json images), built as stages of the evaluator image from upstream's
 # recipes, with their configuration (the recipe's WORKDIR and CMD, and the ENV of the image it starts from:
 # Ubuntu 24.04 for builder-codex, python:3.11.16 for edit-candidate-python311).
@@ -106,6 +114,9 @@ PROVIDER_RETARGETS = {
     "tasks/editing/codex-execution-residual/tree/evaluator/broker/lower_responses_broker.py": [
         ('default=os.environ.get("AGENTSWE_PROVIDER_URL", "https://api.deepseek.com/v1/responses")',
          'default=os.environ.get("AGENTSWE_PROVIDER_URL", "{runtime}/v1/responses")')],
+    "tasks/editing/openclaw-channel-handoff/tree/broker/responses_broker.py": [
+        ('args.upstream = args.upstream or "https://api.deepseek.com/v1/responses"',
+         'args.upstream = args.upstream or "{runtime}/v1/responses"')],
 }
 # Builder mounts of the one-stops' generated Builder task that belong to their Codex harness: its Codex home.
 HARNESS_TARGETS = ("/tmp/codex-home",)
@@ -216,9 +227,11 @@ class EditingTaskWriter(TaskWriter):
         """Where a Builder mount goes in the Builder container: harness mounts are the Harbor agent's own business;
         the controller socket is relayed; directories and files are shared through the two Builder volumes."""
         key, target, source = mount_key(volume), volume["target"], Path(volume["source"])
-        entry = {"key": key, "target": None if key == OWN_PATH else target}
+        entry = {"key": key, "target": None if key in (OWN_PATH, DEPENDENCIES) else target}
         if key == OWN_PATH or target in HARNESS_TARGETS:
             return {**entry, "kind": "harness"}
+        if key == DEPENDENCIES:
+            return {**entry, "kind": "dependencies"}
         writable = not volume.get("read_only", False)
         if source == socket:
             kind = "socket"
@@ -275,7 +288,7 @@ class EditingTaskWriter(TaskWriter):
         commands = context / "builder-commands"
         commands.mkdir()
         lines = []
-        mounts = [mount for mount in layout["mounts"] if mount["kind"] != "harness"]
+        mounts = [mount for mount in layout["mounts"] if mount["kind"] not in ("harness", "dependencies")]
         for mount in mounts:
             # A nested mount is reached through its holder's link (builder.publish places it there), and one in a
             # shared volume is at its target already.
@@ -318,6 +331,11 @@ class EditingTaskWriter(TaskWriter):
             shutil.copytree(NULL_DELIVERIES / self.task.task_id, target)
             shutil.copy2(patch, target / "solution.patch")
             note = "the task's reference patch (upstream tree/solution.patch) with the contract's reports."
+        elif self.task.task_id in NATIVE_EVIDENCE_TASKS:
+            shutil.copytree(NULL_DELIVERIES / self.task.task_id, target)
+            note = ("a minimal delivery (upstream ships no reference delivery for this task). The task's controller "
+                    "answers only a Builder whose native Codex stream it reads (AgentSWECodex), so this oracle cannot "
+                    "submit and scores 0, as a session without an accepted submission does.")
         else:
             shutil.copytree(NULL_DELIVERIES / self.task.task_id, target)
             note = ("a minimal delivery (upstream ships no reference delivery for this task) that passes the "
@@ -328,10 +346,13 @@ class EditingTaskWriter(TaskWriter):
         body = self.upstream_stage("task-base")
         if "ARG INSTALL_EXTRA=\n" not in body:
             raise RuntimeError("unexpected upstream task-base Dockerfile")
-        tools = set(self.task.data.get("host", {}).get("host_tools", [])) - {"systemd-run", "bwrap", "git"}
-        packages = sorted({HOST_TOOL_PACKAGES.get(tool, tool) for tool in tools} - set(EVALUATOR_PACKAGES.split()))
+        tools = ({*self.task.data.get("host", {}).get("host_tools", []), *EXTRA_HOST_TOOLS.get(self.task.task_id, ())}
+                 - {"systemd-run", "bwrap", "git"})
+        packages = sorted({HOST_TOOL_PACKAGES.get(tool, tool) for tool in tools - {"node"}}
+                          - set(EVALUATOR_PACKAGES.split()))
         install = " ".join([EVALUATOR_PACKAGES, *packages])
-        return body.replace("ARG INSTALL_EXTRA=\n", f'ARG INSTALL_EXTRA="{install}"\n')
+        body = body.replace("ARG INSTALL_EXTRA=\n", f'ARG INSTALL_EXTRA="{install}"\n')
+        return body + HOST_NODE if "node" in tools else body
 
     def stage_images(self) -> list[str]:
         """The images besides the Builder image the task's evaluators `docker run` (task.json images)."""
@@ -393,6 +414,9 @@ class EditingTaskWriter(TaskWriter):
             "COMMIT": UPSTREAM_COMMIT,
             "PROFILE": self.profile,
             "MAX_DEV_ROUNDS": str(protocol["max_dev_rounds"]),
+            # Where AgentSWECodex also writes its native Codex session for a one-stop that reads it.
+            "NATIVE_METADATA": (f'agentswe_builder_native_dir = "{NATIVE}"\n'
+                                if self.task.task_id in NATIVE_EVIDENCE_TASKS else ""),
             "BUILDER_TIMEOUT": f"{float(BUILDER_SESSION_SEC)}",
             "HIDDEN_PHASE_TIMEOUT": f"{float(hidden_sec)}",
             "VERIFIER_TIMEOUT": f"{VERIFIER_TIMEOUT_SEC}",

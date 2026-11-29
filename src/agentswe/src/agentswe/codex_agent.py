@@ -50,6 +50,9 @@ class AgentSWECodex(ProviderCodex):
 
     options_model = AgentSWECodexOptions
     _session_stopped = False
+    # The task's agentswe_builder_native_dir: a one-stop that reads the Builder's native Codex session (OpenClaw)
+    # gets the stream and the sessions there too.
+    _native_dir: str | None = None
 
     @staticmethod
     def name() -> str:
@@ -72,6 +75,7 @@ class AgentSWECodex(ProviderCodex):
         # Upstream runs the Optimization Builder with ResumableCodex and the Creation Builder with one turn.
         task = environment.environment_dir.parent / "task.toml"
         metadata = tomllib.loads(task.read_text(encoding="utf-8"))["metadata"]
+        self._native_dir = metadata.get("agentswe_builder_native_dir")
         if metadata["agentswe_family"] == "optimization":
             await self._run_resumable(instruction, environment, metadata["agentswe_max_dev_rounds"])
         else:
@@ -147,9 +151,11 @@ class AgentSWECodex(ProviderCodex):
         model = self.model_name.split("/")[-1]
         codex_home = self._REMOTE_CODEX_HOME
         logs_dir = self.environment_logs_dir.as_posix()
+        # Where the Codex stream and sessions go: the logs directory, and the task's native directory if it has one.
+        copies = [logs_dir, *([self._native_dir] if self._native_dir else [])]
         env = {"CODEX_HOME": codex_home.as_posix()}
         await self._ensure_agent_owned_dir(environment, codex_home)
-        await self.exec_as_agent(environment, command=f"mkdir -p {shlex.quote(logs_dir)}", env=env)
+        await self.exec_as_agent(environment, command="mkdir -p " + " ".join(map(shlex.quote, copies)), env=env)
         with tempfile.TemporaryDirectory(prefix="agentswe-codex-") as tmp:
             catalog = (codex_home / "models.json").as_posix()
             self._generate_config(model, catalog, Path(tmp))
@@ -157,7 +163,7 @@ class AgentSWECodex(ProviderCodex):
             await self._upload_agent_owned_file(environment, Path(tmp) / "model_catalog.json", catalog)
 
         cli_flags = self.build_cli_flags()
-        output = shlex.quote(f"{logs_dir}/{self._OUTPUT_FILENAME}")
+        output = " ".join(shlex.quote(f"{directory}/{self._OUTPUT_FILENAME}") for directory in copies)
         if self._resume:
             sessions = shlex.quote(f"{logs_dir}/sessions")
             await self.exec_as_agent(
@@ -192,9 +198,10 @@ class AgentSWECodex(ProviderCodex):
                     command=(
                         f"mkdir -p {shlex.quote(logs_dir)}\n"
                         'if [ -d "$CODEX_HOME/sessions" ]; then\n'
-                        f"  rm -rf {shlex.quote(logs_dir + '/sessions')}\n"
-                        f'  cp -R "$CODEX_HOME/sessions" {shlex.quote(logs_dir + "/sessions")}\n'
-                        "fi"
+                        + "".join(f"  rm -rf {shlex.quote(directory + '/sessions')}\n"
+                                  f'  cp -R "$CODEX_HOME/sessions" {shlex.quote(directory + "/sessions")}\n'
+                                  for directory in copies)
+                        + "fi"
                     ),
                     env=env,
                     timeout_sec=60,

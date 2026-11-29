@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import stat
 import time
 
 from . import paths
@@ -15,6 +16,12 @@ def main() -> None:
     paths.SESSION_ENDED.write_text(json.dumps({"ended_at": time.time()}) + "\n", encoding="utf-8")
     while not paths.UNIT_EXIT.exists():
         time.sleep(POLL_SEC)
+    # Harbor copies the finished run to the host as an unprivileged user (the trial's artifacts, which also reach the
+    # separate verifier); that copy cannot fill a directory the freeze made read-only (DeepCode's frozen candidate).
+    for directory in (paths.RUNS, *paths.RUNS.rglob("*")):
+        mode = directory.lstat().st_mode
+        if stat.S_ISDIR(mode) and not mode & stat.S_IWUSR:
+            directory.chmod(stat.S_IMODE(mode) | stat.S_IWUSR)
     print(paths.UNIT_EXIT.read_text(encoding="utf-8").strip())
 
 

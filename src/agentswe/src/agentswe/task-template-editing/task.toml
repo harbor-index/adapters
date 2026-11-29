@@ -21,7 +21,7 @@ agentswe_tier = "{{TIER}}"
 agentswe_lite = {{LITE}}
 agentswe_profile = "{{PROFILE}}"
 agentswe_max_dev_rounds = {{MAX_DEV_ROUNDS}}
-upstream_repo = "https://github.com/VectorSpaceLab/AgentSWE"
+{{NATIVE_METADATA}}upstream_repo = "https://github.com/VectorSpaceLab/AgentSWE"
 upstream_commit = "{{COMMIT}}"
 
 [agent]

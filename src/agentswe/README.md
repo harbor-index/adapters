@@ -132,7 +132,9 @@ flowchart LR
   `[[verifier.collect]]` hook tells the one-stop, which then freezes, runs the held-out cases and the finalizer.
 - **Reward:** the separate verifier reads the run's `formal_aggregation.json` (Result / 100). A Builder session that
   ends without an accepted submission scores 0 (the protocol's rule); any other run without a published Result
-  withholds the score.
+  withholds the score. The run directory reaches the verifier as the trial's artifacts; once the Result is
+  published, the evaluator makes the directories its freeze left read-only (`deepcode`'s frozen candidate)
+  owner-writable, so that Harbor's unprivileged copy can fill them.
 
 ### Optimization family
 
@@ -542,6 +544,10 @@ A run's score is its held-out mean (0–100) on each task; a parity run's score 
     setup renders where a tree pins one is the id the sidecar's `docker` reports. The environments upstream's
     generic setup builds before the task's setup hook (`aider`'s Python 3.11 venv, `ai-scientist`'s compiler runtime)
     are stages of the sidecar image too, from upstream's `env.Dockerfile` or the env's export recipe.
+  - The host tools a task's `task.json` names are Ubuntu packages of the sidecar image, with two exceptions:
+    `openhands` needs node >= 22.12 (Ubuntu's is 18), so its sidecar gets the builder-codex recipe's Node 24.6.0;
+    `dyad`'s environment build unpacks a Node `.tar.xz`, so its sidecar also gets `xz-utils`, which its `task.json`
+    does not name.
   - The Builder is the Harbor trial's agent instead of a Harbor trial the one-stop starts with its own Codex harness
     (`agentswe_codex_resume:CodexResume`), direct provider credential and loopback egress relay. The one-stop's
     Builder run is replaced by one that publishes the Builder task to `main` and returns when Harbor's agent phase
@@ -551,7 +557,15 @@ A run's score is its held-out mean (0–100) on each task; a parity run's score 
     bound to the Harbor agent session: feedback bytes, socket-write receipts, acknowledgements, product changes and
     replays are checked as upstream checks them; the checks that read the Codex rollout (thread identity, CLI
     version, model and effort, terminal event, the model-authored submit command) are not, so any Harbor agent can
-    be the Builder.
+    be the Builder. `openclaw` keeps upstream's checks, because its held-out suite verifies the rollout again in a
+    process of its own: its controller answers only a Builder whose live Codex stream it reads, so its Builder is
+    `AgentSWECodex` with `-m deepseek-flash` (effort `max`, Codex 0.144.1). The agent also writes its stream and
+    sessions to the native directory the task's metadata names (`agentswe_builder_native_dir`), which the evaluator
+    binds where upstream's Builder trial keeps them (`<jobs_dir>/<job>/<trial>/agent`); a Builder session that the
+    agent timeout cuts has no terminal event, so its score is withheld, as upstream's at its 5 h limit.
+  - `openclaw`'s Builder task mounts the prewarmed `node_modules` of its environment read-only into the writable
+    worktree, one per package. The Builder container gets them copied into the worktree instead, so they resolve
+    as they do under the bind mounts but are writable.
   - The task trees send the lower agent's and the Result judge's requests to the official DeepSeek API, a constant
     in their brokers; as upstream's `broker/README.md` describes, these constants point at the runtime and judge
     role brokers, which listen on the sidecar's loopback under the name `agentswe-brokers` and hold the provider
