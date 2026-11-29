@@ -123,7 +123,8 @@ flowchart LR
   starts, once the baseline is done, so environment start includes it.
 - **Early exit:** a Builder whose session ends before the fifth accepted submission gets no held-out evaluation, as
   upstream; upstream reports no S for such a run (status `builder_exited_before_required_dev_rounds`), and the task
-  records a reward of 0 with that status in `agentswe_result.json`.
+  records a reward of 0 with that status in `agentswe_result.json`. A Builder whose final workspace is not the frozen
+  candidate ends the run with an error as upstream: the score is withheld.
 - **Session limit:** the agent timeout is upstream's formal Builder session, 16 h (`builder_session_sec` in upstream's
   `task.json`; the Creation tasks keep 2 h), because the dev evaluations count against the session (for the starter in
   our oracle runs: 11–23 min each on `tau3`, 11–15 min on `pinch`, 25–27 min on `browsecomp`; 82 min for a Builder's

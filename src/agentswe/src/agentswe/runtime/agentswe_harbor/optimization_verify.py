@@ -26,7 +26,8 @@ def main() -> int:
     """Upstream one_stop.main after the Builder exits: a delivery frozen after the required dev rounds and the
     starter are both evaluated on the held-out cases (the initial-test, then the candidate-test phase). The reward is
     S / 100. A Builder that ended before the required rounds gets no held-out evaluation and no S upstream, recorded
-    here as a reward of 0; an evaluator-side failure exits without a reward instead."""
+    here as a reward of 0; an evaluator-side failure, or a Builder workspace that is not the frozen candidate, exits
+    without a reward instead."""
     providers = brokers.take_providers("runtime")
     optimization.prepare(providers)
     adapter, one_stop = optimization.import_upstream()
@@ -45,12 +46,13 @@ def main() -> int:
     frozen_path, frozen_digest = Path(frozen["path"]), str(frozen["digest"])
     if adapter.tree_digest(frozen_path) != frozen_digest:
         raise SystemExit("the frozen submission changed between freeze and verification")
+    # Upstream ends a run whose Builder left a workspace other than the frozen candidate with an error and no S.
     builder = adapter.read_json(BUILDER_VERIFIER_DIR / "builder_contract.json")
-    if builder.get("valid") is not True or builder.get("submission_digest") != frozen_digest:
-        # Upstream ends the run with an error and no S: the workspace the session left is not the frozen candidate.
-        write_result({"reward": 0.0, "S": None, "status": "builder_workspace_differs_from_frozen_submission",
-                      "builder_contract": builder, "freeze": frozen, "leaderboard_eligible": False})
-        return 0
+    if builder.get("valid") is not True:
+        raise SystemExit("A frozen candidate exists but the Builder final workspace contract is invalid")
+    if builder.get("submission_digest") != frozen_digest:
+        raise SystemExit("Builder modified /workspace/submission after the controller froze it; "
+                         "the run violates the freeze protocol")
     benchmark = optimization.BENCHMARK
     contract = adapter.benchmark_contract(benchmark)
     benchmark_digest = adapter.tree_digest(benchmark)
