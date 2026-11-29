@@ -8,7 +8,7 @@ DEFAULT_OUTPUT_DIR = Path(__file__).resolve().parents[4] / "datasets" / "agentsw
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Generate Harbor tasks from AgentSWE Creation tasks.")
+    parser = argparse.ArgumentParser(description="Generate Harbor tasks from AgentSWE Creation and Optimization tasks.")
     parser.add_argument("--output-dir", type=Path, default=DEFAULT_OUTPUT_DIR, help="Directory to write generated tasks")
     parser.add_argument("--limit", type=int, default=None, help="Generate only the first N tasks")
     parser.add_argument("--overwrite", action="store_true", help="Overwrite existing tasks")

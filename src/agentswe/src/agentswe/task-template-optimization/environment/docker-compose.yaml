@@ -1,0 +1,47 @@
+x-agentswe-build-args: &build-args
+{{BUILD_ARGS}}
+
+services:
+  # Upstream starts the Builder after the dev controller has evaluated the starter (the baseline).
+  main:
+    platform: linux/amd64
+    build:
+      args: *build-args
+    depends_on:
+      evaluator:
+        condition: service_healthy
+    volumes:
+      - agentswe-submission:/workspace/submission
+      - agentswe-controller:/run/agentswe-controller
+      - agentswe-runtime:{{RUNTIME_PREFIX}}:ro
+
+  # Upstream's host-side controller (one_stop.py: DevController, baseline, freeze) and the builder broker. It holds
+  # the dev cases, the evaluator assets and the provider keys; the Builder reaches it only through
+  # submit_dev_candidate and the builder broker. Upstream's per-case jobs and native evaluations run in the slot
+  # services, as many at a time as upstream runs them (runner_config n_concurrent).
+  evaluator:
+    platform: linux/amd64
+    build:
+      context: ./evaluator
+      args: *build-args
+    depends_on:{{SLOT_NAMES}}
+    cpus: {{CASE_CPUS}}
+    mem_limit: {{CASE_MEMORY}}
+    environment:
+{{EVALUATOR_ENV}}
+    volumes:
+      - agentswe-submission:/workspace/submission
+      - agentswe-state:/var/agentswe
+      - agentswe-controller:/run/agentswe-controller
+    healthcheck:
+      test: ["CMD", "test", "-f", "/var/agentswe/ready"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: {{BASELINE_SEC}}s{{SLOTS}}
+
+volumes:
+  agentswe-submission:
+  agentswe-controller:
+  agentswe-runtime:
+  agentswe-state:
