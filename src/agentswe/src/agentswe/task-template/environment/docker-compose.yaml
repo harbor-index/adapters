@@ -21,7 +21,7 @@ services:
       context: ./evaluator
       args: *build-args
     depends_on:
-      - main{{EVALUATOR_CAPS}}
+      - main{{EVALUATOR_OPTIONS}}
     # Upstream's per-case job resources, plus room for the broker stack and dev controller.
     cpus: {{CASE_CPUS}}
     mem_limit: {{EVALUATOR_MEMORY}}
@@ -42,16 +42,16 @@ services:
       args: *build-args
     command: ["python3", "-m", "agentswe_harbor.worker"]
     depends_on:
-      - evaluator{{EVALUATOR_CAPS}}
+      - evaluator{{EVALUATOR_OPTIONS}}
     # Upstream's per-case job resources.
     cpus: {{CASE_CPUS}}
     mem_limit: {{CASE_MEMORY}}
     volumes:
       - agentswe-state:/var/agentswe
-      - agentswe-env:/var/agentswe/builder-env:ro
+      - agentswe-env:/var/agentswe/builder-env:ro{{SLOT_SERVICES}}
 
 volumes:
   agentswe-submission:
   agentswe-env:
   agentswe-controller:
-  agentswe-state:
+  agentswe-state:{{SLOT_NETWORKS}}

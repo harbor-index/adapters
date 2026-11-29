@@ -29,7 +29,7 @@ def main() -> None:
     roles = ("runtime", "judge", "builder") if os.environ.get("AGENTSWE_BUILDER_API_KEY") else ("runtime", "judge")
     # Before settings.prepare() points the judge variables at the judge broker.
     providers = brokers.take_providers(*roles)
-    settings.prepare()
+    settings.prepare("evaluator")
     adapter, one_stop = settings.import_upstream()
     log_dir = settings.RUN_DIR / "brokers"
     with contextlib.ExitStack() as stack:

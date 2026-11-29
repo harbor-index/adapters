@@ -29,6 +29,9 @@ SUPPORTED_TASKS = (
     "schema-guided-web-extraction",
     "formal-theorem-proving",
     "authorized-vulnerability-validation",
+    "web-research-report",
+    "document-to-editable-pptx",
+    "desktop-gui-automation",
 )
 # The parity subset. repository-bug-repair and authorized-vulnerability-validation sandbox per-case code with Landlock,
 # which needs Linux 5.13+ on the Docker host.
@@ -82,6 +85,16 @@ BUILDER_ENV = {
     "AGENTSWE_BUILDER_MODEL": None,
     "AGENTSWE_BUILDER_EFFORT": "xhigh",
 }
+# The search API of tasks with the search service (a Serper-compatible API), reached only through the search broker.
+SEARCH_ENV = {
+    "AGENTSWE_SEARCH_BASE_URL": "https://google.serper.dev",
+    "AGENTSWE_SEARCH_API_KEY": None,
+}
+# Upstream's per-run search front answers to this name; in the evaluator images it is a loopback service (trial.py).
+SEARCH_HOST = "search.example.com"
+# Candidate services that upstream runs in containers of their own run in slot containers (runtime slot.py), by kind
+# with the names they are called by: the GUI Candidate, and its trusted GUI service with the model relay.
+SLOT_TASKS = {"desktop-gui-automation": {"candidate": (), "gui": ("gui-control", "model-relay")}}
 
 
 @dataclass(frozen=True)
@@ -207,15 +220,25 @@ class TaskWriter:
         self.render("environment/docker-compose.yaml", {
             "BUILD_ARGS": self.yaml_mapping(BUILD_ARGS, 2),
             "ENV_PREFIX": self.task.env_prefix,
-            "EVALUATOR_CAPS": self.evaluator_caps(),
-            "EVALUATOR_ENV": self.yaml_mapping(EVALUATION_ENV | BUILDER_ENV, 6),
+            "EVALUATOR_OPTIONS": self.evaluator_options(),
+            "EVALUATOR_ENV": self.yaml_mapping(EVALUATION_ENV | BUILDER_ENV | self.search_env(), 6),
             "CASE_CPUS": str(cpus),
             "CASE_MEMORY": f"{memory_mb}m",
             "EVALUATOR_MEMORY": f"{memory_mb + BROKER_STACK_MB}m",
+            **self.slots({"evaluator": "evaluator", "worker": "evaluator-worker"},
+                         "      context: ./evaluator\n      args: *build-args",
+                         ("agentswe-state:/var/agentswe", "agentswe-env:/var/agentswe/builder-env:ro")),
         })
+        slots = self.slots({"verifier": "main"}, "      context: .\n      args:\n" + self.yaml_mapping(BUILD_ARGS, 8),
+                           ("agentswe-state:/var/agentswe",))
+        if slots["SLOT_SERVICES"]:
+            # The verifier's state lives in a volume that its slot containers share.
+            slots["SLOT_SERVICES"] = "\n    volumes:\n      - agentswe-state:/var/agentswe" + slots["SLOT_SERVICES"]
+            slots["SLOT_NETWORKS"] += "\n\nvolumes:\n  agentswe-state:"
         self.render("tests/docker-compose.yaml", {
             "BUILD_ARGS": self.yaml_mapping(BUILD_ARGS, 8),
-            "EVALUATOR_CAPS": self.evaluator_caps(),
+            "EVALUATOR_OPTIONS": self.evaluator_options(),
+            **slots,
         })
         self.render("task.toml", self.toml_values(one_stop))
         # Upstream's Builder prompt, unchanged.
@@ -422,6 +445,12 @@ class TaskWriter:
     def has_fontconfig(self) -> bool:
         return "/fontconfig-" in (self.task.root / "env" / "conda-explicit.txt").read_text(encoding="utf-8")
 
+    def has_browsers(self) -> bool:
+        """The env's post-build installs Playwright browsers into its browsers/ (desktop-gui-automation)."""
+        post_build = self.task.root / "env" / "post-build.sh"
+        return post_build.is_file() and 'PLAYWRIGHT_BROWSERS_PATH="$PREFIX/browsers"' in post_build.read_text(
+            encoding="utf-8")
+
     def builder_service(self, one_stop, runtime_contract, public: Path) -> dict:
         """Upstream's Builder service (one_stop.builder_compose, then runtime_contract.prepare_compose), computed
         against a probe that has what prepare_compose reads from the environment: bin/pip's shebang, lib/,
@@ -431,6 +460,8 @@ class TaskWriter:
             (probe / "bin").mkdir(parents=True)
             (probe / "lib").mkdir()
             (probe / "bin" / "pip").write_text(f"#!{self.task.env_prefix}/bin/python\n", encoding="utf-8")
+            if self.has_browsers():
+                (probe / "browsers").mkdir()
             if self.has_fontconfig():
                 (probe / "etc" / "fonts").mkdir(parents=True)
                 (probe / "etc" / "fonts" / "fonts.conf").write_text("", encoding="utf-8")
@@ -452,7 +483,7 @@ class TaskWriter:
                      context / "submit_dev_candidate.upstream")
         service = self.builder_service(one_stop, runtime_contract, public)
         prefix = self.task.env_prefix
-        checks = [f"test -d {prefix}/lib", f"test ! -e {prefix}/browsers",
+        checks = [f"test -d {prefix}/lib", f"test {'-d' if self.has_browsers() else '! -e'} {prefix}/browsers",
                   f"test {'-f' if self.has_fontconfig() else '! -e'} {prefix}/etc/fonts/fonts.conf"]
         links = [f"mkdir -p {Path(alias).parent} && ln -s {prefix} {alias}"
                  for alias in service["aliases"] if alias != prefix]
@@ -474,13 +505,40 @@ class TaskWriter:
         environment = tomllib.loads(one_stop.adapter.candidate_task_toml(case))["environment"]
         return environment["cpus"], environment["memory_mb"]
 
-    def evaluator_caps(self) -> str:
+    def slots(self, owners: dict[str, str], build: str, volumes: tuple[str, ...]) -> dict[str, str]:
+        """Compose services of the slot containers: one per kind for each container that runs per-case jobs (owner,
+        and the service it depends on), from the evaluator image, each owner's on an internal network of its own."""
+        kinds = SLOT_TASKS.get(self.task.task_id)
+        if not kinds:
+            return {"SLOT_SERVICES": "", "SLOT_NETWORKS": ""}
+        services, networks = "", ""
+        for owner, depends in owners.items():
+            network = f"slots-{owner}"
+            networks += f"\n  {network}:\n    internal: true"
+            for kind, aliases in kinds.items():
+                attach = (f"\n      {network}:\n        aliases:" + "".join(f"\n          - {alias}" for alias in aliases)
+                          if aliases else f"\n      - {network}")
+                services += (
+                    f"\n\n  {owner}-{kind}:\n    platform: linux/amd64\n    build:\n{build}"
+                    f'\n    command: ["python3", "-m", "agentswe_harbor.slot", "{owner}-{kind}"]'
+                    f"\n    init: true\n    pids_limit: 512\n    depends_on:\n      - {depends}\n    networks:{attach}"
+                    "\n    volumes:" + "".join(f"\n      - {volume}" for volume in volumes)
+                )
+        return {"SLOT_SERVICES": services, "SLOT_NETWORKS": "\n\nnetworks:" + networks}
+
+    def search_env(self) -> dict[str, str | None]:
+        return SEARCH_ENV if "search" in self.task.data.get("services", []) else {}
+
+    def evaluator_options(self) -> str:
         """NET_ADMIN for the per-case network policies (trial.py); upstream's Candidate verifier traces the repair
-        worker (strace) only where task.json asks for it."""
+        worker (strace) only where task.json asks for it; the search front's name for tasks with search."""
         caps = ["NET_ADMIN"]
         if "strace" in self.task.data.get("host", {}).get("host_tools", []):
             caps.append("SYS_PTRACE")
-        return "\n    cap_add:" + "".join(f"\n      - {cap}" for cap in caps)
+        options = "\n    cap_add:" + "".join(f"\n      - {cap}" for cap in caps)
+        if self.search_env():
+            options += f'\n    extra_hosts:\n      - "{SEARCH_HOST}:127.0.0.1"'
+        return options
 
     def write_evaluator_context(self, context: Path, env_stages: str, hidden: bool) -> None:
         upstream_task = context / "upstream" / "tasks" / self.task.family / self.task.task_id
