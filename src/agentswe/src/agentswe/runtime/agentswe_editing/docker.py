@@ -17,15 +17,15 @@ from .paths import RUNTIME
 # containers of bubblewrap: each one gets new PID, IPC, UTS and cgroup namespaces, the image's root and the run's
 # bind mounts in a mount namespace of its own, its environment, its network mode, Docker's default capability set
 # and a cgroup of its own (under its --cgroup-parent slice, as systemd's cgroup driver places it) for its resource
-# limits. Images resolve to root filesystems in the evaluator image (images.json next to this package: tag -> id,
-# root, top-level entries, workdir, cmd, env). Commands: run, create, start [-a], inspect, image inspect, ps, rm,
-# stop, kill, stats; networks host and none; bind mounts (-v, --mount type=bind), --tmpfs, -e, --label, --cap-add,
-# --cap-drop, --read-only, --memory, --memory-swap, --cpus, --pids-limit, --cidfile, --cgroup-parent. No pulls,
-# builds, bridge networks, published ports or non-root --user. The container's cgroup subtree must be delegated
-# first (cgroups.delegate).
+# limits. Images resolve to root filesystems in the evaluator image (images.json next to this package, or the table
+# AGENTSWE_DOCKER_IMAGES names: tag -> id, root, top-level entries, workdir, cmd, env). Commands: run, create,
+# start [-a], inspect, image inspect, ps, rm, stop, kill, stats; networks host and none; bind mounts (-v, --mount
+# type=bind), --tmpfs, -e, --label, --cap-add, --cap-drop, --read-only, --memory, --memory-swap, --cpus,
+# --pids-limit, --cidfile, --cgroup-parent. No pulls, builds, bridge networks, published ports or non-root --user.
+# The container's cgroup subtree must be delegated first (cgroups.delegate).
 STATE = Path("/run/agentswe-docker")
 CGROUP = cgroups.ROOT / "docker"
-IMAGES = json.loads((RUNTIME / "images.json").read_text(encoding="utf-8"))
+IMAGES = json.loads(Path(os.environ.get("AGENTSWE_DOCKER_IMAGES", RUNTIME / "images.json")).read_text(encoding="utf-8"))
 BWRAP = "/usr/bin/bwrap"
 DEFAULT_PATH = "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
 DEFAULT_CAPS = ("CAP_CHOWN", "CAP_DAC_OVERRIDE", "CAP_FOWNER", "CAP_FSETID", "CAP_KILL", "CAP_SETGID", "CAP_SETUID",
