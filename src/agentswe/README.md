@@ -169,7 +169,7 @@ agentswe/
     │   └── evaluator/                 # upstream setup and formal run; systemd, docker and Builder replacements
     ├── solution/
     │   ├── solve.sh                   # submits the delivery through the dev controller
-    │   └── delivery/                  # upstream reference delivery, or a null delivery
+    │   └── delivery/                  # upstream reference delivery, or a minimal delivery
     └── tests/
         ├── Dockerfile                 # separate verifier: reads the run's Result
         ├── docker-compose.yaml
@@ -215,7 +215,7 @@ src/agentswe/
     │   └── editing-bin/               # systemd-run, systemctl, docker and harbor commands of the Editing sidecar
     ├── editing.py                     # EditingTaskWriter: Builder task, sidecar, verifier, solution
     ├── editing_extract.py             # writes a task's Builder task with its one-stop (no site-packages)
-    ├── editing-deliveries/            # null deliveries of the Editing tasks without a reference delivery
+    ├── editing-deliveries/            # minimal deliveries of the Editing tasks without a reference delivery
     ├── task-template/
     └── task-template-editing/
 ```
@@ -338,10 +338,12 @@ A run's score is its held-out mean (0–100) on each task; a parity run's score 
   `solution/solve.sh` delivers a valid null agent; the oracle run checks that the pipeline (freeze, Candidate job,
   deterministic gates, Result judge) runs without exceptions and scores it 0. For an Editing task, `solve.sh` submits
   upstream's reference delivery where the task ships one (`deeptutor`: `tree/delivery`; `dyad`: the reference
-  `tree/solution.patch`, with the two reports its delivery contract requires), and otherwise a null delivery (the
-  fixed entry points the delivery contract requires, doing nothing), through the dev controller like any Builder.
-  `deeptutor`'s reference
-  delivery (`tree/delivery`, which upstream says claims no formal score) scores 0, as it does upstream: its
+  `tree/solution.patch`, with the two reports its delivery contract requires), and otherwise a minimal delivery
+  (what the delivery contract and the submission gate require, implementing nothing; `deepcode`'s runs its pytest
+  verification with the product's interpreter, as the gate's own tests require), through the dev controller like
+  any Builder, so the oracle run goes through an accepted round, the freeze, the held-out cases and the judge.
+  `deeptutor`'s reference delivery (`tree/delivery`, which upstream says claims no formal score) scores 0, as it
+  does upstream: its
   `mastery_remediation_status` tool requires a `topic_id`, which the release contract makes optional, and the case
   fixtures' first call omits it, so every case ends as a Candidate failure (`candidate_zero`).
 - <a id="task-coverage"></a>**Task coverage:** the Creation family and the Editing tasks marked adapted are adapted;

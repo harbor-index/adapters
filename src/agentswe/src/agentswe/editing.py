@@ -307,8 +307,8 @@ class EditingTaskWriter(TaskWriter):
 
     def write_solution(self) -> None:
         """The task's reference delivery where upstream ships one (tree/delivery, or a reference tree/solution.patch
-        with the delivery contract's two reports), else a null delivery: the fixed entry points the delivery
-        contract requires, doing nothing."""
+        with the delivery contract's two reports), else a minimal delivery: what the delivery contract and the
+        submission gate require, doing nothing else."""
         reference, patch = self.task.root / "tree" / "delivery", self.task.root / "tree" / "solution.patch"
         target = self.destination / "solution" / "delivery"
         if reference.is_dir():
@@ -320,7 +320,8 @@ class EditingTaskWriter(TaskWriter):
             note = "the task's reference patch (upstream tree/solution.patch) with the contract's reports."
         else:
             shutil.copytree(NULL_DELIVERIES / self.task.task_id, target)
-            note = "a null delivery (upstream ships no reference delivery for this task), so the expected reward is 0."
+            note = ("a minimal delivery (upstream ships no reference delivery for this task) that passes the "
+                    "submission gate and implements nothing, so the expected reward is 0.")
         self.render_editing("solution/solve.sh", {"DELIVERY_NOTE": note})
 
     def base_stage(self) -> str:
