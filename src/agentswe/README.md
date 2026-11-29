@@ -290,13 +290,18 @@ Available flags:
 
 ## Comparison with Original Benchmark (Parity)
 
-Parity is in progress: the original side is complete; Harbor run 3 is pending.
+The run ranges overlap: the original side's three runs span 0.00-50.00 and the Harbor side's two runs span
+6.53-31.83. A third Harbor run was not possible because `gpt-6.1-sol` became unavailable from the provider.
+Artifacts: [harborframework/parity-experiments#327](https://huggingface.co/datasets/harborframework/parity-experiments/discussions/327).
 
 | Agent | Model | Metric | Number of Runs | Dataset Size | Original Benchmark Performance | Harbor Adapter Performance |
 |-------|-------|--------|------------------|--------------|------------------------------|----------------------------|
-| agentswe-codex@0.144.1 | gpt-6.1-sol | held-out mean score | 3 | 3 (`db`, `pdf`, `qa`) | 20.79 ± 15.04 | pending |
+| agentswe-codex@0.144.1 | gpt-6.1-sol | held-out mean score | 3 | 3 (`db`, `pdf`, `qa`) | 20.79 ± 15.04 | 19.18 ± 12.65 |
 
 - **Runs:** original 12.37, 50.00, 0.00; Harbor 6.53, 31.83 (mean over the three tasks of each run's held-out mean).
+  The Harbor runs used the parity tasks generated at adapter commit `1fa75bc` (identified by Harbor's task
+  checksums); later commits add the other tasks and fix transfer and timeout edge cases without changing these
+  tasks' evaluation.
 - **Tasks:** `database-analytics`, `scientific-pdf-translation` and `evidence-grounded-document-qa` (`--split parity`).
   The other adapted tasks are validated with the oracle and `nop`.
 - **Configuration (both sides):** Builder Codex 0.144.1 with the AgentSWE-Lite catalog and `gpt-6.1-sol` (effort

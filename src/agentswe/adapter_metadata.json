@@ -36,7 +36,9 @@
         "added_agents": [
           "agentswe-codex@0.144.1"
         ],
-        "parity_matching_agents": [],
+        "parity_matching_agents": [
+          "agentswe-codex@0.144.1+gpt-6.1-sol"
+        ],
         "parity_unmatching_agents": [
           "None"
         ],
