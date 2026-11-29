@@ -487,8 +487,8 @@ A run's score is its held-out mean (0–100) on each task; a parity run's score 
   | Editing | `openclaw-channel-handoff` (`openclaw`) | | planned | its held-out suite checks the Builder's native Codex rollout in a process of its own; about 40 GB of disk |
   | Optimization | `tau3`, `pinch` | ✓ | adapted | — |
   | Optimization | `browsecomp` | | adapted | — |
-  | Optimization | `osworld` | | planned | KVM, about 160 GB of disk |
-  | Optimization | `tbench` | | planned | about 150 GB of disk, nested task containers |
+  | Optimization | `osworld` | | generated; images not exported | KVM, about 160 GB of disk |
+  | Optimization | `tbench` | | probe: dev_001 100 (generated image), dev_004 100 (diagnostic with the digest fix); nop pending | about 150 GB of disk, nested task containers |
 - **Differences from upstream:**
   - Per-case jobs run as processes in the evaluator containers instead of each in a container of its own. The
     Candidate step runs as an unprivileged user without new privileges, each step sees only the mounts its compose
