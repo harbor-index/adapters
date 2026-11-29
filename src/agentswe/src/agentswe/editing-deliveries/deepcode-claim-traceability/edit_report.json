@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
-  "feature_summary": "Null delivery: DeepCode is left unchanged.",
-  "changed_paths": ["docs/null-delivery.md"],
+  "feature_summary": "Minimal delivery: the pytest verification command runs with the product's own interpreter; no claim traceability is added.",
+  "changed_paths": ["core/verification.py"],
   "commands": [],
   "compatibility_notes": [],
   "limitations": []
