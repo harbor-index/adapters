@@ -53,8 +53,9 @@ class NativeTaskWriter(OptimizationTaskWriter):
     def slot_image(self) -> str:
         return CASE_IMAGE
 
-    def native(self) -> dict:
-        """native.json: the images of the controllers' containers, with the identity they check."""
+    def native(self, hidden: bool) -> dict:
+        """native.json of the evaluator image, or with `hidden` of the verifier image: the images of the controllers'
+        containers, with the identity they check."""
         return {"images": {}}
 
     def write_evaluator_context(self, context: Path, adapter, env_stages: str, hidden: bool) -> None:
@@ -64,7 +65,7 @@ class NativeTaskWriter(OptimizationTaskWriter):
             shutil.copy2(module, context / "agentswe_harbor" / module.name)
         shutil.rmtree(context / "bin")
         shutil.copytree(NATIVE_BIN, context / "bin")
-        (context / "native.json").write_text(json.dumps(self.native(), indent=2) + "\n", encoding="utf-8")
+        (context / "native.json").write_text(json.dumps(self.native(hidden), indent=2) + "\n", encoding="utf-8")
         setup = context / "native-setup"
         shutil.copytree(self.upstream / "agentswe", setup / "agentswe", ignore=shutil.ignore_patterns("__pycache__"))
         shutil.copy2(self.task.root / "task.json", setup / "task.json")

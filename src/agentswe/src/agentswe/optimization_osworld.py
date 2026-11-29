@@ -38,7 +38,7 @@ class OsworldTaskWriter(NativeTaskWriter):
     def vm_manifest(self) -> dict:
         return json.loads((self.upstream / IMAGES_DIR / "vm_manifest.json").read_text(encoding="utf-8"))
 
-    def native(self) -> dict:
+    def native(self, hidden: bool) -> dict:
         provider = self.vm_manifest()["provider"]
         image = {"Id": provider["local_image_id"], "RepoTags": [], "RepoDigests": [provider["image"]]}
         return {"images": {provider["pull_image"]: image},

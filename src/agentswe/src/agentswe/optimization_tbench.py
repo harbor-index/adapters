@@ -168,14 +168,16 @@ class TbenchTaskWriter(NativeTaskWriter):
                              "stage": "tb-locked-" + re.sub(r"[^a-z0-9]+", "-", image.split("/")[-1]).strip("-")}
         return images
 
-    def native(self) -> dict:
+    def native(self, hidden: bool) -> dict:
+        """The pinned base images, the image's task images (their build contexts' digests, root filesystems and
+        recorded configuration) and the locked image archives."""
         images = {tag: {"Id": ref.split("@", 1)[1], "RepoTags": [tag], "RepoDigests": [ref],
                         "RootFS": {"Type": "layers", "Layers": item["layers"]}}
                   for tag, ref, item in ((item["image"], item["ref"], item)
                                          for item in self.task.data["runner_config"]["pull_images"])}
-        tasks = {name: {"digest": environment_digest(record["entries"]), "root": f"{IMAGES_ROOT}/{name}/rootfs",
-                        "config": f"{IMAGES_ROOT}/{name}"}
-                 for name, record in self.migrate().items()}
+        tasks = {name: {"digest": environment_digest(self.migrate()[name]["entries"]),
+                        "root": f"{IMAGES_ROOT}/{name}/rootfs", "config": f"{IMAGES_ROOT}/{name}"}
+                 for name in self.native_tasks(hidden)}
         return {"images": images, "tasks": tasks,
                 "archives": {image: f"{ASSETS}/{item['archive']}" for image, item in self.locked().items()}}
 
