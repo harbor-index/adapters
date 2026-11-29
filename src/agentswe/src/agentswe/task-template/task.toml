@@ -36,6 +36,16 @@ user = "root"
 [verifier.env]
 {{VERIFIER_ENV}}
 
+# Upstream runs each held-out Candidate and Eval job in a container of its own with these resources; the verifier
+# runs them one at a time, next to the broker stack.
+[verifier.environment]
+build_timeout_sec = 3600.0
+cpus = {{CASE_CPUS}}
+memory_mb = {{VERIFIER_MEMORY_MB}}
+storage_mb = 16384
+allow_internet = true
+workdir = "/workspace"
+
 # The Builder's private environment travels as one tarball: artifact uploads rewrite symlink
 # targets, which upstream's environment digest would treat as a change.
 [[verifier.collect]]

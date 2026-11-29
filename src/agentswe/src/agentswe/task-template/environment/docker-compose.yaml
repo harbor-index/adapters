@@ -22,6 +22,9 @@ services:
       args: *build-args
     depends_on:
       - main{{EVALUATOR_CAPS}}
+    # Upstream's per-case job resources, plus room for the broker stack and dev controller.
+    cpus: {{CASE_CPUS}}
+    mem_limit: {{EVALUATOR_MEMORY}}
     environment:
 {{EVALUATOR_ENV}}
     # The Builder's environment lives at its own path; each job step points the upstream prefix path at it
@@ -40,6 +43,9 @@ services:
     command: ["python3", "-m", "agentswe_harbor.worker"]
     depends_on:
       - evaluator{{EVALUATOR_CAPS}}
+    # Upstream's per-case job resources.
+    cpus: {{CASE_CPUS}}
+    mem_limit: {{CASE_MEMORY}}
     volumes:
       - agentswe-state:/var/agentswe
       - agentswe-env:/var/agentswe/builder-env:ro

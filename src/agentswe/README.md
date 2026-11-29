@@ -278,6 +278,9 @@ A run's score is its held-out mean (0–100) on each task; a parity run's score 
     file declares, and whatever a Candidate leaves in scratch directories is removed when its trial ends. Upstream
     also restricts a Candidate's network to the broker; here it shares the sidecar's network.
   - The verifier runs the held-out cases one at a time (upstream: two at a time). This changes only wall time.
+  - Every container that runs per-case jobs (`evaluator`, `evaluator-worker`, the separate verifier) has upstream's
+    per-case resources (1 CPU, 4 GB, read from upstream's per-case `task.toml`); the `evaluator` and the verifier get
+    1 GB more for the broker stack they also host.
   - Host tools that upstream binds into per-case containers (`git`, `strace`) are installed in the evaluator images.
   - The Builder's model traffic goes through the builder role broker in the sidecar instead of a host-side broker.
   - The Builder runs as root, as in upstream's Builder task (it may install packages into its private environment);

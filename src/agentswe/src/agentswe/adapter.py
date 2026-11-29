@@ -36,6 +36,8 @@ TRUSTED_BROWSER_FILES = ("runtime-dependencies.manifest.json", "fonts.manifest.j
 EVALUATOR_PACKAGES = "curl strace"
 # Unpacking the Builder environment and the environment digests before the held-out cases.
 VERIFIER_SETUP_SEC = 1800
+# Memory the evaluator and the verifier keep for upstream's broker stack and phase driver next to their per-case slot.
+BROKER_STACK_MB = 1024
 
 # Optional mirrors and proxy for image builds (upstream's image build args); unset, the public sources are used.
 BUILD_ARGS = {
@@ -191,11 +193,15 @@ class TaskWriter:
         self.write_evaluator_context(self.destination / "tests", env_stages, hidden=True)
         staged = evaluator / "upstream" / "tasks" / self.task.family / self.task.task_id
         self.write_builder_context(one_stop, runtime_contract, staged, env_stages)
+        cpus, memory_mb = self.case_resources(one_stop)
         self.render("environment/docker-compose.yaml", {
             "BUILD_ARGS": self.yaml_mapping(BUILD_ARGS, 2),
             "ENV_PREFIX": self.task.env_prefix,
             "EVALUATOR_CAPS": self.evaluator_caps(),
             "EVALUATOR_ENV": self.yaml_mapping(EVALUATION_ENV | BUILDER_ENV, 6),
+            "CASE_CPUS": str(cpus),
+            "CASE_MEMORY": f"{memory_mb}m",
+            "EVALUATOR_MEMORY": f"{memory_mb + BROKER_STACK_MB}m",
         })
         self.render("tests/docker-compose.yaml", {
             "BUILD_ARGS": self.yaml_mapping(BUILD_ARGS, 8),
@@ -251,7 +257,10 @@ class TaskWriter:
         eval_sec = (evaluation["agent"]["timeout_sec"] + evaluation["verifier"]["timeout_sec"]) * (
             1 + getattr(adapter, "DEFAULT_EVAL_INFRASTRUCTURE_RETRIES", 0))
         verifier_timeout = VERIFIER_SETUP_SEC + len(protocol["heldout_cases"]) * (candidate_sec + eval_sec)
+        cpus, memory_mb = self.case_resources(one_stop)
         return {
+            "CASE_CPUS": str(cpus),
+            "VERIFIER_MEMORY_MB": str(memory_mb + BROKER_STACK_MB),
             "TASK_ID": self.task.task_id,
             "SHORT": self.task.data["short"],
             "TITLE": self.task.data["title"],
@@ -378,6 +387,12 @@ class TaskWriter:
             "ENV_LAYOUT": " \\\n && ".join(checks + links),
             "BUILDER_ENV": " \\\n    ".join(f"{key}={value}" for key, value in sorted(environment.items())),
         })
+
+    def case_resources(self, one_stop) -> tuple[float, int]:
+        """Upstream's per-case container resources: every Candidate and Eval job runs in a container of its own."""
+        case = self.task.data["protocol"]["heldout_cases"][0]
+        environment = tomllib.loads(one_stop.adapter.candidate_task_toml(case))["environment"]
+        return environment["cpus"], environment["memory_mb"]
 
     def evaluator_caps(self) -> str:
         """Upstream's Candidate verifier traces the repair worker (strace) only where task.json asks for it."""
