@@ -1,0 +1,13 @@
+version = "1.0"
+[task]
+name = "rehearsals/{task_id}"
+authors = [{{name = "Rehearsals"}}, {{name = "Google DeepMind"}}, {{name = "Kaggle"}}]
+[metadata]
+category = "{category}"
+[agent]
+timeout_sec = 240.0
+[verifier]
+timeout_sec = 60.0
+[environment]
+cpus = 1
+memory_mb = 512

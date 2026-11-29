@@ -1,0 +1,18 @@
+[project]
+name = "harbor-human-behavior-bench-adapter"
+version = "0.1.0"
+description = "Generate Harbor tasks from the public Human Behavior Bench notebooks."
+readme = "README.md"
+authors = [{ name = "Hefan Zhang", email = "hefan.zhang.gr@dartmouth.edu" }]
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+human-behavior-bench = "human_behavior_bench.main:main"
+
+[build-system]
+requires = ["uv_build>=0.12.21,<0.13.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "human_behavior_bench"

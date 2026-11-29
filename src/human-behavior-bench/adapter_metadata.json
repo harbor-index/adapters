@@ -1,0 +1,46 @@
+[
+  {
+    "adapter_name": "human-behavior-bench",
+    "adapter_builders": [
+      "Hefan Zhang (hefan.zhang.gr@dartmouth.edu)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "public",
+        "size": 239,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "Four public Kaggle notebooks."
+      },
+      {
+        "split": "private",
+        "size": 960,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": false,
+        "notes": "Holdout unavailable to this adapter."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "public",
+        "adapted_benchmark_size": 239,
+        "parity_benchmark_size": 0,
+        "parity_sampling_rate": 0,
+        "registry_benchmark_size": 0,
+        "added_agents": [
+          "human-behavior-direct@0.1.0"
+        ],
+        "parity_matching_agents": [],
+        "parity_unmatching_agents": [],
+        "parity_costs": null,
+        "notes": "WIP. Both oracle runs cover public239. Model parity on 50 fixed cases is proposed for review."
+      }
+    ]
+  }
+]

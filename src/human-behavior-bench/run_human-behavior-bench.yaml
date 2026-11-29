@@ -1,0 +1,10 @@
+# Run from the workspace directory containing datasets/.
+datasets:
+  - path: datasets/human-behavior-bench
+agents:
+  - name: oracle
+environment:
+  type: docker
+orchestrator:
+  type: local
+  n_concurrent_trials: 8
