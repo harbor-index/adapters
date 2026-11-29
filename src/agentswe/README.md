@@ -337,8 +337,10 @@ A run's score is its held-out mean (0–100) on each task; a parity run's score 
 - **Oracle:** upstream ships no reference agents for Creation tasks, so no delivery is known to reach reward 1.0.
   `solution/solve.sh` delivers a valid null agent; the oracle run checks that the pipeline (freeze, Candidate job,
   deterministic gates, Result judge) runs without exceptions and scores it 0. For an Editing task, `solve.sh` submits
-  upstream's reference delivery where the task ships one, and otherwise a null delivery (the fixed entry points the
-  delivery contract requires, doing nothing), through the dev controller like any Builder. `deeptutor`'s reference
+  upstream's reference delivery where the task ships one (`deeptutor`: `tree/delivery`; `dyad`: the reference
+  `tree/solution.patch`, with the two reports its delivery contract requires), and otherwise a null delivery (the
+  fixed entry points the delivery contract requires, doing nothing), through the dev controller like any Builder.
+  `deeptutor`'s reference
   delivery (`tree/delivery`, which upstream says claims no formal score) scores 0, as it does upstream: its
   `mastery_remediation_status` tool requires a `topic_id`, which the release contract makes optional, and the case
   fixtures' first call omits it, so every case ends as a Candidate failure (`candidate_zero`).
@@ -359,8 +361,15 @@ A run's score is its held-out mean (0–100) on each task; a parity run's score 
   | Creation | `document-to-editable-pptx` (`pptx`) | | adapted | — |
   | Creation | `authorized-vulnerability-validation` (`security`) | | adapted | — |
   | Editing | `deeptutor-adaptive-remediation` (`deeptutor`) | ✓ | adapted | — |
-  | Editing | `aider`, `openwiki` | ✓ | planned | cgroup v2 with systemd delegation (`systemd-run`, `bwrap`) for the edited agent; official DeepSeek API for its model and the judge |
-  | Editing | `ai-scientist`, `claude`, `codex`, `deepcode`, `dyad`, `openclaw`, `openhands` | | planned | as above; `codex` needs about 120 GB of disk |
+  | Editing | `aider-worktree-transaction` (`aider`) | ✓ | generated | — |
+  | Editing | `openwiki-change-impact` (`openwiki`) | ✓ | generated | — |
+  | Editing | `deepcode-claim-traceability` (`deepcode`) | | generated | — |
+  | Editing | `openhands-effect-recovery` (`openhands`) | | generated | — |
+  | Editing | `claude-policy-provenance` (`claude`) | | generated | — |
+  | Editing | `ai-scientist-reproducibility-gate` (`ai-scientist`) | | generated | — |
+  | Editing | `dyad-acceptance-driven` (`dyad`) | | generated | about 20 GB of disk |
+  | Editing | `codex-execution-residual` (`codex`) | | generated | about 120 GB of disk (Rust toolchain and builds) |
+  | Editing | `openclaw-channel-handoff` (`openclaw`) | | planned | its held-out suite checks the Builder's native Codex rollout in a process of its own; about 40 GB of disk |
   | Optimization | `tau3`, `pinch` | ✓ | planned | upstream benchmark runtimes (τ³, PinchBench) per case |
   | Optimization | `browsecomp` | | planned | search service and public web access |
   | Optimization | `osworld` | | planned | KVM, about 160 GB of disk |
