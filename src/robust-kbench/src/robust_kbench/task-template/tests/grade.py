@@ -33,8 +33,10 @@ def write_outputs(reward: dict, details: dict) -> None:
 
 def main() -> int:
     import torch
+    from robust_kbench.kernel_task import KernelTask
+    from robust_kbench.primitives.cuda_compile import cuda_compile as compile_kernel
     from robust_kbench.primitives.evaluate import correct_cuda_kernel, eval_cuda_kernel
-    from robust_kbench.primitives.execute import cuda_compile, torch_eval
+    from robust_kbench.primitives.execute import torch_eval
 
     if not torch.cuda.is_available():
         write_outputs(ZERO, {"error": "CUDA device is not available in verifier container."})
@@ -58,16 +60,16 @@ def main() -> int:
         write_outputs(ZERO, details)
         return 0
 
-    # 1. Explicit compile check
+    # 1. Explicit compile check (use KernelTask(..., forward=is_forward) so backward tasks work)
     try:
-        comp_res = cuda_compile(
-            task_dir=task_files_dir,
-            cuda_fname=str(KERNEL_PATH),
-            gpu_id=0,
-            timeout=300,
-        )
+        task_obj = KernelTask(task_files_dir, forward=is_forward)
+        comp_res = compile_kernel(task_obj, str(KERNEL_PATH))
         details["compile"] = comp_res
-        compiled = 1 if comp_res.get("compiled", True) else 0
+        compiled = 1 if (comp_res and not comp_res.get("error", True)) else 0
+        if not compiled:
+            details["compile_error"] = comp_res.get("error_msg", "Compilation failed") if comp_res else "Compilation returned None"
+            write_outputs(ZERO, details)
+            return 0
     except Exception as exc:
         details["compile_error"] = f"{type(exc).__name__}: {exc}"
         details["traceback"] = traceback.format_exc()
