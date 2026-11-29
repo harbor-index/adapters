@@ -52,6 +52,8 @@ PUBLIC_PACKAGE = (DECRYPT.format(destination="/src/benchmark") + "; sys.path.ins
                   "benchmark=Path('/src/benchmark'), destination=Path('/builder-package'))")
 # Image builds before the evaluator starts its starter baseline.
 BUILD_SEC = 3600
+# The freeze itself, once the dev round it waits for has ended.
+FREEZE_SEC = 7200
 ARCHIVE = "http://archive.ubuntu.com/ubuntu"
 ARCHIVE_SOURCES = ('sed -i "s|http://archive.ubuntu.com/ubuntu|${UBUNTU_ARCHIVE_URL}|g; '
                    's|http://security.ubuntu.com/ubuntu|${UBUNTU_ARCHIVE_URL}|g" /etc/apt/sources.list.d/ubuntu.sources; '
@@ -178,6 +180,8 @@ class OptimizationTaskWriter(TaskWriter):
             # Upstream's formal session: one_stop.py scores a run only after its max_dev_rounds accepted rounds.
             "BUILDER_TIMEOUT": f"{float(protocol['builder_session_sec'])}",
             "VERIFIER_TIMEOUT": f"{float(VERIFIER_SETUP_SEC + bounds['heldout'])}",
+            # Upstream's freeze first waits for a dev round still being evaluated, bounded like the starter baseline.
+            "FREEZE_TIMEOUT": f"{float(FREEZE_SEC + bounds['baseline'])}",
             "ENVIRONMENT_TIMEOUT": f"{float(BUILD_SEC + bounds['baseline'])}",
             "MAX_DEV_ROUNDS": str(protocol["max_dev_rounds"]),
             "VERIFIER_ENV": "\n".join(
