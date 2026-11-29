@@ -150,9 +150,12 @@ flowchart LR
 - **Network and providers:** the Builder reaches its model through the builder role broker, as in Creation. The
   evaluator, its slots and the verifier need egress to the runtime provider (`AGENTSWE_RUNTIME_*`, which also serves
   the judge calls at `AGENTSWE_JUDGE_EFFORT`); `browsecomp` also needs the search API (`AGENTSWE_SEARCH_*`) and the
-  public web pages its Candidate visits through its broker.
+  public web pages its Candidate visits through its broker. The slots share the task's network with the Builder and
+  their per-case brokers listen on every address, so a slot refuses every connection opened from outside it: the
+  evaluator reaches a slot over a Unix socket, and a case's containers reach its broker on loopback.
 - **Lint:** `harbor lint --select ALL` reports `compose-additional-capabilities` for the eight slot services
-  (`NET_ADMIN`, for the nftables rule that confines a Candidate to loopback) and `root-agent` for the Builder.
+  (`NET_ADMIN`, for the nftables rules that confine a Candidate to loopback and close the slot to other containers)
+  and `root-agent` for the Builder.
 
 ## Generated Task Structure
 
