@@ -1,10 +1,13 @@
 from __future__ import annotations
 
+import fcntl
 import json
 import os
 import re
 import secrets
+import shutil
 import signal
+import subprocess
 import sys
 import time
 from datetime import datetime, timezone
@@ -23,6 +26,9 @@ from .paths import RUNTIME
 # type=bind), --tmpfs, -e, --label, --cap-add, --cap-drop, --read-only, --memory, --memory-swap, --cpus,
 # --pids-limit, --cidfile, --cgroup-parent. No pulls, builds, bridge networks, published ports or non-root --user.
 # The container's cgroup subtree must be delegated first (cgroups.delegate).
+# An image with a "layer" directory (on a file system overlayfs takes as its upper layer) gives each container a
+# writable root, as Docker's overlay2 driver does: the image's root under the container's own layer, mounted while it
+# runs and deleted with it.
 STATE = Path("/run/agentswe-docker")
 CGROUP = cgroups.ROOT / "docker"
 IMAGES = json.loads(Path(os.environ.get("AGENTSWE_DOCKER_IMAGES", RUNTIME / "images.json")).read_text(encoding="utf-8"))
@@ -47,7 +53,7 @@ REPEATED = {"-v", "--volume", "--mount", "-e", "--env", "--label", "-l", "--tmpf
 ALIASES = {"-d": "--detach", "-i": "--interactive", "-t": "--tty", "-w": "--workdir", "-u": "--user",
            "-m": "--memory", "--net": "--network", "-v": "--volume", "-e": "--env", "-l": "--label"}
 # Record fields of the evaluator only, not shown by `docker inspect`.
-PRIVATE = ("Command", "Cgroup", "Limits", "Tmpfs")
+PRIVATE = ("Command", "Cgroup", "Limits", "Tmpfs", "Layer")
 
 
 def now() -> str:
@@ -229,10 +235,11 @@ def mount_point(image: dict, top: list[str], mount: dict) -> None:
         point.touch()
 
 
-def root_arguments(image: dict, top: list[str], scratch: tuple[str, ...], read_only: bool) -> list[str]:
-    """The image's root: its top-level entries (symlinks kept), the container's own /proc, /dev and scratch."""
+def root_arguments(image: dict, layer: str, top: list[str], scratch: tuple[str, ...], read_only: bool) -> list[str]:
+    """The image's root: its top-level entries (symlinks kept), or the container's writable layer over it, and the
+    container's own /proc, /dev and scratch."""
     root = Path(image["root"])
-    arguments = []
+    arguments = ["--bind", f"{layer}/merged", "/"] if layer else []
     for name in top:
         path = root / name
         if path.is_symlink():
@@ -258,8 +265,10 @@ def bwrap_command(record: dict, image: dict, options: dict, command: list[str]) 
         raise SystemExit(f"docker: network {network!r} is not available in this evaluator (host or none)")
     read_only = record["HostConfig"]["ReadonlyRootfs"]
     scratch = scratch_dirs(image, read_only)
-    top = top_entries(image, scratch)
-    arguments += root_arguments(image, top, scratch, read_only)
+    layer = record["Layer"]
+    # Bubblewrap makes the mount points in a writable layer itself; in a read-only image root they are made first.
+    top = [] if layer else top_entries(image, scratch)
+    arguments += root_arguments(image, layer, top, scratch, read_only)
     # As in a Docker container: /sys read-only, with the container's own cgroup (its cgroup namespace's root) there,
     # and the name resolution files of the host it runs on.
     arguments += ["--ro-bind", "/sys", "/sys", "--ro-bind", record["Cgroup"], "/sys/fs/cgroup"]
@@ -330,6 +339,7 @@ def create(argv: list[str]) -> tuple[dict, dict]:
         "State": {"Status": "created", "Running": False, "Pid": 0, "ExitCode": 0, "OOMKilled": False, "Error": "",
                   "StartedAt": "", "FinishedAt": ""},
         "Cgroup": str(cgroup_path(parent, container_id)), "Limits": files, "Tmpfs": tmpfs(options),
+        "Layer": str(Path(image["layer"]) / container_id) if "layer" in image else "",
     }
     record["Command"] = bwrap_command(record, image, options, command)
     save(record)
@@ -352,16 +362,43 @@ def finish(record: dict, status: int) -> None:
                            FinishedAt=now())
     # The container's other processes end with its init, as in a PID namespace of its own.
     cgroups.destroy(path)
+    if record["Layer"]:
+        release_layer(record, delete=record["HostConfig"]["AutoRemove"])
     if record["HostConfig"]["AutoRemove"]:
         record_path(record["Id"]).unlink(missing_ok=True)
     elif record_path(record["Id"]).exists():
         save(record)
 
 
+def mount_layer(record: dict) -> None:
+    """The container's root: its image's root under the container's own writable layer."""
+    layer = Path(record["Layer"])
+    for name in ("upper", "work", "merged"):
+        (layer / name).mkdir(parents=True, exist_ok=True)
+    lower = image_of(record["Image"])[1]["root"]
+    subprocess.run(["mount", "-t", "overlay", "overlay", "-o",
+                    f"lowerdir={lower},upperdir={layer / 'upper'},workdir={layer / 'work'}", str(layer / "merged")],
+                   check=True)
+
+
+def release_layer(record: dict, delete: bool) -> None:
+    """Unmount the container's layer once its processes are gone, and delete it with the container; the CLI that
+    removes a running container and the supervisor that sees it exit both get here."""
+    layer = Path(record["Layer"])
+    with (layer.parent / ".lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        if (layer / "merged").is_mount():
+            subprocess.run(["umount", str(layer / "merged")], check=True)
+        if delete and layer.exists():
+            shutil.rmtree(layer)
+
+
 def launch(record: dict) -> int:
     """Start the container's init process in its own cgroup; returns its pid."""
     path = Path(record["Cgroup"])
     cgroups.create(path, record["Limits"])
+    if record["Layer"]:
+        mount_layer(record)
     pid = os.fork()
     if pid == 0:
         cgroups.join(path)
@@ -588,6 +625,8 @@ def remove(argv: list[str]) -> int:
                         "running: stop the container before removing or force remove")
             continue
         cgroups.destroy(Path(record["Cgroup"]))
+        if record["Layer"]:
+            release_layer(record, delete=True)
         record_path(record["Id"]).unlink(missing_ok=True)
         print(reference)
     return code
