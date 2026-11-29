@@ -461,9 +461,14 @@ A run's score is its held-out mean (0–100) on each task; a parity run's score 
   (`candidate_zero`). An Optimization task's `solve.sh` makes the five dev submissions with the starter (from the
   second on with a comment line appended, so each has its own digest), so its S is 0 up to evaluation noise (`tau3`:
   0, `pinch`: 10.16, `browsecomp`: 3.09 in our oracle runs).
-- <a id="task-coverage"></a>**Task coverage:** the Creation family, the Editing tasks marked adapted and the
-  Optimization tasks `tau3`, `pinch` and `browsecomp` are adapted; the other tasks are planned for this adapter. Each
-  row gives what upstream's own evaluation of the task requires (`task.json` at the pinned commit).
+- **Builder runs:** every adapted task also has one recorded run with a real Builder: AgentSWECodex with
+  `deepseek-v4.1-flash-1017` (on `pdf`, the parity runs; on `db` and `qa`, Harbor's stock `codex` agent), most with a
+  shortened session. Each ended at its session limit or with a score, without an infrastructure failure from the
+  adapter (provider outages aside); `deeptutor`'s reached 85.8 on the held-out cases.
+- <a id="task-coverage"></a>**Task coverage:** a task marked adapted passes `nop` and the oracle on this release's
+  code (an Editing or Optimization oracle goes through an accepted round, the freeze and the held-out cases) and has a
+  recorded Builder run. A generated task is produced by the adapter but not yet validated, for the reason in its row.
+  Each row also gives what upstream's own evaluation of the task requires (`task.json` at the pinned commit).
 
   | Family | Task (short name) | Lite | Status | Upstream requirements beyond this release |
   |---|---|---|---|---|
@@ -478,15 +483,15 @@ A run's score is its held-out mean (0–100) on each task; a parity run's score 
   | Creation | `document-to-editable-pptx` (`pptx`) | | adapted | — |
   | Creation | `authorized-vulnerability-validation` (`security`) | | adapted | — |
   | Editing | `deeptutor-adaptive-remediation` (`deeptutor`) | ✓ | adapted | — |
-  | Editing | `aider-worktree-transaction` (`aider`) | ✓ | generated | — |
-  | Editing | `openwiki-change-impact` (`openwiki`) | ✓ | generated | — |
+  | Editing | `aider-worktree-transaction` (`aider`) | ✓ | adapted | — |
+  | Editing | `openwiki-change-impact` (`openwiki`) | ✓ | adapted | — |
   | Editing | `deepcode-claim-traceability` (`deepcode`) | | adapted | — |
-  | Editing | `openhands-effect-recovery` (`openhands`) | | generated | — |
-  | Editing | `claude-policy-provenance` (`claude`) | | generated | — |
-  | Editing | `ai-scientist-reproducibility-gate` (`ai-scientist`) | | generated | — |
-  | Editing | `dyad-acceptance-driven` (`dyad`) | | generated | about 20 GB of disk |
-  | Editing | `codex-execution-residual` (`codex`) | | generated | about 120 GB of disk (Rust toolchain and builds) |
-  | Editing | `openclaw-channel-handoff` (`openclaw`) | | planned | its held-out suite checks the Builder's native Codex rollout in a process of its own; about 40 GB of disk |
+  | Editing | `openhands-effect-recovery` (`openhands`) | | generated; `nop` passes; the oracle needs a delivery that starts the product server to reach the held-out cases | — |
+  | Editing | `claude-policy-provenance` (`claude`) | | adapted | — |
+  | Editing | `ai-scientist-reproducibility-gate` (`ai-scientist`) | | generated; `nop` passes; upstream resolves dev evidence only for a delivery that implements the product, so the oracle needs one to reach the held-out cases | — |
+  | Editing | `dyad-acceptance-driven` (`dyad`) | | adapted | about 20 GB of disk |
+  | Editing | `codex-execution-residual` (`codex`) | | generated; images not built yet | about 120 GB of disk (Rust toolchain and builds) |
+  | Editing | `openclaw-channel-handoff` (`openclaw`) | | generated; images not built yet | its held-out suite checks the Builder's native Codex rollout in a process of its own; about 40 GB of disk |
   | Optimization | `tau3`, `pinch` | ✓ | adapted | — |
   | Optimization | `browsecomp` | | adapted | — |
   | Optimization | `osworld` | | generated; images not exported | KVM, about 160 GB of disk |
