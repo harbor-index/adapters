@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import ctypes
 import fcntl
 import ipaddress
 import json
@@ -26,10 +27,10 @@ from .paths import RUNTIME
 # and a cgroup of its own (under its --cgroup-parent slice, as systemd's cgroup driver places it) for its resource
 # limits. Images resolve to root filesystems in the evaluator image (images.json next to this package, or the table
 # AGENTSWE_DOCKER_IMAGES names: tag -> id, root, top-level entries, workdir, cmd, env). Commands: run, create,
-# start [-a], inspect, image inspect, ps, rm, stop, kill, stats; networks host, none and bridge; bind mounts
+# start [-a], exec, inspect, image inspect, ps, rm, stop, kill, stats; networks host, none and bridge; bind mounts
 # (-v, --mount type=bind), --tmpfs, -e, --label, --cap-add, --cap-drop, --read-only, --memory, --memory-swap, --cpus,
-# --pids-limit, --cidfile, --cgroup-parent. No pulls, builds, published ports or non-root --user. The container's
-# cgroup subtree must be delegated first (cgroups.delegate).
+# --pids-limit, --cidfile, --cgroup-parent; exec -u with a user of the container's passwd file. No pulls, builds,
+# published ports or non-root `run --user`. The container's cgroup subtree must be delegated first (cgroups.delegate).
 # An image with a "layer" directory (on a file system overlayfs takes as its upper layer) gives each container a
 # writable root, as Docker's overlay2 driver does: the image's root under the container's own layer, mounted while it
 # runs and deleted with it.
@@ -56,7 +57,8 @@ REPEATED = {"-v", "--volume", "--mount", "-e", "--env", "--label", "-l", "--tmpf
             "--security-opt"}
 ALIASES = {"-d": "--detach", "-i": "--interactive", "-t": "--tty", "-w": "--workdir", "-u": "--user",
            "-m": "--memory", "--net": "--network", "-v": "--volume", "-e": "--env", "-l": "--label"}
-# Record fields of the evaluator only, not shown by `docker inspect`; Init is the container's pid 1.
+# Record fields of the evaluator only, not shown by `docker inspect`; Init is the container's pid 1, whose namespaces
+# `docker exec` joins.
 PRIVATE = ("Command", "Cgroup", "Limits", "Tmpfs", "Layer", "Init")
 # Bridge networks, as Docker's default bridge network gives a container: a network namespace of its own behind a veth
 # pair (asw<n> in the evaluator's namespace, eth0 in the container's) on a /30 of BRIDGE_POOL, NAT to the evaluator's
@@ -81,6 +83,16 @@ add rule ip agentswe_docker forward iifname "{veth}*" ip daddr {{ {local} }} dro
 DNS_TIMEOUT_SEC = 5
 # Files Docker writes for a bridge container, in place of the host's.
 BRIDGE_FILES = {"hostname": "/etc/hostname", "hosts": "/etc/hosts", "resolv.conf": "/etc/resolv.conf"}
+# Capability numbers (linux/capability.h), for the bounding set of an exec'd process.
+CAPABILITIES = ("CHOWN", "DAC_OVERRIDE", "DAC_READ_SEARCH", "FOWNER", "FSETID", "KILL", "SETGID", "SETUID", "SETPCAP",
+                "LINUX_IMMUTABLE", "NET_BIND_SERVICE", "NET_BROADCAST", "NET_ADMIN", "NET_RAW", "IPC_LOCK",
+                "IPC_OWNER", "SYS_MODULE", "SYS_RAWIO", "SYS_CHROOT", "SYS_PTRACE", "SYS_PACCT", "SYS_ADMIN",
+                "SYS_BOOT", "SYS_NICE", "SYS_RESOURCE", "SYS_TIME", "SYS_TTY_CONFIG", "MKNOD", "LEASE", "AUDIT_WRITE",
+                "AUDIT_CONTROL", "SETFCAP", "MAC_OVERRIDE", "MAC_ADMIN", "SYSLOG", "WAKE_ALARM", "BLOCK_SUSPEND",
+                "AUDIT_READ", "PERFMON", "BPF", "CHECKPOINT_RESTORE")
+PR_CAPBSET_DROP = 24
+# The namespaces `docker exec` joins, the mount namespace last.
+NAMESPACES = ("ipc", "uts", "net", "pid", "cgroup", "mnt")
 
 
 def now() -> str:
@@ -652,6 +664,88 @@ def start(argv: list[str]) -> int:
     return 0
 
 
+def account(user: str) -> tuple[int, int, list[int], str]:
+    """--user name|uid[:group|gid] as the container's passwd and group files resolve it (the caller is in its root):
+    the uid, gid, supplementary groups and home."""
+    name, _, group = user.partition(":")
+    passwd = [line.split(":") for line in Path("/etc/passwd").read_text(encoding="utf-8").splitlines()
+              if line.count(":") == 6]
+    groups = [line.split(":") for line in Path("/etc/group").read_text(encoding="utf-8").splitlines()
+              if line.count(":") == 3]
+    entry = next((fields for fields in passwd if name in (fields[0], fields[2])), None)
+    if entry is None and not name.isdigit():
+        raise SystemExit(f"unable to find user {name}: no matching entries in passwd file")
+    uid, gid, home = (int(entry[2]), int(entry[3]), entry[5]) if entry else (int(name), 0, "/")
+    if group:
+        found = next((fields for fields in groups if group in (fields[0], fields[2])), None)
+        if found is None and not group.isdigit():
+            raise SystemExit(f"unable to find group {group}: no matching entries in group file")
+        gid = int(found[2]) if found else int(group)
+    member = [int(fields[2]) for fields in groups if entry and entry[0] in fields[3].split(",")]
+    return uid, gid, member, home
+
+
+def enter(record: dict, command: list[str], env: dict[str, str], workdir: str, user: str, interactive: bool) -> int:
+    """The forked CLI joins the container's cgroup, namespaces and root, keeps only the container's capabilities in
+    its bounding set, and forks into the container's pid namespace the process that becomes the command; returns that
+    process's exit status."""
+    init = record["Init"]
+    allowed = set(capabilities({"--cap-add": record["HostConfig"]["CapAdd"] or [],
+                                "--cap-drop": record["HostConfig"]["CapDrop"] or []}))
+    last = int(Path("/proc/sys/kernel/cap_last_cap").read_text(encoding="utf-8"))
+    cgroups.join(Path(record["Cgroup"]))
+    namespaces = [os.open(f"/proc/{init}/ns/{name}", os.O_RDONLY) for name in NAMESPACES]
+    root = os.open(f"/proc/{init}/root", os.O_RDONLY)
+    for descriptor in namespaces:
+        os.setns(descriptor)
+    os.fchdir(root)
+    os.chroot(".")
+    uid, gid, groups, home = account(user)
+    libc = ctypes.CDLL(None, use_errno=True)
+    for number in range(last + 1):
+        if f"CAP_{CAPABILITIES[number]}" not in allowed and libc.prctl(PR_CAPBSET_DROP, number, 0, 0, 0):
+            raise OSError(ctypes.get_errno(), f"prctl(PR_CAPBSET_DROP, {number})")
+    os.chdir(workdir)
+    child = os.fork()
+    if child:
+        return wait(child)
+    os.setgroups(groups)
+    os.setgid(gid)
+    os.setuid(uid)
+    if not interactive:
+        os.dup2(os.open(os.devnull, os.O_RDONLY), 0)
+    try:
+        os.execvpe(command[0], command, {"HOME": home, **env})
+    except FileNotFoundError:
+        print(f'docker exec: "{command[0]}": executable file not found in $PATH', file=sys.stderr)
+        os._exit(127)
+
+
+def exec_command(argv: list[str]) -> int:
+    """`docker exec [-i] [-u USER] [-w DIR] [-e K=V]... CONTAINER COMMAND...`: the command runs in the container with
+    its environment (and -e), its working directory (or -w), its capabilities and its user (or -u); stdin with -i."""
+    options, rest = parse_options(argv)
+    if options.get("--tty") or options.get("--detach"):
+        raise SystemExit("docker exec: --tty and --detach are not available in this evaluator")
+    reference, *command = rest
+    record = find(reference)
+    if record is None or not refresh(record)["State"]["Running"]:
+        return fail(f"Error response from daemon: container {reference} is not running")
+    env = dict(item.split("=", 1) for item in record["Config"]["Env"])
+    for item in options.get("--env", []):
+        key, sep, value = item.partition("=")
+        if sep:
+            env[key] = value
+        elif key in os.environ:
+            env[key] = os.environ[key]
+    workdir = options.get("--workdir") or record["Config"]["WorkingDir"]
+    user = options.get("--user") or record["Config"]["User"] or "root"
+    pid = os.fork()
+    if pid == 0:
+        os._exit(enter(record, command, env, workdir, user, bool(options.get("--interactive"))))
+    return wait(pid)
+
+
 def parse_inspect(argv: list[str]) -> tuple[dict, list[str]]:
     options, references, index = {}, [], 0
     while index < len(argv):
@@ -871,8 +965,8 @@ def version(_argv: list[str]) -> int:
     return 0
 
 
-COMMANDS = {"run": run, "create": create_command, "start": start, "inspect": inspect, "rm": remove, "stop": stop,
-            "kill": kill, "stats": stats, "ps": ps, "version": version}
+COMMANDS = {"run": run, "create": create_command, "start": start, "exec": exec_command, "inspect": inspect,
+            "rm": remove, "stop": stop, "kill": kill, "stats": stats, "ps": ps, "version": version}
 # `docker container <command>` and `docker image inspect`.
 GROUPS = {("container", name): command for name, command in COMMANDS.items()} | {("image", "inspect"): image_inspect}
 
