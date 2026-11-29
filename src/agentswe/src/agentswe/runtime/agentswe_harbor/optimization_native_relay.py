@@ -43,9 +43,12 @@ async def serve(listen: str, target: str) -> None:
 
 
 def start(listen: str, target: str) -> tuple[int, int]:
-    """A detached relay from host:port (port 0: a free one) to a target; returns its pid and the port it listens on."""
+    """A detached relay from host:port (port 0: a free one) to a target; returns its pid and the port it listens on.
+    It holds none of the caller's standard streams: a caller that reads a `docker run` to its end (upstream's
+    controllers do) would otherwise wait for the relay to exit."""
     process = subprocess.Popen([sys.executable, "-m", "agentswe_harbor.optimization_native_relay", listen, target],
-                               stdout=subprocess.PIPE, start_new_session=True)
+                               stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                               start_new_session=True)
     line = process.stdout.readline()
     if not line:
         raise RuntimeError(f"relay {listen} -> {target} did not start")
