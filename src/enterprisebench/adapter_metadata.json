@@ -1,0 +1,37 @@
+[
+  {
+    "adapter_name": "enterprisebench",
+    "adapter_builders": [
+      "Yifan Xu (98633215+yxu1699@users.noreply.github.com)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "v1-l1-l2",
+        "size": 14,
+        "harness": "agent",
+        "supported_agents": [
+          "claude-code",
+          "codex"
+        ],
+        "adaptable": true,
+        "notes": "Native Harbor dataset from DevRev, original 14-task release."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "v1-l1-l2",
+        "adapted_benchmark_size": 14,
+        "parity_benchmark_size": 0,
+        "parity_sampling_rate": 0,
+        "registry_benchmark_size": 0,
+        "added_agents": [
+          "None"
+        ],
+        "parity_matching_agents": [],
+        "parity_unmatching_agents": [],
+        "parity_costs": null,
+        "notes": "All fourteen original tasks have executable reference solutions. Formal parity is pending."
+      }
+    ]
+  }
+]
