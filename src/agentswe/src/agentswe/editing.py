@@ -21,7 +21,7 @@ from .runtime.agentswe_editing.builder import OWN_PATH, builder_environment, hol
 # Editing tasks the adapter generates. The README gives the reason for each excluded task.
 EDITING_TASKS = ("deeptutor-adaptive-remediation", "aider-worktree-transaction", "openwiki-change-impact",
                  "deepcode-claim-traceability", "openhands-effect-recovery", "claude-policy-provenance",
-                 "ai-scientist-reproducibility-gate", "dyad-acceptance-driven")
+                 "ai-scientist-reproducibility-gate", "dyad-acceptance-driven", "codex-execution-residual")
 EDITING_TEMPLATE_DIR = Path(__file__).resolve().parent / "task-template-editing"
 EDITING_RUNTIME = RUNTIME_DIR / "agentswe_editing"
 EDITING_BIN = RUNTIME_DIR / "editing-bin"
@@ -31,6 +31,7 @@ NULL_DELIVERIES = Path(__file__).resolve().parent / "editing-deliveries"
 HOME = "/opt/agentswe-home"
 BUILDER_VIEW = "/run/agentswe-builder"
 BUILDER_WORK = "/run/agentswe-builder-work"
+CONTROLLER = "/run/agentswe-controller"
 # Upstream files the evaluator's setup and formal run read (agentswe/runners/editing_agentloop_v1.setup).
 UPSTREAM_PARTS = (("agentswe",), ("runners", "editing"), ("broker", "agentswe_broker"), ("profiles",),
                   ("images", "edit-code-judge"))
@@ -102,6 +103,9 @@ PROVIDER_RETARGETS = {
          'port=public_judge_port, image=args.builder_image,\n            provider_url="{judge}/v1/responses",'),
         ("port=result_judge_port, image=args.builder_image,\n            provider_url=args.provider_url,",
          'port=result_judge_port, image=args.builder_image,\n            provider_url="{judge}/v1/responses",')],
+    "tasks/editing/codex-execution-residual/tree/evaluator/broker/lower_responses_broker.py": [
+        ('default=os.environ.get("AGENTSWE_PROVIDER_URL", "https://api.deepseek.com/v1/responses")',
+         'default=os.environ.get("AGENTSWE_PROVIDER_URL", "{runtime}/v1/responses")')],
 }
 # Builder mounts of the one-stops' generated Builder task that belong to their Codex harness: its Codex home.
 HARNESS_TARGETS = ("/tmp/codex-home",)
@@ -222,19 +226,26 @@ class EditingTaskWriter(TaskWriter):
             kind = "dir"
         else:
             kind = "command" if os.access(source, os.X_OK) else "file"
+        if kind == "socket" and Path(target).parent == Path(CONTROLLER):
+            # In the controller volume itself, which the Builder container mounts at that path.
+            return {**entry, "kind": kind, "writable": writable, "view": target}
         root = BUILDER_WORK if kind == "dir" and writable else BUILDER_VIEW
         return {**entry, "kind": kind, "writable": writable, "view": f"{root}/mounts{target}"}
 
     def write_upstream(self, destination: Path) -> None:
         """Upstream's agentswe package, Editing control plane, all ten Editing tasks (setup renders and binds every
-        tree), the role broker, the profiles and images.json, with the provider retargets applied."""
+        tree), the role broker, the profiles and images.json, with the provider retargets of the control plane and
+        of this task's tree applied (the other trees are only rendered and audited)."""
         for part in UPSTREAM_PARTS:
             shutil.copytree(self.upstream.joinpath(*part), destination.joinpath(*part),
                             ignore=shutil.ignore_patterns("__pycache__"))
         shutil.copytree(self.upstream / "tasks" / "editing", destination / "tasks" / "editing",
                         ignore=shutil.ignore_patterns("__pycache__", "lang"), symlinks=True)
         shutil.copy2(self.upstream / "images" / "images.json", destination / "images" / "images.json")
+        own = ("runners/", f"tasks/editing/{self.task.task_id}/")
         for relative, replacements in PROVIDER_RETARGETS.items():
+            if not relative.startswith(own):
+                continue
             path = destination / relative
             text = path.read_text(encoding="utf-8")
             for old, new in replacements:
@@ -266,8 +277,9 @@ class EditingTaskWriter(TaskWriter):
         lines = []
         mounts = [mount for mount in layout["mounts"] if mount["kind"] != "harness"]
         for mount in mounts:
-            # A nested mount is reached through its holder's link (builder.publish places it there).
-            if holder(mount, mounts) is not None:
+            # A nested mount is reached through its holder's link (builder.publish places it there), and one in a
+            # shared volume is at its target already.
+            if holder(mount, mounts) is not None or mount["view"] == mount["target"]:
                 continue
             target = Path(mount["target"])
             if mount["kind"] == "command":

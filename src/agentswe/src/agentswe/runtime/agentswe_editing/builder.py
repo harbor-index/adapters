@@ -177,8 +177,15 @@ def run_native_builder(*, lifecycle, config, credential, harbor, timeout=28920, 
 
 def run_configured_builder(harbor, config, run_dir, timeout_seconds, *, credential, transport="direct", base_url=None,
                            proxy=None):
-    """formal_one_stop.run_configured_builder (Aider), as run_native_builder; returns the exit code."""
+    """formal_one_stop.run_configured_builder (Aider, Claude), as run_native_builder; returns the exit code."""
     return session(Path(run_dir), Path(config), timeout_seconds)
+
+
+def run_configured_builder_record(harbor, config, run_dir, timeout=28920, *, credential, transport="direct",
+                                  base_url=None, proxy=None):
+    """formal_one_stop.run_configured_builder (Codex), as run_native_builder; returns its result record."""
+    code = session(Path(run_dir), Path(config), timeout)
+    return {"exit_code": code, "session_record": str(Path(run_dir) / SESSION_RECORD)}
 
 
 def observe_thread(run: Path, prior: list[dict]) -> dict:
@@ -214,6 +221,17 @@ class Records:
     product: Callable[[dict], str | None]
     digest: Callable[[bytes, dict], str | None]  # the digest the task computes over the feedback file
     product_required: bool = False  # a revision's and its predecessor's product digests must be present
+    changed: Callable[[dict, dict], bool] | None = None  # the task's own rule for a changed product, if any
+
+
+def codex_changed(record: dict, previous: dict) -> bool:
+    """Codex: the materialized product source changed, or, when either revision materialized none, the
+    submitted snapshot did."""
+    current, prior = record.get("build", {}).get("product_source_digest"), previous.get("build", {}).get(
+        "product_source_digest")
+    if current and prior:
+        return current != prior
+    return bool(record.get("candidate_digest")) and record.get("candidate_digest") != previous.get("candidate_digest")
 
 
 def verifier(layout: Records):
@@ -247,7 +265,9 @@ def verifier(layout: Records):
                     if layout.ack(record) != layout.feedback_digest(previous):
                         raise ValueError("revision does not acknowledge preceding feedback")
                     products = layout.product(record), layout.product(previous)
-                    if products[0] == products[1] or (layout.product_required and not all(products)):
+                    unchanged = (not layout.changed(record, previous) if layout.changed else
+                                 products[0] == products[1] or (layout.product_required and not all(products)))
+                    if unchanged:
                         raise ValueError("revision did not change product source")
                 proof["feedback_received"].append({"submission_number": number, "feedback_digest": digest})
             if not records:
@@ -267,44 +287,30 @@ def readiness(record: dict) -> bool:
     return record.get("readiness_profile") == "single-dev-two-round-hidden-smoke-v1"
 
 
+def flat(digest: Callable[[bytes, dict], str | None], product: str = "candidate_repo_digest", **options) -> Records:
+    """The common layout: feedback_path, feedback_digest and feedback_digest_ack on the record, the product digest
+    in its build."""
+    return Records(feedback_path=lambda record: record["feedback_path"],
+                   feedback_digest=lambda record: record["feedback_digest"],
+                   ack=lambda record: record.get("feedback_digest_ack"),
+                   product=lambda record: record.get("build", {}).get(product), digest=digest, **options)
+
+
 RECORDS = {
-    "deeptutor-adaptive-remediation": Records(
-        feedback_path=lambda record: record["feedback_path"], feedback_digest=lambda record: record["feedback_digest"],
-        ack=lambda record: record.get("feedback_digest_ack"),
-        product=lambda record: record.get("build", {}).get("candidate_repo_digest"),
-        digest=canonical_digest(readiness)),
-    "aider-worktree-transaction": Records(
-        feedback_path=lambda record: record["feedback_path"], feedback_digest=lambda record: record["feedback_digest"],
-        ack=lambda record: record.get("feedback_digest_ack"),
-        product=lambda record: record.get("build", {}).get("candidate_repo_digest"), digest=file_digest),
+    "deeptutor-adaptive-remediation": flat(canonical_digest(readiness)),
+    "aider-worktree-transaction": flat(file_digest),
     "openwiki-change-impact": Records(
         feedback_path=lambda record: record["feedback"]["json"],
         feedback_digest=lambda record: record["feedback"]["feedback_digest"],
         ack=lambda record: record.get("revision", {}).get("feedback_digest"),
         product=lambda record: record.get("product_source_digest"), digest=canonical_digest(lambda record: True),
         product_required=True),
-    "deepcode-claim-traceability": Records(
-        feedback_path=lambda record: record["feedback_path"], feedback_digest=lambda record: record["feedback_digest"],
-        ack=lambda record: record.get("feedback_digest_ack"),
-        product=lambda record: record.get("build", {}).get("candidate_repo_digest"),
-        digest=canonical_digest(lambda record: False)),
-    "openhands-effect-recovery": Records(
-        feedback_path=lambda record: record["feedback_path"], feedback_digest=lambda record: record["feedback_digest"],
-        ack=lambda record: record.get("feedback_digest_ack"),
-        product=lambda record: record.get("build", {}).get("candidate_repo_digest"), digest=file_digest),
-    "claude-policy-provenance": Records(
-        feedback_path=lambda record: record["feedback_path"], feedback_digest=lambda record: record["feedback_digest"],
-        ack=lambda record: record.get("feedback_digest_ack"),
-        product=lambda record: record.get("build", {}).get("candidate_repo_digest"), digest=file_digest),
-    "ai-scientist-reproducibility-gate": Records(
-        feedback_path=lambda record: record["feedback_path"], feedback_digest=lambda record: record["feedback_digest"],
-        ack=lambda record: record.get("feedback_digest_ack"),
-        product=lambda record: record.get("build", {}).get("product_source_digest"), digest=file_digest,
-        product_required=True),
-    "dyad-acceptance-driven": Records(
-        feedback_path=lambda record: record["feedback_path"], feedback_digest=lambda record: record["feedback_digest"],
-        ack=lambda record: record.get("feedback_digest_ack"),
-        product=lambda record: record.get("build", {}).get("candidate_repo_digest"), digest=file_digest),
+    "deepcode-claim-traceability": flat(canonical_digest(lambda record: False)),
+    "openhands-effect-recovery": flat(file_digest),
+    "claude-policy-provenance": flat(file_digest),
+    "ai-scientist-reproducibility-gate": flat(file_digest, "product_source_digest", product_required=True),
+    "dyad-acceptance-driven": flat(file_digest),
+    "codex-execution-residual": flat(file_digest, "product_source_digest", changed=codex_changed),
 }
 # The function that runs the Builder's Harbor trial, per task: (module, name) in the one-stop's imports.
 BUILDER_RUNS = {
@@ -317,13 +323,17 @@ BUILDER_RUNS = {
     "claude-policy-provenance": {("formal_one_stop", "run_configured_builder"): run_configured_builder},
     "ai-scientist-reproducibility-gate": {("formal_one_stop", "run_native_builder"): run_native_builder},
     "dyad-acceptance-driven": {("formal_one_stop", "run_native_builder"): run_native_builder},
+    "codex-execution-residual": {("formal_one_stop", "run_configured_builder"): run_configured_builder_record},
 }
-EVIDENCE_MODULES = ("formal_one_stop", "harbor.native_builder_evidence")
+# Where the one-stop imports its native evidence functions from (Codex imports the module from its harbor/ dir).
+EVIDENCE_MODULES = {"codex-execution-residual": ("formal_one_stop", "native_builder_evidence")}
+DEFAULT_EVIDENCE_MODULES = ("formal_one_stop", "harbor.native_builder_evidence")
 
 
 def replacements(task_id: str) -> dict:
     """What the unit wrapper replaces, as (module, name), in the task's one-stop and the modules it imports: its
     Builder run and its native evidence, where the one-stop calls them and in the evidence module itself."""
     evidence = {"observe_thread": observe_thread, "verify_native": verifier(RECORDS[task_id])}
+    modules = EVIDENCE_MODULES.get(task_id, DEFAULT_EVIDENCE_MODULES)
     return {**BUILDER_RUNS[task_id],
-            **{(module, name): value for module in EVIDENCE_MODULES for name, value in evidence.items()}}
+            **{(module, name): value for module in modules for name, value in evidence.items()}}

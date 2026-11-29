@@ -414,8 +414,10 @@ A run's score is its held-out mean (0–100) on each task; a parity run's score 
 - **Oracle:** upstream ships no reference agents for Creation tasks, so no delivery is known to reach reward 1.0.
   `solution/solve.sh` delivers a valid null agent; the oracle run checks that the pipeline (freeze, Candidate job,
   deterministic gates, Result judge) runs without exceptions and scores it 0. For an Editing task, `solve.sh` submits
-  upstream's reference delivery where the task ships one, and otherwise a null delivery (the fixed entry points the
-  delivery contract requires, doing nothing), through the dev controller like any Builder. `deeptutor`'s reference
+  upstream's reference delivery where the task ships one (`deeptutor`: `tree/delivery`; `dyad`: the reference
+  `tree/solution.patch`, with the two reports its delivery contract requires), and otherwise a null delivery (the
+  fixed entry points the delivery contract requires, doing nothing), through the dev controller like any Builder.
+  `deeptutor`'s reference
   delivery (`tree/delivery`, which upstream says claims no formal score) scores 0, as it does upstream: its
   `mastery_remediation_status` tool requires a `topic_id`, which the release contract makes optional, and the case
   fixtures' first call omits it, so every case ends as a Candidate failure (`candidate_zero`). An Optimization task's
@@ -423,8 +425,7 @@ A run's score is its held-out mean (0–100) on each task; a parity run's score 
   has its own digest), so its S is 0 up to evaluation noise (`tau3`: 0, `pinch`: 10.16 in our oracle runs).
 - <a id="task-coverage"></a>**Task coverage:** the Creation family, the Editing tasks marked adapted and the
   Optimization tasks `tau3`, `pinch` and `browsecomp` are adapted; the other tasks are planned for this adapter. Each
-  row gives what
-  upstream's own evaluation of the task requires (`task.json` at the pinned commit).
+  row gives what upstream's own evaluation of the task requires (`task.json` at the pinned commit).
 
   | Family | Task (short name) | Lite | Status | Upstream requirements beyond this release |
   |---|---|---|---|---|
@@ -439,8 +440,15 @@ A run's score is its held-out mean (0–100) on each task; a parity run's score 
   | Creation | `document-to-editable-pptx` (`pptx`) | | adapted | — |
   | Creation | `authorized-vulnerability-validation` (`security`) | | adapted | — |
   | Editing | `deeptutor-adaptive-remediation` (`deeptutor`) | ✓ | adapted | — |
-  | Editing | `aider`, `openwiki` | ✓ | planned | cgroup v2 with systemd delegation (`systemd-run`, `bwrap`) for the edited agent; official DeepSeek API for its model and the judge |
-  | Editing | `ai-scientist`, `claude`, `codex`, `deepcode`, `dyad`, `openclaw`, `openhands` | | planned | as above; `codex` needs about 120 GB of disk |
+  | Editing | `aider-worktree-transaction` (`aider`) | ✓ | generated | — |
+  | Editing | `openwiki-change-impact` (`openwiki`) | ✓ | generated | — |
+  | Editing | `deepcode-claim-traceability` (`deepcode`) | | generated | — |
+  | Editing | `openhands-effect-recovery` (`openhands`) | | generated | — |
+  | Editing | `claude-policy-provenance` (`claude`) | | generated | — |
+  | Editing | `ai-scientist-reproducibility-gate` (`ai-scientist`) | | generated | — |
+  | Editing | `dyad-acceptance-driven` (`dyad`) | | generated | about 20 GB of disk |
+  | Editing | `codex-execution-residual` (`codex`) | | generated | about 120 GB of disk (Rust toolchain and builds) |
+  | Editing | `openclaw-channel-handoff` (`openclaw`) | | planned | its held-out suite checks the Builder's native Codex rollout in a process of its own; about 40 GB of disk |
   | Optimization | `tau3`, `pinch` | ✓ | adapted | — |
   | Optimization | `browsecomp` | | adapted | — |
   | Optimization | `osworld` | | planned | KVM, about 160 GB of disk |
@@ -495,9 +503,11 @@ A run's score is its held-out mean (0–100) on each task; a parity run's score 
     The brokers and lower-agent containers the evaluators `docker run` are bubblewrap containers: new PID, IPC, UTS
     and cgroup namespaces, host or no network, the image's root and the run's bind mounts, Docker's default
     capabilities, and a cgroup with the container's memory, swap, CPU and process limits under its
-    `--cgroup-parent` slice. Their images are root filesystems in the sidecar image: upstream's Builder image, in
-    which upstream runs its brokers, is the sidecar's own Ubuntu 24.04 root (the brokers need only Python 3), and
-    `edit-candidate-python311` is built from upstream's recipe as a stage of the sidecar image.
+    `--cgroup-parent` slice. Their images (upstream's `builder-codex`, and `edit-candidate-python311` where the task
+    uses it) are built from upstream's recipes as stages of the sidecar image and run from their roots; the image id
+    setup renders where a tree pins one is the id the sidecar's `docker` reports. The environments upstream's
+    generic setup builds before the task's setup hook (`aider`'s Python 3.11 venv, `ai-scientist`'s compiler runtime)
+    are stages of the sidecar image too, from upstream's `env.Dockerfile` or the env's export recipe.
   - The Builder is the Harbor trial's agent instead of a Harbor trial the one-stop starts with its own Codex harness
     (`agentswe_codex_resume:CodexResume`), direct provider credential and loopback egress relay. The one-stop's
     Builder run is replaced by one that publishes the Builder task to `main` and returns when Harbor's agent phase
@@ -511,7 +521,8 @@ A run's score is its held-out mean (0–100) on each task; a parity run's score 
   - The task trees send the lower agent's and the Result judge's requests to the official DeepSeek API, a constant
     in their brokers; as upstream's `broker/README.md` describes, these constants point at the runtime and judge
     role brokers, which listen on the sidecar's loopback under the name `agentswe-brokers` and hold the provider
-    settings.
+    settings. The `openwiki`, `deepcode` and `dyad` one-stops pass one provider URL to both their lower-agent and
+    their Result-judge brokers; their copies pass the judge role broker to the latter.
   - The Builder session is 2 h; upstream's formal Editing session is 5 h (`builder_session_sec`,
     `--agent-timeout-multiplier 2.5`).
 - **Large environments:** the Builder's environment reaches the verifier as one tarball (`scientific-pdf-translation`

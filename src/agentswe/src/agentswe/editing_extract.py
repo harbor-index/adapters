@@ -92,8 +92,16 @@ def dyad(one_stop, run: Path, public: Path, controller, image: str) -> Path:
                                    broker_endpoint="")
 
 
+def codex(one_stop, run: Path, public: Path, controller, image: str) -> Path:
+    """The compose subnet the one-stop picks from the host's Docker networks is a stand-in here; the Builder
+    container's layout ignores it."""
+    return one_stop.stage_builder(run_dir=run, public=public, workspace=submission(run), controller=controller,
+                                  provider_config=provider(run, "builder_broker_provider.toml"),
+                                  public_cases=("dev_001", "dev_002"), compose_subnet="10.255.0.0/24")
+
+
 WRITERS = {"deeptutor": deeptutor, "aider": aider, "openwiki": openwiki, "deepcode": deepcode,
-           "openhands": openhands, "claude": claude, "ai-scientist": ai_scientist, "dyad": dyad}
+           "openhands": openhands, "claude": claude, "ai-scientist": ai_scientist, "dyad": dyad, "codex": codex}
 
 
 def main() -> None:
