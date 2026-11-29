@@ -62,8 +62,9 @@ ALIASES = {"-d": "--detach", "-i": "--interactive", "-t": "--tty", "-w": "--work
 PRIVATE = ("Command", "Cgroup", "Limits", "Tmpfs", "Layer", "Init")
 # Bridge networks, as Docker's default bridge network gives a container: a network namespace of its own behind a veth
 # pair (asw<n> in the evaluator's namespace, eth0 in the container's) on a /30 of BRIDGE_POOL, NAT to the evaluator's
-# networks and name resolution through the evaluator's resolver (DNS threads of the process that started it). The
-# container reaches neither the evaluator's own services (but DNS), its networks nor other containers.
+# networks, and a name server at DNS_ADDRESS in the container's namespace, as Docker's embedded DNS, which asks the
+# evaluator's resolver from the evaluator's namespace (threads of the process that started the container). The
+# container reaches neither the evaluator's own services, its networks nor other containers.
 BRIDGE_POOL = ipaddress.ip_network("10.250.0.0/16")
 VETH = "asw"
 BRIDGE_RULESET = """add table ip agentswe_docker
@@ -71,8 +72,6 @@ flush table ip agentswe_docker
 add chain ip agentswe_docker postrouting {{ type nat hook postrouting priority 100; policy accept; }}
 add rule ip agentswe_docker postrouting ip saddr {pool} oifname != "{veth}*" masquerade
 add chain ip agentswe_docker input {{ type filter hook input priority 0; policy accept; }}
-add rule ip agentswe_docker input iifname "{veth}*" udp dport 53 accept
-add rule ip agentswe_docker input iifname "{veth}*" tcp dport 53 accept
 add rule ip agentswe_docker input iifname "{veth}*" ct state established,related accept
 add rule ip agentswe_docker input iifname "{veth}*" drop
 add chain ip agentswe_docker forward {{ type filter hook forward priority 0; policy accept; }}
@@ -80,6 +79,7 @@ add rule ip agentswe_docker forward oifname "{veth}*" ct state established,relat
 add rule ip agentswe_docker forward oifname "{veth}*" drop
 add rule ip agentswe_docker forward iifname "{veth}*" ip daddr {{ {local} }} drop
 """
+DNS_ADDRESS = "127.0.0.11"
 DNS_TIMEOUT_SEC = 5
 # Files Docker writes for a bridge container, in place of the host's.
 BRIDGE_FILES = {"hostname": "/etc/hostname", "hosts": "/etc/hosts", "resolv.conf": "/etc/resolv.conf"}
@@ -455,7 +455,7 @@ def release_layer(record: dict, delete: bool) -> None:
 
 def address(record: dict) -> None:
     """A bridge container's /30 of BRIDGE_POOL, the lowest no other container holds, and the files Docker writes for
-    it: its name, its address and the evaluator's resolver options, with its gateway as the name server."""
+    it: its name, its address and the evaluator's resolver options, with its own name server."""
     with (STATE / "network.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         used = {other["Network"]["Index"] for other in records() if "Network" in other}
@@ -469,7 +469,7 @@ def address(record: dict) -> None:
     texts = {"hostname": f"{hostname}\n",
              "hosts": f"127.0.0.1\tlocalhost\n::1\tlocalhost ip6-localhost ip6-loopback\n"
                       f"{network['IPAddress']}\t{hostname}\n",
-             "resolv.conf": "".join(f"{line}\n" for line in (f"nameserver {network['Gateway']}", *options))}
+             "resolv.conf": "".join(f"{line}\n" for line in (f"nameserver {DNS_ADDRESS}", *options))}
     for name, text in texts.items():
         bridge_file(record, name).write_text(text, encoding="utf-8")
 
@@ -497,7 +497,7 @@ def connect(record: dict) -> None:
         subprocess.run(command, check=True)
     ruleset = BRIDGE_RULESET.format(pool=BRIDGE_POOL, veth=VETH, local=", ".join(local_networks()))
     subprocess.run(["nft", "-f", "-"], input=ruleset, text=True, check=True)
-    serve_dns(network["Gateway"])
+    serve_dns(record)
 
 
 class DnsQuery(socketserver.BaseRequestHandler):
@@ -528,14 +528,21 @@ class DnsStream(socketserver.StreamRequestHandler):
                 self.wfile.write(size + answers.read(int.from_bytes(size, "big")))
 
 
-def serve_dns(address: str) -> None:
-    """The name server at a bridge container's gateway: threads of the process that started the container, which
-    lives as long as it."""
+def serve_dns(record: dict) -> None:
+    """A bridge container's name server: its sockets are made in the container's network namespace, at DNS_ADDRESS,
+    and its threads, in the evaluator's, ask the evaluator's resolver, so that no query enters the evaluator from the
+    container's network. Threads of the process that started the container, which lives as long as it."""
     resolver = next(line.split()[1] for line in Path("/etc/resolv.conf").read_text(encoding="utf-8").splitlines()
                     if line.startswith("nameserver"))
-    for server_type, handler in ((socketserver.ThreadingUDPServer, DnsQuery),
-                                 (socketserver.ThreadingTCPServer, DnsStream)):
-        server = server_type((address, 53), handler)
+    evaluator = os.open("/proc/thread-self/ns/net", os.O_RDONLY)
+    container = os.open(f"/proc/{record['Init']}/ns/net", os.O_RDONLY)
+    os.setns(container, os.CLONE_NEWNET)
+    servers = [socketserver.ThreadingUDPServer((DNS_ADDRESS, 53), DnsQuery),
+               socketserver.ThreadingTCPServer((DNS_ADDRESS, 53), DnsStream)]
+    os.setns(evaluator, os.CLONE_NEWNET)
+    os.close(container)
+    os.close(evaluator)
+    for server in servers:
         server.daemon_threads = True
         server.resolver = resolver
         threading.Thread(target=server.serve_forever, daemon=True).start()
