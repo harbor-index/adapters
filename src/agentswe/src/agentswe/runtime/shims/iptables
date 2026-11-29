@@ -1,6 +1,6 @@
 #!/bin/sh
 # iptables inside a per-case step that runs next to a confined sidecar. The evaluator applies the step's loopback
-# policy itself (trial.SIDECAR_RULES); this accepts, as no-ops, only the rules upstream's solve.sh adds and checks
+# policy itself (trial.FIXTURE_RULES); this accepts, as no-ops, only the rules upstream's solve.sh adds and checks
 # for the sidecar's port, and refuses everything else.
 for port in $AGENTSWE_SIDECAR_PORTS; do
   case "$*" in

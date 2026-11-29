@@ -29,6 +29,9 @@ SUPPORTED_TASKS = (
     "schema-guided-web-extraction",
     "formal-theorem-proving",
     "authorized-vulnerability-validation",
+    "web-research-report",
+    "document-to-editable-pptx",
+    "desktop-gui-automation",
 )
 # The parity subset. repository-bug-repair and authorized-vulnerability-validation sandbox per-case code with Landlock,
 # which needs Linux 5.13+ on the Docker host.
@@ -58,6 +61,11 @@ BUILD_ARGS = {
     "http_proxy": "${AGENTSWE_BUILD_PROXY:-}",
     "https_proxy": "${AGENTSWE_BUILD_PROXY:-}",
 }
+# Origins of pinned downloads that have a mirror build arg (sha256-checked either way).
+DOWNLOAD_MIRRORS = {
+    "http://archive.ubuntu.com/ubuntu": "UBUNTU_ARCHIVE_URL",
+    "https://conda.anaconda.org/conda-forge": "CONDA_FORGE_URL",
+}
 # Runtime model and Result judge of the evaluation (profile lite-v1.1 defaults); None marks a required value.
 EVALUATION_ENV = {
     "AGENTSWE_RUNTIME_BASE_URL": "https://api.deepseek.com/v1",
@@ -77,6 +85,16 @@ BUILDER_ENV = {
     "AGENTSWE_BUILDER_MODEL": None,
     "AGENTSWE_BUILDER_EFFORT": "xhigh",
 }
+# The search API of tasks with the search service (a Serper-compatible API), reached only through the search broker.
+SEARCH_ENV = {
+    "AGENTSWE_SEARCH_BASE_URL": "https://google.serper.dev",
+    "AGENTSWE_SEARCH_API_KEY": None,
+}
+# Upstream's per-run search front answers to this name; in the evaluator images it is a loopback service (trial.py).
+SEARCH_HOST = "search.example.com"
+# Candidate services that upstream runs in containers of their own run in slot containers (runtime slot.py), by kind
+# with the names they are called by: the GUI Candidate, and its trusted GUI service with the model relay.
+SLOT_TASKS = {"desktop-gui-automation": {"candidate": (), "gui": ("gui-control", "model-relay")}}
 
 
 @dataclass(frozen=True)
@@ -205,15 +223,25 @@ class TaskWriter:
         self.render("environment/docker-compose.yaml", {
             "BUILD_ARGS": self.yaml_mapping(BUILD_ARGS, 2),
             "ENV_PREFIX": self.task.env_prefix,
-            "EVALUATOR_CAPS": self.evaluator_caps(),
-            "EVALUATOR_ENV": self.yaml_mapping(EVALUATION_ENV | BUILDER_ENV, 6),
+            "EVALUATOR_OPTIONS": self.evaluator_options(),
+            "EVALUATOR_ENV": self.yaml_mapping(EVALUATION_ENV | BUILDER_ENV | self.search_env(), 6),
             "CASE_CPUS": str(cpus),
             "CASE_MEMORY": f"{memory_mb}m",
             "EVALUATOR_MEMORY": f"{memory_mb + BROKER_STACK_MB}m",
+            **self.slots({"evaluator": "evaluator", "worker": "evaluator-worker"},
+                         "      context: ./evaluator\n      args: *build-args",
+                         ("agentswe-state:/var/agentswe", "agentswe-env:/var/agentswe/builder-env:ro")),
         })
+        slots = self.slots({"verifier": "main"}, "      context: .\n      args:\n" + self.yaml_mapping(BUILD_ARGS, 8),
+                           ("agentswe-state:/var/agentswe",))
+        if slots["SLOT_SERVICES"]:
+            # The verifier's state lives in a volume that its slot containers share.
+            slots["SLOT_SERVICES"] = "\n    volumes:\n      - agentswe-state:/var/agentswe" + slots["SLOT_SERVICES"]
+            slots["SLOT_NETWORKS"] += "\n\nvolumes:\n  agentswe-state:"
         self.render("tests/docker-compose.yaml", {
             "BUILD_ARGS": self.yaml_mapping(BUILD_ARGS, 8),
-            "EVALUATOR_CAPS": self.evaluator_caps(),
+            "EVALUATOR_OPTIONS": self.evaluator_options(),
+            **slots,
         })
         self.render("task.toml", self.toml_values(one_stop))
         # Upstream's Builder prompt, unchanged.
@@ -284,47 +312,102 @@ class TaskWriter:
             "MAX_DEV_ROUNDS": str(protocol["max_dev_rounds"]),
             "VERIFIER_ENV": "\n".join(
                 f'{key} = "${{{key}}}"' if value is None else f'{key} = "${{{key}:-{value}}}"'
-                for key, value in EVALUATION_ENV.items()
+                for key, value in (EVALUATION_ENV | self.search_env()).items()
             ),
         }
 
     def env_build_stages(self) -> str:
-        """Upstream's environment build: images/env-builder/Dockerfile plus the build stage of
-        images/env-builder/env.Dockerfile, which runs agentswe-build-env on the task's env spec. Release assets that
-        upstream's setup fetches on the host (env.json "downloads") are fetched in a stage of their own, checked
-        against their pinned sha256 and handed over at setup's file:///spec/downloads/<name> paths."""
-        env_name = self.task.env["name"]
-        if self.task.env_prefix != f"/opt/agentswe/benchmark/envs/{env_name}":
-            raise RuntimeError(f"{self.task.task_id}: env mount {self.task.env_prefix} is not the env.Dockerfile path")
-        downloads = self.task.env.get("downloads", [])
-        images = self.upstream / "images" / "env-builder"
-        builder = (images / "Dockerfile").read_text(encoding="utf-8").splitlines()
+        """Upstream's environment build: images/env-builder/Dockerfile plus the build stage of the task's env."""
+        builder = (self.upstream / "images" / "env-builder" / "Dockerfile").read_text(encoding="utf-8").splitlines()
         builder[from_first(builder, "FROM ")] += " AS envbuilder"
-        env_lines = (images / "env.Dockerfile").read_text(encoding="utf-8").splitlines()
+        return "\n".join(builder) + "\n\n" + self.env_stage(self.task.env, "env-spec", "") + "\n"
+
+    def env_stage(self, env: dict, spec: str, suffix: str) -> str:
+        """The build stage of images/env-builder/env.Dockerfile, which runs agentswe-build-env on an env spec, as stage
+        envbuild<suffix>. Release assets that upstream's setup fetches on the host (env.json "downloads") are handed
+        over at setup's file:///spec/downloads/<name> paths."""
+        if env["mount"] != f"/opt/agentswe/benchmark/envs/{env['name']}":
+            raise RuntimeError(f"{self.task.task_id}: env mount {env['mount']} is not the env.Dockerfile path")
+        downloads = env.get("downloads", [])
+        env_lines = (self.upstream / "images" / "env-builder" / "env.Dockerfile").read_text(encoding="utf-8").splitlines()
         stage = "\n".join(env_lines[from_first(env_lines, "FROM "):from_first(env_lines, "FROM scratch")])
-        spec = "COPY env-spec /spec" + ("\nCOPY --from=envdownloads /downloads /spec/downloads" if downloads else "")
+        copy = f"COPY {spec} /spec" + (f"\nCOPY --from=envdownloads{suffix} /downloads /spec/downloads" if downloads else "")
         replacements = [
-            ("FROM ${ENV_BUILDER} AS build", "FROM envbuilder AS envbuild"),
-            ("ARG ENV_NAME\n", f"ARG ENV_NAME={env_name}\n"),
-            ("COPY --from=spec . /spec", spec),
+            ("FROM ${ENV_BUILDER} AS build", f"FROM envbuilder AS envbuild{suffix}"),
+            ("ARG ENV_NAME\n", f"ARG ENV_NAME={env['name']}\n"),
+            ("COPY --from=spec . /spec", copy),
         ] + [(f"ARG {item['build_arg']}=\n", f"ARG {item['build_arg']}=file:///spec/downloads/{item['name']}\n")
              for item in downloads if item.get("build_arg")]
         for old, new in replacements:
             if old not in stage:
                 raise RuntimeError(f"unexpected upstream env.Dockerfile: {old!r} not found")
             stage = stage.replace(old, new, 1)
-        # Resumable like upstream's host fetch: up to 30 resumptions on a partial file, timeout or reset.
+        return self.fetch_stage(f"envdownloads{suffix}", downloads) + stage
+
+    @staticmethod
+    def fetch_stage(name: str, downloads: list[dict]) -> str:
+        """Release assets that upstream's setup fetches on the host, fetched in a stage of their own, resumably like
+        setup (up to 30 resumptions on a partial file, timeout or reset), and checked against their pinned sha256.
+        Assets from the Ubuntu archive and conda-forge come through the mirror build args of the environment builds."""
+        if not downloads:
+            return ""
+        urls = [item["url"] for item in downloads]
+        args = ""
+        for origin, arg in DOWNLOAD_MIRRORS.items():
+            if any(url.startswith(origin + "/") for url in urls):
+                args += f"\nARG {arg}={origin}"
+                urls = [url.replace(origin + "/", f"${{{arg}}}/", 1) for url in urls]
         fetch = "".join(
             f"\nRUN for attempt in $(seq 30); do \\\n"
             f"      curl -fL -C - --retry 5 --retry-all-errors --connect-timeout 30 -sS"
-            f" -o /downloads/{item['name']} {item['url']} && break; \\\n"
+            f" -o /downloads/{item['name']} {url} && break; \\\n"
             f"      case $? in 18|28|56|92) ;; *) exit 1 ;; esac; \\\n"
             f"    done \\\n"
             f" && echo \"{item['sha256']}  /downloads/{item['name']}\" | sha256sum -c -"
-            for item in downloads
+            for item, url in zip(downloads, urls)
         )
-        fetch_stage = f"FROM envbuilder AS envdownloads\nRUN mkdir /downloads{fetch}\n\n" if downloads else ""
-        return "\n".join(builder) + "\n\n" + fetch_stage + stage + "\n"
+        return f"FROM envbuilder AS {name}{args}\nRUN mkdir /downloads{fetch}\n\n"
+
+    def extra_envs(self) -> list[tuple[Path, dict]]:
+        """The task's further envs (task.json "envs"), each with the spec of the task that owns it:
+        web-research-report's trusted source fetcher reads PDFs with the evidence-grounded-document-qa env."""
+        specs = {}
+        for path in (self.upstream / "tasks" / "creation").glob("*/env/env.json"):
+            env = json.loads(path.read_text(encoding="utf-8"))
+            specs[env["name"]] = (path.parent, env)
+        return [specs[name] for name in self.task.data["envs"][1:]]
+
+    def runner_env(self) -> dict[str, str]:
+        """task.json runner_config.env (task-specific evaluator paths), with upstream's $AGENTSWE_HOME/envs and
+        $AGENTSWE_HOME/deps at their places in the evaluator images."""
+        places = {f"$AGENTSWE_HOME/envs/{env['name']}": env["mount"] for _, env in self.extra_envs()}
+        places["$AGENTSWE_HOME/deps"] = DEPS_ROOT
+        values = {}
+        for key, value in (self.task.data["runner_config"].get("env") or {}).items():
+            for old, new in places.items():
+                value = value.replace(old, new)
+            if "$AGENTSWE_HOME" in value:
+                raise RuntimeError(f"{self.task.task_id}: no image path for {key}={value}")
+            values[key] = value
+        return values
+
+    def libreoffice(self) -> tuple[str, str]:
+        """Upstream images/pptx-libreoffice/Dockerfile (the pptx renderer's LibreOffice root) as stages, and the root
+        where setup exports it ($AGENTSWE_HOME/deps/libreoffice/root)."""
+        if "pptx-libreoffice" not in self.task.data["images"]:
+            return "", ""
+        image = json.loads((self.upstream / "images" / "images.json").read_text(encoding="utf-8"))["images"]["pptx-libreoffice"]
+        lines = (self.upstream / "images" / "pptx-libreoffice" / "Dockerfile").read_text(encoding="utf-8").splitlines()
+        stage = "\n".join(lines[from_first(lines, "FROM "):from_first(lines, "FROM scratch")])
+        for old, new in (("AS unpack", "AS libreoffice"),
+                         ("COPY downloads/ /downloads/", "COPY --from=libreoffice-downloads /downloads /downloads/")):
+            if old not in stage:
+                raise RuntimeError(f"unexpected upstream pptx-libreoffice Dockerfile: {old!r} not found")
+            stage = stage.replace(old, new, 1)
+        if image["exports"] != {"libreoffice-root": "$AGENTSWE_HOME/deps/libreoffice/root"}:
+            raise RuntimeError(f"unexpected pptx-libreoffice exports: {image['exports']}")
+        return (self.fetch_stage("libreoffice-downloads", image["downloads"]) + stage + "\n",
+                f"COPY --from=libreoffice /root-out {DEPS_ROOT}/libreoffice/root\n")
 
     def upstream_stage(self, image: str) -> str:
         """An upstream images/<image>/Dockerfile from its FROM line (Ubuntu digest, apt snapshot, pins)."""
@@ -365,6 +448,12 @@ class TaskWriter:
     def has_fontconfig(self) -> bool:
         return "/fontconfig-" in (self.task.root / "env" / "conda-explicit.txt").read_text(encoding="utf-8")
 
+    def has_browsers(self) -> bool:
+        """The env's post-build installs Playwright browsers into its browsers/ (desktop-gui-automation)."""
+        post_build = self.task.root / "env" / "post-build.sh"
+        return post_build.is_file() and 'PLAYWRIGHT_BROWSERS_PATH="$PREFIX/browsers"' in post_build.read_text(
+            encoding="utf-8")
+
     def builder_service(self, one_stop, runtime_contract, public: Path) -> dict:
         """Upstream's Builder service (one_stop.builder_compose, then runtime_contract.prepare_compose), computed
         against a probe that has what prepare_compose reads from the environment: bin/pip's shebang, lib/,
@@ -374,6 +463,8 @@ class TaskWriter:
             (probe / "bin").mkdir(parents=True)
             (probe / "lib").mkdir()
             (probe / "bin" / "pip").write_text(f"#!{self.task.env_prefix}/bin/python\n", encoding="utf-8")
+            if self.has_browsers():
+                (probe / "browsers").mkdir()
             if self.has_fontconfig():
                 (probe / "etc" / "fonts").mkdir(parents=True)
                 (probe / "etc" / "fonts" / "fonts.conf").write_text("", encoding="utf-8")
@@ -395,7 +486,7 @@ class TaskWriter:
                      context / "submit_dev_candidate.upstream")
         service = self.builder_service(one_stop, runtime_contract, public)
         prefix = self.task.env_prefix
-        checks = [f"test -d {prefix}/lib", f"test ! -e {prefix}/browsers",
+        checks = [f"test -d {prefix}/lib", f"test {'-d' if self.has_browsers() else '! -e'} {prefix}/browsers",
                   f"test {'-f' if self.has_fontconfig() else '! -e'} {prefix}/etc/fonts/fonts.conf"]
         links = [f"mkdir -p {Path(alias).parent} && ln -s {prefix} {alias}"
                  for alias in service["aliases"] if alias != prefix]
@@ -417,13 +508,40 @@ class TaskWriter:
         environment = tomllib.loads(one_stop.adapter.candidate_task_toml(case))["environment"]
         return environment["cpus"], environment["memory_mb"]
 
-    def evaluator_caps(self) -> str:
+    def slots(self, owners: dict[str, str], build: str, volumes: tuple[str, ...]) -> dict[str, str]:
+        """Compose services of the slot containers: one per kind for each container that runs per-case jobs (owner,
+        and the service it depends on), from the evaluator image, each owner's on an internal network of its own."""
+        kinds = SLOT_TASKS.get(self.task.task_id)
+        if not kinds:
+            return {"SLOT_SERVICES": "", "SLOT_NETWORKS": ""}
+        services, networks = "", ""
+        for owner, depends in owners.items():
+            network = f"slots-{owner}"
+            networks += f"\n  {network}:\n    internal: true"
+            for kind, aliases in kinds.items():
+                attach = (f"\n      {network}:\n        aliases:" + "".join(f"\n          - {alias}" for alias in aliases)
+                          if aliases else f"\n      - {network}")
+                services += (
+                    f"\n\n  {owner}-{kind}:\n    platform: linux/amd64\n    build:\n{build}"
+                    f'\n    command: ["python3", "-m", "agentswe_harbor.slot", "{owner}-{kind}"]'
+                    f"\n    init: true\n    pids_limit: 512\n    depends_on:\n      - {depends}\n    networks:{attach}"
+                    "\n    volumes:" + "".join(f"\n      - {volume}" for volume in volumes)
+                )
+        return {"SLOT_SERVICES": services, "SLOT_NETWORKS": "\n\nnetworks:" + networks}
+
+    def search_env(self) -> dict[str, str | None]:
+        return SEARCH_ENV if "search" in self.task.data.get("services", []) else {}
+
+    def evaluator_options(self) -> str:
         """NET_ADMIN for the per-case network policies (trial.py); upstream's Candidate verifier traces the repair
-        worker (strace) only where task.json asks for it."""
+        worker (strace) only where task.json asks for it; the search front's name for tasks with search."""
         caps = ["NET_ADMIN"]
         if "strace" in self.task.data.get("host", {}).get("host_tools", []):
             caps.append("SYS_PTRACE")
-        return "\n    cap_add:" + "".join(f"\n      - {cap}" for cap in caps)
+        options = "\n    cap_add:" + "".join(f"\n      - {cap}" for cap in caps)
+        if self.search_env():
+            options += f'\n    extra_hosts:\n      - "{SEARCH_HOST}:127.0.0.1"'
+        return options
 
     def write_evaluator_context(self, context: Path, env_stages: str, hidden: bool) -> None:
         upstream_task = context / "upstream" / "tasks" / self.task.family / self.task.task_id
@@ -441,10 +559,18 @@ class TaskWriter:
         shutil.copytree(RUNTIME_DIR / "shims", context / "shims")
         self.copy_env_spec(context)
         trusted_stages, trusted_final = self.trusted_browser(context)
+        office_stages, office_final = self.libreoffice()
+        env_stages_extra, env_final = "", ""
+        for spec, env in self.extra_envs():
+            shutil.copytree(spec, context / f"env-spec-{env['name']}")
+            env_stages_extra += self.env_stage(env, f"env-spec-{env['name']}", f"-{env['name']}") + "\n\n"
+            env_final += f"COPY --from=envbuild-{env['name']} {env['mount']} {env['mount']}\n"
+        runner = self.runner_env()
+        runner_final = "ENV " + " \\\n    ".join(f"{key}={value}" for key, value in runner.items()) + "\n" if runner else ""
         self.render("tests/Dockerfile" if hidden else "environment/evaluator/Dockerfile", {
             "ENV_BUILD_STAGES": env_stages,
-            "EXTRA_STAGES": trusted_stages,
-            "EXTRA_FINAL": trusted_final,
+            "EXTRA_STAGES": trusted_stages + env_stages_extra + office_stages,
+            "EXTRA_FINAL": trusted_final + env_final + office_final + runner_final,
             "BASE_STAGE": self.base_stage(),
             "ENV_PREFIX": self.task.env_prefix,
             "TASK_DIR": f"{UPSTREAM_ROOT}/tasks/{self.task.family}/{self.task.task_id}",

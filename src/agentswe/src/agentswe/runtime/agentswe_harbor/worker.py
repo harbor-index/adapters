@@ -17,7 +17,7 @@ class TrialHandler(socketserver.StreamRequestHandler):
 def main() -> None:
     """The dev evaluator's second job slot: same image, its own filesystem for the fixed paths a per-case job
     uses, the evaluator's brokers reached through the relayed ports."""
-    settings.prepare()
+    settings.prepare("worker")
     brokers.serve_relays(expose=False)
     harbor.WORKER_SOCKET.unlink(missing_ok=True)
     with socketserver.UnixStreamServer(str(harbor.WORKER_SOCKET), TrialHandler) as server:

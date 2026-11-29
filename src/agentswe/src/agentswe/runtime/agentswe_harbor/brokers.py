@@ -11,7 +11,7 @@ import time
 import urllib.request
 from pathlib import Path
 
-from . import settings
+from . import search, settings
 
 BASE_ENV = {
     "PATH": "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
@@ -20,14 +20,17 @@ BASE_ENV = {
     "PYTHONUNBUFFERED": "1",
     "PYTHONDONTWRITEBYTECODE": "1",
 }
-# Broker ports that per-case jobs call: the Candidate's evaluator broker and the Result judge's role broker.
-RELAYED_PORTS = (settings.EVALUATOR_BROKER_PORT, settings.ROLE_BROKER_PORTS["judge"])
+# Broker ports that per-case jobs call: the Candidate's evaluator broker, the Result judge's role broker and, for
+# search tasks, the search broker behind the Candidate's search front.
+RELAYED_PORTS = (settings.EVALUATOR_BROKER_PORT, settings.ROLE_BROKER_PORTS["judge"]) + (
+    (settings.SEARCH_BROKER_PORT,) if settings.SEARCH else ())
 
 
 def take_providers(*roles: str) -> dict[str, dict[str, str]]:
-    """Provider settings for the role brokers; the keys leave the environment of every other process."""
-    providers = {role: settings.provider(role) for role in roles}
-    for role in ("runtime", "judge", "builder"):
+    """Provider settings for the role brokers (and the search broker of search tasks); the keys leave the
+    environment of every other process."""
+    providers = {role: settings.provider(role) for role in roles + (("search",) if settings.SEARCH else ())}
+    for role in ("runtime", "judge", "builder", "search"):
         os.environ.pop(f"AGENTSWE_{role.upper()}_API_KEY", None)
     return providers
 
@@ -67,21 +70,25 @@ def _start(stack: contextlib.ExitStack, name: str, command: list[str], env: dict
 
 def role_broker(stack: contextlib.ExitStack, role: str, provider: dict[str, str], token: str, *, bind: str,
                 port: int, log_dir: Path) -> None:
-    """Upstream's provider broker for one role (agentswe/runners/creation_harbor_v1.start_role_broker)."""
+    """Upstream's provider broker for one role (agentswe/runners/creation_harbor_v1.start_role_broker, and
+    start_search_broker for the search role)."""
     variable = f"AGENTSWE_{role.upper()}_API_KEY"
     key_file = write_secret(settings.KEYS_DIR, f"{role}.key", {variable: provider["api_key"]})
     ledger = log_dir / "ledger" / role
     ledger.mkdir(parents=True, exist_ok=True)
-    # The builder broker resends replays and turns provider 429s into 503s, which Codex retries.
-    policy = (["--replay-policy", "resend", "--rate-limit-policy", "as_503"] if role == "builder"
-              else ["--normalize-reported-model"])
+    if role == "search":
+        options = []
+    else:
+        options = ["--model", provider["model"], "--effort", provider["effort"]]
+        # The builder broker resends replays and turns provider 429s into 503s, which Codex retries.
+        options += (["--replay-policy", "resend", "--rate-limit-policy", "as_503"] if role == "builder"
+                    else ["--normalize-reported-model"])
     command = [
         sys.executable, "-m", "agentswe_broker", "serve", "--role", role,
         "--credential-file", str(key_file), "--credential-var", variable,
         "--wire", provider["wire"], "--base-url", provider["base_url"],
-        "--model", provider["model"], "--effort", provider["effort"],
         "--stats-file", str(ledger / f"{role}_stats.json"), "--ledger-dir", str(ledger),
-        "--bind", bind, "--port", str(port), *policy,
+        "--bind", bind, "--port", str(port), *options,
     ]
     env = {"AGENTSWE_BROKER_CLIENT_TOKEN": token, "AGENTSWE_BROKER_STATS_TOKEN": secrets.token_urlsafe(32)}
     _start(stack, f"{role}-broker", command, env, settings.BROKER_DIR, port, log_dir)
@@ -112,6 +119,10 @@ def evaluation_brokers(stack: contextlib.ExitStack, providers: dict[str, dict[st
         "AGENTSWE_EVALUATOR_JUDGE_ROLE": "off",
     }
     _start(stack, "evaluator-broker", command, env, settings.SHARED_DIR, settings.EVALUATOR_BROKER_PORT, log_dir)
+    if "search" in providers:
+        role_broker(stack, "search", providers["search"], search.CLIENT_TOKEN, bind=settings.BROKER_HOST,
+                    port=settings.SEARCH_BROKER_PORT, log_dir=log_dir)
+        os.environ["AGENTSWE_SEARCH_FRONT"] = search.front_spec()
     # Candidates get placeholders only; the evaluator broker holds the runtime credential.
     write_secret(settings.SECRETS_DIR, "candidate.env",
                  {"GATEWAY_API_KEY": "broker-only-placeholder", "SERPER_TOKEN": "search-placeholder"}, 0o644)

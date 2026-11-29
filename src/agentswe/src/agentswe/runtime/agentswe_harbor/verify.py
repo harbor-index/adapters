@@ -40,7 +40,7 @@ def main() -> int:
     the held-out mean / 100; an evaluator-side failure exits without a reward instead of recording a zero."""
     # Before settings.prepare() points the judge variables at the judge broker.
     providers = brokers.take_providers("runtime", "judge")
-    settings.prepare()
+    settings.prepare("verifier")
     adapter, one_stop = settings.import_upstream()
     if not FREEZE_MANIFEST.is_file():
         if not (settings.RUN_DIR / "freeze_failure.json").is_file():
@@ -60,6 +60,8 @@ def main() -> int:
         raise SystemExit("the frozen submission changed between freeze and verification")
     with contextlib.ExitStack() as stack:
         judge_credential = brokers.evaluation_brokers(stack, providers, settings.RUN_DIR / "brokers-hidden")
+        # For the slot containers of GUI Candidate services, as the dev evaluator serves them to its worker.
+        brokers.serve_relays(expose=True)
         try:
             summary, _ = one_stop.run_adapter_phase(
                 run_dir=settings.RUN_DIR, phase_id=PHASE_ID, candidate=candidate, cases=None,
