@@ -123,9 +123,9 @@ flowchart LR
   upstream; upstream reports no S for such a run (status `builder_exited_before_required_dev_rounds`), and the task
   records a reward of 0 with that status in `agentswe_result.json`.
 - **Session limit:** the agent timeout is upstream's formal Builder session, 16 h (`builder_session_sec` in upstream's
-  `task.json`; the Creation tasks keep 2 h), because the dev evaluations count against the session and a run that ends
-  before its fifth accepted submission is not scored. It is a cap: the session ends when the Builder stops after the
-  fifth accepted submission.
+  `task.json`; the Creation tasks keep 2 h), because the dev evaluations count against the session (11–23 min each on
+  `tau3`, 11–15 min on `pinch` in our oracle runs) and a run that ends before its fifth accepted submission is not
+  scored. It is a cap: the session ends when the Builder stops after the fifth accepted submission.
 - **Builder container:** the mounts and variables of upstream's `one_stop.builder_compose`: `/builder-package` (the
   public package), the Optimization Python runtime read-only at `/opt/agentswe/benchmark/envs/formal-theorem-proving-agent-v2`,
   `/workspace/submission` and the dev controller socket; the instruction is upstream's `one_stop.builder_instruction`.
@@ -143,6 +143,12 @@ flowchart LR
   Ubuntu its native containers start from, with its CA bundle and Python 3.12 at `/python`) plus `nftables`, with the
   Optimization Python runtime and upstream's per-case runtime images (`opt-tau3-runtime`: τ²-bench at `/tau2`;
   `opt-pinchbench-runtime`: Node, OpenClaw, the PinchBench skill and PyYAML) at the paths the controllers mount them.
+- **Network and providers:** the Builder reaches its model through the builder role broker, as in Creation. The
+  evaluator, its slots and the verifier need egress to the runtime provider (`AGENTSWE_RUNTIME_*`, which also serves
+  the judge calls at `AGENTSWE_JUDGE_EFFORT`); `browsecomp` also needs the search API (`AGENTSWE_SEARCH_*`) and the
+  public web pages its Candidate visits through its broker.
+- **Lint:** `harbor lint --select ALL` reports `compose-additional-capabilities` for the eight slot services
+  (`NET_ADMIN`, for the nftables rule that confines a Candidate to loopback) and `root-agent` for the Builder.
 
 ## Generated Task Structure
 
@@ -250,10 +256,10 @@ loading the `[verifier.env]` values; pass `--yes` in non-interactive runs):
 
 | Variable | Used by | Default |
 |---|---|---|
-| `AGENTSWE_RUNTIME_BASE_URL` / `_API_KEY` / `_MODEL` / `_EFFORT` | runtime role broker (model the delivered agent calls) | `https://api.deepseek.com/v1`, `deepseek-flash`, `high` |
+| `AGENTSWE_RUNTIME_BASE_URL` / `_API_KEY` / `_MODEL` / `_EFFORT` | runtime role broker (model the delivered agent calls); the Optimization tasks' per-case brokers, which also make their judge calls | `https://api.deepseek.com/v1`, `deepseek-flash`, `high` |
 | `AGENTSWE_JUDGE_BASE_URL` / `_API_KEY` / `_MODEL` / `_EFFORT` | judge role broker (Result judge) | `https://api.deepseek.com/v1`, `deepseek-flash`, `max` |
 | `AGENTSWE_BUILDER_BASE_URL` / `_API_KEY` / `_MODEL` / `_EFFORT` | builder role broker (only for `AgentSWECodex`) | unset; effort `xhigh` |
-| `AGENTSWE_SEARCH_BASE_URL` / `_API_KEY` | search broker of `web` and `pptx` (a Serper-compatible search API) | `https://google.serper.dev`; key unset |
+| `AGENTSWE_SEARCH_BASE_URL` / `_API_KEY` | search broker of `web` and `pptx`, BrowseComp's per-case broker (a Serper-compatible search API) | `https://google.serper.dev`; key unset |
 | `AGENTSWE_DOCKER_REGISTRY`, `AGENTSWE_BUILD_PROXY`, `AGENTSWE_APT_MIRROR`, `AGENTSWE_CONDA_CHANNEL`, `AGENTSWE_PIP_INDEX_URL`, `AGENTSWE_NODE_DIST_URL`, `AGENTSWE_NPM_REGISTRY`, `AGENTSWE_UBUNTU_MIRROR`, `AGENTSWE_CFT_BASE_URL` | optional mirrors and proxy for image builds (upstream's build arguments) | public sources |
 
 ## Usage: Create Task Directories
