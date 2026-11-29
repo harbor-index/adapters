@@ -1,10 +1,14 @@
 from __future__ import annotations
 
 import asyncio
+import base64
+import json
 import shlex
 import subprocess
 import sys
 import tempfile
+import tomllib
+from datetime import datetime, timezone
 from pathlib import Path
 
 from harbor.agents.installed.base import with_prompt_template
@@ -20,6 +24,10 @@ GENERATOR = Path(__file__).resolve().parent / "codex_builder" / "gen_codex_confi
 BROKER_URL = "http://evaluator:18083/v1"
 BROKER_TOKEN_FILE = "/run/agentswe-controller/builder-token"
 TOKEN_ENV = "AGENTSWE_BUILDER_API_KEY"
+# Upstream's Optimization runner settings for its Builder continuation (agentswe/runners/optimization_native_v1.py:
+# AGENTSWE_BUILDER_CONTINUATION_POLL_SEC, AGENTSWE_BUILDER_CONTINUATION_MAX_ATTEMPTS).
+CONTINUATION_POLL_SEC = 60
+MAX_CONTINUATIONS = 20
 
 
 class AgentSWECodexOptions(CodexOptions):
@@ -36,7 +44,8 @@ class AgentSWECodex(ProviderCodex):
     gen_codex_config.py and reaches the model only through the task's builder broker, so it never holds a
     provider key. ``reasoning_effort`` is the Codex catalog level (default ``max``); the builder broker pins the
     provider's own spelling from AGENTSWE_BUILDER_EFFORT. When the session limit cancels the run, upstream's
-    ProviderCodex._stop_session_processes stops every Builder process before the freeze.
+    ProviderCodex._stop_session_processes stops every Builder process before the freeze. In an Optimization task
+    the session continues as upstream's ResumableCodex continues it, until the required dev rounds are frozen.
     """
 
     options_model = AgentSWECodexOptions
@@ -59,6 +68,66 @@ class AgentSWECodex(ProviderCodex):
 
     @with_prompt_template
     async def run(self, instruction: str, environment: BaseEnvironment, context: AgentContext) -> None:
+        # Upstream runs the Optimization Builder with ResumableCodex and the Creation Builder with one turn.
+        task = environment.environment_dir.parent / "task.toml"
+        metadata = tomllib.loads(task.read_text(encoding="utf-8"))["metadata"]
+        if metadata["agentswe_family"] == "optimization":
+            await self._run_resumable(instruction, environment, metadata["agentswe_max_dev_rounds"])
+        else:
+            await self._turn(instruction, environment)
+
+    async def _run_resumable(self, instruction: str, environment: BaseEnvironment, max_rounds: int) -> None:
+        """Upstream's Optimization Builder harness (builders/codex/resumable_codex_agent.py ResumableCodex): Codex may
+        return before the controller has frozen the required dev rounds; wait while an evaluation is active, then
+        resume the same native session (`codex exec resume --last`), at most MAX_CONTINUATIONS times."""
+        state = {"schema_version": "1.0", "status": "watching", "continuation_count": 0, "max_rounds": max_rounds,
+                 "events": []}
+        await self._write_state(environment, state)
+        await self._turn(instruction, environment)
+        count = 0
+        while True:
+            result = await self.exec_as_agent(environment, command="submit_dev_candidate --progress")
+            progress = json.loads(result.stdout)
+            if progress.get("http_status") != 200:
+                raise RuntimeError(f"Builder continuation progress HTTP error: {progress}")
+            accepted = int(progress.get("accepted_rounds", 0) or 0)
+            if progress.get("frozen") is True or accepted >= max_rounds:
+                state.update({"status": "completed", "accepted_rounds": accepted})
+                await self._write_state(environment, state)
+                return
+            if progress.get("environment_repair_required") is True:
+                state.update({"status": "blocked_environment_repair", "accepted_rounds": accepted,
+                              "error": progress.get("environment_repair_error")})
+                await self._write_state(environment, state)
+                return
+            if progress.get("active_submission_id") is not None:
+                state.update({"status": "waiting_for_evaluator", "accepted_rounds": accepted})
+                await self._write_state(environment, state)
+                await asyncio.sleep(CONTINUATION_POLL_SEC)
+                continue
+            count += 1
+            if count > MAX_CONTINUATIONS:
+                state.update({"status": "continuation_exhausted", "accepted_rounds": accepted})
+                await self._write_state(environment, state)
+                raise RuntimeError(
+                    f"Builder returned before required dev rounds; continuation attempts exhausted at {count - 1}")
+            state["events"].append({"continuation": count, "accepted_rounds_before": accepted,
+                                    "resumed_at": datetime.now(timezone.utc).isoformat()})
+            state.update({"status": "resuming", "continuation_count": count})
+            await self._write_state(environment, state)
+            self._resume = True
+            try:
+                await self._turn(instruction, environment)
+            finally:
+                self._resume = False
+
+    async def _write_state(self, environment: BaseEnvironment, state: dict) -> None:
+        encoded = base64.b64encode(json.dumps(state, ensure_ascii=False, sort_keys=True).encode()).decode()
+        path = shlex.quote(f"{self.environment_logs_dir.as_posix()}/builder_continuation_state.json")
+        await self.exec_as_agent(environment, command=f"printf '%s' '{encoded}' | base64 -d > {path}")
+
+    async def _turn(self, instruction: str, environment: BaseEnvironment) -> None:
+        """One Codex turn; with `_resume` set, it continues the native session saved in the logs directory."""
         if not self.model_name:
             raise ValueError("Model name is required")
         model = self.model_name.split("/")[-1]
@@ -75,6 +144,14 @@ class AgentSWECodex(ProviderCodex):
 
         cli_flags = self.build_cli_flags()
         output = shlex.quote(f"{logs_dir}/{self._OUTPUT_FILENAME}")
+        if self._resume:
+            sessions = shlex.quote(f"{logs_dir}/sessions")
+            await self.exec_as_agent(
+                environment,
+                command=(f"[ -d {sessions} ] || {{ echo 'Cannot resume Codex: no previous session logs found' >&2; "
+                         f'exit 1; }}; rm -rf "$CODEX_HOME/sessions" && cp -R {sessions} "$CODEX_HOME/sessions"'),
+                env=env,
+            )
         try:
             await self.exec_as_agent(
                 environment,
@@ -83,7 +160,8 @@ class AgentSWECodex(ProviderCodex):
                     # The evaluator writes the token once its builder broker is up.
                     f"for _ in $(seq 300); do [ -s {BROKER_TOKEN_FILE} ] && break; sleep 1; done; "
                     f'{TOKEN_ENV}="$(cat {BROKER_TOKEN_FILE})"; export {TOKEN_ENV}; '
-                    "codex exec --dangerously-bypass-approvals-and-sandbox --skip-git-repo-check "
+                    f"codex exec {'resume --last ' if self._resume else ''}"
+                    "--dangerously-bypass-approvals-and-sandbox --skip-git-repo-check "
                     f"--model {shlex.quote(model)} --json {cli_flags + ' ' if cli_flags else ''}"
                     f"-- {shlex.quote(instruction)} 2>&1 </dev/null | tee {output}"
                 ),

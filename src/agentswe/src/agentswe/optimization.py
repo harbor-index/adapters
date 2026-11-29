@@ -10,7 +10,7 @@ import tempfile
 import tomllib
 from pathlib import Path
 
-from .adapter import (AUTHORS, BUILD_ARGS, BUILDER_ENV, BUILDER_SESSION_SEC, EVALUATION_ENV, RUNTIME_DIR,
+from .adapter import (AUTHORS, BUILD_ARGS, BUILDER_ENV, EVALUATION_ENV, RUNTIME_DIR,
                       TEMPLATE_DIR as CREATION_TEMPLATE_DIR, UPSTREAM_COMMIT, UPSTREAM_ROOT, VERIFIER_SETUP_SEC,
                       TaskWriter, copy_overlaid)
 
@@ -191,7 +191,8 @@ class OptimizationTaskWriter(TaskWriter):
             "COMMIT": UPSTREAM_COMMIT,
             "PROFILE": self.profile,
             "BENCHMARK_ID": str(contract["benchmark_id"]),
-            "BUILDER_TIMEOUT": f"{float(BUILDER_SESSION_SEC)}",
+            # Upstream's formal session: one_stop.py scores a run only after its max_dev_rounds accepted rounds.
+            "BUILDER_TIMEOUT": f"{float(protocol['builder_session_sec'])}",
             "VERIFIER_TIMEOUT": f"{float(VERIFIER_SETUP_SEC + bounds['heldout'])}",
             "ENVIRONMENT_TIMEOUT": f"{float(BUILD_SEC + bounds['baseline'])}",
             "MAX_DEV_ROUNDS": str(protocol["max_dev_rounds"]),
