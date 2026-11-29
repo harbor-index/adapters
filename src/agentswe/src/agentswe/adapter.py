@@ -418,6 +418,7 @@ class TaskWriter:
                             ignore=shutil.ignore_patterns("__pycache__"))
         shutil.copytree(RUNTIME_DIR / "agentswe_harbor", context / "agentswe_harbor", ignore=shutil.ignore_patterns("__pycache__"))
         shutil.copytree(RUNTIME_DIR / "bin", context / "bin")
+        shutil.copytree(RUNTIME_DIR / "shims", context / "shims")
         self.copy_env_spec(context)
         trusted_stages, trusted_final = self.trusted_browser(context)
         self.render("tests/Dockerfile" if hidden else "environment/evaluator/Dockerfile", {

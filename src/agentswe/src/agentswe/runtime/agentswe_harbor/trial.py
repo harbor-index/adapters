@@ -9,6 +9,7 @@ import shutil
 import signal
 import stat
 import subprocess
+import time
 import tomllib
 import traceback
 from datetime import datetime, timezone
@@ -25,7 +26,8 @@ SCRATCH_DIRS = (Path("/tmp"), Path("/var/tmp"), Path("/run/lock"), Path("/dev/sh
 WORKDIR = Path("/workspace")
 # Mount targets that upstream's per-case compose files use; any other target is rejected.
 MOUNT_ROOTS = ("/tests", "/solution", "/submission", "/active-case", "/candidate-output", "/evaluator", "/harness",
-               "/trusted-evidence", "/run/secrets", "/opt/agentswe", "/opt/agentswe-trusted-browser", "/tools")
+               "/trusted-evidence", "/run/secrets", "/opt/agentswe", "/opt/agentswe-trusted-browser", "/tools",
+               "/fixture", "/audit", "/trusted-fixture-audit", "/benchmark_root")
 # Upstream binds these tools from the host; the evaluator images install the same tools.
 HOST_TOOL_ROOTS = ("/usr/", "/etc/", "/lib/")
 # Large read-only trees (environments, trusted bundles) are linked instead of copied.
@@ -40,6 +42,14 @@ flush table inet agentswe_steps
 add chain inet agentswe_steps output {{ type filter hook output priority 0; policy accept; }}
 add rule inet agentswe_steps output meta skgid {gid} oifname != "lo" reject
 """
+# While a per-case sidecar runs (upstream's security fixture), the step may reach only its broker and the sidecar's
+# ports on loopback, which upstream's solve.sh sets with nftables and iptables in the case's own network namespace;
+# the sidecar itself has no egress. The step's nft and iptables calls go to shims that accept exactly those rules.
+SIDECAR_RULES = """add rule inet agentswe_steps output meta skgid {gid} oifname "lo" tcp dport != {{ {ports} }} reject
+add rule inet agentswe_steps output meta skuid {uid} oifname != "lo" reject
+"""
+SHIM_DIR = Path("/opt/agentswe-harbor/shims")
+SIDECAR_READY_SEC = 60
 
 
 class AgentTimeoutError(Exception):
@@ -95,32 +105,115 @@ def loopback_only(policy: dict) -> bool:
     raise RuntimeError(f"unsupported per-case network policy: {mode} {policy.get('allowed_hosts')}")
 
 
+def mounts(volumes: list[dict]) -> list[tuple[Path, Path, dict]]:
+    """A service's bind mounts to recreate, parents before children as Docker orders nested binds. Sources equal
+    to their targets and host tools that the image installs need nothing."""
+    placed = []
+    for volume in sorted(volumes, key=lambda volume: len(Path(volume["target"]).parts)):
+        source, target = Path(volume["source"]), Path(volume["target"])
+        if source == target:
+            continue
+        if str(target).startswith(HOST_TOOL_ROOTS):
+            if not target.exists():
+                raise RuntimeError(f"host tool missing from the image: {target}")
+            continue
+        if not any(str(target) == root or str(target).startswith(root + "/") for root in MOUNT_ROOTS):
+            raise RuntimeError(f"unsupported mount target: {target}")
+        if not source.exists():
+            raise RuntimeError(f"mount source missing: {source}")
+        placed.append((source, target, volume))
+    return placed
+
+
+def sidecars(services: dict) -> dict[str, dict]:
+    """The services besides main that a step can run: upstream's confined ones, which share main's network
+    namespace, drop every capability and gain no privileges (the security task's fixture)."""
+    found = {}
+    for name, service in services.items():
+        if name == "main":
+            continue
+        confined = (service.get("network_mode") == "service:main" and service.get("cap_drop") == ["ALL"]
+                    and "no-new-privileges:true" in service.get("security_opt", [])
+                    and not any(key in service for key in ("cap_add", "ports", "networks", "user", "privileged")))
+        if not confined:
+            raise RuntimeError(f"per-case service {name} is not supported: only confined services sharing main's "
+                               "network run next to a step")
+        found[name] = service
+    return found
+
+
+def listening_ports(uid: int) -> set[int]:
+    """TCP ports on which processes of `uid` listen, from the container's socket tables."""
+    ports = set()
+    for table in ("/proc/net/tcp", "/proc/net/tcp6"):
+        for line in Path(table).read_text(encoding="utf-8").splitlines()[1:]:
+            fields = line.split()
+            if fields[3] == "0A" and int(fields[7]) == uid:
+                ports.add(int(fields[1].rsplit(":", 1)[1], 16))
+    return ports
+
+
+@contextlib.contextmanager
+def sidecar(name: str, service: dict, created: list[Path]):
+    """A confined per-case service as a process of its own user while the step runs. Its mounts are private to that
+    user (upstream mounts them in the service's container only), and read-write ones go back to their sources when
+    it stops. Yields the ports it listens on."""
+    account = pwd.getpwnam(settings.SIDECAR_USER)
+    writable = []
+    for source, target, volume in mounts(service["volumes"]):
+        remove(target)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        if source.is_dir():
+            shutil.copytree(source, target, symlinks=True)
+        else:
+            shutil.copy2(source, target)
+        for path in (target, *(target.rglob("*") if target.is_dir() else ())):
+            os.chown(path, account.pw_uid, account.pw_gid, follow_symlinks=False)
+        target.chmod(0o700 if target.is_dir() else 0o600)
+        created.append(target)
+        if not volume.get("read_only"):
+            writable.append((source, target))
+    log = AGENT_DIR / f"{name}.log"
+    with log.open("wb") as output:
+        log.chmod(0o600)
+        process = subprocess.Popen(
+            ["setpriv", "--no-new-privs", *service["command"]],
+            env={**BASE_ENV, "HOME": "/tmp", **{key: str(value) for key, value in service.get("environment", {}).items()}},
+            cwd="/", stdout=output, stderr=subprocess.STDOUT, start_new_session=True,
+            user=account.pw_uid, group=account.pw_gid, extra_groups=[],
+        )
+    try:
+        deadline = time.monotonic() + SIDECAR_READY_SEC
+        while not (ports := listening_ports(account.pw_uid)):
+            if process.poll() is not None or time.monotonic() > deadline:
+                raise RuntimeError(f"per-case service {name} did not start listening (see {log.name})")
+            time.sleep(0.2)
+        yield ports
+    finally:
+        with contextlib.suppress(ProcessLookupError):
+            os.killpg(process.pid, signal.SIGKILL)
+        process.wait()
+        kill_user_processes(account.pw_uid)
+        for source, target in writable:
+            if target.is_dir():
+                shutil.copytree(target, source, symlinks=True, dirs_exist_ok=True)
+            else:
+                shutil.copy2(target, source)
+
+
 @contextlib.contextmanager
 def step(task_dir: Path, scripts: str, compose: Path):
-    """One job step as its upstream compose file declares it: the step's scripts at /<scripts> and every bind
-    mount recreated (copied, or linked for large read-only trees), all removed when the step ends."""
+    """One job step as its upstream compose file declares it: the step's scripts at /<scripts>, every bind mount
+    recreated (copied, or linked for large read-only trees) and confined sidecars running, all removed when the step
+    ends. Yields the step's environment, its mount targets and the ports its sidecars listen on."""
     services = json.loads(compose.read_text(encoding="utf-8"))["services"]
-    if set(services) != {"main"}:
-        raise RuntimeError(f"{compose}: services other than main are not supported: {sorted(services)}")
-    main = services["main"]
+    main, extra = services["main"], sidecars(services)
     created = [Path("/" + scripts)]
     try:
         # The verifier image holds Harbor's own /tests/test.sh, which has already exec'd into this process.
         remove(created[0])
         shutil.copytree(task_dir / scripts, created[0], symlinks=True)
-        # Parents before children, as Docker orders nested bind mounts.
-        for volume in sorted(main["volumes"], key=lambda volume: len(Path(volume["target"]).parts)):
-            source, target = Path(volume["source"]), Path(volume["target"])
-            if source == target:
-                continue
-            if str(target).startswith(HOST_TOOL_ROOTS):
-                if not target.exists():
-                    raise RuntimeError(f"host tool missing from the image: {target}")
-                continue
-            if not any(str(target) == root or str(target).startswith(root + "/") for root in MOUNT_ROOTS):
-                raise RuntimeError(f"unsupported mount target: {target}")
-            if not source.exists():
-                raise RuntimeError(f"mount source missing: {source}")
+        for source, target, _ in mounts(main["volumes"]):
             if linked(source) and target.is_dir() and not target.is_symlink():
                 raise RuntimeError(f"refusing to replace directory {target} with a link")
             remove(target)
@@ -133,7 +226,11 @@ def step(task_dir: Path, scripts: str, compose: Path):
                 shutil.copy2(source, target)
             created.append(target)
         targets = {Path(volume["target"]) for volume in main["volumes"]}
-        yield {key: str(value) for key, value in main.get("environment", {}).items()}, targets
+        environment = {key: str(value) for key, value in main.get("environment", {}).items()}
+        with contextlib.ExitStack() as running:
+            ports = set().union(*(running.enter_context(sidecar(name, service, created))
+                                  for name, service in extra.items()))
+            yield environment, targets, ports
     finally:
         for path in reversed(created):
             remove(path)
@@ -197,8 +294,15 @@ def run_trial(task_dir: Path, trial_dir: Path) -> None:
         for directory, mode in LOG_DIRS.items():
             clear(directory, mode)
         gid = grp.getgrnam(settings.LOOPBACK_GROUP).gr_gid
-        subprocess.run(["nft", "-f", "-"], input=LOOPBACK_RULESET.format(gid=gid), text=True, check=True)
-        with step(task_dir, "solution", task_dir / "environment" / "docker-compose.yaml") as (environment, targets):
+        ruleset = LOOPBACK_RULESET.format(gid=gid)
+        subprocess.run(["nft", "-f", "-"], input=ruleset, text=True, check=True)
+        with step(task_dir, "solution", task_dir / "environment" / "docker-compose.yaml") as (environment, targets, ports):
+            if ports:
+                allowed = ", ".join(str(port) for port in sorted({settings.EVALUATOR_BROKER_PORT, *ports}))
+                rules = SIDECAR_RULES.format(gid=gid, uid=pwd.getpwnam(settings.SIDECAR_USER).pw_uid, ports=allowed)
+                subprocess.run(["nft", "-f", "-"], input=rules, text=True, check=True)
+                environment = {**environment, "PATH": f"{SHIM_DIR}:{BASE_ENV['PATH']}",
+                               "AGENTSWE_SIDECAR_PORTS": " ".join(str(port) for port in sorted(ports))}
             # A job that runs the delivered submission runs it unprivileged: upstream isolates it in a container of
             # its own, here it shares the evaluator's.
             user = settings.CANDIDATE_USER if Path("/submission") in targets else config["agent"]["user"]
@@ -208,7 +312,8 @@ def run_trial(task_dir: Path, trial_dir: Path) -> None:
                 raise AgentTimeoutError(f"solve.sh exceeded {config['agent']['timeout_sec']} s")
             if code:
                 (AGENT_DIR / "exit-code.txt").write_text(str(code), encoding="utf-8")
-        with step(task_dir, "tests", task_dir / "tests" / "docker-compose.yaml") as (environment, _):
+        subprocess.run(["nft", "-f", "-"], input=ruleset, text=True, check=True)
+        with step(task_dir, "tests", task_dir / "tests" / "docker-compose.yaml") as (environment, _, _):
             verifier = config["verifier"]
             code = run_script("/tests/test.sh", environment, verifier["timeout_sec"], VERIFIER_DIR / "test-stdout.txt",
                               verifier["user"], loopback_only(verifier.get("environment", {}) | verifier))

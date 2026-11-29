@@ -15,6 +15,8 @@ TRUSTED_ENV_PREFIX = Path("/opt/agentswe-trusted-runtime")
 CANDIDATE_USER = "agentswe-candidate"
 # Per-case steps whose network policy allows loopback only run in this group (trial.py).
 LOOPBACK_GROUP = "agentswe-loopback"
+# Confined per-case services (upstream's security fixture) run as this user next to their step (trial.sidecar).
+SIDECAR_USER = "agentswe-sidecar"
 
 # Shared by the evaluator and its worker. RUN_DIR is upstream one_stop's run directory.
 STATE_DIR = Path("/var/agentswe")
