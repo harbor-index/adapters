@@ -30,6 +30,11 @@ class OsworldTaskWriter(NativeTaskWriter):
     (optimization_native_provider.py), which docker-py reaches through a Docker Engine API endpoint
     (optimization_native_engine.py)."""
 
+    # The lite profile's values (agentswe/config.py LITE_DEFAULTS); an unset effort keeps the vision broker's `high`.
+    config_env = {"AGENTSWE_OSWORLD_SCHEMA_STRICT": "0", "AGENTSWE_OSWORLD_EFFORT": "",
+                  "AGENTSWE_OSWORLD_MIN_NUMA_FREE_GIB": "", "OSWORLD_PROVIDER_CPUSET": "",
+                  "OSWORLD_PROVIDER_CPUSET_MEMS": ""}
+
     def vm_manifest(self) -> dict:
         return json.loads((self.upstream / IMAGES_DIR / "vm_manifest.json").read_text(encoding="utf-8"))
 
@@ -40,7 +45,7 @@ class OsworldTaskWriter(NativeTaskWriter):
                 "engine": {"images": [provider["pull_image"]], "cap_add": list(PROVIDER_CAPS),
                            "devices": list(PROVIDER_DEVICES)}}
 
-    def native_stages(self) -> str:
+    def native_stages(self, hidden: bool) -> str:
         vm = f"setup.fetch_assets(cfg, {ASSETS.replace('{vm}', 'True')})"
         rest = f"setup.fetch_assets(cfg, {ASSETS.replace('{vm}', 'False')}); setup.uv_venv(cfg, spec['uv_venv'])"
         return self.setup_stage("osworld-vm", vm) + self.setup_stage("osworld-assets", rest)
@@ -49,9 +54,9 @@ class OsworldTaskWriter(NativeTaskWriter):
     def assets_root(self) -> str:
         return f"{ASSET_HOME}/{self.task.data['runner_config']['assets']['root']}"
 
-    def native_final(self) -> str:
+    def native_final(self, hidden: bool) -> str:
         env = self.runner_env() | {"AGENTSWE_OSWORLD_OVERLAYS": OVERLAYS, "DOCKER_HOST": f"unix://{ENGINE_SOCKET}"}
-        return (super().native_final()
+        return (super().native_final(hidden)
                 + f"COPY --from=osworld-vm {self.assets_root} {self.assets_root}\n"
                 + f"COPY --from=osworld-assets {ASSET_HOME} {ASSET_HOME}\n"
                 + "ENV " + " \\\n    ".join(f"{key}={value}" for key, value in env.items()) + "\n")
@@ -66,7 +71,7 @@ class OsworldTaskWriter(NativeTaskWriter):
         files = [f"{self.assets_root}/{boot[key]['path']}" for key in ("kernel", "initrd")]
         targets = " ".join(PROVIDER_TARGETS)
         (context / "provider.Dockerfile").write_text(
-            env_stages + "\n" + self.image_stages("opt-python312") + "\n" + self.native_stages()
+            env_stages + "\n" + self.image_stages("opt-python312") + "\n" + self.native_stages(hidden)
             + f"FROM ${{DOCKER_REGISTRY}}/{image}\n"
             + f"COPY --from=envbuild {self.task.env_prefix} {str(Path(python).parent.parent)}\n"
             + f"COPY --from=osworld-vm {self.assets_root}/Ubuntu.qcow2 {self.assets_root}/Ubuntu.qcow2\n"

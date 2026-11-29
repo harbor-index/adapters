@@ -32,6 +32,9 @@ class NativeTaskWriter(OptimizationTaskWriter):
     controllers' docker commands run them in slot services, as for tau3 and PinchBench, with the docker commands they
     use besides those (optimization_native_docker.py)."""
 
+    # runner_config config_env that reaches the controllers, with the values upstream resolves for the profile.
+    config_env: dict[str, str] = {}
+
     def base_stage(self) -> str:
         """The evaluator image on the case image instead of opt-python312's Ubuntu, with opt-python312's Python and
         CA bundle: the slots give the controllers' brokers and the per-case jobs the root of the image upstream runs
@@ -69,12 +72,16 @@ class NativeTaskWriter(OptimizationTaskWriter):
     def write_native_context(self, context: Path, setup: Path, env_stages: str, hidden: bool) -> None:
         """Task-specific files of the evaluator and verifier contexts."""
 
-    def native_stages(self) -> str:
+    def native_stages(self, hidden: bool) -> str:
+        """Build stages of the evaluator image, or with `hidden` of the verifier image."""
         return ""
 
-    def native_final(self) -> str:
-        """Final-stage lines of the evaluator and verifier images, after the Optimization runtime."""
+    def native_final(self, hidden: bool) -> str:
+        """Final-stage lines of the evaluator or verifier image, after the Optimization runtime."""
         return "COPY native.json /opt/agentswe-harbor/native.json\n"
+
+    def evaluation_env(self) -> dict[str, str | None]:
+        return super().evaluation_env() | self.config_env
 
     def runner_env(self) -> dict[str, str]:
         """runner_config.env (the controllers' host locations), at their places in these images."""
@@ -104,6 +111,7 @@ class NativeTaskWriter(OptimizationTaskWriter):
             return native | {"VERIFIER_NATIVE": "\n    environment:\n      AGENTSWE_SLOT_SERVICE: verifier-slot"
                                                 + self.controller_service(verifier=True)}
         if relative in ("environment/evaluator/Dockerfile", "tests/Dockerfile"):
-            return native | {"RUNTIME_STAGES": values["RUNTIME_STAGES"] + self.native_stages(),
-                             "RUNTIME_COPIES": values["RUNTIME_COPIES"] + self.native_final()}
+            hidden = relative == "tests/Dockerfile"
+            return native | {"RUNTIME_STAGES": values["RUNTIME_STAGES"] + self.native_stages(hidden),
+                             "RUNTIME_COPIES": values["RUNTIME_COPIES"] + self.native_final(hidden)}
         return native
