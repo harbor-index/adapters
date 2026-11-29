@@ -418,9 +418,11 @@ A run's score is its held-out mean (0–100) on each task; a parity run's score 
     The brokers and lower-agent containers the evaluators `docker run` are bubblewrap containers: new PID, IPC, UTS
     and cgroup namespaces, host or no network, the image's root and the run's bind mounts, Docker's default
     capabilities, and a cgroup with the container's memory, swap, CPU and process limits under its
-    `--cgroup-parent` slice. Their images are root filesystems in the sidecar image: upstream's Builder image, in
-    which upstream runs its brokers, is the sidecar's own Ubuntu 24.04 root (the brokers need only Python 3), and
-    `edit-candidate-python311` is built from upstream's recipe as a stage of the sidecar image.
+    `--cgroup-parent` slice. Their images (upstream's `builder-codex`, and `edit-candidate-python311` where the task
+    uses it) are built from upstream's recipes as stages of the sidecar image and run from their roots; the image id
+    setup renders where a tree pins one is the id the sidecar's `docker` reports. The environments upstream's
+    generic setup builds before the task's setup hook (`aider`'s Python 3.11 venv, `ai-scientist`'s compiler runtime)
+    are stages of the sidecar image too, from upstream's `env.Dockerfile` or the env's export recipe.
   - The Builder is the Harbor trial's agent instead of a Harbor trial the one-stop starts with its own Codex harness
     (`agentswe_codex_resume:CodexResume`), direct provider credential and loopback egress relay. The one-stop's
     Builder run is replaced by one that publishes the Builder task to `main` and returns when Harbor's agent phase
@@ -434,7 +436,8 @@ A run's score is its held-out mean (0–100) on each task; a parity run's score 
   - The task trees send the lower agent's and the Result judge's requests to the official DeepSeek API, a constant
     in their brokers; as upstream's `broker/README.md` describes, these constants point at the runtime and judge
     role brokers, which listen on the sidecar's loopback under the name `agentswe-brokers` and hold the provider
-    settings.
+    settings. The `openwiki`, `deepcode` and `dyad` one-stops pass one provider URL to both their lower-agent and
+    their Result-judge brokers; their copies pass the judge role broker to the latter.
   - The Builder session is 2 h; upstream's formal Editing session is 5 h (`builder_session_sec`,
     `--agent-timeout-multiplier 2.5`).
 - **Large environments:** the Builder's environment reaches the verifier as one tarball (`scientific-pdf-translation`
