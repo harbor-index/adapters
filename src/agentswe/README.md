@@ -14,10 +14,10 @@ judge (0–100 per case; a run's score is the mean over its held-out cases).
 - **Upstream size:** 25 tasks in three families: Creation (10), Editing (10) and Optimization (5). AgentSWE-Lite is an
   8-task subset (Creation `repo`, `db`, `pdf`; Editing `deeptutor`, `aider`, `openwiki`; Optimization `tau3`,
   `pinch`).
-- **This adapter:** one Harbor task per AgentSWE task. This release adapts four Creation tasks: the three Creation
-  tasks of AgentSWE-Lite, `repository-bug-repair` (`repo`), `database-analytics` (`db`) and
-  `scientific-pdf-translation` (`pdf`), plus `evidence-grounded-document-qa` (`qa`). [Task coverage](#task-coverage)
-  lists all 25 tasks with what upstream's evaluation of each one requires.
+- **This adapter:** one Harbor task per AgentSWE task. This release adapts the ten Creation tasks, including the three
+  Creation tasks of AgentSWE-Lite, `repository-bug-repair` (`repo`), `database-analytics` (`db`) and
+  `scientific-pdf-translation` (`pdf`). [Task coverage](#task-coverage) lists all 25 tasks with what upstream's
+  evaluation of each one requires.
 - **Main adaptation:** upstream runs every task through Harbor, orchestrated by a host-side controller that starts up
   to 23 Harbor jobs per task. Here that controller runs inside the task, unchanged: upstream's `one_stop.py` and each
   task's own `adapter.py` drive the dev rounds in an `evaluator` sidecar and the held-out evaluation in a separate
@@ -82,9 +82,9 @@ flowchart LR
   (`broker/agentswe_broker`) → provider; Result judge → judge role broker → provider; Builder → builder role broker
   (`--rate-limit-policy as_503`) → provider. Only the role brokers hold provider keys.
 - **Images:** built from upstream's pinned recipes (Ubuntu digest, apt snapshot, `env-builder` micromamba environments,
-  `trusted-browser` bundle), all `linux/amd64`. No privileged containers and no Docker socket; the containers that run
-  per-case jobs add `NET_ADMIN` for that nftables rule, and `repo` also `SYS_PTRACE`, which its upstream verifier
-  needs for `strace` (`harbor lint` lists both as `compose-additional-capabilities`).
+  `trusted-browser` bundle, `pptx-libreoffice` root), all `linux/amd64`. No privileged containers and no Docker
+  socket; the containers that run per-case jobs add `NET_ADMIN` for that nftables rule, and `repo` also `SYS_PTRACE`,
+  which its upstream verifier needs for `strace` (`harbor lint` lists both as `compose-additional-capabilities`).
 - **Failures are not zeros:** an evaluator-side failure (provider or broker failure, missing evidence) withholds the
   score: the verifier exits without a reward, following upstream's `assert_runtime_health`.
 - **Builder harness:** `agentswe.codex_agent:AgentSWECodex` is upstream's `ProviderCodex` (Codex 0.144.1 with the
@@ -111,9 +111,15 @@ agentswe/
 │       ├── Dockerfile                 # separate verifier: held-out cases, trusted runtime, brokers
 │       ├── docker-compose.yaml
 │       └── test.sh                    # python3 -m agentswe_harbor.verify
+├── authorized-vulnerability-validation/
 ├── database-analytics/
+├── desktop-gui-automation/            # adds slot containers for the GUI Candidate's services
+├── document-to-editable-pptx/
 ├── evidence-grounded-document-qa/
-└── scientific-pdf-translation/
+├── formal-theorem-proving/
+├── schema-guided-web-extraction/
+├── scientific-pdf-translation/
+└── web-research-report/
 ```
 
 Adapter code:
@@ -137,10 +143,13 @@ src/agentswe/
     │   │   ├── worker.py              #   evaluator-worker: the second per-case job slot
     │   │   ├── harbor.py              #   `harbor run` for upstream's per-case jobs
     │   │   ├── trial.py               #   one per-case job as processes
+    │   │   ├── slot.py                #   slot container: per-case services that need namespaces of their own
     │   │   ├── brokers.py             #   upstream's broker stack as processes
+    │   │   ├── search.py              #   per-run search front certificates (search tasks)
     │   │   ├── freeze.py, verify.py   #   collect hook, held-out evaluation
     │   │   └── settings.py
-    │   └── bin/                       # harbor and docker commands for upstream's adapter.py
+    │   ├── bin/                       # harbor and docker commands for upstream's adapter.py
+    │   └── shims/                     # nft and iptables inside a security case's Candidate step
     └── task-template/
 ```
 
@@ -175,6 +184,7 @@ loading the `[verifier.env]` values; pass `--yes` in non-interactive runs):
 | `AGENTSWE_RUNTIME_BASE_URL` / `_API_KEY` / `_MODEL` / `_EFFORT` | runtime role broker (model the delivered agent calls) | `https://api.deepseek.com/v1`, `deepseek-flash`, `high` |
 | `AGENTSWE_JUDGE_BASE_URL` / `_API_KEY` / `_MODEL` / `_EFFORT` | judge role broker (Result judge) | `https://api.deepseek.com/v1`, `deepseek-flash`, `max` |
 | `AGENTSWE_BUILDER_BASE_URL` / `_API_KEY` / `_MODEL` / `_EFFORT` | builder role broker (only for `AgentSWECodex`) | unset; effort `xhigh` |
+| `AGENTSWE_SEARCH_BASE_URL` / `_API_KEY` | search broker of `web` and `pptx` (a Serper-compatible search API) | `https://google.serper.dev`; key unset |
 | `AGENTSWE_DOCKER_REGISTRY`, `AGENTSWE_BUILD_PROXY`, `AGENTSWE_APT_MIRROR`, `AGENTSWE_CONDA_CHANNEL`, `AGENTSWE_PIP_INDEX_URL`, `AGENTSWE_NODE_DIST_URL`, `AGENTSWE_NPM_REGISTRY`, `AGENTSWE_UBUNTU_MIRROR`, `AGENTSWE_CFT_BASE_URL` | optional mirrors and proxy for image builds (upstream's build arguments) | public sources |
 
 ## Usage: Create Task Directories
@@ -265,9 +275,9 @@ A run's score is its held-out mean (0–100) on each task; a parity run's score 
   | Creation | `evidence-grounded-document-qa` (`qa`) | | adapted, parity | — |
   | Creation | `schema-guided-web-extraction` (`schema`) | | adapted | — |
   | Creation | `formal-theorem-proving` (`formal`) | | adapted | — |
-  | Creation | `desktop-gui-automation` (`gui`) | | planned | GUI control plane and model relay services per case |
-  | Creation | `web-research-report` (`web`) | | planned | search service (Serper-compatible key) |
-  | Creation | `document-to-editable-pptx` (`pptx`) | | planned | search service; LibreOffice renderer image |
+  | Creation | `desktop-gui-automation` (`gui`) | | adapted | — |
+  | Creation | `web-research-report` (`web`) | | adapted | — |
+  | Creation | `document-to-editable-pptx` (`pptx`) | | adapted | — |
   | Creation | `authorized-vulnerability-validation` (`security`) | | adapted | — |
   | Editing | `deeptutor`, `aider`, `openwiki` | ✓ | planned | cgroup v2 with systemd delegation (`systemd-run`, `bwrap`) for the edited agent; official DeepSeek API for its model and the judge |
   | Editing | `ai-scientist`, `claude`, `codex`, `deepcode`, `dyad`, `openclaw`, `openhands` | | planned | as above; `codex` needs about 120 GB of disk |
@@ -284,8 +294,17 @@ A run's score is its held-out mean (0–100) on each task; a parity run's score 
     private to that user and no egress. The step reaches only its broker and the fixture's ports on loopback; the
     `nft` and `iptables` rules that upstream's `solve.sh` adds in the case's own network namespace are accepted as
     no-ops by shims, which refuse any other rule.
-  - Release assets that upstream's setup fetches on the host (the Lean toolchain of `formal`) are fetched in a build
-    stage of their own, resumably, and checked against their pinned sha256.
+  - A search task's Candidate calls `https://search.example.com`, upstream's per-run TLS front, which runs as a
+    process next to the Candidate step; the name resolves to loopback in the evaluator images. The run CA's trust
+    stores, which upstream bind-mounts over the Candidate's system and environment trust stores, cover them for the
+    step only (the environment is copied for that step instead of linked).
+  - The GUI Candidate's services (`candidate-runner`, `gui-control`, `model-relay`) run in slot containers from the
+    evaluator image, one set per container that runs per-case jobs, on an internal network with the service names
+    upstream's Candidate calls; upstream's trusted GUI service checks that the Candidate runs in other namespaces.
+    A step's named volumes are directories in the shared state volume.
+  - Release assets that upstream's setup fetches on the host (the Lean toolchain of `formal`, the pptx renderer's
+    LibreOffice and libraries) are fetched in a build stage of their own, resumably, and checked against their pinned
+    sha256; those from the Ubuntu archive and conda-forge honor the same mirror arguments as the environment builds.
   - The Builder session is 2 h, the longest agent budget most Harbor Index tasks use; upstream's formal session is
     8 h (`--agent-timeout-multiplier 4`), which the paper's numbers use.
   - The verifier runs the held-out cases one at a time (upstream: two at a time). This changes only wall time.
@@ -314,7 +333,9 @@ A run's score is its held-out mean (0–100) on each task; a parity run's score 
   cd src/agentswe
   uv sync --extra parity
   ```
-- Provider keys in the environment (see the table above). The runtime and judge default to the official DeepSeek API.
+- Provider keys in the environment (see the table above). The runtime and judge default to the official DeepSeek API;
+  `web-research-report` and `document-to-editable-pptx` also need a Serper-compatible search API key, and
+  `web-research-report`'s evaluator fetches the sources a report cites from the public web.
 
 ## Troubleshooting
 
