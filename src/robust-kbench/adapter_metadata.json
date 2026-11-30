@@ -1,0 +1,44 @@
+[
+  {
+    "adapter_name": "robust-kbench",
+    "adapter_builders": [
+      "questiondlmarks (255436763+questiondlmarks@users.noreply.github.com)"
+    ],
+    "original_benchmark": [
+      {
+        "name": "robust-kbench",
+        "split": "curated",
+        "size": 13,
+        "harness": "agent",
+        "paper_title": "Towards Robust Agentic CUDA Kernel Benchmarking, Verification, and Optimization",
+        "paper_url": "https://arxiv.org/abs/2509.14279",
+        "repo_url": "https://github.com/SakanaAI/robust-kbench",
+        "supported_agents": [
+          "codex@0.118.0"
+        ],
+        "adaptable": true,
+        "notes": "Uses robust_kbench.primitives.evaluate (correct_cuda_kernel + eval_cuda_kernel). Pinned upstream SHA 078f5ba. 13 curated operator/pass pairs with multi_input_settings=True and multi_init_settings=True. KernelBench-derived tasks deduplicated (covered by KernelBench adapter)."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "name": "robust-kbench",
+        "split": "curated",
+        "size": 13,
+        "category": "gpu-kernels",
+        "difficulty": "hard",
+        "adapted_benchmark_size": 13,
+        "parity_benchmark_size": 13,
+        "parity_sampling_rate": 1.0,
+        "registry_benchmark_size": 13,
+        "added_agents": [],
+        "parity_matching_agents": [
+          "codex@0.118.0+openai/gpt-5-mini"
+        ],
+        "parity_unmatching_agents": null,
+        "parity_costs": "$45",
+        "notes": "Uses separate verifier container, pinned pytorch/pytorch:2.9.1-cuda12.8-cudnn9-devel digest, NVIDIA_TF32_OVERRIDE=0, TORCH_ALLOW_TF32_CUBLAS_OVERRIDE=0, and includes upstream bugfix + ATen oracle for mnist_pool__forward."
+      }
+    ]
+  }
+]
