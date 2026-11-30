@@ -49,6 +49,12 @@ HOST_NODE = ("# The evaluation host's Node.js (node >= 22.12): the builder-codex
              "COPY --from=builder-codex /opt/node /usr/local\n")
 # Host tools a task's environment build uses beyond its task.json list: Dyad's unpacks a Node .tar.xz.
 EXTRA_HOST_TOOLS = {"dyad-acceptance-driven": ("xz",)}
+# Codex's build preflight runs `bwrap --unshare-all`, which mounts proc in a user namespace; the kernel refuses that
+# while Docker masks paths under /proc, so its evaluator runs with them unmasked.
+UNMASKED_PROC = ("\n      # Upstream's build preflight runs `bwrap --unshare-all`, which mounts proc in a user namespace;\n"
+                 "      # the kernel refuses that while Docker masks paths under /proc.\n"
+                 "      - systempaths=unconfined")
+UNMASKED_PROC_TASKS = {"codex-execution-residual"}
 # Images the evaluators `docker run` (task.json images), built as stages of the evaluator image from upstream's
 # recipes, with their configuration (the recipe's WORKDIR and CMD, and the ENV of the image it starts from:
 # Ubuntu 24.04 for builder-codex, python:3.11.16 for edit-candidate-python311).
@@ -160,6 +166,7 @@ class EditingTaskWriter(TaskWriter):
             "BUILD_ARGS": self.yaml_mapping(BUILD_ARGS | SETUP_ARGS, 2),
             "BUILDER_ENV": self.yaml_mapping(layout["static_environment"], 6),
             "EVALUATOR_ENV": self.yaml_mapping(EVALUATION_ENV | BUILDER_ENV, 6),
+            "EVALUATOR_SECURITY": UNMASKED_PROC if self.task.task_id in UNMASKED_PROC_TASKS else "",
             "TASK_ID": self.task.task_id,
         })
         image_stages, image_copies = self.image_stages()

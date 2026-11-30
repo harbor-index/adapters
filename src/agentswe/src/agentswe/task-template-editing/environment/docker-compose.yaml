@@ -31,7 +31,7 @@ services:
       - NET_ADMIN
     security_opt:
       - apparmor=unconfined
-      - seccomp=unconfined
+      - seccomp=unconfined{{EVALUATOR_SECURITY}}
     cgroup: private
     # Containers and scope monitors outlive the commands that start them, as under a host's init.
     init: true

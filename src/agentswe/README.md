@@ -596,9 +596,9 @@ A run's score is its held-out mean (0–100) on each task; a parity run's score 
     build context is the one the image was built from. The controller's `docker image inspect` of the pinned base
     images answers with their recorded identity (tags, digests, layer lists), and its `docker load` of a locked
     image archive registers the image the archive's manifest and configuration name, whose layers the task image
-    already holds. One build download whose host no longer serves the file (`make-mips-interpreter`'s `doom1.wad`
-    from distro.ibiblio.org, HTTP 404) comes from the Internet Archive's copy of that URL, checked against its sha256
-    (the shareware DOOM 1.9 WAD); the task's build context and its digest stay the controller's.
+    already holds.
+  - `tbench`'s `make-mips-interpreter` image takes `doom1.wad`, whose URL now answers 404, from the Internet Archive's
+    copy, pinned by sha256.
   - `tbench`'s nested Harbor job runs in the case's slot as root instead of on the host, with the broker's published
     port relayed onto the slot's loopback, where the job's Terminus-2 client reaches it. The task's container is a
     bubblewrap container instead of a Docker container: its own PID, IPC, UTS, cgroup, mount and network namespaces,
@@ -625,7 +625,8 @@ A run's score is its held-out mean (0–100) on each task; a parity run's score 
   seccomp=unconfined`), in a cgroup namespace of its own: the least that upstream's lower-agent sandboxes
   (bubblewrap's namespaces and mounts, the sandbox's loopback) and the per-case cgroups need. `harbor lint` reports
   the capabilities as `compose-additional-capabilities`; the Builder's `main` container and the separate verifier
-  have none.
+  have none. `codex`'s evaluator also runs with `/proc` unmasked (`security_opt: systempaths=unconfined`), because
+  upstream's build preflight runs `bwrap --unshare-all`, which mounts proc in a user namespace.
 - `osworld` needs KVM on the Docker host: its two provider slot services get `/dev/kvm`, `/dev/net/tun` and
   `/dev/vhost-net`, `CAP_NET_ADMIN`, `CAP_SYS_NICE` and `CAP_SYS_ADMIN` (the provider's mount and network
   namespaces), no AppArmor profile and IPv4 forwarding; each runs one VM of 2 cores and 4 GB at a time, upstream's
