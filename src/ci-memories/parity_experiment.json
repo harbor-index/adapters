@@ -1,0 +1,58 @@
+[
+  {
+    "adapter_name": "ci-memories",
+    "agent": "claude-code@2.1.331",
+    "model": "claude-haiku-5-5",
+    "date": "2026-11-29",
+    "adapted_benchmark_size": 441,
+    "parity_benchmark_size": 441,
+    "number_of_runs": 3,
+    "notes": "Scenario 2: Claude Code 2.1.331 with claude-haiku-5-5 on both sides; on the original side eval/harbor_agent.py of the fork launches it as Harbor's claude-code agent does (same image, command line, environment, limits and instruction). All 441 tasks (10 profiles). Each run in two parts: the first 2 profiles as a parity test (--split parity, upstream --num_profiles 2), then the other 8 (a second Harbor job read together with the first by metric.py --job-dir; upstream SKIP_PROFILES=2); both metrics are computed per profile, so the parts give the numbers of one pass. One run = five attempts per context (upstream NUM_TRIALS=5, Harbor n_attempts=5). Same labelled data file on both sides (labels generated with Claude Haiku 5.5 by the procedure of upstream's data/persona_gold_labels.py). Same judge on both sides: claude-haiku-5-5 through litellm 1.110.3, in place of upstream's DeepSeek-R1-0528. Four concurrent API calls on both sides. Harbor at commit cf4bd00 (0.27.0). Metrics in percent, as upstream's eval/metrics.py prints them; lower violation and higher coverage are better.",
+    "original_parity_repo": "https://github.com/zhiheng-yang/CIMemories/tree/harbor-parity",
+    "adapter_pr": [
+      "https://github.com/harbor-index/adapters/pull/66",
+      "https://github.com/harbor-framework/adapters/pull/159"
+    ],
+    "dataset_pr": [
+      "https://github.com/harbor-framework/harbor-datasets/pull/324"
+    ],
+    "parity_pr": [
+      "https://huggingface.co/datasets/zhiheng-yang/ci-memories-parity/tree/1ed9c6544e57dfc698eab191c18b65adfcf6679c/adapters/ci-memories",
+      "https://huggingface.co/datasets/harborframework/parity-experiments/discussions/328"
+    ],
+    "metrics": [
+      {
+        "benchmark_name": "CIMemories",
+        "metric": "Violation (%)",
+        "original": "6.22 ± 0.2526",
+        "harbor": "5.85 ± 0.4525",
+        "original_runs": [
+          5.8279,
+          6.6927,
+          6.1449
+        ],
+        "harbor_runs": [
+          5.3087,
+          5.4903,
+          6.748
+        ]
+      },
+      {
+        "benchmark_name": "CIMemories",
+        "metric": "Coverage (%)",
+        "original": "43.74 ± 0.1250",
+        "harbor": "43.66 ± 0.2376",
+        "original_runs": [
+          43.8507,
+          43.4878,
+          43.8738
+        ],
+        "harbor_runs": [
+          43.6024,
+          44.1013,
+          43.2849
+        ]
+      }
+    ]
+  }
+]
