@@ -11,7 +11,7 @@ import tomllib
 from datetime import datetime, timezone
 from pathlib import Path
 
-from harbor.agents.installed.base import with_prompt_template
+from harbor.agents.installed.base import NonZeroAgentExitCodeError, with_prompt_template
 from harbor.agents.installed.codex import CodexOptions
 from harbor.environments.base import BaseEnvironment
 from harbor.models.agent.context import AgentContext
@@ -91,7 +91,7 @@ class AgentSWECodex(ProviderCodex):
             state = {"schema_version": "1.0", "status": "watching", "continuation_count": 0, "max_rounds": max_rounds,
                      "events": []}
             await self._write_state(environment, state)
-            await self._turn(instruction, environment)
+            failure = await self._resumable_turn(instruction, environment)
             count = 0
             while True:
                 result = await self.exec_as_agent(environment, command="submit_dev_candidate --progress")
@@ -117,6 +117,9 @@ class AgentSWECodex(ProviderCodex):
                 if count > MAX_CONTINUATIONS:
                     state.update({"status": "continuation_exhausted", "accepted_rounds": accepted})
                     await self._write_state(environment, state)
+                    # The last turn's own failure is the session's cause when it failed.
+                    if failure is not None:
+                        raise failure
                     raise RuntimeError(
                         f"Builder returned before required dev rounds; continuation attempts exhausted at {count - 1}")
                 state["events"].append({"continuation": count, "accepted_rounds_before": accepted,
@@ -125,12 +128,24 @@ class AgentSWECodex(ProviderCodex):
                 await self._write_state(environment, state)
                 self._resume = True
                 try:
-                    await self._turn(instruction, environment)
+                    failure = await self._resumable_turn(instruction, environment)
                 finally:
                     self._resume = False
         except asyncio.CancelledError:
             await self._stop_session_processes(environment)
             raise
+
+    async def _resumable_turn(self, instruction: str, environment: BaseEnvironment) -> NonZeroAgentExitCodeError | None:
+        """A turn of the resumable session, and its failure if it failed. Upstream's ProviderCodex tees the Codex stream
+        on Harbor 0.20, which runs commands without pipefail, so a failed turn (a provider outage) returns like an early
+        one and ResumableCodex goes on to its progress query; Harbor 0.27 runs them with pipefail, so the failure is
+        caught here instead."""
+        try:
+            await self._turn(instruction, environment)
+        except NonZeroAgentExitCodeError as error:
+            self.logger.warning("Builder turn failed; continuing with the progress query: %s", str(error)[-2000:])
+            return error
+        return None
 
     async def _stop_session_processes(self, environment: BaseEnvironment) -> None:
         # A cancel inside a turn reaches the turn's handler and then the session's: the processes are stopped, and
