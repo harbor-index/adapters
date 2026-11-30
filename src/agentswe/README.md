@@ -455,6 +455,10 @@ A run's score is its held-out mean (0–100) on each task; a parity run's score 
   (what the delivery contract and the submission gate require, implementing nothing; `deepcode`'s runs its pytest
   verification with the product's interpreter, as the gate's own tests require), through the dev controller like
   any Builder, so the oracle run goes through an accepted round, the freeze, the held-out cases and the judge.
+  Upstream accepts an `ai-scientist` round only when the product's dev evidence resolves, so its minimal delivery
+  implements just enough for the product to run and write the release artifacts its contract names (the
+  claim-verification route without torch, every decision `block`). It was written for this adapter from the task's
+  public contract and dev cases only.
   `deeptutor`'s reference delivery (`tree/delivery`, which upstream says claims no formal score) scores 0, as it
   does upstream: its `mastery_remediation_status` tool requires a `topic_id`, which the release contract makes
   optional, and the case fixtures' first call omits it, so every case ends as a Candidate failure
@@ -488,7 +492,7 @@ A run's score is its held-out mean (0–100) on each task; a parity run's score 
   | Editing | `deepcode-claim-traceability` (`deepcode`) | | included | — |
   | Editing | `openhands-effect-recovery` (`openhands`) | | not included: a delivery that implements nothing does not start the product server, so the oracle does not reach the held-out cases | — |
   | Editing | `claude-policy-provenance` (`claude`) | | included | — |
-  | Editing | `ai-scientist-reproducibility-gate` (`ai-scientist`) | | not included: upstream resolves dev evidence only for a delivery that implements the product, so the oracle does not reach the held-out cases | — |
+  | Editing | `ai-scientist-reproducibility-gate` (`ai-scientist`) | | included | — |
   | Editing | `dyad-acceptance-driven` (`dyad`) | | included | about 20 GB of disk |
   | Editing | `codex-execution-residual` (`codex`) | | not included: no run has reached the held-out cases yet | about 120 GB of disk (Rust toolchain and builds) |
   | Editing | `openclaw-channel-handoff` (`openclaw`) | | not included: upstream accepts a submission only from a live Codex session, so the oracle cannot submit, and no Builder run has reached the held-out cases | its held-out suite checks the Builder's native Codex rollout in a process of its own; about 40 GB of disk |

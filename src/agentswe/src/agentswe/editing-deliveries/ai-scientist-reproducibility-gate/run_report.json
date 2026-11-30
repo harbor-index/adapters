@@ -3,7 +3,7 @@
   "status": "completed",
   "artifact_paths": ["solution.patch", "edit_report.json", "run_report.json"],
   "errors": [],
-  "runtime_seconds": 0,
-  "peak_memory_bytes": 0,
+  "runtime_seconds": 1.9804,
+  "peak_memory_bytes": 18100224,
   "api_calls": {"gateway": 0, "serper": 0, "web_retrieval": 0}
 }

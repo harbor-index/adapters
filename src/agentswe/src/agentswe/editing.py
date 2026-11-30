@@ -29,6 +29,10 @@ EDITING_TEMPLATE_DIR = Path(__file__).resolve().parent / "task-template-editing"
 EDITING_RUNTIME = RUNTIME_DIR / "agentswe_editing"
 EDITING_BIN = RUNTIME_DIR / "editing-bin"
 NULL_DELIVERIES = Path(__file__).resolve().parent / "editing-deliveries"
+# Tasks whose minimal delivery implements part of the change request: upstream accepts a round only when the
+# product's dev evidence resolves, which a product implementing nothing never gives. Each was written for this adapter
+# from the task's public contract and dev cases only.
+IMPLEMENTING_DELIVERIES = ("ai-scientist-reproducibility-gate",)
 # AGENTSWE_HOME inside the evaluator: upstream's setup renders the control plane, the task trees, their a0 and their
 # environments there.
 HOME = "/opt/agentswe-home"
@@ -339,6 +343,12 @@ class EditingTaskWriter(TaskWriter):
             shutil.copytree(NULL_DELIVERIES / self.task.task_id, target)
             shutil.copy2(patch, target / "solution.patch")
             note = "the task's reference patch (upstream tree/solution.patch) with the contract's reports."
+        elif self.task.task_id in IMPLEMENTING_DELIVERIES:
+            shutil.copytree(NULL_DELIVERIES / self.task.task_id, target)
+            note = ("a minimal delivery written for this adapter from the task's public contract and dev cases only "
+                    "(upstream ships no reference delivery for this task). It implements just enough for the product "
+                    "to run and write the artifacts its contract names (its edit_report.json says what it leaves out), "
+                    "since upstream accepts a round only when the product's dev evidence resolves.")
         elif self.task.task_id in NATIVE_EVIDENCE_TASKS:
             shutil.copytree(NULL_DELIVERIES / self.task.task_id, target)
             note = ("a minimal delivery (upstream ships no reference delivery for this task). The task's controller "
