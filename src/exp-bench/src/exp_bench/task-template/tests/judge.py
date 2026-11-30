@@ -323,13 +323,25 @@ def load_prompt(name: str) -> str:
 
 
 def execute_setup() -> dict:
-    """judge.py:execute_setup: run reproduce_exp_bench.sh with a 1 hour timeout."""
+    """judge.py:execute_setup: run reproduce_exp_bench.sh with a 1 hour timeout.
+
+    Upstream runs it with `docker exec` in its own container, which never sees the judge's
+    credentials or settings, so they are removed from the script's environment.
+    """
     log("running execution check: bash reproduce_exp_bench.sh")
+    judge_only = {"ANTHROPIC_API_KEY", "OPENAI_API_KEY", "OPENAI_BASE_URL"}
+    env = {
+        key: value
+        for key, value in os.environ.items()
+        if key not in judge_only
+        and not (key.startswith("EXP_BENCH_") and not key.startswith("EXP_BENCH_TASK_"))
+    }
     proc = subprocess.Popen(
         ["bash", "-c", f"cd {WORKSPACE} && bash reproduce_exp_bench.sh"],
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         text=True,
+        env=env,
         start_new_session=True,
     )
     try:
