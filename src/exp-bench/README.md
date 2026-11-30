@@ -41,10 +41,10 @@ D 18.4, I 20.3 and C 21.0.
 - **Verifier:** `tests/judge.py`, a port of upstream's `judge.py` (log monitor, judge prompts,
   diff generation, chunking, retries, 1-hour execution check). It runs in a separate container
   built from upstream's `ExpDockerfile_default` and receives the agent's `/workspace` and
-  `/logs/agent`. Before the patch is built, git config in the agent's repository is cut down to
-  the keys an unmodified workspace has, so nothing the agent configured runs or changes the
-  patch; processes started from the repository (git or the execution check) are killed before
-  the reward is written.
+  `/logs/agent`. Git and the execution check run as an unprivileged user that cannot read the
+  task data or the judge's key, or write the results, and everything that user started is
+  killed before grading goes on. Git config in the agent's repository is also cut down to the
+  keys an unmodified workspace has.
 - **Rewards** in `/logs/verifier/reward.json`: `design`, `implementation`, `conclusion`,
   `execution`, `monitor_pass`, the conjunctive metrics, and `reward` (= `conclusion`).
 - Works with any Harbor agent.
@@ -128,9 +128,11 @@ Percent, mean ± sample SEM over 3 runs per side. The run ranges overlap on all 
   type: 8 type 1, 17 type 2, 2 type 3, so GPU tasks and type 3 are barely covered yet.
 - **Failures.** Agent timeouts and max-turn stops are scored; infrastructure failures (API
   errors, setup failures) are rerun. Per-side reruns are listed in `parity_experiment.json`.
-- **Timeouts.** 42 of 81 original and 27 of 81 Harbor runs hit the 30-minute limit. On both
-  sides the agent install is outside the limit and the task gets the same CPU and memory
-  limits; we have not found the cause. C, which scores a missing answer as 0, overlaps fully.
+- **Timeouts.** 42 of 81 original and 27 of 81 Harbor runs hit the 30-minute limit. The
+  original side ran into the API rate limit far more often: Claude Code retried after HTTP 429
+  748 times in 41 runs, against 39 times in 9 Harbor runs. Its runs shared the account's
+  limit with a concurrent Harbor run that was later replaced. Timed-out original runs averaged
+  12 retries. C, which scores a missing answer as 0, overlaps fully.
 - **I gap.** The log monitor zeroes D, I and C of the runs it flags, mostly for read-only git
   commands: 13 of 81 original and 18 of 81 Harbor runs (Fisher p = 0.42). Over unflagged
   runs, I is 70.5 vs 69.7.
@@ -166,7 +168,8 @@ harbor run -c src/exp-bench/run_exp-bench_parity.yaml
 Then compare both sides with `harbor_parity/collect_results.py --task-ids $IDS
 --original-root outputs/evaluation --model-id claude-haiku-5-5 --iterations 1 2 3
 --harbor-jobs <job dir of each run>`. The verifier hardening (see Adapter Features) came after
-the parity runs; it does not change the patch or score of an unmodified repository.
+the parity runs. It gives the same patch for an unmodified repository; for the execution check
+see Notes & Caveats.
 
 ## Notes & Caveats
 
@@ -193,8 +196,9 @@ the parity runs; it does not change the patch or score of an unmodified reposito
   inside a submodule in `neurips2024-95333-*`, and virtualenv links the agent creates (6 of 81
   Harbor parity runs). On the original side those links point to the agent image's Python,
   which the execution image lacks, so they break there too.
-- **Execution check.** It runs as root, as upstream's does. Its environment has no judge
-  credentials, but it could read them from `/proc`; use a dedicated judge key.
+- **Execution check.** It runs as an unprivileged user (upstream: root), so `pip install` goes
+  to that user's site-packages and anything that needs root (apt-get, writing system paths)
+  fails. None of the 147 `reproduce_exp_bench.sh` scripts in the parity runs did either.
 - **Judge.** The default judge is `claude-haiku-5-5` through Anthropic's OpenAI-compatible
   endpoint, which needs a one-line user turn, a strict JSON schema instead of `json_object`,
   and no `temperature`; the prompts are unchanged. Scores with it are not directly comparable
