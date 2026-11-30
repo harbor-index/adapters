@@ -1,14 +1,14 @@
 [
   {
     "adapter_name": "cavebench",
-    "agent": "cavebench-llm@1.0+upstream.c0f8cbe",
+    "agent": "cavebench-llm@1.0+upstream.6a47ef7",
     "model": "deepseek/deepseek-v4.1-flash-1017",
     "date": "YYYY-MM-DD",
     "adapted_benchmark_size": 1180,
     "parity_benchmark_size": 118,
     "number_of_runs": 3,
     "notes": "Pending: parity not run yet. Original side: run.py --paper-settings on the fork below (runner robustness only).",
-    "original_parity_repo": "https://github.com/wyc0807/CaveBench/tree/fe4c99990626b93b6c04cd77b6fb4e08f84a1019",
+    "original_parity_repo": "https://github.com/wyc0807/CaveBench/tree/8c0f25b4644cebc15ca4f7f54fff93f0a3379efe",
     "adapter_pr": [],
     "dataset_pr": [],
     "parity_pr": [],
