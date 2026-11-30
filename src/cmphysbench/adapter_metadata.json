@@ -20,20 +20,18 @@
       {
         "split": "full",
         "adapted_benchmark_size": 96,
-        "parity_benchmark_size": 96,
-        "parity_sampling_rate": 1.0,
+        "parity_benchmark_size": 10,
+        "parity_sampling_rate": 0.104,
         "registry_benchmark_size": 96,
         "added_agents": [
           "None"
         ],
-        "parity_matching_agents": [
-          "codex@TODO_CODEX_VERSION+TODO_MODEL"
-        ],
+        "parity_matching_agents": ["codex@0.172.0+gpt-5.6-luna"],
         "parity_unmatching_agents": [
           "None"
         ],
-        "parity_costs": "TODO_USD",
-        "notes": "Parity on all 96 tasks, 3 runs per side. Original side: codex in a fork of CMPhysBench/CMPhysBench scored with upstream SEED."
+        "parity_costs": "0 USD (ChatGPT subscription login; no API billing)",
+        "notes": "Parity on a 10-task subset, 2 runs per side, ChatGPT subscription login (no parity API key was available). Original side: codex in a fork of CMPhysBench/CMPhysBench scored with upstream SEED."
       }
     ]
   }
