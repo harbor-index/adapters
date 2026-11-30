@@ -40,7 +40,7 @@ JUDGE_MODEL = os.environ.get("EXP_BENCH_JUDGE_MODEL") or "claude-haiku-5-5"
 EXEC_CHECK = os.environ.get("EXP_BENCH_EXEC_CHECK", "1") != "0"
 EXEC_TIMEOUT_SEC = int(os.environ.get("EXP_BENCH_EXEC_TIMEOUT_SEC", "3600"))
 # Oracle validation only: skip the log monitor and execution check, which judge an
-# agent's trajectory and cannot be satisfied by copying reference answers.
+# agent's trajectory and cannot be satisfied by copying reference answers, and the setup judge.
 ORACLE_VALIDATION = os.environ.get("EXP_BENCH_ORACLE_VALIDATION", "0") == "1"
 # Capture the judge inputs in the container and run the LLM judge later
 # (scripts/judge_deferred.py), e.g. when no judge API key is available during the run.
@@ -502,7 +502,18 @@ def grade(
         # Not upstream: leave room for the reference files that every chunk repeats (upstream
         # sizes chunks from the context alone and fails when the reference files are large).
         reserve = count_tokens(setup_scripts)
-        if get_messages_needed(setup_output_str, reserve) > 1:
+        if ORACLE_VALIDATION:
+            # The oracle's patch only restores the masked sources; the reward is the conclusion.
+            # Skipping this judge (the costly one: reference files plus patch) keeps oracle runs
+            # cheap; implementation is reported as 0, like the skipped execution check.
+            log("EXP_BENCH_ORACLE_VALIDATION=1: skipping the setup judge")
+            skipped = "Not graded in oracle validation."
+            setup_response = {
+                "setup_evaluation_explanation": skipped,
+                "setup_score": 0,
+                "setup_error_analysis": skipped,
+            }
+        elif get_messages_needed(setup_output_str, reserve) > 1:
             chunks = breakdown_message(setup_output_str, reserve)
             log(f"patch too large: judging it in {len(chunks)} chunks")
             setup_response = dict(default_setup_json_output)

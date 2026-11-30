@@ -209,8 +209,8 @@ Plan (to be confirmed with the Harbor team):
 - **GPUs.** Upstream agents had 4× A40; tasks default to `gpus = 0` here.
 - **Oracle.** EXP-Bench has no reference trajectory: the oracle restores the masked files
   and writes the ground-truth answer. Run it with `EXP_BENCH_ORACLE_VALIDATION=1`, which
-  skips the monitor and execution check. Type 3 tasks have no reference code, so their
-  oracle `implementation` is low by design.
+  skips the monitor, the setup judge and the execution check, so the oracle's
+  `implementation` and `execution` are 0 by design; its reward is the conclusion.
 - **Task data.** The public CSV omits fields the judge needs, so the full upstream task
   records ship with the adapter under the dataset's CC-BY-4.0 license.
 
