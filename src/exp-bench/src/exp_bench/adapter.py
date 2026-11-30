@@ -108,7 +108,7 @@ def fetch_source(repo: str, commit: str, path: str, expected_sha256: str, cache_
     return text
 
 
-class EXPBenchAdapter:
+class ExpBenchAdapter:
     def __init__(
         self,
         output_dir: Path,

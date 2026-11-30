@@ -9,7 +9,7 @@ Generates Harbor task directories from the EXP-Bench task bundle:
 import argparse
 from pathlib import Path
 
-from .adapter import EXPBenchAdapter
+from .adapter import ExpBenchAdapter
 
 # Default output dir: <repo>/datasets/<adapter_id>
 DEFAULT_OUTPUT_DIR = Path(__file__).resolve().parents[4] / "datasets" / "exp-bench"
@@ -75,7 +75,7 @@ def main() -> None:
     )
     args = parser.parse_args()
 
-    adapter = EXPBenchAdapter(
+    adapter = ExpBenchAdapter(
         args.output_dir,
         overwrite=args.overwrite,
         limit=args.limit,

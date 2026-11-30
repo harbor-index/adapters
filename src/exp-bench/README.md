@@ -41,10 +41,11 @@ D 18.4, I 20.3 and C 21.0.
 - **Verifier:** `tests/judge.py`, a port of upstream's `judge.py` (log monitor, judge prompts,
   diff generation, chunking, retries, 1-hour execution check). It runs in a separate container
   built from upstream's `ExpDockerfile_default` and receives the agent's `/workspace` and
-  `/logs/agent`. Git and the execution check run as an unprivileged user that cannot read the
-  task data or the judge's key, or write the results, and everything that user started is
-  killed before grading goes on. Git config in the agent's repository is also cut down to the
-  keys an unmodified workspace has.
+  `/logs/agent`. Git and the execution check run as an unprivileged user, and everything that
+  user started is killed before grading goes on. The judge's key leaves the environment before
+  anything else runs, `/tests` is closed to that user, and the judge writes every result file
+  itself without following links, last. As a further, best-effort step, git config files in the
+  agent's repository are cut down to the keys an unmodified workspace has.
 - **Rewards** in `/logs/verifier/reward.json`: `design`, `implementation`, `conclusion`,
   `execution`, `monitor_pass`, the conjunctive metrics, and `reward` (= `conclusion`).
 - Works with any Harbor agent.
@@ -129,10 +130,10 @@ Percent, mean ± sample SEM over 3 runs per side. The run ranges overlap on all 
 - **Failures.** Agent timeouts and max-turn stops are scored; infrastructure failures (API
   errors, setup failures) are rerun. Per-side reruns are listed in `parity_experiment.json`.
 - **Timeouts.** 42 of 81 original and 27 of 81 Harbor runs hit the 30-minute limit. The
-  original side ran into the API rate limit far more often: Claude Code retried after HTTP 429
-  748 times in 41 runs, against 39 times in 9 Harbor runs. Its runs shared the account's
-  limit with a concurrent Harbor run that was later replaced. Timed-out original runs averaged
-  12 retries. C, which scores a missing answer as 0, overlaps fully.
+  original side hit the API rate limit more often (Claude Code retried after HTTP 429 748 times
+  in 40 runs, against 39 times in 9 Harbor runs), but runs with no such retry show the same gap
+  (21 of 41 vs 23 of 72 timed out), so the cause is not known. C, which scores a missing answer
+  as 0, overlaps fully.
 - **I gap.** The log monitor zeroes D, I and C of the runs it flags, mostly for read-only git
   commands: 13 of 81 original and 18 of 81 Harbor runs (Fisher p = 0.42). Over unflagged
   runs, I is 70.5 vs 69.7.
@@ -142,9 +143,9 @@ Percent, mean ± sample SEM over 3 runs per side. The run ranges overlap on all 
 
 **Oracle:** 425/425 at reward 1.0 (Harbor 0.27.0).
 
-Original side, from `benchmark/exp_bench` on branch
-[`harbor-parity`](https://github.com/Just-Curieous/Curie/tree/harbor-parity/benchmark/exp_bench/harbor_parity)
-of the EXP-Bench repository (commit `14b0ecc`):
+Original side, from `benchmark/exp_bench` on branch `harbor-parity` of the EXP-Bench repository,
+at the commit the runs used,
+[`14b0ecc`](https://github.com/Just-Curieous/Curie/tree/14b0eccc5eca7d886a891d186363094da5020a4f/benchmark/exp_bench/harbor_parity):
 
 ```bash
 harbor_parity/build_image.sh
@@ -174,7 +175,7 @@ see Notes & Caveats.
 ## Notes & Caveats
 
 - **Excluded tasks.** Upstream's masking step rejects 36 tasks as `invalid_task`
-  (`EXPBenchAdapter.invalid_reason`): for 33, the files to mask are scripts the
+  (`ExpBenchAdapter.invalid_reason`): for 33, the files to mask are scripts the
   benchmark-construction agent wrote and never committed to the paper repository; 3 list
   `README.md`, which upstream has already removed.
 - **Pinned repositories.** Each repository is fetched at the last commit before its paper's
@@ -198,7 +199,10 @@ see Notes & Caveats.
   which the execution image lacks, so they break there too.
 - **Execution check.** It runs as an unprivileged user (upstream: root), so `pip install` goes
   to that user's site-packages and anything that needs root (apt-get, writing system paths)
-  fails. None of the 147 `reproduce_exp_bench.sh` scripts in the parity runs did either.
+  fails; without root it is skipped (E = 0). In the parity runs, two Harbor runs of
+  `neurips2024-95262-9` (runs 1 and 3) wrote into the system site-packages or `/opt` and passed
+  as root. Without root they fail, which makes Harbor E 60.49 ± 6.17 [48.15, 66.67, 66.67]; that
+  still overlaps the original side.
 - **Judge.** The default judge is `claude-haiku-5-5` through Anthropic's OpenAI-compatible
   endpoint, which needs a one-line user turn, a strict JSON schema instead of `json_object`,
   and no `temperature`; the prompts are unchanged. Scores with it are not directly comparable
