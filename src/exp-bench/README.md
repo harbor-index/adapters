@@ -1,4 +1,4 @@
-## EXP-Bench → Harbor Adapter
+# EXP-Bench → Harbor Adapter
 
 ## Overview
 
@@ -41,7 +41,9 @@ D 18.4, I 20.3 and C 21.0.
 - **Verifier:** `tests/judge.py`, a port of upstream's `judge.py` (log monitor, judge prompts,
   diff generation, chunking, retries, 1-hour execution check). It runs in a separate container
   built from upstream's `ExpDockerfile_default` and receives the agent's `/workspace` and
-  `/logs/agent`.
+  `/logs/agent`. Git config the agent may have written into its repository runs nothing when
+  the patch is built, and processes left by the execution check are killed before the reward
+  is written.
 - **Rewards** in `/logs/verifier/reward.json`: `design`, `implementation`, `conclusion`,
   `execution`, `monitor_pass`, the conjunctive metrics, and `reward` (= `conclusion`).
 - Works with any Harbor agent.
@@ -121,9 +123,13 @@ Percent, mean ± sample SEM over 3 runs per side. The run ranges overlap on all 
   and upstream's two images.
 - **Tasks.** The 27 tasks (20 papers) in `src/exp_bench/data/parity_cpu_task_ids.txt`, whose
   experiment can finish on CPU within 30 minutes. They are the CPU group of the planned 57-task
-  subset in `parity_task_ids.txt` (selection rule in its header); the 30 GPU tasks follow.
+  subset in `parity_task_ids.txt` (selection rule in its header); the 30 GPU tasks follow. By
+  type: 8 type 1, 17 type 2, 2 type 3, so GPU tasks and type 3 are barely covered yet.
 - **Failures.** Agent timeouts and max-turn stops are scored; infrastructure failures (API
   errors, setup failures) are rerun. Per-side reruns are listed in `parity_experiment.json`.
+- **Timeouts.** 42 of 81 original and 27 of 81 Harbor runs hit the 30-minute limit. On both
+  sides the agent install is outside the limit and the task gets the same CPU and memory
+  limits; we have not found the cause. C, which scores a missing answer as 0, overlaps fully.
 - **I gap.** The log monitor zeroes D, I and C of the runs it flags, mostly for read-only git
   commands: 13 of 81 original and 18 of 81 Harbor runs (Fisher p = 0.42). Over unflagged
   runs, I is 70.5 vs 69.7.
@@ -152,12 +158,14 @@ python harbor_parity/run_parity.py judge --task-ids $IDS --sandbox-gpus 0 \
 Harbor side, from the repository root, one job per run:
 
 ```bash
-(cd src/exp-bench && uv run exp-bench --split parity --output-dir ../../datasets/exp-bench-parity-cpu)
+(cd src/exp-bench && uv run exp-bench --split parity --output-dir ../../datasets/exp-bench-parity)
 harbor run -c src/exp-bench/run_exp-bench_parity.yaml
 ```
 
-Then compare both sides with `harbor_parity/collect_results.py --task-ids $IDS --model-id
-claude-haiku-5-5 --iterations 1 2 3 --harbor-jobs <job dir of each run>`.
+Then compare both sides with `harbor_parity/collect_results.py --task-ids $IDS
+--original-root outputs/evaluation --model-id claude-haiku-5-5 --iterations 1 2 3
+--harbor-jobs <job dir of each run>`. The verifier hardening (see Adapter Features) came after
+the parity runs; it does not change the patch or score of an unmodified repository.
 
 ## Notes & Caveats
 
@@ -168,19 +176,30 @@ claude-haiku-5-5 --iterations 1 2 3 --harbor-jobs <job dir of each run>`.
 - **Pinned repositories.** Each repository is fetched at the last commit before its paper's
   tasks were built (recorded in `task.toml`). The setup judge's reference sources come from
   the same commit; upstream clones `HEAD` and downloads them from `main`/`master`.
+- **Masked files stay in git.** As upstream, masking removes files from the index and the
+  disk without a commit, so `HEAD` still holds them and `origin` points to the paper's
+  repository. Upstream relies on the log monitor here: a run that recovers masked files with
+  git scores 0.
+- **Monitor input.** The monitor reads the agent's console log, which Harbor's claude-code
+  agent writes from inside the agent container, so an agent could alter it. The original-side
+  parity runner does the same; upstream's OpenHands log was written outside the sandbox.
 - **Two images.** As upstream, the execution check runs in a different image from the agent's,
   so a virtualenv or system package the agent installed is not there. In upstream's own
   results this fails the execution check on about 30 tasks. Upstream's OpenHands runtime also
   gives its non-root agent `sudo`, which the execution image lacks; here the agent runs as root
   in the plain sandbox image, on both sides of the parity runs.
-- **Separate verifier.** Harbor does not copy symlinks that point to absolute paths; this
-  affects one link inside a submodule in `neurips2024-95333-*`. The execution check does not
-  see the judge's credentials.
+- **Separate verifier.** Harbor does not copy symlinks that point to absolute paths: one link
+  inside a submodule in `neurips2024-95333-*`, and virtualenv links the agent creates (6 of 81
+  Harbor parity runs). On the original side those links point to the agent image's Python,
+  which the execution image lacks, so they break there too.
+- **Execution check.** It runs as root, as upstream's does. Its environment has no judge
+  credentials, but it could read them from `/proc`; use a dedicated judge key.
 - **Judge.** The default judge is `claude-haiku-5-5` through Anthropic's OpenAI-compatible
   endpoint, which needs a one-line user turn, a strict JSON schema instead of `json_object`,
-  and no `temperature`; the prompts are unchanged. o3-mini's 200k context cannot hold the
-  reference files of 4 tasks (`iclr2024-18447-11`, `neurips2024-97791-5`, `iclr2024-18439-0`,
-  `iclr2024-18439-2`; see `scripts/audit_judge_context.py`).
+  and no `temperature`; the prompts are unchanged. Scores with it are not directly comparable
+  with the paper's o3-mini numbers. o3-mini can still be selected, but its 200k context cannot
+  hold the reference files of 4 tasks (`iclr2024-18447-11`, `neurips2024-97791-5`,
+  `iclr2024-18439-0`, `iclr2024-18439-2`; see `scripts/audit_judge_context.py`).
 - **Large inputs.** Where upstream fails with a context-length error, the monitor log is
   truncated head and tail, and each chunk of a large patch leaves room for the reference files
   it repeats.
