@@ -5,7 +5,7 @@ container (agent output, git patch, agent logs, execution check) in
 ``verifier/judge_inputs.json`` and skips the LLM calls. This script runs the same
 judge code (``task-template/tests/judge.py``: monitor, design/conclusion, chunked setup
 judge) on those inputs. Results for each judge model go to
-``verifier/deferred/<judge-model>/`` (``eval_judge.json``, ``monitor.json``,
+``<job-dir>/deferred-<judge-model>/<trial>/`` (``eval_judge.json``, ``monitor.json``,
 ``reward.json``), so one job can be graded by several judges; the per-trial rewards are
 collected in ``<job-dir>/deferred_judge_results_<judge-model>.json`` and the mean of every
 metric is printed.
@@ -40,14 +40,22 @@ def load_judge():
 
 def grade_job(judge, job_dir: Path, force: bool) -> dict:
     results = {}
+    # Results go to <job>/deferred-<judge model>/<trial>/, outside the trial's verifier/
+    # directory, which the agent's code could write to during the trial.
+    out_root = job_dir / f"deferred-{judge.JUDGE_MODEL}"
     for inputs_path in sorted(job_dir.glob("*/verifier/judge_inputs.json")):
         trial_dir = inputs_path.parents[1]
-        out_dir = inputs_path.parent / "deferred" / judge.JUDGE_MODEL
-        if (out_dir / "reward.json").exists() and not force:
+        out_dir = out_root / trial_dir.name
+        if (out_dir / "reward.json").is_file() and not force:
             results[trial_dir.name] = json.loads((out_dir / "reward.json").read_text())
             continue
+        try:
+            inputs = json.loads(judge.read_regular(inputs_path))
+        except (OSError, ValueError) as e:
+            print(f"skipping {trial_dir.name}: unreadable judge inputs ({type(e).__name__})")
+            continue
         out_dir.mkdir(parents=True, exist_ok=True)
-        inputs = json.loads(inputs_path.read_text())
+        judge.RESULTS.clear()
         judge.VERIFIER_DIR = out_dir
         judge.ORACLE_VALIDATION = inputs["oracle_validation"]
         judge.EXEC_CHECK = inputs["exec_check"]

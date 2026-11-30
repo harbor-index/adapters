@@ -43,9 +43,11 @@ D 18.4, I 20.3 and C 21.0.
   built from upstream's `ExpDockerfile_default` and receives the agent's `/workspace` and
   `/logs/agent`. Git and the execution check run as an unprivileged user, and everything that
   user started is killed before grading goes on. The judge's key leaves the environment before
-  anything else runs, `/tests` is closed to that user, and the judge writes every result file
-  itself without following links, last. As a further, best-effort step, git config files in the
-  agent's repository are cut down to the keys an unmodified workspace has.
+  anything else runs, `/tests` is closed to that user and `/logs/agent` is read-only to it, and
+  at the end the judge writes all its result files again, the reward last. If the judge fails,
+  it leaves no reward, so the trial counts as a verifier error. As a further, best-effort step,
+  git config files in the agent's repository are cut down to the keys an unmodified workspace
+  has.
 - **Rewards** in `/logs/verifier/reward.json`: `design`, `implementation`, `conclusion`,
   `execution`, `monitor_pass`, the conjunctive metrics, and `reward` (= `conclusion`).
 - Works with any Harbor agent.
@@ -199,7 +201,8 @@ see Notes & Caveats.
   which the execution image lacks, so they break there too.
 - **Execution check.** It runs as an unprivileged user (upstream: root), so `pip install` goes
   to that user's site-packages and anything that needs root (apt-get, writing system paths)
-  fails; without root it is skipped (E = 0). In the parity runs, two Harbor runs of
+  fails. If the verifier does not run as root, the check is skipped (E = 0) and git runs as
+  the verifier's user. In the parity runs, two Harbor runs of
   `neurips2024-95262-9` (runs 1 and 3) wrote into the system site-packages or `/opt` and passed
   as root. Without root they fail, which makes Harbor E 60.49 ± 6.17 [48.15, 66.67, 66.67]; that
   still overlaps the original side.
