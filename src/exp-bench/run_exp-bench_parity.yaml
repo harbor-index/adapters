@@ -1,6 +1,5 @@
 # Parity CPU group (27 tasks), as run for parity_experiment.json:
-#   uv run exp-bench --output-dir ../../datasets/exp-bench-parity-cpu \
-#     --task-ids $(grep -v '^#' src/exp_bench/data/parity_cpu_task_ids.txt)
+#   uv run exp-bench --split parity --output-dir ../../datasets/exp-bench-parity-cpu
 # Agent version, model and judge model must match the original-side run
 # (https://github.com/Just-Curieous/Curie/tree/harbor-parity, benchmark/exp_bench/harbor_parity).
 # Host env: ANTHROPIC_API_KEY, used by the agent and by the default judge (claude-haiku-5-5).

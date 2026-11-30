@@ -21,7 +21,8 @@ from pathlib import Path
 PACKAGE_DIR = Path(__file__).resolve().parent
 TEMPLATE_DIR = PACKAGE_DIR / "task-template"
 DEFAULT_DATA_FILE = PACKAGE_DIR / "data" / "exp_bench_tasks.json.gz"
-PARITY_SPLIT_FILE = PACKAGE_DIR / "data" / "parity_task_ids.txt"
+# --split parity: the tasks parity was run on (the CPU group of parity_task_ids.txt).
+PARITY_SPLIT_FILE = PACKAGE_DIR / "data" / "parity_cpu_task_ids.txt"
 DEFAULT_CACHE_DIR = Path.home() / ".cache" / "harbor-exp-bench-adapter"
 
 # Tasks whose setup-judge prompt exceeds o3-mini's 200k-token context even without an agent
