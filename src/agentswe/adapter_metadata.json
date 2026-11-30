@@ -29,10 +29,10 @@
     "harbor_adapter": [
       {
         "split": "full",
-        "adapted_benchmark_size": 19,
+        "adapted_benchmark_size": 20,
         "parity_benchmark_size": 3,
         "parity_sampling_rate": 0.3,
-        "registry_benchmark_size": 19,
+        "registry_benchmark_size": 20,
         "added_agents": [
           "agentswe-codex@0.144.1"
         ],
@@ -43,7 +43,7 @@
           "None"
         ],
         "parity_costs": null,
-        "notes": "Adapted (nop and oracle pass, one Builder run recorded): the ten Creation tasks; the Editing tasks deeptutor, aider, openwiki, deepcode, claude and dyad; the Optimization tasks tau3-retail, pinchbench-openclaw and browsecomp. Generated, not yet validated: Editing openhands, ai-scientist, codex and openclaw, Optimization osworld and terminalbench (see the README's task coverage). Parity subset: database-analytics, scientific-pdf-translation and evidence-grounded-document-qa. repository-bug-repair and authorized-vulnerability-validation need Landlock (Linux 5.13+); the Editing tasks need a cgroup v2 Docker host."
+        "notes": "Included (the oracle run scores the held-out cases, and a Builder run ends without an adapter failure): the ten Creation tasks; the Editing tasks deeptutor, aider, openwiki, deepcode, claude, dyad and ai-scientist; the Optimization tasks tau3-retail, pinchbench-openclaw and browsecomp. Not included: Editing openhands, codex and openclaw, Optimization osworld and terminalbench (reasons in the README's task coverage). Parity subset: database-analytics, scientific-pdf-translation and evidence-grounded-document-qa. repository-bug-repair and authorized-vulnerability-validation need Landlock (Linux 5.13+); the Editing tasks need a cgroup v2 Docker host."
       }
     ]
   }
