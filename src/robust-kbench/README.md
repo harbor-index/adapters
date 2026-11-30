@@ -47,16 +47,21 @@ uv run robust-kbench --output-dir datasets/robust-kbench --task-ids layernorm__f
 ```
 
 ## Comparison with Original Benchmark
-Parity experiments on NVIDIA H100 (`sm_90`) are pending confirmation with the Harbor team.
+Scenario 2 parity experiments ran on **1x NVIDIA H100 80GB HBM3 (`sm_90`)** using `codex@0.118.0` + `openai/gpt-5-mini` (`reasoning_effort=medium`), identical `instruction.md`, pinned `pytorch/pytorch:2.9.1-cuda12.8-cudnn9-devel`, and `NVIDIA_TF32_OVERRIDE=0` across **5 runs per side** (all 13 tasks):
 
 | Agent | Model | Metric | Number of Runs | Dataset Size | Original Performance | Harbor Performance |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: |
-| TBD | TBD | reward | TBD | 13 | TBD | TBD |
+| `codex@0.118.0` | `openai/gpt-5-mini` | Pass Rate (%) | 5 | 13 | 69.23 ± 6.44 | 75.38 ± 2.88 |
+| `codex@0.118.0` | `openai/gpt-5-mini` | `fast_1` (%) | 5 | 13 | 33.85 ± 6.25 | 40.00 ± 7.46 |
 
-To reproduce once parity runs are configured:
+- **Dataset PR**: [harbor-framework/harbor-datasets#326](https://github.com/harbor-framework/harbor-datasets/pull/326)
+- **Parity PR / Discussion**: [harborframework/parity-experiments#330](https://huggingface.co/datasets/harborframework/parity-experiments/discussions/330)
+- **Raw Parity & Oracle Artifacts** (hosted in a personal HF mirror due to the shared repo 1M-file limit, `harbor-framework/adapters#129`): [questiondlmarks/robust-kbench-parity@ade7810](https://huggingface.co/datasets/questiondlmarks/robust-kbench-parity/tree/ade7810d923f683525e1494cd128c014b5be65ee/adapters/robust-kbench)
+
+To reproduce:
 ```bash
 uv run robust-kbench --output-dir datasets/robust-kbench
-harbor run -p datasets/robust-kbench -a <agent> -m <model> -n 1
+harbor run -p datasets/robust-kbench -a codex -m openai/gpt-5-mini --ak version=0.118.0 --ak reasoning_effort=medium -n 1 --env docker
 ```
 
 ## Notes & Caveats
@@ -90,4 +95,4 @@ harbor run -p datasets/robust-kbench -a <agent> -m <model> -n 1
 
 ## Authors & Contributions
 - **Original Benchmark**: Robert Tjarko Lange, Qi Sun, Aaditya Prasad, Maxence Faldor, Yujin Tang, David Ha (Sakana AI)
-- **Harbor Adapter Author**: zlanta (zlanta@users.noreply.github.com)
+- **Harbor Adapter Author**: questiondlmarks (255436763+questiondlmarks@users.noreply.github.com)

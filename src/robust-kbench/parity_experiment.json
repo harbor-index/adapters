@@ -1,27 +1,63 @@
 [
   {
     "adapter_name": "robust-kbench",
-    "agent": "TBD",
-    "model": "TBD",
-    "date": "TBD",
+    "agent": "codex@0.118.0",
+    "model": "openai/gpt-5-mini",
+    "date": "2026-11-30",
     "adapted_benchmark_size": 13,
-    "parity_benchmark_size": null,
-    "number_of_runs": null,
-    "notes": "Parity not yet run; plan to be agreed with the Harbor team. Metrics will be reward (correctness rate) and fast_1 on NVIDIA H100 (sm_90) with multi_input_settings=True, multi_init_settings=True, NVIDIA_TF32_OVERRIDE=0, and TORCH_ALLOW_TF32_CUBLAS_OVERRIDE=0.",
-    "original_parity_repo": null,
+    "parity_benchmark_size": 13,
+    "number_of_runs": 5,
+    "notes": "Scenario 2 parity on 1x NVIDIA H100 80GB HBM3 (sm_90) using codex@0.118.0 + openai/gpt-5-mini (reasoning_effort=medium), pinned pytorch/pytorch:2.9.1-cuda12.8-cudnn9-devel, NVIDIA_TF32_OVERRIDE=0, TORCH_ALLOW_TF32_CUBLAS_OVERRIDE=0, multi_input_settings=True, multi_init_settings=True, op_atol=1e-3, op_rtol=1e-3, 5 trials/config. Original side adds the identical mnist_pool__forward kernel_size=2 fix and symmetric Docker/Codex runner.",
+    "original_parity_repo": "https://github.com/questiondlmarks/robust-kbench/tree/parity-scenario2/parity_runner",
     "adapter_pr": [
       "https://github.com/harbor-index/adapters/pull/41"
     ],
-    "dataset_pr": [],
-    "parity_pr": [],
+    "dataset_pr": [
+      "https://github.com/harbor-framework/harbor-datasets/pull/326"
+    ],
+    "parity_pr": [
+      "https://huggingface.co/datasets/harborframework/parity-experiments/discussions/330"
+    ],
     "metrics": [
       {
         "benchmark_name": "robust-kbench",
-        "metric": "reward",
-        "original": "TBD",
-        "harbor": "TBD",
-        "original_runs": [],
-        "harbor_runs": []
+        "metric": "Pass Rate (%)",
+        "original": "69.23 ± 6.44",
+        "harbor": "75.38 ± 2.88",
+        "original_runs": [
+          46.15,
+          69.23,
+          76.92,
+          84.62,
+          69.23
+        ],
+        "harbor_runs": [
+          84.62,
+          76.92,
+          76.92,
+          69.23,
+          69.23
+        ]
+      },
+      {
+        "benchmark_name": "robust-kbench",
+        "metric": "fast_1 (%)",
+        "original": "33.85 ± 6.25",
+        "harbor": "40.00 ± 7.46",
+        "original_runs": [
+          15.38,
+          30.77,
+          38.46,
+          53.85,
+          30.77
+        ],
+        "harbor_runs": [
+          46.15,
+          61.54,
+          38.46,
+          15.38,
+          38.46
+        ]
       }
     ]
   }
