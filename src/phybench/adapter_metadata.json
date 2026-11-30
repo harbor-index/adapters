@@ -1,0 +1,30 @@
+[
+  {
+    "adapter_name": "phybench",
+    "adapter_builders": ["dreiw2580 (360579977+dreiw2580@users.noreply.github.com)"],
+    "original_benchmark": [
+      {
+        "split": "fullques_v1",
+        "size": 100,
+        "harness": "llm",
+        "supported_agents": ["None"],
+        "adaptable": true,
+        "notes": "PHYBench releases 500 questions; only the 100 in PHYBench-fullques_v1.json have reference answers. Upstream provides the EED scorer but no inference harness (single LLM call, boxed answer, EED)."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "fullques_v1",
+        "adapted_benchmark_size": 100,
+        "parity_benchmark_size": 10,
+        "parity_sampling_rate": 0.1,
+        "registry_benchmark_size": 100,
+        "added_agents": ["None"],
+        "parity_matching_agents": ["codex@0.172.0+gpt-5.6-luna"],
+        "parity_unmatching_agents": ["None"],
+        "parity_costs": "0 USD (ChatGPT subscription login; no API billing)",
+        "notes": "Parity on a 10-task subset, 2 runs per side, ChatGPT subscription login (no parity API key was available). Original side: codex in a fork of phybench-official/phybench scored with upstream EED."
+      }
+    ]
+  }
+]
