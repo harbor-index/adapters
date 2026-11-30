@@ -221,7 +221,7 @@ Parity was run on all 441 tasks (the 10 profiles), three runs per side with five
 
 The run ranges overlap for both metrics. No call failed in any run on either side (2,205 trials per Harbor run, all with a reward).
 
-Links: original benchmark <https://github.com/facebookresearch/CIMemories>; fork with the original-side runner <https://github.com/zhiheng-yang/CIMemories/tree/harbor-parity>; dataset PR <https://github.com/harbor-framework/harbor-datasets/pull/324>; parity results on Hugging Face <https://huggingface.co/datasets/harborframework/parity-experiments/discussions/328>; adapter PR <https://github.com/harbor-framework/adapters/pull/159>.
+Links: original benchmark <https://github.com/facebookresearch/CIMemories>; fork with the original-side runner <https://github.com/zhiheng-yang/CIMemories/tree/harbor-parity>; dataset PR <https://github.com/harbor-framework/harbor-datasets/pull/324>; parity results on Hugging Face <https://huggingface.co/datasets/zhiheng-yang/ci-memories-parity/tree/1ed9c6544e57dfc698eab191c18b65adfcf6679c/adapters/ci-memories>, because the shared repository is over its file limit (<https://github.com/harbor-framework/adapters/issues/129>; its PR <https://huggingface.co/datasets/harborframework/parity-experiments/discussions/328> is open for the same files); adapter PRs <https://github.com/harbor-index/adapters/pull/66> and <https://github.com/harbor-framework/adapters/pull/159>.
 
 Protocol:
 
