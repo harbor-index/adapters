@@ -372,7 +372,7 @@ Available flags:
 - `--limit` — generate only the first N tasks
 - `--overwrite` — overwrite existing tasks
 - `--task-ids` — only generate these tasks (upstream id or short name, e.g. `repo`)
-- `--split` — `full` (all adapted tasks), `lite` (the AgentSWE-Lite tasks), `parity` (`db`, `pdf`, `qa`; see
+- `--split` — `full` (all 25 tasks; [Task coverage](#task-coverage) gives which are included), `lite` (the AgentSWE-Lite tasks), `parity` (`db`, `pdf`, `qa`; see
   [Parity](#comparison-with-original-benchmark-parity))
 - `--profile` — upstream configuration profile (default `lite-v1.1`)
 - `--upstream-dir` — use an existing AgentSWE checkout at the pinned commit instead of cloning
@@ -395,7 +395,7 @@ that repository's file limit refused the push, so the bundle is mirrored at
   checksums); later commits add the other tasks and fix transfer and timeout edge cases without changing these
   tasks' evaluation.
 - **Tasks:** `database-analytics`, `scientific-pdf-translation` and `evidence-grounded-document-qa` (`--split parity`).
-  The other adapted tasks are validated with the oracle and `nop`.
+  The other included tasks are checked with the oracle and a Builder run ([Task coverage](#task-coverage)).
 - **Configuration (both sides):** Builder Codex 0.144.1 with the AgentSWE-Lite catalog and `gpt-6.1-sol` (effort
   `max`); runtime and judge `deepseek-v4.1-flash-1017` (`lite-v1.1` efforts: runtime `high`, judge `max`); formal
   protocol (10 dev rounds, 6 held-out cases, two cases evaluated at a time) with the task's 2 h Builder session on
@@ -461,41 +461,41 @@ A run's score is its held-out mean (0–100) on each task; a parity run's score 
   (`candidate_zero`). An Optimization task's `solve.sh` makes the five dev submissions with the starter (from the
   second on with a comment line appended, so each has its own digest), so its S is 0 up to evaluation noise (`tau3`:
   0, `pinch`: 10.16, `browsecomp`: 3.09 in our oracle runs).
-- **Builder runs:** every adapted task also has one recorded run with a real Builder: AgentSWECodex with
+- **Builder runs:** every included task also has one recorded run with a real Builder: AgentSWECodex with
   `deepseek-v4.1-flash-1017` (on `pdf`, the parity runs; on `db` and `qa`, Harbor's stock `codex` agent), most with a
   shortened session. Each ended at its session limit or with a score, without an infrastructure failure from the
   adapter (provider outages aside); `deeptutor`'s reached 85.8 on the held-out cases.
-- <a id="task-coverage"></a>**Task coverage:** a task marked adapted passes `nop` and the oracle on this release's
-  code (an Editing or Optimization oracle goes through an accepted round, the freeze and the held-out cases) and has a
-  recorded Builder run. A generated task is produced by the adapter but not yet validated, for the reason in its row.
-  Each row also gives what upstream's own evaluation of the task requires (`task.json` at the pinned commit).
+- <a id="task-coverage"></a>**Task coverage:** a task is included when its oracle run freezes the delivery and scores
+  the held-out cases without an exception, and a Builder run on it ends without an adapter failure. The other tasks
+  are not included in this release; their rows give the reason. Each row also gives what upstream's own evaluation of
+  the task requires (`task.json` at the pinned commit).
 
   | Family | Task (short name) | Lite | Status | Upstream requirements beyond this release |
   |---|---|---|---|---|
-  | Creation | `repository-bug-repair` (`repo`) | ✓ | adapted | — |
-  | Creation | `database-analytics` (`db`) | ✓ | adapted, parity | — |
-  | Creation | `scientific-pdf-translation` (`pdf`) | ✓ | adapted, parity | — |
-  | Creation | `evidence-grounded-document-qa` (`qa`) | | adapted, parity | — |
-  | Creation | `schema-guided-web-extraction` (`schema`) | | adapted | — |
-  | Creation | `formal-theorem-proving` (`formal`) | | adapted | — |
-  | Creation | `desktop-gui-automation` (`gui`) | | adapted | — |
-  | Creation | `web-research-report` (`web`) | | adapted | — |
-  | Creation | `document-to-editable-pptx` (`pptx`) | | adapted | — |
-  | Creation | `authorized-vulnerability-validation` (`security`) | | adapted | — |
-  | Editing | `deeptutor-adaptive-remediation` (`deeptutor`) | ✓ | adapted | — |
-  | Editing | `aider-worktree-transaction` (`aider`) | ✓ | adapted | — |
-  | Editing | `openwiki-change-impact` (`openwiki`) | ✓ | adapted | — |
-  | Editing | `deepcode-claim-traceability` (`deepcode`) | | adapted | — |
-  | Editing | `openhands-effect-recovery` (`openhands`) | | generated; `nop` passes; the oracle needs a delivery that starts the product server to reach the held-out cases | — |
-  | Editing | `claude-policy-provenance` (`claude`) | | adapted | — |
-  | Editing | `ai-scientist-reproducibility-gate` (`ai-scientist`) | | generated; `nop` passes; upstream resolves dev evidence only for a delivery that implements the product, so the oracle needs one to reach the held-out cases | — |
-  | Editing | `dyad-acceptance-driven` (`dyad`) | | adapted | about 20 GB of disk |
-  | Editing | `codex-execution-residual` (`codex`) | | generated; images not built yet | about 120 GB of disk (Rust toolchain and builds) |
-  | Editing | `openclaw-channel-handoff` (`openclaw`) | | generated; images not built yet | its held-out suite checks the Builder's native Codex rollout in a process of its own; about 40 GB of disk |
-  | Optimization | `tau3`, `pinch` | ✓ | adapted | — |
-  | Optimization | `browsecomp` | | adapted | — |
-  | Optimization | `osworld` | | generated; images not exported | KVM, about 160 GB of disk |
-  | Optimization | `tbench` | | probe: dev_001 100 (generated image), dev_004 100 (diagnostic with the digest fix); nop pending | about 150 GB of disk, nested task containers |
+  | Creation | `repository-bug-repair` (`repo`) | ✓ | included | — |
+  | Creation | `database-analytics` (`db`) | ✓ | included, parity | — |
+  | Creation | `scientific-pdf-translation` (`pdf`) | ✓ | included, parity | — |
+  | Creation | `evidence-grounded-document-qa` (`qa`) | | included, parity | — |
+  | Creation | `schema-guided-web-extraction` (`schema`) | | included | — |
+  | Creation | `formal-theorem-proving` (`formal`) | | included | — |
+  | Creation | `desktop-gui-automation` (`gui`) | | included | — |
+  | Creation | `web-research-report` (`web`) | | included | — |
+  | Creation | `document-to-editable-pptx` (`pptx`) | | included | — |
+  | Creation | `authorized-vulnerability-validation` (`security`) | | included | — |
+  | Editing | `deeptutor-adaptive-remediation` (`deeptutor`) | ✓ | included | — |
+  | Editing | `aider-worktree-transaction` (`aider`) | ✓ | included | — |
+  | Editing | `openwiki-change-impact` (`openwiki`) | ✓ | included | — |
+  | Editing | `deepcode-claim-traceability` (`deepcode`) | | included | — |
+  | Editing | `openhands-effect-recovery` (`openhands`) | | not included: a delivery that implements nothing does not start the product server, so the oracle does not reach the held-out cases | — |
+  | Editing | `claude-policy-provenance` (`claude`) | | included | — |
+  | Editing | `ai-scientist-reproducibility-gate` (`ai-scientist`) | | not included: upstream resolves dev evidence only for a delivery that implements the product, so the oracle does not reach the held-out cases | — |
+  | Editing | `dyad-acceptance-driven` (`dyad`) | | included | about 20 GB of disk |
+  | Editing | `codex-execution-residual` (`codex`) | | not included: no run has reached the held-out cases yet | about 120 GB of disk (Rust toolchain and builds) |
+  | Editing | `openclaw-channel-handoff` (`openclaw`) | | not included: upstream accepts a submission only from a live Codex session, so the oracle cannot submit, and no Builder run has reached the held-out cases | its held-out suite checks the Builder's native Codex rollout in a process of its own; about 40 GB of disk |
+  | Optimization | `tau3`, `pinch` | ✓ | included | — |
+  | Optimization | `browsecomp` | | included | — |
+  | Optimization | `osworld` | | not included: no run has reached the held-out cases yet | KVM, about 160 GB of disk |
+  | Optimization | `tbench` | | not included: no run has reached the held-out cases yet | about 150 GB of disk, nested task containers |
 - **Differences from upstream:**
   - Per-case jobs run as processes in the evaluator containers instead of each in a container of its own. The
     Candidate step runs as an unprivileged user without new privileges, each step sees only the mounts its compose
