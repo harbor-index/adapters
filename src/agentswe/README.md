@@ -596,7 +596,9 @@ A run's score is its held-out mean (0–100) on each task; a parity run's score 
     build context is the one the image was built from. The controller's `docker image inspect` of the pinned base
     images answers with their recorded identity (tags, digests, layer lists), and its `docker load` of a locked
     image archive registers the image the archive's manifest and configuration name, whose layers the task image
-    already holds.
+    already holds. One build download whose host no longer serves the file (`make-mips-interpreter`'s `doom1.wad`
+    from distro.ibiblio.org, HTTP 404) comes from the Internet Archive's copy of that URL, checked against its sha256
+    (the shareware DOOM 1.9 WAD); the task's build context and its digest stay the controller's.
   - `tbench`'s nested Harbor job runs in the case's slot as root instead of on the host, with the broker's published
     port relayed onto the slot's loopback, where the job's Terminus-2 client reaches it. The task's container is a
     bubblewrap container instead of a Docker container: its own PID, IPC, UTS, cgroup, mount and network namespaces,

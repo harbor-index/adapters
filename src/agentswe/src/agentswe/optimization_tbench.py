@@ -42,6 +42,19 @@ SLOT_CPUS, SLOT_MEMORY_MB = 4, 8192
 SLOT_SANDBOX = ("      - SYS_ADMIN\n    security_opt:\n      - apparmor=unconfined\n      - seccomp=unconfined\n"
                 "    sysctls:\n      - net.ipv4.ip_forward=1\n    cgroup: private\n    init: true\n")
 SANDBOX_PACKAGES = "bubblewrap iproute2"
+# Build downloads of the official tasks whose host no longer serves the file (HTTP 404), with an archived copy of the
+# same file at its sha256: a fetch stage downloads and checks it, and the task's image takes it in place of the download
+# (its build context, and so its digest, stays the controller's).
+DEAD_DOWNLOADS = {
+    "make-mips-interpreter": {
+        "line": "RUN curl --retry 5 --retry-all-errors --connect-timeout 30 "
+                "https://distro.ibiblio.org/slitaz/sources/packages/d/doom1.wad > doom.wad\n",
+        "url": "https://web.archive.org/web/20260714010718id_/"
+               "http://distro.ibiblio.org/slitaz/sources/packages/d/doom1.wad",
+        "sha256": "1d7d43be501e67d927e415e0b8f3e29c3bf33075e859721816f652a526cac771",
+        "target": "doom.wad",
+    },
+}
 EDITING_RUNTIME = ("__init__.py", "cgroups.py", "docker.py", "paths.py", "systemd.py")
 INSTRUCTION = re.compile(r"(?ms)^(?P<line>[ \t]*(?P<keyword>[A-Za-z]+)\b.*?)(?<!\\)$")
 
@@ -235,10 +248,19 @@ class TbenchTaskWriter(NativeTaskWriter):
                    + (f"COPY --from=tbench-assets {ASSETS}/wheelhouse/{record['abi']}/ /wheels/\n" if record["abi"] else ""))
         bases = self.pinned() | {image: item["stage"] for image, item in locked.items()}
         image = self.rewrite((record["dir"] / "Dockerfile").read_text(encoding="utf-8"), name, bases)
+        fetch = ""
+        if name in DEAD_DOWNLOADS:
+            dead = DEAD_DOWNLOADS[name]
+            if image.count(dead["line"]) != 1:
+                raise RuntimeError(f"{name}: unexpected download in the stabilized Dockerfile")
+            fetch = (f"FROM opt-python312-fetch AS tb-{name}-download\n"
+                     f'RUN curl -fsSL --retry 5 --retry-all-errors --connect-timeout 30 -o /download "{dead["url"]}" \\\n'
+                     f' && echo "{dead["sha256"]}  /download" | sha256sum -c -\n\n')
+            image = image.replace(dead["line"], f"COPY --from=tb-{name}-download /download {dead['target']}\n")
         config = (f"FROM tb-{name} AS tb-{name}-config\n"
                   f"USER root\n"
                   f"RUN cat /proc/$$/environ > /agentswe-env && pwd > /agentswe-workdir\n")
-        return context + "\n" + image + "\n" + config + "\n"
+        return context + "\n" + fetch + image + "\n" + config + "\n"
 
     @staticmethod
     def rewrite(dockerfile: str, name: str, bases: dict[str, str]) -> str:
