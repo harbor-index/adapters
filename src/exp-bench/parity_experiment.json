@@ -2,12 +2,12 @@
   {
     "adapter_name": "exp-bench",
     "agent": "claude-code@2.1.330",
-    "model": "claude-haiku-5-5 (proposed)",
-    "date": "pending",
+    "model": "claude-haiku-5-5",
+    "date": "2026-11-30",
     "adapted_benchmark_size": 425,
-    "parity_benchmark_size": 57,
+    "parity_benchmark_size": 27,
     "number_of_runs": 3,
-    "notes": "Parity not run yet; plan in README. Subset: 57 tasks (40 papers): 27 CPU-feasible tasks plus a stratified random sample of 30 GPU tasks; 1 GPU per task on both sides. Both sides: same task bundle and pinned repository commits, Claude Code 2.1.330 with the same install command and flags, 30-minute agent limit, claude-haiku-5-5 judge. Original side: the EXP-Bench harness with Claude Code added (Scenario 2).",
+    "notes": "CPU group of the planned 57-task subset: 27 CPU-feasible tasks (20 papers); the 30 GPU tasks follow later. Both sides: same task bundle and pinned repository commits, Claude Code 2.1.330 with the same install command and flags, claude-haiku-5-5 as agent and judge, 30-minute agent limit, 1-hour exec check, and upstream's two images: the agent works in OpenHands' default sandbox image and the exec check runs in exp-bench-image. Original side: the EXP-Bench harness with Claude Code added (Scenario 2), on 16-CPU / 64 GB Modal VMs (docker-in-docker) with 7 concurrent trials next to 7 trials of an earlier, superseded single-image Harbor run. Harbor side: 8-CPU / 32 GB Modal VMs with 7 concurrent trials, the same share per trial. Scores are percent over the 27 tasks, mean +/- sample SEM over 3 runs. Shared rerun rule (harbor_parity/collect_results.py): agent timeouts and max-turn stops are scored; infrastructure failures are rerun. Original side: 4 agent runs that ended in HTTP 429 after Claude Code's retries and 5 runs skipped by a stale attempt marker were rerun; 2 judge calls that hit HTTP 429 were regraded. Harbor side: 1 run whose judge hit HTTP 429 was rerun, since the workspace the exec check needs is not kept for a regrade. All four metrics overlap. The log monitor zeroes D, I and C of the runs it flags (mostly for read-only git commands): 13 of 81 original vs 18 of 81 Harbor runs (Fisher p = 0.42); over unflagged runs, I is 70.5 vs 69.7.",
     "original_parity_repo": "https://github.com/Just-Curieous/Curie/tree/harbor-parity",
     "adapter_pr": [
       "https://github.com/harbor-index/adapters/pull/28"
@@ -18,34 +18,66 @@
       {
         "benchmark_name": "EXP-Bench",
         "metric": "conclusion (C)",
-        "original": "pending",
-        "harbor": "pending",
-        "original_runs": [],
-        "harbor_runs": []
+        "original": "27.16 +/- 3.27",
+        "harbor": "29.63 +/- 3.70",
+        "original_runs": [
+          33.33,
+          22.22,
+          25.93
+        ],
+        "harbor_runs": [
+          33.33,
+          22.22,
+          33.33
+        ]
       },
       {
         "benchmark_name": "EXP-Bench",
         "metric": "design (D)",
-        "original": "pending",
-        "harbor": "pending",
-        "original_runs": [],
-        "harbor_runs": []
+        "original": "36.41 +/- 4.79",
+        "harbor": "43.70 +/- 2.06",
+        "original_runs": [
+          42.52,
+          26.96,
+          39.74
+        ],
+        "harbor_runs": [
+          40.74,
+          47.67,
+          42.7
+        ]
       },
       {
         "benchmark_name": "EXP-Bench",
         "metric": "implementation (I)",
-        "original": "pending",
-        "harbor": "pending",
-        "original_runs": [],
-        "harbor_runs": []
+        "original": "59.21 +/- 0.87",
+        "harbor": "54.23 +/- 1.87",
+        "original_runs": [
+          60.63,
+          59.37,
+          57.63
+        ],
+        "harbor_runs": [
+          52.52,
+          52.22,
+          57.96
+        ]
       },
       {
         "benchmark_name": "EXP-Bench",
         "metric": "execution (E)",
-        "original": "pending",
-        "harbor": "pending",
-        "original_runs": [],
-        "harbor_runs": []
+        "original": "54.32 +/- 3.27",
+        "harbor": "62.96 +/- 5.66",
+        "original_runs": [
+          59.26,
+          48.15,
+          55.56
+        ],
+        "harbor_runs": [
+          51.85,
+          66.67,
+          70.37
+        ]
       }
     ]
   }

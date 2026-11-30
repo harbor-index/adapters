@@ -20,7 +20,7 @@
         "parity_sampling_rate": 0.0635,
         "registry_benchmark_size": 425,
         "added_agents": ["None"],
-        "parity_matching_agents": [],
+        "parity_matching_agents": ["claude-code@2.1.330+claude-haiku-5-5"],
         "parity_unmatching_agents": ["None"],
         "parity_costs": null,
         "notes": "Parity on the 27 tasks whose experiment can finish on CPU within the 30-minute limit (20 papers), the CPU group of the planned 57-task subset (rule in src/exp_bench/data/parity_task_ids.txt); the 30 GPU tasks follow later. Both sides run Claude Code 2.1.330 with claude-haiku-5-5 (agent and judge); Claude Code is added to the original harness because its OpenHands build cannot call current models. As upstream, the agent works in OpenHands' default sandbox image and the execution check runs in a different image built from upstream's ExpDockerfile_default."
