@@ -41,9 +41,10 @@ D 18.4, I 20.3 and C 21.0.
 - **Verifier:** `tests/judge.py`, a port of upstream's `judge.py` (log monitor, judge prompts,
   diff generation, chunking, retries, 1-hour execution check). It runs in a separate container
   built from upstream's `ExpDockerfile_default` and receives the agent's `/workspace` and
-  `/logs/agent`. Git config the agent may have written into its repository runs nothing when
-  the patch is built, and processes left by the execution check are killed before the reward
-  is written.
+  `/logs/agent`. Before the patch is built, git config in the agent's repository is cut down to
+  the keys an unmodified workspace has, so nothing the agent configured runs or changes the
+  patch; processes started from the repository (git or the execution check) are killed before
+  the reward is written.
 - **Rewards** in `/logs/verifier/reward.json`: `design`, `implementation`, `conclusion`,
   `execution`, `monitor_pass`, the conjunctive metrics, and `reward` (= `conclusion`).
 - Works with any Harbor agent.
