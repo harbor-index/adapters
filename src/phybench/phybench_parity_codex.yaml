@@ -1,27 +1,40 @@
-# Parity configuration (Harbor side). Run once per parity run (3 runs).
+# Parity configuration (Harbor side).
 # Keep agent version, model and kwargs identical to the original-side runner
 # (harbor_parity/run_codex_original.py in the parity fork).
+#
+# The recorded parity run used a ChatGPT subscription login instead of a parity
+# API key (no key was available):
+#   CODEX_AUTH_JSON_PATH=~/.codex/auth.json harbor run -c src/phybench/phybench_parity_codex.yaml
+# With an API key instead: unset CODEX_AUTH_JSON_PATH and export OPENAI_API_KEY
+# (and OPENAI_BASE_URL if needed).
 jobs_dir: jobs
 n_attempts: 1
 timeout_multiplier: 1.0
 orchestrator:
   type: local
-  n_concurrent_trials: 8
+  n_concurrent_trials: 5
   quiet: false
 environment:
-  type: daytona
-  # type: docker
+  type: docker
   force_build: true
   delete: true
-  env:
-    OPENAI_API_KEY: ${OPENAI_API_KEY}
-    OPENAI_BASE_URL: ${OPENAI_BASE_URL}
-    DAYTONA_API_KEY: ${DAYTONA_API_KEY}
 agents:
   - name: codex
-    model_name: openai/TODO_MODEL
+    model_name: openai/gpt-5.6-luna
     kwargs:
-      version: "TODO_CODEX_VERSION"
+      version: "0.172.0"
       reasoning_effort: low
 datasets:
   - path: datasets/phybench
+    # 10-task parity subset (random.Random(2026).sample of the sorted task names)
+    task_names:
+      - phybench-124
+      - phybench-133
+      - phybench-256
+      - phybench-336
+      - phybench-497
+      - phybench-498
+      - phybench-600
+      - phybench-636
+      - phybench-65
+      - phybench-654

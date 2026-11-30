@@ -108,8 +108,10 @@ PHYBench does not ship an inference harness: the paper queries each model once w
 
 | Agent | Model | Metric | Runs | Dataset Size | Original (mean ± SEM) | Harbor (mean ± SEM) |
 |-------|-------|--------|------|--------------|-----------------------|---------------------|
-| codex@TODO_VERSION | TODO_MODEL | EED score | 3 | 100 (100%) | TODO | TODO |
-| codex@TODO_VERSION | TODO_MODEL | Accuracy (%) | 3 | 100 (100%) | TODO | TODO |
+| codex@0.172.0 | gpt-5.6-luna | EED score | 2 | 10 of 100 (10%) | 19.55 ± 0.34 | 18.30 ± 3.40 |
+| codex@0.172.0 | gpt-5.6-luna | Accuracy (%) | 2 | 10 of 100 (10%) | 10.00 ± 0.00 | 10.00 ± 0.00 |
+
+> **Parity setup note.** No parity API key from the organizers was available, so this parity run used the contributor's ChatGPT subscription login for Codex on both sides, and only a 10-task subset with 2 runs per side. With a ChatGPT login Codex accepts only ChatGPT-plan models, so the model is `gpt-5.6-luna` (no dated snapshot ID is selectable with a ChatGPT login). Subset: `phybench-124`, `phybench-133`, `phybench-256`, `phybench-336`, `phybench-497`, `phybench-498`, `phybench-600`, `phybench-636`, `phybench-65`, `phybench-654`. Per-run scores: original [19.89, 19.22], Harbor [14.89, 21.7] (EED score). With a parity API key, the same configs run the full set and more runs: drop `task_names` from the yaml and `--task-ids` from the runner.
 
 Values are mean ± sample SEM over runs; raw run scores are in `parity_experiment.json`. Oracle: 100/100 tasks at reward 1.0, 0 exceptions (Harbor 0.27.0, Docker; see Notes & Caveats).
 
@@ -117,18 +119,20 @@ Reproduce the original side (in the fork):
 
 ```bash
 cd harbor_parity
-docker build -f Dockerfile.agent --build-arg CODEX_VERSION=TODO_VERSION -t phybench-codex:TODO_VERSION .
-export OPENAI_API_KEY=... OPENAI_BASE_URL=...
-python3 run_codex_original.py --model TODO_MODEL --codex-version TODO_VERSION --run-name run1 --workers 8
-python3 run_codex_original.py --model TODO_MODEL --codex-version TODO_VERSION --run-name run2 --workers 8
-python3 run_codex_original.py --model TODO_MODEL --codex-version TODO_VERSION --run-name run3 --workers 8
+docker build -f Dockerfile.agent --build-arg CODEX_VERSION=0.172.0 -t phybench-codex:0.172.0 .
+TASKS="phybench-124 phybench-133 phybench-256 phybench-336 phybench-497 phybench-498 phybench-600 phybench-636 phybench-65 phybench-654"
+for r in sub-run1 sub-run2; do
+  python3 run_codex_original.py --model gpt-5.6-luna --codex-version 0.172.0 --run-name $r \
+    --task-ids $TASKS --workers 5 --codex-auth-json ~/.codex/auth.json
+done
+# with an API key instead: export OPENAI_API_KEY=... OPENAI_BASE_URL=... and drop --codex-auth-json
 ```
 
 Reproduce the Harbor side:
 
 ```bash
 cd src/phybench && uv run phybench --output-dir ../../datasets/phybench && cd ../..
-harbor run -c src/phybench/phybench_parity_codex.yaml   # repeat for 3 runs
+CODEX_AUTH_JSON_PATH=~/.codex/auth.json harbor run -c src/phybench/phybench_parity_codex.yaml   # run twice (2 runs)
 ```
 
 Links: [adapter PR](https://github.com/harbor-index/adapters/pull/44), [dataset PR](https://github.com/laude-institute/harbor-datasets/pull/TODO), [parity artifacts](https://huggingface.co/datasets/harborframework/parity-experiments/discussions/TODO).
@@ -140,7 +144,7 @@ Links: [adapter PR](https://github.com/harbor-index/adapters/pull/44), [dataset 
 - **Answer extraction.** The paper extracts the boxed answer but publishes no extraction code. `phybench_answer.py` uses the last `\boxed{...}` (or `\fbox{...}`). The same function is applied to the reference answer, because four reference answers (ids 95, 401, 409, 505) are themselves wrapped in `\boxed{}`; every other reference passes through unchanged apart from surrounding whitespace.
 - **Oracle.** `solve.sh` writes the reference answer verbatim, so the extracted answer is identical to the extracted reference, and upstream `EED` returns 100 through its exact-match check. Result on Harbor 0.27.0 with Docker: 100/100 at reward 1.0, 0 exceptions.
 - **Scorer exceptions.** If upstream `EED` raises on a malformed answer, that answer scores 0. The same file is used on both sides.
-- **Parity infrastructure.** Harbor side: Daytona sandbox, with codex installed by Harbor at run time. Original side: local Docker, with the same codex version preinstalled in the image and an 1800 s timeout per task. Agent flags, instruction, image packages and scorer are identical.
+- **Parity infrastructure.** Both sides ran on local Docker on the same machine (no Daytona key was available). Harbor installs codex at run time; the original-side image has the same codex version preinstalled. Agent flags, instruction, image packages and scorer are identical. Authentication on both sides: ChatGPT subscription login (see the parity setup note above).
 - **Missing answer.** If the agent does not write `/app/answer.txt`, the task scores 0, as an unanswered response does upstream. If the scorer itself crashes, `test.sh` writes no reward and the trial is reported as a verifier failure, not as a score of 0.
 - **Scorer behaviour inherited from upstream.** EED returns 0 when the answer is more than three times longer than the reference, or when either expression contains `\int` or `\sum`. SymPy simplification has a 30 s limit and equality checking a 10 s limit (`timeout_decorator`, Linux only).
 
@@ -149,7 +153,7 @@ Links: [adapter PR](https://github.com/harbor-index/adapters/pull/44), [dataset 
 - Docker (or a Daytona or Modal account for cloud runs)
 - Harbor: `uv tool install harbor`
 - Adapter dependencies (standard library only): `cd src/phybench && uv sync`
-- For parity: an OpenAI-compatible API key and base URL for the chosen model
+- For parity: an OpenAI-compatible API key and base URL for the chosen model, or a Codex ChatGPT login (`~/.codex/auth.json`)
 
 ## Troubleshooting
 
@@ -177,4 +181,4 @@ This adapter is developed and maintained by [dreiw2580](https://github.com/dreiw
 
 ## Acknowledgement
 
-> API inference compute for running parity tests is generously supported by [2077AI](https://www.2077ai.com/) (https://www.2077ai.com/).
+> The recorded parity runs used the contributor's own ChatGPT subscription; no sponsored API compute was used.
