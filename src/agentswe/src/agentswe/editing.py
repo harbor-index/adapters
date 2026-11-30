@@ -42,9 +42,10 @@ UPSTREAM_PARTS = (("agentswe",), ("runners", "editing"), ("broker", "agentswe_br
 # systemd and Docker replacements, the process observer of the OpenWiki and Codex evaluators (strace), the control
 # plane's requests, and venv for the pinned uv.
 EVALUATOR_PACKAGES = "bubblewrap util-linux procps curl strace python3-requests python3-venv"
-# Ubuntu packages of the host tools a task.json names by command. `node` is not among them: OpenHands' environment
+# Ubuntu packages of the host tools a task.json names by command; `cc` with the C library's development files, which
+# a host's cc links against (Ubuntu's gcc only recommends them). `node` is not among them: OpenHands' environment
 # build and evaluator need node >= 22.12, which the evaluator gets from the builder-codex recipe (HOST_NODE).
-HOST_TOOL_PACKAGES = {"cc": "gcc", "xz": "xz-utils"}
+HOST_TOOL_PACKAGES = {"cc": "gcc libc6-dev", "xz": "xz-utils"}
 HOST_NODE = ("# The evaluation host's Node.js (node >= 22.12): the builder-codex recipe's.\n"
              "COPY --from=builder-codex /opt/node /usr/local\n")
 # Host tools a task's environment build uses beyond its task.json list: Dyad's unpacks a Node .tar.xz.

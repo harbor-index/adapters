@@ -551,10 +551,10 @@ A run's score is its held-out mean (0–100) on each task; a parity run's score 
     setup renders where a tree pins one is the id the sidecar's `docker` reports. The environments upstream's
     generic setup builds before the task's setup hook (`aider`'s Python 3.11 venv, `ai-scientist`'s compiler runtime)
     are stages of the sidecar image too, from upstream's `env.Dockerfile` or the env's export recipe.
-  - The host tools a task's `task.json` names are Ubuntu packages of the sidecar image, with two exceptions:
-    `openhands` needs node >= 22.12 (Ubuntu's is 18), so its sidecar gets the builder-codex recipe's Node 24.6.0;
-    `dyad`'s environment build unpacks a Node `.tar.xz`, so its sidecar also gets `xz-utils`, which its `task.json`
-    does not name.
+  - The host tools a task's `task.json` names are Ubuntu packages of the sidecar image (`codex`'s `cc` is `gcc` with
+    `libc6-dev`, which its baseline build links against), with two exceptions: `openhands` needs node >= 22.12
+    (Ubuntu's is 18), so its sidecar gets the builder-codex recipe's Node 24.6.0; `dyad`'s environment build unpacks
+    a Node `.tar.xz`, so its sidecar also gets `xz-utils`, which its `task.json` does not name.
   - The Builder is the Harbor trial's agent instead of a Harbor trial the one-stop starts with its own Codex harness
     (`agentswe_codex_resume:CodexResume`), direct provider credential and loopback egress relay. The one-stop's
     Builder run is replaced by one that publishes the Builder task to `main` and returns when Harbor's agent phase
