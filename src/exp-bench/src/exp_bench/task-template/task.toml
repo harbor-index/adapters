@@ -28,6 +28,8 @@ difficulty = "hard"
 category = "ai-research"
 
 [verifier]
+# Built from tests/Dockerfile: the image upstream runs the execution check in, which differs
+# from the agent's image (environment/Dockerfile), as upstream's does.
 environment_mode = "separate"
 network_mode = "public"
 # Judge calls plus the upstream 1 hour execution check of reproduce_exp_bench.sh.

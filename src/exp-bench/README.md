@@ -57,10 +57,12 @@ exp-bench/
 │   ├── task.toml                    # metadata, judge env, resources
 │   ├── instruction.md               # upstream agent prompt for this task
 │   ├── environment/
-│   │   ├── Dockerfile
+│   │   ├── Dockerfile               # agent image (upstream's agent sandbox image)
 │   │   └── prepare_workspace.sh     # clone at pinned commit, mask
 │   ├── solution/                    # oracle: restore sources, write reference answer
 │   └── tests/
+│       ├── Dockerfile               # verifier image (upstream's execution-check image)
+│       ├── environment.yml          # upstream's environment for that image
 │       ├── test.sh                  # installs judge deps, runs judge.py
 │       ├── judge.py
 │       ├── prompts/                 # upstream judge prompts
@@ -166,14 +168,23 @@ Plan (to be confirmed with the Harbor team):
   rejects as `invalid_task`: for 33, the masked source files are scripts the
   benchmark-construction agent wrote and never committed to the paper repository; 3 list
   `README.md`, which upstream has already removed.
-- **Environment.** Upstream runs agents in the OpenHands sandbox with the repository
-  mounted at `/workspace`; here the repository is baked into a miniconda image (the base
-  of upstream's image).
-- **Execution check** runs in Harbor's separate verifier: a fresh task container that
-  receives the agent's `/workspace` and logs as artifacts, as upstream runs it in a fresh
-  container with the workspace mounted. Packages the agent installed outside `/workspace`
-  do not carry over, on either side. Harbor does not copy symlinks that point to absolute
-  paths; this affects one link inside a submodule in `neurips2024-95333-*`.
+- **Two images, as upstream.** The agent works in upstream's agent sandbox image
+  (OpenHands' default `nikolaik/python-nodejs:python3.12-nodejs22`, pinned by digest), with
+  the repository baked in at `/workspace` where upstream mounts it. The execution check runs
+  in a different image, as upstream runs it in its `exp-bench-image`: `tests/Dockerfile` is
+  upstream's `ExpDockerfile_default` and `environment.yml` with the build dependencies
+  pinned, minus the OpenHands checkout and build, which are not on `PATH`. So, as upstream,
+  a venv the agent creates in `/workspace` does not run in the execution check, and the
+  script runs with the exec image's Python. In upstream's own results this fails the
+  execution check of 31 runs on about 30 tasks (0-13% of judged runs per agent and model);
+  another 16 tasks fail on `sudo`, which OpenHands' runtime layer provides to its non-root
+  agent but the exec image lacks. The agent here works as root in the plain sandbox image
+  without that layer, on both sides of the parity runs.
+- **Execution check** runs in Harbor's separate verifier, a fresh container that receives
+  the agent's `/workspace` and logs as artifacts, as upstream runs it in a fresh container
+  with the workspace mounted. Packages the agent installed outside `/workspace` do not carry
+  over, on either side. Harbor does not copy symlinks that point to absolute paths; this
+  affects one link inside a submodule in `neurips2024-95333-*`.
 - **Large patches.** When the agent's patch is split into chunks for the setup judge, each
   chunk leaves room for the reference files that every chunk repeats; upstream sizes
   chunks from the context alone and fails with a context-length error when the reference
