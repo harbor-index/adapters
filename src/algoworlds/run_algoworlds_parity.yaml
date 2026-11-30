@@ -1,0 +1,40 @@
+# Parity config. Generate the subset first:
+#   cd src/algoworlds && uv run algoworlds --split parity --output-dir ../../datasets/algoworlds-parity
+# then run one job per parity run, from the repo root:
+#   for i in 1 2 3; do
+#     PYTHONPATH=src/algoworlds/parity_agent harbor run -c src/algoworlds/run_algoworlds_parity.yaml \
+#       --job-name algoworlds-parity-run$i
+#   done
+# A non-default API endpoint goes in `api_base_url` (and its host in
+# --allow-agent-host). The same model profile must be used on the upstream side:
+#   src/algoworlds/parity/run_original.sh /path/to/AlgoWorlds model-config.json results/original-run$i
+# Compare both sides with src/algoworlds/parity/summarize.py.
+# Tested with Harbor 0.25.0. Tasks need separate-verifier support
+# ([verifier] environment_mode, [[verifier.collect]], service-scoped artifacts).
+jobs_dir: jobs
+n_attempts: 1
+timeout_multiplier: 1.0
+n_concurrent_trials: 4
+quiet: false
+environment:
+  type: docker
+  force_build: false
+  delete: true
+agents:
+  # Proposed parity model: DeepSeek V4.1 Flash via DeepSeek's OpenAI-compatible
+  # endpoint (pending confirmation; the model id depends on the key's provider).
+  - name: algoworlds-llm-agent
+    import_path: algoworlds_llm_agent:AlgoWorldsLLMAgent
+    model_name: deepseek/deepseek-flash
+    # Upstream bounds a world only by 128 turns (and a per-request timeout), not
+    # by wall clock; keep Harbor's agent timeout out of the way. summarize.py
+    # treats any timed-out trial as an incomplete run, not a 0.
+    override_timeout_sec: 43200
+    extra_allowed_hosts:
+      - api.deepseek.com
+    kwargs:
+      transport: openai_chat_completions
+      api_base_url: https://api.deepseek.com
+      api_key_env: DEEPSEEK_API_KEY
+datasets:
+  - path: datasets/algoworlds-parity

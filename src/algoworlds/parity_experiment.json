@@ -1,0 +1,26 @@
+[
+  {
+    "adapter_name": "algoworlds",
+    "agent": "algoworlds-llm-agent@1.0",
+    "model": "TBD",
+    "date": "TBD",
+    "adapted_benchmark_size": 240,
+    "parity_benchmark_size": 40,
+    "number_of_runs": 0,
+    "notes": "PLACEHOLDER - NO PARITY EXPERIMENT HAS BEEN RUN. The parity plan (agent, model, number of runs, subset) is pending agreement with the Harbor team, per the adapter guide's Step 4. Fill this entry with raw run arrays once both sides have run. The original side runs upstream unmodified at the pinned commit, so original_parity_repo is upstream itself (no fork); the original-side run/score scripts live in this adapter's parity/ directory.",
+    "original_parity_repo": "https://github.com/xzx34/AlgoWorlds",
+    "adapter_pr": [],
+    "dataset_pr": [],
+    "parity_pr": [],
+    "metrics": [
+      {
+        "benchmark_name": "AlgoWorlds",
+        "metric": "exact_optimality_percent",
+        "original": "TBD",
+        "harbor": "TBD",
+        "original_runs": [],
+        "harbor_runs": []
+      }
+    ]
+  }
+]
