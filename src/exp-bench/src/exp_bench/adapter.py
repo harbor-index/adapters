@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import gzip
 import hashlib
+import http.client
 import json
 import shutil
 import time
@@ -91,7 +92,7 @@ def fetch_source(repo: str, commit: str, path: str, expected_sha256: str, cache_
                 with urllib.request.urlopen(url, timeout=60) as resp:
                     data = resp.read()
                 break
-            except (urllib.error.URLError, TimeoutError) as e:
+            except (urllib.error.URLError, TimeoutError, ConnectionError, http.client.HTTPException) as e:
                 if isinstance(e, urllib.error.HTTPError) and e.code == 404:
                     raise FileNotFoundError(url) from e
                 time.sleep(3 * (attempt + 1))
@@ -122,7 +123,6 @@ class EXPBenchAdapter:
         storage_mb: int = 51200,
         gpus: int = 0,
         cache_dir: Path | None = None,
-        **kwargs,
     ):
         self.output_dir = Path(output_dir)
         self.limit = limit
@@ -293,6 +293,10 @@ class EXPBenchAdapter:
     def run(self) -> None:
         self.output_dir.mkdir(parents=True, exist_ok=True)
         tasks = self.load_tasks()
+        kept = 0
         for task in tasks:
+            if (self.output_dir / task["task_id"]).exists() and not self.overwrite:
+                kept += 1
             self.generate_task(task)
-        print(f"Generated {len(tasks)} EXP-Bench tasks in {self.output_dir}")
+        note = f" ({kept} existing task directories left as they were; pass --overwrite)" if kept else ""
+        print(f"Generated {len(tasks) - kept} EXP-Bench tasks in {self.output_dir}{note}")
