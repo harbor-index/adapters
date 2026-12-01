@@ -13,8 +13,8 @@ conclusion.
 - **This adapter:** 425 tasks. The 36 tasks that upstream's own masking step rejects are left
   out (see Notes & Caveats).
 - **Changes from upstream:** repositories are pinned to the commit the tasks were built from,
-  and the default judge is `claude-haiku-5-5` instead of o3-mini. Prompts, masking, judge
-  prompts and scoring are upstream's.
+  the masked repository keeps no git history, and the default judge is `claude-haiku-5-5`
+  instead of o3-mini. Prompts, masking, judge prompts and scoring are upstream's.
 
 ## What is EXP-Bench?
 
@@ -36,7 +36,7 @@ D 18.4, I 20.3 and C 21.0.
 - Task ids `<conference>-<paper_id>-<task_index>`; task names `just-curieous/exp-bench__<task id>`.
 - **Agent image:** upstream's agent sandbox image (`nikolaik/python-nodejs:python3.12-nodejs22`,
   pinned by digest), with the repository at its pinned commit in `/workspace`, masked as
-  upstream's `mask_repo` does.
+  upstream's `mask_repo` does and then reduced to a single commit (see Notes & Caveats).
 - **Instruction:** upstream's `eval_gen_prompt.txt`, filled in as upstream does.
 - **Verifier:** `tests/judge.py`, a port of upstream's `judge.py` (log monitor, judge prompts,
   diff generation, chunking, retries, 1-hour execution check). It runs in a separate container
@@ -126,9 +126,14 @@ Percent, mean ± sample SEM over 3 runs per side. The run ranges overlap on all 
   `claude-haiku-5-5` as agent and judge, a 30-minute agent limit, the 1-hour execution check,
   and upstream's two images.
 - **Tasks.** The 27 tasks (20 papers) in `src/exp_bench/data/parity_cpu_task_ids.txt`, whose
-  experiment can finish on CPU within 30 minutes. They are the CPU group of the planned 57-task
-  subset in `parity_task_ids.txt` (selection rule in its header); the 30 GPU tasks follow. By
-  type: 8 type 1, 17 type 2, 2 type 3, so GPU tasks and type 3 are barely covered yet.
+  experiment can finish on CPU within 30 minutes. By type: 8 type 1, 17 type 2, 2 type 3. They
+  are the CPU group of the 37-task parity subset in `parity_task_ids.txt` (selection rules in
+  the headers); its GPU group, 10 tasks in `parity_gpu_task_ids.txt`, has not been run yet.
+- **Code version.** These runs used the adapter as of `172c3b9`, before the verifier hardening
+  (see Adapter Features) and before the git history was dropped, so the masked files were still
+  in git on both sides, as upstream. Neither change alters the judged patch of an unmodified
+  repository, apart from submodule commit ids; for the execution check see Notes & Caveats. A
+  rerun of both groups on the current code is planned, with the commands below.
 - **Failures.** Agent timeouts and max-turn stops are scored; infrastructure failures (API
   errors, setup failures) are rerun. Per-side reruns are listed in `parity_experiment.json`.
 - **Timeouts.** 42 of 81 original and 27 of 81 Harbor runs hit the 30-minute limit. The
@@ -143,10 +148,10 @@ Percent, mean ± sample SEM over 3 runs per side. The run ranges overlap on all 
   mirrored at [jingjia/exp-bench-parity-experiments](https://huggingface.co/datasets/jingjia/exp-bench-parity-experiments/tree/eed8b028ea51e291860d0e512d94913d0a955dae/adapters/exp-bench)
   while that repository is over its file limit.
 
-**Oracle:** 425/425 at reward 1.0 (Harbor 0.27.0).
+**Oracle:** 425/425 at reward 1.0 (Harbor 0.27.0), also before the git history was dropped.
 
 Original side, from `benchmark/exp_bench` on branch `harbor-parity` of the EXP-Bench repository,
-at the commit the runs used,
+at the commit the reported runs used,
 [`14b0ecc`](https://github.com/Just-Curieous/Curie/tree/14b0eccc5eca7d886a891d186363094da5020a4f/benchmark/exp_bench/harbor_parity):
 
 ```bash
@@ -161,7 +166,13 @@ python harbor_parity/run_parity.py judge --task-ids $IDS --sandbox-gpus 0 \
     --judge-env evaluation/setup/env-parity-judge.sh --iteration 1 2 3
 ```
 
-Harbor side, from the repository root, one job per run (the GPU group on single-GPU hosts):
+The rerun uses the branch's newer `run` mode, which matches a Harbor job (6 tasks at once, each
+generated then judged) and drops the git history as the adapter does; usage is in the branch's
+`harbor_parity/README.md`.
+
+Harbor side, from the repository root, one job per run (the GPU group on single-GPU hosts). The
+reported runs used the same settings with `n_concurrent_trials: 7`; the rerun uses 6, as the
+original side:
 
 ```bash
 (cd src/exp-bench && uv run exp-bench --split parity-cpu --output-dir ../../datasets/exp-bench-parity-cpu)
@@ -172,9 +183,7 @@ harbor run -c src/exp-bench/run_exp-bench_parity_gpu.yaml
 
 Then compare both sides with `harbor_parity/collect_results.py --task-ids $IDS
 --original-root outputs/evaluation --model-id claude-haiku-5-5 --iterations 1 2 3
---harbor-jobs <job dir of each run>`. The verifier hardening (see Adapter Features) came after
-the parity runs. It gives the same patch for an unmodified repository; for the execution check
-see Notes & Caveats.
+--harbor-jobs <job dir of each run>`.
 
 ## Notes & Caveats
 
@@ -185,10 +194,13 @@ see Notes & Caveats.
 - **Pinned repositories.** Each repository is fetched at the last commit before its paper's
   tasks were built (recorded in `task.toml`). The setup judge's reference sources come from
   the same commit; upstream clones `HEAD` and downloads them from `main`/`master`.
-- **Masked files stay in git.** As upstream, masking removes files from the index and the
-  disk without a commit, so `HEAD` still holds them and `origin` points to the paper's
-  repository. Upstream relies on the log monitor here: a run that recovers masked files with
-  git scores 0.
+- **Git history.** Upstream masks without a commit, so `HEAD` still holds the masked files,
+  `origin` points to the paper's repository, and only the log monitor (a run that recovers
+  masked files with git scores 0) stops an agent from using them. Here each repository,
+  submodules first, is then reduced to a single commit of its masked index, with no remote,
+  refs, reflogs or unreachable objects, so the masked files are gone from git. The judged patch
+  is unchanged apart from submodule commit ids. `git status` no longer lists the masked files
+  as deleted, and `.gitmodules` keeps the submodules' public URLs.
 - **Monitor input.** The monitor reads the agent's console log, which Harbor's claude-code
   agent writes from inside the agent container, so an agent could alter it. The original-side
   parity runner does the same; upstream's OpenHands log was written outside the sandbox.
@@ -222,8 +234,10 @@ see Notes & Caveats.
   and is left out of the judged diff.
 - **Conjunctive metrics.** The paper does not give their cut-offs; `all_correct` here requires
   D = I = 100 and C correct.
-- **Limits.** 30-minute agent limit (upstream's default). Tasks set `gpus = 0`; upstream's
-  agents had 4× A40.
+- **Limits.** 30-minute agent limit (upstream's default). Tasks set `gpus = 0` (`--gpus N`
+  changes it), except the 10 GPU parity tasks in the parity splits, which set `gpus = 1`;
+  upstream's agents had 4× A40. Harbor's Docker environment reserves the GPUs from `gpus` in
+  `task.toml`, and the separate verifier gets the same count.
 - **Oracle.** The oracle restores the masked files and writes the ground-truth answer.
   `EXP_BENCH_ORACLE_VALIDATION=1` skips the log monitor, the setup judge and the execution
   check, so the oracle's `implementation` and `execution` are 0; its reward is the conclusion.
