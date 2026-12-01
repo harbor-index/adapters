@@ -1,0 +1,40 @@
+[
+  {
+    "adapter_name": "medcalc-bench-verified",
+    "adapter_builders": [
+      "Jingzhi Chen (153621177+mimosapudical@users.noreply.github.com)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "test",
+        "size": 1100,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "Pinned Verified release; no training examples adapted."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "test",
+        "adapted_benchmark_size": 1100,
+        "parity_benchmark_size": 55,
+        "parity_sampling_rate": 0.05,
+        "registry_benchmark_size": 0,
+        "added_agents": [
+          "medcalc-native@801592132bfd833f049b517a4e013e00a5fc40fa+bridge-0.2"
+        ],
+        "parity_matching_agents": [
+          "medcalc-native@801592132bfd833f049b517a4e013e00a5fc40fa+bridge-0.2"
+        ],
+        "parity_unmatching_agents": [
+          "None"
+        ],
+        "parity_costs": null,
+        "notes": "Reference validation complete: 1,100 oracle passes and 1,100 zero-reward controls. Three paired 55-case live runs meet range overlap. Standard Terminus-2 integration smoke r56 passed independently with pinned Qwen3 4B (1/3 reward, 3/3 collected answers, zero exceptions); Qwen2.5-Coder 1.5B scored 0/3 with no answers. Registry publication, actual billing and any team-required additional standard-agent experiment remain pending. The retained pilot and three paired runs contain 340 case attempts and 3,482 recorded API calls (3,395 formal; 87 pilot), all reporting model deepseek-v4-1-flash-261017. Provider-reported usage: 13,027,380 input tokens (11,820,800 cached, included in input), 2,501,392 output tokens; 15,528,772 total. The sponsor budget was USD 50; actual USD/credit debits are not available in the retained traces and may include earlier attempts. parity_costs remains null until the provider statement is confirmed. No new paid calls were made for final integration or publication. Contributor-hosted evidence mirror verified; official HF draft PR and registry acceptance pending."
+      }
+    ]
+  }
+]
