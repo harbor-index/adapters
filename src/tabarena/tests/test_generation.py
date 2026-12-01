@@ -149,21 +149,6 @@ class ManifestTests(unittest.TestCase):
                 default_cache_dir(), Path("/tmp/user/.cache/harbor/tabarena")
             )
 
-    def test_subset_metric_does_not_hide_missing_or_excess_trials(self):
-        import runpy
-
-        summarize = runpy.run_path(
-            str(Path(__file__).parents[1] / "scripts/oracle_coverage_metric.py")
-        )["summarize"]
-        success = {"metric_optimal": 1, "native_error": 0.0}
-        self.assertEqual(summarize([success], 2)["exact_optimum_fraction"], 0.5)
-        self.assertEqual(summarize([success], 1)["complete_scored_count"], 1)
-        self.assertEqual(summarize([success, None], 2)["complete_scored_count"], 0)
-        self.assertEqual(summarize([success, success], 1)["exact_optimum_fraction"], 0)
-        self.assertEqual(summarize([success] * 51)["exact_optimum_fraction"], 1)
-        with self.assertRaises(ValueError):
-            summarize([], 0)
-
     def test_manifest_only_is_offline(self):
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory) / "out"

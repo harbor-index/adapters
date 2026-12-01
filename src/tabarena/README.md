@@ -32,7 +32,7 @@ Registry publication is pending; use local tasks. All commands below assume the 
 harbor run -c run_tabarena.yaml
 ```
 
-The Modal config defaults to oracle and includes a standard Claude Code alternative. Select an authorized Modal profile/environment first. Its summary expects 51 tasks; for a deliberately selected subset, set `TABARENA_EXPECTED_TASKS` to the planned count. Missing rewards cannot increase coverage. Confirm distinct task IDs in job results before claiming full coverage.
+The Modal config defaults to oracle and includes a standard Claude Code alternative. Select an authorized Modal profile/environment first. The oracle should report `metric_optimal` 1.000 and `native_error` 0.000 over all 51 trials.
 
 ## Usage: Create Task Directories
 

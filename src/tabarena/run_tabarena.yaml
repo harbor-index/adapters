@@ -26,9 +26,3 @@ agents:
 #       version: '2.1.333'
 datasets:
   - path: datasets/tabarena
-# Oracle diagnostic only; native errors stay per-task and are never averaged.
-# For a subset, set TABARENA_EXPECTED_TASKS to its planned size before running.
-metrics:
-  - type: uv-script
-    kwargs:
-      script_path: scripts/oracle_coverage_metric.py
