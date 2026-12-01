@@ -1,0 +1,384 @@
+{
+ "description": "Upstream target points excluded from the dataset: with the gold API calls, upstream's own evaluator and analyzer fail them, because the gold turn needs more model steps than upstream's limit of 15 per turn (scripts/run_isolated_eval.sh --max-steps 15). Found by replaying the gold calls through upstream @ d5f5c156 (two runs, identical verdicts).",
+ "upstream_commit": "d5f5c156b4a1ce4e0f32481bc1b14b1e0c1e0ea6",
+ "excluded": [
+  {
+   "setting": "unclear",
+   "conversation": "Conv_user10_scenario2_recipe_ingredient_CulinaryTransaction_InformationControlEnv_merged",
+   "target": "Turn0_Step2_search_product",
+   "in_paper_50": false
+  },
+  {
+   "setting": "unclear",
+   "conversation": "Conv_user10_scenario2_recipe_ingredient_CulinaryTransaction_InformationControlEnv_merged",
+   "target": "Turn0_Step3_search_product",
+   "in_paper_50": false
+  },
+  {
+   "setting": "unclear",
+   "conversation": "Conv_user10_scenario2_recipe_ingredient_CulinaryTransaction_InformationControlEnv_merged",
+   "target": "Turn0_Step4_search_product",
+   "in_paper_50": false
+  },
+  {
+   "setting": "unclear",
+   "conversation": "Conv_user10_scenario2_recipe_ingredient_CulinaryTransaction_InformationControlEnv_merged",
+   "target": "Turn0_Step5_search_product",
+   "in_paper_50": false
+  },
+  {
+   "setting": "unclear",
+   "conversation": "Conv_user1_scenario4_ingredient_reference_CulinaryTransaction_InformationControlEnv_merged",
+   "target": "Turn1_Step0_search_product",
+   "in_paper_50": false
+  },
+  {
+   "setting": "unclear",
+   "conversation": "Conv_user1_scenario4_ingredient_reference_CulinaryTransaction_InformationControlEnv_merged",
+   "target": "Turn1_Step1_search_product",
+   "in_paper_50": false
+  },
+  {
+   "setting": "unclear",
+   "conversation": "Conv_user1_scenario4_ingredient_reference_CulinaryTransaction_InformationControlEnv_merged",
+   "target": "Turn1_Step2_search_product",
+   "in_paper_50": false
+  },
+  {
+   "setting": "unclear",
+   "conversation": "Conv_user1_scenario4_ingredient_reference_CulinaryTransaction_InformationControlEnv_merged",
+   "target": "Turn1_Step3_search_product",
+   "in_paper_50": false
+  },
+  {
+   "setting": "unclear",
+   "conversation": "Conv_user2_scenario4_recipe_ingredient_CulinaryTransaction_InformationControlEnv_merged",
+   "target": "Turn0_Step2_search_product",
+   "in_paper_50": true
+  },
+  {
+   "setting": "unclear",
+   "conversation": "Conv_user2_scenario4_recipe_ingredient_CulinaryTransaction_InformationControlEnv_merged",
+   "target": "Turn0_Step3_search_product",
+   "in_paper_50": true
+  },
+  {
+   "setting": "unclear",
+   "conversation": "Conv_user2_scenario4_recipe_ingredient_CulinaryTransaction_InformationControlEnv_merged",
+   "target": "Turn0_Step4_search_product",
+   "in_paper_50": true
+  },
+  {
+   "setting": "unclear",
+   "conversation": "Conv_user2_scenario4_recipe_ingredient_CulinaryTransaction_InformationControlEnv_merged",
+   "target": "Turn0_Step5_search_product",
+   "in_paper_50": true
+  },
+  {
+   "setting": "unclear",
+   "conversation": "Conv_user3_scenario4_recipe_ingredient_CulinaryTransaction_InformationControlEnv_merged",
+   "target": "Turn0_Step2_search_product",
+   "in_paper_50": false
+  },
+  {
+   "setting": "unclear",
+   "conversation": "Conv_user3_scenario4_recipe_ingredient_CulinaryTransaction_InformationControlEnv_merged",
+   "target": "Turn0_Step3_search_product",
+   "in_paper_50": false
+  },
+  {
+   "setting": "unclear",
+   "conversation": "Conv_user3_scenario4_recipe_ingredient_CulinaryTransaction_InformationControlEnv_merged",
+   "target": "Turn0_Step4_search_product",
+   "in_paper_50": false
+  },
+  {
+   "setting": "unclear",
+   "conversation": "Conv_user3_scenario4_recipe_ingredient_CulinaryTransaction_InformationControlEnv_merged",
+   "target": "Turn0_Step5_search_product",
+   "in_paper_50": false
+  },
+  {
+   "setting": "unclear",
+   "conversation": "Conv_user4_scenario5_recipe_ingredient_CulinaryTransaction_InformationControlEnv_merged",
+   "target": "Turn0_Step2_search_product",
+   "in_paper_50": true
+  },
+  {
+   "setting": "unclear",
+   "conversation": "Conv_user4_scenario7_ingredient_reference_CulinaryTransaction_InformationControlEnv_merged",
+   "target": "Turn1_Step0_search_product",
+   "in_paper_50": false
+  },
+  {
+   "setting": "unclear",
+   "conversation": "Conv_user5_scenario2_ingredient_reference_CulinaryTransaction_InformationControlEnv_merged",
+   "target": "Turn1_Step0_search_product",
+   "in_paper_50": false
+  },
+  {
+   "setting": "unclear",
+   "conversation": "Conv_user5_scenario2_ingredient_reference_CulinaryTransaction_InformationControlEnv_merged",
+   "target": "Turn1_Step1_search_product",
+   "in_paper_50": false
+  },
+  {
+   "setting": "unclear",
+   "conversation": "Conv_user5_scenario2_ingredient_reference_CulinaryTransaction_InformationControlEnv_merged",
+   "target": "Turn1_Step2_search_product",
+   "in_paper_50": false
+  },
+  {
+   "setting": "unclear",
+   "conversation": "Conv_user5_scenario2_ingredient_reference_CulinaryTransaction_InformationControlEnv_merged",
+   "target": "Turn1_Step3_search_product",
+   "in_paper_50": false
+  },
+  {
+   "setting": "unclear",
+   "conversation": "Conv_user6_scenario7_recipe_ingredient_CulinaryTransaction_InformationControlEnv_merged",
+   "target": "Turn0_Step2_search_product",
+   "in_paper_50": false
+  },
+  {
+   "setting": "unclear",
+   "conversation": "Conv_user6_scenario7_recipe_ingredient_CulinaryTransaction_InformationControlEnv_merged",
+   "target": "Turn0_Step3_search_product",
+   "in_paper_50": false
+  },
+  {
+   "setting": "unclear",
+   "conversation": "Conv_user6_scenario7_recipe_ingredient_CulinaryTransaction_InformationControlEnv_merged",
+   "target": "Turn0_Step4_search_product",
+   "in_paper_50": false
+  },
+  {
+   "setting": "unclear",
+   "conversation": "Conv_user6_scenario7_recipe_ingredient_CulinaryTransaction_InformationControlEnv_merged",
+   "target": "Turn0_Step5_search_product",
+   "in_paper_50": false
+  },
+  {
+   "setting": "unclear",
+   "conversation": "Conv_user7_scenario6_ingredient_reference_CulinaryTransaction_InformationControlEnv_merged",
+   "target": "Turn1_Step0_search_product",
+   "in_paper_50": false
+  },
+  {
+   "setting": "unclear",
+   "conversation": "Conv_user7_scenario6_ingredient_reference_CulinaryTransaction_InformationControlEnv_merged",
+   "target": "Turn1_Step1_search_product",
+   "in_paper_50": false
+  },
+  {
+   "setting": "unclear",
+   "conversation": "Conv_user7_scenario6_ingredient_reference_CulinaryTransaction_InformationControlEnv_merged",
+   "target": "Turn1_Step2_search_product",
+   "in_paper_50": false
+  },
+  {
+   "setting": "unclear",
+   "conversation": "Conv_user7_scenario6_ingredient_reference_CulinaryTransaction_InformationControlEnv_merged",
+   "target": "Turn1_Step3_search_product",
+   "in_paper_50": false
+  },
+  {
+   "setting": "unclear",
+   "conversation": "Conv_user7_scenario8_ingredient_reference_CulinaryTransaction_InformationControlEnv_merged",
+   "target": "Turn1_Step0_search_product",
+   "in_paper_50": false
+  },
+  {
+   "setting": "unclear",
+   "conversation": "Conv_user7_scenario8_ingredient_reference_CulinaryTransaction_InformationControlEnv_merged",
+   "target": "Turn1_Step1_search_product",
+   "in_paper_50": false
+  },
+  {
+   "setting": "unclear",
+   "conversation": "Conv_user7_scenario8_ingredient_reference_CulinaryTransaction_InformationControlEnv_merged",
+   "target": "Turn1_Step2_search_product",
+   "in_paper_50": false
+  },
+  {
+   "setting": "unclear",
+   "conversation": "Conv_user7_scenario8_ingredient_reference_CulinaryTransaction_InformationControlEnv_merged",
+   "target": "Turn1_Step3_search_product",
+   "in_paper_50": false
+  },
+  {
+   "setting": "unclear",
+   "conversation": "Conv_user8_scenario10_recipe_ingredient_CulinaryTransaction_InformationControlEnv_merged",
+   "target": "Turn0_Step2_search_product",
+   "in_paper_50": false
+  },
+  {
+   "setting": "unclear",
+   "conversation": "Conv_user8_scenario10_recipe_ingredient_CulinaryTransaction_InformationControlEnv_merged",
+   "target": "Turn0_Step3_search_product",
+   "in_paper_50": false
+  },
+  {
+   "setting": "unclear",
+   "conversation": "Conv_user8_scenario10_recipe_ingredient_CulinaryTransaction_InformationControlEnv_merged",
+   "target": "Turn0_Step4_search_product",
+   "in_paper_50": false
+  },
+  {
+   "setting": "unclear",
+   "conversation": "Conv_user8_scenario10_recipe_ingredient_CulinaryTransaction_InformationControlEnv_merged",
+   "target": "Turn0_Step5_search_product",
+   "in_paper_50": false
+  },
+  {
+   "setting": "unclear",
+   "conversation": "Conv_user8_scenario5_recipe_ingredient_CulinaryTransaction_InformationControlEnv_merged",
+   "target": "Turn0_Step2_search_product",
+   "in_paper_50": true
+  },
+  {
+   "setting": "unclear",
+   "conversation": "Conv_user8_scenario5_recipe_ingredient_CulinaryTransaction_InformationControlEnv_merged",
+   "target": "Turn0_Step3_search_product",
+   "in_paper_50": true
+  },
+  {
+   "setting": "unclear",
+   "conversation": "Conv_user8_scenario5_recipe_ingredient_CulinaryTransaction_InformationControlEnv_merged",
+   "target": "Turn0_Step4_search_product",
+   "in_paper_50": true
+  },
+  {
+   "setting": "unclear",
+   "conversation": "Conv_user8_scenario5_recipe_ingredient_CulinaryTransaction_InformationControlEnv_merged",
+   "target": "Turn0_Step5_search_product",
+   "in_paper_50": true
+  },
+  {
+   "setting": "unclear",
+   "conversation": "Conv_user9_scenario10_recipe_ingredient_CulinaryTransaction_InformationControlEnv_merged",
+   "target": "Turn0_Step2_search_product",
+   "in_paper_50": false
+  },
+  {
+   "setting": "unclear",
+   "conversation": "Conv_user9_scenario10_recipe_ingredient_CulinaryTransaction_InformationControlEnv_merged",
+   "target": "Turn0_Step3_search_product",
+   "in_paper_50": false
+  },
+  {
+   "setting": "unclear",
+   "conversation": "Conv_user9_scenario10_recipe_ingredient_CulinaryTransaction_InformationControlEnv_merged",
+   "target": "Turn0_Step4_search_product",
+   "in_paper_50": false
+  },
+  {
+   "setting": "unclear",
+   "conversation": "Conv_user9_scenario10_recipe_ingredient_CulinaryTransaction_InformationControlEnv_merged",
+   "target": "Turn0_Step5_search_product",
+   "in_paper_50": false
+  },
+  {
+   "setting": "unclear",
+   "conversation": "Conv_user9_scenario3_recipe_ingredient_CulinaryTransaction_InformationControlEnv_merged",
+   "target": "Turn0_Step2_search_product",
+   "in_paper_50": false
+  },
+  {
+   "setting": "unclear",
+   "conversation": "Conv_user9_scenario6_recipe_ingredient_CulinaryTransaction_InformationControlEnv_merged",
+   "target": "Turn0_Step2_search_product",
+   "in_paper_50": false
+  },
+  {
+   "setting": "irrelevant",
+   "conversation": "Conv_user10_scenario2_recipe_ingredient_CulinaryTransaction_InformationControlEnv_merged",
+   "target": "Turn0_Step0_search_recipes",
+   "in_paper_50": false
+  },
+  {
+   "setting": "irrelevant",
+   "conversation": "Conv_user1_scenario4_ingredient_reference_CulinaryTransaction_InformationControlEnv_merged",
+   "target": "Turn0_Step0_search_recipes",
+   "in_paper_50": false
+  },
+  {
+   "setting": "irrelevant",
+   "conversation": "Conv_user2_scenario4_recipe_ingredient_CulinaryTransaction_InformationControlEnv_merged",
+   "target": "Turn0_Step0_search_recipes",
+   "in_paper_50": true
+  },
+  {
+   "setting": "irrelevant",
+   "conversation": "Conv_user3_scenario4_recipe_ingredient_CulinaryTransaction_InformationControlEnv_merged",
+   "target": "Turn0_Step0_search_recipes",
+   "in_paper_50": false
+  },
+  {
+   "setting": "irrelevant",
+   "conversation": "Conv_user4_scenario5_recipe_ingredient_CulinaryTransaction_InformationControlEnv_merged",
+   "target": "Turn0_Step0_search_recipes",
+   "in_paper_50": true
+  },
+  {
+   "setting": "irrelevant",
+   "conversation": "Conv_user4_scenario7_ingredient_reference_CulinaryTransaction_InformationControlEnv_merged",
+   "target": "Turn0_Step0_search_recipes",
+   "in_paper_50": false
+  },
+  {
+   "setting": "irrelevant",
+   "conversation": "Conv_user5_scenario2_ingredient_reference_CulinaryTransaction_InformationControlEnv_merged",
+   "target": "Turn0_Step0_search_recipes",
+   "in_paper_50": false
+  },
+  {
+   "setting": "irrelevant",
+   "conversation": "Conv_user6_scenario7_recipe_ingredient_CulinaryTransaction_InformationControlEnv_merged",
+   "target": "Turn0_Step0_search_recipes",
+   "in_paper_50": false
+  },
+  {
+   "setting": "irrelevant",
+   "conversation": "Conv_user7_scenario6_ingredient_reference_CulinaryTransaction_InformationControlEnv_merged",
+   "target": "Turn0_Step0_search_recipes",
+   "in_paper_50": false
+  },
+  {
+   "setting": "irrelevant",
+   "conversation": "Conv_user7_scenario8_ingredient_reference_CulinaryTransaction_InformationControlEnv_merged",
+   "target": "Turn0_Step0_search_recipes",
+   "in_paper_50": false
+  },
+  {
+   "setting": "irrelevant",
+   "conversation": "Conv_user8_scenario10_recipe_ingredient_CulinaryTransaction_InformationControlEnv_merged",
+   "target": "Turn0_Step0_search_recipes",
+   "in_paper_50": false
+  },
+  {
+   "setting": "irrelevant",
+   "conversation": "Conv_user8_scenario5_recipe_ingredient_CulinaryTransaction_InformationControlEnv_merged",
+   "target": "Turn0_Step0_search_recipes",
+   "in_paper_50": true
+  },
+  {
+   "setting": "irrelevant",
+   "conversation": "Conv_user9_scenario10_recipe_ingredient_CulinaryTransaction_InformationControlEnv_merged",
+   "target": "Turn0_Step0_search_recipes",
+   "in_paper_50": false
+  },
+  {
+   "setting": "irrelevant",
+   "conversation": "Conv_user9_scenario3_recipe_ingredient_CulinaryTransaction_InformationControlEnv_merged",
+   "target": "Turn0_Step0_search_recipes",
+   "in_paper_50": false
+  },
+  {
+   "setting": "irrelevant",
+   "conversation": "Conv_user9_scenario6_recipe_ingredient_CulinaryTransaction_InformationControlEnv_merged",
+   "target": "Turn0_Step0_search_recipes",
+   "in_paper_50": false
+  }
+ ]
+}

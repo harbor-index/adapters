@@ -1,0 +1,76 @@
+[
+  {
+    "adapter_name": "wildagteval",
+    "adapter_builders": [
+      "Xu Han (hanxu2017@gmail.com)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "isolated-complexity-injected",
+        "size": 1680,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "Paper Table 3, complexity-injected columns (ad-hoc rules, unclear function docs, informational notices, irrelevant information), run by upstream's scripts/run_isolated_eval.sh with --turn-level-tf and scored by unified_analyzer.py --ad_hoc (one result file per target point; a file passes iff all its turns pass). Upstream's target-point rules on the 300 conversations (Combined_transformed, commit d5f5c156) give 361 + 701 + 376 + 242 = 1,680 target points. Upstream calls the model directly (Claude via Bedrock, others via vLLM) with a zero-shot ReAct-style text prompt; no agent framework. The paper's Table 3 used the 50-conversation subset (46 + 109 + 44 + 43 target points)."
+      },
+      {
+        "split": "isolated-complexity-absent",
+        "size": 1680,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "Paper Table 3, complexity-absent control columns: the same target points with the complexity removed (ad-hoc rules from API_NoComplexity; the others with the clear prompt or the ad-hoc-only uncertainty config). Not adapted in this version."
+      },
+      {
+        "split": "cumulative",
+        "size": 1500,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "Paper Figure 4 (scripts/run_cumulative_eval.sh): whole conversations without teacher forcing, the model's own calls carried forward, complexities stacked over 5 levels; a conversation passes iff all its turns pass. Size counts one task per conversation per level (300 x 5). Not adapted in this version."
+      },
+      {
+        "split": "error-based",
+        "size": 785,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "Paper Table 4 (scripts/run_error_based_complexity.sh): feature-limitation errors on 8 APIs (260 target points) and system-failure errors on 8 APIs (525) with turn-level teacher forcing, scored 1-5 by an LLM judge (Claude Opus 4 on Bedrock) against per-API reference responses. Not adapted in this version."
+      },
+      {
+        "split": "coreference-ablation",
+        "size": 1680,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "Paper App. C.2.2: the same conversations and gold calls with 160 of 1,444 user queries rewritten to remove coreferences (Combined_deref_transformed). Not adapted in this version."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "isolated-complexity-injected",
+        "adapted_benchmark_size": 1617,
+        "parity_benchmark_size": 81,
+        "parity_sampling_rate": 0.0501,
+        "registry_benchmark_size": 1617,
+        "added_agents": [
+          "None"
+        ],
+        "parity_matching_agents": [],
+        "parity_unmatching_agents": [],
+        "parity_costs": null,
+        "notes": "One task per upstream target point. Upstream's own turn-level teacher-forcing evaluator runs in a wildagt-runtime sidecar with the model call replaced by the agent's wildagt actions; reward = upstream unified_analyzer.py verdict (1/0), so mean reward equals upstream's API call accuracy. 63 of the 1,680 target points are excluded because their gold calls fail in upstream itself (the gold turn needs more than upstream's 15 steps per turn); 1,617 tasks (361 / 653 / 376 / 227). Parity NOT run yet: the planned subset is --split parity (81 tasks (5%) from the paper's 50 conversations, stratified by setting); agents, model and runs await confirmation with the Harbor team, so the parity fields are placeholders."
+      }
+    ]
+  }
+]
