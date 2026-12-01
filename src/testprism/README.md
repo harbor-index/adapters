@@ -181,7 +181,7 @@ done
 
 `--no-cleanup` keeps the native client image available for patch evaluation.
 
-Use a new run ID for each repeat. The adapter also includes `TestPrismKimiCodeAgent` for Kimi Code runs. Parity and Oracle artifacts are recorded in [parity-experiments PR #337](https://huggingface.co/datasets/harborframework/parity-experiments/discussions/337), with the complete sanitized bundle mirrored at [JAY201368/testprism-harbor-parity-experiments](https://huggingface.co/datasets/JAY201368/testprism-harbor-parity-experiments/tree/07ab1cbaaa56e9b682cc7681d2de5ad8b342b28b/adapters/testprism) while `harborframework/parity-experiments` exceeds Hugging Face's 1,000,000-file repository limit. Adapter and registry dataset PR links are pending publication.
+Use a new run ID for each repeat. The adapter also includes `TestPrismKimiCodeAgent` for Kimi Code runs. Track the adapter in [adapter PR #73](https://github.com/harbor-index/adapters/pull/73) and parity/Oracle artifacts in [parity-experiments PR #337](https://huggingface.co/datasets/harborframework/parity-experiments/discussions/337), with the complete sanitized bundle mirrored at [JAY201368/testprism-harbor-parity-experiments](https://huggingface.co/datasets/JAY201368/testprism-harbor-parity-experiments/tree/07ab1cbaaa56e9b682cc7681d2de5ad8b342b28b/adapters/testprism) while `harborframework/parity-experiments` exceeds Hugging Face's 1,000,000-file repository limit. The registry dataset PR link is pending publication.
 
 ## Notes & Caveats
 

@@ -9,7 +9,9 @@
     "number_of_runs": 2,
     "notes": "The fixed 46-task Oracle-verified parity subset (parity-46.txt) contains 21.8% of the 211 Oracle-verified tasks in test-211.txt and spans 16 of 17 sources. It is the intersection of the 60-task stratified buildable sample and the 211 Oracle-passing tasks at upstream TestPrism revision 7f1a5b6e5031a141e207e41da9484438ab4bda61. Harbor 0.23.0 used TestPrismCodexAgent with an isolated Node 22 install that preserves container Node and NVM runtimes and inherits Codex.run verbatim. Both sides used codex@0.172.0, gpt-6.2-sol, reasoning_effort=xhigh, and a custom OpenAI-compatible Responses provider. Run 1 (codex-full-01, concurrency 15) recovered nine transient infrastructure or API failures via harbor jobs resume. Run 2 (codex-full-02, concurrency 10) used stream_max_retries=15 and request_max_retries=10 and had zero transient errors. Scores are fractions in [0, 1] reported as mean ± sample SEM. VAR, IRR, and H use n=46 on both sides, scoring Harbor missing_submission trials (two in run 1 and one in run 2) as 0.0 to match upstream agent_test_missing and the updated replay.py. JSF, RAR, VAR, IRR, H, and Change Coverage meet the range-overlap criterion (six of seven metrics). Entry Coverage was lower on Harbor (0.4757 ± 0.0395 versus 0.5931 ± 0.0324). Four Svelte JS/Node tasks (sveltejs__svelte-{906,1095,1116,4288}) failed V8 coverage under the upstream Node 22 overlay (original n=31, 33), while Harbor collected 0.0 on unmodified task images (n=33, 35). On tasks with coverage on both sides (n=28, 31), original scores were 0.6496 and 0.5969, and Harbor scores were 0.5141 and 0.5817.",
     "original_parity_repo": "https://github.com/TestPrism/TestPrism",
-    "adapter_pr": [],
+    "adapter_pr": [
+      "https://github.com/harbor-index/adapters/pull/73"
+    ],
     "dataset_pr": [],
     "parity_pr": [
       "https://huggingface.co/datasets/harborframework/parity-experiments/discussions/337"
