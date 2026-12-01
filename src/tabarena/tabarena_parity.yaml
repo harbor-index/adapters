@@ -1,0 +1,28 @@
+# Parity configuration (Harbor side). Working directory: src/tabarena.
+#   uv run tabarena --split parity --output-dir datasets/tabarena-parity
+#   harbor run -c tabarena_parity.yaml --job-name tabarena-parity-run1
+# One job = one parity run over the 12-task subset. The original side runs the same
+# agent, model, version, instruction, image and limits through native TabArena;
+# see README "Comparison with Original Benchmark (Parity)".
+# Credentials: ANTHROPIC_API_KEY.
+jobs_dir: jobs
+n_attempts: 1
+retry:
+  max_retries: 0
+orchestrator:
+  type: local
+  n_concurrent_trials: 6
+environment:
+  type: modal
+  delete: true
+  kwargs:
+    app_name: tabarena-parity
+    sandbox_timeout_secs: 1200
+    sandbox_idle_timeout_secs: 60
+agents:
+  - name: claude-code
+    model_name: anthropic/claude-haiku-5-5
+    kwargs:
+      version: '2.1.333'
+datasets:
+  - path: datasets/tabarena-parity

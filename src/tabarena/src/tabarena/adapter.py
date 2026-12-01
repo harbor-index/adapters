@@ -25,11 +25,17 @@ class TabArenaAdapter:
         task_ids: list[str] | None = None,
         cache_dir: Path | None = None,
         manifest_only: bool = False,
+        split: str = "lite",
     ):
         if limit is not None and limit < 1:
             raise ValueError("--limit must be positive")
         self.output_dir = Path(output_dir)
+        if split not in ("lite", "parity"):
+            raise ValueError("--split must be lite or parity")
+        if split == "parity" and task_ids:
+            raise ValueError("--split parity cannot be combined with --task-ids")
         self.limit, self.overwrite, self.task_ids = limit, overwrite, task_ids
+        self.split = split
         self.manifest_only = manifest_only
         self.cache = AssetCache(
             cache_dir if cache_dir is not None else default_cache_dir()
@@ -37,6 +43,14 @@ class TabArenaAdapter:
 
     def select_tasks(self) -> list[dict]:
         selected = sorted(load_manifest()["splits"], key=task_slug)
+        if self.split == "parity":
+            parity = json.loads(
+                (Path(__file__).parent / "data" / "parity_subset.json").read_text()
+            )
+            names = set(parity["task_names"])
+            selected = [item for item in selected if task_slug(item) in names]
+            if len(selected) != len(names):
+                raise ValueError("Parity subset references unknown tasks")
         if self.task_ids:
             requested = {name.removeprefix("tabarena/") for name in self.task_ids}
             known = {task_slug(item) for item in selected}
@@ -60,7 +74,7 @@ class TabArenaAdapter:
             "upstream_commit": load_manifest()["upstream_commit"],
             "release": "TabArena-Lite",
             "declared_release_task_count": 51,
-            "selection": "lite",
+            "selection": self.split,
             "selected_task_count": len(selected),
             "tasks": selected,
         }

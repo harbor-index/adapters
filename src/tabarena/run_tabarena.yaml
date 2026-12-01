@@ -17,15 +17,13 @@ environment:
     sandbox_idle_timeout_secs: 60
 agents:
   - name: oracle
-# Standard-agent alternative (requires OPENAI_API_KEY):
+# Standard-agent alternative (requires ANTHROPIC_API_KEY):
 # Raise sandbox_timeout_secs to 1200 for agent setup and fitting.
 # agents:
-#   - name: codex
-#     model_name: openai/gpt-6-luna
+#   - name: claude-code
+#     model_name: anthropic/claude-haiku-5-5
 #     kwargs:
-#       version: '0.118.0'
-#       reasoning_effort: low
-#       disable_web_search: true
+#       version: '2.1.333'
 datasets:
   - path: datasets/tabarena
 # Oracle diagnostic only; native errors stay per-task and are never averaged.

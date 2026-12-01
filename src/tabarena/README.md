@@ -32,7 +32,7 @@ Registry publication is pending; use local tasks. All commands below assume the 
 harbor run -c run_tabarena.yaml
 ```
 
-The Modal config defaults to oracle and includes a standard Codex alternative. Select an authorized Modal profile/environment first. Its summary expects 51 tasks; for a deliberately selected subset, set `TABARENA_EXPECTED_TASKS` to the planned count. Missing rewards cannot increase coverage. Confirm distinct task IDs in job results before claiming full coverage.
+The Modal config defaults to oracle and includes a standard Claude Code alternative. Select an authorized Modal profile/environment first. Its summary expects 51 tasks; for a deliberately selected subset, set `TABARENA_EXPECTED_TASKS` to the planned count. Missing rewards cannot increase coverage. Confirm distinct task IDs in job results before claiming full coverage.
 
 ## Usage: Create Task Directories
 
@@ -40,25 +40,40 @@ The Modal config defaults to oracle and includes a standard Codex alternative. S
 uv run tabarena --output-dir datasets/tabarena
 ```
 
-Use `--limit`, `--task-ids` or `--overwrite` as needed. Downloads default to `$XDG_CACHE_HOME/harbor/tabarena` or `~/.cache/harbor/tabarena`; `--cache-dir` overrides this. Original metadata bytes, source URLs and hash pins are bundled.
+Use `--limit`, `--task-ids` or `--overwrite` as needed. `--split parity` generates only the 12-task parity subset (see below). Downloads default to `$XDG_CACHE_HOME/harbor/tabarena` or `~/.cache/harbor/tabarena`; `--cache-dir` overrides this. Original metadata bytes, source URLs and hash pins are bundled.
 
 ## Comparison with Original Benchmark (Parity)
 
-Formal model parity has not run; no parity results or publication links exist yet. Native oracle cross-validation instructions are in [scripts/NATIVE.md](scripts/NATIVE.md). To reproduce Harbor oracle validation (not model parity):
+Formal parity has not run yet; the protocol below is pending maintainer approval and no parity results or publication links exist yet.
+
+- **Subset:** 12 of 51 tasks (5 binary, 3 multiclass, 4 regression), sampled with `random.Random(42)` within each problem type ([`parity_subset.json`](src/tabarena/data/parity_subset.json)); generate with `uv run tabarena --split parity --output-dir datasets/tabarena-parity`.
+- **Harbor side:** `harbor run -c tabarena_parity.yaml` (Claude Code + Claude Haiku; one job per run).
+- **Original side:** TabArena has no agent harness, so a TabArena fork wraps the same agent, model, instruction, image and limits as an upstream `ExternalSystemModel`: TabArena's `OpenMLTaskWrapper` loads the data and official split, `fit_custom` drives fitting and the native test shuffle, and `experiment_runner.evaluate` scores the frozen `predict.py`.
+- **Metric:** per run, mean improvability over the subset, (error − best) / error × 100%, with `best` the best published TabArena-v0.1 default-config error on that fold ([`scripts/tabarena_v01_fold0_defaults.csv`](scripts/tabarena_v01_fold0_defaults.csv)). Failed submissions are imputed with the default RandomForest error, as in the TabArena paper. Aggregate with [`scripts/parity_aggregate.py`](scripts/parity_aggregate.py); per-dataset native errors are reported alongside.
+- **Runs:** three per side.
+
+Harbor-side parity commands (working directory `src/tabarena`):
 
 ```bash
-harbor run -c run_tabarena.yaml
+uv run tabarena --split parity --output-dir datasets/tabarena-parity
+harbor run -c tabarena_parity.yaml --job-name tabarena-parity-run1   # repeat for run2, run3
+python scripts/parity_aggregate.py --reference scripts/tabarena_v01_fold0_defaults.csv \
+  --subset src/tabarena/data/parity_subset.json \
+  --harbor jobs/tabarena-parity-run1 jobs/tabarena-parity-run2 jobs/tabarena-parity-run3 \
+  --native <original-side run dirs> --output parity_summary.json
 ```
+
+Native oracle cross-validation instructions are in [scripts/NATIVE.md](scripts/NATIVE.md). To reproduce Harbor oracle validation (not model parity), run `harbor run -c run_tabarena.yaml`.
 
 | Agent | Model | Metric | Runs | Dataset Size | Original (mean ± SEM) | Harbor (mean ± SEM) |
 |-------|-------|--------|------|--------------|-----------------------|---------------------|
-| Pending | Pending | Native error per dataset | 0 | 51 | Not measured | Not measured |
+| Pending | Pending | Mean improvability (%) | 0 | 12 (23.5%) | Not measured | Not measured |
 
 ## Notes & Caveats
 
 The oracle uses privileged reference outputs through ordinary prediction and scoring; it does not demonstrate learned generalization. The adapter adds a CLI-agent fitting interface, not the paper's prescribed model/HPO experiments.
 
-Test features are withheld until prediction; test labels remain in a separate verifier environment. Prediction runs unprivileged with a read-only bundle and no network. Fitting allows only the harness-selected inference host; package-install hosts are available during setup only. Codex is the validated standard-agent route; other agents require separate validation. Runtime limits are 600 seconds fitting, two CPUs, 4 GiB memory, 180 seconds prediction and a 256 MiB bundle.
+Test features are withheld until prediction; test labels remain in a separate verifier environment. Prediction runs unprivileged with a read-only bundle and no network. Fitting allows only the harness-selected inference host; package-install hosts are available during setup only. Codex and Claude Code are the supported standard-agent routes; other agents may need additional setup hosts in `task.toml`. Runtime limits are 600 seconds fitting, two CPUs, 4 GiB memory, 180 seconds prediction and a 256 MiB bundle.
 
 Only the Lite split is included. Dataset licenses and citations are preserved; review redistribution terms before publishing generated data. No upstream scoring fixes are applied.
 

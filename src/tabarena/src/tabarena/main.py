@@ -17,6 +17,12 @@ def main() -> None:
     parser.add_argument("--overwrite", action="store_true")
     parser.add_argument("--task-ids", nargs="+", default=None)
     parser.add_argument(
+        "--split",
+        choices=("lite", "parity"),
+        default="lite",
+        help="lite: all 51 TabArena-Lite tasks; parity: the 12-task parity subset",
+    )
+    parser.add_argument(
         "--cache-dir",
         type=Path,
         default=None,

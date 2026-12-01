@@ -99,6 +99,38 @@ class ManifestTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             TabArenaAdapter(Path("unused"), limit=0)
 
+    def test_parity_split_is_the_seeded_stratified_subset(self):
+        selected = TabArenaAdapter(Path("unused"), split="parity").select_tasks()
+        self.assertEqual(len(selected), 12)
+        counts = {}
+        for item in selected:
+            counts[item["problem_type"]] = counts.get(item["problem_type"], 0) + 1
+        self.assertEqual(counts, {"binary": 5, "multiclass": 3, "regression": 4})
+        # Reproduce the documented draw from the manifest alone.
+        import random
+
+        rng = random.Random(42)
+        expected = []
+        for problem_type, quota in (
+            ("binary", 5),
+            ("multiclass", 3),
+            ("regression", 4),
+        ):
+            pool = sorted(
+                (
+                    s
+                    for s in load_manifest()["splits"]
+                    if s["problem_type"] == problem_type
+                ),
+                key=lambda s: s["openml_task_id"],
+            )
+            expected += [task_slug(s) for s in rng.sample(pool, quota)]
+        self.assertEqual(sorted(task_slug(x) for x in selected), sorted(expected))
+        with self.assertRaisesRegex(ValueError, "cannot be combined"):
+            TabArenaAdapter(Path("unused"), split="parity", task_ids=[expected[0]])
+        with self.assertRaises(ValueError):
+            TabArenaAdapter(Path("unused"), split="full")
+
     def test_cache_is_outside_dataset_repository(self):
         with patch.dict("os.environ", {"XDG_CACHE_HOME": "/tmp/example-cache"}):
             adapter = TabArenaAdapter(Path("/tmp/repository/datasets/tabarena"))
