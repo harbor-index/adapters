@@ -1,0 +1,8 @@
+services:
+  main:
+    privileged: true
+    cgroup: private
+    init: true
+    volumes:
+      # A fresh Docker volume provides the backing filesystem for nested overlay2.
+      - /var/lib/testprism-docker
