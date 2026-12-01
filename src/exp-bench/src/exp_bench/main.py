@@ -4,6 +4,7 @@ Generates Harbor task directories from the EXP-Bench task bundle:
 
     uv run exp-bench --output-dir ../../datasets/exp-bench
     uv run exp-bench --split parity --output-dir ../../datasets/exp-bench-parity
+    uv run exp-bench --split parity-cpu --output-dir ../../datasets/exp-bench-parity-cpu
 """
 
 import argparse
@@ -42,9 +43,10 @@ def main() -> None:
     )
     parser.add_argument(
         "--split",
-        choices=["full", "parity"],
+        choices=["full", "parity", "parity-cpu", "parity-gpu"],
         default="full",
-        help="'parity' generates only the parity subset",
+        help="'parity' generates the parity subset (CPU and GPU groups); 'parity-cpu' or "
+        "'parity-gpu' only one group",
     )
     parser.add_argument(
         "--data-file",

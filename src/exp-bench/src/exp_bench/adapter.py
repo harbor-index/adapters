@@ -22,8 +22,13 @@ from pathlib import Path
 PACKAGE_DIR = Path(__file__).resolve().parent
 TEMPLATE_DIR = PACKAGE_DIR / "task-template"
 DEFAULT_DATA_FILE = PACKAGE_DIR / "data" / "exp_bench_tasks.json.gz"
-# --split parity: the tasks parity was run on (the CPU group of parity_task_ids.txt).
+# --split parity: the tasks parity is run on, the CPU and GPU groups of parity_task_ids.txt.
 PARITY_SPLIT_FILE = PACKAGE_DIR / "data" / "parity_cpu_task_ids.txt"
+PARITY_GPU_FILE = PACKAGE_DIR / "data" / "parity_gpu_task_ids.txt"
+
+
+def read_ids(path: Path) -> list[str]:
+    return [line.strip() for line in path.read_text().splitlines() if line.strip() and not line.startswith("#")]
 DEFAULT_CACHE_DIR = Path.home() / ".cache" / "harbor-exp-bench-adapter"
 
 # Tasks whose setup-judge prompt exceeds o3-mini's 200k-token context even without an agent
@@ -135,6 +140,7 @@ class ExpBenchAdapter:
         self.memory_mb = memory_mb
         self.storage_mb = storage_mb
         self.gpus = gpus
+        self.gpu_parity_ids = set(read_ids(PARITY_GPU_FILE))
         self.cache_dir = Path(cache_dir) if cache_dir else DEFAULT_CACHE_DIR
         self.eval_gen_prompt = (PACKAGE_DIR / "prompts" / "eval_gen_prompt.txt").read_text()
 
@@ -155,6 +161,12 @@ class ExpBenchAdapter:
             return "masks README.md, which upstream already removed before masking sources"
         return None
 
+    def task_gpus(self, task_id: str) -> int:
+        """GPUs for a task: --gpus, and at least 1 for the GPU parity group in the parity split."""
+        if self.split.startswith("parity") and task_id in self.gpu_parity_ids:
+            return max(self.gpus, 1)
+        return self.gpus
+
     def load_tasks(self) -> list[dict]:
         if not self.data_file.exists():
             raise FileNotFoundError(
@@ -167,14 +179,14 @@ class ExpBenchAdapter:
         else:
             bundle = json.loads(self.data_file.read_text())
         tasks = [t for t in bundle["tasks"] if self.invalid_reason(t) is None]
-        if self.split == "parity":
-            wanted = [
-                line.strip()
-                for line in PARITY_SPLIT_FILE.read_text().splitlines()
-                if line.strip() and not line.startswith("#")
-            ]
+        if self.split.startswith("parity"):
+            groups = {
+                "parity": read_ids(PARITY_SPLIT_FILE) + read_ids(PARITY_GPU_FILE),
+                "parity-cpu": read_ids(PARITY_SPLIT_FILE),
+                "parity-gpu": read_ids(PARITY_GPU_FILE),
+            }
             by_id = {t["task_id"]: t for t in tasks}
-            tasks = [by_id[i] for i in wanted]
+            tasks = [by_id[i] for i in groups[self.split]]
         if self.task_ids:
             wanted_ids = set(self.task_ids)
             tasks = [t for t in tasks if t["task_id"] in wanted_ids]
@@ -229,7 +241,7 @@ class ExpBenchAdapter:
             "cpus": str(self.cpus),
             "memory_mb": str(self.memory_mb),
             "storage_mb": str(self.storage_mb),
-            "gpus": str(self.gpus),
+            "gpus": str(self.task_gpus(task["task_id"])),
         }
         toml_path = task_dir / "task.toml"
         toml_path.write_text(render(toml_path.read_text(), values))

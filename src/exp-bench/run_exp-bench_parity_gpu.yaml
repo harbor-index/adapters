@@ -1,0 +1,22 @@
+# Parity GPU group (10 tasks, 1 GPU each), one job per run:
+#   uv run exp-bench --split parity-gpu --output-dir ../../datasets/exp-bench-parity-gpu
+# Same agent, model and judge as the CPU group. Run on single-GPU Docker hosts with the NVIDIA
+# Container Toolkit (a 24 GB GPU such as an L4), one trial at a time: Docker gives every
+# container that asks for 1 GPU the host's first GPU, so trials must not share a host.
+jobs_dir: jobs
+n_attempts: 1
+timeout_multiplier: 1.0
+orchestrator:
+  type: local
+  n_concurrent_trials: 1
+environment:
+  type: docker
+  force_build: true
+  delete: true
+agents:
+  - name: claude-code
+    model_name: anthropic/claude-haiku-5-5
+    kwargs:
+      version: 2.1.330
+datasets:
+  - path: datasets/exp-bench-parity-gpu

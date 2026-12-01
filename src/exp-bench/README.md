@@ -101,7 +101,7 @@ Verifier settings (host environment):
 cd src/exp-bench
 uv sync
 uv run exp-bench --output-dir ../../datasets/exp-bench                        # 425 tasks
-uv run exp-bench --split parity --output-dir ../../datasets/exp-bench-parity  # 27 parity tasks
+uv run exp-bench --split parity --output-dir ../../datasets/exp-bench-parity  # 27 CPU + 10 GPU parity tasks
 uv run exp-bench --task-ids neurips2024-97649-0 --overwrite
 uv run exp-bench --gpus 1 --output-dir ../../datasets/exp-bench-gpu           # 1 GPU per task
 ```
@@ -161,11 +161,13 @@ python harbor_parity/run_parity.py judge --task-ids $IDS --sandbox-gpus 0 \
     --judge-env evaluation/setup/env-parity-judge.sh --iteration 1 2 3
 ```
 
-Harbor side, from the repository root, one job per run:
+Harbor side, from the repository root, one job per run (the GPU group on single-GPU hosts):
 
 ```bash
-(cd src/exp-bench && uv run exp-bench --split parity --output-dir ../../datasets/exp-bench-parity)
-harbor run -c src/exp-bench/run_exp-bench_parity.yaml
+(cd src/exp-bench && uv run exp-bench --split parity-cpu --output-dir ../../datasets/exp-bench-parity-cpu)
+harbor run -c src/exp-bench/run_exp-bench_parity_cpu.yaml
+(cd src/exp-bench && uv run exp-bench --split parity-gpu --output-dir ../../datasets/exp-bench-parity-gpu)
+harbor run -c src/exp-bench/run_exp-bench_parity_gpu.yaml
 ```
 
 Then compare both sides with `harbor_parity/collect_results.py --task-ids $IDS
