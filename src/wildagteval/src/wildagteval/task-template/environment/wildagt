@@ -1,0 +1,73 @@
+#!/usr/bin/env python3
+"""wildagt: talk to the WildAGTEval API runtime.
+
+  wildagt show                 print the conversation so far
+  wildagt call '<json>'        make ONE API call, e.g.
+                               wildagt call '{"api": "power_on", "params": {"endpoints": ["1"]}}'
+  wildagt end-turn             signal that the user's current request is fully handled
+  wildagt status               print the conversation state as JSON
+"""
+
+import json
+import os
+import sys
+import time
+import urllib.error
+import urllib.request
+
+URL = os.environ.get("WILDAGT_URL", "http://wildagt-runtime:8000").rstrip("/")
+
+
+def request(method, path, payload=None, timeout=600):
+    data = None if payload is None else json.dumps(payload).encode()
+    req = urllib.request.Request(URL + path, data=data, method=method, headers={"Content-Type": "application/json"})
+    last = None
+    for _ in range(60):  # the runtime may still be starting
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                return json.loads(r.read())
+        except urllib.error.HTTPError as e:
+            try:
+                return json.loads(e.read())
+            except Exception:
+                raise SystemExit("wildagt: runtime error (HTTP %d)" % e.code)
+        except (urllib.error.URLError, ConnectionError, TimeoutError) as e:
+            last = e
+            time.sleep(2)
+    raise SystemExit("wildagt: cannot reach the API runtime at %s (%s)" % (URL, last))
+
+
+def main(argv):
+    if len(argv) < 2 or argv[1] in ("-h", "--help", "help"):
+        print(__doc__.strip())
+        return 0
+    cmd = argv[1]
+    if cmd == "show" and len(argv) == 2:
+        r = request("GET", "/show")
+    elif cmd == "status" and len(argv) == 2:
+        print(json.dumps(request("GET", "/status")))
+        return 0
+    elif cmd == "end-turn" and len(argv) == 2:
+        r = request("POST", "/end_turn", {})
+    elif cmd == "call" and len(argv) == 3:
+        try:
+            call = json.loads(argv[2])
+        except json.JSONDecodeError as e:
+            print("wildagt: the call is not valid JSON (%s). No call was made." % e, file=sys.stderr)
+            return 2
+        if not (isinstance(call, dict) and isinstance(call.get("api"), str) and isinstance(call.get("params"), dict)):
+            print('wildagt: expected {"api": "<name>", "params": {...}}. No call was made.', file=sys.stderr)
+            return 2
+        r = request("POST", "/call", {"call": {"api": call["api"], "params": call["params"]}})
+    else:
+        print(__doc__.strip(), file=sys.stderr)
+        return 2
+    if "error" in r and "output" not in r:
+        print("wildagt: %s" % r["error"], file=sys.stderr)
+        return 1
+    print(r.get("output", ""))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))
