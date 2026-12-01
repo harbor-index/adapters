@@ -1,0 +1,30 @@
+[
+  {
+    "adapter_name": "p-bench",
+    "adapter_builders": ["Yuxin Lu (yuxinlu@andrew.cmu.edu)"],
+    "original_benchmark": [
+      {
+        "split": "full",
+        "size": 425,
+        "harness": "agent",
+        "supported_agents": ["None"],
+        "adaptable": true,
+        "notes": "Upstream Fisher-R1 evaluation/ harness uses a custom OpenAI-compatible /completions endpoint with persistent R sessions, not a Harbor-compatible standard agent. No standard-agent support upstream."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "full",
+        "adapted_benchmark_size": 425,
+        "parity_benchmark_size": null,
+        "parity_sampling_rate": null,
+        "registry_benchmark_size": null,
+        "added_agents": ["None"],
+        "parity_matching_agents": [],
+        "parity_unmatching_agents": null,
+        "parity_costs": null,
+        "notes": "Oracle: 425/425 generated, independent-reimplementation reference-output oracle (not an executable R analysis). Parity not yet run -- plan is a 42-task (20 Easy/22 Hard, seed 42) stratified subset via --split parity, pending organizer approval per contribution policy."
+      }
+    ]
+  }
+]
