@@ -159,15 +159,43 @@ def test_full_benchmark_equivalence_with_yesno_judge(tasks_dir, records, eval_js
     for key in ("CSR", "ISR", "by_constraint_presentation_type", "by_constraint_type", "meta_constraints"):
         assert pooled[key] == upstream["accuracy"][key], key
 
+    # Reconcile every constraint: scored + each exclusion reason must add up to the total.
+    total = sum(len(r["constraints"]) for r in records)
+    reasons: dict[str, int] = {}
+    code_errors = []
+    for i in indices:
+        for c in harbor[i]["record"]["result"]["constraints"]:
+            if c.get("score") is None:
+                reason = c.get("null_reason")
+                if condition_only_unparsed(c):
+                    reason = "judge_unparsed (condition-only constraint, data-driven)"
+                reasons[reason] = reasons.get(reason, 0) + 1
+                if reason == "code_error":
+                    code_errors.append(f"{task_id_for(i)}#{c['id']}")
+    scored = pooled["CSR"]["total"]
+    assert scored + sum(reasons.values()) == total
+    failure = upstream["accuracy"]["failure_stats"]
+    assert reasons.get("condition_not_met", 0) == failure["other_excluded"]["condition_not_met"]
+    assert reasons.get("code_error", 0) == failure["other_excluded"]["code_error"]
+
     summary = {
         "tasks": len(indices),
-        "constraints": sum(len(r["constraints"]) for r in records),
+        "constraints": total,
         "upstream_CSR": upstream["accuracy"]["CSR"],
         "upstream_ISR": upstream["accuracy"]["ISR"],
         "harbor_CSR": pooled["CSR"],
         "harbor_ISR": pooled["ISR"],
         "per_constraint_mismatches": len(mismatches),
         "judge_requests": len(judge.requests),
+        "reconciliation": {
+            "note": "Counts for these frozen replies and the mocked YES/NO judge; exclusions depend on the "
+            "reply and the judge's condition answers, so they differ for real runs.",
+            "total_constraints": total,
+            "scored": scored,
+            "excluded_by_reason": dict(sorted(reasons.items())),
+            "code_error_constraints": code_errors,
+            "upstream_failure_stats": failure,
+        },
     }
     out = Path(__file__).resolve().parent / "evidence" / "verifier_equivalence_yesno.json"
     out.parent.mkdir(exist_ok=True)

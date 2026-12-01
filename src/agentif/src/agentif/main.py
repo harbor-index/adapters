@@ -47,6 +47,20 @@ def main() -> None:
         default=DEFAULT_CACHE_DIR,
         help="Where the downloaded eval.json is cached",
     )
+    parser.add_argument(
+        "--split",
+        choices=["full", "parity"],
+        default="full",
+        help="full: all 707 tasks (default). parity: the fixed, stratified 20-task subset used "
+        "for the parity sanity stage (see README).",
+    )
+    parser.add_argument(
+        "--export-eval-json",
+        type=Path,
+        default=None,
+        help="Instead of generating tasks, write the selected upstream records to this path as an "
+        "upstream eval.json (for running the original benchmark on the same tasks).",
+    )
     args = parser.parse_args()
 
     adapter = AgentIFAdapter(
@@ -56,7 +70,12 @@ def main() -> None:
         task_ids=args.task_ids,
         source=args.source,
         cache_dir=args.cache_dir,
+        split=args.split,
     )
+    if args.export_eval_json:
+        n = adapter.export_upstream(args.export_eval_json)
+        print(f"Wrote {n} upstream record(s) to {args.export_eval_json}")
+        return
     written = adapter.run()
     print(f"Wrote {len(written)} task(s) to {args.output_dir}")
 

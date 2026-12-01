@@ -1,0 +1,20 @@
+{
+  "harbor": "0.27.0",
+  "environment": "docker (local), separate verifier, no judge key",
+  "agent": "oracle",
+  "job": "oracle-codeonly-66",
+  "trials": 66,
+  "errored_trials": 0,
+  "complete": true,
+  "official_pooled_CSR": {
+    "accuracy": 1.0,
+    "correct": 253,
+    "total": 253
+  },
+  "official_pooled_ISR": {
+    "accuracy": 1.0,
+    "correct": 66,
+    "total": 66
+  },
+  "harbor_task_mean_reward": 1.0
+}

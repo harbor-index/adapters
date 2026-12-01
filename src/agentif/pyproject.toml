@@ -44,4 +44,7 @@ extend-exclude = ["src/agentif/upstream"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-markers = ["slow: runs all 707 instructions through both scorers (about a minute)"]
+markers = [
+    "slow: runs all 707 instructions through upstream and Harbor scorers (several minutes)",
+    "docker: needs a local Docker daemon",
+]

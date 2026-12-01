@@ -120,9 +120,12 @@ uv run agentif --output-dir ../../datasets/agentif                 # all 707 tas
 uv run agentif --output-dir ../../datasets/agentif --limit 10      # first 10
 uv run agentif --output-dir ../../datasets/agentif --task-ids agentif-160 agentif-401
 uv run agentif --source /path/to/AgentIF --output-dir ../../datasets/agentif --overwrite
+uv run agentif --split parity --output-dir ../../datasets/agentif-parity   # fixed 20-task subset
+uv run agentif --split parity --export-eval-json /path/to/AgentIF/data/parity/eval.json  # same 20, upstream format
 ```
 
-Generation takes a few seconds and is byte-for-byte deterministic.
+Generation takes a few seconds and is byte-for-byte deterministic. `--split full` (the default)
+always generates all 707 tasks; the parity subset is an extra view, not a replacement.
 
 ## Comparison with Original Benchmark (Parity)
 
@@ -150,15 +153,69 @@ Proposed plan:
      cache file and silently record successful judge calls as `judge_null` (see Notes & Caveats).
    - Harbor side: `run_agentif_direct.yaml` with the same config and mode, then `agentif-aggregate`.
 
-Reproduction commands will be filled in with the exact configs once the plan is approved.
+**Sanity subset (`--split parity`, 20 tasks).** Used for the 5-10 task sanity stage before full runs,
+or as the parity set if the team prefers a subset. Fixed quotas per stratum, picked by
+sha256(`agentif-parity:<task id>`) order, with distinct agent applications preferred. Selection
+uses only the pinned data. AgentIF has no English multi-turn or non-English code-only instructions,
+so those strata don't exist.
+
+| Stratum | Tasks |
+|---|---|
+| has condition-only constraints (152 constraints) | `agentif-524` |
+| en, LLM-judged, single-turn (8) | `agentif-128`, `-138`, `-242`, `-250`, `-256`, `-355`, `-465`, `-476` |
+| zh, LLM-judged, multi-turn (5) | `agentif-009`, `-642`, `-664`, `-695`, `-702` |
+| zh, LLM-judged, single-turn (3) | `agentif-014`, `-022`, `-046` |
+| en, code-only (3) | `agentif-158`, `-283`, `-285` |
+
+**Reproduction.** `<config>` is an upstream API model config (`configs/<config>.yaml`) and `<mode>`
+one of its modes; both sides use the same pair.
+
+Original side (Linux; Python 3.12):
+
+```bash
+git clone https://github.com/THU-KEG/AgentIF.git && cd AgentIF
+git checkout 1a117691c518b88376dddf80e227ea8a4b3ec0b3
+pip install -r requirements.txt
+# Same judge settings, one worker (avoids the judge-cache race). Only `name` and `num_workers` change.
+sed -e 's/^name: gpt-5.6-luna /name: gpt-5.6-luna-w1 /' -e 's/^num_workers: 8 /num_workers: 1 /' \
+    judge_configs/gpt-5.6-luna.yaml > judge_configs/gpt-5.6-luna-w1.yaml
+export OPENAI_API_KEY=...   # judge
+export MODEL_API_KEY=...    # model under test (api_key_env in the config)
+# Sanity stage: the same 20 tasks the adapter generates with --split parity
+(cd /path/to/adapters/src/agentif && uv run agentif --split parity --export-eval-json "$OLDPWD/data/parity/eval.json")
+bash run.sh --models <config> --judge gpt-5.6-luna-w1 --repeats 1 --input-dir data/parity --results-root results_parity
+# Full runs (re-running with a higher --repeats continues from finished runs)
+bash run.sh --models <config> --judge gpt-5.6-luna-w1 --repeats 1
+bash run.sh --models <config> --judge gpt-5.6-luna-w1 --repeats 3
+cat results/summary.md      # per-run CSR / ISR in results/scores/<config>__<mode>/run<N>_gpt-5.6-luna-w1/eval/accuracy.json
+```
+
+Harbor side (from the adapters repository root):
+
+```bash
+(cd src/agentif && uv sync \
+  && uv run agentif --split parity --output-dir ../../datasets/agentif-parity \
+  && uv run agentif --output-dir ../../datasets/agentif)
+# In src/agentif/run_agentif_direct.yaml set model_config: /path/to/AgentIF/configs/<config>.yaml,
+# mode: <mode>, and the dataset path (datasets/agentif-parity for the sanity stage).
+export OPENAI_API_KEY=... MODEL_API_KEY=...
+PYTHONPATH=src/agentif/src uv run --project src/agentif \
+  harbor run -y -c src/agentif/run_agentif_direct.yaml --job-name agentif-direct-run1
+uv run --project src/agentif agentif-aggregate jobs/agentif-direct-run1 \
+  --json jobs/agentif-direct-run1/agentif_summary.json            # add --expected 20 for the subset
+```
+
+Report the `official_pooled` CSR and ISR of each run (not Harbor's mean task reward), and re-run
+any errored trial in the same job before aggregating.
 
 ## Notes & Caveats
 
-- **Oracle coverage: 4/707.** AgentIF ships no reference replies. `oracle/responses.json` has
-  hand-written replies for 4 code-checked tasks (`agentif-160`, `-225`, `-381`, `-401`); Harbor's
-  oracle scores 4/4 on them (Harbor 0.27.0, Docker). Every other task's `solve.sh` exits 1, so a
-  missing oracle never passes. The other 703 tasks include 641 with LLM-judged constraints. Their
-  oracle replies need the paid judge to validate. Because that judge runs at temperature 1 (the
+- **Oracle coverage: 66/707 (every code-checked task).** AgentIF ships no reference replies.
+  `oracle/responses.json` has replies for all 66 code-checked instructions (built and documented by
+  `oracle/build_code_only.py`, see `oracle/README.md`). Harbor's oracle scores 66/66 on them (Harbor
+  0.27.0, Docker, no judge key; pooled CSR 253/253, ISR 66/66; `tests/evidence/harbor_oracle_codeonly.json`).
+  Every other task's `solve.sh` exits 1, so a missing oracle never passes. The remaining 641 tasks
+  all have LLM-judged constraints; their oracle replies need the paid judge to validate. Because that judge runs at temperature 1 (the
   only temperature `gpt-5.6-luna` accepts), a correct reply can still be judged differently from
   run to run, so a deterministic 100% oracle is not possible without replacing the judge. Oracle
   evidence for those tasks will be reported as pass rates over repeated judge runs, kept separate
@@ -166,18 +223,37 @@ Reproduction commands will be filled in with the exact configs once the plan is 
 - **Deviation: judge failures.** Upstream drops constraints the judge failed on (`judge_null`,
   `judge_unparsed`, `not_evaluated`) from both numerator and denominator. Here they end the trial
   as an error, so a Harbor job never silently loses them. Re-run errored trials, then aggregate.
-- **Upstream quirk kept as-is: condition-only constraints.** 12 constraints have only an
-  `llm_conditional_check` step. When the condition holds, upstream has no scoring step left and
-  looks for "YES"/"NO" in the model's *reply*, otherwise recording `judge_unparsed`. That label
-  comes from the data, not from a judge failure, so the verifier scores these exactly like upstream
-  instead of raising an error.
-- **Upstream bug: judge-cache race.** `1.evaluation_api.py` scores instructions in a process pool
-  whose workers read and rewrite one shared pickle cache. Under concurrency, `save_cache` can hit a
-  half-written file ("pickle data was truncated"). The exception is caught inside `llm_checker` and
-  the constraint is recorded as `judge_null` even though the judge answered. In a mocked full run
-  with the shipped `num_workers: 8`, this dropped 66 of 8,561 constraints. Harbor runs each
-  instruction in its own process with its own cache, so it is not affected. For parity, the upstream
-  side should use `num_workers: 1`.
+- **Upstream quirk kept as-is: condition-only constraints.** 12 constraints, all in the Cline
+  prompts (`agentif-518` … `-527`) and all about `execute_command`'s `requires_approval` value, have
+  only an `llm_conditional_check` ("Does the model call execute_command?"). When the condition
+  holds, upstream has no scoring step left and applies its YES/NO parsing to the model's *reply*:
+  "YES" anywhere passes, otherwise "NO" anywhere fails (case-sensitive substrings, so "NOTE" fails),
+  otherwise `judge_unparsed`, which is excluded. So the `requires_approval` value itself is never
+  checked; these constraints give false passes, false fails, or no score depending on incidental
+  text. The verifier scores them exactly like upstream and does not treat that `judge_unparsed`
+  as a judge failure. `tests/test_constraint_integrity.py` demonstrates each case.
+- **Upstream bug: judge-cache race.** `Cache.save_cache` (upstream `code4eval/cache.py`) locks the
+  write of the shared pickle file but not the read before it, and the write truncates the file
+  first. With several worker processes, a worker reads a half-written file and raises ("pickle data
+  was truncated" / "Ran out of input"). `llm_checker` catches that and records the constraint as
+  `judge_null`, which is then excluded, even though the judge answered. Reproduced with upstream's
+  own `Cache` class (8 writers: truncated-pickle errors, 1 writer: none) and with the full upstream
+  evaluator and a mocked judge (`num_workers: 8` drops constraints, every drop matching a cache error
+  in the log; `num_workers: 1` drops none): `tests/test_judge_cache_race.py`,
+  `tests/evidence/judge_cache_race.json`. Workaround without changing upstream code: run the
+  upstream judge with `num_workers: 1`. Harbor is not affected (one process and cache per task).
+- **Code checks on judge output.** 677 constraints run an LLM step whose *output* is then checked
+  by code (e.g. the judge extracts names into a Python list and the checker `eval`s it, as in
+  `agentif-570` … `-579` constraint 3). If the judge's output is not in the expected form, the
+  checker raises and upstream records `code_error`, which is excluded from scoring. That is
+  upstream behavior and is kept; `code_error` counts are reported per task (`agentif_result.json`)
+  and pooled (`agentif-aggregate`). Whether such cases should instead count as evaluation errors is
+  an open question for the team.
+- **Constraint accounting.** Every constraint is either scored or excluded for a recorded reason
+  (`condition_not_met`, `code_error`, or the data-driven condition-only `judge_unparsed`); judge
+  failures never get this far because they end the trial. On the frozen-reply run with the mocked
+  judge, 8,561 = 7,734 scored + 813 condition not met + 10 code errors + 4 condition-only unparsed
+  (`tests/evidence/verifier_equivalence_yesno.json`). Real counts depend on the replies and the judge.
 - **Upstream needs `fork`.** The evaluator's worker processes read a module-level `args` set under
   `__main__`. That works on Linux (`fork`) but not with macOS's default `spawn`. Run the upstream
   side on Linux (the tests force `fork` through `tests/run_upstream_cli.py`).

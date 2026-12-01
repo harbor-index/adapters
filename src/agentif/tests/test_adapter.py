@@ -111,3 +111,53 @@ def test_verifier_bundle_is_the_pinned_upstream_evaluator(tasks_dir):
 def test_tasks_without_oracle_fail_loudly(tasks_dir):
     solve = (tasks_dir / "agentif-000" / "solution" / "solve.sh").read_text()
     assert "exit 1" in solve and "No oracle reply" in solve
+
+
+PARITY_IDS = [
+    "agentif-009",
+    "agentif-014",
+    "agentif-022",
+    "agentif-046",
+    "agentif-128",
+    "agentif-138",
+    "agentif-158",
+    "agentif-242",
+    "agentif-250",
+    "agentif-256",
+    "agentif-283",
+    "agentif-285",
+    "agentif-355",
+    "agentif-465",
+    "agentif-476",
+    "agentif-524",
+    "agentif-642",
+    "agentif-664",
+    "agentif-695",
+    "agentif-702",
+]
+
+
+def test_parity_split_is_fixed_and_stratified(tmp_path, eval_json, records):
+    from agentif.adapter import parity_subset, task_features
+
+    subset = parity_subset(records)
+    assert [task_id_for(i) for i in subset] == PARITY_IDS
+    feats = [task_features(records[i]) for i in subset]
+    assert sum(f["language"] == "zh" for f in feats) == 8
+    assert sum(f["grading"] == "code" for f in feats) == 3
+    assert sum(f["turns"] == "multi" for f in feats) == 5
+    assert sum(f["condition_only"] for f in feats) >= 1
+    written = AgentIFAdapter(tmp_path / "p", source=eval_json, split="parity").run()
+    assert sorted(p.name for p in written) == PARITY_IDS
+
+
+def test_export_matches_generated_subset(tmp_path, eval_json, records):
+    out = tmp_path / "data" / "parity" / "eval.json"
+    assert AgentIFAdapter(tmp_path / "unused", source=eval_json, split="parity").export_upstream(out) == 20
+    exported = json.loads(out.read_text(encoding="utf-8"))
+    assert exported == [records[int(t.split("-")[1])] for t in PARITY_IDS]
+    assert not (tmp_path / "unused").exists()
+
+
+def test_full_split_is_unchanged(tasks_dir):
+    assert len(list(tasks_dir.iterdir())) == EXPECTED_TASKS

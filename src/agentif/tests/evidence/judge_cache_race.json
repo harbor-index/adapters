@@ -1,0 +1,39 @@
+{
+  "cache_class_repro": {
+    "8_workers_errors": {
+      "EOFError: Ran out of input": 18,
+      "UnpicklingError: pickle data was truncated": 26
+    },
+    "1_worker_errors": {}
+  },
+  "upstream_cli_8_vs_1_workers": {
+    "8": {
+      "judge_null": 111,
+      "cache_errors_in_log": 111,
+      "CSR": {
+        "accuracy": 0.5274107026036896,
+        "correct": 4031,
+        "total": 7643
+      },
+      "ISR": {
+        "accuracy": 0.026874115983026876,
+        "correct": 19,
+        "total": 707
+      }
+    },
+    "1": {
+      "judge_null": 0,
+      "cache_errors_in_log": 0,
+      "CSR": {
+        "accuracy": 0.5277993276441686,
+        "correct": 4082,
+        "total": 7734
+      },
+      "ISR": {
+        "accuracy": 0.026874115983026876,
+        "correct": 19,
+        "total": 707
+      }
+    }
+  }
+}

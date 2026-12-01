@@ -5,6 +5,7 @@ for the same judge prompt):
 
 - "yesno":  "YES" or "NO"
 - "faulty": like yesno, but some prompts get "" (judge_null) or "MAYBE" (judge_unparsed)
+- "yes":    always "YES"
 - "down":   HTTP 500 for every request (judge unavailable)
 
 Model policy "model": a deterministic reply derived from the request's messages.
@@ -25,6 +26,8 @@ def prompt_hash(text: str) -> int:
 
 
 def judge_answer(policy: str, prompt: str) -> str:
+    if policy == "yes":
+        return "YES"
     h = prompt_hash(prompt)
     if policy == "faulty":
         if h % 11 == 0:

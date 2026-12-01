@@ -23,7 +23,7 @@
         "parity_matching_agents": [],
         "parity_unmatching_agents": null,
         "parity_costs": null,
-        "notes": "WIP: model parity not run yet (plan awaiting approval). Verifier equivalence on frozen replies with a mocked judge: 707/707 instructions, 0 per-constraint mismatches over 8,561 constraints. Oracle replies exist for 4 code-checked tasks (4/4 in Harbor); the rest need paid judge validation."
+        "notes": "WIP: model parity not run yet (plan awaiting approval). Verifier equivalence on frozen replies with a mocked judge: 707/707 instructions, 0 per-constraint mismatches over 8,561 constraints. Oracle replies exist for all 66 code-checked tasks (66/66 in Harbor, Docker); the 641 LLM-judged tasks need paid judge validation. Fixed 20-task stratified subset available via --split parity."
       }
     ]
   }

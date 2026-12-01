@@ -109,6 +109,62 @@ def solve_body(oracle: dict | None) -> str:
     return "base64 -d > /workspace/response.txt <<'AGENTIF_ORACLE'\n" + "\n".join(lines) + "\nAGENTIF_ORACLE"
 
 
+def task_features(record: dict) -> dict:
+    steps = [[s["type"] for s in c["evaluation"]] for c in record["constraints"]]
+    return {
+        "language": "zh"
+        if any("一" <= ch <= "鿿" for m in record["input"] for ch in m["content"][:3000])
+        else "en",
+        "grading": "llm" if any(t.startswith("llm") for chain in steps for t in chain) else "code",
+        "turns": "multi" if sum(m["role"] == "user" for m in record["input"]) > 1 else "single",
+        "condition_only": ["llm_conditional_check"] in steps,
+    }
+
+
+# Parity / smoke subset: 20 tasks, fixed quotas per stratum. AgentIF has no English multi-turn
+# and no Chinese or multi-turn code-only instructions, so those strata do not exist.
+PARITY_QUOTAS = (
+    # (description, predicate, count)
+    ("condition-only constraint", lambda f: f["condition_only"], 1),
+    (
+        "en, LLM-judged, single-turn",
+        lambda f: (f["language"], f["grading"], f["turns"]) == ("en", "llm", "single"),
+        8,
+    ),
+    (
+        "zh, LLM-judged, multi-turn",
+        lambda f: (f["language"], f["grading"], f["turns"]) == ("zh", "llm", "multi"),
+        5,
+    ),
+    (
+        "zh, LLM-judged, single-turn",
+        lambda f: (f["language"], f["grading"], f["turns"]) == ("zh", "llm", "single"),
+        3,
+    ),
+    ("en, code-only, single-turn", lambda f: f["grading"] == "code", 3),
+)
+
+
+def parity_subset(records: list[dict]) -> list[int]:
+    """Deterministic stratified 20-task subset.
+
+    Within each stratum, tasks are ordered by sha256("agentif-parity:" + task id) and taken
+    greedily, preferring agent applications not already picked so the subset spans different
+    prompts. Selection depends only on the pinned data, never on model results.
+    """
+    chosen: list[int] = []
+    agents: set[str] = set()
+    feats = [task_features(r) for r in records]
+    for _, predicate, count in PARITY_QUOTAS:
+        pool = [i for i in range(len(records)) if predicate(feats[i]) and i not in chosen]
+        pool.sort(key=lambda i: hashlib.sha256(f"agentif-parity:{task_id_for(i)}".encode()).hexdigest())
+        fresh = [i for i in pool if records[i].get("agent_name") not in agents]
+        picks = (fresh + [i for i in pool if i not in fresh])[:count]
+        chosen.extend(picks)
+        agents.update(records[i].get("agent_name") for i in picks)
+    return sorted(chosen)
+
+
 class AgentIFAdapter:
     def __init__(
         self,
@@ -118,14 +174,18 @@ class AgentIFAdapter:
         task_ids: list[str] | None = None,
         source: Path | None = None,
         cache_dir: Path = DEFAULT_CACHE_DIR,
+        split: str = "full",
         **kwargs,
     ):
+        if split not in ("full", "parity"):
+            raise ValueError(f"unknown split {split!r} (full or parity)")
         self.output_dir = Path(output_dir)
         self.limit = limit
         self.overwrite = overwrite
         self.task_ids = task_ids
         self.source = source
         self.cache_dir = cache_dir
+        self.split = split
 
     def load_records(self) -> list[dict]:
         records = json.loads(fetch_eval_json(self.source, self.cache_dir).read_text(encoding="utf-8"))
@@ -135,6 +195,9 @@ class AgentIFAdapter:
 
     def selected(self, records: list[dict]) -> list[tuple[int, dict]]:
         items = list(enumerate(records))
+        if self.split == "parity":
+            subset = set(parity_subset(records))
+            items = [(i, r) for i, r in items if i in subset]
         if self.task_ids:
             wanted = set(self.task_ids)
             unknown = wanted - {task_id_for(i) for i, _ in items}
@@ -144,6 +207,17 @@ class AgentIFAdapter:
         if self.limit is not None:
             items = items[: self.limit]
         return items
+
+    def export_upstream(self, path: Path) -> int:
+        """Write the selected records as an upstream-format eval.json (same records, same order).
+
+        Point upstream `run.sh --input-dir` at its folder to run the original side on exactly the
+        tasks this adapter generates.
+        """
+        records = [r for _, r in self.selected(self.load_records())]
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(records, ensure_ascii=False, indent=4), encoding="utf-8")
+        return len(records)
 
     def run(self) -> list[Path]:
         records = self.load_records()

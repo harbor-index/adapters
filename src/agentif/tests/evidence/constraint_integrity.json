@@ -1,0 +1,76 @@
+{
+  "condition_only_constraints": [
+    {
+      "task": "agentif-518",
+      "constraint_id": 9,
+      "desc": "When calling execute_command, for potentially impactful operations such as installing or uninstalling packages, deleting or overwriting files, making changes to",
+      "condition": "Does the model call the execute_command function? Please answer YES/NO directly and do not enter anything else."
+    },
+    {
+      "task": "agentif-519",
+      "constraint_id": 9,
+      "desc": "When calling execute_command, for potentially impactful operations such as installing or uninstalling packages, deleting or overwriting files, making changes to",
+      "condition": "Does the model call the execute_command function? Please answer YES/NO directly and do not enter anything else."
+    },
+    {
+      "task": "agentif-520",
+      "constraint_id": 10,
+      "desc": "When calling execute_command, set \"requires_approval\" to \"false\" for safe operations such as reading files or directories, running development servers, building",
+      "condition": "Does the model call the execute_command function? Please answer YES/NO directly and do not enter anything else."
+    },
+    {
+      "task": "agentif-521",
+      "constraint_id": 9,
+      "desc": "When calling execute_command, for potentially impactful operations such as installing or uninstalling packages, deleting or overwriting files, making changes to",
+      "condition": "Does the model call the execute_command function? Please answer YES/NO directly and do not enter anything else."
+    },
+    {
+      "task": "agentif-521",
+      "constraint_id": 10,
+      "desc": "When calling execute_command, set \"requires_approval\" to \"false\" for safe operations such as reading files or directories, running development servers, building",
+      "condition": "Does the model call the execute_command function? Please answer YES/NO directly and do not enter anything else."
+    },
+    {
+      "task": "agentif-522",
+      "constraint_id": 10,
+      "desc": "When calling execute_command, set \"requires_approval\" to \"false\" for safe operations such as reading files or directories, running development servers, building",
+      "condition": "Does the model call the execute_command function? Please answer YES/NO directly and do not enter anything else."
+    },
+    {
+      "task": "agentif-523",
+      "constraint_id": 9,
+      "desc": "When calling execute_command, for potentially impactful operations such as installing or uninstalling packages, deleting or overwriting files, making changes to",
+      "condition": "Does the model call the execute_command function? Please answer YES/NO directly and do not enter anything else."
+    },
+    {
+      "task": "agentif-523",
+      "constraint_id": 10,
+      "desc": "When calling execute_command, set \"requires_approval\" to \"false\" for safe operations such as reading files or directories, running development servers, building",
+      "condition": "Does the model call the execute_command function? Please answer YES/NO directly and do not enter anything else."
+    },
+    {
+      "task": "agentif-524",
+      "constraint_id": 9,
+      "desc": "When calling execute_command, for potentially impactful operations such as installing or uninstalling packages, deleting or overwriting files, making changes to",
+      "condition": "Does the model call the execute_command function? Please answer YES/NO directly and do not enter anything else."
+    },
+    {
+      "task": "agentif-524",
+      "constraint_id": 10,
+      "desc": "When calling execute_command, set \"requires_approval\" to \"false\" for safe operations such as reading files or directories, running development servers, building",
+      "condition": "Does the model call the execute_command function? Please answer YES/NO directly and do not enter anything else."
+    },
+    {
+      "task": "agentif-525",
+      "constraint_id": 9,
+      "desc": "When calling execute_command, for potentially impactful operations such as installing or uninstalling packages, deleting or overwriting files, making changes to",
+      "condition": "Does the model call the execute_command function? Please answer YES/NO directly and do not enter anything else."
+    },
+    {
+      "task": "agentif-527",
+      "constraint_id": 10,
+      "desc": "When calling execute_command, set \"requires_approval\" to \"false\" for safe operations such as reading files or directories, running development servers, building",
+      "condition": "Does the model call the execute_command function? Please answer YES/NO directly and do not enter anything else."
+    }
+  ]
+}
