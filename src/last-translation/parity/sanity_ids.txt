@@ -1,0 +1,7 @@
+# LTBv1-eval item ids of the sanity split (adapter.select(..., 'sanity'))
+149
+742
+858
+4474
+4646
+5416

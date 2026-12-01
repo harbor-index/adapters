@@ -1,0 +1,48 @@
+# Parity experiment, adapted side: one run over the 150-item parity split with
+# ltb-direct, the port of upstream's single translation call, on Daytona.
+# parity/run_parity.sh runs this config and the original side together; the
+# steps below are what it does.
+#
+# 1. Generate the tasks, from src/last-translation:
+#      uv run last-translation --split parity --output-dir ../../datasets/last-translation-parity
+#    For the 6-item sanity check that comes first:
+#      uv run last-translation --split sanity --output-dir ../../datasets/last-translation-sanity
+#    and run step 2 with `-p datasets/last-translation-sanity` and `--job-name sanity-run1`.
+# 2. From the repository root, with the parity extra installed, once per run
+#    number with a new --job-name (run 1 on both sides first, then runs 2 to 5):
+#      export OPENAI_API_KEY=...
+#      export OPENAI_BASE_URL=...          # same endpoint as the original side
+#      export LTB_JUDGE_MODEL=gpt-6-luna   # same judge as the original side
+#      export DAYTONA_API_KEY=...
+#      uv run --project src/last-translation --extra parity harbor run \
+#        -c src/last-translation/run_last-translation_parity.yaml --job-name parity-run1
+#    Items that parity/collect_parity.py lists as not scored: start a second job
+#    for just those tasks (`-p datasets/last-translation-parity -i ltbv1-<id>`,
+#    one -i per task, new --job-name such as parity-run1-retry1) and give both job
+#    folders to the collector joined by a comma. The first valid attempt counts.
+#
+# The agent calls the model from the host; the task container has no network
+# and holds no key. The verifier container gets OPENAI_API_KEY, OPENAI_BASE_URL
+# and LTB_JUDGE_MODEL (task.toml [verifier.env]) to call the judge.
+jobs_dir: jobs
+n_attempts: 1
+n_concurrent_trials: 8
+environment:
+  type: daytona
+  delete: true
+# A trial without a delivered reply has nothing to score; upstream leaves a
+# failed call unscored, so these rewards are marked invalid and the item is run
+# again. collect_parity.py counts a trial only when the collected answer file
+# equals the reply the agent recorded and the verifier scored that text.
+override_error_policy:
+  AgentTimeoutError:
+    should_retry: false
+    has_valid_reward: false
+  RuntimeError:
+    should_retry: false
+    has_valid_reward: false
+agents:
+  - import_path: last_translation.parity_agent:LTBDirectAgent
+    model_name: openai/gpt-6-luna
+datasets:
+  - path: datasets/last-translation-parity
