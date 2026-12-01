@@ -1,0 +1,26 @@
+{
+  "tasks": 707,
+  "constraints": 8561,
+  "upstream_CSR": {
+    "accuracy": 0.5277993276441686,
+    "correct": 4082,
+    "total": 7734
+  },
+  "upstream_ISR": {
+    "accuracy": 0.026874115983026876,
+    "correct": 19,
+    "total": 707
+  },
+  "harbor_CSR": {
+    "accuracy": 0.5277993276441686,
+    "correct": 4082,
+    "total": 7734
+  },
+  "harbor_ISR": {
+    "accuracy": 0.026874115983026876,
+    "correct": 19,
+    "total": 707
+  },
+  "per_constraint_mismatches": 0,
+  "judge_requests": 15802
+}

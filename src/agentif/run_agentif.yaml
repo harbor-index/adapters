@@ -1,0 +1,31 @@
+# Reference job for the AgentIF adapter: the oracle agent over the generated tasks.
+#
+#   cd src/agentif && uv run agentif --output-dir ../../datasets/agentif
+#   cd ../.. && harbor run -c src/agentif/run_agentif.yaml
+#
+# Only tasks listed in src/agentif/src/agentif/oracle/responses.json have an oracle reply; the
+# others' solve.sh exits 1 on purpose (see oracle/README.md).
+#
+# Tasks with LLM-judged constraints need the AgentIF judge (gpt-5.6-luna) in the verifier:
+# export OPENAI_API_KEY (and OPENAI_BASE_URL for a gateway) before running. Without a key those
+# tasks end as verifier errors, never as scores. Code-only tasks need no key.
+jobs_dir: jobs
+n_attempts: 1
+timeout_multiplier: 1.0
+orchestrator:
+  type: local
+  n_concurrent_trials: 4
+  quiet: false
+environment:
+  type: docker
+  force_build: false
+  delete: true
+agents:
+  - name: oracle
+  # Standard CLI agents read instruction.md and must write /workspace/response.txt:
+  # - name: codex
+  #   model_name: openai/gpt-5.6-terra
+  # - name: claude-code
+  #   model_name: anthropic/claude-sonnet-5-5
+datasets:
+  - path: datasets/agentif

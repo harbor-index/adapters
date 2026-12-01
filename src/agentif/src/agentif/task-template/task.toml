@@ -1,0 +1,48 @@
+version = "1.0"
+# The verifier runs in a separate container, so the agent's reply must be declared
+# here to be copied in. A missing file is skipped and scored as the empty reply.
+artifacts = ["/workspace/response.txt"]
+
+[task]
+name = "{{TASK_NAME}}"
+authors = [
+    { name = "Yunjia Qi" },
+    { name = "Hao Peng" },
+    { name = "Xiaozhi Wang" },
+    { name = "Amy Xin" },
+    { name = "Youfeng Liu" },
+    { name = "Bin Xu" },
+    { name = "Lei Hou" },
+    { name = "Juanzi Li" },
+]
+keywords = ["agentif", "instruction-following", "llm-judge"]
+
+[metadata]
+difficulty = "hard"
+category = "instruction-following"
+tags = ["agentif"]
+upstream_index = {{UPSTREAM_INDEX}}
+upstream_agent_name = {{AGENT_NAME}}
+num_constraints = {{NUM_CONSTRAINTS}}
+num_llm_judge_steps = {{NUM_LLM_STEPS}}
+num_code_steps = {{NUM_CODE_STEPS}}
+
+[verifier]
+environment_mode = "separate"
+# Upstream judges a reply's constraints one after another; allow about 60 s per judge call.
+timeout_sec = {{VERIFIER_TIMEOUT}}
+
+[verifier.env]
+# Judge credentials (gpt-5.6-luna). Tasks whose constraints are all code-checked need no key;
+# for any other task a missing key is an evaluation error, never a score.
+OPENAI_API_KEY = "${OPENAI_API_KEY:-}"
+OPENAI_BASE_URL = "${OPENAI_BASE_URL:-https://api.openai.com/v1}"
+
+[agent]
+timeout_sec = 1800.0
+
+[environment]
+build_timeout_sec = 600.0
+cpus = 1
+memory_mb = 2048
+storage_mb = 4096
