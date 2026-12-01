@@ -404,9 +404,13 @@ side, generate the tasks with `--split small-data --output-dir ../../datasets/la
 - Original benchmark: https://benchmarks.bio, repositories listed in the [Overview](#overview); harness
   https://github.com/latchbio/latch-eval-tools (no fork was needed: the original side is driven by
   `parity/run_original.py` against the published package)
-- Adapter PR: PARITY_ADAPTER_PR
-- Dataset PR: PARITY_DATASET_PR
-- Parity results (Hugging Face): PARITY_HF_PR
+- Adapter PR: https://github.com/harbor-index/adapters/pull/51
+- Dataset PR: https://github.com/harbor-framework/harbor-datasets/pull/315
+- Parity results (Hugging Face): https://huggingface.co/datasets/harborframework/parity-experiments/discussions/319
+- Parity result files: the shared dataset is over Hugging Face's 1,000,000-file limit and rejects uploads
+  ([harbor-framework/adapters#129](https://github.com/harbor-framework/adapters/issues/129)), so until the PR
+  above can take files the complete folder is mirrored, in the same `adapters/latchbio/` layout, at
+  https://huggingface.co/datasets/yxjia/latchbio-harbor-parity/tree/0320b704cdf6d338e95c1f7f2beac446fdef2c1a/adapters/latchbio
 
 ## Notes & Caveats
 
