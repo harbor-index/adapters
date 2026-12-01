@@ -153,32 +153,50 @@ registry reference for cloud sandboxes), `--image-context`, `--cache-dir`, `--al
 
 ## Comparison with Original Benchmark (Parity)
 
-Parity has not run yet. The plan, to be agreed with the Harbor team: the parity subset (`--split parity`, ten
-determination experiments: the shortest wall-clock limits, with the shortest thermal experiment swapped in so that
-every discipline appears), at least two runs per side, the same agent and model on both sides, the success rate as
-the metric.
+The parity subset (`--split parity`) has 4 of the 35 experiments: `rod_expansion`, `pendulum_g`, `coupled_modes` and
+`airtrack_collision`, the determination experiments that models solve most often in our T0 evaluation, including
+lower-cost models. Both sides therefore score well above zero, and any difference the adapter introduced would show.
 
-| Agent | Model | Metric | Number of Runs | Dataset Size | Original Performance | Harbor Performance |
-|-------|-------|--------|----------------|--------------|----------------------|--------------------|
-| TBD | TBD | Success rate (%) | TBD | 10 | TBD | TBD |
+Both sides ran Claude Code 2.1.296 with `deepseek-v4-flash`, three runs per side. A run is one trial of each of the
+four tasks, on the same dev instance, with the experiment's own wall-clock limit; its score is the success rate over
+the four tasks. Claude Code got the same flags and environment on both sides: `bypassPermissions`, and `WebSearch`,
+`WebFetch`, `AskUserQuestion`, `EnterPlanMode` and `ExitPlanMode` disallowed.
 
-Reproduction, original side (the EmbodiedLab trial runner; give the printed prompt to the agent with the trial's
-`workspace/` as its working directory):
+| Agent | Model | Metric | Runs | Dataset Size | Original (mean ± SEM) | Harbor (mean ± SEM) |
+|-------|-------|--------|------|--------------|-----------------------|---------------------|
+| claude-code@2.1.296 | deepseek-v4-flash | Success rate (%) | 3 | 4 of 32 (12.5%) | 66.67 ± 22.05 | 58.33 ± 8.33 |
+
+Per-run scores: original 75, 100, 25; Harbor 75, 50, 50. Per task (successful trials out of 3):
+
+| Task | Original | Harbor |
+|------|----------|--------|
+| `rod_expansion` | 1/3 | 1/3 |
+| `pendulum_g` | 2/3 | 2/3 |
+| `coupled_modes` | 3/3 | 2/3 |
+| `airtrack_collision` | 2/3 | 2/3 |
+
+Every Harbor run scores within the range of the original runs, and per task the two sides differ by at most one of
+three trials: the adapter reproduces the original benchmark. Both sides ran on an 8 × RTX 4090 server with local
+Docker.
+
+Original side (EmbodiedLab 0.2.1; the agent container is built from `parity/Dockerfile.agent`):
 
 ```bash
 git clone https://github.com/HexaFuture/EmbodiedLab.git && cd EmbodiedLab && git checkout v0.2.1
 ./embodiedlab setup && ./embodiedlab build
 EMBODIEDLAB_SERVICES=off ./embodiedlab up
-./embodiedlab trial start --exp hooke_k --seed 0 --exposure T0 --agent <agent>
-./embodiedlab trial finish <trial_id>
+docker build -t embodiedlab-parity-agent:2.1.296 -f <adapter>/parity/Dockerfile.agent <adapter>/parity
+export EMBODIEDLAB_DIR=$PWD ANTHROPIC_BASE_URL=<endpoint> ANTHROPIC_AUTH_TOKEN=<key>
+<adapter>/parity/run_original.sh pendulum_g 2 1     # experiment, dev seed ([metadata].seed of the task), run
 ./embodiedlab trial score
 ```
 
-Use the dev seed in each task's `[metadata].seed`. Harbor side:
+Harbor side:
 
 ```bash
 uv run embodiedlab --split parity --output-dir ../../datasets/embodiedlab-parity
-harbor run -p datasets/embodiedlab-parity -e daytona -a <agent> -m <model>
+harbor run -p datasets/embodiedlab-parity -e docker -n 1 -a claude-code -m anthropic/deepseek-v4-flash \
+  --ak version=2.1.296 --ak disallowed_tools=WebSearch,WebFetch,AskUserQuestion,EnterPlanMode,ExitPlanMode
 ```
 
 ## Notes & Caveats

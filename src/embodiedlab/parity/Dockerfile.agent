@@ -1,0 +1,15 @@
+# The agent container of the original side of the parity runs: Claude Code with the same scientific Python stack the
+# Harbor task image gives the agent. The trial's workspace is mounted into it (run_original.sh).
+FROM python:3.12-slim
+ARG CLAUDE_CODE_VERSION=2.1.296
+RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certificates xz-utils \
+ && curl -fsSL https://nodejs.org/dist/v22.22.0/node-v22.22.0-linux-x64.tar.xz | tar -xJ -C /opt \
+ && ln -s /opt/node-v22.22.0-linux-x64/bin/node /usr/local/bin/node \
+ && ln -s /opt/node-v22.22.0-linux-x64/bin/npm /usr/local/bin/npm \
+ && npm install -g @anthropic-ai/claude-code@${CLAUDE_CODE_VERSION} \
+ && ln -s /opt/node-v22.22.0-linux-x64/bin/claude /usr/local/bin/claude \
+ && python3 -m venv /opt/agent-venv \
+ && /opt/agent-venv/bin/pip install --no-cache-dir numpy==2.2.6 scipy==1.18.1 pillow==12.3.0 \
+        opencv-python-headless==5.0.0.93 \
+ && rm -rf /var/lib/apt/lists/*
+ENV PATH=/opt/agent-venv/bin:$PATH

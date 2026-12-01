@@ -37,12 +37,9 @@ EXPOSURE = "T0"
 # [task].authors: the first authors of the EmbodiedLab paper.
 AUTHORS = ["Hongcheng Gao", "Zelin Zheng"]
 
-# The parity subset (provisional, to be agreed with the Harbor team): the ten adapted determination experiments with
-# the shortest wall-clock limits, with the shortest thermal one swapped in so that every discipline appears.
-PARITY_SUBSET = (
-    "hooke_k", "pendulum_g", "incline_friction", "projectile_landing", "beam_compliance",
-    "battery_emf", "grating_wavelength", "slit_width", "thermistor_beta", "spectro_basic",
-)
+# The parity subset: the determination experiments solved most often in our T0 evaluation, including by lower-cost
+# models (a task that no model solves scores 0 on both sides and says nothing about the adapter).
+PARITY_SUBSET = ("rod_expansion", "pendulum_g", "coupled_modes", "airtrack_collision")
 
 # Optimization experiments whose reference optimum the evaluator would otherwise compute while scoring (up to about
 # half an hour on 48 cores for the filter, too long for a verifier). It is computed once per instance here, with the
