@@ -179,7 +179,8 @@ Per-run scores: original 75, 100, 25; Harbor 75, 50, 50. Per task (successful tr
 Every Harbor run scores within the range of the original runs, and per task the two sides differ by at most one of
 three trials: the adapter reproduces the original benchmark. Both sides ran on an 8 × RTX 4090 server with local
 Docker. Trajectories, verifier outputs and per-run results:
-[harborframework/parity-experiments#340](https://huggingface.co/datasets/harborframework/parity-experiments/discussions/340).
+[harborframework/parity-experiments#340](https://huggingface.co/datasets/harborframework/parity-experiments/discussions/340),
+files at [Leo-Zheng/embodiedlab-parity-experiments@aea8675](https://huggingface.co/datasets/Leo-Zheng/embodiedlab-parity-experiments/tree/aea8675cff7d749ec39e41c85e2afd3591181b72/adapters/embodiedlab).
 
 Original side (EmbodiedLab 0.2.1; the agent container is built from `parity/Dockerfile.agent`):
 
