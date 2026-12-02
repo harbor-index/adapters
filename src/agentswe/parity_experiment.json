@@ -2,12 +2,12 @@
   {
     "adapter_name": "agentswe",
     "agent": "agentswe-codex@0.144.1",
-    "model": "gpt-6.1-sol",
-    "date": "2026-11-29",
+    "model": "gpt-5.6-sol",
+    "date": "2026-12-01",
     "adapted_benchmark_size": 20,
-    "parity_benchmark_size": 3,
+    "parity_benchmark_size": 5,
     "number_of_runs": 3,
-    "notes": "Original side: 3 runs; Harbor side: 2 runs (gpt-6.1-sol was unavailable from the provider for Harbor run 3); the run ranges overlap. Harbor runs used the parity tasks generated at adapter commit 1fa75bc (Harbor task checksums). Both sides: Codex 0.144.1 with the AgentSWE-Lite catalog, builder gpt-6.1-sol (effort max), runtime and judge deepseek-v4.1-flash-1017 (lite-v1.1 efforts: runtime high, judge max), formal protocol with a 2 h Builder session. Original side: upstream AgentSWE 6643c739 `agentswe run <task> --builder codex`. Parity tasks (--split parity): database-analytics, scientific-pdf-translation, evidence-grounded-document-qa. Metric: held-out mean score (0-100) per run, averaged over the parity tasks.",
+    "notes": "Both sides: Builder Codex 0.144.1 with gpt-5.6-sol (effort xhigh), runtime and judge deepseek-v4.1-flash-1017 (profile lite-v1.1), formal protocol with a 2 h Builder session, up to 10 dev rounds, 6 held-out cases per task. Original side: upstream AgentSWE 6643c739 `agentswe run <task> --builder codex --seed <run>`. Harbor side: the tasks of this adapter (byte-identical to its generated task directories), `harbor run --agent agentswe.codex_agent:AgentSWECodex`. Parity tasks (--split parity): database-analytics, scientific-pdf-translation, formal-theorem-proving, schema-guided-web-extraction, web-research-report. Metric: held-out mean score (0-100) per run, averaged over the parity tasks. A run was repeated only after an infrastructure failure; the first completed run of each seed counts.",
     "original_parity_repo": "https://github.com/VectorSpaceLab/AgentSWE/tree/6643c7398b2d7dd58b32b6a3a829e564ab68a23f",
     "adapter_pr": [
       "https://github.com/harbor-index/adapters/pull/60"
@@ -23,10 +23,10 @@
       {
         "benchmark_name": "AgentSWE",
         "metric": "held-out mean score",
-        "original": "20.79 ± 15.04",
-        "harbor": "19.18 ± 12.65",
-        "original_runs": [12.37, 50.0, 0.0],
-        "harbor_runs": [6.53, 31.83]
+        "original": "32.56 ± 2.44",
+        "harbor": "35.16 ± 5.23",
+        "original_runs": [27.72, 35.54, 34.42],
+        "harbor_runs": [24.98, 42.30, 38.20]
       }
     ]
   }

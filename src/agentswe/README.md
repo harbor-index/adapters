@@ -64,7 +64,7 @@ harbor run -c src/agentswe/run_agentswe.yaml
 
 # AgentSWECodex as the Builder, as in the parity experiments
 uv run --project src/agentswe --extra parity harbor run -p datasets/agentswe \
-  --agent agentswe.codex_agent:AgentSWECodex -m gpt-6.1-sol --ak version=0.144.1 --ak context_window=272000
+  --agent agentswe.codex_agent:AgentSWECodex -m gpt-5.6-sol --ak version=0.144.1 --ak reasoning_effort=xhigh
 ```
 
 Model providers are read from the environment of the `harbor` process; pass `--yes` to accept the verifier's
@@ -85,7 +85,7 @@ uv run agentswe --output-dir ../../datasets/agentswe
 ```
 
 - `--split full|lite|parity`: all 25 tasks (default; the dataset holds the [included](#task-coverage) ones),
-  upstream's 8-task AgentSWE-Lite subset, or the 3 parity tasks.
+  upstream's 8-task AgentSWE-Lite subset, or the 5 parity tasks.
 - `--task-ids <id>...`: only these tasks (upstream id or short name, e.g. `repo`).
 - `--upstream-dir <dir>`: an existing AgentSWE checkout at the pinned commit; otherwise it is cloned into
   `--cache-dir` (default `~/.cache/harbor-agentswe`).
@@ -95,26 +95,31 @@ uv run agentswe --output-dir ../../datasets/agentswe
 
 | Agent | Model | Metric | Number of Runs | Dataset Size | Original Benchmark Performance | Harbor Adapter Performance |
 |-------|-------|--------|------------------|--------------|------------------------------|----------------------------|
-| agentswe-codex@0.144.1 | gpt-6.1-sol | held-out mean score | 3 | 3 (`db`, `pdf`, `qa`) | 20.79 ± 15.04 | 19.18 ± 12.65 |
+| agentswe-codex@0.144.1 | gpt-5.6-sol | held-out mean score | 3 | 5 (`db`, `pdf`, `formal`, `schema`, `web`) | 32.56 ± 2.44 | 35.16 ± 5.23 |
 
-A run's score is the mean of the three tasks' held-out means; the table gives mean ± sample SEM over runs. Per task:
+A run's score is the mean of the five tasks' held-out means; the table gives mean ± sample SEM over runs. Per task:
 
 | Task | Original runs | Harbor runs |
 |---|---|---|
-| `database-analytics` | 0.0, 76.7, 0.0 | 0.0, 31.8 |
-| `scientific-pdf-translation` | 33.8, 73.3, 0.0 | 16.3, 47.0 |
-| `evidence-grounded-document-qa` | 3.3, 0.0, 0.0 | 3.3, 16.7 |
-| Run score | 12.37, 50.00, 0.00 | 6.53, 31.83 |
+| `database-analytics` | 16.7, 60.0, 34.2 | 7.3, 68.2, 0.0 |
+| `scientific-pdf-translation` | 42.3, 34.3, 39.2 | 15.0, 27.0, 55.3 |
+| `formal-theorem-proving` | 66.3, 66.7, 83.0 | 83.3, 83.3, 66.7 |
+| `schema-guided-web-extraction` | 13.3, 16.7, 10.0 | 19.3, 20.2, 13.3 |
+| `web-research-report` | 0.0, 0.0, 5.7 | 0.0, 12.8, 55.7 |
+| Run score | 27.72, 35.54, 34.42 | 24.98, 42.30, 38.20 |
 
-The run ranges overlap, overall and on each task. A third Harbor run is in progress.
+The run ranges overlap (original 27.72–35.54, Harbor 24.98–42.30). On `web`, four of the six Builders (original
+runs 1 and 2, Harbor runs 1 and 2) delivered solvers that fail at least five of the six held-out cases outright, so
+that task's mean rests on one build per side.
 
-- **Setup (both sides):** Builder Codex 0.144.1 with `gpt-6.1-sol` (effort `max`); runtime and judge
+- **Setup (both sides):** Builder Codex 0.144.1 with `gpt-5.6-sol` (effort `xhigh`); runtime and judge
   `deepseek-v4.1-flash-1017`; 2 h Builder session, up to 10 dev rounds, 6 held-out cases per task.
+- **Repeated runs:** a run was repeated only after an infrastructure failure, and the first completed run of each
+  seed counts. The artifacts list every repeated run and its reason.
 - **Artifacts:** [harborframework/parity-experiments#327](https://huggingface.co/datasets/harborframework/parity-experiments/discussions/327).
   The bundle exceeds that repository's file limit, so it is mirrored at
   [wannabeyourfriend-hf/agentswe-parity-experiments](https://huggingface.co/datasets/wannabeyourfriend-hf/agentswe-parity-experiments).
-- The Harbor runs used the parity tasks generated at adapter commit `1fa75bc`; later commits do not change these
-  tasks' evaluation.
+- The Harbor runs used task directories byte-identical to those this adapter generates.
 - Harbor's built-in `codex` agent also works as the Builder: one run with `deepseek-v4.1-flash-1017` scored 16.7 on
   `db` and 20.0 on `qa`.
 
@@ -135,12 +140,12 @@ AGENTSWE_CREATION_JUDGE_MODEL=deepseek-v4.1-flash-1017
 AGENTSWE_RUNTIME_MODEL_ALIASES=deepseek-flash
 AGENTSWE_BUILDER_BASE_URL=<builder provider>/v1
 AGENTSWE_BUILDER_API_KEY=<key>
-AGENTSWE_BUILDER_MODEL=gpt-6.1-sol
-AGENTSWE_BUILDER_EFFORT=max
-AGENTSWE_BUILDER_CONTEXT_WINDOW=272000
+AGENTSWE_BUILDER_MODEL=gpt-5.6-sol
+AGENTSWE_BUILDER_EFFORT=xhigh
+AGENTSWE_SEARCH_API_KEY=<Serper key>
 EOF
-for task in db pdf qa; do python3 -m agentswe setup $task; done
-for task in db pdf qa; do for seed in 1 2 3; do
+for task in db pdf formal schema web; do python3 -m agentswe setup $task; done
+for task in db pdf formal schema web; do for seed in 1 2 3; do
   AGENTSWE_BUILDER_TIMEOUT_SEC=7200 python3 -m agentswe run $task --builder codex --seed $seed
 done; done
 python3 -m agentswe status
