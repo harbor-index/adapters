@@ -113,6 +113,12 @@ def save_log(name: str | None, suffix: str, data: bytes | None, limit: int = 20 
 
 
 SYMLINK_MANIFEST = ".tsb_symlinks.json"
+# Reference trial results, written to the verifier logs after every run. If a
+# copy is placed in tests/ before the verifier image is built, the reference
+# trials are loaded from it instead of rerun. This exists so a task's mutants
+# can be graded in several separate verifier runs (slices) against one shared
+# set of reference trials; normal task generation never creates it.
+REFERENCE_TRIALS = "reference_trials.json"
 
 
 def restore_symlinks(eval_dir: Path) -> int:
@@ -554,6 +560,24 @@ def matrix_status(statuses: dict[str, str], name: str) -> str | None:
     return statuses.get(parent) if parent is not None else None
 
 
+def dump_trials(trials: list[BinaryResult]) -> list[dict]:
+    return [
+        {"binary_id": t.binary_id, "role": t.role, "error_code": t.error_code,
+         "error_details": t.error_details, "seconds": t.seconds,
+         "test_results": [[x.name, x.status] for x in t.test_results]}
+        for t in trials
+    ]
+
+
+def load_trials(data: list[dict]) -> list[BinaryResult]:
+    return [
+        BinaryResult(binary_id=t["binary_id"], role=t["role"], error_code=t["error_code"],
+                     error_details=t["error_details"], seconds=t["seconds"],
+                     test_results=[TestResult(n, s) for n, s in t["test_results"]])
+        for t in data
+    ]
+
+
 def filter_ignored(result: BinaryResult, ignored: set[str]) -> BinaryResult:
     if ignored:
         result.test_results = [t for t in result.test_results if test_function_name(t.name) not in ignored]
@@ -676,7 +700,11 @@ def main() -> int:
     docker_cpus = int(meta.get("docker_cpus", 2))
 
     gt_trials: list[BinaryResult] = []
-    for trial in range(trials):
+    cached = TESTS_DIR / REFERENCE_TRIALS
+    if cached.is_file():
+        gt_trials = load_trials(json.loads(cached.read_text()))
+        log(f"loaded {len(gt_trials)} reference trials from tests/{REFERENCE_TRIALS} (not rerun)")
+    for trial in range(0 if cached.is_file() else trials):
         cpu_limit = max(1, docker_cpus // 4) if trial == 1 else None
         res = filter_ignored(runner.run("ground_truth", "ground_truth", gt, cpu_limit=cpu_limit,
                                          save_as=f"reference_trial_{trial + 1}"), ignored)
@@ -684,6 +712,8 @@ def main() -> int:
         passed = sum(t.status == "passed" for t in res.test_results)
         log(f"reference trial {trial + 1}/{trials}: {passed}/{len(res.test_results)} passed"
             + (f", error={res.error_code}" if res.error_code else "") + f" ({res.seconds}s)")
+
+    (LOG_DIR / REFERENCE_TRIALS).write_text(json.dumps(dump_trials(gt_trials)))
 
     partial = score(gt_trials, [])
     mutant_results: list[BinaryResult] = []
@@ -708,6 +738,7 @@ def main() -> int:
         f"killed={summary['n_mutants_killed']}/{summary['n_mutants']}")
     details = {
         "instance_id": meta["instance_id"],
+        "reference_trials_source": "cached" if cached.is_file() else "run",
         "ground_truth_trials": [
             {"error_code": t.error_code, "error_details": t.error_details, "seconds": t.seconds,
              "n_tests": len(t.test_results), "n_passed": sum(x.status == "passed" for x in t.test_results)}

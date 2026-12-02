@@ -122,3 +122,15 @@ def test_restore_symlinks_from_manifest(tmp_path):
     assert os.readlink(eval_dir / "fixtures" / "rel") == "../../../../etc/bashrc"
     assert not (tmp_path / "escape").is_symlink()
     assert ev.restore_symlinks(tmp_path / "missing") == 0
+
+
+def test_reference_trials_round_trip():
+    gt = [
+        br("ground_truth", "ground_truth", {"a": "passed", "b": "failure"}),
+        br("ground_truth", "ground_truth", {"a": "passed"}, error="run_tests_timeout"),
+    ]
+    gt[0].seconds = 12.5
+    loaded = ev.load_trials(ev.dump_trials(gt))
+    assert loaded == gt
+    mutant = [br("m1", "candidate", {"a": "failure", "b": "failure"})]
+    assert ev.score(loaded, mutant) == ev.score(gt, mutant)
