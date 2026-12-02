@@ -2,7 +2,7 @@
   "benchmark_version": "0.2.1",
   "bundle": {
     "name": "embodiedlab-oracle-0.2.1.tar",
-    "sha256": "9439e34dded13225bca679270880e9743fe33fee678a2de22641630186a0cb40"
+    "sha256": "be10f57a44ab1578cd63623bb237bfcf86851bdca509edbed54f9eb83f0ffd52"
   },
   "experiments": {
     "active_filter": {
@@ -190,6 +190,12 @@
       "instance_id": "inst-c71382166ac4880dcf7a9875",
       "calls": 436,
       "sha256": "ad8bdbde99d76a619ee2ee51d9ec8500e36391860bfd1c1938f895f80da7ca29"
+    },
+    "truss_bridge": {
+      "seed": 0,
+      "instance_id": "inst-ecf394a44f1abf9557cd1a46",
+      "calls": 16253,
+      "sha256": "30f048b4e97da12f700c3aa5b078cfe18452659ddd278bb69213c69b69dae33f"
     },
     "vibration_absorber": {
       "seed": 2,

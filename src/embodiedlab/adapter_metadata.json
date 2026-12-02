@@ -30,10 +30,10 @@
     "harbor_adapter": [
       {
         "split": "T0",
-        "adapted_benchmark_size": 32,
+        "adapted_benchmark_size": 33,
         "parity_benchmark_size": 4,
-        "parity_sampling_rate": 0.125,
-        "registry_benchmark_size": 32,
+        "parity_sampling_rate": 0.121,
+        "registry_benchmark_size": 33,
         "added_agents": [
           "None"
         ],
@@ -42,7 +42,7 @@
         ],
         "parity_unmatching_agents": ["None"],
         "parity_costs": "$25",
-        "notes": "One dev instance per experiment, the instance whose recorded successful run is the oracle. truss_bridge, lens_focal and optical_relay are not yet included, until their oracle replays are validated (README, Notes & Caveats). Parity: 4 determination experiments, Claude Code 2.1.296 with deepseek-v4-flash, 3 runs per side."
+        "notes": "One dev instance per experiment, the instance whose recorded successful run is the oracle. lens_focal and optical_relay are not yet included, until their oracle replays are validated (README, Notes & Caveats). Parity: 4 determination experiments, Claude Code 2.1.296 with deepseek-v4-flash, 3 runs per side."
       }
     ]
   }

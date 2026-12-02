@@ -7,10 +7,10 @@ a robot agent runs its own experiment in a physics-based laboratory (NVIDIA Isaa
 cannot look up: it operates a Franka arm through a Python API, reads the instruments through three cameras and
 submits a value with the evidence it recorded.
 
-- **Adapted:** 32 tasks, one per experiment, at interface level T0 (raw control), on one public dev instance each.
-  28 are determination experiments (a hidden quantity within a tolerance) and 4 are optimization experiments (the
+- **Adapted:** 33 tasks, one per experiment, at interface level T0 (raw control), on one public dev instance each.
+  28 are determination experiments (a hidden quantity within a tolerance) and 5 are optimization experiments (the
   best result the apparatus allows).
-- **Not yet included:** `truss_bridge`, `lens_focal` and `optical_relay`, until they have a validated oracle replay
+- **Scope:** 33 of the 35 experiments. `lens_focal` and `optical_relay` join the dataset with their oracle replays
   (see Notes & Caveats). Interface level T1 is not adapted.
 - **Reward:** 1 when the EmbodiedLab evaluator marks the task completed, else 0, so the mean reward is the success
   rate, the benchmark's headline metric. The verifier also writes the process score (0 to 1) to `details.json`.
@@ -42,17 +42,18 @@ used.
 - **Starts without an entrypoint.** Cloud sandboxes do not run image entrypoints, so the environment healthcheck
   (`/opt/el-harbor/up.sh`, run as root before the agent is set up) starts the daemon and the gateway on its first call
   and passes once the workspace is ready.
-- **Scoring in a separate verifier.** A `[[verifier.collect]]` step asks the simulator to seal the episode's evidence;
-  the evidence travels as an artifact to the verifier container, which holds the instance record and runs the
-  unchanged EmbodiedLab offline evaluator without network. Reference optima that the evaluator would otherwise
-  compute while scoring (the active filter) are computed when the task is generated and shipped with the verifier.
+- **Scoring in a separate verifier.** A `[[verifier.collect]]` step asks the simulator to seal the episode's
+  evidence; the evidence travels as an artifact to the verifier container, which holds the instance record and runs
+  the unchanged EmbodiedLab offline evaluator without network. Reference optima that the evaluator would otherwise
+  compute while scoring (the active filter, the vibration absorber and the truss bridge) are computed when the task
+  is generated and shipped with the verifier.
 - **Oracle from recorded runs.** `solution/` replays a recorded successful T0 run of the same instance through the
-  public API, call for call; only the episode id inside state and evidence ids is rewritten. The 32 recorded runs
+  public API, call for call; only the episode id inside state and evidence ids is rewritten. The 33 recorded runs
   (`embodiedlab-oracle-0.2.1.tar`) are not public, because each ends in the submitted answer of its task's
   instance; we provide the bundle to the Harbor team privately. `--oracle-bundle` takes it (a local path or a private
   https link) and checks its SHA-256 against `oracle.json`; without it the tasks are generated without their replay.
 - **Timeouts from the benchmark.** The agent timeout is the experiment's wall-clock limit (2 to 8 hours for the
-  determination experiments, 11.5 to 34.5 hours for the four optimization experiments); the simulated-time budget is
+  determination experiments, 11.5 to 63.5 hours for the five optimization experiments); the simulated-time budget is
   enforced inside the simulator, as in the original.
 
 ## Generated Task Structure
@@ -129,10 +130,10 @@ harbor run -d embodiedlab/embodiedlab -a <agent> -m <model>
 cd src/embodiedlab
 uv sync
 
-# all 32 tasks, without the oracle replays (clones EmbodiedLab v0.2.1)
+# all 33 tasks, without the oracle replays (clones EmbodiedLab v0.2.1)
 uv run embodiedlab --output-dir ../../datasets/embodiedlab
 
-# all 32 tasks with the oracle replays, from the privately provided bundle
+# all 33 tasks with the oracle replays, from the privately provided bundle
 uv run embodiedlab --output-dir ../../datasets/embodiedlab --oracle-bundle /path/to/embodiedlab-oracle-0.2.1.tar
 
 # the parity subset
@@ -149,7 +150,7 @@ scripts/build_image.sh ../../datasets/embodiedlab-image
 Options: `--limit N`, `--overwrite`, `--task-ids` (task names or experiment ids), `--split full|parity`,
 `--source-dir`, `--oracle-bundle`, `--oracle-dir`, `--image` (the image reference written into the tasks; use a
 registry reference for cloud sandboxes), `--image-context`, `--cache-dir`, `--all-experiments` (also generate
-`truss_bridge`, `lens_focal` and `optical_relay`, which have no oracle replay yet).
+`lens_focal` and `optical_relay`, which have no oracle replay yet).
 
 ## Comparison with Original Benchmark (Parity)
 
@@ -164,7 +165,7 @@ the four tasks. Claude Code got the same flags and environment on both sides: `b
 
 | Agent | Model | Metric | Runs | Dataset Size | Original (mean ± SEM) | Harbor (mean ± SEM) |
 |-------|-------|--------|------|--------------|-----------------------|---------------------|
-| claude-code@2.1.296 | deepseek-v4-flash | Success rate (%) | 3 | 4 of 32 (12.5%) | 66.67 ± 22.05 | 58.33 ± 8.33 |
+| claude-code@2.1.296 | deepseek-v4-flash | Success rate (%) | 3 | 4 of 33 (12.1%) | 66.67 ± 22.05 | 58.33 ± 8.33 |
 
 Per-run scores: original 75, 100, 25; Harbor 75, 50, 50. Per task (successful trials out of 3):
 
@@ -177,7 +178,8 @@ Per-run scores: original 75, 100, 25; Harbor 75, 50, 50. Per task (successful tr
 
 Every Harbor run scores within the range of the original runs, and per task the two sides differ by at most one of
 three trials: the adapter reproduces the original benchmark. Both sides ran on an 8 × RTX 4090 server with local
-Docker.
+Docker. Trajectories, verifier outputs and per-run results:
+[harborframework/parity-experiments#340](https://huggingface.co/datasets/harborframework/parity-experiments/discussions/340).
 
 Original side (EmbodiedLab 0.2.1; the agent container is built from `parity/Dockerfile.agent`):
 
@@ -201,15 +203,15 @@ harbor run -p datasets/embodiedlab-parity -e docker -n 1 -a claude-code -m anthr
 
 ## Notes & Caveats
 
-- **`truss_bridge`, `lens_focal` and `optical_relay` not yet included.** They do not have a validated oracle replay
-  yet (the `truss_bridge` oracle run is in progress); they follow in an update. `--all-experiments` generates them
-  now, each with a `solve.sh` that fails.
+- **`lens_focal` and `optical_relay`.** They join the dataset with their oracle replays, which are recorded from the
+  experiments' reference controllers. `--all-experiments` generates both tasks now, without an oracle.
 - **One instance per experiment.** The original benchmark draws a new instance per seed. Each task uses the dev seed
   of its oracle run (`[metadata].seed`); the hidden values of that instance are in the verifier only.
 - **Oracle provenance.** Each oracle replays a successful T0 run of the same instance: for 29 experiments a run an
-  agent produced in our T0 evaluation, for `active_filter`, `fiber_coupling` and `vibration_absorber` a run of the
-  experiment's reference controller through the same T0 interface. Every replay is validated on 0.2.1. A replay issues
-  the same calls with the same arguments, including the calls the run got refused, and is scored by the unchanged
+  agent produced in our T0 evaluation, for `active_filter`, `fiber_coupling`, `vibration_absorber` and
+  `truss_bridge` a run of the experiment's reference controller through the same T0 interface. Every replay is
+  validated on 0.2.1. A replay issues the same calls with the same arguments, including the calls the run got
+  refused, and is scored by the unchanged
   evaluator. Where the recording client had timed out on a call that the simulator still carried out, the replay waits
   for the simulated time the recorded run had advanced, and a command refused as based on a stale robot state is sent
   once more with the current state id. In `reaction_yield` one such call, a robot motion, is restored into the
