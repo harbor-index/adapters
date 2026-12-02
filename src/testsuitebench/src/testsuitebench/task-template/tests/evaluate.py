@@ -48,6 +48,9 @@ PRISTINE = Path("/opt/tsb/pristine-workspace")
 STATE = Path("/opt/tsb/state")
 SUBMISSION = STATE / "submission"
 ASSETS = STATE / "assets"
+# Assets downloaded when the verifier image is built (evaluate.py --prefetch),
+# so grading itself runs with no network, like upstream's `--network none` eval.
+BAKED = Path("/opt/tsb/baked")
 WATCHDOG = TESTS_DIR / "pytest_watchdog.py"
 
 MAX_JUNIT_XML_BYTES = 16 * 1024 * 1024
@@ -75,7 +78,7 @@ def hf_url(repo: str, revision: str, path: str) -> str:
     return f"https://huggingface.co/datasets/{repo}/resolve/{revision}/{quoted}"
 
 
-def download(url: str, dest: Path, *, attempts: int = 5) -> Path:
+def download(url: str, dest: Path, *, attempts: int = 8) -> Path:
     dest.parent.mkdir(parents=True, exist_ok=True)
     last_error: Exception | None = None
     for attempt in range(1, attempts + 1):
@@ -87,7 +90,7 @@ def download(url: str, dest: Path, *, attempts: int = 5) -> Path:
             return dest
         except (urllib.error.URLError, OSError, TimeoutError) as exc:
             last_error = exc
-            time.sleep(min(30, 2**attempt))
+            time.sleep(min(60, 2**attempt))
     raise RuntimeError(f"download failed after {attempts} attempts: {url}: {last_error}")
 
 
@@ -97,6 +100,42 @@ def sha256_of(path: Path) -> str:
         for chunk in iter(lambda: handle.read(1024 * 1024), b""):
             digest.update(chunk)
     return digest.hexdigest()
+
+
+def save_log(name: str | None, suffix: str, data: bytes | None, limit: int = 20 * 1024 * 1024) -> None:
+    if name and data:
+        LOG_DIR.mkdir(parents=True, exist_ok=True)
+        (LOG_DIR / f"{name}{suffix}").write_bytes(data[-limit:])
+
+
+SYMLINK_MANIFEST = ".tsb_symlinks.json"
+
+
+def restore_symlinks(eval_dir: Path) -> int:
+    """Recreate symlinks listed in eval/.tsb_symlinks.json.
+
+    Harbor's artifact transfer drops symlinks that point outside the artifact
+    (and Docker's copy aborts on some of them), so a suite whose fixtures need
+    such links ships them as a manifest of {"path": ..., "target": ...} entries
+    instead. Only paths inside eval/ are accepted; targets are kept verbatim.
+    """
+    manifest = eval_dir / SYMLINK_MANIFEST
+    if not manifest.is_file():
+        return 0
+    root = eval_dir.resolve()
+    restored = 0
+    for entry in json.loads(manifest.read_text()):
+        rel = Path(entry["path"])
+        dest = eval_dir / rel
+        if rel.is_absolute() or ".." in rel.parts or not dest.parent.resolve().is_relative_to(root):
+            log(f"ignoring unsafe symlink manifest entry: {entry['path']}")
+            continue
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        if dest.is_symlink() or dest.exists():
+            continue
+        dest.symlink_to(entry["target"])
+        restored += 1
+    return restored
 
 
 @dataclass
@@ -109,7 +148,7 @@ class Mutant:
 def fetch_assets(meta: dict) -> tuple[Path, list[Mutant], list[Path]]:
     iid = meta["instance_id"]
     hf = meta["hf"]
-    bundled = TESTS_DIR / "assets"
+    bundled = BAKED if BAKED.is_dir() else TESTS_DIR / "assets"
 
     gt = bundled / "executable"
     if not gt.is_file():
@@ -159,12 +198,13 @@ def fetch_assets(meta: dict) -> tuple[Path, list[Mutant], list[Path]]:
             mutants.append(Mutant(mid, None, f"{type(exc).__name__}: {exc}"))
 
     support = sorted((bundled / "support").glob("*")) if (bundled / "support").is_dir() else []
-    if not support and not meta.get("support_executables_resolved", False):
-        support = fetch_support_executables(meta)
+    if not support and not meta.get("support_executables_resolved", False) \
+            and not (bundled / "support_resolved").is_file():
+        support = fetch_support_executables(meta, ASSETS / "support")
     return gt, mutants, support
 
 
-def fetch_support_executables(meta: dict) -> list[Path]:
+def fetch_support_executables(meta: dict, out: Path) -> list[Path]:
     """Top-level ELF helpers shipped by reference-test branches (upstream
     ``discover_reference_support_executables``), staged into .programbench-bin."""
     iid = meta["instance_id"]
@@ -173,7 +213,6 @@ def fetch_support_executables(meta: dict) -> list[Path]:
         hf_url(hf["reference_tests_repo"], hf["reference_tests_revision"], f"tests/{iid}.tar.gz"),
         ASSETS / "reference_tests.tar.gz",
     )
-    out = ASSETS / "support"
     out.mkdir(parents=True, exist_ok=True)
     found: dict[str, str] = {}
     with tarfile.open(archive, "r:*") as tar:
@@ -377,7 +416,9 @@ class Runner:
             stale.unlink(missing_ok=True)
 
     def run(self, binary_id: str, role: str, binary: Path | None, *, cpu_limit: int | None = None,
-            error: str | None = None) -> BinaryResult:
+            error: str | None = None, save_as: str | None = None) -> BinaryResult:
+        """Run eval/run.sh against one binary. ``save_as`` keeps its output and
+        results.xml in the verifier logs (diagnostics only; scoring is unaffected)."""
         result = BinaryResult(binary_id=binary_id, role=role)
         start = time.monotonic()
         try:
@@ -403,9 +444,12 @@ class Runner:
             except subprocess.TimeoutExpired:
                 kill_group(proc.pid)
                 output, _ = proc.communicate()
-                raise StepError("run_tests_timeout", f"run.sh exceeded {self.run_timeout}s")
+                save_log(save_as, ".out", output)
+                tail = output.decode(errors="replace")[-4000:] if output else ""
+                raise StepError("run_tests_timeout", f"run.sh exceeded {self.run_timeout}s\n{tail}")
             finally:
                 kill_group(proc.pid)
+            save_log(save_as, ".out", output)
             tail = output.decode(errors="replace")[-4000:] if output else ""
             results_path = WORKSPACE / "eval" / "results.xml"
             if not results_path.is_file():
@@ -418,6 +462,7 @@ class Runner:
                 raw = sanitize_large_xml(raw)
                 if len(raw.encode()) > MAX_JUNIT_XML_BYTES:
                     raise StepError("results_too_large", f"{len(raw.encode())} bytes after sanitizing")
+            save_log(save_as, ".xml", raw.encode())
             result.test_results = parse_results(raw)
         except StepError as exc:
             result.error_code = exc.code
@@ -493,7 +538,30 @@ def score(gt_trials: list[BinaryResult], mutant_results: list[BinaryResult]) -> 
             for t in gt_trials
         ),
         "killed_mutants": killed,
+        "valid_tests": sorted(valid),
     }
+
+
+def prefetch(meta: dict) -> None:
+    """Download the reference executable, the non-skipped mutants and any reference
+    support executables into BAKED. Run once while the verifier image is built."""
+    iid, hf = meta["instance_id"], meta["hf"]
+    download(hf_url(hf["reference_impl_repo"], hf["reference_impl_revision"], f"executable/{iid}/executable"),
+             BAKED / "executable")
+    manifest = download(hf_url(hf["mutants_repo"], hf["mutants_revision"], f"{iid}/mutants.json"),
+                        BAKED / "mutants" / "mutants.json")
+    skipped = set(meta.get("skipped_mutants", []))
+    n = 0
+    for entry in json.loads(manifest.read_text()).get("mutants", []):
+        path = (entry.get("artifact") or {}).get("path")
+        if entry["id"] in skipped or not path:
+            continue  # fetch_assets reports a missing artifact as an errored mutant
+        download(hf_url(hf["mutants_repo"], hf["mutants_revision"], f"{iid}/{path}"), BAKED / "mutants" / path)
+        n += 1
+    support = [] if meta.get("support_executables_resolved", False) else \
+        fetch_support_executables(meta, BAKED / "support")
+    (BAKED / "support_resolved").touch()
+    print(f"prefetched reference executable, {n} mutants, {len(support)} support executables into {BAKED}")
 
 
 # ---------------------------------------------------------------------------
@@ -535,6 +603,8 @@ def main() -> int:
         return 0
     # Like upstream, never trust a results.xml left behind by the agent.
     (SUBMISSION / "eval" / "results.xml").unlink(missing_ok=True)
+    if restored := restore_symlinks(SUBMISSION / "eval"):
+        log(f"restored {restored} symlinks from eval/{SYMLINK_MANIFEST}")
 
     log(f"Fetching reference executable and mutants for {meta['instance_id']}")
     gt, mutants, support = fetch_assets(meta)
@@ -548,7 +618,8 @@ def main() -> int:
     gt_trials: list[BinaryResult] = []
     for trial in range(trials):
         cpu_limit = max(1, docker_cpus // 4) if trial == 1 else None
-        res = filter_ignored(runner.run("ground_truth", "ground_truth", gt, cpu_limit=cpu_limit), ignored)
+        res = filter_ignored(runner.run("ground_truth", "ground_truth", gt, cpu_limit=cpu_limit,
+                                         save_as=f"reference_trial_{trial + 1}"), ignored)
         gt_trials.append(res)
         passed = sum(t.status == "passed" for t in res.test_results)
         log(f"reference trial {trial + 1}/{trials}: {passed}/{len(res.test_results)} passed"
@@ -582,6 +653,13 @@ def main() -> int:
              "n_tests": len(t.test_results), "n_passed": sum(x.status == "passed" for x in t.test_results)}
             for t in gt_trials
         ],
+        # Reference tests that are not valid, with their status in each trial
+        # (diagnostics only; capped to keep the file small).
+        "invalid_tests": {
+            n: [t.statuses().get(n, "missing") for t in gt_trials]
+            for n in sorted({x.name for t in gt_trials for x in t.test_results})
+            if n not in summary["valid_tests"]
+        } if summary["n_test_functions"] else {},
         "mutants": [
             {"id": r.binary_id, "error_code": r.error_code, "error_details": r.error_details,
              "seconds": r.seconds, "killed": r.binary_id in summary["killed_mutants"]}
@@ -593,6 +671,9 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    if sys.argv[1:] == ["--prefetch"]:
+        prefetch(json.loads((TESTS_DIR / "task_meta.json").read_text()))
+        sys.exit(0)
     try:
         sys.exit(main())
     except Exception:

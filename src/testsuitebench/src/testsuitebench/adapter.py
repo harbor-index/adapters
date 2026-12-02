@@ -10,12 +10,12 @@ Inputs, all pinned:
 
 * the upstream GitHub repository (specifications, skipped-test and
   skipped-mutant lists, ProgramBench task metadata, per-task runtime deps);
-* ``eth-sri/tsb-mutants`` (mutant manifests; mutant binaries are fetched by
-  the verifier at grading time);
+* ``eth-sri/tsb-mutants`` (mutant manifests; mutant binaries are baked into
+  the verifier image at build time);
 * ``eth-sri/tsb-reference_tests`` (reference suite, bundled into
   ``solution/`` for the oracle);
-* ``eth-sri/tsb-reference_impl`` (reference executable, fetched by the
-  verifier at grading time).
+* ``eth-sri/tsb-reference_impl`` (reference executable, baked into the
+  verifier image at build time).
 """
 
 from __future__ import annotations

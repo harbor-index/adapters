@@ -62,3 +62,10 @@ RUN mkdir -p /opt/tsb/pristine-workspace \
 
 COPY . /tests/
 RUN chmod +x /tests/test.sh && rm -f /tests/Dockerfile && rm -rf /tests/runtime
+
+# Download the reference executable and mutants (pinned Hugging Face revisions)
+# into the image, so grading runs with no network ([verifier].network_mode =
+# "no-network"), as upstream evaluates with `--network none`. Test-time
+# `pip install` calls in run.sh then fail fast and fall back to the preinstalled
+# runtime instead of waiting on a blocked connection.
+RUN /opt/tsb/venv/bin/python /tests/evaluate.py --prefetch

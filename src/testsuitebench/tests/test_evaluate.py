@@ -103,3 +103,22 @@ def test_filter_ignored_uses_function_name():
     res = br("x", "ground_truth", {"b1/eval.t.test_x[param-1]": "failure", "b1/eval.t.test_y": "passed"})
     ev.filter_ignored(res, {ev.test_function_name("b1/eval.t.test_x")})
     assert [t.name for t in res.test_results] == ["b1/eval.t.test_y"]
+
+
+def test_restore_symlinks_from_manifest(tmp_path):
+    import json
+    import os
+
+    eval_dir = tmp_path / "eval"
+    (eval_dir / "fixtures").mkdir(parents=True)
+    (eval_dir / ev.SYMLINK_MANIFEST).write_text(json.dumps([
+        {"path": "fixtures/abs", "target": "/nonexistent"},
+        {"path": "fixtures/rel", "target": "../../../../etc/bashrc"},
+        {"path": "../escape", "target": "/x"},
+        {"path": "/abs/escape", "target": "/x"},
+    ]))
+    assert ev.restore_symlinks(eval_dir) == 2
+    assert os.readlink(eval_dir / "fixtures" / "abs") == "/nonexistent"
+    assert os.readlink(eval_dir / "fixtures" / "rel") == "../../../../etc/bashrc"
+    assert not (tmp_path / "escape").is_symlink()
+    assert ev.restore_symlinks(tmp_path / "missing") == 0

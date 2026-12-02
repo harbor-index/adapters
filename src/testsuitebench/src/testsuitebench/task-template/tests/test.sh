@@ -5,7 +5,7 @@
 #
 # evaluate.py writes the mutation score to /logs/verifier/reward.txt and
 # /logs/verifier/reward.json (keys: reward = mutation_score, validity_rate).
-# On an infrastructure failure (e.g. a Hugging Face download) it exits non-zero
+# On an infrastructure failure (e.g. a missing asset) it exits non-zero
 # without a reward, so Harbor reports a verifier error rather than a score of 0.
 set -uo pipefail
 mkdir -p /logs/verifier

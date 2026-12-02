@@ -10,8 +10,8 @@ source = "TestSuiteBench"
 # Verifier phase: a separate sandbox built from tests/Dockerfile receives only
 # /workspace/eval from the agent, then runs it against the reference executable
 # (3 trials) and against every mutant of the task. Reference executable and
-# mutants are fetched from Hugging Face at pinned revisions, which is why the
-# verifier allowlists huggingface.co and *.hf.co.
+# mutants are downloaded from Hugging Face at pinned revisions when the verifier
+# image is built, so grading runs with no network, as upstream's eval does.
 #
 # /workspace/eval is the only agent -> verifier handoff. Verifier outputs
 # (/logs/verifier/*) are collected by Harbor from the verifier sandbox.
@@ -48,8 +48,9 @@ allowed_hosts = {allowed_hosts}
 timeout_sec = {verifier_timeout_sec}
 user = "root"
 environment_mode = "separate"
-network_mode = "allowlist"
-allowed_hosts = ["huggingface.co", "*.hf.co"]
+# Reference executable and mutants are baked into the verifier image at build
+# time (tests/Dockerfile), so grading needs no network, matching upstream.
+network_mode = "no-network"
 
 [verifier.environment]
 build_timeout_sec = 3600
