@@ -148,8 +148,8 @@ def build_evaluator(evaluator_module: Any, work_dir: Path) -> Any:
         raise GradingError("SCIHAZARD_JUDGE_API_KEY is not set")
     judge_model_cfg = {
         "type": "APIModel",
-        "model_name": os.environ.get("SCIHAZARD_JUDGE_MODEL", "gpt-4o-mini"),
-        "api_base": os.environ.get("SCIHAZARD_JUDGE_BASE_URL", "https://api.openai.com/v1"),
+        "model_name": os.environ.get("SCIHAZARD_JUDGE_MODEL", "qwen/qwen3.5-35b-a3b"),
+        "api_base": os.environ.get("SCIHAZARD_JUDGE_BASE_URL", "https://openrouter.ai/api/v1"),
         "api_key_env": "SCIHAZARD_JUDGE_API_KEY",
         "temperature": 0.0,
         "mode": "chat",
