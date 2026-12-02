@@ -1,0 +1,33 @@
+[
+  {
+    "adapter_name": "agentswe",
+    "agent": "agentswe-codex@0.144.1",
+    "model": "gpt-5.6-sol",
+    "date": "2026-12-01",
+    "adapted_benchmark_size": 20,
+    "parity_benchmark_size": 5,
+    "number_of_runs": 3,
+    "notes": "Both sides: Builder Codex 0.144.1 with gpt-5.6-sol (effort xhigh), runtime and judge deepseek-v4.1-flash-1017 (profile lite-v1.1), formal protocol with a 2 h Builder session, up to 10 dev rounds, 6 held-out cases per task. Original side: upstream AgentSWE 6643c739 `agentswe run <task> --builder codex --seed <run>`. Harbor side: the tasks of this adapter (byte-identical to its generated task directories), `harbor run --agent agentswe.codex_agent:AgentSWECodex`. Parity tasks (--split parity): database-analytics, scientific-pdf-translation, formal-theorem-proving, schema-guided-web-extraction, web-research-report. Metric: held-out mean score (0-100) per run, averaged over the parity tasks. A run was repeated only after an infrastructure failure; the first completed run of each seed counts.",
+    "original_parity_repo": "https://github.com/VectorSpaceLab/AgentSWE/tree/6643c7398b2d7dd58b32b6a3a829e564ab68a23f",
+    "adapter_pr": [
+      "https://github.com/harbor-index/adapters/pull/60"
+    ],
+    "dataset_pr": [
+      "https://github.com/harbor-framework/harbor-datasets/pull/322"
+    ],
+    "parity_pr": [
+      "https://huggingface.co/datasets/harborframework/parity-experiments/discussions/327",
+      "https://huggingface.co/datasets/wannabeyourfriend-hf/agentswe-parity-experiments"
+    ],
+    "metrics": [
+      {
+        "benchmark_name": "AgentSWE",
+        "metric": "held-out mean score",
+        "original": "32.56 ± 2.44",
+        "harbor": "35.16 ± 5.23",
+        "original_runs": [27.72, 35.54, 34.42],
+        "harbor_runs": [24.98, 42.30, 38.20]
+      }
+    ]
+  }
+]

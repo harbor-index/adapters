@@ -1,0 +1,6 @@
+{
+  "schema_version": "1.0",
+  "summary": "Minimal delivery: the frozen integration entry modules and the event dispatcher module exist with untyped exports that implement nothing, so the product builds and every recovery call fails.",
+  "changed_paths": ["src/api/recovery/conversation-event-dispatcher.ts", "src/api/recovery/recovery-evaluator-adapter.ts", "src/components/features/conversation/recovery-status.tsx", "src/stores/recovery-store.ts"],
+  "tests": []
+}

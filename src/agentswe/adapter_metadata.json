@@ -1,0 +1,50 @@
+[
+  {
+    "adapter_name": "agentswe",
+    "adapter_builders": [
+      "Zixuan Wang (zixuan.alex.wang@gmail.com)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "full",
+        "size": 25,
+        "harness": "agent",
+        "supported_agents": [
+          "codex@0.144.1"
+        ],
+        "adaptable": true,
+        "notes": "Creation 10, Editing 10, Optimization 5. Builders run in Codex 0.144.1 through upstream's ProviderCodex Harbor agent; runtime and judge default to deepseek-flash (lite-v1.1)."
+      },
+      {
+        "split": "lite",
+        "size": 8,
+        "harness": "agent",
+        "supported_agents": [
+          "codex@0.144.1"
+        ],
+        "adaptable": true,
+        "notes": "AgentSWE-Lite: repo, db, pdf (Creation); deeptutor, aider, openwiki (Editing); tau3, pinch (Optimization)."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "full",
+        "adapted_benchmark_size": 20,
+        "parity_benchmark_size": 5,
+        "parity_sampling_rate": 0.25,
+        "registry_benchmark_size": 20,
+        "added_agents": [
+          "agentswe-codex@0.144.1"
+        ],
+        "parity_matching_agents": [
+          "agentswe-codex@0.144.1+gpt-5.6-sol"
+        ],
+        "parity_unmatching_agents": [
+          "None"
+        ],
+        "parity_costs": "~$770 at list prices, both sides: $396 for the counted runs of the 5 parity tasks, $211 for evidence-grounded-document-qa runs before it left the parity subset, $163 for runs repeated after infrastructure failures.",
+        "notes": "Included (the oracle run scores the held-out cases, and a Builder run ends without an adapter failure): the ten Creation tasks; the Editing tasks deeptutor, aider, openwiki, deepcode, claude, dyad and ai-scientist; the Optimization tasks tau3-retail, pinchbench-openclaw and browsecomp. Not included: Editing openhands, codex and openclaw, Optimization osworld and terminalbench (reasons in the README's task coverage). Parity subset: database-analytics, scientific-pdf-translation, formal-theorem-proving, schema-guided-web-extraction and web-research-report. repository-bug-repair and authorized-vulnerability-validation need Landlock (Linux 5.13+); the Editing tasks need a cgroup v2 Docker host."
+      }
+    ]
+  }
+]

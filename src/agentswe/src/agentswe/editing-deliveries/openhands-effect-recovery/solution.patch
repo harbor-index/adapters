@@ -1,0 +1,57 @@
+diff --git a/src/api/recovery/conversation-event-dispatcher.ts b/src/api/recovery/conversation-event-dispatcher.ts
+new file mode 100644
+index 0000000..9c7509b
+--- /dev/null
++++ b/src/api/recovery/conversation-event-dispatcher.ts
+@@ -0,0 +1,9 @@
++// Minimal delivery: the conversation event dispatcher's module, implementing no dispatch.
++/* eslint-disable @typescript-eslint/no-explicit-any */
++export type ConversationEventDispatcher = any;
++export type ConversationEventDispatchResult = any;
++export type ConversationEventSession = any;
++
++export const createConversationEventDispatcher: any = (): never => {
++  throw new Error("conversation event dispatch is not implemented");
++};
+diff --git a/src/api/recovery/recovery-evaluator-adapter.ts b/src/api/recovery/recovery-evaluator-adapter.ts
+new file mode 100644
+index 0000000..1d93b1e
+--- /dev/null
++++ b/src/api/recovery/recovery-evaluator-adapter.ts
+@@ -0,0 +1,16 @@
++// Minimal delivery: the recovery evaluator adapter's entry module, implementing no recovery.
++/* eslint-disable @typescript-eslint/no-explicit-any */
++export type RecoveryScope = any;
++export type RecoveryInspectionLimits = any;
++export type AuthorizedInspectionInput = any;
++export type ExecuteEffectInput = any;
++export type ExecuteEffectResult = any;
++export type RecoveryInspection = any;
++
++const notImplemented = (): never => {
++  throw new Error("effect recovery is not implemented");
++};
++
++export const recoveryStorageKey: any = notImplemented;
++export const legacyRecoveryStorageKey: any = notImplemented;
++export const createRecoveryEvaluatorAdapter: any = notImplemented;
+diff --git a/src/components/features/conversation/recovery-status.tsx b/src/components/features/conversation/recovery-status.tsx
+new file mode 100644
+index 0000000..c8d1f79
+--- /dev/null
++++ b/src/components/features/conversation/recovery-status.tsx
+@@ -0,0 +1,3 @@
++// Minimal delivery: the recovery status entry component, which shows nothing.
++/* eslint-disable @typescript-eslint/no-explicit-any */
++export const RecoveryStatus: any = () => null;
+diff --git a/src/stores/recovery-store.ts b/src/stores/recovery-store.ts
+new file mode 100644
+index 0000000..339355d
+--- /dev/null
++++ b/src/stores/recovery-store.ts
+@@ -0,0 +1,5 @@
++// Minimal delivery: the recovery store's entry module, implementing no recovery state.
++/* eslint-disable @typescript-eslint/no-explicit-any */
++export const useRecoveryStore: any = (): never => {
++  throw new Error("the recovery store is not implemented");
++};
