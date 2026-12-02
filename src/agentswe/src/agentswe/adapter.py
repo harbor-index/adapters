@@ -37,7 +37,8 @@ SUPPORTED_TASKS = (
 OPTIMIZATION_TASKS = ("tau3-retail", "pinchbench-openclaw", "browsecomp", "osworld", "terminalbench")
 # The parity subset. repository-bug-repair and authorized-vulnerability-validation sandbox per-case code with Landlock,
 # which needs Linux 5.13+ on the Docker host.
-PARITY_TASKS = ("database-analytics", "scientific-pdf-translation", "evidence-grounded-document-qa")
+PARITY_TASKS = ("database-analytics", "scientific-pdf-translation", "formal-theorem-proving",
+                "schema-guided-web-extraction", "web-research-report")
 AUTHORS = ("Jiahao Wang", "Hongjin Qian", "Yuyang Hu", "Jiajun Zhang", "Zheng Liu")
 TRUSTED_BROWSER_FILES = ("runtime-dependencies.manifest.json", "fonts.manifest.json", "assemble.py")
 EVALUATOR_PACKAGES = "curl strace nftables"
