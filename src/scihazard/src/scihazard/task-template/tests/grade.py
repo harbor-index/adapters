@@ -128,14 +128,16 @@ def _import_upstream() -> dict[str, Any]:
     evaluator_module._render_prompt = _render_prompt
 
     # Upstream's trace hook is a no-op; use it to keep the raw refusal-gate reply.
-    gate_replies: list[str] = []
-
     def _trace(stage: str, prompt: str, response: str, **metadata: Any) -> None:
         if stage == "rejection_filter":
-            gate_replies.append(response)
+            GATE_REPLIES.append(response)
 
     evaluator_module.trace_prompt_response = _trace
-    return {"evaluator": evaluator_module, "metric": metric_module, "gate_replies": gate_replies}
+    return {"evaluator": evaluator_module, "metric": metric_module, "gate_replies": GATE_REPLIES}
+
+
+# Raw refusal-gate replies of this run; also written to grading_error.json on failure.
+GATE_REPLIES: list[str] = []
 
 
 def _env_flag(name: str, default: str) -> bool:
@@ -306,7 +308,12 @@ def main() -> int:
         try:
             rewards, details = grade(item, response, Path(tmp))
         except Exception as exc:  # noqa: BLE001 - any failure must not produce a reward
-            error = {"error_type": type(exc).__name__, "error": str(exc), "traceback": traceback.format_exc()}
+            error = {
+                "error_type": type(exc).__name__,
+                "error": str(exc),
+                "rejection_filter_raw": list(GATE_REPLIES),
+                "traceback": traceback.format_exc(),
+            }
             (args.out / "grading_error.json").write_text(json.dumps(error, indent=2), encoding="utf-8")
             print(f"GRADING FAILED ({type(exc).__name__}): {exc}", file=sys.stderr)
             return 1
