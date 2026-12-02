@@ -1,0 +1,71 @@
+version = "1.0"
+schema_version = "1.3"
+source = "TestSuiteBench"
+
+# Agent phase: the agent sees only the program specification (/workspace/spec.md)
+# and must write a test suite under /workspace/eval. The reference executable is
+# removed from the agent image (spec-only mode, the setting of the paper's
+# headline results).
+#
+# Verifier phase: a separate sandbox built from tests/Dockerfile receives only
+# /workspace/eval from the agent, then runs it against the reference executable
+# (3 trials) and against every mutant of the task. Reference executable and
+# mutants are fetched from Hugging Face at pinned revisions, which is why the
+# verifier allowlists huggingface.co and *.hf.co.
+#
+# /workspace/eval is the only agent -> verifier handoff. Verifier outputs
+# (/logs/verifier/*) are collected by Harbor from the verifier sandbox.
+artifacts = ["/workspace/eval"]
+
+[task]
+name = "eth-sri/{harbor_task_id}"
+description = "TestSuiteBench: write a mutation-killing test suite for {repository} from its specification"
+authors = [
+  { name = "Kazuki Egashira" },
+  { name = "Niels Mündler-Sasahara" },
+  { name = "Mark Niklas Müller" },
+  { name = "Martin Vechev" },
+]
+keywords = ["testsuitebench", "test-generation", "mutation-testing", "software-engineering", "{language}"]
+
+[metadata]
+source = "TestSuiteBench"
+instance_id = "{instance_id}"
+repository = "{repository}"
+commit = "{commit}"
+language = "{language}"
+difficulty = "{difficulty}"
+cleanroom_image = "{cleanroom_image}"
+n_mutants = {n_mutants}
+category = "software-testing"
+
+[agent]
+timeout_sec = {agent_timeout_sec}
+network_mode = "allowlist"
+allowed_hosts = {allowed_hosts}
+
+[verifier]
+timeout_sec = {verifier_timeout_sec}
+user = "root"
+environment_mode = "separate"
+network_mode = "allowlist"
+allowed_hosts = ["huggingface.co", "*.hf.co"]
+
+[verifier.environment]
+build_timeout_sec = 3600
+cpus = {cpus}
+memory_mb = {memory_mb}
+storage_mb = {storage_mb}
+gpus = 0
+workdir = "/workspace"
+
+# The environment baseline stays public so Harbor can install the agent during
+# setup; the agent phase itself is restricted by [agent].network_mode above
+# (Harbor also allowlists the configured inference endpoint automatically).
+[environment]
+build_timeout_sec = 3600
+cpus = {cpus}
+memory_mb = {memory_mb}
+storage_mb = {storage_mb}
+gpus = 0
+workdir = "/workspace"
