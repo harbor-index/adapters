@@ -9,7 +9,7 @@
     "number_of_runs": null,
     "notes": null,
     "original_parity_repo": null,
-    "adapter_pr": [],
+    "adapter_pr": ["https://github.com/harbor-index/adapters/pull/76"],
     "dataset_pr": [],
     "parity_pr": [],
     "metrics": [
