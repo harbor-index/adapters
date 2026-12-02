@@ -3,7 +3,9 @@
 Port of ``programbench.eval.test_suite_eval`` (eth-sri/testsuitebench) to a
 single Harbor verifier container. Upstream starts a fresh container per
 executable under test; here every run restores a pristine copy of the cleanroom
-workspace instead, so all runs see the same starting state.
+workspace, the home directory and the scratch dirs (/tmp, /var/tmp, /dev/shm),
+and kills processes left behind by the previous run, so all runs see the same
+starting state.
 
 Scoring follows ``TestSuiteEvaluationResult`` exactly:
 
@@ -51,6 +53,8 @@ ASSETS = STATE / "assets"
 # Assets downloaded when the verifier image is built (evaluate.py --prefetch),
 # so grading itself runs with no network, like upstream's `--network none` eval.
 BAKED = Path("/opt/tsb/baked")
+HOME = Path(os.environ.get("HOME") or "/root")
+HOME_BASELINE = STATE / "home-baseline"
 WATCHDOG = TESTS_DIR / "pytest_watchdog.py"
 
 MAX_JUNIT_XML_BYTES = 16 * 1024 * 1024
@@ -281,8 +285,7 @@ def clear_dir(path: Path) -> None:
             child.unlink(missing_ok=True)
 
 
-def reset_tmp(baseline: set[str]) -> None:
-    tmp = Path("/tmp")
+def reset_tmp(baseline: set[str], tmp: Path = Path("/tmp")) -> None:
     for child in tmp.iterdir():
         if child.name in baseline:
             continue
@@ -293,6 +296,40 @@ def reset_tmp(baseline: set[str]) -> None:
                 child.unlink()
             except OSError:
                 pass
+
+
+def pid1_children() -> set[int]:
+    found = set()
+    for entry in Path("/proc").iterdir():
+        if entry.name.isdigit():
+            try:
+                if int((entry / "stat").read_text().rsplit(")", 1)[1].split()[1]) == 1:
+                    found.add(int(entry.name))
+            except (OSError, ValueError, IndexError):
+                pass
+    return found
+
+
+# Children of PID 1 that existed before grading started (the container's
+# keep-alive process, for example); kill_strays never touches them.
+BASELINE_PIDS: set[int] = set()
+
+
+def kill_strays() -> None:
+    """Kill processes a run left behind outside its process group: daemons that
+    double-forked or called setsid end up adopted by PID 1. Upstream gets this
+    for free by starting a fresh container per run. Processes Harbor execs into
+    the container have a parent outside it (PPID 0), so they are not touched."""
+    for _ in range(5):  # children of a killed orphan are adopted by PID 1 in turn
+        orphans = pid1_children() - BASELINE_PIDS - {os.getpid()}
+        if not orphans:
+            return
+        for pid in orphans:
+            try:
+                os.kill(pid, signal.SIGKILL)
+            except (ProcessLookupError, PermissionError):
+                pass
+        time.sleep(0.2)
 
 
 def task_purelib() -> str:
@@ -376,12 +413,30 @@ class Runner:
         self.run_timeout = int(meta.get("run_timeout_sec", 3600))
         self.subprocess_timeout = int(meta.get("subprocess_timeout_sec", 300))
         self.tmp_baseline = {p.name for p in Path("/tmp").iterdir()}
+        BASELINE_PIDS.update(pid1_children())
+        # Upstream runs every executable in a fresh container. Snapshot the
+        # home directory and the other scratch dirs once, and restore them
+        # before each run so no run sees state (configs, caches, histories)
+        # written by an earlier one.
+        self.scratch_baselines = {
+            d: {p.name for p in d.iterdir()} for d in (Path("/var/tmp"), Path("/dev/shm")) if d.is_dir()
+        }
+        HOME_BASELINE.parent.mkdir(parents=True, exist_ok=True)
+        shutil.rmtree(HOME_BASELINE, ignore_errors=True)
+        HOME_BASELINE.mkdir()
+        if HOME.is_dir():
+            subprocess.run(["cp", "-a", f"{HOME}/.", f"{HOME_BASELINE}/"], check=True)
         purelib = task_purelib()
         shutil.copy2(WATCHDOG, Path(purelib) / "pytest_watchdog.py")
 
     def prepare_workspace(self, binary: Path) -> None:
+        kill_strays()
         clear_dir(WORKSPACE)
         reset_tmp(self.tmp_baseline)
+        for scratch, baseline in self.scratch_baselines.items():
+            reset_tmp(baseline, scratch)
+        clear_dir(HOME)
+        subprocess.run(["cp", "-a", f"{HOME_BASELINE}/.", f"{HOME}/"], check=True)
         subprocess.run(["cp", "-a", f"{PRISTINE}/.", f"{WORKSPACE}/"], check=True)
         for stale in ("executable", "eval", "results.xml"):
             target = WORKSPACE / stale
@@ -449,6 +504,7 @@ class Runner:
                 raise StepError("run_tests_timeout", f"run.sh exceeded {self.run_timeout}s\n{tail}")
             finally:
                 kill_group(proc.pid)
+                kill_strays()
             save_log(save_as, ".out", output)
             tail = output.decode(errors="replace")[-4000:] if output else ""
             results_path = WORKSPACE / "eval" / "results.xml"
@@ -594,6 +650,10 @@ def main() -> int:
     clear_dir(SUBMISSION)
     if submitted.is_dir():
         subprocess.run(["cp", "-a", str(submitted), f"{SUBMISSION}/eval"], check=True)
+        # Files written by the agent in its container are root-owned there, but
+        # the artifact transfer can hand them over with the host user's uid.
+        # Restore root ownership so tests that list owners see what upstream sees.
+        subprocess.run(["chown", "-R", "-h", "0:0", f"{SUBMISSION}/eval"], check=False)
     if not (SUBMISSION / "eval" / "run.sh").is_file():
         log("No eval/run.sh was submitted; mutation score is 0.")
         write_outputs(
