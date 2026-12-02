@@ -1,0 +1,179 @@
+{
+  "scenario": {
+    "drones": 8,
+    "steps": 5,
+    "opponent": "unchanged native starter",
+    "simulator_revision": "a2d03f99e587af153ae0ac50fb94ba6272e4fff2",
+    "model_calls": 0,
+    "model_parity_tested": false
+  },
+  "policy_source_sha256": "64b1fb9180785a8f9fbeb446e3688fe924fe651c2b268a92b02faead2a93779f",
+  "reference_bundle_sha256": "ab3e96e7515a344028c6cd17616d426d1a975579a0794ab93ea943d784e35269",
+  "frozen_experimental_source_sha256": "938411201bbf1ec8a111b2cecf5508930a54f0a5a42eacfdb1fa75322a45c842",
+  "policy_comparison": "The frozen and Ruff-formatted packaged sources have identical Python syntax trees. Stock Harbor and direct native evaluation were repeated on the exact packaged source.",
+  "stock_harbor": {
+    "job_result_sha256": "706402c68ae767809b163e2fd9161d22371fba003482f42ee9a03454275bb539",
+    "oracle": 1,
+    "nop": 0,
+    "nop_status": "no_submission",
+    "verifier_sha256": {
+      "oracle": "cd96d30caa05798434c934f7057ab7a34f5af9507959a9bd80de3834a60aea37",
+      "nop": "b9b30df3722ee82afa02a56fae4d5613e62529076de19d5bc163cd5656e4e56b"
+    }
+  },
+  "scored_rounds": [
+    {
+      "seeds": [
+        4102,
+        4103
+      ],
+      "scores": {
+        "alpha": -37.0,
+        "beta": -37.0
+      },
+      "winner": "Tie"
+    },
+    {
+      "seeds": [
+        4104,
+        4105
+      ],
+      "scores": {
+        "alpha": -17.0,
+        "beta": -24.5
+      },
+      "winner": "alpha"
+    },
+    {
+      "seeds": [
+        4106,
+        4107
+      ],
+      "scores": {
+        "alpha": -18.5,
+        "beta": -18.5
+      },
+      "winner": "Tie"
+    }
+  ],
+  "direct_native": {
+    "report_sha256": "a946bf0082d6c48cc69e500741247c7b9befe2424548bf672c6f842d46134fd1",
+    "matched_player_episodes": 12,
+    "comparison_fields": [
+      "seed",
+      "player",
+      "score",
+      "steps_completed",
+      "decisions"
+    ]
+  },
+  "matched_message_replays": {
+    "4102": {
+      "all_sends": {
+        "starter": {
+          "physical_disconnection": 25,
+          "delivered": 4,
+          "protected_session": 11
+        },
+        "candidate": {
+          "physical_disconnection": 25,
+          "delivered": 4,
+          "protected_session": 11
+        }
+      },
+      "matched_by_turn_sender_destination": {
+        "same_failure_reason": 36,
+        "still_delivered": 4
+      },
+      "baseline_protected_sends": {
+        "same_failure_reason": 11
+      },
+      "score_change": 0.0
+    },
+    "4103": {
+      "all_sends": {
+        "starter": {
+          "physical_disconnection": 33,
+          "delivered": 2,
+          "protected_session": 5
+        },
+        "candidate": {
+          "physical_disconnection": 33,
+          "delivered": 2,
+          "protected_session": 5
+        }
+      },
+      "matched_by_turn_sender_destination": {
+        "same_failure_reason": 38,
+        "still_delivered": 2
+      },
+      "baseline_protected_sends": {
+        "same_failure_reason": 5
+      },
+      "score_change": 0.0
+    },
+    "4105": {
+      "all_sends": {
+        "starter": {
+          "delivered": 24,
+          "protected_session": 16
+        },
+        "candidate": {
+          "delivered": 39,
+          "traffic_filter": 1
+        }
+      },
+      "matched_by_turn_sender_destination": {
+        "still_delivered": 16,
+        "new_failure": 1,
+        "different_destination": 21,
+        "rescued": 2
+      },
+      "baseline_protected_sends": {
+        "different_destination": 14,
+        "rescued": 2
+      },
+      "score_change": 15.0
+    }
+  },
+  "replay_sha256": {
+    "startup-perimeter": "a5ffa931dcd4815e971d243de92f70e4ad577ba5b6abe9fde3716323e69c8f97",
+    "round-two-4105": "686cf1df586d4589c5eb4e3bc1a2c9284e6bce12dab2e691b5aa65e4e076fb80"
+  },
+  "independent_native_worlds": {
+    "development": {
+      "seeds_inclusive": [
+        33200,
+        33295
+      ],
+      "worlds": 96,
+      "improved": 1,
+      "tied": 87,
+      "worsened": 8,
+      "net_score_delta": -7.0,
+      "raw_sha256": "fa4c66cdf5d5f5a99cb50f1a2a75760dbf5d4105c47a3df1a79d1dada98c04b9"
+    },
+    "confirmation": {
+      "seeds_inclusive": [
+        34300,
+        34491
+      ],
+      "worlds": 192,
+      "improved": 4,
+      "tied": 177,
+      "worsened": 11,
+      "net_score_delta": -22.0,
+      "raw_sha256": "18abf3b6e78c02626504c9ea682e8eae09075a08e33df0e7b83fbad3cfc4f9e0"
+    }
+  },
+  "reproduction": "Generate the benchmark profile for --task-ids cyborg and select the generated dataset in run_codeclash.yaml. Run the stock oracle and nop agents with that job's verifier and the pinned native checkout. Additional native worlds use run_cyborg.evaluate_player with episode_idx = seed - 4100, eight drones and five steps.",
+  "world_4105_randomness": {
+    "first_difference_at_friendly_send": {
+      "step": 2,
+      "starter_outcome": "delivered",
+      "reference_outcome": "traffic_filter"
+    },
+    "observation": "The native random-number states agreed at dispatch and differed on return. Later message destinations changed. The score difference measures the full trajectories.",
+    "paired_trace_sha256": "8204207329c09066d3d50371dacc218e3a85b8dc4484f6ce8d14a6b1b0648dd6"
+  }
+}

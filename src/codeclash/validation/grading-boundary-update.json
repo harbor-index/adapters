@@ -1,0 +1,139 @@
+{
+  "schema_version": 1,
+  "upstream_commit": "f0694c64ecf6abfca2bc867bad2de9333fef5be8",
+  "inventory": "grading-boundary-inventory.json",
+  "complete_grading_isolation_verified": false,
+  "shared_changes": {
+    "native_round_logs": "The host stages bounded archives containing directories and regular files before native score replay. The contents still come from the native arena.",
+    "configured_benchmark_verifier": "Completed coordinator runs require a host-held receipt binding the trial configuration, task manifest, run ID and collected evidence digest. Generic smoke and standalone verification only check consistency unless the host verifier is explicitly configured."
+  },
+  "targeted_changes": {
+    "battlesnake": "Each submitted server runs in a separate disposable container. The native referee communicates through a per-player HTTP relay.",
+    "corewar": "The referee validates and scores the same frozen warrior.red bytes with the pinned native pMARS engine.",
+    "robotrumble": "The native validator selects frozen JavaScript or Python source and runs its self-match against the trusted referee engine. The same accepted bytes are used for scoring."
+  },
+  "remaining_arena_boundaries": {
+    "count": 18,
+    "by_inventory_class": {
+      "jvm_unrestricted_file_write_confirmed": [
+        "robocode"
+      ],
+      "native_child_executables": [
+        "chess",
+        "halite",
+        "halite2",
+        "halite3"
+      ],
+      "native_jvm_engine": [
+        "battlecode23",
+        "battlecode24"
+      ],
+      "native_python_codecontainer": [
+        "battlecode25"
+      ],
+      "python_pickle_workers": [
+        "bomberland",
+        "cyborg",
+        "scml"
+      ],
+      "python_same_process": [
+        "ants",
+        "bridge",
+        "figgie",
+        "gomoku",
+        "lightcycles",
+        "paintvolley"
+      ],
+      "shared_server_processes": [
+        "huskybench"
+      ]
+    },
+    "scope": "These arena execution boundaries remain open. Host-side evidence checks alone cannot establish how an arena produced a score. The three targeted changes also have limited validation scope."
+  },
+  "local_validation": {
+    "model_calls": 0,
+    "unit_tests_passed": 136,
+    "four_scripted_smoke_runs": {
+      "profile": "Reduced workload and scripted editor changes, using the configured host verifier.",
+      "accepted_evidence_sha256": {
+        "battlesnake": "6f6a3242a693da625dbdb1b73030c464597897058c9689221fd087f4503a8a4f",
+        "corewar": "883363cbbd1052782d6690a2e3334603a129f32be29d7f2e88beef7de64719ec",
+        "cyborg": "e32e4944dbb6dca8b4394cf330a9996c996049739b05bc645eda809137516d49",
+        "robotrumble": "8031f6b0b59b509a353bf465e400e8e58b5aae43dcc40e8fa8cff40befd361b5"
+      }
+    },
+    "three_fixed_opponent_benchmark_reruns": {
+      "rewards": {
+        "battlesnake": {
+          "oracle": 1,
+          "nop": 0
+        },
+        "corewar": {
+          "oracle": 1,
+          "nop": 0
+        },
+        "robotrumble": {
+          "oracle": 1,
+          "nop": 0
+        }
+      },
+      "job_result_sha256": "0234e48c93e2be2e31d87f577debaafbcf9b5210d2e1242ac55fea4e1b6b88a5"
+    },
+    "cyborg_local_regrade": "The real Harbor regrade CLI reproduced every diagnostic reward from the offline coordinator run and the untouched NOP reward of zero.",
+    "battlesnake_native_checks": {
+      "native_games": 9,
+      "native_scorer_replays": 3,
+      "remaining_owned_containers_after_interruption": 0,
+      "runner_summary_sha256": "35daa4175f015f882a37472feda9e272824c8e019a0f2f120aa4c803d8e90a95",
+      "interruption_receipt_sha256": "920d371a6d8a7429e34d738a85dbdd67a6968194e0ff3e0963566fd221df01b8"
+    },
+    "robotrumble_native_checks": {
+      "matching_fixture_verdicts": 10,
+      "paired_validation_sha256": "3f93533555d708b41cde3a12515f2175ad263d6ada54f26003b66b40a41f5486"
+    },
+    "earlier_full_suite": "competitive-oracle.json records 21 Oracle wins and 21 NOP zeros on the prior adapter. The focused reruns above cover the three changed arena implementations.",
+    "historical_round_log_check": {
+      "round": 1,
+      "arenas": 21,
+      "file_sets_and_content_digests_matched": true,
+      "files": 337,
+      "bytes": 78975530,
+      "replay_report_sha256": "325ca51e91ebfe1b0cbdf8de6436bc6130c39883589de1d94ef66eabbffcec2e"
+    },
+    "original_cli_offline_diagnostics": {
+      "runs_by_arena": {
+        "battlesnake": 2,
+        "corewar": 2
+      },
+      "native_rounds_including_baselines": 10,
+      "report_sha256": "d4faac990525f731529e0cf2272169aab4f40e61db814355641944141ca8ec92"
+    }
+  },
+  "real_model_parity": {
+    "status": "pending",
+    "arenas": [
+      "battlesnake",
+      "corewar"
+    ],
+    "planned_runs": 12,
+    "completed_runs": 0
+  },
+  "parity_arena_checks": {
+    "date": "2026-12-02",
+    "external_model_requests": 0,
+    "harbor_stock_rewards": {
+      "battlesnake": {
+        "oracle": 1,
+        "nop": 0
+      },
+      "corewar": {
+        "nop": 0,
+        "oracle": 1
+      }
+    },
+    "harbor_job_result_sha256": "99adc1b7c28c5bb9f5a65d42f17f061113aa4f57d0296b640c00455cc98b2e0f",
+    "original_cli_offline": "Both upstream fixtures completed baseline and one edit round. All eight player-round submissions were valid. Both runs cleaned up their containers.",
+    "original_cli_model_mode": "Both arenas completed a local test with scripted model responses and outbound sockets blocked. Each preserved the native score for a forfeited submission.",
+    "unit_tests_passed": 140
+  }
+}
