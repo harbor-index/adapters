@@ -4,7 +4,7 @@
     "agent": "claude-code@2.1.296",
     "model": "deepseek-v4-flash",
     "date": "2026-12-01",
-    "adapted_benchmark_size": 33,
+    "adapted_benchmark_size": 35,
     "parity_benchmark_size": 4,
     "number_of_runs": 3,
     "notes": "Parity subset: rod_expansion, pendulum_g, coupled_modes, airtrack_collision (dev instance of each task, interface level T0). A run is one trial of each of the 4 tasks; its score is the success rate (%) over the 4 tasks. Both sides: Claude Code 2.1.296 with the same CLI flags and environment (bypassPermissions; WebSearch, WebFetch, AskUserQuestion, EnterPlanMode, ExitPlanMode disallowed), the experiments' own wall-clock limits, on one 8 x RTX 4090 host with local Docker. Original side: EmbodiedLab 0.2.1 trial runner, agent container from parity/Dockerfile.agent, parity/run_original.sh. Harbor side: harbor 0.26.0, -e docker.",

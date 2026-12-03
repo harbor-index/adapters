@@ -7,11 +7,10 @@ a robot agent runs its own experiment in a physics-based laboratory (NVIDIA Isaa
 cannot look up: it operates a Franka arm through a Python API, reads the instruments through three cameras and
 submits a value with the evidence it recorded.
 
-- **Adapted:** 33 tasks, one per experiment, at interface level T0 (raw control), on one public dev instance each.
-  28 are determination experiments (a hidden quantity within a tolerance) and 5 are optimization experiments (the
+- **Adapted:** 35 tasks, one per experiment, at interface level T0 (raw control), on one public dev instance each.
+  30 are determination experiments (a hidden quantity within a tolerance) and 5 are optimization experiments (the
   best result the apparatus allows).
-- **Scope:** 33 of the 35 experiments. `lens_focal` and `optical_relay` join the dataset with their oracle replays
-  (see Notes & Caveats). Interface level T1 is not adapted.
+- **Scope:** all 35 experiments of the benchmark. Interface level T1 is not adapted.
 - **Reward:** 1 when the EmbodiedLab evaluator marks the task completed, else 0, so the mean reward is the success
   rate, the benchmark's headline metric. The verifier also writes the process score (0 to 1) to `details.json`.
 - **Hardware:** one RTX-class GPU with 24 GB per trial (Isaac Sim renders with RT cores).
@@ -48,7 +47,7 @@ used.
   compute while scoring (the active filter, the vibration absorber and the truss bridge) are computed when the task
   is generated and shipped with the verifier.
 - **Oracle from recorded runs.** `solution/` replays a recorded successful T0 run of the same instance through the
-  public API, call for call; only the episode id inside state and evidence ids is rewritten. The 33 recorded runs
+  public API, call for call; only the episode id inside state and evidence ids is rewritten. The 35 recorded runs
   (`embodiedlab-oracle-0.2.1.tar`) are not public, because each ends in the submitted answer of its task's
   instance; we provide the bundle to the Harbor team privately. `--oracle-bundle` takes it (a local path or a private
   https link) and checks its SHA-256 against `oracle.json`; without it the tasks are generated without their replay.
@@ -130,10 +129,10 @@ harbor run -d embodiedlab/embodiedlab -a <agent> -m <model>
 cd src/embodiedlab
 uv sync
 
-# all 33 tasks, without the oracle replays (clones EmbodiedLab v0.2.1)
+# all 35 tasks, without the oracle replays (clones EmbodiedLab v0.2.1)
 uv run embodiedlab --output-dir ../../datasets/embodiedlab
 
-# all 33 tasks with the oracle replays, from the privately provided bundle
+# all 35 tasks with the oracle replays, from the privately provided bundle
 uv run embodiedlab --output-dir ../../datasets/embodiedlab --oracle-bundle /path/to/embodiedlab-oracle-0.2.1.tar
 
 # the parity subset
@@ -149,8 +148,7 @@ scripts/build_image.sh ../../datasets/embodiedlab-image
 
 Options: `--limit N`, `--overwrite`, `--task-ids` (task names or experiment ids), `--split full|parity`,
 `--source-dir`, `--oracle-bundle`, `--oracle-dir`, `--image` (the image reference written into the tasks; use a
-registry reference for cloud sandboxes), `--image-context`, `--cache-dir`, `--all-experiments` (also generate
-`lens_focal` and `optical_relay`, which have no oracle replay yet).
+registry reference for cloud sandboxes), `--image-context`, `--cache-dir`.
 
 ## Comparison with Original Benchmark (Parity)
 
@@ -165,7 +163,7 @@ the four tasks. Claude Code got the same flags and environment on both sides: `b
 
 | Agent | Model | Metric | Runs | Dataset Size | Original (mean ± SEM) | Harbor (mean ± SEM) |
 |-------|-------|--------|------|--------------|-----------------------|---------------------|
-| claude-code@2.1.296 | deepseek-v4-flash | Success rate (%) | 3 | 4 of 33 (12.1%) | 66.67 ± 22.05 | 58.33 ± 8.33 |
+| claude-code@2.1.296 | deepseek-v4-flash | Success rate (%) | 3 | 4 of 35 (11.4%) | 66.67 ± 22.05 | 58.33 ± 8.33 |
 
 Per-run scores: original 75, 100, 25; Harbor 75, 50, 50. Per task (successful trials out of 3):
 
@@ -180,7 +178,7 @@ Every Harbor run scores within the range of the original runs, and per task the 
 three trials: the adapter reproduces the original benchmark. Both sides ran on an 8 × RTX 4090 server with local
 Docker. Trajectories, verifier outputs and per-run results:
 [harborframework/parity-experiments#340](https://huggingface.co/datasets/harborframework/parity-experiments/discussions/340),
-files at [Leo-Zheng/embodiedlab-parity-experiments@aea8675](https://huggingface.co/datasets/Leo-Zheng/embodiedlab-parity-experiments/tree/aea8675cff7d749ec39e41c85e2afd3591181b72/adapters/embodiedlab).
+files at [Leo-Zheng/embodiedlab-parity-experiments@43f60aa](https://huggingface.co/datasets/Leo-Zheng/embodiedlab-parity-experiments/tree/43f60aae176eaf9384485c393b76002494d2286f/adapters/embodiedlab).
 
 Original side (EmbodiedLab 0.2.1; the agent container is built from `parity/Dockerfile.agent`):
 
@@ -204,19 +202,18 @@ harbor run -p datasets/embodiedlab-parity -e docker -n 1 -a claude-code -m anthr
 
 ## Notes & Caveats
 
-- **`lens_focal` and `optical_relay`.** They join the dataset with their oracle replays, which are recorded from the
-  experiments' reference controllers. `--all-experiments` generates both tasks now, without an oracle.
 - **One instance per experiment.** The original benchmark draws a new instance per seed. Each task uses the dev seed
   of its oracle run (`[metadata].seed`); the hidden values of that instance are in the verifier only.
 - **Oracle provenance.** Each oracle replays a successful T0 run of the same instance: for 29 experiments a run an
-  agent produced in our T0 evaluation, for `active_filter`, `fiber_coupling`, `vibration_absorber` and
-  `truss_bridge` a run of the experiment's reference controller through the same T0 interface. Every replay is
-  validated on 0.2.1. A replay issues the same calls with the same arguments, including the calls the run got
-  refused, and is scored by the unchanged
-  evaluator. Where the recording client had timed out on a call that the simulator still carried out, the replay waits
-  for the simulated time the recorded run had advanced, and a command refused as based on a stale robot state is sent
-  once more with the current state id. In `reaction_yield` one such call, a robot motion, is restored into the
-  recording, recomputed with the agent's own deterministic trajectory code from the state the previous call returned.
+  agent produced in our T0 evaluation, for `active_filter`, `fiber_coupling`, `vibration_absorber`, `truss_bridge` and
+  `lens_focal` a run of the experiment's reference controller through the same T0 interface, and for `optical_relay` a
+  scripted T0 run that sets the lens and screen positions from the instance's lens data. Every replay is validated on
+  0.2.1. A replay issues the same calls with the same arguments, including the calls the run got refused, and is
+  scored by the unchanged evaluator. Where the recording client had timed out on a call that the simulator still
+  carried out, the replay waits for the simulated time the recorded run had advanced, and a command refused as based
+  on a stale robot state is sent once more with the current state id. In `reaction_yield` one such call, a robot
+  motion, is restored into the recording, recomputed with the agent's own deterministic trajectory code from the state
+  the previous call returned.
 - **T1 not adapted.** T1 adds SAM3 segmentation and cuRobo motion planning, which run as separate GPU services.
 - **The image is large** (about 35 GB, Isaac Sim). Cloud sandboxes need it in a registry they can pull and enough
   disk for it.

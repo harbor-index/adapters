@@ -30,8 +30,6 @@ def main() -> None:
                         help="where the image's build context is written (default: <output-dir>-image)")
     parser.add_argument("--cache-dir", type=Path,
                         help="clones, downloads and reference optima (default: ~/.cache/harbor-embodiedlab)")
-    parser.add_argument("--all-experiments", action="store_true",
-                        help="also generate the experiments that have no oracle replay (see README)")
     args = parser.parse_args()
     try:
         tasks = EmbodiedLabAdapter(**vars(args)).run()

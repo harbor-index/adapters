@@ -105,7 +105,7 @@ class EmbodiedLabAdapter:
     def __init__(self, output_dir: Path, limit: int | None = None, overwrite: bool = False,
                  task_ids: list[str] | None = None, split: str = "full", source_dir: Path | None = None,
                  source_ref: str = SOURCE_REF, oracle_dir: Path | None = None, image: str | None = None,
-                 image_context: Path | None = None, cache_dir: Path | None = None, all_experiments: bool = False,
+                 image_context: Path | None = None, cache_dir: Path | None = None,
                  oracle_bundle: str | None = None):
         self.output_dir = Path(output_dir).resolve()
         self.limit = limit
@@ -120,7 +120,6 @@ class EmbodiedLabAdapter:
         self.image_context = (Path(image_context) if image_context
                               else self.output_dir.parent / f"{self.output_dir.name}-image").resolve()
         self.cache_dir = Path(cache_dir or Path.home() / ".cache" / "harbor-embodiedlab").resolve()
-        self.all_experiments = all_experiments
         self.index = json.loads(ORACLE_INDEX.read_text())
 
     # -- inputs --------------------------------------------------------------------------------------------------
@@ -184,11 +183,8 @@ class EmbodiedLabAdapter:
     # -- selection -----------------------------------------------------------------------------------------------
 
     def _adapted(self, table: dict) -> list[str]:
-        """The experiments of the adapted benchmark, in table order: those with a validated oracle replay (all 35
-        with --all-experiments)."""
+        """The experiments of the adapted benchmark, in table order: those with a validated oracle replay (all 35)."""
         ordered = sorted(table, key=lambda e: table[e]["number"])
-        if self.all_experiments:
-            return ordered
         return [e for e in ordered if e in self.index["experiments"]]
 
     def _selected(self, adapted: list[str]) -> list[str]:

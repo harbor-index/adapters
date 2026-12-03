@@ -2,7 +2,7 @@
   "benchmark_version": "0.2.1",
   "bundle": {
     "name": "embodiedlab-oracle-0.2.1.tar",
-    "sha256": "be10f57a44ab1578cd63623bb237bfcf86851bdca509edbed54f9eb83f0ffd52"
+    "sha256": "9f82e3ec15553ae586fff5fb927518cadf937ef5a9cf6480cfd2c31afd196867"
   },
   "experiments": {
     "active_filter": {
@@ -94,6 +94,18 @@
       "instance_id": "inst-334b508d84015e43482e660b",
       "calls": 1180,
       "sha256": "db1729ff7380a5bd055e2ce567f914915c46bd28903f206cb17e490441642cca"
+    },
+    "lens_focal": {
+      "seed": 0,
+      "instance_id": "inst-afe5f427251e210d0e73f89b",
+      "calls": 1393,
+      "sha256": "d02c8f7ed390a7b50ebe7f99e0300e04fe77794a63466e26fa28382fbcd6c7c2"
+    },
+    "optical_relay": {
+      "seed": 0,
+      "instance_id": "inst-d0a48d3d659b8d380c5dc7f8",
+      "calls": 965,
+      "sha256": "21af06af022623d12831c3caec3068f6e24b9851ae407fdd00269d48eebd9271"
     },
     "pendulum_g": {
       "seed": 2,
