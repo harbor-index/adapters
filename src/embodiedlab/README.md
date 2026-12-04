@@ -101,7 +101,14 @@ src/embodiedlab/
 
 ## Run Evaluation / Harness
 
-Generate the tasks and build the image first (see Usage). Then, from the adapters repository root:
+From the registry (after publication):
+
+```bash
+harbor run -d embodiedlab/embodiedlab -a <agent> -m <model>
+```
+
+From locally generated tasks (generate the tasks and build the image first, see Usage), from the adapters repository
+root:
 
 ```bash
 # oracle (default in the config)
@@ -117,11 +124,7 @@ harbor run -p datasets/embodiedlab -e docker -n 1 -a oracle -t embodiedlab/hooke
 harbor run -p datasets/embodiedlab -e daytona -a <agent> -m <model>
 ```
 
-Each trial uses one GPU; on a local Docker host run one trial per GPU. After publication:
-
-```bash
-harbor run -d embodiedlab/embodiedlab -a <agent> -m <model>
-```
+Each trial uses one GPU; on a local Docker host run one trial per GPU.
 
 ## Usage: Create Task Directories
 
