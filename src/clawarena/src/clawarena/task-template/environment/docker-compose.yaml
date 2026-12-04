@@ -1,0 +1,24 @@
+services:
+  main:
+    volumes:
+      - workspace:/app
+    depends_on:
+      quizmaster:
+        condition: service_healthy
+
+  quizmaster:
+    build:
+      context: ./quizmaster
+    volumes:
+      - workspace:/ws/{task_id}
+    expose:
+      - "8000"
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=2)"]
+      interval: 2s
+      timeout: 5s
+      retries: 60
+      start_period: 5s
+
+volumes:
+  workspace:

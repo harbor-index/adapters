@@ -1,0 +1,42 @@
+# Refer to https://harborframework.com/docs/task-format for more details.
+
+schema_version = "1.0"
+
+[task]
+name = "aiming-lab/clawarena__{task_id}"
+description = "ClawArena scenario {task_id}: a multi-turn conversation with an AI assistant over a changing workspace ({n_rounds} rounds)."
+
+# From the benchmark's BibTeX citation (arXiv:2604.04202).
+authors = [
+    { name = "Haonian Ji" },
+    { name = "Kaiwen Xiong" },
+    { name = "Siwei Han" },
+    { name = "Peng Xia" },
+    { name = "Shi Qiu" },
+    { name = "Yiyang Zhou" },
+    { name = "Jiaqi Liu" },
+    { name = "Jinlong Li" },
+    { name = "Bingzhou Li" },
+    { name = "Zeyu Zheng" },
+    { name = "Cihang Xie" },
+    { name = "Huaxiu Yao" },
+]
+
+keywords = ["clawarena", "multi-turn", "multi-session", "personalization", "dynamic-updates"]
+
+[metadata]
+category = "personal-assistant"
+
+[verifier]
+# Closes the conversation (unanswered messages get "") and reads upstream's per-round results.
+timeout_sec = 3600.0
+
+[agent]
+# Whole scenario: {n_rounds} rounds, each a full agent turn.
+timeout_sec = 10800.0
+
+[environment]
+build_timeout_sec = 1800.0
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240
