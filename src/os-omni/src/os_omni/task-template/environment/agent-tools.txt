@@ -1,0 +1,18 @@
+The benchmark desktop is inside a Linux VM. /workspace is the controller
+container, not the guest filesystem. Complete the instruction in the GUI.
+
+Take a screenshot (and inspect the resulting image with your image tool):
+    os-omni-computer screenshot --output /workspace/screen.png
+
+Execute a GUI action in the original OS-Omni runtime format:
+    os-omni-computer action '{"type":"tap","target":[500,300]}'
+
+Run a Python file in the guest (for example, pyautogui GUI interactions):
+    os-omni-computer python /workspace/actions.py --timeout 30
+
+Run a shell file inside the guest:
+    os-omni-computer bash /workspace/commands.sh --timeout 30
+
+Screenshots deliberately omit the accessibility tree. These CLI helpers are a
+development interface. A run with them is not equivalent to an upstream model's
+GUI agent and must not be reported as a parity experiment.
