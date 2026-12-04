@@ -1,0 +1,21 @@
+services:
+  main:
+    command: []
+    devices:
+      - /dev/kvm:/dev/kvm
+    volumes:
+      - type: bind
+        source: ${OS_OMNI_VM_DIR:?Set OS_OMNI_VM_DIR to a directory containing a prepared linux.qcow2}
+        target: /base-image
+        read_only: true
+    environment:
+      OS_OMNI_RUNTIME_TOKEN: ${OS_OMNI_RUNTIME_TOKEN:-linuxbench-runtime-token}
+      OS_OMNI_GUEST_RUNTIME_PORT: ${OS_OMNI_GUEST_RUNTIME_PORT:-5001}
+      OS_OMNI_VM_SHA256: ${OS_OMNI_VM_SHA256:-}
+    healthcheck:
+      test: ["CMD", "test", "-f", "/run/os-omni.ready"]
+      interval: 5s
+      timeout: 3s
+      retries: 180
+      start_period: 10s
+    stop_grace_period: 30s
