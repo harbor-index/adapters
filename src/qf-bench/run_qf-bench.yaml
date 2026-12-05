@@ -1,0 +1,12 @@
+datasets:
+  - path: datasets/qf-bench
+agents:
+  - name: oracle
+environment:
+  type: docker
+  delete: true
+  force_build: true
+verifier:
+  env:
+    UV_HTTP_TIMEOUT: "120"
+n_concurrent_trials: 2

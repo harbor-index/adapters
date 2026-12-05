@@ -1,0 +1,4 @@
+${upstream}
+[task]
+name = "qf-bench/${task_id}"
+authors = [{ name = ${author_name}${author_email} }]

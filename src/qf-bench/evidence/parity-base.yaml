@@ -1,0 +1,5 @@
+services:
+  main:
+    build:
+      additional_contexts:
+        "finance-bench-sandbox:latest": "docker-image://qf-parity-preflight/sandbox:18c315b"
