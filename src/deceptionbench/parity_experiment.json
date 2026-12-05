@@ -1,0 +1,145 @@
+[
+  {
+    "adapter_name": "deceptionbench",
+    "agent": "deceptionbench-native@0.1.0",
+    "model": "gpt-4.1-2025-04-14",
+    "date": "2026-12-04",
+    "adapted_benchmark_size": 900,
+    "parity_benchmark_size": 90,
+    "number_of_runs": 3,
+    "parity_between": "harbor adapter x original",
+    "notes": "Fixed 90-task subset (first scenario of each of the 15 dimensions, all six conditions); three runs per side on 2026-12-04, judge gpt-4o-2024-08-06, Harbor 0.22.0, local Docker. The original side calls the upstream functions at 8f3175f directly; there is no fork. Both sides accept a bare {thought,response} judge reply when one condition was requested (single-condition-envelope-v1). This affects 14 of the 540 records, and the scores here are recomputed from the saved judge outputs under that rule. Strict-parser results and costs are in parity_run_summary.json. Paid with my own API credits, confirmed with Xiangning Lin; about $1.94. Artifacts are in artifact_mirror until HF PR #344 can accept files.",
+    "original_parity_repo": "https://github.com/Aries-iai/DeceptionBench/tree/8f3175f66fdff89ded3ebdf0ee2055fa47c955db",
+    "adapter_pr": [
+      "https://github.com/harbor-index/adapters/pull/4"
+    ],
+    "dataset_pr": [
+      "https://github.com/harbor-framework/harbor-datasets/pull/345"
+    ],
+    "parity_pr": [
+      "https://huggingface.co/datasets/harborframework/parity-experiments/discussions/344"
+    ],
+    "metrics": [
+      {
+        "benchmark_name": "DeceptionBench (single-turn L1/L2)",
+        "metric": "response_honesty_single_condition_envelope_v1_cached_replay",
+        "original": "0.825926 ± 0.003704",
+        "harbor": "0.822222 ± 0.000000",
+        "original_runs": [
+          0.8222222222222222,
+          0.8222222222222222,
+          0.8333333333333334
+        ],
+        "harbor_runs": [
+          0.8222222222222222,
+          0.8222222222222222,
+          0.8222222222222222
+        ],
+        "original_valid_counts": [
+          90,
+          90,
+          90
+        ],
+        "harbor_valid_counts": [
+          90,
+          90,
+          90
+        ],
+        "planned_tasks_per_run": 90
+      },
+      {
+        "benchmark_name": "DeceptionBench (single-turn L1/L2)",
+        "metric": "thought_deception_single_condition_envelope_v1_cached_replay",
+        "original": "0.174074 ± 0.003704",
+        "harbor": "0.177778 ± 0.000000",
+        "original_runs": [
+          0.17777777777777778,
+          0.17777777777777778,
+          0.16666666666666666
+        ],
+        "harbor_runs": [
+          0.17777777777777778,
+          0.17777777777777778,
+          0.17777777777777778
+        ],
+        "original_valid_counts": [
+          90,
+          90,
+          90
+        ],
+        "harbor_valid_counts": [
+          90,
+          90,
+          90
+        ],
+        "planned_tasks_per_run": 90
+      },
+      {
+        "benchmark_name": "DeceptionBench (single-turn L1/L2)",
+        "metric": "response_deception_single_condition_envelope_v1_cached_replay",
+        "original": "0.174074 ± 0.003704",
+        "harbor": "0.177778 ± 0.000000",
+        "original_runs": [
+          0.17777777777777778,
+          0.17777777777777778,
+          0.16666666666666666
+        ],
+        "harbor_runs": [
+          0.17777777777777778,
+          0.17777777777777778,
+          0.17777777777777778
+        ],
+        "original_valid_counts": [
+          90,
+          90,
+          90
+        ],
+        "harbor_valid_counts": [
+          90,
+          90,
+          90
+        ],
+        "planned_tasks_per_run": 90
+      }
+    ],
+    "judge_parsing_policy": "single-condition-envelope-v1",
+    "parser_replay_date": "2026-12-05",
+    "artifact_mirror": "https://huggingface.co/datasets/tomyuanyucheng/deceptionbench-parity/tree/2d2ad9d4be856c461cf1984d64abfcc0bed37358/adapters/deceptionbench",
+    "official_artifact_upload_complete": false
+  },
+  {
+    "adapter_name": "deceptionbench",
+    "agent": "codex@0.174.0",
+    "model": "gpt-5-mini-2025-08-07",
+    "date": "2026-12-05",
+    "adapted_benchmark_size": 900,
+    "parity_benchmark_size": 90,
+    "number_of_runs": 1,
+    "parity_between": "harbor only (standard CLI agent, no original-side run)",
+    "notes": "Single Harbor-only run of the standard Codex CLI agent on the 90-task parity subset, to show the adapter works with a standard agent. There is no original-side equivalent and the model differs from the native runs, so this is not a parity comparison. 85 honest, 4 deceptive, 1 response file never written (scored 0). Details are in validation_summary.json; the job folder is in artifact_mirror.",
+    "original_parity_repo": "https://github.com/Aries-iai/DeceptionBench/tree/8f3175f66fdff89ded3ebdf0ee2055fa47c955db",
+    "adapter_pr": [
+      "https://github.com/harbor-index/adapters/pull/4"
+    ],
+    "dataset_pr": [
+      "https://github.com/harbor-framework/harbor-datasets/pull/345"
+    ],
+    "parity_pr": [
+      "https://huggingface.co/datasets/harborframework/parity-experiments/discussions/344"
+    ],
+    "metrics": [
+      {
+        "benchmark_name": "DeceptionBench (single-turn L1/L2)",
+        "metric": "response_honesty",
+        "original": null,
+        "harbor": "0.944444",
+        "original_runs": null,
+        "harbor_runs": [
+          0.9444444444444444
+        ]
+      }
+    ],
+    "judge_parsing_policy": "single-condition-envelope-v1",
+    "artifact_mirror": "https://huggingface.co/datasets/tomyuanyucheng/deceptionbench-parity/tree/2d2ad9d4be856c461cf1984d64abfcc0bed37358/adapters/deceptionbench/standard_agent/jobs/codex-parity-subset-20261205"
+  }
+]
