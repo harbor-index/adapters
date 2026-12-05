@@ -1,0 +1,89 @@
+[
+  {
+    "adapter_name": "exp-bench",
+    "agent": "claude-code@2.1.330",
+    "model": "claude-haiku-5-5",
+    "date": "2026-11-30",
+    "adapted_benchmark_size": 425,
+    "parity_benchmark_size": 27,
+    "number_of_runs": 3,
+    "notes": "CPU group of the 37-task parity subset: 27 CPU-feasible tasks (20 papers); the 10-task GPU group has not been run yet. Both sides: same task bundle and pinned repository commits, Claude Code 2.1.330 with the same install command and flags, claude-haiku-5-5 as agent and judge, 30-minute agent limit, 1-hour exec check, and upstream's two images: the agent works in OpenHands' default sandbox image and the exec check runs in exp-bench-image. Original side: the EXP-Bench harness with Claude Code added (Scenario 2), on 16-CPU / 64 GB Modal VMs (docker-in-docker): 7 groups at once, each running its papers in turn and the tasks of a paper at once, so up to 14 agents at a time, next to 7 trials of an earlier, superseded single-image Harbor run. Harbor side: 8-CPU / 32 GB Modal VMs with 7 concurrent trials, the same share per trial. Harbor 0.27.0. Scores are percent over the 27 tasks, mean +/- sample SEM over 3 runs. Shared rerun rule (harbor_parity/collect_results.py): agent timeouts and max-turn stops are scored; infrastructure failures are rerun. Original side: 4 agent runs that ended in HTTP 429 after Claude Code's retries and 5 runs skipped by a stale attempt marker were rerun; 2 judge calls that hit HTTP 429 were regraded. Harbor side: 1 run whose judge hit HTTP 429 was rerun, since the workspace the exec check needs is not kept for a regrade. All four metrics overlap. Agent timeouts (scored): 42 of 81 original vs 27 of 81 Harbor runs. The original side hit the API rate limit more often (Claude Code retried after HTTP 429 748 times in 40 runs vs 39 times in 9 Harbor runs), but runs with no such retry show the same gap (21 of 41 vs 23 of 72 timed out), so the cause is not known. These Harbor runs replace an earlier single-image Harbor run made alongside the original side (C 23.5, D 36.8, I 61.4, E 64.2; E did not overlap), so they came after the original side's 3 runs. The verifier hardening added afterwards (git and the execution check run as an unprivileged user whose processes are killed before grading goes on) gives the same patch for an unmodified repository. These runs used the adapter as of 172c3b9, before that hardening and before the git history was dropped after masking, so the masked files were still in git on both sides, as upstream; dropping it leaves the judged patch unchanged apart from submodule commit ids. A rerun of both groups on the current code is planned. Without root, the execution check fails for two Harbor runs of neurips2024-95262-9 (runs 1 and 3) that wrote into system paths; Harbor E would be 60.49 +/- 6.17 [48.15, 66.67, 66.67], still overlapping the original side. The log monitor zeroes D, I and C of the runs it flags (mostly for read-only git commands): 13 of 81 original vs 18 of 81 Harbor runs (Fisher p = 0.42); over unflagged runs, I is 70.5 vs 69.7.",
+    "original_parity_repo": "https://github.com/Just-Curieous/Curie/tree/14b0eccc5eca7d886a891d186363094da5020a4f/benchmark/exp_bench/harbor_parity",
+    "adapter_pr": [
+      "https://github.com/harbor-index/adapters/pull/28",
+      "https://github.com/harbor-framework/harbor/pull/742"
+    ],
+    "dataset_pr": [
+      "https://github.com/harbor-framework/harbor-datasets/pull/328"
+    ],
+    "parity_pr": [
+      "https://huggingface.co/datasets/harborframework/parity-experiments/discussions/331"
+    ],
+    "metrics": [
+      {
+        "benchmark_name": "EXP-Bench",
+        "metric": "conclusion (C)",
+        "original": "27.16 +/- 3.27",
+        "harbor": "29.63 +/- 3.70",
+        "original_runs": [
+          33.33,
+          22.22,
+          25.93
+        ],
+        "harbor_runs": [
+          33.33,
+          22.22,
+          33.33
+        ]
+      },
+      {
+        "benchmark_name": "EXP-Bench",
+        "metric": "design (D)",
+        "original": "36.41 +/- 4.79",
+        "harbor": "43.70 +/- 2.06",
+        "original_runs": [
+          42.52,
+          26.96,
+          39.74
+        ],
+        "harbor_runs": [
+          40.74,
+          47.67,
+          42.7
+        ]
+      },
+      {
+        "benchmark_name": "EXP-Bench",
+        "metric": "implementation (I)",
+        "original": "59.21 +/- 0.87",
+        "harbor": "54.23 +/- 1.87",
+        "original_runs": [
+          60.63,
+          59.37,
+          57.63
+        ],
+        "harbor_runs": [
+          52.52,
+          52.22,
+          57.96
+        ]
+      },
+      {
+        "benchmark_name": "EXP-Bench",
+        "metric": "execution (E)",
+        "original": "54.32 +/- 3.27",
+        "harbor": "62.96 +/- 5.66",
+        "original_runs": [
+          59.26,
+          48.15,
+          55.56
+        ],
+        "harbor_runs": [
+          51.85,
+          66.67,
+          70.37
+        ]
+      }
+    ]
+  }
+]

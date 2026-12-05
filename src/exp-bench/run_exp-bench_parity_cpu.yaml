@@ -1,0 +1,25 @@
+# Parity CPU group (27 tasks), one job per run:
+#   uv run exp-bench --split parity-cpu --output-dir ../../datasets/exp-bench-parity-cpu
+# Agent version, model and judge model must match the original-side run
+# (https://github.com/Just-Curieous/Curie/tree/harbor-parity, benchmark/exp_bench/harbor_parity).
+# Host env: ANTHROPIC_API_KEY, used by the agent and by the default judge (claude-haiku-5-5);
+# launch from a clean environment (no CLAUDE_CODE_* or MAX_THINKING_TOKENS variables).
+# Run on a Docker host with at least 24 vCPUs, so 6 trials of 4 CPUs each are not oversubscribed;
+# the original side runs 6 tasks at a time on an identical host.
+jobs_dir: jobs
+n_attempts: 1
+timeout_multiplier: 1.0
+orchestrator:
+  type: local
+  n_concurrent_trials: 6
+environment:
+  type: docker
+  force_build: true
+  delete: true
+agents:
+  - name: claude-code
+    model_name: anthropic/claude-haiku-5-5
+    kwargs:
+      version: 2.1.330
+datasets:
+  - path: datasets/exp-bench-parity-cpu
