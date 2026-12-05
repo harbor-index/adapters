@@ -20,20 +20,20 @@
       {
         "split": "lite-v0.1",
         "adapted_benchmark_size": 51,
-        "parity_benchmark_size": 0,
-        "parity_sampling_rate": 0.0,
-        "registry_benchmark_size": 0,
+        "parity_benchmark_size": 12,
+        "parity_sampling_rate": 0.2353,
+        "registry_benchmark_size": 51,
         "added_agents": [
           "None"
         ],
         "parity_matching_agents": [
-          "None"
+          "claude-code@2.1.333+us.anthropic.claude-haiku-5-5"
         ],
         "parity_unmatching_agents": [
           "None"
         ],
-        "parity_costs": "$0",
-        "notes": "All 51 tasks use frozen Python batch predictions, protected test labels and native error metrics; privileged reference outputs provide the known-answer oracle. Formal model parity and registry publication are pending."
+        "parity_costs": null,
+        "notes": "All 51 tasks use frozen Python batch predictions, protected test labels and native error metrics; privileged reference outputs provide the known-answer oracle. Parity: 12-task subset, 9 runs per side, mean improvability."
       }
     ]
   }

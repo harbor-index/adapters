@@ -1,0 +1,52 @@
+[
+  {
+    "adapter_name": "tabarena",
+    "agent": "claude-code@2.1.333",
+    "model": "us.anthropic.claude-haiku-5-5",
+    "date": "2026-12-04",
+    "adapted_benchmark_size": 51,
+    "parity_benchmark_size": 12,
+    "number_of_runs": 9,
+    "notes": "Claude Haiku 5.5 via Amazon Bedrock (us-east-1) on both sides; Harbor 0.26.0, Modal. 9 runs per side. Parity subset: 12 of 51 TabArena-Lite tasks (5 binary, 3 multiclass, 4 regression; random.Random(42) per problem type; --split parity). Agent limits identical on both sides: 3600 s, 2 CPU, 4 GiB, no web tools. Metric: per-run mean improvability over the subset, (error - best) / error x 100, with best = best published TabArena-v0.1 default-config error on that fold (scripts/tabarena_v01_fold0_defaults.csv); failed submissions imputed with the default RandomForest error (none were needed: all 216 trials scored). Original side: TabArena's OpenMLTaskWrapper data and split, ExternalSystemModel.fit_custom, experiment_runner.evaluate. Per-dataset native errors are in the parity upload.",
+    "original_parity_repo": "https://github.com/joebaumann/tabarena/tree/harbor-parity",
+    "adapter_pr": [
+      "https://github.com/harbor-index/adapters/pull/9"
+    ],
+    "dataset_pr": [
+      "TODO: harbor-datasets PR link"
+    ],
+    "parity_pr": [
+      "TODO: parity-experiments discussion link"
+    ],
+    "metrics": [
+      {
+        "benchmark_name": "TabArena-Lite v0.1",
+        "metric": "mean improvability (%)",
+        "original": "3.7298 ± 0.3679",
+        "harbor": "3.6397 ± 0.3884",
+        "original_runs": [
+          3.9231,
+          2.9792,
+          4.6001,
+          3.8867,
+          5.5626,
+          4.3783,
+          1.9684,
+          3.7555,
+          2.5141
+        ],
+        "harbor_runs": [
+          2.4983,
+          4.0543,
+          2.5807,
+          3.6436,
+          5.3556,
+          2.0877,
+          3.6946,
+          5.3398,
+          3.5032
+        ]
+      }
+    ]
+  }
+]
