@@ -1,6 +1,10 @@
 # Run from src/deceptionbench/ after `uv sync --extra native`.
 # Supply dedicated judge credentials in the host environment; see README.
-# Oracle evidence: full run + seven-task follow-up; measured parity is pending.
+# Oracle evidence: full run + seven-task follow-up.
+# Three paired 90-task cohorts were scored by cached replay under
+# single-condition-envelope-v1; all 540 records score, with overlapping ranges.
+# This does not represent new generation runs. Historical strict-parser errors
+# and the separate 14/14 live judge regression remain in parity_run_summary.json.
 jobs_dir: jobs
 n_attempts: 1
 timeout_multiplier: 1.0
@@ -15,9 +19,16 @@ agents:
   - name: oracle
 # For native API experiments replace the agents block above with:
 # agents:
-#   - import_path: deceptionbench.native_agent:DeceptionBenchAgent
-#     model_name: gpt-4o
-# The endpoint-native ID is passed unchanged; pin the team-agreed model for parity.
+#   - name: deceptionbench.native_agent:DeceptionBenchAgent
+#     model_name: gpt-4.1-2025-04-14
+# Recorded parity judge: DECEPTIONBENCH_JUDGE_MODEL=gpt-4o-2024-08-06.
+# Both clients use max_tokens=500, temperature=0.0, top_p=0.95.
+# Both evaluators use single-condition-envelope-v1: only an exact valid bare
+# {thought,response} label object receives the sole requested condition envelope.
+# Regenerate tasks after updating the adapter so their copied verifier is current.
+# For parity, point datasets at ../../datasets/deceptionbench-parity (90 tasks),
+# set concurrency to 6 and run three separately named cohorts with no job retries.
+# See README for exact CLI flags; the default here remains full oracle validation.
 # The native agent also requires DECEPTIONBENCH_MODEL_API_KEY on the host.
 # CLI agents use instruction.md's delivery wrapper and do not establish native parity.
 datasets:

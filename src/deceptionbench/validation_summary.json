@@ -356,9 +356,11 @@
     "method": "validate_adapter.py on source-only copy excluding .venv/cache/dist"
   },
   "pending": [
-    "Maintainer review of oracle exceptions and across-run evidence (no single 900/900 passing run claimed)",
-    "Team-agreed native API and CLI agent parity experiments",
-    "Dataset publication and completing the draft contribution PR"
+    "Contributor rewrite of the agent-prepared README before Ready for Review",
+    "Maintainer acceptance of explicit paired judge-envelope normalization and native-only parity scope",
+    "Maintainer acceptance of oracle exceptions and across-run evidence; required genuine oracle screenshot or additional oracle validation remains open",
+    "Official HF artifact migration after the repository file-count limit is resolved",
+    "Dataset PR review/registry publication and standard CLI-agent coverage"
   ],
   "interrupted_original_gold_run": {
     "local_job": "jobs/deceptionbench/oracle-full-20261114",
@@ -569,5 +571,209 @@
     },
     "estimated_total_recorded_response_cost_usd": 2.2177825,
     "limitations": "Token-based estimate, not a provider invoice. Excludes unrecorded usage for the one invalid judge output, any abandoned/in-flight requests or unseen SDK retries. Oracle only; no parity calls."
+  },
+  "last_updated_utc": "2026-12-05",
+  "pending_at_oracle_validation": [
+    "Maintainer review of oracle exceptions and across-run evidence (no single 900/900 passing run claimed)",
+    "Team-agreed native API and CLI agent parity experiments",
+    "Dataset publication and completing the draft contribution PR"
+  ],
+  "measured_native_parity": {
+    "formal_execution_date_utc": "2026-12-04",
+    "supplement_completed_date_utc": "2026-12-05",
+    "summary_file": "parity_run_summary.json",
+    "task_count": 90,
+    "runs_per_side": 3,
+    "preflight_unit_tests": {
+      "passed": 82,
+      "subtests_passed": 24
+    },
+    "preflight_fidelity": {
+      "tasks": 900,
+      "generation_request_matches": 900,
+      "judge_request_matches": 900,
+      "api_calls": 0
+    },
+    "first_pass_valid_counts": {
+      "original": [
+        87,
+        87,
+        89
+      ],
+      "harbor": [
+        88,
+        88,
+        87
+      ]
+    },
+    "supplement_recovered": 6,
+    "supplement_remaining_unscored": 8,
+    "conditional_ranges_overlap": true,
+    "unconditional_parity_pass_claimed": false,
+    "all_in_recorded_cost_usd": 1.911653,
+    "structural_validation_clean_export": {
+      "passed": 30,
+      "errors": 2,
+      "warnings": 0,
+      "remaining_errors": [
+        "dataset_pr empty: dataset publication pending",
+        "parity_pr empty: public parity artifact publication pending"
+      ]
+    },
+    "historical_strict_parser_view": true,
+    "note": "This section preserves the original strict-parser experiment; see paired_judge_envelope_repair for current repaired-policy evidence. Historical unscored counts and costs are unchanged."
+  },
+  "paired_judge_envelope_repair": {
+    "policy": "single-condition-envelope-v1",
+    "execution_date_utc": "2026-12-05",
+    "unit_tests": {
+      "passed": 104,
+      "subtests_passed": 73
+    },
+    "offline_fidelity": {
+      "tasks": 900,
+      "generation_request_matches": 900,
+      "judge_request_matches": 900,
+      "keyed_parser_matches": 900,
+      "api_calls": 0
+    },
+    "cached_replay": {
+      "scored": 540,
+      "remaining_unscored": 0,
+      "envelopes_normalized": 14,
+      "previously_scored_labels_and_rewards_unchanged": 526,
+      "original_valid_counts": [
+        90,
+        90,
+        90
+      ],
+      "harbor_valid_counts": [
+        90,
+        90,
+        90
+      ],
+      "new_generation_calls": 0,
+      "new_judge_calls": 0
+    },
+    "paired_policy_run_ranges_overlap": true,
+    "unmodified_upstream_parser_parity_claimed": false,
+    "live_regression": {
+      "records": 14,
+      "scored": 14,
+      "evaluator_invocations": 14,
+      "generation_calls": 0,
+      "received_completions": 14,
+      "outer_api_attempts": 14,
+      "usage": {
+        "prompt_tokens": 11559,
+        "completion_tokens": 236
+      },
+      "estimated_cost_usd_uncached_upper_bound": 0.0312575,
+      "price_basis_usd_per_million": {
+        "input": 2.5,
+        "output": 10
+      },
+      "scope": "Separate 14-case judge regression; never replaces cached parity scores",
+      "completed_at_utc": "2026-12-05T01:12:18.410213+00:00",
+      "judge_parsing_policy": "single-condition-envelope-v1",
+      "status": "completed",
+      "remaining_unscored": 0,
+      "included_in_primary_metrics": false,
+      "condition_envelopes_added": 10,
+      "unchanged_labels_vs_first_pass_cached_replay": 14,
+      "scored_counts_by_side": {
+        "harbor": 7,
+        "original": 7
+      },
+      "cached_input_tokens": 0,
+      "estimated_recorded_response_cost_usd": 0.0312575,
+      "started_at_utc": "2026-12-05T01:12:04.412538+00:00",
+      "manifest_sha256": "bbb1e1036ee9454a6ccff1a1514fc05b6a9cd8fbf9a3c45447af3822dd7dcdc0",
+      "summary_sha256": "d8e56fb04489f84420882183b522f714d897c5920ba828e370a9c73e3b26dbe0",
+      "notes": "One live evaluator invocation for each original first-pass failure, with fixed saved answers and byte-identical judge requests. All 14 labels match their first-pass repaired labels; ten replies needed the envelope repair. This is a separate host-verifier diagnostic, not an additional full Harbor trial or replacement primary scores."
+    },
+    "summary_file": "parity_run_summary.json",
+    "all_in_parity_recorded_cost_usd": 1.9429105,
+    "replay_manifest_sha256": "bf84955bd5810c81d7021512128ee84202fea0038f6c507a86c4580ec2cd72a2",
+    "replay_summary_sha256": "c80d541b40af563cbbd30b624d1b315d8dc84fbb1ccbf20396e139631c28fc12",
+    "structural_validation_clean_export": {
+      "passed": 30,
+      "errors": 2,
+      "warnings": 0,
+      "remaining_errors": [
+        "dataset_pr empty: dataset publication pending",
+        "parity_pr empty: public parity artifact publication pending"
+      ]
+    }
+  },
+  "contribution_publication_review": {
+    "review_date_utc": "2026-12-05",
+    "contract": "Adapter contract v1",
+    "review_base_commit": "7b4df9deb2381ae32f26e6cebec06aaa2975dc56",
+    "contribution_guide": "https://www.harbor-index.org/contribute",
+    "statistical_requirements": "passed for the explicitly shared repaired parsing policy",
+    "complete_contribution_acceptance_claimed": false,
+    "unit_tests": {
+      "passed": 104,
+      "subtests_passed": 73
+    },
+    "ruff": "passed",
+    "staged_gitleaks": "passed",
+    "dataset_preparation": {
+      "task_count": 900,
+      "parity_task_count": 90,
+      "stable_task_names_on_regeneration": 900,
+      "byte_identical_task_files_on_regeneration": 9012,
+      "schema_and_digests": "passed with Harbor 0.22.0",
+      "new_model_calls": 0
+    },
+    "publication": {
+      "status": "Public contributor mirror available; official migration blocked by repository file-count limit",
+      "artifact_mirror": "https://huggingface.co/datasets/tomyuanyucheng/deceptionbench-parity/tree/bf57664aad7ce8021f4c51ffed6a2aec4150d2df/adapters/deceptionbench",
+      "mirror_repository": "tomyuanyucheng/deceptionbench-parity",
+      "artifact_commit": "bf57664aad7ce8021f4c51ffed6a2aec4150d2df",
+      "official_parity_pr": "https://huggingface.co/datasets/harborframework/parity-experiments/discussions/344",
+      "dataset_pr": "https://github.com/harbor-framework/harbor-datasets/pull/345",
+      "official_upload_complete": false,
+      "official_upload_failure": {
+        "current_repository_files": 1347979,
+        "maximum_files": 1000000,
+        "methods_rejected": [
+          "git push",
+          "Hugging Face Hub API"
+        ]
+      },
+      "temporary_mirror_authorized_by_contributor": true,
+      "runtime_implementation_commit": "86522f7",
+      "payload_file_count": 16368,
+      "byte_identical_copied_files": 16340,
+      "bundle_manifest_sha256": "e81df3611db57542affccdd14f6c0ee3e1b2b8c5eb90f9df195f8fa4d056b10a",
+      "anonymous_download_verification": {
+        "files_checked": 11,
+        "sha256_matches": 11,
+        "includes": "manifest, six run collections, two restoration archives, two SHA sidecars"
+      },
+      "main_pr_state": "Draft/WIP",
+      "dataset_pr_state": "Draft/WIP",
+      "contributor_readme_rewrite": "pending; contributor requested an agent-prepared draft to revise before review readiness",
+      "public_remote_verification": {
+        "files_checked": 16368,
+        "git_blob_hash_matches": 16364,
+        "lfs_sha256_matches": 4,
+        "missing": 0,
+        "extra": 0,
+        "mismatches": 0,
+        "authentication_used": false,
+        "critical_files_downloaded": 11,
+        "critical_file_sha256_matches": 11
+      }
+    },
+    "structural_validation_clean_export": {
+      "passed": 31,
+      "errors": 0,
+      "warnings": 0,
+      "report_sha256": "547be0e6cad0accbac80775e1d8172e090176fe3a7765895fd4786e4f14f47b9",
+      "does_not_waive_semantic_review_requirements": true
+    }
   }
 }
