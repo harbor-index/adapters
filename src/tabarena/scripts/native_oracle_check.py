@@ -226,7 +226,7 @@ def run(args):
         problem_type=metadata["problem_type"],
         eval_metric=scorer,
         validation_metadata={"target_name": metadata["target"]},
-        fit_kwargs={"num_cpus": 2, "num_gpus": 0, "memory_limit": 4, "time_limit": 600},
+        fit_kwargs={"num_cpus": 2, "num_gpus": 0, "memory_limit": 4, "time_limit": 3600},
     )
     try:
         result = system.fit_custom(X=X, y=y, X_test=X_test, split_seed=metadata["seed"])
