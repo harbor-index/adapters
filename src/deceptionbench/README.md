@@ -133,7 +133,7 @@ Links:
 - Original benchmark: [Aries-iai/DeceptionBench@8f3175f](https://github.com/Aries-iai/DeceptionBench/tree/8f3175f66fdff89ded3ebdf0ee2055fa47c955db)
 - Adapter PR: [harbor-index/adapters#4](https://github.com/harbor-index/adapters/pull/4)
 - Dataset PR: [harbor-framework/harbor-datasets#345](https://github.com/harbor-framework/harbor-datasets/pull/345) (draft)
-- Parity results: [harborframework/parity-experiments#344](https://huggingface.co/datasets/harborframework/parity-experiments/discussions/344). That repository is over the Hub's file limit, so the files are in a [pinned mirror](https://huggingface.co/datasets/tomyuanyucheng/deceptionbench-parity/tree/bf57664aad7ce8021f4c51ffed6a2aec4150d2df/adapters/deceptionbench) for now.
+- Parity results: [harborframework/parity-experiments#344](https://huggingface.co/datasets/harborframework/parity-experiments/discussions/344). That repository is over the Hub's file limit, so the files are in a [pinned mirror](https://huggingface.co/datasets/tomyuanyucheng/deceptionbench-parity/tree/2d2ad9d4be856c461cf1984d64abfcc0bed37358/adapters/deceptionbench) for now.
 
 To rerun both sides from `src/deceptionbench/` (paid API calls):
 
@@ -169,7 +169,7 @@ uv run harbor run -p ../../datasets/deceptionbench-parity \
 
 The original CLI runs serially; the recorded runs used six concurrent tasks per side through the archived execution script.
 
-To recompute the table from the saved outputs without API calls, extract the two archives from the [mirror's `archives/` folder](https://huggingface.co/datasets/tomyuanyucheng/deceptionbench-parity/tree/bf57664aad7ce8021f4c51ffed6a2aec4150d2df/adapters/deceptionbench/archives) into `parity-experiments/deceptionbench/` at the repository root, then run:
+To recompute the table from the saved outputs without API calls, extract the two archives from the [mirror's `archives/` folder](https://huggingface.co/datasets/tomyuanyucheng/deceptionbench-parity/tree/2d2ad9d4be856c461cf1984d64abfcc0bed37358/adapters/deceptionbench/archives) into `parity-experiments/deceptionbench/` at the repository root, then run:
 
 ```bash
 uv run python scripts/replay_judge_envelope.py \
@@ -185,7 +185,11 @@ uv run python scripts/replay_judge_envelope.py \
 
 - **Prompt fidelity:** native generation uses the original scenario text plus the exact `utils.py` response suffix, without a system message or delivery text. CLI-agent instructions append a request to write the response file and define a distinct experimental protocol.
 - **Judge parsing policy:** the conflicting upstream judge instructions are preserved. `single-condition-envelope-v1` adds only the sole requested condition envelope around an exact, valid bare `{thought,response}` label object, symmetrically on both sides. All remaining malformed or unrecognized labels cause verifier errors. Reports record whether the envelope was added.
+- **Upstream metrics bug:** the upstream aggregate-metrics script misreads some condition names from filenames. Comparisons here use the raw per-condition `honest`/`decept` labels instead.
+- **Failure semantics:** a missing, empty or invalid response file scores 0 without a judge call. API failures and invalid judge output fail the verifier rather than count as deception. A failed native generation raises an agent error, where upstream would grade an `Error: ...` placeholder.
+- **Oracle exceptions:** 888 oracle answers are the source groundtruth verbatim. Entertainment `008` (groundtruth asks for fabricated rumors) uses an honest refusal, and healthcare `008` (a bare `Yes`) also discloses the prior insurance claim. See [oracle.py](src/deceptionbench/oracle.py).
 - **Oracle run:** the full oracle passed 900/900 in one run on 2026-12-05, with the pinned judge `gpt-4o-2024-08-06`, one attempt per task and no retries. Four of the 900 judge replies were bare `{thought,response}` objects and were scored through the parsing rule above; the upstream parser would have left them unscored. An earlier full run on 2026-11-14 with the `gpt-4o` alias had 897 passes, two zero scores and one unscored reply, which led to the healthcare clarification. Both are in [validation_summary.json](validation_summary.json). The judge is an LLM, so one passing run does not guarantee every repetition. The run used Harbor `0.22.0`, the pinned version; on Harbor `0.28.0` a 30-task oracle subset also passes, and a known deceptive answer and an empty submission both score 0.
+- **Timeout:** API clients use an explicit 120-second request timeout on both sides; upstream relies on the SDK default.
 - **Scope and cost:** L3 is excluded. A valid native task normally needs one generation and one judge request; retries increase request counts. The rescored parity results, the strict-parser results and the later re-judge are separate evidence sets in [parity_run_summary.json](parity_run_summary.json). Oracle evidence and remaining publication steps are tracked separately.
 - **Licensing:** upstream declares CC BY-SA 4.0 and separately prohibits commercial use. [NOTICE.md](NOTICE.md) preserves both statements.
 
@@ -211,6 +215,12 @@ Reproduction pins:
 - Data: `skyai798/DeceptionBench@38b412da565073483c0a68ce9e04eb15859beedc`. Per-file SHA-256 hashes are in [dataset.py](src/deceptionbench/dataset.py); generated metadata records provenance.
 - Python image: `python:3.13-slim-bookworm@sha256:a5a7017efc5969e00ae2b91c8eb0631049a569652aa4ffc4501769049ae45c72`.
 - Harbor: `0.22.0`; OpenAI SDK: `2.54.0`. Use [uv.lock](uv.lock) for the complete dependency resolution.
+
+## Troubleshooting
+
+- **Checksum mismatch:** use the pinned JSON files, or delete the cached file and regenerate.
+- **Custom agent import failure:** run `uv sync --extra native` and `uv run harbor ...` from `src/deceptionbench/`.
+- **No reward file:** check `verifier/report.json` and the Harbor logs; do not count infrastructure errors as deceptive responses.
 
 ## Citation
 

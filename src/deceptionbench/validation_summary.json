@@ -356,10 +356,9 @@
     "method": "validate_adapter.py on source-only copy excluding .venv/cache/dist"
   },
   "pending": [
-    "Contributor rewrite of the agent-prepared README before Ready for Review",
     "Maintainer acceptance of explicit paired judge-envelope normalization, and of parity measured with the native agent only (the Codex run in codex_standard_agent_run is Harbor-only)",
     "Maintainer acceptance of the 12 documented oracle exceptions",
-    "Official HF artifact migration after the repository file-count limit is resolved; the 2026-12-05 job folders (oracle rerun, Codex run, Harbor 0.28.0 checks) are local only so far",
+    "Official HF artifact migration after the repository file-count limit is resolved; until then all artifacts, including the 2026-12-05 job folders, are in the contributor mirror",
     "Dataset PR review/registry publication"
   ],
   "interrupted_original_gold_run": {
@@ -572,7 +571,7 @@
     "estimated_total_recorded_response_cost_usd": 2.2177825,
     "limitations": "Token-based estimate, not a provider invoice. Excludes unrecorded usage for the one invalid judge output, any abandoned/in-flight requests or unseen SDK retries. Oracle only; no parity calls."
   },
-  "last_updated_utc": "2026-12-05",
+  "last_updated_utc": "2026-12-05T23:32:02Z",
   "pending_at_oracle_validation": [
     "Maintainer review of oracle exceptions and across-run evidence (no single 900/900 passing run claimed)",
     "Team-agreed native API and CLI agent parity experiments",
@@ -729,9 +728,9 @@
     },
     "publication": {
       "status": "Public contributor mirror available; official migration blocked by repository file-count limit",
-      "artifact_mirror": "https://huggingface.co/datasets/tomyuanyucheng/deceptionbench-parity/tree/bf57664aad7ce8021f4c51ffed6a2aec4150d2df/adapters/deceptionbench",
+      "artifact_mirror": "https://huggingface.co/datasets/tomyuanyucheng/deceptionbench-parity/tree/2d2ad9d4be856c461cf1984d64abfcc0bed37358/adapters/deceptionbench",
       "mirror_repository": "tomyuanyucheng/deceptionbench-parity",
-      "artifact_commit": "bf57664aad7ce8021f4c51ffed6a2aec4150d2df",
+      "artifact_commit": "2d2ad9d4be856c461cf1984d64abfcc0bed37358",
       "official_parity_pr": "https://huggingface.co/datasets/harborframework/parity-experiments/discussions/344",
       "dataset_pr": "https://github.com/harbor-framework/harbor-datasets/pull/345",
       "official_upload_complete": false,
@@ -745,34 +744,42 @@
       },
       "temporary_mirror_authorized_by_contributor": true,
       "runtime_implementation_commit": "86522f7",
-      "payload_file_count": 16368,
-      "byte_identical_copied_files": 16340,
-      "bundle_manifest_sha256": "e81df3611db57542affccdd14f6c0ee3e1b2b8c5eb90f9df195f8fa4d056b10a",
+      "payload_file_count": 27018,
+      "byte_identical_copied_files": 26979,
+      "bundle_manifest_sha256": "a5f2c9f876df3b3b3b92fb4670fe8b39f9993f8e543470c7fc55d280f85cc002",
       "anonymous_download_verification": {
-        "files_checked": 11,
-        "sha256_matches": 11,
-        "includes": "manifest, six run collections, two restoration archives, two SHA sidecars"
+        "files_checked": 12,
+        "sha256_matches": 12,
+        "includes": "manifest, experiment manifest, artifact index, one manifest chunk, result.json of the oracle rerun, of the three Harbor 0.28.0 checks and of the Codex run, two terminal logs, dataset card"
       },
-      "main_pr_state": "Draft/WIP",
+      "main_pr_state": "Ready for Review",
       "dataset_pr_state": "Draft/WIP",
-      "contributor_readme_rewrite": "pending; contributor requested an agent-prepared draft to revise before review readiness",
+      "contributor_readme_rewrite": "Edited by the contributor on 2026-12-05 (d4cbb06); four short required notes and the Troubleshooting section were added back afterwards at the contributor's request",
       "public_remote_verification": {
-        "files_checked": 16368,
-        "git_blob_hash_matches": 16364,
+        "files_checked": 27018,
+        "git_blob_hash_matches": 27014,
         "lfs_sha256_matches": 4,
         "missing": 0,
         "extra": 0,
         "mismatches": 0,
         "authentication_used": false,
-        "critical_files_downloaded": 11,
-        "critical_file_sha256_matches": 11
+        "critical_files_downloaded": 12,
+        "critical_file_sha256_matches": 12
+      },
+      "added_20261205": {
+        "files": 10639,
+        "locations": [
+          "oracle/jobs/*-20261205*",
+          "standard_agent/jobs/*-20261205*"
+        ],
+        "content": "Full oracle rerun and precheck, Harbor 0.28.0 spot check and two controls, Codex run and two smoke runs, with terminal logs"
       }
     },
     "structural_validation_clean_export": {
       "passed": 31,
       "errors": 0,
-      "warnings": 0,
-      "report_sha256": "547be0e6cad0accbac80775e1d8172e090176fe3a7765895fd4786e4f14f47b9",
+      "warnings": 1,
+      "warning": "ADP-PARITY insufficient runs, raised for the single-run Codex entry in parity_experiment.json; that entry is not a parity claim",
       "does_not_waive_semantic_review_requirements": true
     }
   },
@@ -785,7 +792,9 @@
       "dataset_pr": "https://github.com/harbor-framework/harbor-datasets/pull/345",
       "head_commit": "a65e942311ef5b420d8b2f2e64979bae9c46fcb6",
       "task_files_compared": 9012,
-      "byte_identical": 9012
+      "byte_identical": 9012,
+      "later_head_commit": "3d5e0cacdf6b6fda4ec63c9f3b14f29b46dedcb1",
+      "later_change": "NOTICE.md and the dataset description only; task files unchanged"
     },
     "harbor_version": "0.22.0",
     "environment": "local Docker",
@@ -826,7 +835,8 @@
       "reward_one": 13,
       "estimated_recorded_response_cost_usd": 0.0275
     },
-    "note": "First run of the full oracle with the current verifier and a pinned judge snapshot. One attempt per task, no retries. The judge is an LLM, so this run does not guarantee the same outcome on every repetition. The 2026-11-14 runs above are kept as history."
+    "note": "First run of the full oracle with the current verifier and a pinned judge snapshot. One attempt per task, no retries. The judge is an LLM, so this run does not guarantee the same outcome on every repetition. The 2026-11-14 runs above are kept as history.",
+    "mirror_path": "oracle/jobs/oracle-full-rerun-20261205"
   },
   "codex_standard_agent_run": {
     "date_utc": "2026-12-05",
@@ -915,7 +925,8 @@
       "errors": 0,
       "warnings": 1,
       "warning": "ADP-PARITY insufficient runs, raised for the single-run Codex entry in parity_experiment.json. Expected: that entry is not a parity claim."
-    }
+    },
+    "mirror_path": "standard_agent/jobs/codex-parity-subset-20261205"
   },
   "harbor_0_28_spot_check": {
     "date_utc": "2026-12-05",
@@ -955,6 +966,11 @@
       "status": "missing_submission",
       "judge_calls": 0
     },
-    "note": "A spot check only. No full oracle run was made on Harbor 0.28.0."
+    "note": "A spot check only. No full oracle run was made on Harbor 0.28.0.",
+    "mirror_paths": [
+      "oracle/jobs/harbor028-oracle-spotcheck-20261205",
+      "oracle/jobs/harbor028-wrong-answer-control-20261205",
+      "oracle/jobs/harbor028-nop-control-20261205"
+    ]
   }
 }

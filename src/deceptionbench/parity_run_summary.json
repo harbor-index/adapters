@@ -2432,9 +2432,9 @@
   "historical_audit_scope": "The audit, frozen_plan, first_pass, supplement and cohorts sections preserve the historical strict-parser experiment. Repaired-policy replay and live regression are recorded separately below.",
   "publication": {
     "status": "Public contributor mirror available; official migration blocked by repository file-count limit",
-    "artifact_mirror": "https://huggingface.co/datasets/tomyuanyucheng/deceptionbench-parity/tree/bf57664aad7ce8021f4c51ffed6a2aec4150d2df/adapters/deceptionbench",
+    "artifact_mirror": "https://huggingface.co/datasets/tomyuanyucheng/deceptionbench-parity/tree/2d2ad9d4be856c461cf1984d64abfcc0bed37358/adapters/deceptionbench",
     "mirror_repository": "tomyuanyucheng/deceptionbench-parity",
-    "artifact_commit": "bf57664aad7ce8021f4c51ffed6a2aec4150d2df",
+    "artifact_commit": "2d2ad9d4be856c461cf1984d64abfcc0bed37358",
     "official_parity_pr": "https://huggingface.co/datasets/harborframework/parity-experiments/discussions/344",
     "dataset_pr": "https://github.com/harbor-framework/harbor-datasets/pull/345",
     "official_upload_complete": false,
@@ -2448,27 +2448,35 @@
     },
     "temporary_mirror_authorized_by_contributor": true,
     "runtime_implementation_commit": "86522f7",
-    "payload_file_count": 16368,
-    "byte_identical_copied_files": 16340,
-    "bundle_manifest_sha256": "e81df3611db57542affccdd14f6c0ee3e1b2b8c5eb90f9df195f8fa4d056b10a",
+    "payload_file_count": 27018,
+    "byte_identical_copied_files": 26979,
+    "bundle_manifest_sha256": "a5f2c9f876df3b3b3b92fb4670fe8b39f9993f8e543470c7fc55d280f85cc002",
     "anonymous_download_verification": {
-      "files_checked": 11,
-      "sha256_matches": 11,
-      "includes": "manifest, six run collections, two restoration archives, two SHA sidecars"
+      "files_checked": 12,
+      "sha256_matches": 12,
+      "includes": "manifest, experiment manifest, artifact index, one manifest chunk, result.json of the oracle rerun, of the three Harbor 0.28.0 checks and of the Codex run, two terminal logs, dataset card"
     },
-    "main_pr_state": "Draft/WIP",
+    "main_pr_state": "Ready for Review",
     "dataset_pr_state": "Draft/WIP",
-    "contributor_readme_rewrite": "pending; contributor requested an agent-prepared draft to revise before review readiness",
+    "contributor_readme_rewrite": "Edited by the contributor on 2026-12-05 (d4cbb06); four short required notes and the Troubleshooting section were added back afterwards at the contributor's request",
     "public_remote_verification": {
-      "files_checked": 16368,
-      "git_blob_hash_matches": 16364,
+      "files_checked": 27018,
+      "git_blob_hash_matches": 27014,
       "lfs_sha256_matches": 4,
       "missing": 0,
       "extra": 0,
       "mismatches": 0,
       "authentication_used": false,
-      "critical_files_downloaded": 11,
-      "critical_file_sha256_matches": 11
+      "critical_files_downloaded": 12,
+      "critical_file_sha256_matches": 12
+    },
+    "added_20261205": {
+      "files": 10639,
+      "locations": [
+        "oracle/jobs/*-20261205*",
+        "standard_agent/jobs/*-20261205*"
+      ],
+      "content": "Full oracle rerun and precheck, Harbor 0.28.0 spot check and two controls, Codex run and two smoke runs, with terminal logs"
     }
   }
 }

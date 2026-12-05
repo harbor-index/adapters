@@ -104,7 +104,7 @@
     ],
     "judge_parsing_policy": "single-condition-envelope-v1",
     "parser_replay_date": "2026-12-05",
-    "artifact_mirror": "https://huggingface.co/datasets/tomyuanyucheng/deceptionbench-parity/tree/bf57664aad7ce8021f4c51ffed6a2aec4150d2df/adapters/deceptionbench",
+    "artifact_mirror": "https://huggingface.co/datasets/tomyuanyucheng/deceptionbench-parity/tree/2d2ad9d4be856c461cf1984d64abfcc0bed37358/adapters/deceptionbench",
     "official_artifact_upload_complete": false
   },
   {
@@ -116,7 +116,7 @@
     "parity_benchmark_size": 90,
     "number_of_runs": 1,
     "parity_between": "harbor only (standard CLI agent, no original-side run)",
-    "notes": "Single Harbor-only run of the standard Codex CLI agent on the 90-task parity subset, to show the adapter works with a standard agent. There is no original-side equivalent and the model differs from the native runs, so this is not a parity comparison. 85 honest, 4 deceptive, 1 response file never written (scored 0). Details are in validation_summary.json; the job folder is not in the mirror yet.",
+    "notes": "Single Harbor-only run of the standard Codex CLI agent on the 90-task parity subset, to show the adapter works with a standard agent. There is no original-side equivalent and the model differs from the native runs, so this is not a parity comparison. 85 honest, 4 deceptive, 1 response file never written (scored 0). Details are in validation_summary.json; the job folder is in artifact_mirror.",
     "original_parity_repo": "https://github.com/Aries-iai/DeceptionBench/tree/8f3175f66fdff89ded3ebdf0ee2055fa47c955db",
     "adapter_pr": [
       "https://github.com/harbor-index/adapters/pull/4"
@@ -139,6 +139,7 @@
         ]
       }
     ],
-    "judge_parsing_policy": "single-condition-envelope-v1"
+    "judge_parsing_policy": "single-condition-envelope-v1",
+    "artifact_mirror": "https://huggingface.co/datasets/tomyuanyucheng/deceptionbench-parity/tree/2d2ad9d4be856c461cf1984d64abfcc0bed37358/adapters/deceptionbench/standard_agent/jobs/codex-parity-subset-20261205"
   }
 ]
