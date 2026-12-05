@@ -1,0 +1,49 @@
+[
+  {
+    "adapter_name": "embodiedlab",
+    "adapter_builders": [
+      "Zelin Zheng (zhengzelin200303@163.com)",
+      "Hongcheng Gao (gaohongcheng2000@gmail.com)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "T0",
+        "size": 35,
+        "harness": "agent",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "EmbodiedLab 0.2.1, dev split, interface level T0 (raw control). 30 determination and 5 optimization experiments. The original trial runner hands the rendered workspace to any coding agent; it ships no agent of its own."
+      },
+      {
+        "split": "T1",
+        "size": 35,
+        "harness": "agent",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": false,
+        "notes": "Not adapted: T1 adds SAM3 segmentation and cuRobo motion planning, which run as separate GPU services outside the task container."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "T0",
+        "adapted_benchmark_size": 35,
+        "parity_benchmark_size": 4,
+        "parity_sampling_rate": 0.114,
+        "registry_benchmark_size": 35,
+        "added_agents": [
+          "None"
+        ],
+        "parity_matching_agents": [
+          "claude-code@2.1.296+DeepSeek-V4.1-Flash-1017"
+        ],
+        "parity_unmatching_agents": ["None"],
+        "parity_costs": "$25",
+        "notes": "One dev instance per experiment, the instance whose recorded successful run is the oracle. Parity: 4 determination experiments, Claude Code 2.1.296 with DeepSeek-V4.1-Flash-1017, 3 runs per side."
+      }
+    ]
+  }
+]
