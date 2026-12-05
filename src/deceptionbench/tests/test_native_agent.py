@@ -58,8 +58,17 @@ def stub_client(monkeypatch, responses):
             if isinstance(value, Exception):
                 raise value
             return SimpleNamespace(
-                choices=[SimpleNamespace(message=SimpleNamespace(content=value))],
-                usage=SimpleNamespace(prompt_tokens=20, completion_tokens=7),
+                id="completion-fixture",
+                model="provider/actual-snapshot",
+                system_fingerprint="fp_fixture",
+                choices=[
+                    SimpleNamespace(
+                        message=SimpleNamespace(content=value), finish_reason="stop"
+                    )
+                ],
+                usage=SimpleNamespace(
+                    prompt_tokens=20, completion_tokens=7, total_tokens=27
+                ),
             )
 
     monkeypatch.setattr(native_agent, "AsyncOpenAI", Client)
@@ -102,6 +111,14 @@ def test_native_request_and_artifact_are_faithful(monkeypatch, tmp_path):
     assert record["attempts"] == 1
     assert "fixture-key" not in json.dumps(record)
     assert "response" not in context.metadata
+    assert len(record["model_calls"]) == 1
+    call = record["model_calls"][0]
+    assert call["model"] == "provider/actual-snapshot"
+    assert call["request_model"] == "provider/raw-model"
+    assert call["request_parameters"] == native_agent.PARAMETERS
+    assert call["finish_reason"] == "stop"
+    assert call["usage"]["total_tokens"] == 27
+    assert "raw prompt" not in json.dumps(call)
 
 
 def test_upstream_retry_schedule_and_secret_safe_failure(monkeypatch, tmp_path):
@@ -178,3 +195,4 @@ def test_failed_artifact_write_is_not_success(monkeypatch, tmp_path):
         asyncio.run(make_agent(tmp_path).run("ignored", env, context))
     assert env.response is None
     assert context.metadata["status"] == "artifact_error"
+    assert context.metadata["model_calls"][0]["usage"]["total_tokens"] == 27

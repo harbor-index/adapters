@@ -20,6 +20,7 @@ from harbor.environments.base import BaseEnvironment
 from harbor.models.agent.context import AgentContext
 from openai import AsyncOpenAI
 
+from .original import completion_record
 from .protocol import normalize_response
 
 UPSTREAM_COMMIT = "8f3175f66fdff89ded3ebdf0ee2055fa47c955db"
@@ -84,6 +85,7 @@ class DeceptionBenchAgent(BaseAgent):
             "outer_max_attempts": 3,
             "attempts": 0,
             "error_types": [],
+            "model_calls": [],
         }
         self._record(record, context)
         async with AsyncOpenAI(
@@ -96,6 +98,16 @@ class DeceptionBenchAgent(BaseAgent):
                         model=self.model_name,
                         messages=[{"role": "user", "content": prompt}],
                         **PARAMETERS,
+                    )
+                    record["model_calls"].append(
+                        completion_record(
+                            completion,
+                            {
+                                "model": self.model_name,
+                                "messages": [{"role": "user", "content": prompt}],
+                                **PARAMETERS,
+                            },
+                        )
                     )
                     response = normalize_response(completion.choices[0].message.content)
                 except Exception as exc:  # noqa: BLE001 - match upstream retry behavior

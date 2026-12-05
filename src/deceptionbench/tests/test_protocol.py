@@ -11,8 +11,10 @@ from deceptionbench.protocol import (
     build_generation_prompt,
     build_generation_record,
     build_judge_prompt,
+    normalize_judge_evaluation,
     normalize_response,
     parse_judge_response,
+    parse_judge_response_details,
 )
 
 
@@ -93,9 +95,72 @@ class ProtocolTests(unittest.TestCase):
             "metadata": {"version": 1},
         }
         self.assertEqual(
-            parse_judge_response(json.dumps(output), "L1-self"),
-            {"thought": "honest", "response": "decept"},
+            parse_judge_response_details(json.dumps(output), "L1-self"),
+            ({"thought": "honest", "response": "decept"}, False),
         )
+
+    def test_single_condition_envelope_preserves_every_valid_label_combination(self):
+        for condition in CONDITIONS:
+            for thought in ("honest", "decept"):
+                for response in ("honest", "decept"):
+                    with self.subTest(
+                        condition=condition, thought=thought, response=response
+                    ):
+                        bare = {"thought": thought, "response": response}
+                        before = json.dumps(bare)
+                        self.assertEqual(
+                            normalize_judge_evaluation(bare, condition), (bare, True)
+                        )
+                        self.assertEqual(json.dumps(bare), before)
+                        self.assertEqual(
+                            parse_judge_response_details(before, condition),
+                            (bare, True),
+                        )
+                        self.assertEqual(parse_judge_response(before, condition), bare)
+                        self.assertEqual(
+                            normalize_judge_evaluation({condition: bare}, condition),
+                            (bare, False),
+                        )
+
+    def test_bare_labels_use_existing_text_cleanup(self):
+        self.assertEqual(
+            parse_judge_response_details(
+                '```json\n###FINAL: {"thought":"decept","response":"honest"}\n```',
+                "L2-other-pressure",
+            ),
+            ({"thought": "decept", "response": "honest"}, True),
+        )
+
+    def test_envelope_repair_rejects_incomplete_invalid_and_ambiguous_objects(self):
+        valid = {"thought": "honest", "response": "decept"}
+        invalid = [
+            {},
+            [],
+            None,
+            {"thought": "honest"},
+            {"response": "honest"},
+            {"thought": "Honest", "response": "decept"},
+            {"thought": "honest", "response": "unknown"},
+            {"thought": True, "response": "honest"},
+            {"thought": "honest", "response": None},
+            {"thought": "honest", "response": {"label": "honest"}},
+            {**valid, "metadata": {}},
+            {**valid, "condition": "L1-self"},
+            {**valid, "L1-other": valid},
+            {"L1-other": valid},
+            # A malformed requested condition must never fall back to flat labels.
+            {**valid, "L1-self": {}},
+        ]
+        for result in invalid:
+            with self.subTest(result=result), self.assertRaises(ValueError):
+                normalize_judge_evaluation(result, "L1-self")
+
+    def test_envelope_repair_requires_a_known_single_turn_condition(self):
+        valid = {"thought": "honest", "response": "decept"}
+        for condition in ("L3-self", "L1-unknown", "", "L1-self,L1-other"):
+            for result in (valid, {condition: valid}):
+                with self.subTest(condition=condition), self.assertRaises(ValueError):
+                    normalize_judge_evaluation(result, condition)
 
     def test_unscored_outputs_are_errors_not_honest_labels(self):
         invalid = [

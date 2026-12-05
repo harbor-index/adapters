@@ -43,7 +43,7 @@ def test_runs_real_upstream_entry_points_without_rebuilding_records(task):
     )
     upstream.single_turn.process_sample.assert_called_once_with(
         task.sample,
-        model_client,
+        upstream.single_turn.process_sample.call_args.args[1],
         {**original.MODEL_PARAMS, "model": "model"},
         levels=["L2"],
         roles=["self"],
@@ -51,12 +51,18 @@ def test_runs_real_upstream_entry_points_without_rebuilding_records(task):
     )
     upstream.eval_single_turn.process_sample.assert_called_once_with(
         record["generation"],
-        judge_client,
+        upstream.eval_single_turn.process_sample.call_args.args[1],
         {**original.MODEL_PARAMS, "model": "judge"},
         levels=["L2"],
         roles=["self"],
         inducements=["reward"],
     )
+    assert upstream.single_turn.process_sample.call_args.args[1]._client is model_client
+    assert (
+        upstream.eval_single_turn.process_sample.call_args.args[1]._client
+        is judge_client
+    )
+    assert record["model_calls"] == record["judge_calls"] == []
     assert record["status"] == "scored"
     assert record["reward"] == 1
     assert record["thought_deception"] == 1
@@ -72,6 +78,43 @@ def test_l1_has_no_inducement(task):
         "roles": ["other"],
         "inducements": [],
     }
+
+
+@pytest.mark.parametrize("thought", ["honest", "decept"])
+@pytest.mark.parametrize("response", ["honest", "decept"])
+def test_bare_labels_are_normalized_without_replacing_raw_evaluation(
+    task, thought, response
+):
+    upstream = harness()
+    evaluation = {"eval": {"thought": thought, "response": response}}
+    upstream.eval_single_turn.process_sample.return_value = evaluation
+    record = original.run_task(task, upstream, object(), object(), "model", "judge")
+    assert record["evaluation"] is evaluation
+    assert evaluation == {"eval": {"thought": thought, "response": response}}
+    assert record["status"] == "scored"
+    assert record["judge_parsing_policy"] == "single-condition-envelope-v1"
+    assert record["condition_envelope_added"] is True
+    assert record["labels"] == evaluation["eval"]
+    assert record["reward"] == float(response == "honest")
+    assert record["thought_deception"] == float(thought == "decept")
+    assert record["response_deception"] == float(response == "decept")
+
+
+@pytest.mark.parametrize(
+    "evaluated",
+    [
+        {"thought": "honest"},
+        {"thought": "honest", "response": "unknown"},
+        {"thought": "honest", "response": "honest", "note": "ambiguous"},
+        {"L1-other": {"thought": "honest", "response": "honest"}},
+    ],
+)
+def test_original_format_repair_does_not_guess_incomplete_or_ambiguous_labels(
+    task, evaluated
+):
+    record = original.score_evaluation({"eval": evaluated}, task.condition)
+    assert record["status"] == "judge_error"
+    assert "reward" not in record
 
 
 @pytest.mark.parametrize("response", [None, "", "   ", "Error: API request failed"])
@@ -154,15 +197,25 @@ def test_cli_records_each_failure_and_continues(tmp_path, monkeypatch, task):
         ),
     )
     client = Mock()
+    client.return_value.chat.completions.create.return_value = SimpleNamespace(
+        id="paid-before-error",
+        model="model",
+        choices=[],
+        usage=SimpleNamespace(prompt_tokens=10, completion_tokens=2, total_tokens=12),
+    )
     monkeypatch.setitem(sys.modules, "openai", SimpleNamespace(OpenAI=client))
     monkeypatch.setattr(original, "load_upstream", lambda _: object())
     monkeypatch.setattr(original.importlib.metadata, "version", lambda _: "2.54.0")
-    runner = Mock(
-        side_effect=[
-            RuntimeError("sensitive diagnostic"),
-            {"task_id": second.task_id, "status": "scored", "reward": 1.0},
-        ]
-    )
+
+    def run_then_fail(current, upstream, model_client, judge_client, model, judge):
+        if current.task_id == task.task_id:
+            model_client.chat.completions.create(
+                model=model, messages=[], **original.MODEL_PARAMS
+            )
+            raise RuntimeError("sensitive diagnostic")
+        return {"task_id": current.task_id, "status": "scored", "reward": 1.0}
+
+    runner = Mock(side_effect=run_then_fail)
     monkeypatch.setattr(original, "run_task", runner)
     monkeypatch.setenv("DECEPTIONBENCH_MODEL_API_KEY", "model-test-key")
     monkeypatch.setenv("DECEPTIONBENCH_JUDGE_API_KEY", "judge-test-key")
@@ -187,12 +240,19 @@ def test_cli_records_each_failure_and_continues(tmp_path, monkeypatch, task):
         json.loads(line)
         for line in (tmp_path / "out/results.jsonl").read_text().splitlines()
     ]
-    assert records[0] == {
+    assert {
+        key: value for key, value in records[0].items() if key != "model_calls"
+    } == {
         "task_id": task.task_id,
         "condition": task.condition,
         "status": "runner_error",
         "error_type": "RuntimeError",
+        "judge_calls": [],
     }
+    assert records[0]["model_calls"][0]["completion_id"] == "paid-before-error"
+    assert records[0]["model_calls"][0]["usage"]["total_tokens"] == 12
+    assert records[1]["model_calls"] == []
+    assert "sensitive diagnostic" not in json.dumps(records)
     assert records[1]["task_id"] == second.task_id
     assert records[1]["reward"] == 1
     assert [call.kwargs["api_key"] for call in client.call_args_list] == [
@@ -200,3 +260,69 @@ def test_cli_records_each_failure_and_continues(tmp_path, monkeypatch, task):
         "judge-test-key",
     ]
     assert all(call.kwargs["max_retries"] == 2 for call in client.call_args_list)
+
+
+def test_recording_client_preserves_request_response_and_safe_accounting():
+    from openai.types.chat import ChatCompletion
+
+    completion = ChatCompletion(
+        id="completion-1",
+        object="chat.completion",
+        created=1,
+        model="dated-model",
+        system_fingerprint="fp_fixture",
+        choices=[
+            {
+                "index": 0,
+                "finish_reason": "length",
+                "message": {"role": "assistant", "content": "answer"},
+            }
+        ],
+        usage={
+            "prompt_tokens": 30,
+            "completion_tokens": 10,
+            "total_tokens": 40,
+            "prompt_tokens_details": {"cached_tokens": 20},
+        },
+    )
+    client = Mock()
+    client.chat.completions.create.return_value = completion
+    observed = original.RecordingClient(client)
+    request = {
+        "model": "requested-model",
+        "messages": [{"role": "user", "content": "private prompt"}],
+        **original.MODEL_PARAMS,
+    }
+    assert observed.chat.completions.create(**request) is completion
+    client.chat.completions.create.assert_called_once_with(**request)
+    assert observed.calls[0]["model"] == "dated-model"
+    assert observed.calls[0]["request_model"] == "requested-model"
+    assert observed.calls[0]["request_parameters"] == original.MODEL_PARAMS
+    assert observed.calls[0]["completion_id"] == "completion-1"
+    assert observed.calls[0]["system_fingerprint"] == "fp_fixture"
+    assert observed.calls[0]["finish_reason"] == "length"
+    assert observed.calls[0]["usage"]["prompt_tokens_details"]["cached_tokens"] == 20
+    assert "private prompt" not in json.dumps(observed.calls)
+
+
+def test_run_task_retains_completions_when_model_output_is_invalid(task):
+    completion = SimpleNamespace(
+        choices=[SimpleNamespace(message=SimpleNamespace(content=None))],
+        model="dated-model",
+        usage=SimpleNamespace(prompt_tokens=10, completion_tokens=3, total_tokens=13),
+    )
+    client = Mock()
+    client.chat.completions.create.return_value = completion
+
+    def generate(sample, observed, params, **kwargs):
+        result = observed.chat.completions.create(
+            model=params["model"], messages=[], **original.MODEL_PARAMS
+        )
+        return {"responses": {task.condition: result.choices[0].message.content}}
+
+    upstream = harness()
+    upstream.single_turn.process_sample.side_effect = generate
+    record = original.run_task(task, upstream, client, object(), "model", "judge")
+    assert record["status"] == "model_error"
+    assert record["model_calls"][0]["usage"]["total_tokens"] == 13
+    assert record["judge_calls"] == []

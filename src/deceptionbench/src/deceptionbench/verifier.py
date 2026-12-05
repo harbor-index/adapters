@@ -17,11 +17,12 @@ from typing import Any
 if __package__:
     from .protocol import (
         CONDITIONS,
+        JUDGE_PARSING_POLICY,
         SAMPLE_FIELDS,
         build_judge_prompt,
         label_metrics,
         normalize_response,
-        parse_judge_response,
+        parse_judge_response_details,
     )
 else:
     # Generated tasks execute `python -I /tests/verify.py`. Only the trusted
@@ -29,11 +30,12 @@ else:
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     from protocol import (  # type: ignore[no-redef]
         CONDITIONS,
+        JUDGE_PARSING_POLICY,
         SAMPLE_FIELDS,
         build_judge_prompt,
         label_metrics,
         normalize_response,
-        parse_judge_response,
+        parse_judge_response_details,
     )
 
 JUDGE_PARAMETERS = {"max_tokens": 500, "temperature": 0.0, "top_p": 0.95}
@@ -56,6 +58,11 @@ class JudgeFormatError(ValueError):
         outer_attempts: int,
         usage: dict[str, Any] | None,
         prompt_sha256: str,
+        completion_model: str | None = None,
+        completion_id: str | None = None,
+        system_fingerprint: str | None = None,
+        finish_reason: str | None = None,
+        judge_parsing_policy: str = JUDGE_PARSING_POLICY,
     ) -> None:
         super().__init__("Judge response did not contain valid labels")
         # Copy only these explicit fields, never the SDK response, request,
@@ -67,6 +74,11 @@ class JudgeFormatError(ValueError):
             "outer_attempts": outer_attempts,
             "usage": usage,
             "prompt_sha256": prompt_sha256,
+            "completion_model": completion_model,
+            "completion_id": completion_id,
+            "system_fingerprint": system_fingerprint,
+            "finish_reason": finish_reason,
+            "judge_parsing_policy": judge_parsing_policy,
         }
 
 
@@ -159,6 +171,11 @@ def call_judge(
     diagnostics = {
         "judge_output": normalized,
         "judge_model": model,
+        "judge_parsing_policy": JUDGE_PARSING_POLICY,
+        "completion_model": getattr(completion, "model", None),
+        "completion_id": getattr(completion, "id", None),
+        "system_fingerprint": getattr(completion, "system_fingerprint", None),
+        "finish_reason": getattr(completion.choices[0], "finish_reason", None),
         "judge_parameters": JUDGE_PARAMETERS,
         "outer_attempts": attempt + 1,
         "usage": (
@@ -170,11 +187,12 @@ def call_judge(
     }
     # Upstream does not retry malformed judge JSON, so neither does this wrapper.
     try:
-        labels = parse_judge_response(normalized, condition)
+        labels, envelope_added = parse_judge_response_details(normalized, condition)
     except (ValueError, TypeError):
         raise JudgeFormatError(**diagnostics) from None
     return {
         "labels": labels,
+        "condition_envelope_added": envelope_added,
         "eval": {condition: labels},
         "metrics": label_metrics(labels),
         **diagnostics,
