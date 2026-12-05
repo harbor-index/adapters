@@ -63,8 +63,9 @@ def main() -> None:
     parser.add_argument(
         "--agent-timeout-hours",
         type=float,
-        default=0.5,
-        help="Per-task agent time limit; also used in the output file name, as upstream",
+        default=None,
+        help="Per-task agent time limit (default 0.5, upstream's; 1 for the GPU parity group in "
+        "the parity splits); also used in the output file name, as upstream",
     )
     parser.add_argument("--cpus", type=int, default=4)
     parser.add_argument("--memory-mb", type=int, default=16384)

@@ -28,6 +28,11 @@ PARITY_GPU_FILE = PACKAGE_DIR / "data" / "parity_gpu_task_ids.txt"
 # The GPU both sides of the parity runs used (24 GB, sm_89), so a provider that offers several
 # types (Daytona) gives every GPU parity trial the same one.
 PARITY_GPU_TYPES = ["rtx-4090"]
+# Agent time limit in hours: upstream's default, and the GPU parity group's, which runs GPU
+# experiments (chosen for both sides before any GPU parity run; upstream's judge script takes
+# 0.25 to 8 hours).
+DEFAULT_AGENT_TIMEOUT_HOURS = 0.5
+PARITY_GPU_AGENT_TIMEOUT_HOURS = 1.0
 
 
 def read_ids(path: Path) -> list[str]:
@@ -132,7 +137,7 @@ class ExpBenchAdapter:
         task_ids: list[str] | None = None,
         data_file: Path | None = None,
         split: str = "full",
-        agent_timeout_hours: float = 0.5,
+        agent_timeout_hours: float | None = None,
         cpus: int = 4,
         memory_mb: int = 16384,
         storage_mb: int = 51200,
@@ -179,6 +184,15 @@ class ExpBenchAdapter:
             return max(self.gpus, 1)
         return self.gpus
 
+    def task_timeout_hours(self, task_id: str) -> float:
+        """Agent time limit: --agent-timeout-hours, else 1 hour for the GPU parity group in the
+        parity split and upstream's 0.5 hours otherwise."""
+        if self.agent_timeout_hours is not None:
+            return self.agent_timeout_hours
+        if self.split.startswith("parity") and task_id in self.gpu_parity_ids:
+            return PARITY_GPU_AGENT_TIMEOUT_HOURS
+        return DEFAULT_AGENT_TIMEOUT_HOURS
+
     def task_gpu_types(self, task_id: str) -> list[str] | None:
         """Acceptable GPU types: --gpu-types for tasks with GPUs, else the parity GPU for the GPU
         parity group in the parity split; None leaves the type to the environment."""
@@ -224,7 +238,7 @@ class ExpBenchAdapter:
 
     def output_filename(self, task: dict) -> str:
         """eval.py:get_output_eval_gen_filename (without the leading slash)."""
-        hours = format_hours(self.agent_timeout_hours)
+        hours = format_hours(self.task_timeout_hours(task["task_id"]))
         return f"{task['paper_id']}_task_index_{task['task_index']}_iter_{ITERATION}_duration_{hours}_eval_gen.json"
 
     def instruction(self, task: dict) -> str:
@@ -249,7 +263,7 @@ class ExpBenchAdapter:
             shutil.rmtree(task_dir)
         shutil.copytree(TEMPLATE_DIR, task_dir)
 
-        agent_timeout_sec = int(round(self.agent_timeout_hours * 3600))
+        agent_timeout_sec = int(round(self.task_timeout_hours(task["task_id"]) * 3600))
         values = {
             "task_id": task["task_id"],
             "paper_title": toml_escape(task["paper_title"]),

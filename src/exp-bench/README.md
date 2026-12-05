@@ -129,7 +129,9 @@ Percent, mean ± sample SEM over 3 runs per side. The run ranges overlap on all 
 - **Tasks.** The 27 tasks (20 papers) in `src/exp_bench/data/parity_cpu_task_ids.txt`, whose
   experiment can finish on CPU within 30 minutes. By type: 8 type 1, 17 type 2, 2 type 3. They
   are the CPU group of the 37-task parity subset in `parity_task_ids.txt` (selection rules in
-  the headers); its GPU group, 10 tasks in `parity_gpu_task_ids.txt`, has not been run yet.
+  the headers); its GPU group, 10 tasks in `parity_gpu_task_ids.txt`, has not been run yet. It
+  runs GPU experiments, so both sides give it a 1-hour agent limit, chosen before any GPU
+  parity run.
 - **Code version.** These runs used the adapter as of `172c3b9`, before the verifier hardening
   (see Adapter Features) and before the git history was dropped, so the masked files were still
   in git on both sides, as upstream. Neither change alters the judged patch of an unmodified
@@ -170,11 +172,12 @@ python harbor_parity/run_parity.py judge --task-ids $IDS --sandbox-gpus 0 \
 The rerun uses the branch's newer `run` mode, which matches a Harbor job (6 tasks at once, each
 generated then judged) and drops the git history as the adapter does; usage is in the branch's
 `harbor_parity/README.md`. Its GPU group runs in Daytona RTX 4090 sandboxes, one per run and one
-task at a time, with `harbor_parity/daytona/launch.py`.
+task at a time, with a 1-hour agent limit, using `harbor_parity/daytona/launch.py`.
 
 Harbor side, from the repository root, one job per run. The reported runs used the same
 settings with `n_concurrent_trials: 7`; the rerun uses 6, as the original side. The GPU group
-runs on Daytona, one RTX 4090 sandbox per trial and one trial at a time, as the original side:
+runs on Daytona, one RTX 4090 sandbox per trial and one trial at a time, as the original side;
+the parity splits give its tasks the 1-hour limit:
 
 ```bash
 (cd src/exp-bench && uv run exp-bench --split parity-cpu --output-dir ../../datasets/exp-bench-parity-cpu)
@@ -236,7 +239,9 @@ Then compare both sides with `harbor_parity/collect_results.py --task-ids $IDS
   and is left out of the judged diff.
 - **Conjunctive metrics.** The paper does not give their cut-offs; `all_correct` here requires
   D = I = 100 and C correct.
-- **Limits.** 30-minute agent limit (upstream's default). Tasks set `gpus = 0` (`--gpus N`
+- **Limits.** 30-minute agent limit (upstream's default), 1 hour for the 10 GPU parity tasks in
+  the parity splits (`--agent-timeout-hours` sets one limit for all tasks; upstream's judge
+  script takes limits from 0.25 to 8 hours). Tasks set `gpus = 0` (`--gpus N`
   changes it), except the 10 GPU parity tasks in the parity splits, which set `gpus = 1` and
   `gpu_types = ["rtx-4090"]`, the GPU of both parity sides (`--gpu-types` overrides it);
   upstream's agents had 4× A40. Harbor reserves the GPUs from `gpus` in `task.toml`, and the

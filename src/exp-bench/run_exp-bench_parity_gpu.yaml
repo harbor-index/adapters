@@ -1,9 +1,11 @@
 # Parity GPU group (10 tasks, 1 GPU each), one job per run:
 #   uv run exp-bench --split parity-gpu --output-dir ../../datasets/exp-bench-parity-gpu
-# Same agent, model and judge as the CPU group. On Daytona every trial gets its own sandbox with
-# the GPU the tasks pin (gpu_types = ["rtx-4090"], 24 GB). Host env: DAYTONA_API_KEY and
-# ANTHROPIC_API_KEY. The original side runs each run in one Daytona RTX 4090 sandbox, one task
-# at a time, so this config runs one trial at a time too; the three runs go at once on both sides.
+# Same agent, model and judge as the CPU group; the parity split gives these tasks a 1-hour
+# agent limit (the CPU group keeps upstream's 30 minutes). On Daytona every trial gets its own
+# sandbox with the GPU the tasks pin (gpu_types = ["rtx-4090"], 24 GB). Host env:
+# DAYTONA_API_KEY and ANTHROPIC_API_KEY. The original side runs each run in one Daytona RTX 4090
+# sandbox, one task at a time, so this config runs one trial at a time too; the three runs go at
+# once on both sides.
 # On a Docker host instead (type: docker), Docker ignores gpu_types and gives every container
 # that asks for a GPU the host's first GPU, so use one single-GPU (24 GB) host per job.
 jobs_dir: jobs
