@@ -44,30 +44,31 @@ Use `--limit`, `--task-ids` or `--overwrite` as needed. `--split parity` generat
 
 ## Comparison with Original Benchmark (Parity)
 
-Formal parity has not run yet; the protocol below is pending maintainer approval and no parity results or publication links exist yet.
+Parity was run with `claude-code@2.1.333` + `us.anthropic.claude-haiku-5-5` (Amazon Bedrock), 9 runs per side, with identical agent version, model, instruction, image and limits on both sides (3600 s, 2 CPUs, 4 GiB, no web tools).
 
-- **Subset:** 12 of 51 tasks (5 binary, 3 multiclass, 4 regression), sampled with `random.Random(42)` within each problem type ([`parity_subset.json`](src/tabarena/data/parity_subset.json)); generate with `uv run tabarena --split parity --output-dir datasets/tabarena-parity`.
-- **Harbor side:** `harbor run -c tabarena_parity.yaml` (Claude Code + Claude Haiku; one job per run).
-- **Original side:** TabArena has no agent harness, so a TabArena fork wraps the same agent, model, instruction, image and limits as an upstream `ExternalSystemModel`: TabArena's `OpenMLTaskWrapper` loads the data and official split, `fit_custom` drives fitting and the native test shuffle, and `experiment_runner.evaluate` scores the frozen `predict.py`.
-- **Metric:** per run, mean improvability over the subset, (error − best) / error × 100%, with `best` the best published TabArena-v0.1 default-config error on that fold ([`scripts/tabarena_v01_fold0_defaults.csv`](scripts/tabarena_v01_fold0_defaults.csv)). Failed submissions are imputed with the default RandomForest error, as in the TabArena paper. Aggregate with [`scripts/parity_aggregate.py`](scripts/parity_aggregate.py); per-dataset native errors are reported alongside.
-- **Runs:** three per side.
-
-Harbor-side parity commands (working directory `src/tabarena`):
-
-```bash
-uv run tabarena --split parity --output-dir datasets/tabarena-parity
-harbor run -c tabarena_parity.yaml --job-name tabarena-parity-run1   # repeat for run2, run3
-python scripts/parity_aggregate.py --reference scripts/tabarena_v01_fold0_defaults.csv \
-  --subset src/tabarena/data/parity_subset.json \
-  --harbor jobs/tabarena-parity-run1 jobs/tabarena-parity-run2 jobs/tabarena-parity-run3 \
-  --native <original-side run dirs> --output parity_summary.json
-```
-
-Native oracle cross-validation instructions are in [scripts/NATIVE.md](scripts/NATIVE.md). To reproduce Harbor oracle validation (not model parity), run `harbor run -c run_tabarena.yaml`.
+- **Subset:** 12 of 51 tasks (5 binary, 3 multiclass, 4 regression), sampled with `random.Random(42)` within each problem type ([`parity_subset.json`](src/tabarena/data/parity_subset.json)).
+- **Original side:** TabArena has no agent harness, so [joebaumann/tabarena@harbor-parity](https://github.com/joebaumann/tabarena/tree/harbor-parity) wraps the same agent as an upstream `ExternalSystemModel`: TabArena's `OpenMLTaskWrapper` loads the data and official split, `fit_custom` drives fitting and the native test shuffle, and `experiment_runner.evaluate` scores the frozen `predict.py`.
+- **Metric:** per run, mean improvability over the subset, (error − best) / error × 100%, with `best` the best published TabArena-v0.1 default-config error on that fold ([`scripts/tabarena_v01_fold0_defaults.csv`](scripts/tabarena_v01_fold0_defaults.csv)). Failed submissions are imputed with the default RandomForest error, as in the TabArena paper; none were needed (all 216 trials were scored).
 
 | Agent | Model | Metric | Runs | Dataset Size | Original (mean ± SEM) | Harbor (mean ± SEM) |
 |-------|-------|--------|------|--------------|-----------------------|---------------------|
-| Pending | Pending | Mean improvability (%) | 0 | 12 (23.5%) | Not measured | Not measured |
+| claude-code@2.1.333 | us.anthropic.claude-haiku-5-5 | Mean improvability (%) | 9 | 12 (23.5%) | 3.7298 ± 0.3679 | 3.6397 ± 0.3884 |
+
+Results: [parity-experiments discussion 345](https://huggingface.co/datasets/harborframework/parity-experiments/discussions/345). Dataset: [harbor-datasets PR 74](https://huggingface.co/datasets/harborframework/harbor-datasets/discussions/74).
+
+Reproduction (working directory `src/tabarena`; Bedrock credentials `AWS_BEARER_TOKEN_BEDROCK`, `AWS_REGION=us-east-1`):
+
+```bash
+uv run tabarena --split parity --output-dir datasets/tabarena-parity
+harbor run -c tabarena_parity.yaml --job-name tabarena-parity-run1        # Harbor side; one job per run
+python harbor_parity/run_parity.py --tasks-dir <adapter>/datasets/tabarena-parity \
+  --output-dir parity-runs/run1 --run-label run1                          # original side, in the fork
+python scripts/parity_aggregate.py --reference scripts/tabarena_v01_fold0_defaults.csv \
+  --subset src/tabarena/data/parity_subset.json \
+  --harbor jobs/tabarena-parity-run1 ... --native <fork>/parity-runs/run1 ... --output parity_summary.json
+```
+
+Native oracle cross-validation instructions are in [scripts/NATIVE.md](scripts/NATIVE.md). To reproduce Harbor oracle validation (not model parity), run `harbor run -c run_tabarena.yaml`.
 
 ## Notes & Caveats
 
