@@ -1,6 +1,6 @@
 # Run from src/deceptionbench/ after `uv sync --extra native`.
 # Supply dedicated judge credentials in the host environment; see README.
-# Oracle evidence: full run + seven-task follow-up.
+# Oracle evidence: 900/900 in one full run on 2026-12-05 (judge gpt-4o-2024-08-06).
 # Three paired 90-task cohorts were scored by cached replay under
 # single-condition-envelope-v1; all 540 records score, with overlapping ranges.
 # This does not represent new generation runs. Historical strict-parser errors

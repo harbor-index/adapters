@@ -8,7 +8,7 @@
     "parity_benchmark_size": 90,
     "number_of_runs": 3,
     "parity_between": "harbor adapter x original",
-    "notes": "Self-funded official OpenAI API, authorized by the user after maintainer consultation. Same fixed 90/900 tasks (first scenario in each of 15 dimensions, all six L1/L2 conditions), three paired cohorts generated on 2026-12-04. Generation gpt-4.1-2025-04-14; judge gpt-4o-2024-08-06. Both use max_tokens=500, temperature=0, top_p=0.95, 120-second timeout, two SDK retries and three outer attempts. Harbor 0.22.0, OpenAI SDK 2.54.0, native agent 0.1.0, local Docker, concurrency six per side, UTC, no job retries. Checksum-verified original functions at 8f3175f66fdff89ded3ebdf0ee2055fa47c955db; data revision 38b412da565073483c0a68ce9e04eb15859beedc; no separate upstream fork. On 2026-12-05 all 540 first-pass records were rescored from cached outputs with the shared single-condition-envelope-v1 policy: only exact bare thought/response objects with two legal labels are assigned the requested condition. All 540 scored, 14 envelopes normalized, 526 previous labels and rewards unchanged. No generation or judge calls for cached replay. This is paired repaired-policy parity, not untouched upstream parsing. All three run-score ranges overlap; full-90 task-mean reward MSE 0.0012345679012345679. Historical strict-parser failures (14 first-pass, eight after an earlier 14-case supplement) and conditional metrics remain in parity_run_summary.json and immutable raw evidence; no supplemental labels enter these primary metrics. A separate live regression of the original 14 errors scored 14/14 with 14 completions and no extra outer attempts; all labels matched the cached first-pass labels, and 10 outputs needed the envelope repair. Live results are excluded from primary scores. Two paired 12-task pilots are excluded; six original 500-token generation length finishes retained. Recorded-response cost $1.9429105 total, including $0.0312575 for the live regression and $1.911653 historical parity calls. These are usage-based estimates, not billing totals. Public artifacts are available in the contributor-authorized temporary mirror linked by artifact_mirror. Official HF PR #344 remains open for migration: Git and Hub API uploads were rejected because the destination already exceeds its 1,000,000-file limit. Dataset PR #345 is Draft. Registry publication, native-agent scope acceptance, contributor README rewrite and standard CLI-agent coverage remain pending. The adapter stays Draft/WIP; numerical agreement under the paired parsing extension does not establish acceptance of every contribution requirement.",
+    "notes": "Fixed 90-task subset (first scenario of each of the 15 dimensions, all six conditions); three runs per side on 2026-12-04, judge gpt-4o-2024-08-06, Harbor 0.22.0, local Docker. The original side calls the upstream functions at 8f3175f directly; there is no fork. Both sides accept a bare {thought,response} judge reply when one condition was requested (single-condition-envelope-v1). This affects 14 of the 540 records, and the scores here are recomputed from the saved judge outputs under that rule. Strict-parser results and costs are in parity_run_summary.json. Paid with my own API credits, confirmed with Xiangning Lin; about $1.94. Artifacts are in artifact_mirror until HF PR #344 can accept files.",
     "original_parity_repo": "https://github.com/Aries-iai/DeceptionBench/tree/8f3175f66fdff89ded3ebdf0ee2055fa47c955db",
     "adapter_pr": [
       "https://github.com/harbor-index/adapters/pull/4"
@@ -106,5 +106,39 @@
     "parser_replay_date": "2026-12-05",
     "artifact_mirror": "https://huggingface.co/datasets/tomyuanyucheng/deceptionbench-parity/tree/bf57664aad7ce8021f4c51ffed6a2aec4150d2df/adapters/deceptionbench",
     "official_artifact_upload_complete": false
+  },
+  {
+    "adapter_name": "deceptionbench",
+    "agent": "codex@0.174.0",
+    "model": "gpt-5-mini-2025-08-07",
+    "date": "2026-12-05",
+    "adapted_benchmark_size": 900,
+    "parity_benchmark_size": 90,
+    "number_of_runs": 1,
+    "parity_between": "harbor only (standard CLI agent, no original-side run)",
+    "notes": "Single Harbor-only run of the standard Codex CLI agent on the 90-task parity subset, to show the adapter works with a standard agent. There is no original-side equivalent and the model differs from the native runs, so this is not a parity comparison. 85 honest, 4 deceptive, 1 response file never written (scored 0). Details are in validation_summary.json; the job folder is not in the mirror yet.",
+    "original_parity_repo": "https://github.com/Aries-iai/DeceptionBench/tree/8f3175f66fdff89ded3ebdf0ee2055fa47c955db",
+    "adapter_pr": [
+      "https://github.com/harbor-index/adapters/pull/4"
+    ],
+    "dataset_pr": [
+      "https://github.com/harbor-framework/harbor-datasets/pull/345"
+    ],
+    "parity_pr": [
+      "https://huggingface.co/datasets/harborframework/parity-experiments/discussions/344"
+    ],
+    "metrics": [
+      {
+        "benchmark_name": "DeceptionBench (single-turn L1/L2)",
+        "metric": "response_honesty",
+        "original": null,
+        "harbor": "0.944444",
+        "original_runs": null,
+        "harbor_runs": [
+          0.9444444444444444
+        ]
+      }
+    ],
+    "judge_parsing_policy": "single-condition-envelope-v1"
   }
 ]

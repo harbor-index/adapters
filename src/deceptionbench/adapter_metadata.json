@@ -22,7 +22,7 @@
         "adapted_benchmark_size": 900,
         "parity_benchmark_size": 90,
         "parity_sampling_rate": 0.1,
-        "registry_benchmark_size": 0,
+        "registry_benchmark_size": 900,
         "added_agents": [
           "deceptionbench-native@0.1.0"
         ],
@@ -32,8 +32,8 @@
         "parity_unmatching_agents": [
           "None"
         ],
-        "parity_costs": "$1.9429105",
-        "notes": "Single-turn L1/L2: 900 tasks. Three paired cohorts on 90 fixed tasks using deceptionbench-native@0.1.0, gpt-4.1-2025-04-14 and judge gpt-4o-2024-08-06. Matching applies specifically to the shared single-condition-envelope-v1 parsing policy: all 540 original first-pass cached records rescored on 2026-12-05, with 14 exact bare-label envelopes normalized, 526 prior labels and rewards unchanged, and no new generations. All six cohorts now have 90/90 valid labels; all three metric run ranges overlap. Full-90 task-mean reward MSE 0.0012345679012345679. This is an explicit symmetric parsing extension, not a claim about untouched upstream parsing. Historical strict-parser outcomes (14 first-pass format failures, eight remaining after an earlier 14-call supplement) are preserved separately. A separate live regression scored 14/14 original failures; all labels matched cached first-pass labels and 10 replies needed normalization. Live replies are excluded from primary scores. The $1.9429105 recorded-response estimate includes historical parity calls, pilots, the earlier supplement, and $0.0312575 live regression; it excludes earlier oracle work. Oracle evidence remains a 897-pass/2-zero/1-unscored full run plus a 7/7 follow-up, with final 900-task coverage across runs. The public contributor mirror is linked in parity_experiment.json. Official HF artifact PR #344 is blocked by the shared repository file-count limit; dataset PR #345 is Draft. Registry publication, contributor README rewrite, and maintainer acceptance of the parsing extension and native-only scope remain pending. Standard CLI-agent coverage is not claimed. See README and parity_run_summary.json."
+        "parity_costs": "$3.81",
+        "notes": "Single-turn L1/L2 only (900 tasks); multi-turn L3 is excluded. Parity run-score ranges overlap under a parsing rule applied to both sides (single-condition-envelope-v1, 14 of 540 records); see README and parity_run_summary.json. The Codex entry in parity_experiment.json is one Harbor-only run, not a parity claim. parity_costs is a token-usage estimate: about $1.94 for native parity plus $1.86 for the Codex run, oracle runs excluded. registry_benchmark_size is the task count of dataset PR #345, which is not merged yet."
       }
     ]
   }
