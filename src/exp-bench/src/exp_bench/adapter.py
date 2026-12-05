@@ -25,6 +25,9 @@ DEFAULT_DATA_FILE = PACKAGE_DIR / "data" / "exp_bench_tasks.json.gz"
 # --split parity: the tasks parity is run on, the CPU and GPU groups of parity_task_ids.txt.
 PARITY_SPLIT_FILE = PACKAGE_DIR / "data" / "parity_cpu_task_ids.txt"
 PARITY_GPU_FILE = PACKAGE_DIR / "data" / "parity_gpu_task_ids.txt"
+# The GPU both sides of the parity runs used (24 GB, sm_89), so a provider that offers several
+# types (Daytona) gives every GPU parity trial the same one.
+PARITY_GPU_TYPES = ["rtx-4090"]
 
 
 def read_ids(path: Path) -> list[str]:
@@ -68,6 +71,13 @@ def format_hours(hours: float) -> str:
 
 def toml_escape(value: str) -> str:
     return " ".join(str(value).split()).replace("\\", "\\\\").replace('"', '\\"')
+
+
+def gpu_types_line(gpu_types: list[str] | None) -> str:
+    """The task.toml line after `gpus`; empty when any GPU type will do."""
+    if not gpu_types:
+        return ""
+    return "\ngpu_types = [" + ", ".join(f'"{toml_escape(t)}"' for t in gpu_types) + "]"
 
 
 def render(template: str, values: dict[str, str]) -> str:
@@ -127,6 +137,7 @@ class ExpBenchAdapter:
         memory_mb: int = 16384,
         storage_mb: int = 51200,
         gpus: int = 0,
+        gpu_types: list[str] | None = None,
         cache_dir: Path | None = None,
     ):
         self.output_dir = Path(output_dir)
@@ -140,6 +151,7 @@ class ExpBenchAdapter:
         self.memory_mb = memory_mb
         self.storage_mb = storage_mb
         self.gpus = gpus
+        self.gpu_types = gpu_types
         self.gpu_parity_ids = set(read_ids(PARITY_GPU_FILE))
         self.cache_dir = Path(cache_dir) if cache_dir else DEFAULT_CACHE_DIR
         self.eval_gen_prompt = (PACKAGE_DIR / "prompts" / "eval_gen_prompt.txt").read_text()
@@ -166,6 +178,17 @@ class ExpBenchAdapter:
         if self.split.startswith("parity") and task_id in self.gpu_parity_ids:
             return max(self.gpus, 1)
         return self.gpus
+
+    def task_gpu_types(self, task_id: str) -> list[str] | None:
+        """Acceptable GPU types: --gpu-types for tasks with GPUs, else the parity GPU for the GPU
+        parity group in the parity split; None leaves the type to the environment."""
+        if self.task_gpus(task_id) == 0:
+            return None
+        if self.gpu_types:
+            return self.gpu_types
+        if self.split.startswith("parity") and task_id in self.gpu_parity_ids:
+            return PARITY_GPU_TYPES
+        return None
 
     def load_tasks(self) -> list[dict]:
         if not self.data_file.exists():
@@ -242,6 +265,7 @@ class ExpBenchAdapter:
             "memory_mb": str(self.memory_mb),
             "storage_mb": str(self.storage_mb),
             "gpus": str(self.task_gpus(task["task_id"])),
+            "gpu_types": gpu_types_line(self.task_gpu_types(task["task_id"])),
         }
         toml_path = task_dir / "task.toml"
         toml_path.write_text(render(toml_path.read_text(), values))

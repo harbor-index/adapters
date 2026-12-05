@@ -75,6 +75,13 @@ def main() -> None:
         default=0,
         help="GPUs per task (upstream ran agents with 4x A40; many tasks need a GPU)",
     )
+    parser.add_argument(
+        "--gpu-types",
+        nargs="+",
+        default=None,
+        help="Acceptable GPU types (task.toml gpu_types) for tasks with GPUs; the GPU parity "
+        "group in the parity splits defaults to rtx-4090, the GPU both parity sides used",
+    )
     args = parser.parse_args()
 
     adapter = ExpBenchAdapter(
@@ -89,6 +96,7 @@ def main() -> None:
         memory_mb=args.memory_mb,
         storage_mb=args.storage_mb,
         gpus=args.gpus,
+        gpu_types=args.gpu_types,
         cache_dir=args.cache_dir,
     )
     adapter.run()

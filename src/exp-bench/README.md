@@ -104,6 +104,7 @@ uv run exp-bench --output-dir ../../datasets/exp-bench                        # 
 uv run exp-bench --split parity --output-dir ../../datasets/exp-bench-parity  # 27 CPU + 10 GPU parity tasks
 uv run exp-bench --task-ids neurips2024-97649-0 --overwrite
 uv run exp-bench --gpus 1 --output-dir ../../datasets/exp-bench-gpu           # 1 GPU per task
+uv run exp-bench --gpus 1 --gpu-types rtx-4090 h100 --output-dir ../../datasets/exp-bench-gpu  # and acceptable GPU types
 ```
 
 Generation downloads each task's reference source files at the pinned commit, checks their
@@ -168,11 +169,12 @@ python harbor_parity/run_parity.py judge --task-ids $IDS --sandbox-gpus 0 \
 
 The rerun uses the branch's newer `run` mode, which matches a Harbor job (6 tasks at once, each
 generated then judged) and drops the git history as the adapter does; usage is in the branch's
-`harbor_parity/README.md`.
+`harbor_parity/README.md`. Its GPU group runs in Daytona RTX 4090 sandboxes, one per run and one
+task at a time, with `harbor_parity/daytona/launch.py`.
 
-Harbor side, from the repository root, one job per run (the GPU group on single-GPU hosts). The
-reported runs used the same settings with `n_concurrent_trials: 7`; the rerun uses 6, as the
-original side:
+Harbor side, from the repository root, one job per run. The reported runs used the same
+settings with `n_concurrent_trials: 7`; the rerun uses 6, as the original side. The GPU group
+runs on Daytona, one RTX 4090 sandbox per trial and one trial at a time, as the original side:
 
 ```bash
 (cd src/exp-bench && uv run exp-bench --split parity-cpu --output-dir ../../datasets/exp-bench-parity-cpu)
@@ -235,9 +237,11 @@ Then compare both sides with `harbor_parity/collect_results.py --task-ids $IDS
 - **Conjunctive metrics.** The paper does not give their cut-offs; `all_correct` here requires
   D = I = 100 and C correct.
 - **Limits.** 30-minute agent limit (upstream's default). Tasks set `gpus = 0` (`--gpus N`
-  changes it), except the 10 GPU parity tasks in the parity splits, which set `gpus = 1`;
-  upstream's agents had 4× A40. Harbor's Docker environment reserves the GPUs from `gpus` in
-  `task.toml`, and the separate verifier gets the same count.
+  changes it), except the 10 GPU parity tasks in the parity splits, which set `gpus = 1` and
+  `gpu_types = ["rtx-4090"]`, the GPU of both parity sides (`--gpu-types` overrides it);
+  upstream's agents had 4× A40. Harbor reserves the GPUs from `gpus` in `task.toml`, and the
+  separate verifier gets the same count. Daytona honours `gpu_types`; Harbor's Docker
+  environment ignores it and gives every trial that asks for a GPU the host's first GPU.
 - **Oracle.** The oracle restores the masked files and writes the ground-truth answer.
   `EXP_BENCH_ORACLE_VALIDATION=1` skips the log monitor, the setup judge and the execution
   check, so the oracle's `implementation` and `execution` are 0; its reward is the conclusion.
