@@ -1,14 +1,14 @@
 [
   {
     "adapter_name": "dataspace",
-    "agent": "<agent>@<version>",
-    "model": "<model>",
-    "date": "YYYY-MM-DD",
+    "agent": "claude-code@2.1.217",
+    "model": "deepseek-v4.1-flash",
+    "date": "2026-12-05",
     "adapted_benchmark_size": 60,
-    "parity_benchmark_size": null,
-    "number_of_runs": null,
-    "notes": "Parity not yet run. Planned: claude-code and codex on all 60 public-reference tasks, at least three runs per side, upstream side via dataspace-baselines batch with the same model and 1800 s wall-clock limit.",
-    "original_parity_repo": "https://github.com/HKUSTDial/DataSpace",
+    "parity_benchmark_size": 20,
+    "number_of_runs": 3,
+    "notes": "20-task stratified subset (parity_task_ids.txt; strata = has video x question language, seed 42). Model requested as deepseek-v4.1-flash through the 2077AI gateway, which serves it from snapshot deepseek-v4-1-flash-261017. Both sides: Claude Code 2.1.217, 1800 s per task, concurrency 4, local Docker, WebSearch/WebFetch disabled, same single-backbone Claude Code environment (context 1048576, max output 32768, auto-compact 70%). Original side uses the harbor-parity fork, which only lets the upstream single-backbone audit accept the gateway snapshot name. Metric is task_accuracy on a 0-1 scale (passed tasks / 20). Harbor agents were slower on average (840 s vs 648 s per task) and hit the 1800 s limit 14 times vs 7 upstream; see README.",
+    "original_parity_repo": "https://github.com/dongdong3272/DataSpace/tree/harbor-parity",
     "adapter_pr": ["https://github.com/harbor-index/adapters/pull/22"],
     "dataset_pr": [],
     "parity_pr": [],
@@ -16,10 +16,10 @@
       {
         "benchmark_name": "DataSpace",
         "metric": "task_accuracy",
-        "original": "<mean +/- sample_SEM>",
-        "harbor": "<mean +/- sample_SEM>",
-        "original_runs": [],
-        "harbor_runs": []
+        "original": "0.5000 ± 0.0866",
+        "harbor": "0.4167 ± 0.0441",
+        "original_runs": [0.65, 0.5, 0.35],
+        "harbor_runs": [0.35, 0.5, 0.4]
       }
     ]
   }

@@ -9,7 +9,7 @@ in the Harbor format at the configured output directory.
 import argparse
 from pathlib import Path
 
-from .adapter import DEFAULT_CACHE_DIR, DataSpaceAdapter
+from .adapter import DEFAULT_CACHE_DIR, SPLITS, DataSpaceAdapter
 
 # Default output dir: <repo>/datasets/<adapter_id>
 DEFAULT_OUTPUT_DIR = Path(__file__).resolve().parents[4] / "datasets" / "dataspace"
@@ -52,6 +52,12 @@ def main() -> None:
         default=DEFAULT_CACHE_DIR,
         help=f"Download and extraction cache (default: {DEFAULT_CACHE_DIR})",
     )
+    parser.add_argument(
+        "--split",
+        choices=SPLITS,
+        default="full",
+        help="full: all 60 public-reference tasks; parity: the fixed 20-task subset",
+    )
     args = parser.parse_args()
 
     adapter = DataSpaceAdapter(
@@ -61,6 +67,7 @@ def main() -> None:
         task_ids=args.task_ids,
         benchmark_root=args.benchmark_root,
         cache_dir=args.cache_dir,
+        split=args.split,
     )
 
     generated = adapter.run()

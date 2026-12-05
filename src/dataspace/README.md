@@ -156,48 +156,84 @@ Available flags:
 - `--benchmark-root`: use an already extracted `DataSpace-Benchmark/` directory.
 - `--cache-dir`: download and extraction cache (default
   `~/.cache/harbor-dataspace`, or `$DATASPACE_CACHE_DIR`).
+- `--split`: `full` (default, all 60 tasks) or `parity` (the fixed 20-task
+  parity subset in `src/dataspace/parity_task_ids.txt`).
+
+The parity subset is regenerated deterministically with
+`uv run python generate_parity_sample.py --benchmark-root <path>`: strata are
+(has video, question language), allocation is proportional with
+largest-remainder rounding, and the seed is 42.
 
 The first run downloads a 2.9 GB archive (15 GB extracted, of which the 60
 public-reference workspaces are 2.2 GB).
 
 ## Comparison with Original Benchmark (Parity)
 
-Parity has not been run yet. The planned setup is Scenario 1 (the original
-benchmark already supports Harbor-compatible agents): Claude Code and Codex on
-all 60 public-reference tasks, at least three runs per side, with the same
-model and the upstream 1,800-second wall-clock limit. The original side uses
-the upstream `dataspace-baselines batch` runner; the Harbor side uses
-`harbor run`. The plan is pending approval by the Harbor team.
+Parity is Scenario 1: the original benchmark already runs Claude Code. Both
+sides ran Claude Code 2.1.217 with `deepseek-v4.1-flash` (served by the 2077AI
+gateway from snapshot `deepseek-v4-1-flash-261017`) on the 20-task parity
+subset, three runs per side, 1,800 s per task, concurrency 4, local Docker.
+Scores are `task_accuracy` on a 0–1 scale (passed tasks / 20), reported as
+mean ± sample SEM. The run-score ranges overlap ([0.35, 0.65] original,
+[0.35, 0.50] Harbor).
 
 | Agent | Model | Metric | Number of Runs | Dataset Size | Original Benchmark Performance | Harbor Adapter Performance |
 |-------|-------|--------|------------------|--------------|------------------------------|----------------------------|
-| claude-code@TBD | TBD | task_accuracy | TBD | 60 (100%) | TBD | TBD |
-| codex@TBD | TBD | task_accuracy | TBD | 60 (100%) | TBD | TBD |
+| claude-code@2.1.217 | deepseek-v4.1-flash | task_accuracy | 3 | 20 (33.3%) | 0.5000 ± 0.0866 | 0.4167 ± 0.0441 |
+
+Raw runs: original [0.65, 0.50, 0.35]; Harbor [0.35, 0.50, 0.40]. See
+[`parity_experiment.json`](parity_experiment.json).
+
+Harbor agents were slower on average (840 s vs 648 s of agent time per task)
+and hit the 1,800 s limit 14 times across the three runs versus 7 upstream;
+`task_85`, `task_328`, and `task_398` timed out in every Harbor run. All
+timed-out trials scored 0 on both sides. Likely contributors are the
+per-container resource limits (2 CPUs, 8 GB) versus the upstream jail sharing
+the host, and the upstream Anthropic relay, which keeps only the five most
+recent images per request while Harbor sends the full history.
 
 Oracle verification: 60/60 tasks reach reward 1.0 with the oracle agent, and
 the nop agent scores 0.0 (`missing_prediction`), confirming the verifier does
 not pass without a prediction.
 
-Reproduction on the original side (from a DataSpace checkout at the pinned commit):
+**Original side.** Use the `harbor-parity` branch of
+[dongdong3272/DataSpace](https://github.com/dongdong3272/DataSpace/tree/harbor-parity)
+(upstream `6491caa` plus one change: an optional
+`experiment.model.accepted_response_models` list, so the Claude Code
+single-backbone audit accepts the gateway's snapshot name; any other model is
+still rejected). The config is [`parity/harness_deepseek.yaml`](parity/harness_deepseek.yaml).
 
 ```bash
-cd baseline
+git clone -b harbor-parity https://github.com/dongdong3272/DataSpace && cd DataSpace/baseline
 python3 -m venv .venv && .venv/bin/pip install -e .
-./scripts/build_harness_images.sh
-./scripts/install_harness_runtimes.sh
+./scripts/build_harness_images.sh && ./scripts/install_harness_runtimes.sh
+cp /path/to/adapters/src/dataspace/parity/harness_deepseek.yaml configs/
+export PPAPI_API_KEY=...   # 2077AI parity gateway key
+# input root and config root containing only the 20 parity tasks
 .venv/bin/dataspace-baselines batch --harness claude-code \
-  --input-root /path/to/public-reference-input \
-  --config configs/harness.yaml --run-root runs/claude-code/run_1
+  --input-root /path/to/parity-input --config configs/harness_deepseek.yaml \
+  --run-root runs/claude-code/run_1 --concurrency 4
 python3 ../evaluation/evaluate.py --prediction-root runs/claude-code/run_1/predictions \
-  --gold-root /path/to/DataSpace-Benchmark/output \
-  --config-root /path/to/DataSpace-Benchmark/evaluation/configs
+  --gold-root /path/to/DataSpace-Benchmark/output --config-root /path/to/parity-configs
 ```
 
-Harbor side:
+**Harbor side.**
 
 ```bash
-harbor run -p datasets/dataspace -a claude-code -m "<model>"
+cd src/dataspace
+uv run dataspace --split parity --output-dir ../../datasets/dataspace-parity
+cd ../..
+export ANTHROPIC_API_KEY=...   # 2077AI parity gateway key
+export ANTHROPIC_BASE_URL=https://app.ppapi.ai
+harbor run -c src/dataspace/run_dataspace_parity.yaml --job-name dataspace-parity-claude-1
 ```
+
+`run_dataspace_parity.yaml` pins Claude Code 2.1.217, disables WebSearch and
+WebFetch, and sets the same Claude Code context/output/auto-compact
+environment the upstream harness injects. It also raises the agent setup
+timeout (installing Claude Code takes about 270 s alone and exceeded the
+360 s default with four concurrent installs; the first Harbor attempt failed
+in setup for this reason and was rerun). The agent time limit is unchanged.
 
 ## Notes & Caveats
 
@@ -212,8 +248,9 @@ harbor run -p datasets/dataspace -a claude-code -m "<model>"
   output is transferred as a sanitized artifact.
 - Upstream accepts a prediction only when the harness exits cleanly; a file
   left after a timeout counts as missing. Harbor still runs the verifier after
-  an agent timeout, so a prediction written before the timeout is scored.
-  This will be checked during parity.
+  an agent timeout, so a prediction written before the timeout is scored. In
+  the parity runs no timed-out Harbor trial scored, so this did not affect
+  the comparison.
 - `test.sh` still rejects a symlinked `prediction.csv` as defense in depth;
   Harbor's separate-verifier artifact upload already strips unsafe symlinks.
 - Several public tasks share identical gold tables (for example, three tasks
@@ -222,7 +259,7 @@ harbor run -p datasets/dataspace -a claude-code -m "<model>"
 ## Installation / Prerequisites
 
 - Docker installed and running.
-- Harbor CLI (`uv tool install harbor`); verified with Harbor 0.26.0.
+- Harbor CLI (`uv tool install harbor`); verified with Harbor 0.27.0.
 - Python 3.12+ and `uv`:
   ```bash
   cd src/dataspace
@@ -265,10 +302,9 @@ This adapter is developed and maintained by
 
 **Issues and Contributions:**
 
-- Submit issues and pull requests to [harbor-framework/adapters](https://github.com/harbor-framework/adapters).
+- Submit issues and pull requests to [harbor-index/adapters](https://github.com/harbor-index/adapters).
 - Follow the repository contribution and coding-style guidelines.
 
 ## Acknowledgement
 
-No Harbor-provided API credentials have been used yet. If parity runs use them,
-the 2077AI acknowledgement required by the adapter guide will be added here.
+API inference compute for running parity tests is generously supported by [2077AI](https://www.2077ai.com/) (https://www.2077ai.com/).

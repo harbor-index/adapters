@@ -26,6 +26,8 @@ DEFAULT_CACHE_DIR = Path(
     os.environ.get("DATASPACE_CACHE_DIR", Path.home() / ".cache" / "harbor-dataspace")
 )
 TEMPLATE_ROOT = Path(__file__).with_name("task-template")
+PARITY_TASK_IDS_PATH = Path(__file__).with_name("parity_task_ids.txt")
+SPLITS = ("full", "parity")
 TASK_ID_PATTERN = re.compile(r"^task_[1-9][0-9]*$")
 MODALITY_COLUMNS = (
     ("csv", "has_csv"),
@@ -60,9 +62,13 @@ class DataSpaceAdapter:
         task_ids: Iterable[str] | None = None,
         benchmark_root: Path | None = None,
         cache_dir: Path = DEFAULT_CACHE_DIR,
+        split: str = "full",
     ):
         if limit is not None and limit < 0:
             raise ValueError("limit must be non-negative")
+        if split not in SPLITS:
+            raise ValueError(f"Unknown split {split!r}; expected one of {SPLITS}")
+        self.split = split
         self.output_dir = Path(output_dir)
         self.limit = limit
         self.overwrite = overwrite
@@ -73,6 +79,9 @@ class DataSpaceAdapter:
     def run(self) -> list[Path]:
         root = self._resolve_benchmark_root()
         tasks = self._load_tasks(root)
+        if self.split == "parity":
+            parity_ids = set(load_parity_task_ids())
+            tasks = [t for t in tasks if t.task_id in parity_ids]
         if self.task_ids:
             unknown = sorted(set(self.task_ids) - {t.task_id for t in tasks})
             if unknown:
@@ -187,6 +196,11 @@ class DataSpaceAdapter:
 
         for script in (task_dir / "tests" / "test.sh", task_dir / "solution" / "solve.sh"):
             script.chmod(script.stat().st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
+
+
+def load_parity_task_ids() -> list[str]:
+    lines = PARITY_TASK_IDS_PATH.read_text(encoding="utf-8").splitlines()
+    return [line.strip() for line in lines if line.strip() and not line.startswith("#")]
 
 
 def _normalize_task_id(value: str) -> str:
