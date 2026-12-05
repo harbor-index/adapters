@@ -159,14 +159,14 @@ The parity subset (`--split parity`) has 4 of the 35 experiments: `rod_expansion
 `airtrack_collision`, the determination experiments that models solve most often in our T0 evaluation, including
 lower-cost models. Both sides therefore score well above zero, and any difference the adapter introduced would show.
 
-Both sides ran Claude Code 2.1.296 with `deepseek-v4-flash`, three runs per side. A run is one trial of each of the
-four tasks, on the same dev instance, with the experiment's own wall-clock limit; its score is the success rate over
-the four tasks. Claude Code got the same flags and environment on both sides: `bypassPermissions`, and `WebSearch`,
-`WebFetch`, `AskUserQuestion`, `EnterPlanMode` and `ExitPlanMode` disallowed.
+Both sides ran Claude Code 2.1.296 with DeepSeek-V4.1-Flash-1017, three runs per side. A run is one trial of each of
+the four tasks, on the same dev instance, with the experiment's own wall-clock limit; its score is the success rate
+over the four tasks. Claude Code got the same flags and environment on both sides: `bypassPermissions`, and
+`WebSearch`, `WebFetch`, `AskUserQuestion`, `EnterPlanMode` and `ExitPlanMode` disallowed.
 
 | Agent | Model | Metric | Runs | Dataset Size | Original (mean ± SEM) | Harbor (mean ± SEM) |
 |-------|-------|--------|------|--------------|-----------------------|---------------------|
-| claude-code@2.1.296 | deepseek-v4-flash | Success rate (%) | 3 | 4 of 35 (11.4%) | 66.67 ± 22.05 | 58.33 ± 8.33 |
+| claude-code@2.1.296 | DeepSeek-V4.1-Flash-1017 | Success rate (%) | 3 | 4 of 35 (11.4%) | 66.67 ± 22.05 | 58.33 ± 8.33 |
 
 Per-run scores: original 75, 100, 25; Harbor 75, 50, 50. Per task (successful trials out of 3):
 
@@ -199,7 +199,7 @@ Harbor side:
 
 ```bash
 uv run embodiedlab --split parity --output-dir ../../datasets/embodiedlab-parity
-harbor run -p datasets/embodiedlab-parity -e docker -n 1 -a claude-code -m anthropic/deepseek-v4-flash \
+harbor run -p datasets/embodiedlab-parity -e docker -n 1 -a claude-code -m anthropic/deepseek-flash \
   --ak version=2.1.296 --ak disallowed_tools=WebSearch,WebFetch,AskUserQuestion,EnterPlanMode,ExitPlanMode
 ```
 

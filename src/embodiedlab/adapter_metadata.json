@@ -38,11 +38,11 @@
           "None"
         ],
         "parity_matching_agents": [
-          "claude-code@2.1.296+deepseek-v4-flash"
+          "claude-code@2.1.296+DeepSeek-V4.1-Flash-1017"
         ],
         "parity_unmatching_agents": ["None"],
         "parity_costs": "$25",
-        "notes": "One dev instance per experiment, the instance whose recorded successful run is the oracle. Parity: 4 determination experiments, Claude Code 2.1.296 with deepseek-v4-flash, 3 runs per side."
+        "notes": "One dev instance per experiment, the instance whose recorded successful run is the oracle. Parity: 4 determination experiments, Claude Code 2.1.296 with DeepSeek-V4.1-Flash-1017, 3 runs per side."
       }
     ]
   }

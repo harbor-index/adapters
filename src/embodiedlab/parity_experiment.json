@@ -2,7 +2,7 @@
   {
     "adapter_name": "embodiedlab",
     "agent": "claude-code@2.1.296",
-    "model": "deepseek-v4-flash",
+    "model": "DeepSeek-V4.1-Flash-1017",
     "date": "2026-12-01",
     "adapted_benchmark_size": 35,
     "parity_benchmark_size": 4,

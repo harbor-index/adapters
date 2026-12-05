@@ -5,12 +5,12 @@
 # usage: run_original.sh EXP SEED RUN
 #   EMBODIEDLAB_DIR   checkout of EmbodiedLab v0.2.1 with its stack up (./embodiedlab setup && build && up)
 #   AGENT_IMAGE       built from Dockerfile.agent (default embodiedlab-parity-agent:2.1.296)
-#   MODEL             default deepseek-v4-flash
+#   MODEL             default deepseek-flash
 #   ANTHROPIC_BASE_URL, ANTHROPIC_AUTH_TOKEN   the model endpoint (Anthropic Messages API)
 set -uo pipefail
 EXP=$1; SEED=$2; RUN=$3
 EL=${EMBODIEDLAB_DIR:?set EMBODIEDLAB_DIR}; IMAGE=${AGENT_IMAGE:-embodiedlab-parity-agent:2.1.296}
-MODEL=${MODEL:-deepseek-v4-flash}; NAME=parity-$EXP-s$SEED-r$RUN
+MODEL=${MODEL:-deepseek-flash}; NAME=parity-$EXP-s$SEED-r$RUN
 OUT=${PARITY_OUT:-$PWD/parity-runs}/$NAME
 cd "$EL"
 export EMBODIEDLAB_TRIAL_PYTHON=/opt/agent-venv/bin/python   # ./py inside the agent container
