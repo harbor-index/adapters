@@ -1,0 +1,39 @@
+[
+  {
+    "adapter_name": "agenticdatabench",
+    "adapter_builders": [
+      "Pranav Vashistha (220042524+Pranavv-dev@users.noreply.github.com)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "dev",
+        "size": 246,
+        "harness": "agent",
+        "supported_agents": [
+          "da-agent@e81dda8",
+          "smolagents@1.23.0",
+          "claude-code@unpinned",
+          "codex@unpinned"
+        ],
+        "adaptable": true,
+        "notes": "246 public tasks (testbed/tasks/dev.jsonl @ e81dda8); 98 more are private. Upstream installs the Claude Code and Codex CLIs unpinned in its agent images."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "dev",
+        "adapted_benchmark_size": 229,
+        "parity_benchmark_size": 50,
+        "parity_sampling_rate": 0.2183,
+        "registry_benchmark_size": 229,
+        "added_agents": [
+          "None"
+        ],
+        "parity_matching_agents": [],
+        "parity_unmatching_agents": null,
+        "parity_costs": "$95",
+        "notes": "17 of the 246 public tasks are excluded (excluded_tasks.json): 16 whose only check reads metrics the agent reports about itself, and real_estate_17, whose 'pearson' metric the grader does not implement. Four grader bugs are fixed (a failed or NaN compare_model metric used to score 1.0) and the agent's chart .npy is loaded without running code (tests/metrics/SOURCE.md). Parity pending; parity_costs is the estimate from a 5-task pilot ($63 for 300 trials, with a 1.5x margin)."
+      }
+    ]
+  }
+]
