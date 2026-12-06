@@ -1,0 +1,33 @@
+# Reference config for the full AlgoWorlds dataset (240 worlds).
+#   harbor run -c src/algoworlds/run_algoworlds.yaml
+# Each task runs two containers: `main` (the agent; no benchmark data) and the
+# `world-runtime` MCP world server, so a compose-capable environment is
+# required (Docker locally).
+# Tested with Harbor 0.25.0. Tasks need separate-verifier support
+# ([verifier] environment_mode, [[verifier.collect]], service-scoped artifacts).
+jobs_dir: jobs
+n_attempts: 1
+timeout_multiplier: 1.0
+n_concurrent_trials: 4
+quiet: false
+environment:
+  type: docker
+  force_build: false
+  delete: true
+agents:
+  # Default: oracle (submits the verified exactly-optimal decision).
+  - name: oracle
+  # Parity agent: upstream's own model loop over the world's MCP tools.
+  # Run with PYTHONPATH=src/algoworlds/parity_agent.
+  # - name: algoworlds-llm-agent
+  #   import_path: algoworlds_llm_agent:AlgoWorldsLLMAgent
+  #   model_name: openai/gpt-5-mini
+  #   kwargs:
+  #     transport: openai_responses
+  # Standard CLI agents read the same MCP tools (generalization check).
+  # - name: codex
+  #   model_name: openai/gpt-5-mini
+  # - name: claude-code
+  #   model_name: anthropic/claude-haiku-4-5
+datasets:
+  - path: datasets/algoworlds

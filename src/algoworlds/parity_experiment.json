@@ -1,0 +1,26 @@
+[
+  {
+    "adapter_name": "algoworlds",
+    "agent": "algoworlds-llm-agent@1.0",
+    "model": "deepseek-ai/deepseek-v4.1-flash-1017",
+    "date": "TBD",
+    "adapted_benchmark_size": 240,
+    "parity_benchmark_size": 36,
+    "number_of_runs": 0,
+    "notes": "IN PROGRESS - run arrays are filled once all runs on both sides are done. Model: DeepSeek V4.1 Flash via the aiand OpenAI-compatible gateway (https://api.aiand.com/v1), thinking mode, reasoning_effort=high, max_output_tokens=131072 on both sides (upstream's default 16384 cut the model's reasoning off mid-solve, finish_reason=length with no tool call, so almost no world got a submission; single solving turns were measured at up to ~62k output tokens); temperature unset; 128 turns and 1200 s per request on both sides. Subset: 36 worlds = hidden instance 1 of every task family and workload level, tool interface alternating by level (L1/L3 direct, L2/L4 mediated), excluding evidence_joined_routing, whose information tools raise an uncaught ImportError at the pinned commit (benchmark/cores/case_20_evidence_join/api.py:182 imports canonical_source_documents, which checker.py does not define), crashing upstream's algoworlds evaluate; the exclusion was decided on that defect, not on scores. Original side: upstream unmodified at 79ecea5c68842fc4f9716e82b94081f87d278aba (also upstream HEAD), run with this adapter's parity/run_original.sh and parity/model-config.json, scored with upstream score_decision; original_parity_repo is upstream itself because no fork is needed. Harbor side: Harbor 0.25.0, run_algoworlds_parity.yaml.",
+    "original_parity_repo": "https://github.com/xzx34/AlgoWorlds",
+    "adapter_pr": [],
+    "dataset_pr": [],
+    "parity_pr": [],
+    "metrics": [
+      {
+        "benchmark_name": "AlgoWorlds",
+        "metric": "exact_optimality_percent",
+        "original": "TBD",
+        "harbor": "TBD",
+        "original_runs": [],
+        "harbor_runs": []
+      }
+    ]
+  }
+]
