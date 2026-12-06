@@ -48,16 +48,26 @@ DEFAULT_AGENT_ALLOWED_HOSTS = [
 
 DIFFICULTY_BY_LEVEL = {"L1": "easy", "L2": "medium", "L3": "hard", "L4": "hard"}
 
-# Provisional parity subset (pending agreement with the Harbor team): for every
-# task family and workload level, hidden instance 1, alternating the tool
-# interface by level. 40 of 240 worlds, covering all 10 families, all 4 levels
-# and both interfaces evenly.
+# Parity subset: for every task family and workload level, hidden instance 1,
+# alternating the tool interface by level, so all families, all 4 levels and
+# both interfaces are covered evenly.
+#
+# evidence_joined_routing is excluded: at the pinned commit its information
+# tools raise ImportError (api.py imports ``canonical_source_documents``, which
+# the public release's checker.py does not define), so no model can play those
+# worlds on either side: nothing catches the error, so upstream's
+# `algoworlds evaluate` crashes with a traceback, and on Harbor the parity agent
+# reports an infrastructure error. The adapter still generates all 24 of them
+# (the oracle only submits and passes).
+# That leaves 36 of 240 worlds.
 PARITY_INTERFACE_BY_LEVEL = {"L1": "direct", "L2": "mediated", "L3": "direct", "L4": "mediated"}
+PARITY_EXCLUDED_FAMILIES = frozenset({"evidence_joined_routing"})
 
 
 def in_parity_subset(world: dict[str, Any]) -> bool:
     return (
-        world["instance_index"] == 1
+        world["task_family_id"] not in PARITY_EXCLUDED_FAMILIES
+        and world["instance_index"] == 1
         and PARITY_INTERFACE_BY_LEVEL[world["workload_level"]] == world["tool_interface"]
     )
 

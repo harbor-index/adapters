@@ -5,7 +5,8 @@
 Run it with the Python environment that has upstream installed (the one
 ``run_original.sh`` uses). Writes
 ``parity-score.json`` into each run directory and prints one line per run.
-A run with infrastructure errors is reported as blocked, not scored.
+A run with infrastructure errors is reported as blocked, and one with selected
+worlds missing (upstream crashed) as incomplete; neither is a valid score.
 """
 
 from __future__ import annotations
@@ -19,7 +20,12 @@ from algoworlds import score_decision
 
 def score_run(run_dir: Path) -> dict:
     worlds = sorted((run_dir / "worlds").glob("*.json"))
+    # A crash (rather than upstream's own "blocked") leaves selected worlds
+    # without a result file; count those as missing, not as scored.
+    expected = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))["algorithmic_world_ids"]
     per_world, blocked = {}, []
+    found = {json.loads(p.read_text(encoding="utf-8"))["algorithmic_world_id"] for p in worlds}
+    missing = sorted(set(expected) - found)
     for path in worlds:
         result = json.loads(path.read_text(encoding="utf-8"))
         world_id = result["algorithmic_world_id"]
@@ -37,8 +43,9 @@ def score_run(run_dir: Path) -> dict:
     solved = sum(w["exact_optimality"] for w in per_world.values())
     summary = {
         "run_dir": str(run_dir),
-        "status": "blocked" if blocked else "completed",
-        "world_count": len(worlds),
+        "status": "incomplete" if missing else "blocked" if blocked else "completed",
+        "world_count": len(expected),
+        "missing_worlds": missing,
         "infrastructure_errors": blocked,
         "exact_optimal_count": solved,
         "exact_optimality_percent": round(100 * solved / len(per_world), 4) if per_world else None,
@@ -53,4 +60,5 @@ if __name__ == "__main__":
         s = score_run(Path(arg).resolve())
         print(f"{arg}: {s['status']} {s['exact_optimal_count']}/{s['world_count']} "
               f"= {s['exact_optimality_percent']}%"
-              + (f" ({len(s['infrastructure_errors'])} infrastructure errors)" if s["infrastructure_errors"] else ""))
+              + (f" ({len(s['infrastructure_errors'])} infrastructure errors)" if s["infrastructure_errors"] else "")
+              + (f" ({len(s['missing_worlds'])} worlds without a result: upstream crashed)" if s["missing_worlds"] else ""))

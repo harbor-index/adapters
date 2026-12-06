@@ -37,6 +37,7 @@ EXPECTED = set(
 def original_run(run_dir: Path) -> tuple[float | None, list[str]]:
     score = json.loads((run_dir / "parity-score.json").read_text(encoding="utf-8"))
     problems = [f"infrastructure error: {w}" for w in score["infrastructure_errors"]]
+    problems += [f"no result (upstream crashed): {w}" for w in score.get("missing_worlds", [])]
     worlds = set(score["worlds"]) | set(score["infrastructure_errors"])
     if worlds != EXPECTED:
         problems.append(f"covers {len(worlds & EXPECTED)}/{len(EXPECTED)} parity worlds")

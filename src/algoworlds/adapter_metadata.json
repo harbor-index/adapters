@@ -9,7 +9,9 @@
         "split": "full",
         "size": 240,
         "harness": "llm",
-        "supported_agents": ["None"],
+        "supported_agents": [
+          "None"
+        ],
         "adaptable": true,
         "notes": "Upstream `algoworlds evaluate` drives one model through native function calling (OpenAI Responses, OpenAI-compatible Chat Completions, or Anthropic Messages) for up to 128 turns per world; the model cannot execute code. 240 worlds = 10 task families x 4 workload levels x 3 hidden instances x {direct, mediated} tool interfaces."
       }
@@ -18,14 +20,18 @@
       {
         "split": "full",
         "adapted_benchmark_size": 240,
-        "parity_benchmark_size": 40,
-        "parity_sampling_rate": 0.1667,
+        "parity_benchmark_size": 36,
+        "parity_sampling_rate": 0.15,
         "registry_benchmark_size": 240,
-        "added_agents": ["algoworlds-llm-agent@1.0"],
+        "added_agents": [
+          "algoworlds-llm-agent@1.0"
+        ],
         "parity_matching_agents": [],
-        "parity_unmatching_agents": ["None"],
+        "parity_unmatching_agents": [
+          "None"
+        ],
         "parity_costs": null,
-        "notes": "Parity not yet run; the agent, model, number of runs and the 40-world subset (--split parity) are pending agreement with the Harbor team. Oracle: 240/240 decisions reconstructed offline by exact solvers (oracle/solvers) and accepted by upstream score_decision."
+        "notes": "Parity subset: 36 worlds (instance 1 of every family and level, interface alternating by level), excluding evidence_joined_routing, whose tools raise an uncaught ImportError in the public release at the pinned commit; all 240 tasks are still generated. Oracle: 240/240 decisions reconstructed offline by exact solvers (oracle/solvers) and accepted by upstream score_decision."
       }
     ]
   }

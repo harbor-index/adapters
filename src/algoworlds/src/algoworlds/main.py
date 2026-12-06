@@ -38,7 +38,7 @@ def main() -> None:
         "--split",
         choices=("full", "parity"),
         default="full",
-        help="full: all 240 worlds; parity: the 40-world parity subset",
+        help="full: all 240 worlds; parity: the 36-world parity subset",
     )
     parser.add_argument(
         "--algoworlds-repo",

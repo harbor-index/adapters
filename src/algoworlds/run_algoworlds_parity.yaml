@@ -5,10 +5,11 @@
 #     PYTHONPATH=src/algoworlds/parity_agent harbor run -c src/algoworlds/run_algoworlds_parity.yaml \
 #       --job-name algoworlds-parity-run$i
 #   done
-# A non-default API endpoint goes in `api_base_url` (and its host in
-# --allow-agent-host). The same model profile must be used on the upstream side:
-#   src/algoworlds/parity/run_original.sh /path/to/AlgoWorlds model-config.json results/original-run$i
-# Compare both sides with src/algoworlds/parity/summarize.py.
+# The upstream side uses the same model profile, parity/model-config.json
+# (tests/test_adapter.py checks that the two agree):
+#   src/algoworlds/parity/run_original.sh /path/to/AlgoWorlds \
+#       src/algoworlds/parity/model-config.json results/original-run$i
+# Both sides need AIAND_API_KEY. Compare them with src/algoworlds/parity/summarize.py.
 # Tested with Harbor 0.25.0. Tasks need separate-verifier support
 # ([verifier] environment_mode, [[verifier.collect]], service-scoped artifacts).
 jobs_dir: jobs
@@ -21,20 +22,26 @@ environment:
   force_build: false
   delete: true
 agents:
-  # Proposed parity model: DeepSeek V4.1 Flash via DeepSeek's OpenAI-compatible
-  # endpoint (pending confirmation; the model id depends on the key's provider).
+  # DeepSeek V4.1 Flash through the aiand OpenAI-compatible gateway, in
+  # thinking mode. max_output_tokens is raised from upstream's 16384 default on
+  # both sides: at 16384 the model's reasoning is cut off mid-solve
+  # (finish_reason=length, no tool call), so almost no world gets a submission;
+  # single solving turns were measured at up to ~62k output tokens.
   - name: algoworlds-llm-agent
     import_path: algoworlds_llm_agent:AlgoWorldsLLMAgent
-    model_name: deepseek/deepseek-flash
+    # Everything after the first "/" is the model id sent to the endpoint.
+    model_name: aiand/deepseek-ai/deepseek-v4.1-flash-1017
     # Upstream bounds a world only by 128 turns (and a per-request timeout), not
     # by wall clock; keep Harbor's agent timeout out of the way. summarize.py
     # treats any timed-out trial as an incomplete run, not a 0.
     override_timeout_sec: 43200
     extra_allowed_hosts:
-      - api.deepseek.com
+      - api.aiand.com
     kwargs:
       transport: openai_chat_completions
-      api_base_url: https://api.deepseek.com
-      api_key_env: DEEPSEEK_API_KEY
+      api_base_url: https://api.aiand.com/v1
+      api_key_env: AIAND_API_KEY
+      max_output_tokens: 131072
+      reasoning_effort: high
 datasets:
   - path: datasets/algoworlds-parity

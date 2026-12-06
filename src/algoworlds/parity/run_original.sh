@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Original side of parity: upstream `algoworlds evaluate` on the 40-world parity
+# Original side of parity: upstream `algoworlds evaluate` on the 36-world parity
 # subset, then score every world with upstream's own `score_decision`.
 #
 # Upstream only scores complete 240-world trials, so a subset run ends with
 # status `completed_subset` and no score; score_original.py fills that in.
 #
-#   parity/run_original.sh /path/to/AlgoWorlds model-config.json results/original-run1 [concurrency]
+#   parity/run_original.sh /path/to/AlgoWorlds parity/model-config.json results/original-run1 [concurrency]
 #
 # --max-turns 128 and the 1200 s per-request timeout match the Harbor parity
 # agent's defaults; concurrency defaults to 4, as n_concurrent_trials does on
@@ -53,8 +53,9 @@ while read -r world; do args+=(--algorithmic-world "$world"); done < <(python3 "
 resume=()
 [ -f "$RESULTS/run.json" ] && resume=(--resume)
 cd "$REPO"
-# Exit 1 means some worlds hit infrastructure errors (upstream "blocked"):
-# still score, which reports them so the run can be resumed. Anything else
+# Exit 1 means some worlds hit infrastructure errors (upstream "blocked") or
+# the run crashed: still score, which reports blocked or missing worlds so the
+# run can be resumed (archive the failed attempt's worlds/ first). Anything else
 # (bad config, manifest or resume mismatch) aborts.
 set +e
 algoworlds evaluate --model-config "$CONFIG" --results-dir "$RESULTS" \

@@ -65,15 +65,17 @@ def test_parity_subset_covers_every_family_level_and_interface() -> None:
     for world_id in ALL_WORLD_IDS:
         _, family, level, instance, interface = world_id.split("/")
         record = {
+            "task_family_id": family,
             "workload_level": level,
             "instance_index": int(instance.split("-")[1]),
             "tool_interface": interface,
         }
         if in_parity_subset(record):
             chosen.append((family, level, interface))
-    assert len(chosen) == 40
-    assert {(f, l) for f, l, _ in chosen} == set(itertools.product(FAMILIES, ("L1", "L2", "L3", "L4")))
-    assert sum(1 for *_, i in chosen if i == "direct") == 20
+    playable = [f for f in FAMILIES if f != "evidence_joined_routing"]
+    assert len(chosen) == 36
+    assert {(f, l) for f, l, _ in chosen} == set(itertools.product(playable, ("L1", "L2", "L3", "L4")))
+    assert sum(1 for *_, i in chosen if i == "direct") == 18
 
 
 def test_original_side_parity_worlds_match_the_adapter_subset() -> None:
@@ -87,8 +89,9 @@ def test_original_side_parity_worlds_match_the_adapter_subset() -> None:
     ).stdout.split()
     expected = []
     for world_id in ALL_WORLD_IDS:
-        _, _, level, instance, interface = world_id.split("/")
+        _, family, level, instance, interface = world_id.split("/")
         record = {
+            "task_family_id": family,
             "workload_level": level,
             "instance_index": int(instance.split("-")[1]),
             "tool_interface": interface,
@@ -122,7 +125,7 @@ def test_split_instruction_recovers_prompts_verbatim() -> None:
 def test_generated_tasks_are_complete(tmp_path: Path) -> None:
     AlgoworldsAdapter(tmp_path, algoworlds_repo=Path(UPSTREAM), split="parity").run()
     tasks = sorted(p for p in tmp_path.iterdir() if p.is_dir())
-    assert len(tasks) == 40
+    assert len(tasks) == 36
     for task in tasks:
         for relative in (
             "task.toml",
@@ -226,3 +229,23 @@ def test_agent_image_pins_match_the_runtime_constraints() -> None:
     assert pins and all(constraints.get(name) == version for name, version in pins.items()), {
         name: (version, constraints.get(name)) for name, version in pins.items() if constraints.get(name) != version
     }
+
+
+def test_parity_model_profile_is_identical_on_both_sides() -> None:
+    upstream = json.loads((ADAPTER_ROOT / "parity/model-config.json").read_text())
+    harbor = (ADAPTER_ROOT / "run_algoworlds_parity.yaml").read_text()
+
+    def value(key: str) -> str:
+        match = re.search(rf"^\s+{key}: (\S+)$", harbor, re.MULTILINE)
+        assert match, key
+        return match.group(1)
+
+    assert value("model_name").split("/", 1)[1] == upstream["model"]
+    assert value("transport") == upstream["transport"]
+    assert value("api_base_url") == upstream["base_url"]
+    assert value("api_key_env") == upstream["api_key_env"]
+    assert int(value("max_output_tokens")) == upstream["max_output_tokens"]
+    assert value("reasoning_effort") == upstream["reasoning_effort"]
+    assert "temperature" not in upstream and not re.search(r"^\s+temperature:", harbor, re.MULTILINE)
+    host = upstream["base_url"].split("/")[2]
+    assert re.search(rf"^\s+- {re.escape(host)}$", harbor, re.MULTILINE)
