@@ -7,19 +7,34 @@
     "adapted_benchmark_size": 314,
     "parity_benchmark_size": 314,
     "number_of_runs": 3,
-    "notes": "Runs in progress. Original side: the original harness unmodified at commit 3a09d35 (eval/run_infer_pathway.py on its OpenAI-compatible route, eval/eval_infer_pathway.py). Harbor side: fukuyamabench.parity_agent:OriginalPathwayAgent, which sends the same request. One sample per problem at temperature 0, max_tokens 14000, RDKit 2026.9.3 and Harbor 0.28.0. Sanity check on 10 tasks: 10.0 on both sides.",
-    "original_parity_repo": "https://github.com/HaCTang/ReactionMechanismReasoning",
-    "adapter_pr": [],
-    "dataset_pr": [],
-    "parity_pr": [],
+    "notes": "Original side: the original harness unmodified at commit 3a09d35 (eval/run_infer_pathway.py on its OpenAI-compatible route, eval/eval_infer_pathway.py). Harbor side: fukuyamabench.parity_agent:OriginalPathwayAgent, which sends the request through the original's own call_model. One sample per problem at temperature 0, max_tokens 14000, RDKit 2026.9.3 and Harbor 0.28.0. Solved tasks per run: original 7, 5, 9; Harbor 8, 9, 10. The endpoint does not return the same reply twice at temperature 0, so every run is a new sample: no reply is identical between any two of the six runs, and two runs of one side share as few solved tasks (31 of 65) as two runs of different sides (49 of 95). The original evaluator gives all 942 Harbor replies the verifier's verdict. A call that failed with an API error was sent again on both sides.",
+    "original_parity_repo": "https://github.com/HaCTang/ReactionMechanismReasoning/tree/3a09d358d59e788b9364e4832803069626c517f9",
+    "adapter_pr": [
+      "https://github.com/harbor-index/adapters/pull/83"
+    ],
+    "dataset_pr": [
+      "https://github.com/harbor-framework/harbor-datasets/pull/349"
+    ],
+    "parity_pr": [
+      "https://huggingface.co/datasets/harborframework/parity-experiments/discussions/348",
+      "https://huggingface.co/datasets/wannabeyourfriend-hf/fukuyamabench-parity-experiments"
+    ],
     "metrics": [
       {
         "benchmark_name": "FukuyamaBench",
         "metric": "pass@1 exact match (%)",
-        "original": "in progress",
-        "harbor": "in progress",
-        "original_runs": [],
-        "harbor_runs": []
+        "original": "2.23 ± 0.37",
+        "harbor": "2.87 ± 0.18",
+        "original_runs": [
+          2.23,
+          1.59,
+          2.87
+        ],
+        "harbor_runs": [
+          2.55,
+          2.87,
+          3.18
+        ]
       }
     ]
   }

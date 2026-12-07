@@ -134,10 +134,21 @@ sides.
 
 | Agent | Model | Metric | Runs | Dataset Size | Original (mean ± SEM) | Harbor (mean ± SEM) |
 |-------|-------|--------|------|--------------|-----------------------|---------------------|
-| fukuyamabench-original@3a09d35 | deepseek-v4.1-flash-1017 | pass@1 exact match (%) | 3 | 314 (100%) | in progress | in progress |
+| fukuyamabench-original@3a09d35 | deepseek-v4.1-flash-1017 | pass@1 exact match (%) | 3 | 314 (100%) | 2.23 ± 0.37 | 2.87 ± 0.18 |
 
-The three runs per side are in progress. The sanity check on 10 tasks spread over the three sets gave
-10.0 on both sides, with the same task solved, and the Harbor side's requests equal the original's.
+The run ranges overlap: original 2.23, 1.59, 2.87 (7, 5 and 9 tasks solved), Harbor 2.55, 2.87, 3.18
+(8, 9 and 10 tasks solved). Per set, the three runs give 7.7 / 6.4 / 7.7 on the original side and
+9.0 / 9.0 / 9.0 on the Harbor side for Set A, 0.8 / 0.0 / 2.3 and 0.8 / 1.6 / 2.3 for Set B, and 0.0 on
+both sides for Set C.
+
+The endpoint does not return the same reply twice at temperature 0, so every run is a new sample:
+
+- No reply is identical between any two of the six runs, within a side or across sides. Two replies to
+  one problem share a median of about 60 characters before they diverge.
+- 15 tasks are solved in at least one run and 3 of them in all six. Two runs of one side share 31 of the
+  65 tasks solved in either, two runs of different sides 49 of 95.
+- Every Harbor trial sent the request the original harness builds for that problem, and the original
+  evaluator gives all 942 Harbor replies the verdict the verifier gave.
 
 Original side, from a checkout of the original at the pinned commit:
 
@@ -167,8 +178,15 @@ uv run harbor run -p ../../datasets/fukuyamabench \
 The mean reward of the Harbor job, times 100, is the run's score; the original side's score is
 `pass@1` under "EXACT MATCH" in the evaluation report.
 
-Links: [original benchmark](https://github.com/HaCTang/ReactionMechanismReasoning) (the original side
-needs no fork). The dataset PR and the parity results follow the parity runs.
+Links:
+
+- [Original benchmark](https://github.com/HaCTang/ReactionMechanismReasoning/tree/3a09d358d59e788b9364e4832803069626c517f9)
+  (the original side needs no fork)
+- [Adapter PR](https://github.com/harbor-index/adapters/pull/83)
+- [Dataset PR](https://github.com/harbor-framework/harbor-datasets/pull/349)
+- [Parity PR](https://huggingface.co/datasets/harborframework/parity-experiments/discussions/348). That
+  repository is over its file limit and refuses uploads, so the results are mirrored at
+  [wannabeyourfriend-hf/fukuyamabench-parity-experiments](https://huggingface.co/datasets/wannabeyourfriend-hf/fukuyamabench-parity-experiments).
 
 ## Notes & Caveats
 
@@ -176,7 +194,8 @@ needs no fork). The dataset PR and the parity results follow the parity runs.
   candidate steps whose reference species RDKit cannot parse (transition-metal carbonyl complexes
   written with five-valent carbon, and similar). The original evaluator returns `both_invalid` for such
   a step whatever the answer is, so no pathway, the reference included, can pass. On the original side
-  these five score 0 for every model. `--include-unscorable` generates them.
+  these five score 0 for every model. `--include-unscorable` generates them. Reported as
+  [issue #7](https://github.com/HaCTang/ReactionMechanismReasoning/issues/7) of the original repository.
 - **Reference entries that hold several molecules.** In six problems (B043, B123, C030, C060, C068,
   C108) one reference "species" is a SMILES of several molecules, such as `[K+].[Br-]`. The original
   splits a `product_smiles` answer on `.`, so the parts never equal that single entry. Where the entry

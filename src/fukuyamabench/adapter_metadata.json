@@ -26,12 +26,14 @@
         "added_agents": [
           "fukuyamabench-original@3a09d35"
         ],
-        "parity_matching_agents": [],
+        "parity_matching_agents": [
+          "fukuyamabench-original@3a09d35+deepseek-v4.1-flash-1017"
+        ],
         "parity_unmatching_agents": [
           "None"
         ],
-        "parity_costs": null,
-        "notes": "Five problems (B042, B127, C069, C081, C093) are excluded: no answer can pass the original evaluator on them. Parity runs are in progress."
+        "parity_costs": "$10",
+        "notes": "Five problems (B042, B127, C069, C081, C093) are excluded: no answer can pass the original evaluator on them. Parity on all 314 tasks, 3 runs per side; the cost is the six runs at list prices."
       }
     ]
   }
