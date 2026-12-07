@@ -1,0 +1,18 @@
+[project]
+name = "harbor-goldibench-adapter"
+version = "0.1.0"
+description = "GoldiBench program-channel adapter for five applications and three information levels"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = []
+
+[project.scripts]
+goldibench = "goldibench.main:main"
+goldibench-download = "goldibench.download:main"
+
+[build-system]
+requires = ["uv_build>=0.13.1,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "goldibench"
