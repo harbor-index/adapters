@@ -1,0 +1,33 @@
+[project]
+name = "harbor-nmrarena-adapter"
+version = "0.1.0"
+description = "Harbor adapter for NMRArena: organic structure elucidation from 1H and 13C NMR peak lists, scored by RDKit structure match"
+readme = "README.md"
+authors = [
+    { name = "Ruoke Zhang" }
+]
+requires-python = ">=3.12"
+# rdkit is pinned to the version in the verifier image: it decides which SMILES parse and how they canonicalize.
+dependencies = [
+    "rdkit==2026.9.3",
+]
+
+[project.optional-dependencies]
+# What nmrarena.parity_agent and nmrarena.original need: Harbor, and the client the original's model call uses.
+parity = [
+    "harbor==0.28.0",
+    "openai==3.65.0",
+]
+
+[project.scripts]
+nmrarena = "nmrarena.main:main"
+
+[dependency-groups]
+dev = ["pytest>=8.0"]
+
+[build-system]
+requires = ["uv_build>=0.9.7,<0.10.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "nmrarena"
