@@ -1,0 +1,36 @@
+[
+  {
+    "adapter_name": "nmrarena",
+    "adapter_builders": [
+      "Ruoke Zhang"
+    ],
+    "original_benchmark": [
+      {
+        "split": "full",
+        "size": 105,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "One chat-completions call per molecule (dataset/llm_track.ipynb), scored by RDKit structure match (analysis/data_analysis.ipynb)."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "full",
+        "adapted_benchmark_size": 105,
+        "parity_benchmark_size": 105,
+        "parity_sampling_rate": 1.0,
+        "registry_benchmark_size": 105,
+        "added_agents": [
+          "nmrarena-original@47e6431"
+        ],
+        "parity_matching_agents": [],
+        "parity_unmatching_agents": [],
+        "parity_costs": null,
+        "notes": "Parity pending: plan to be agreed with the Harbor-Index team."
+      }
+    ]
+  }
+]
