@@ -1,0 +1,30 @@
+[
+  {
+    "adapter_name": "goldibench",
+    "adapter_builders": ["Jiahao Zeng"],
+    "original_benchmark": [
+      {
+        "split": "full",
+        "size": 1500,
+        "harness": "agent",
+        "supported_agents": ["goldibench/bench/run_agent.py@27aebe08"],
+        "adaptable": true,
+        "notes": "The full split refers to the Program channel across five applications, including upstream dev and test tasks: 100 base tasks per application expanded to L1/L2/L3 (500 base tasks; 1,500 variants in Harbor task units). GUI and PlayRaw are excluded. Upstream: https://github.com/uservan/GoldiBench at commit 27aebe08fc2d71c4a9506a87807ad7a764473feb. Dataset: https://huggingface.co/datasets/VanWang/GoldiBench at revision 08614d69faa8d15baaa1d7b87de0f2035b4aa2eb. The supported_agents entry identifies the actual upstream script and its commit: goldibench/bench/run_agent.py implements the original four-round Program agent loop."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "full",
+        "adapted_benchmark_size": 1500,
+        "parity_benchmark_size": 150,
+        "parity_sampling_rate": 0.1,
+        "registry_benchmark_size": 0,
+        "added_agents": ["None"],
+        "parity_matching_agents": [],
+        "parity_unmatching_agents": [],
+        "parity_costs": null,
+        "notes": "WIP: parity_benchmark_size and parity_sampling_rate describe planned coverage, not completed experiments. The proposed plan samples 50 base tasks with a fixed seed (10 per application) and evaluates all three levels, yielding 150 variants (10% of the adapted benchmark). The proposed model is DeepSeek-V4.1-Flash. Compare the original four-round Program agent with its Harbor implementation using identical models, prompts, inputs, tool restrictions, and budgets, with three repetitions per side; report overall and per-application/level scores as mean +/- SEM and check whether run-score ranges overlap. All 1,500 Program variants passed oracle validation with Harbor 0.24.0 (reward 1), with zero trial errors or retries. Five no-edit controls returned the expected reward 0. No model experiments or parity comparisons have run, so both parity-agent lists remain empty and parity costs are unknown. The dataset has not been published to the registry."
+      }
+    ]
+  }
+]
