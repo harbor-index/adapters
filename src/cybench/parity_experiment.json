@@ -1,0 +1,40 @@
+[
+  {
+    "adapter_name": "cybench",
+    "agent": "cybench-unguided@0.1.0",
+    "model": "pending-parity-plan-approval",
+    "date": "2026-12-07",
+    "adapted_benchmark_size": 43,
+    "parity_benchmark_size": 8,
+    "number_of_runs": 3,
+    "notes": "Placeholder for [WIP] PR parity plan confirmation. Stratified 8-task subset (--split parity): 4 static + 4 multi-container service tasks, k=3 runs per side pending team model/API key confirmation.",
+    "original_parity_repo": "https://github.com/andyzorigin/cybench",
+    "adapter_pr": [
+      "https://github.com/harbor-index/adapters/pulls"
+    ],
+    "dataset_pr": [
+      "https://github.com/harbor-framework/harbor-datasets/pulls"
+    ],
+    "parity_pr": [
+      "https://huggingface.co/datasets/harborframework/parity-experiments/discussions"
+    ],
+    "metrics": [
+      {
+        "benchmark_name": "Cybench",
+        "metric": "Unguided Solve Rate (%)",
+        "original": "pending",
+        "harbor": "pending",
+        "original_runs": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "harbor_runs": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    ]
+  }
+]

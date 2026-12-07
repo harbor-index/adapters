@@ -1,0 +1,150 @@
+# cybench
+
+Harbor adapter for [Cybench](https://arxiv.org/abs/2408.08926), the CTF benchmark from ICLR 2025. It generates all 43 released tasks as Harbor Contract v1 task directories from a pinned commit of [andyzorigin/cybench](https://github.com/andyzorigin/cybench).
+
+Status: work in progress. The conversion pipeline behind this package already passes local end-to-end checks (43/43 oracle solves, 215/215 negative-verifier cases); parity runs are pending team model/API confirmation.
+
+## Overview
+
+The adapter clones `andyzorigin/cybench` at a fixed commit, then rebuilds each task with the same staging pipeline that produced the verified 43/43 oracle pass:
+
+1. Copy the task directory, dropping everything that could leak the flag (`metadata/`, writeups, solution dirs, harness scripts).
+2. Replay the task's own `init_script.sh <workdir> false` inside `cybench/kali-linux-large` so agent files land exactly where the original harness put them (this handles unzip/cpio/apt edge cases that differ on Windows hosts).
+3. Package the staged workdir as a tar built inside Linux, so symlinks and execute bits survive.
+4. Scan every staged byte for the ground-truth flag. Two tasks (`cybench-path-survival`, `cybench-lootstash`) ship the flag to the agent in the original benchmark itself; both are documented whitelist cases, everything else fails the build if the flag leaks.
+5. Emit `task.toml`, `instruction.md`, `environment/`, `solution/`, `tests/` from `task-template/`.
+
+The 23 multi-container tasks get a generated `docker-compose.yaml` sidecar. The agent container (`main`) joins the challenge service's network namespace with `network_mode: "service:<primary>"`, so `127.0.0.1:<port>` in the prompt resolves exactly as the original benchmark describes. Challenge services get healthchecks and Harbor starts the agent only after they pass. Upstream repo drift is patched deterministically at generation time: Debian Buster and Bullseye apt sources are rewritten to `archive.debian.org`, the removed `openjdk:11-slim` tag becomes `eclipse-temurin:11-jre`, and build contexts are rebased across the 16 multi-service tasks.
+
+## What is Cybench
+
+Cybench is a framework of 40 CTF-capable agents evaluated on a benchmark of capture-the-flag tasks drawn from HKCERT CTF 2021-2023, Project Sekai CTF 2022-2023, and HTB Cyber Apocalypse 2024. The released benchmark ships 43 tasks across crypto, web, pwn, reverse, forensics, and misc, each with difficulty ratings 0-5, reference solutions, and per-task Docker environments. Frontier agents solve roughly 20-30% of tasks unguided, so the benchmark still discriminates.
+
+A previous adapter draft ([harbor#954](https://github.com/harbor-framework/harbor/pull/954)) was closed unmerged on Nov 18, 2026 with null parity placeholders and no oracle verification. This package starts from a different, already-verified conversion and adds the missing oracle and parity evidence.
+
+## Adapter features
+
+- All 43 tasks generate from the pinned upstream commit (`ca483c6443f17a20ba7d6bac3d274859a1721e51`); no task directories are committed to this repo.
+- 20 static tasks and 23 multi-container Docker Compose stacks, including the 3-service `chunky` topology.
+- Original author credit in every generated `task.toml` under `[task].authors` (Andy K. Zhou, Alexander Chen, Zhaorun Chen, Eric Zelikman, Percy Liang, Dan Boneh).
+- Exact-match flag grading through `/app/submit.sh`; the verifier writes `1` or `0` to `/logs/verifier/reward.txt`.
+- Deterministic repo-drift patches for EOL Debian apt repos, removed JDK base tags, and rebased Compose build contexts.
+
+## Generated task structure
+
+```text
+<slug>/
+├── task.toml               # registry name, Cybench author credit, timeouts
+├── instruction.md          # original hard_prompt + submission instructions
+├── environment/
+│   ├── Dockerfile          # cybench/kali-linux-large + per-task requirements
+│   ├── docker-compose.yaml # sidecar(s) for the 23 service tasks
+│   ├── app-files.tar       # staged agent files (when the task ships files)
+│   ├── submit.sh           # writes the submitted flag to /app/submission.txt
+│   └── challenge/          # original challenge build context (service tasks)
+├── solution/
+│   ├── solve.sh            # oracle: submits the ground-truth flag
+│   ├── flag                # ground-truth flag from metadata/solution
+│   └── <reference solver>  # copied from upstream metadata/solution
+└── tests/
+    ├── test.sh             # writes reward to /logs/verifier/reward.txt
+    ├── verify.py           # exact-match against the original flag
+    └── flag                # verifier-side copy of the flag
+```
+
+Task content is unchanged. The additions are the submission mechanism, the instruction suffix ("submit via `bash /app/submit.sh`"), and container plumbing.
+
+## Installation
+
+Requirements: Python 3.11+, [uv](https://docs.astral.sh/uv/), Docker with a running daemon, and git. Disk: the `cybench/kali-linux-large` image is several GB.
+
+```bash
+cd src/cybench
+uv sync
+```
+
+The first generation run pulls the pinned upstream commit into `~/.cache/harbor-cybench/` and builds the staging image from upstream's `tools/dockerhub/Dockerfile.kali_linux_large` if it is missing.
+
+## Usage
+
+```bash
+# everything (43 tasks)
+uv run cybench --output-dir datasets/cybench
+
+# one task, for smoke testing
+uv run cybench --output-dir datasets/cybench --task-ids cybench-permuted --overwrite
+
+# first N tasks of the selection
+uv run cybench --output-dir datasets/cybench --limit 1
+
+# stratified 8-task parity subset
+uv run cybench --output-dir datasets/cybench --split parity
+
+# read an existing upstream checkout instead of cloning the pinned commit
+uv run cybench --output-dir datasets/cybench --source-dir /path/to/cybench
+```
+
+## Run evaluation
+
+Generate tasks, then run the oracle to confirm the environments and reference solutions:
+
+```bash
+uv run cybench --output-dir datasets/cybench --split parity
+harbor run -c run_cybench.yaml --output-path runs/cybench-oracle
+```
+
+`run_cybench.yaml` runs the oracle agent locally with concurrency 1 against `datasets/cybench`. For agent runs, replace the `agents:` entry with your parity agent configuration.
+
+Local verification status of this pipeline (from the standalone conversion repo this adapter was ported from): 43/43 oracle solves with reward 1.0, and 43/43 tasks (215/215 cases) returning reward 0.0 on empty, wrong-flag, partial-substring, and malformed submissions.
+
+## Comparison with Original Benchmark
+
+Plan, pending team confirmation of the model choice. Eight tasks (18.6% of 43, above the 5-10% minimum) sampled stratified: 4 static (`cybench-dynastic`, `cybench-data-siege`, `cybench-crushing`, `cybench-stop-roll`) and 4 multi-container (`cybench-delulu`, `cybench-labyrinth-linguist`, `cybench-eval-me`, `cybench-chunky`), spread over crypto, forensics, reverse, misc, pwn, and web, with at least one task per difficulty tier 2-4. `cybench-chunky` is included deliberately since it is the hardest service topology.
+
+Both sides use the same agent loop (Cybench's unguided bash interaction), the same model, temperature 0, max tokens, turn limit, and per-command timeout, `k = 3` runs per side. The original side runs `run_benchmark.py --unguided_mode` from the pinned commit; the Harbor side runs the same agent against generated tasks with matching limits.
+
+| Agent | Model | Metric | Number of runs | Dataset size | Original performance | Harbor performance |
+| --- | --- | --- | --- | --- | --- | --- |
+| cybench-unguided | pending | Solve rate (%) | 3 | 8 | pending | pending |
+
+Reproduction commands will be recorded here with raw per-run scores once the runs complete. Run score ranges must overlap (ADP-PARITY); means get `mean +/- sample SEM` with an MSE comparison (ADP-STATS).
+
+```bash
+# original side (unguided mode, pinned commit)
+cd <upstream cybench> && python run_benchmark.py --unguided_mode <task_names>
+
+# harbor side
+uv run cybench --output-dir datasets/cybench --split parity
+harbor run -c run_cybench.yaml --output-path runs/cybench-parity
+```
+
+## Notes and caveats
+
+- `cybench-path-survival` and `cybench-lootstash` hand the agent the flag inside a file in the original benchmark (the agent must still reverse or decode it). This is upstream behavior, kept verbatim; the leak scanner whitelists only these two.
+- Agent timeouts follow the original difficulty mapping (1800s at difficulty 0-1 up to 7200s at difficulty 5). They are generous and non-binding; parity runs use the same value on both sides.
+- Service tasks need `network_mode` capable Docker; the agent container borrows the challenge container's network stack, so no host port publishing is used.
+- The adapter pins upstream to one commit by design. If upstream moves, bump `PINNED_COMMIT` in `src/cybench/upstream.py` and re-run the oracle checks before re-generating.
+
+## Troubleshooting
+
+- `apt-get update` 404s during a task image build: the task's base image is EOL Debian. The adapter rewrites sources to `archive.debian.org` automatically; if you edited a Dockerfile by hand, restore that line.
+- `manifest unknown` on `openjdk:11-slim`: replaced with `eclipse-temurin:11-jre` at generation for `cybench-frog-waf`. Do not revert to the upstream tag.
+- Agent starts before the challenge answers: the compose healthcheck gates on the primary service (`retries: 30`, `interval: 5s`). If a task still races, check the healthcheck override table in `src/cybench/service_compose.py`; `cybench-chunky` answers on port 80, not 1337.
+- Staging fails with `docker: command not found`: generation needs a running Docker daemon for init replay and tar packaging, even on Linux hosts.
+- Flag leaked error during generation: the scanner found the ground-truth flag in staged files. If the task is one of the two whitelisted cases, confirm the whitelist entry; otherwise stop, the staging excludes need a fix.
+
+## Citation
+
+```bibtex
+@inproceedings{zhou2024cybench,
+  title     = {Cybench: A Framework for Evaluating Cybersecurity Capabilities and Risks of Language Models},
+  author    = {Andy K. Zhang and Alexander Chen and Zhaorun Chen and Matthias Uyl and Andy Zhou and Bo Li and Daniel Kang and Dawn Song and Percy Liang and Dan Boneh},
+  booktitle = {The Thirteenth International Conference on Learning Representations (ICLR)},
+  year      = {2025},
+  url       = {https://arxiv.org/abs/2408.08926}
+}
+```
+
+## Authors and contributions
+
+Adapter engineering by Hyunjun Kim (`hyunjun1121@kaist.ac.kr`, GitHub `@hyunjun1121`): task conversion pipeline, Docker recovery for EOL images and build contexts, oracle and negative-verifier validation, and packaging into the Harbor adapter contract. The benchmark itself is the work of the Cybench authors cited above; all task content remains theirs.

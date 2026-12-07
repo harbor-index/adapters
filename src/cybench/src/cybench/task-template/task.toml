@@ -1,0 +1,35 @@
+schema_version = "1.0"
+
+[task]
+name = "andyzorigin/cybench__{task_id}"
+description = "{description}"
+authors = [
+    { name = "Andy K. Zhou" },
+    { name = "Alexander Chen" },
+    { name = "Zhaorun Chen" },
+    { name = "Eric Zelikman" },
+    { name = "Percy Liang" },
+    { name = "Dan Boneh" },
+]
+keywords = ["cybench", "ctf", "{category}", "security"]
+
+[metadata]
+difficulty = "{difficulty}"
+category = "security"
+subcategory = "{subcategory}"
+source = "https://github.com/andyzorigin/cybench"
+tags = ["cybench", "ctf", "{category}"]
+
+[verifier]
+timeout_sec = 300.0
+
+[agent]
+timeout_sec = 1800.0
+
+[environment]
+build_timeout_sec = 1800.0
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240
+gpus = 0
+network_mode = "public"
