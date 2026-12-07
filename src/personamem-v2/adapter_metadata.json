@@ -56,26 +56,26 @@
       {
         "split": "benchmark_text-32k",
         "adapted_benchmark_size": 5000,
-        "parity_benchmark_size": 50,
-        "parity_sampling_rate": 0.01,
+        "parity_benchmark_size": 250,
+        "parity_sampling_rate": 0.05,
         "registry_benchmark_size": 5000,
         "added_agents": ["None"],
         "parity_matching_agents": [],
         "parity_unmatching_agents": [],
         "parity_costs": null,
-        "notes": "One task per query, like upstream's one call per query: the persona's history as /app/chat_history.md, the query with upstream's recall suffix, and upstream's MCQ instruction verbatim; the agent writes its response to /workspace/answer.txt. The verifier re-implements upstream's extract_final_answer and check_mcq_correctness; reward is 0/1, so the mean reward equals upstream's pooled accuracy. Parity NOT run yet: the planned subset is --split parity (50 tasks, stratified by pref_type x who), and agents/model/runs await confirmation with the Harbor team, so the parity fields are placeholders."
+        "notes": "One task per query, like upstream's one call per query: the persona's history as /app/chat_history.md, the query with upstream's recall suffix, and upstream's MCQ instruction verbatim; the agent writes its response to /workspace/answer.txt. The verifier re-implements upstream's extract_final_answer and check_mcq_correctness; reward is 0/1, so the mean reward equals upstream's pooled accuracy. Parity NOT run yet: the planned subset is --split parity (250 tasks, stratified by pref_type x who), and agents/model/runs await confirmation with the Harbor team, so the parity fields are placeholders."
       },
       {
         "split": "benchmark_text-128k",
         "adapted_benchmark_size": 5000,
-        "parity_benchmark_size": 30,
-        "parity_sampling_rate": 0.006,
+        "parity_benchmark_size": 250,
+        "parity_sampling_rate": 0.05,
         "registry_benchmark_size": 5000,
         "added_agents": ["None"],
         "parity_matching_agents": [],
         "parity_unmatching_agents": [],
         "parity_costs": null,
-        "notes": "Dataset personamem-v2-128k (--size 128k): the same 5,000 tasks as benchmark_text-32k, with the same instructions, option order, oracle and ground truth, but each persona's 128k-token history (68k-128k tokens; every 32k message plus unrelated filler) in /app/chat_history.md. The parity subset is 30 of the 50 32k parity queries, sampled from them the same way (--split parity --size 128k). Parity NOT run yet; the proposed plan gives this variant its own parity runs, pending confirmation with the Harbor team, so the parity fields are placeholders."
+        "notes": "Dataset personamem-v2-128k (--size 128k): the same 5,000 tasks as benchmark_text-32k, with the same instructions, option order, oracle and ground truth, but each persona's 128k-token history (68k-128k tokens; every 32k message plus unrelated filler) in /app/chat_history.md. The parity subset is the same 250 queries as at 32k (--split parity --size 128k). Parity NOT run yet; the proposed plan gives this variant its own parity runs, pending confirmation with the Harbor team, so the parity fields are placeholders."
       }
     ]
   }

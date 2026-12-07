@@ -31,8 +31,8 @@ PersonaMem-v2 (Jiang et al., 2025) is a benchmark for LLM personalization. Its 1
 - **Deterministic generation.** Tasks are sorted by persona id and CSV order, and the option order is seeded per query with md5. Regenerating produces byte-identical tasks, independent of `PYTHONHASHSEED`. `--option-seed N` gives another reproducible option order (see [Notes & Caveats](#notes--caveats)).
 - **No answer leakage.** The environment image contains only `/app/chat_history.md`. The ground truth and the oracle live in `tests/` and `solution/`, which Harbor provides only at verification time and to the oracle agent.
 - **History size.** `--size 32k` (default) or `--size 128k` picks upstream's 32k or 128k history for every task.
-- **Parity subset.** `--split parity` generates a fixed subset, stratified by preference type and by whose preference it is: 50 tasks at 32k, and 30 of the same queries at 128k (see [Parity](#comparison-with-original-benchmark-parity)).
-- **Tests.** `tests/` has 63 offline pytest tests covering generation (both sizes, option seeds) and the verifier.
+- **Parity subset.** `--split parity` generates a fixed 250-task subset, stratified by preference type and by whose preference it is, with the same 250 queries at both sizes (see [Parity](#comparison-with-original-benchmark-parity)).
+- **Tests.** `tests/` has 62 offline pytest tests covering generation (both sizes, option seeds) and the verifier.
 
 ## Generated Task Structure
 
@@ -96,7 +96,7 @@ harbor run -d personamem-v2/personamem-v2 -a <agent_name> -m "<model_name>"
 # The 128k-history dataset
 harbor run -d personamem-v2/personamem-v2-128k -a <agent_name> -m "<model_name>"
 
-# Parity subset (50 tasks; 30 for the 128k dataset), once published under the `parity` tag
+# Parity subset (250 tasks), once published under the `parity` tag
 harbor run -d personamem-v2/personamem-v2@parity -a <agent_name> -m "<model_name>"
 ```
 
@@ -153,7 +153,7 @@ Available flags:
 - `--limit`: generate only the first N tasks (sorted by persona id, then query position) after filtering.
 - `--overwrite`: replace existing task directories (otherwise existing ones are skipped).
 - `--task-ids`: only these tasks. `persona-10-q0`, `10-q0` or `personamem-v2__persona-10-q0` select one query; `persona-10` or `10` selects all of a persona's queries.
-- `--split`: `full` (default, 5,000 tasks) or `parity` (the fixed parity subset: 50 tasks at 32k, 30 at 128k; pass its own `--output-dir`).
+- `--split`: `full` (default, 5,000 tasks) or `parity` (the fixed 250-task subset; pass its own `--output-dir`).
 - `--size`: `32k` (default) or `128k`, the chat history each task gets.
 - `--option-seed`: option-order seed (default `0`, the published order). Another value gives another reproducible order, recorded as `option_seed` in each task's `tests/ground_truth.json`.
 - `--cache-dir`: download cache (default `~/.cache/harbor-personamem-v2`).
@@ -172,16 +172,16 @@ The oracle and the verifier take about 4 s per trial; most of the runtime is Doc
 
 | Agent | Model | Metric | Runs | Dataset Size | Original (mean ± SEM) | Harbor (mean ± SEM) |
 |-------|-------|--------|------|--------------|-----------------------|---------------------|
-| TBD | TBD | MCQ accuracy (32k) | TBD | 50 tasks (1% of 5,000) | TBD | TBD |
-| TBD | TBD | MCQ accuracy (128k) | TBD | 30 tasks (0.6% of 5,000) | TBD | TBD |
+| TBD | TBD | MCQ accuracy (32k) | TBD | 250 tasks (5% of 5,000) | TBD | TBD |
+| TBD | TBD | MCQ accuracy (128k) | TBD | 250 tasks (5% of 5,000) | TBD | TBD |
 
 **Proposed plan (pending):**
 - **Scenario:** upstream evaluates plain LLM calls and supports no agent, so this is the guide's Scenario 2: the same Harbor-compatible agent runs on both sides.
-- **Subset:** `--split parity`, 50 tasks (1%; below the typical 5–10%, for budget reasons), stratified by `pref_type` × `who` (each combination gets its proportional share, with largest-remainder rounding, drawn with `random.Random(0)`). The paper reports accuracy by both: by preference type (e.g. 48.9% stereotypical vs 33.0% anti-stereotypical) and by whose preference it is (42.1% the user's own vs 17.5% someone else's). Each `pref_type` value's share is within 1.4 percentage points of the full split (one task is 2 points), `who`'s within 0.5 and `updated`'s within 1; conversation scenarios, which the paper finds matter less, are within 10 points. 11 of the 13 combinations are sampled; the other two round to zero at this size (`health_and_medical_conditions` × `others`, 49 queries in the full split, and `ask_to_forget` × `others`, 1 query). The subset covers 45 of the 200 personas.
-- **128k:** 30 of those 50 queries, sampled from them the same way (stratified, `random.Random(0)`), with 128k histories (`--split parity --size 128k`), so the two sizes can be compared query by query on those 30. Each `pref_type` value's share is within 2.9 percentage points of the full split (one task is 3.3 points), `who`'s within 0.5 and `updated`'s within 1; 10 of the 13 combinations are sampled, from 28 personas. Proposed: 128k gets its own parity runs, with the same design, after 32k.
-- **Agent and model (proposed):** `codex@0.172.0` with `gpt-5-mini` and `reasoning_effort=medium`, identical on both sides. Upstream ships its own `gpt-5-mini` inference script; its API calls set no reasoning effort, so they ran at the API default, medium.
+- **Subset:** `--split parity`, 250 tasks (5%), stratified by `pref_type` × `who` (each combination gets its proportional share, with largest-remainder rounding, drawn with `random.Random(0)`). The paper reports accuracy by both: by preference type (e.g. 48.9% stereotypical vs 33.0% anti-stereotypical) and by whose preference it is (42.1% the user's own vs 17.5% someone else's). Each `pref_type` and `who` value's share is within 0.2 percentage points of the full split, and `updated`'s is too; conversation scenarios, which the paper finds matter less, are within 4 points. 12 of the 13 combinations are sampled; the 13th (`ask_to_forget` × `others`) has a single query in the full split. The subset covers 144 of the 200 personas.
+- **128k:** the same 250 queries with 128k histories (`--split parity --size 128k`), so the two sizes can be compared query by query. Proposed: 128k gets its own parity runs, with the same design, after 32k.
+- **Agent and model (proposed):** `terminus-2@2.0.0` (bundled with `harbor==0.27.0`) with DeepSeek 4.1 Flash, the model the Harbor team asked for, with default settings, identical on both sides. Harbor's `codex` agent only uses OpenAI's Responses API, and it is not known whether the parity API serves DeepSeek models in that format; `terminus-2` also uses Chat Completions.
 - **Original side:** upstream's own code at commit `d29d91d`, with the LLM call replaced by a run of the same agent in the same task image, given the same instruction. The agent's `/workspace/answer.txt` becomes the response that upstream's own `extract_final_answer` and `check_mcq_correctness` score. This code lives in a separate parity repo, linked from `parity_experiment.json` as `original_parity_repo`, which uses an unmodified checkout of upstream pinned at `d29d91d`; none of it is part of this adapter.
-- **Runs:** 3 full runs per side, on the same tasks in every run (50 at 32k, 30 at 128k). Order: a 10-task sanity check on both sides, then run 1 on both sides, then runs 2 and 3 on both sides. Run k uses `--option-seed k` on both sides, so each run has its own reproducible option order, like upstream's one random order per run.
+- **Runs:** 3 full runs per side at each size, all on the same 250 tasks. Order: a 10-task sanity check on both sides, then run 1 on both sides, then runs 2 and 3 on both sides. Run k uses `--option-seed k` on both sides, so each run has its own reproducible option order, like upstream's one random order per run.
 - **Metric:** MCQ accuracy per run, reported as mean ± sample SEM. A match means the two sides' run ranges overlap. The MSE between paired runs, mean over k of (original_k − harbor_k)², is reported too.
 - **Environment (proposed):** Daytona on both sides, with the same task image and concurrency.
 

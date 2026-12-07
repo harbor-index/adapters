@@ -55,7 +55,7 @@ def main() -> None:
         "--split",
         choices=SPLITS,
         default="full",
-        help="full: all 5,000 queries; parity: the fixed 50-query parity subset",
+        help="full: all 5,000 queries; parity: the fixed 250-query parity subset",
     )
     parser.add_argument(
         "--size",

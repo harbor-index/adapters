@@ -399,7 +399,7 @@ def test_128k_uses_its_own_history_and_names_but_the_same_question(cache_dir, tm
         assert verifier.grade(gt, f"Final Answer: {_oracle_letter(b)}")["reward"] == 1.0
 
 
-def test_128k_parity_split_is_a_subset_of_the_32k_one(tmp_path, monkeypatch):
+def test_parity_split_is_the_same_queries_at_both_sizes(tmp_path, monkeypatch):
     rows = [
         _row(str(p), f"data/chat_history_32k/h{p}.json", f"q{p}-{i}?", f"ans {p}-{i}")
         for p in range(1, 4)
@@ -407,38 +407,11 @@ def test_128k_parity_split_is_a_subset_of_the_32k_one(tmp_path, monkeypatch):
     ]
     cache = _write_cache(tmp_path / "cache", rows)
     monkeypatch.setattr(A, "PARITY_SIZE", 4)
-    monkeypatch.setattr(A, "PARITY_SIZE_128K", 2)
     small = _generate(cache, tmp_path / "p32", split="parity")
     large = _generate(cache, tmp_path / "p128", split="parity", size="128k")
-    small_ids = {p.name.replace("personamem-v2__", "") for p in small.iterdir()}
-    large_ids = {p.name.replace("personamem-v2-128k__", "") for p in large.iterdir()}
-    assert len(small_ids) == 4 and len(large_ids) == 2
-    assert large_ids < small_ids
-
-
-def test_parity_keys_for_size_nests_128k_in_32k(monkeypatch):
-    # Cells (pref_type, who): (a, self) 10, (a, others) 6, (b, self) 4. The 32k
-    # sample of 10 takes 5 / 3 / 2; the 128k sample of 5 is drawn from those 10
-    # the same way: 2.5 / 1.5 / 1.0 -> 2 / 2 / 1 (the tied leftover slot goes to
-    # the first cell in sorted order, (a, others)).
-    cells = [("a", "self")] * 10 + [("a", "others")] * 6 + [("b", "self")] * 4
-    rows = [
-        _row(str(i // 4 + 1), f"data/chat_history_32k/h{i // 4 + 1}.json", f"q{i}?", f"ans {i}", t, who=w)
-        for i, (t, w) in enumerate(cells)
-    ]
-    queries = A.build_queries(rows)
-    cell = {q.key: (q.pref_type, q.who) for q in queries}
-    monkeypatch.setattr(A, "PARITY_SIZE", 10)
-    monkeypatch.setattr(A, "PARITY_SIZE_128K", 5)
-    small = A.parity_keys_for_size(queries, "32k")
-    large = A.parity_keys_for_size(queries, "128k")
-    assert small == A.parity_keys(queries)
-    assert large == sorted(large) and len(large) == 5 and set(large) < set(small)
-    assert large == A.parity_keys_for_size(list(reversed(queries)), "128k")
-    counts = {}
-    for key in large:
-        counts[cell[key]] = counts.get(cell[key], 0) + 1
-    assert counts == {("a", "self"): 2, ("a", "others"): 2, ("b", "self"): 1}
+    assert {p.name.replace("personamem-v2__", "") for p in small.iterdir()} == {
+        p.name.replace("personamem-v2-128k__", "") for p in large.iterdir()
+    }
 
 
 def test_option_seed_is_recorded_only_when_not_default(cache_dir, tmp_path, verifier):

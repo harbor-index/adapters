@@ -66,13 +66,11 @@ OPTION_LETTERS = "ABCD"
 
 TASK_ORG = "personamem-v2"
 
-# Parity subset (--split parity), stratified by (pref_type, who) and drawn with
-# random.Random(PARITY_SEED); see parity_keys(). 32k: PARITY_SIZE tasks (1% of
-# 5,000). 128k: PARITY_SIZE_128K of those same queries, drawn the same way.
+# Parity subset (--split parity): PARITY_SIZE tasks (5% of 5,000), stratified
+# by (pref_type, who) and drawn with random.Random(PARITY_SEED); see parity_keys().
 SPLITS = ("full", "parity")
 PARITY_SEED = 0
-PARITY_SIZE = 50
-PARITY_SIZE_128K = 30
+PARITY_SIZE = 250
 
 # Agents pass the instruction as one command-line argument, and Linux limits a
 # single argument to 128 KiB. Fail loudly well before that.
@@ -328,45 +326,30 @@ def ground_truth(query: Query, seed: int = 0) -> dict:
 # ---------------------------------------------------------------------------
 
 
-def parity_keys(queries: list[Query], n: int | None = None) -> list[tuple[int, int]]:
-    """A fixed sample of n queries (default PARITY_SIZE), as sorted (persona id, query index) keys.
+def parity_keys(queries: list[Query]) -> list[tuple[int, int]]:
+    """The fixed parity subset, as sorted (persona id, query index) keys.
 
     Stratified by (pref_type, who): each cell gets its proportional share of
-    n (largest-remainder rounding, ties by cell in sorted order), drawn with
-    one random.Random(PARITY_SEED) over the cells in sorted order. The paper
-    reports accuracy by both: preference type and whose preference it is (the
-    user's own or someone else's).
+    PARITY_SIZE (largest-remainder rounding, ties by cell in sorted order),
+    drawn with one random.Random(PARITY_SEED) over the cells in sorted order.
+    The paper reports accuracy by both: preference type and whose preference
+    it is (the user's own or someone else's).
     """
-    n = PARITY_SIZE if n is None else n
-    if len(queries) < n:
-        raise ValueError(f"need at least {n} queries for the parity split")
+    if len(queries) < PARITY_SIZE:
+        raise ValueError(f"need at least {PARITY_SIZE} queries for the parity split")
     strata: dict[tuple[str, str], list[tuple[int, int]]] = {}
     for q in queries:
         strata.setdefault((q.pref_type, q.who), []).append(q.key)
     total = len(queries)
-    quotas = {t: n * len(keys) // total for t, keys in strata.items()}
-    by_remainder = sorted(strata, key=lambda t: (-(n * len(strata[t]) % total), t))
-    for t in by_remainder[: n - sum(quotas.values())]:
+    quotas = {t: PARITY_SIZE * len(keys) // total for t, keys in strata.items()}
+    by_remainder = sorted(strata, key=lambda t: (-(PARITY_SIZE * len(strata[t]) % total), t))
+    for t in by_remainder[: PARITY_SIZE - sum(quotas.values())]:
         quotas[t] += 1
     rng = random.Random(PARITY_SEED)
     sample = []
     for t in sorted(strata):
         sample.extend(rng.sample(sorted(strata[t]), quotas[t]))
     return sorted(sample)
-
-
-def parity_keys_for_size(queries: list[Query], size: str) -> list[tuple[int, int]]:
-    """The parity subset for one history size.
-
-    32k: parity_keys(queries). 128k: PARITY_SIZE_128K of those same queries,
-    sampled from them by parity_keys, so every 128k parity query is also a
-    32k parity query.
-    """
-    keys = parity_keys(queries)
-    if size == "128k":
-        chosen = set(keys)
-        keys = parity_keys([q for q in queries if q.key in chosen], PARITY_SIZE_128K)
-    return keys
 
 
 def parse_task_id(task_id: str) -> tuple[str, int | None]:
@@ -416,7 +399,7 @@ class PersonaMemV2Adapter:
 
     def select(self, queries: list[Query]) -> list[Query]:
         if self.split == "parity":
-            keep = set(parity_keys_for_size(queries, self.size))
+            keep = set(parity_keys(queries))
             queries = [q for q in queries if q.key in keep]
         if self.task_ids:
             wanted = [parse_task_id(t) for t in self.task_ids]
