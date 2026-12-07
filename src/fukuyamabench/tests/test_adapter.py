@@ -1,0 +1,215 @@
+import importlib.util
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+from fukuyamabench import upstream
+from fukuyamabench.adapter import FukuyamaBenchAdapter, reference_response
+from fukuyamabench.prompt import RESPONSE_PATH, split_instruction
+
+UNSCORABLE = {"B042", "B127", "C069", "C081", "C093"}
+RELEASED_OUTPUTS = ["base", "gspo_v6_ep3"]
+
+
+@pytest.fixture(scope="session")
+def original():
+    return upstream.load()
+
+
+@pytest.fixture(scope="session")
+def samples(original):
+    loaded = original.runner.load_pathway_data(str(original.mechanisms_dir))
+    return {sample["case_id"]: sample for sample in loaded}
+
+
+@pytest.fixture(scope="session")
+def full_dataset(tmp_path_factory):
+    """Every case of the original, including the five the default dataset leaves out."""
+    output_dir = tmp_path_factory.mktemp("full")
+    adapter = FukuyamaBenchAdapter(output_dir=output_dir, include_unscorable=True)
+    adapter.run()
+    return output_dir, adapter
+
+
+def load_scorer(task_dir: Path):
+    path = task_dir / "tests" / "score.py"
+    spec = importlib.util.spec_from_file_location(f"score_{task_dir.name}", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def reward(task_dir: Path, response: str) -> float:
+    scorer = load_scorer(task_dir)
+    reference = json.loads(
+        (task_dir / "tests" / "reference.json").read_text(encoding="utf-8")
+    )
+    return scorer.evaluate(response, reference)["metrics"]["pass@1_exact_match"]
+
+
+def test_default_dataset_excludes_only_the_unscorable_cases(tmp_path, samples):
+    adapter = FukuyamaBenchAdapter(output_dir=tmp_path)
+    task_ids = adapter.run()
+    assert len(samples) == 319
+    assert {exclusion.case_id for exclusion in adapter.exclusions} == UNSCORABLE
+    assert sorted(task_ids) == sorted(
+        case_id.lower() for case_id in samples if case_id not in UNSCORABLE
+    )
+    assert sorted(path.name for path in tmp_path.iterdir()) == sorted(task_ids)
+
+
+def test_limit_and_task_ids(tmp_path):
+    assert FukuyamaBenchAdapter(output_dir=tmp_path / "limit", limit=3).run() == [
+        "a001",
+        "a002",
+        "a003",
+    ]
+    assert FukuyamaBenchAdapter(
+        output_dir=tmp_path / "ids", task_ids=["C013", "a005"]
+    ).run() == ["a005", "c013"]
+    with pytest.raises(ValueError):
+        FukuyamaBenchAdapter(output_dir=tmp_path / "bad", task_ids=["z999"]).run()
+
+
+def test_instruction_carries_the_original_request(full_dataset, original, samples):
+    """The prompts recovered from every instruction equal the ones the original sends."""
+    output_dir, _ = full_dataset
+    for case_id, sample in samples.items():
+        instruction = (output_dir / case_id.lower() / "instruction.md").read_text(
+            encoding="utf-8"
+        )
+        expected_user = original.runner.format_user_prompt(
+            original.user_template, sample
+        )
+        assert instruction.startswith(original.system_prompt)
+        assert split_instruction(instruction, original.system_prompt) == expected_user
+        assert instruction.count(RESPONSE_PATH) == 1
+
+
+def test_agent_side_files_hold_only_the_prompt(full_dataset, samples):
+    """The agent's image has no benchmark file, and the prompt names neither the benchmark nor the problem."""
+    output_dir, _ = full_dataset
+    for case_id in samples:
+        task_dir = output_dir / case_id.lower()
+        assert sorted(path.name for path in (task_dir / "environment").iterdir()) == [
+            "Dockerfile"
+        ]
+        instruction = (task_dir / "instruction.md").read_text(encoding="utf-8")
+        assert case_id not in instruction
+        assert "fukuyama" not in instruction.lower()
+
+
+def test_scorer_files_are_the_original_bytes(full_dataset, original):
+    output_dir, _ = full_dataset
+    task_dir = output_dir / "a001"
+    for relative in upstream.SCORER_FILES:
+        copied = task_dir / "tests" / "upstream" / Path(relative).name
+        assert copied.read_bytes() == (original.root / relative).read_bytes()
+    for name in ("mechanism.json", "ckpt.txt"):
+        copied = task_dir / "tests" / "mechanisms" / "A001" / name
+        assert (
+            copied.read_bytes()
+            == (original.mechanisms_dir / "A001" / name).read_bytes()
+        )
+
+
+def test_reference_passes_and_empty_answers_fail(full_dataset, samples):
+    output_dir, _ = full_dataset
+    for case_id, sample in samples.items():
+        task_dir = output_dir / case_id.lower()
+        expected = 0.0 if case_id in UNSCORABLE else 1.0
+        assert (
+            reward(task_dir, reference_response(sample["ground_truth_pathway"]))
+            == expected
+        )
+        assert reward(task_dir, "") == 0.0
+    assert reward(output_dir / "a001", "no JSON here") == 0.0
+    assert (
+        reward(
+            output_dir / "a001", '```json\n[{"step_id": 1, "product_smiles": "C"}]\n```'
+        )
+        == 0.0
+    )
+
+
+def test_reference_inside_a_full_reply_passes(full_dataset, samples):
+    """The reference written as a model writes a reply: reasoning first, atom maps, extra step fields."""
+    output_dir, _ = full_dataset
+    sample = samples["A001"]
+    steps = [
+        {
+            "step_id": index,
+            "reaction_type": "example",
+            "description": "example",
+            "reactive_sites": {},
+            "product_smiles": ".".join(step["products"]),
+            "is_terminal": index == len(sample["ground_truth_pathway"]),
+        }
+        for index, step in enumerate(sample["ground_truth_pathway"], start=1)
+    ]
+    reply = (
+        "## Reasoning\n\n**Step 1:** ...\n\n## Result\n\n```json\n"
+        + json.dumps(steps)
+        + "\n```\n"
+    )
+    assert reward(output_dir / "a001", reply) == 1.0
+    truncated = "## Result\n\n```json\n" + json.dumps(steps[:1]) + "\n```\n"
+    assert reward(output_dir / "a001", truncated) == 0.0
+
+
+def test_malformed_steps_score_zero_through_the_task_scorer(full_dataset, tmp_path):
+    """An entry the original evaluator raises on gives reward 0 from score.py, not a crash."""
+    output_dir, _ = full_dataset
+    task_dir = output_dir / "a001"
+    scorer = load_scorer(task_dir)
+    response = tmp_path / "response.md"
+    response.write_text(
+        '```json\n[{"step_id": 1, "product_smiles": "C"}, 7]\n```\n', encoding="utf-8"
+    )
+    argv = sys.argv
+    sys.argv = [
+        "score.py",
+        "--response",
+        str(response),
+        "--reward-file",
+        str(tmp_path / "reward.txt"),
+        "--report-file",
+        str(tmp_path / "report.json"),
+    ]
+    try:
+        scorer.main()
+    finally:
+        sys.argv = argv
+    assert float((tmp_path / "reward.txt").read_text()) == 0.0
+    assert "scorer_exception" in json.loads((tmp_path / "report.json").read_text())
+
+
+@pytest.mark.parametrize("model", RELEASED_OUTPUTS)
+def test_released_outputs_get_the_original_verdicts(full_dataset, original, model):
+    """Each released model reply gets, from the task scorer, the verdict the original evaluator gives it."""
+    output_dir, _ = full_dataset
+    compared = 0
+    for partition in "ABC":
+        released = json.loads(
+            (
+                original.root / "results" / model / f"outputs_{partition}_s8.json"
+            ).read_text(encoding="utf-8")
+        )
+        evaluation = original.evaluator.evaluate_results(
+            released, True, str(original.mechanisms_dir), [1]
+        )
+        verdicts = {
+            case["case_id"]: case["k_evaluations"]
+            for case in evaluation["case_evaluations"]
+        }
+        for item in released["results"]:
+            task_dir = output_dir / item["case_id"].lower()
+            for prediction, verdict in zip(
+                item["predictions"], verdicts[item["case_id"]]
+            ):
+                expected = 1.0 if verdict["is_exact_match"] else 0.0
+                assert reward(task_dir, prediction["model_response"]) == expected
+                compared += 1
+    assert compared == 319 * 8
