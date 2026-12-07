@@ -1,0 +1,24 @@
+[
+  {
+    "adapter_name": "foresight-swe",
+    "agent": "mini-swe-agent@5c0f148",
+    "model": "deepseek-v4-flash (pending API key)",
+    "date": "2026-12-07",
+    "adapted_benchmark_size": 212,
+    "parity_benchmark_size": 24,
+    "number_of_runs": 3,
+    "notes": "Model-vs-model parity on the frozen 24-task stratified subset (seed 20261101, `--split parity`) is queued pending API key provisioning; no model scores are fabricated. Deterministic Evaluator Replay Parity across all 4 runners (pytest/django/node/go) and 5 patch classes verified 20/20 (100.0%) bit-exact against upstream commit 5c0f148228e132fb6fb2ee12e57956386ff027c1 on Frozen Verifier v2.",
+    "original_parity_repo": "https://github.com/shaswatpatel123/Foresight-SWE",
+    "adapter_pr": null,
+    "dataset_pr": null,
+    "parity_pr": null,
+    "metrics": [
+      {
+        "benchmark_name": "Foresight-SWE",
+        "metric": "foresight_resolve_rate (FRR)",
+        "original": "TBD (pending 24-task parity run)",
+        "harbor": "TBD (pending 24-task parity run)"
+      }
+    ]
+  }
+]

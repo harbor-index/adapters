@@ -1,0 +1,40 @@
+[
+  {
+    "adapter_name": "foresight-swe",
+    "adapter_builders": [
+      "kaikai23 (TODO_REAL_NAME <TODO_ACADEMIC_EMAIL@institution.edu>)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "verified",
+        "size": 212,
+        "harness": "agent",
+        "supported_agents": [
+          "mini-swe-agent@5c0f148",
+          "claude-code",
+          "codex"
+        ],
+        "adaptable": true,
+        "notes": "Foresight-SWE Verified (arXiv:2611.01181, HF shaswat123/Foresight-SWE revision a374e3873e947325ddceea703914b48f9731bf08) contains 212 dual-PR software engineering instances across 35 repositories, 4 languages (Python, JavaScript, TypeScript, Go), and 4 runners (pytest, node, django, go)."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "verified",
+        "adapted_benchmark_size": 212,
+        "parity_benchmark_size": 24,
+        "parity_sampling_rate": 0.1132,
+        "registry_benchmark_size": 212,
+        "added_agents": [
+          "None"
+        ],
+        "parity_matching_agents": [],
+        "parity_unmatching_agents": [
+          "None"
+        ],
+        "parity_costs": "$0 (model-vs-model parity pending API key; 100% evaluator replay parity verified)",
+        "notes": "Frozen 24-task stratified parity subset (seed 20261101, 18 repos, all 4 runners/languages) is ready via `--split parity` and symmetric scripts under `scripts/`. Frozen Verifier v2 passed 20/20 (100.0%) bit-exact Evaluator Replay Parity against pinned upstream 5c0f148228e132fb6fb2ee12e57956386ff027c1, 31-instance / 93-trial Harbor three-state verification (0/31 nop FP, 31/31 PR1-only F2P=100% & ANT=0%, 19/31 full oracle FRR=1.0), and 0/4 cheat-agent FP."
+      }
+    ]
+  }
+]

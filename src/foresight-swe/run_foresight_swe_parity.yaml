@@ -1,0 +1,21 @@
+# Reference Harbor config for the frozen 24-task stratified parity subset.
+# Generate the subset first:
+#   uv run foresight-swe --split parity --output-dir datasets/foresight-swe-parity
+datasets:
+  - path: datasets/foresight-swe-parity
+
+agents:
+  - name: mini-swe-agent
+    model_name: deepseek/deepseek-v4-flash
+
+n_attempts: 3
+timeout_multiplier: 1.0
+
+environment:
+  type: docker
+  force_build: true
+  delete: true
+
+orchestrator:
+  type: local
+  n_concurrent_trials: 4
