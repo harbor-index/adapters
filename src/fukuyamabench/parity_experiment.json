@@ -1,0 +1,26 @@
+[
+  {
+    "adapter_name": "fukuyamabench",
+    "agent": "fukuyamabench-original@3a09d35",
+    "model": "deepseek-v4.1-flash-1017",
+    "date": "2026-12-07",
+    "adapted_benchmark_size": 314,
+    "parity_benchmark_size": 314,
+    "number_of_runs": 3,
+    "notes": "Runs in progress. Original side: the original harness unmodified at commit 3a09d35 (eval/run_infer_pathway.py on its OpenAI-compatible route, eval/eval_infer_pathway.py). Harbor side: fukuyamabench.parity_agent:OriginalPathwayAgent, which sends the same request. One sample per problem at temperature 0, max_tokens 14000, RDKit 2026.9.3 and Harbor 0.28.0. Sanity check on 10 tasks: 10.0 on both sides.",
+    "original_parity_repo": "https://github.com/HaCTang/ReactionMechanismReasoning",
+    "adapter_pr": [],
+    "dataset_pr": [],
+    "parity_pr": [],
+    "metrics": [
+      {
+        "benchmark_name": "FukuyamaBench",
+        "metric": "pass@1 exact match (%)",
+        "original": "in progress",
+        "harbor": "in progress",
+        "original_runs": [],
+        "harbor_runs": []
+      }
+    ]
+  }
+]
