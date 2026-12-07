@@ -173,22 +173,21 @@ The oracle and the verifier take about 4 s per trial; most of the runtime is Doc
 | Agent | Model | Metric | Runs | Dataset Size | Original (mean ± SEM) | Harbor (mean ± SEM) |
 |-------|-------|--------|------|--------------|-----------------------|---------------------|
 | TBD | TBD | MCQ accuracy (32k) | TBD | 250 tasks (5% of 5,000) | TBD | TBD |
-| TBD | TBD | MCQ accuracy (128k) | TBD | 250 tasks (5% of 5,000) | TBD | TBD |
 
 **Proposed plan (pending):**
 - **Scenario:** upstream evaluates plain LLM calls and supports no agent, so this is the guide's Scenario 2: the same Harbor-compatible agent runs on both sides.
 - **Subset:** `--split parity`, 250 tasks (5%), stratified by `pref_type` × `who` (each combination gets its proportional share, with largest-remainder rounding, drawn with `random.Random(0)`). The paper reports accuracy by both: by preference type (e.g. 48.9% stereotypical vs 33.0% anti-stereotypical) and by whose preference it is (42.1% the user's own vs 17.5% someone else's). Each `pref_type` and `who` value's share is within 0.2 percentage points of the full split, and `updated`'s is too; conversation scenarios, which the paper finds matter less, are within 4 points. 12 of the 13 combinations are sampled; the 13th (`ask_to_forget` × `others`) has a single query in the full split. The subset covers 144 of the 200 personas.
-- **128k:** the same 250 queries with 128k histories (`--split parity --size 128k`), so the two sizes can be compared query by query. Proposed: 128k gets its own parity runs, with the same design, after 32k.
+- **128k:** parity runs on the 32k dataset only (proposed). The 128k tasks are the same 5,000 queries with the same instruction, option order, verifier and oracle; only `/app/chat_history.md` differs, and every 128k history contains its 32k history verbatim (see [Notes & Caveats](#notes--caveats)). The oracle passes on all 5,000 128k tasks. `--split parity --size 128k` generates the same 250 queries with 128k histories, if 128k parity runs are wanted later.
 - **Agent and model (proposed):** `terminus-2@2.0.0` (bundled with `harbor==0.27.0`) with DeepSeek 4.1 Flash, the model the Harbor team asked for, with default settings, identical on both sides. Harbor's `codex` agent only uses OpenAI's Responses API, and it is not known whether the parity API serves DeepSeek models in that format; `terminus-2` also uses Chat Completions.
 - **Original side:** upstream's own code at commit `d29d91d`, with the LLM call replaced by a run of the same agent in the same task image, given the same instruction. The agent's `/workspace/answer.txt` becomes the response that upstream's own `extract_final_answer` and `check_mcq_correctness` score. This code lives in a separate parity repo, linked from `parity_experiment.json` as `original_parity_repo`, which uses an unmodified checkout of upstream pinned at `d29d91d`; none of it is part of this adapter.
-- **Runs:** 3 full runs per side at each size, all on the same 250 tasks. Order: a 10-task sanity check on both sides, then run 1 on both sides, then runs 2 and 3 on both sides. Run k uses `--option-seed k` on both sides, so each run has its own reproducible option order, like upstream's one random order per run.
+- **Runs:** 3 full runs per side, all on the same 250 tasks. Order: a 10-task sanity check on both sides, then run 1 on both sides, then runs 2 and 3 on both sides. Run k uses `--option-seed k` on both sides, so each run has its own reproducible option order, like upstream's one random order per run.
 - **Metric:** MCQ accuracy per run, reported as mean ± sample SEM. A match means the two sides' run ranges overlap. The MSE between paired runs, mean over k of (original_k − harbor_k)², is reported too.
 - **Environment (proposed):** Daytona on both sides, with the same task image and concurrency.
 
 Harbor side, from the repository root (agent, version and model to be filled in once agreed):
 
 ```bash
-# run k (k = 1, 2, 3): its own option order; add --size 128k for the 128k variant
+# run k (k = 1, 2, 3): its own option order
 cd src/personamem-v2 && uv run personamem-v2 --split parity --option-seed 1 --output-dir ../../datasets/personamem-v2-parity-seed1 && cd ../..
 harbor run -p datasets/personamem-v2-parity-seed1 -a <agent> -m "<model>" --ak version=<agent-version> --job-name parity-harbor-run1
 ```

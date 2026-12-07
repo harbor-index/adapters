@@ -68,14 +68,14 @@
       {
         "split": "benchmark_text-128k",
         "adapted_benchmark_size": 5000,
-        "parity_benchmark_size": 250,
-        "parity_sampling_rate": 0.05,
+        "parity_benchmark_size": 0,
+        "parity_sampling_rate": 0.0,
         "registry_benchmark_size": 5000,
         "added_agents": ["None"],
         "parity_matching_agents": [],
         "parity_unmatching_agents": [],
         "parity_costs": null,
-        "notes": "Dataset personamem-v2-128k (--size 128k): the same 5,000 tasks as benchmark_text-32k, with the same instructions, option order, oracle and ground truth, but each persona's 128k-token history (68k-128k tokens; every 32k message plus unrelated filler) in /app/chat_history.md. The parity subset is the same 250 queries as at 32k (--split parity --size 128k). Parity NOT run yet; the proposed plan gives this variant its own parity runs, pending confirmation with the Harbor team, so the parity fields are placeholders."
+        "notes": "Dataset personamem-v2-128k (--size 128k): the same 5,000 tasks as benchmark_text-32k, with the same instructions, option order, oracle and ground truth, but each persona's 128k-token history (68k-128k tokens; every 32k message plus unrelated filler) in /app/chat_history.md. Proposed: no separate parity runs for this dataset, since its tasks differ from the 32k ones only in the history file; parity is run on benchmark_text-32k (pending confirmation with the Harbor team). --split parity --size 128k generates the same 250 queries with 128k histories if 128k parity runs are wanted later."
       }
     ]
   }
