@@ -46,8 +46,14 @@ def main() -> None:
     parser.add_argument(
         "--split",
         choices=["full", "easy", "hard", "parity"],
-        default="full",
-        help="Which subset to generate: full (all 425, default), easy, hard, or parity (42-task stratified subset, seed 42)",
+        default="hard",
+        help=(
+            "Which subset to generate: hard (222 tasks, default -- the "
+            "officially adapted/registered scope; P-Easy is excluded per "
+            "organizer guidance, ~70%% saturated), full (all 425, local "
+            "experimentation only), easy (203, local experimentation only), "
+            "or parity (22-task stratified subset of Hard, seed 42)"
+        ),
     )
     args = parser.parse_args()
 

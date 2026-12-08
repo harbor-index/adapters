@@ -5,6 +5,11 @@ arXiv:2608.07437) is 425 hypothesis-testing tasks across economics, biology,
 and medicine. Each task gives a research question and a CSV dataset; the
 agent must pick a method, compute a p-value, and state a decision.
 
+The officially adapted/registered scope is the Hard split only (222 tasks):
+per organizer guidance, P-Easy is already ~70% saturated by current models
+and was excluded from this adapter. --split full/easy remain available for
+local experimentation but are not part of the published dataset.
+
 This adapter downloads the pinned HF snapshot (May2222/P-Bench), reads its
 shipped manifest.parquet/splits.json, and writes one Harbor task directory
 per selected upstream task. It does not import or execute any code from the
@@ -33,7 +38,12 @@ ORG = "p-bench"
 BENCHMARK = "p-bench"
 
 PARITY_SEED = 42
-PARITY_TARGETS = {"Easy": 20, "Hard": 22}
+# Hard-only scope (organizer guidance, 2026-12-07): 22/222 ~= 9.9%, preserving
+# the same parity fraction originally proposed for the full 425-task set
+# (20 Easy + 22 Hard = 42/425 ~= 9.9%), now applied to the narrowed
+# population. Category-only stratification -- the difficulty dimension no
+# longer applies since every selected task is Hard.
+PARITY_TARGETS = {"Hard": 22}
 
 TEMPLATE_DIR = Path(__file__).parent / "task-template"
 

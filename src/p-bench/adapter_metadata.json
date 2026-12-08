@@ -4,8 +4,16 @@
     "adapter_builders": ["Yuxin Lu (yuxinlu@andrew.cmu.edu)"],
     "original_benchmark": [
       {
-        "split": "full",
-        "size": 425,
+        "split": "easy",
+        "size": 203,
+        "harness": "agent",
+        "supported_agents": ["None"],
+        "adaptable": true,
+        "notes": "Technically adaptable (same format as Hard) but excluded from this adapter per organizer guidance (2026-12-07): already ~70% saturated by current models, low value as a benchmark split."
+      },
+      {
+        "split": "hard",
+        "size": 222,
         "harness": "agent",
         "supported_agents": ["None"],
         "adaptable": true,
@@ -14,16 +22,16 @@
     ],
     "harbor_adapter": [
       {
-        "split": "full",
-        "adapted_benchmark_size": 425,
-        "parity_benchmark_size": null,
-        "parity_sampling_rate": null,
+        "split": "hard",
+        "adapted_benchmark_size": 222,
+        "parity_benchmark_size": 22,
+        "parity_sampling_rate": 0.0991,
         "registry_benchmark_size": null,
         "added_agents": ["None"],
         "parity_matching_agents": [],
         "parity_unmatching_agents": null,
         "parity_costs": null,
-        "notes": "Oracle: 425/425 generated, independent-reimplementation reference-output oracle (not an executable R analysis). Parity not yet run -- plan is a 42-task (20 Easy/22 Hard, seed 42) stratified subset via --split parity, pending organizer approval per contribution policy."
+        "notes": "Officially adapted/registered scope is Hard only (organizer guidance, 2026-12-07; P-Easy excluded, ~70% saturated). Oracle: 222/222 generated and passed, independent-reimplementation reference-output oracle (not an executable R analysis) -- see evidence/oracle_hard222_*. Strict reward confirmed acceptable by organizer as primary metric. Parity not yet run -- plan is a 22-task (category-stratified, seed 42) subset of Hard via --split parity, pending organizer confirmation of model/endpoint. --split full/--split easy remain available in the adapter for local experimentation but are not part of the published dataset."
       }
     ]
   }
