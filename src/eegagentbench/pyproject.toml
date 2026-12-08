@@ -1,0 +1,22 @@
+[project]
+name = "harbor-eegagentbench-adapter"
+version = "0.1.0"
+description = "Harbor adapter for EEGAgentBench"
+readme = "README.md"
+authors = [
+    { name = "Yupeng Tang", email = "85978465+yupengtang@users.noreply.github.com" }
+]
+requires-python = ">=3.11"
+dependencies = [
+    "eeg-agent-bench @ https://github.com/528why/EEGAgentBenchmark/archive/279601a3b689437f2484f50b025ea0fefcbb83ef.tar.gz",
+]
+
+[project.scripts]
+eegagentbench = "eegagentbench.main:main"
+
+[build-system]
+requires = ["uv_build>=0.9.18,<0.10.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "eegagentbench"
