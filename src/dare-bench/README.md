@@ -243,6 +243,12 @@ mean by 0.2, and a run with no prediction scores 0); the differences go both way
 the two sides' scores are close; category gaps come mostly from single runs that produced no
 prediction.
 
+MSE between the two sides (per-task means over 3 runs, 30 tasks): 0.0124 (RMSE 0.112, MAE
+0.053). For scale, comparing individual runs task by task gives an MSE of 0.039 between the two
+sides, against 0.063 between runs of the original harness itself and 0.018 between Harbor runs.
+The largest per-task gaps come from single runs that wrote no prediction and scored 0, on both
+sides.
+
 **Standard CLI agent (Harbor only).** To show the tasks work outside the custom loop, codex was run
 on the same split: `codex@0.171.0` + gpt-6.1-sol scores **0.806 ± 0.009** (0.817 / 0.815 / 0.788;
 1 agent timeout in 90 trials). Codex has a full shell and no turn limit, so this is not comparable to
