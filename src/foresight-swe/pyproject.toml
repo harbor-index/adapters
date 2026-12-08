@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "Harbor adapter for Foresight-SWE (arXiv:2611.01181)"
 readme = "README.md"
 authors = [
-    { name = "kaikai23" },
+    { name = "Yifei Liu", email = "yfliu702@mail.ustc.edu.cn" },
 ]
 requires-python = ">=3.11"
 dependencies = []

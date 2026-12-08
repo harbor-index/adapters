@@ -199,5 +199,5 @@ bash src/foresight-swe/scripts/run_harbor_parity.sh
 
 ## Authors & Contributions
 
-- **Adapter contributor**: `kaikai23` (`TODO_REAL_NAME`, `TODO_ACADEMIC_EMAIL@institution.edu`)
+- **Adapter contributor**: Yifei Liu (`yfliu702@mail.ustc.edu.cn`, GitHub: `@kaikai23`)
 - **Original benchmark authors**: Shaswat Patel, Michel Liao, Peter Henderson, He He, Valerie Chen (NYU / Princeton, MIT License)
