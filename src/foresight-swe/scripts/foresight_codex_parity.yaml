@@ -13,6 +13,7 @@ environment:
   forward_env:
     - OPENAI_API_KEY
     - OPENAI_BASE_URL
+    - FORESIGHT_REUSE_ENV
   env:
     PAGER: cat
     MANPAGER: cat
