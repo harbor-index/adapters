@@ -1,23 +1,23 @@
 [
   {
     "adapter_name": "foresight-swe",
-    "agent": "codex@0.114.0",
-    "model": "openai/gpt-5-mini (pending API key)",
-    "date": "2026-12-07",
+    "agent": "mini-swe-agent",
+    "model": "openai/deepseek-v4.1-flash (pending 2077AI API key)",
+    "date": "2026-12-08",
     "adapted_benchmark_size": 212,
     "parity_benchmark_size": 24,
     "number_of_runs": 3,
-    "notes": "Symmetric native CLI parity (`codex@0.114.0`, `model_reasoning_effort=high`, `timeout=5400s`, identical verbatim CLIAgent.cli_instance_template prompt) on the frozen 24-task stratified subset (seed 20261101, `--split parity`) is queued pending API key provisioning; no model scores are fabricated. Deterministic Evaluator Replay Parity on Frozen Verifier v3 across all 4 runners (`attrs__1401-1417`, `django__12090-37117`, `astro__14169-54793`, `gin__4295-4373`) x 5 patch classes verified 20/20 (100.0%) bit-exact against upstream commit 5c0f148228e132fb6fb2ee12e57956386ff027c1.",
+    "notes": "Symmetric `mini-swe-agent` + `DeepSeek V4.1 Flash` (`openai/deepseek-v4.1-flash` via 2077AI OpenAI-compatible API, `step_limit=250`, `cost_limit=7.2`, `reasoning_effort=high`, matching upstream `foresight_deepseekv4flash.yaml`) on the frozen 24-task stratified subset (seed 20261101, `--split parity`; nested 12-task subset with 12/12 offline oracle FRR=1.0 also supported via `SUBSET=parity12`) is queued pending 2077AI API key provisioning; optional `codex@0.114.0` parity scripts are also included. No model scores are fabricated. Deterministic Evaluator Replay Parity on Frozen Verifier v3/v3.1 across all 4 runners (`attrs__1401-1417`, `django__12090-37117`, `astro__14169-54793`, `gin__4295-4373`) x 5 patch classes verified 20/20 (100.0%) bit-exact against upstream commit 5c0f148228e132fb6fb2ee12e57956386ff027c1.",
     "original_parity_repo": "https://github.com/shaswatpatel123/Foresight-SWE",
-    "adapter_pr": null,
+    "adapter_pr": ["https://github.com/harbor-index/adapters/pull/88"],
     "dataset_pr": null,
     "parity_pr": null,
     "metrics": [
       {
         "benchmark_name": "Foresight-SWE",
         "metric": "foresight_resolve_rate (FRR)",
-        "original": "TBD (pending 24-task parity run)",
-        "harbor": "TBD (pending 24-task parity run)"
+        "original": "TBD (pending parity run)",
+        "harbor": "TBD (pending parity run)"
       }
     ]
   }

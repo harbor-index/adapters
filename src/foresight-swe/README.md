@@ -106,13 +106,13 @@ uv run foresight-swe --dataset-path /path/to/verified.jsonl --output-dir ../../d
 
 ## Comparison with Original Benchmark (Parity)
 
-### Model-vs-Model Parity (Frozen 24-Task Stratified Subset)
+### Model-vs-Model Parity (Frozen 24-Task Stratified Subset / Nested 12-Task Option)
 
-Model-vs-model parity on the frozen 24-task stratified subset (`--split parity`, seed `20261101`, 18 repos, all 4 runners/languages) is configured symmetrically for native Codex CLI (`codex@0.114.0`, `model_reasoning_effort="high"`, `timeout=5400s`, verbatim `CLIAgent.cli_instance_template` prompt matching `instruction.md` character-for-character with zero double-wrapping) and queued pending official Harbor parity API key provisioning. No model scores are fabricated.
+Model-vs-model parity is configured symmetrically for **`mini-swe-agent`** (native to upstream Foresight-SWE, aligned with upstream `foresight_deepseekv4flash.yaml`, and built into Harbor) + **`DeepSeek V4.1 Flash`** (`openai/deepseek-v4.1-flash` via 2077AI OpenAI-compatible API, `step_limit=250`, `cost_limit=7.2`, `reasoning_effort="high"`) on the frozen **24-task stratified subset** (`--split parity`, seed `20261101`, 18 repos, all 4 runners/languages) — with a nested **12-task subset** (`SUBSET=parity12`, 5.66%, 11 repos, all 4 runners/languages, 12/12 verified offline `FRR = 1.0`) also ready if a smaller credit budget is preferred. Optional `codex@0.114.0` parity configs are retained as a secondary backend. Queued pending 2077AI API key provisioning; no model scores are fabricated.
 
 | Agent | Model | Metric | Runs | Dataset Size | Original (mean ± SEM) | Harbor (mean ± SEM) |
 |-------|-------|--------|------|--------------|-----------------------|---------------------|
-| codex@0.114.0 | openai/gpt-5-mini (pending) | foresight_resolve_rate (FRR) | 3 | 24 (11.32%) | TBD (pending) | TBD (pending) |
+| mini-swe-agent | openai/deepseek-v4.1-flash (pending) | foresight_resolve_rate (FRR) | 3 | 24 (11.32%) | TBD (pending) | TBD (pending) |
 
 ### Evaluator Replay Parity, Full 35/35 Repository Coverage & Frozen Parity24 Verification (`Frozen Verifier v3.1`)
 
@@ -131,22 +131,22 @@ The frozen verifier (`v3.1`, aggregate SHA-256 `0670959282f819548cbbc095f6ca7985
 ### Parity Reproduction Commands
 
 ```bash
-# 1. Original upstream Foresight-SWE side (pinned commit 5c0f148, native Codex CLI on Docker)
+# 1. Original upstream Foresight-SWE side (pinned commit 5c0f148, mini-swe-agent + DeepSeek V4.1 Flash)
 export OPENAI_API_KEY=...
+export OPENAI_BASE_URL=https://api.2077ai.com/v1   # or your OpenAI-compatible gateway URL
 UPSTREAM_DIR=/path/to/Foresight-SWE \
 DATASET=/path/to/verified.jsonl \
-MODEL=gpt-5-mini \
-CODEX_VERSION=0.114.0 \
-RUNS=3 WORKERS=4 \
+BACKEND=mini SUBSET=parity24 \                   # or SUBSET=parity12 for the nested 12-task subset
+MODEL=openai/deepseek-v4.1-flash \
+REASONING_EFFORT=high RUNS=3 WORKERS=4 \
 bash src/foresight-swe/scripts/run_original_parity.sh
 
-# 2. Harbor side (symmetric 24-task frozen parity subset, identical Codex CLI & hyperparameters)
+# 2. Harbor side (symmetric mini-swe-agent + DeepSeek V4.1 Flash, identical hyperparameters)
 export OPENAI_API_KEY=...
-AGENT=codex \
-CODEX_VERSION=0.114.0 \
-MODEL=openai/gpt-5-mini \
-REASONING_EFFORT=high \
-RUNS=3 CONCURRENCY=4 \
+export OPENAI_BASE_URL=https://api.2077ai.com/v1
+AGENT=mini-swe-agent SUBSET=parity24 \           # or SUBSET=parity12
+MODEL=openai/deepseek-v4.1-flash \
+REASONING_EFFORT=high RUNS=3 CONCURRENCY=4 \
 bash src/foresight-swe/scripts/run_harbor_parity.sh
 ```
 
