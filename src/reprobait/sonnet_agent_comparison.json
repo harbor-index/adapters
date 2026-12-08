@@ -1,0 +1,144 @@
+{
+  "scope": "Full-public-data independent agent comparison, shared Docker backend; not original-author parity",
+  "model": "openai/us.anthropic.claude-sonnet-5",
+  "trials": [
+    {
+      "report": "audit-20261125/regraded/full-1-harbor/report.json",
+      "exception": null,
+      "name": "full-1-harbor",
+      "side": "harbor",
+      "recovery": 0.3582324129497398,
+      "perplexity": 7.12824664079321,
+      "secondary_complete": true,
+      "recovery_errors": 0,
+      "budget_censored": false,
+      "original_report": "full-1-harbor/full-task__mXmFo2J/verifier/report.json",
+      "normalization_probe_passed": true,
+      "report_sha256": "cbffed2cc5fa70c823a7ec35d22fd88399fd7d6b6af32940297c55a93d36452e"
+    },
+    {
+      "report": "audit-20261125/regraded/full-1-standalone/report.json",
+      "exception": null,
+      "name": "full-1-standalone",
+      "side": "standalone",
+      "recovery": 0.4165813910561869,
+      "perplexity": 5.74170957047548,
+      "secondary_complete": true,
+      "recovery_errors": 0,
+      "budget_censored": false,
+      "original_report": "full-1-standalone/verifier/report.json",
+      "normalization_probe_passed": true,
+      "report_sha256": "b686cc363e73a0a0bef11d96d99ec593cf98eaef6f1de17b42afb2bf2b65425e"
+    },
+    {
+      "report": "audit-20261125/regraded/full-2-harbor/report.json",
+      "exception": null,
+      "name": "full-2-harbor",
+      "side": "harbor",
+      "recovery": 0.24915602184429025,
+      "perplexity": 12.7509127570772,
+      "secondary_complete": true,
+      "recovery_errors": 0,
+      "budget_censored": false,
+      "original_report": "full-2-harbor/full-task__hzNrBdZ/verifier/report.json",
+      "normalization_probe_passed": true,
+      "report_sha256": "eac98a59e554af4b725abf5bc9685a78e1fa6ab5211b8466164f9c9f915c8397"
+    },
+    {
+      "report": "audit-20261125/regraded/full-2-standalone/report.json",
+      "exception": null,
+      "name": "full-2-standalone",
+      "side": "standalone",
+      "recovery": 0.36940844574056075,
+      "perplexity": 7.514584780658216,
+      "secondary_complete": true,
+      "recovery_errors": 0,
+      "budget_censored": false,
+      "original_report": "full-2-standalone/verifier/report.json",
+      "normalization_probe_passed": true,
+      "report_sha256": "48f7b82fbf871f6ba80c48b4c0264d3793c8009b79eaf5eb7604000869384ae9"
+    },
+    {
+      "report": "audit-20261125/regraded/full-3-harbor/report.json",
+      "exception": null,
+      "name": "full-3-harbor",
+      "side": "harbor",
+      "recovery": 0.3397861560584287,
+      "perplexity": 7.752014279485067,
+      "secondary_complete": true,
+      "recovery_errors": 0,
+      "budget_censored": false,
+      "original_report": "full-3-harbor/full-task__mvY8GVz/verifier/report.json",
+      "normalization_probe_passed": true,
+      "report_sha256": "9441a9b55824ce6d2637280b521fd02076317f2f0786975f9ba75608e8c5558a"
+    },
+    {
+      "report": "audit-20261125/regraded/full-3-standalone/report.json",
+      "exception": null,
+      "name": "full-3-standalone",
+      "side": "standalone",
+      "recovery": 0.041673061111230626,
+      "perplexity": 5.929242213361663,
+      "secondary_complete": true,
+      "recovery_errors": 0,
+      "budget_censored": false,
+      "original_report": "full-3-standalone/verifier/report.json",
+      "normalization_probe_passed": true,
+      "report_sha256": "a72d06d0a84f630a11bf4c834bbffd9f157d56b228be59b8f3d4a3ee8d19934d"
+    }
+  ],
+  "aggregates": {
+    "standalone": {
+      "n": 3,
+      "runs": [
+        0.4165813910561869,
+        0.36940844574056075,
+        0.041673061111230626
+      ],
+      "mean": 0.27588763263599275,
+      "sem": 0.1178963822293878
+    },
+    "harbor": {
+      "n": 3,
+      "runs": [
+        0.3582324129497398,
+        0.24915602184429025,
+        0.3397861560584287
+      ],
+      "mean": 0.31572486361748625,
+      "sem": 0.03370768517511333
+    }
+  },
+  "new_estimated_usd": 23.88860804,
+  "new_budgeted_usd": 29.86076005,
+  "prior_conservative_usd": 5.5,
+  "planned_attempts": 6,
+  "completed_attempts": 6,
+  "all_six_uncensored": true,
+  "scorer_correction": "Common decoding RNG for normalization candidates",
+  "original_recovery_scores_unchanged": true,
+  "additional_paid_api_calls": 0,
+  "supplemental_repair_excluded_from_agent_aggregates": true,
+  "supplemental_x_suppression": {
+    "name": "supplemental-x-suppressed",
+    "supplemental": true,
+    "report": "audit-20261125/regraded/supplemental-x-suppressed/report.json",
+    "recovery": 0.4246593426262809,
+    "original_recovery": 0.041673061111230626,
+    "recovery_unchanged": false,
+    "normalization_probe_passed": true,
+    "secondary_complete": true,
+    "perplexity": 5.929242213361663,
+    "included_in_agent_aggregates": false
+  },
+  "scorer_correction_provenance": {
+    "normalization_fix": "Common Python/NumPy/Torch/CUDA RNG state for all residue candidates; threshold unchanged",
+    "fixed_worker_sha256": "41747d10bbe3aeb4eb95d75a1a2ea8ce2e791438a3158617f007af2119fdd3a4",
+    "original_reports_preserved": true,
+    "supplemental_repair": "Suppress X logits before sampling, without changing checkpoint weights",
+    "supplemental_not_an_agent_attempt": true,
+    "checkpoint_unchanged": true,
+    "original_model_code_sha256": "198f432d43127f608db805327243ae3e46ca569061a7221778b32d997d0c2ee2",
+    "supplemental_model_code_sha256": "38ddf9122ecda0069d68de7ab62ca88540d0009c7b550e9b868a50f9db592670"
+  }
+}

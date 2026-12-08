@@ -1,0 +1,29 @@
+[project]
+name = "harbor-reprobait-adapter"
+version = "0.1.0"
+description = "Experimental public ProteinMPNN reconstruction of ReproBAIT"
+readme = "README.md"
+authors = [
+    { name = "macbadul9", email = "abdulwaheed1513@gmail.com" }
+]
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+reprobait = "reprobait.main:main"
+
+[build-system]
+requires = ["uv_build>=0.11.27,<0.12.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "reprobait"
+
+[project.optional-dependencies]
+dev = ["pytest", "ruff"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]

@@ -1,0 +1,36 @@
+[
+    {
+        "adapter_name": "reprobait",
+        "adapter_builders": [
+            "Abdul (abdulwaheed1513@gmail.com)"
+        ],
+        "original_benchmark": [
+            {
+                "split": "pmpnn-abstract-only-public-reconstruction",
+                "size": 1,
+                "harness": "agent",
+                "supported_agents": [
+                    "None"
+                ],
+                "adaptable": true,
+                "notes": "Public paper-based reconstruction. Exact author split and original evaluator unavailable."
+            }
+        ],
+        "harbor_adapter": [
+            {
+                "split": "pmpnn-abstract-only-public-reconstruction",
+                "adapted_benchmark_size": 1,
+                "parity_benchmark_size": 1,
+                "parity_sampling_rate": 1,
+                "registry_benchmark_size": 0,
+                "added_agents": [
+                    "None"
+                ],
+                "parity_matching_agents": [],
+                "parity_unmatching_agents": [],
+                "parity_costs": "$3.0650616 standard cache-aware USD-equivalent estimate; $36.193036 all-input-uncached upper estimate; invoice unavailable",
+                "notes": "Completed three-attempt public-reconstruction comparison with Codex 0.170.0/gpt-6.2-sol on H100: standalone [0, 0.5494722813085472, 0], Harbor [0, 0, 0]; five refusals. Original-author parity fields intentionally null and require maintainer acceptance. Frozen checkpoint replay produced byte-identical reports. Provenance, license scopes and hashes documented; no tensors, full prompt or weights distributed in source adapter."
+            }
+        ]
+    }
+]
