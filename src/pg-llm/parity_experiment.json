@@ -1,0 +1,38 @@
+[
+  {
+    "adapter_name": "pg-llm",
+    "agent": "pg-llm-direct@0.2.0",
+    "model": "deepseek-flash",
+    "date": "2026-12-08",
+    "adapted_benchmark_size": 217,
+    "parity_benchmark_size": 50,
+    "number_of_runs": 2,
+    "notes": "Scenario 3 direct-LLM parity on the deterministic 50-task stratified --split parity subset (10 assays per ProteinGym coarse_selection_type, N=50, seed=1) comparing unmodified upstream rohitarorayyc/proteingym-llm (commit 3f5f1d31e79365922bf13ddca1942bed0b609db3, pgllm-run) against Harbor's adapter-local PgLlmDirectAgent (pg_llm.agent:PgLlmDirectAgent v0.2.0). Both sides sent byte-for-byte identical SYSTEM_PROMPT + user_prompt (50/50 prompt_sha256 match and identical 641,186 input tokens per run) to official DeepSeek API (https://api.deepseek.com/v1, model_id=deepseek-flash / DeepSeek-V4.1-Flash, reasoning_effort=low, max_tokens=65536, stream=true, require_usage=true, timeout=900s, max_retries=5). All 200 calls (50 tasks x 2 runs x 2 sides) scored cleanly with 0 exceptions and 0 truncations. Secondary flat mean Spearman rho also overlapped: Original 0.2930 ± 0.0120 [0.281026, 0.305072] vs Harbor 0.2780 ± 0.0115 [0.266462, 0.289458] (Harbor [0, 1] mapped reward flat mean: 0.6390 ± 0.0057 [0.633231, 0.644729]).",
+    "original_parity_repo": "https://github.com/rohitarorayyc/proteingym-llm",
+    "adapter_pr": [
+      "https://github.com/harbor-index/adapters/pull/38"
+    ],
+    "dataset_pr": [
+      "https://github.com/harbor-framework/harbor-datasets/pull/351"
+    ],
+    "parity_pr": [
+      "https://huggingface.co/datasets/harborframework/parity-experiments/discussions/349"
+    ],
+    "metrics": [
+      {
+        "benchmark_name": "PG-LLM (stratified 50-task parity subset)",
+        "metric": "UniProt-nested macro Spearman rho",
+        "original": "0.2925 ± 0.0120",
+        "harbor": "0.2803 ± 0.0116",
+        "original_runs": [
+          0.28059,
+          0.30449
+        ],
+        "harbor_runs": [
+          0.268639,
+          0.291886
+        ]
+      }
+    ]
+  }
+]
