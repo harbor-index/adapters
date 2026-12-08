@@ -1,0 +1,38 @@
+[
+  {
+    "adapter_name": "swe-cc",
+    "agent": "TBD",
+    "model": "TBD",
+    "date": "2026-12-06",
+    "adapted_benchmark_size": 500,
+    "parity_benchmark_size": 30,
+    "number_of_runs": 3,
+    "notes": "WIP placeholder: parity plan (setting, scaffold, and 30-task stratified subset across all 12 repositories) to be confirmed on the PR before running experiments. Populate original, harbor, original_runs, harbor_runs, agent, model, date, and PR links after parity runs complete.",
+    "original_parity_repo": "https://github.com/dangtruong01/swe-cc-arxiv",
+    "adapter_pr": [
+      "https://github.com/harbor-index/adapters/pull/87"
+    ],
+    "dataset_pr": null,
+    "parity_pr": null,
+    "metrics": [
+      {
+        "benchmark_name": "SWE-CC",
+        "metric": "resolve_rate",
+        "original": "TBD",
+        "harbor": "TBD"
+      },
+      {
+        "benchmark_name": "SWE-CC",
+        "metric": "compliance_rate",
+        "original": "TBD",
+        "harbor": "TBD"
+      },
+      {
+        "benchmark_name": "SWE-CC",
+        "metric": "triggering_rate",
+        "original": "TBD",
+        "harbor": "TBD"
+      }
+    ]
+  }
+]

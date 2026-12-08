@@ -1,0 +1,28 @@
+# Reference config for SWE-CC (all 500 SWE-bench Verified tasks, consolidated setting).
+jobs_dir: jobs
+n_attempts: 1
+timeout_multiplier: 1.0
+n_concurrent_trials: 4
+quiet: false
+
+environment:
+  type: docker
+  # Cloud alternative (requires DAYTONA_API_KEY):
+  # type: daytona
+  force_build: false
+  delete: true
+
+agents:
+  # Default: oracle agent for verification (functional resolve = 100%, full compliance pipeline exercised)
+  - name: oracle
+
+  # Uncomment to run Harbor-compatible agents:
+  # - name: mini-swe-agent
+  #   model_name: openai/gpt-5.4-mini
+  # - name: openhands
+  #   model_name: openai/gpt-5.4-mini
+  # - name: terminus-2
+  #   model_name: anthropic/claude-sonnet-4-6
+
+datasets:
+  - path: datasets/swe-cc

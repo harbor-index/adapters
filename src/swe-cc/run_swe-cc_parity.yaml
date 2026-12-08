@@ -1,0 +1,25 @@
+# Parity config for SWE-CC (30-task project-stratified subset covering all 12 repositories).
+# Generate first with:
+#   uv run swe-cc --split parity --setting consolidated --overwrite --output-dir ../../datasets/swe-cc-parity
+jobs_dir: jobs
+n_attempts: 3
+timeout_multiplier: 1.0
+n_concurrent_trials: 4
+quiet: false
+
+environment:
+  type: docker
+  # Cloud alternative (requires DAYTONA_API_KEY):
+  # type: daytona
+  force_build: false
+  delete: true
+
+agents:
+  - name: mini-swe-agent
+    model_name: openai/gpt-5.4-mini
+  # Alternative Harbor-native scaffold (also supported in upstream SWE-CC):
+  # - name: openhands
+  #   model_name: openai/gpt-5.4-mini
+
+datasets:
+  - path: datasets/swe-cc-parity

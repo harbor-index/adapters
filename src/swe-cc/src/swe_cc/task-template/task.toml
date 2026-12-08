@@ -1,0 +1,38 @@
+schema_version = "1.0"
+
+[task]
+name = "swe-cc/{task_name}"
+description = "SWE-CC end-to-end contribution and repository policy compliance task ({project}, {setting} setting)."
+authors = [
+    { name = "Truong Hai Dang" },
+    { name = "Rayner Goh" },
+    { name = "Thanh Le-Cong" },
+    { name = "Yintong Huo" },
+]
+keywords = ["software-engineering", "swe-cc", "policy-compliance", "swe-bench-verified", "{project}", "{setting}"]
+
+[metadata]
+difficulty = "{difficulty}"
+category = "software-engineering"
+instance_id = "{instance_id}"
+project = "{project}"
+project_slug = "{project_slug}"
+repo = "{repo}"
+setting = "{setting}"
+n_policies = {n_policies}
+source_commit = "{source_commit}"
+
+[verifier]
+network_mode = "public"
+timeout_sec = 900.0
+
+[agent]
+network_mode = "public"
+timeout_sec = {max_timeout}
+
+[environment]
+build_timeout_sec = 1800.0
+cpus = 1
+memory_mb = 4096
+storage_mb = 10240
+gpus = 0

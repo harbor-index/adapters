@@ -1,0 +1,41 @@
+[
+  {
+    "adapter_name": "swe-cc",
+    "adapter_builders": [
+      "MichaelCao0 (139663530+MichaelCao0@users.noreply.github.com)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "full",
+        "size": 500,
+        "harness": "agent",
+        "supported_agents": [
+          "mini-swe-agent",
+          "openhands"
+        ],
+        "adaptable": true,
+        "notes": "SWE-CC (arXiv:2610.06193): 500 end-to-end contribution tasks built on SWE-bench Verified across 12 Python repositories, evaluated against 823 deterministic repository policy checkers (no LLM judge) in both Consolidated and Native policy-provision settings."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "full",
+        "adapted_benchmark_size": 500,
+        "parity_benchmark_size": 30,
+        "parity_sampling_rate": 0.06,
+        "registry_benchmark_size": 500,
+        "added_agents": [
+          "None"
+        ],
+        "parity_matching_agents": [
+          "None"
+        ],
+        "parity_unmatching_agents": [
+          "None"
+        ],
+        "parity_costs": null,
+        "notes": "WIP: Oracle Docker verification completed on 30/30 (100.0%) 12-repo stratified parity subset, 4/4 consolidated+native smoke tasks, and 416/500 full-sweep tasks (410/415 scored resolved = 98.80%, 0 bundle_notes across all 415 scored runs; 84 remaining sphinx/sympy tasks + 1 transient build retry paused due to GitHub Codespaces quota). Pending remaining 84 Oracle tasks and symmetric agent parity runs on --split parity."
+      }
+    ]
+  }
+]
