@@ -8,7 +8,7 @@ ENV PR1_BASE_SHA="" \
     FORESIGHT_INSTANCE="" \
     FORESIGHT_ERA="" \
     FORESIGHT_RECIPE_SHA="" \
-    INSTALL_DIR=""
+    INSTALL_DIR=""{extra_agent_env}
 
 WORKDIR /testbed
 

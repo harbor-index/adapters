@@ -131,12 +131,18 @@ class ForesightSweAdapter:
             raise ValueError(f"Unsupported split {self.split!r}; expected 'full' or 'parity'.")
 
         if self.task_ids:
-            wanted = set(self.task_ids)
-            instances = [
+            wanted = list(self.task_ids)
+            wanted_set = set(wanted)
+            matched = [
                 r
                 for r in instances
-                if r["instance_id"] in wanted or sanitize_task_name(r["instance_id"]) in wanted
+                if r["instance_id"] in wanted_set or sanitize_task_name(r["instance_id"]) in wanted_set
             ]
+            matched_keys = {r["instance_id"] for r in matched} | {sanitize_task_name(r["instance_id"]) for r in matched}
+            unknown = [tid for tid in wanted if tid not in matched_keys]
+            if unknown:
+                raise ValueError(f"Unknown --task-ids for split={self.split!r}: {unknown}")
+            instances = matched
 
         if self.limit is not None:
             instances = instances[: self.limit]
@@ -171,6 +177,13 @@ class ForesightSweAdapter:
             extra_env_lines.append(f'NPY_DISABLE_CPU_FEATURES = "{AVX512_DISABLE_FEATURES}"')
         extra_verifier_env = ("\n" + "\n".join(extra_env_lines)) if extra_env_lines else ""
 
+        def _overlay_budget(n_files: int) -> int:
+            return max(1800, min(14400, 2400 + 300 * max(0, n_files - 1)))
+
+        pr1_budget = _overlay_budget(len(instance.get("pr1_test_files") or []))
+        ant_budget = _overlay_budget(len(instance.get("anticipation_test_files") or []))
+        verifier_timeout_sec = f"{float(pr1_budget + ant_budget + 600):.1f}"
+
         task_toml_tpl = (TEMPLATE_DIR / "task.toml").read_text(encoding="utf-8")
         task_toml = _render_template(task_toml_tpl, dict(
             task_name=task_name,
@@ -187,6 +200,7 @@ class ForesightSweAdapter:
             dataset_revision=HF_DATASET_REVISION,
             reuse_env=reuse_env,
             extra_verifier_env=extra_verifier_env,
+            verifier_timeout_sec=verifier_timeout_sec,
         ))
         (task_dir / "task.toml").write_text(task_toml, encoding="utf-8")
 
@@ -197,9 +211,18 @@ class ForesightSweAdapter:
 
         # 3. environment/Dockerfile (Agent container: clean base_commit, zero git/env leakage)
         agent_df_tpl = (TEMPLATE_DIR / "environment" / "Dockerfile").read_text(encoding="utf-8")
+        agent_env_parts: list[str] = []
+        if runner in ("pytest", "django"):
+            agent_env_parts.append('VIRTUAL_ENV="/opt/venv"')
+            agent_env_parts.append('PATH="/opt/venv/bin:${PATH}"')
+        if instance_id in NO_AVX512_INSTANCES:
+            agent_env_parts.append(f'NPY_DISABLE_CPU_FEATURES="{AVX512_DISABLE_FEATURES}"')
+        extra_agent_env = "".join(f" \\\n    {kv}" for kv in agent_env_parts)
+
         agent_df = _render_template(agent_df_tpl, {
             "docker_image": instance["docker_image"],
             "base_commit": instance["base_commit"],
+            "extra_agent_env": extra_agent_env,
         })
         (env_dir / "Dockerfile").write_text(agent_df, encoding="utf-8")
 

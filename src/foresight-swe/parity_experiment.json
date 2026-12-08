@@ -1,13 +1,13 @@
 [
   {
     "adapter_name": "foresight-swe",
-    "agent": "mini-swe-agent@5c0f148",
-    "model": "deepseek-v4-flash (pending API key)",
+    "agent": "codex@0.114.0",
+    "model": "openai/gpt-5-mini (pending API key)",
     "date": "2026-12-07",
     "adapted_benchmark_size": 212,
     "parity_benchmark_size": 24,
     "number_of_runs": 3,
-    "notes": "Model-vs-model parity on the frozen 24-task stratified subset (seed 20261101, `--split parity`) is queued pending API key provisioning; no model scores are fabricated. Deterministic Evaluator Replay Parity across all 4 runners (pytest/django/node/go) and 5 patch classes verified 20/20 (100.0%) bit-exact against upstream commit 5c0f148228e132fb6fb2ee12e57956386ff027c1 on Frozen Verifier v2.",
+    "notes": "Symmetric native CLI parity (`codex@0.114.0`, `model_reasoning_effort=high`, `timeout=5400s`, identical verbatim CLIAgent.cli_instance_template prompt) on the frozen 24-task stratified subset (seed 20261101, `--split parity`) is queued pending API key provisioning; no model scores are fabricated. Deterministic Evaluator Replay Parity on Frozen Verifier v3 across all 4 runners (`attrs__1401-1417`, `django__12090-37117`, `astro__14169-54793`, `gin__4295-4373`) x 5 patch classes verified 20/20 (100.0%) bit-exact against upstream commit 5c0f148228e132fb6fb2ee12e57956386ff027c1.",
     "original_parity_repo": "https://github.com/shaswatpatel123/Foresight-SWE",
     "adapter_pr": null,
     "dataset_pr": null,

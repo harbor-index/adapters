@@ -1,15 +1,21 @@
 #!/usr/bin/env bash
 # Symmetric upstream Foresight-SWE parity runner for the frozen 24-task subset.
+# Uses native Codex CLI (`--agent-backend codex`) so the exact same CLI agent,
+# npm version, model, reasoning_effort, timeout (5400s), and verbatim prompt
+# (`CLIAgent.cli_instance_template` == Harbor `instruction.md`) run on both sides.
+#
 # Requires:
-#   - Pinned upstream checkout of https://github.com/shaswatpatel123/Foresight-SWE at 5c0f148228e132fb6fb2ee12e57956386ff027c1
-#   - `mini-extra` installed from upstream `./minisweagent`
-#   - Model API key/endpoint configured in environment
+#   - Pinned upstream checkout of https://github.com/shaswatpatel123/Foresight-SWE
+#     at 5c0f148228e132fb6fb2ee12e57956386ff027c1 (`mini-extra` installed)
+#   - OPENAI_API_KEY (and optional OPENAI_BASE_URL) exported in environment
 set -euo pipefail
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 UPSTREAM_DIR="${UPSTREAM_DIR:?Set UPSTREAM_DIR to pinned Foresight-SWE checkout (5c0f148)}"
 DATASET="${DATASET:?Set DATASET to verified.jsonl (sha256 01ce9bdd...)}"
-CONFIG="${CONFIG:-$UPSTREAM_DIR/minisweagent/src/minisweagent/config/extra/foresight_deepseekv4flash.yaml}"
-MODEL="${MODEL:-deepseek/deepseek-v4-flash}"
+CONFIG="${CONFIG:-$SCRIPT_DIR/foresight_codex_parity.yaml}"
+MODEL="${MODEL:-gpt-5-mini}"
+CODEX_VERSION="${CODEX_VERSION:-0.114.0}"
 OUT_BASE="${OUT_BASE:-./parity_runs/original}"
 RUNS="${RUNS:-3}"
 WORKERS="${WORKERS:-4}"
@@ -21,22 +27,30 @@ PARITY_IDS="aiohttp__8302-8333|argocd__28815-29350|astro__14169-54793|attrs__140
 
 mkdir -p "$QUARANTINE_BASE" "$OUT_BASE"
 
+# Render a temporary copy of CONFIG with the requested MODEL and CODEX_VERSION
+RENDERED_CFG="$(mktemp)"
+trap 'rm -f "$RENDERED_CFG"' EXIT
+sed \
+  -e "s|^  cli_model:.*|  cli_model: \"${MODEL}\"|" \
+  -e "s|^  cli_version:.*|  cli_version: \"${CODEX_VERSION}\"|" \
+  "$CONFIG" > "$RENDERED_CFG"
+
 for run_idx in $(seq 1 "$RUNS"); do
   OUT="$OUT_BASE/run_${run_idx}"
-  echo "=== Original parity run ${run_idx}/${RUNS} -> ${OUT} ==="
+  echo "=== Original parity run ${run_idx}/${RUNS} (codex@${CODEX_VERSION}, model=${MODEL}) -> ${OUT} ==="
   mini-extra foresight \
     --subset "$DATASET" \
     --filter-ids "$PARITY_IDS" \
-    --config "$CONFIG" \
-    --model "$MODEL" \
+    --agent-backend codex \
+    --config "$RENDERED_CFG" \
     --environment-class foresightDocker \
     --workers "$WORKERS" \
     -o "$OUT"
   mini-extra foresight \
     --subset "$DATASET" \
     --filter-ids "$PARITY_IDS" \
-    --config "$CONFIG" \
-    --model "$MODEL" \
+    --agent-backend codex \
+    --config "$RENDERED_CFG" \
     --environment-class foresightDocker \
     --workers "$WORKERS" \
     -o "$OUT" \

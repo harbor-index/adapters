@@ -28,10 +28,10 @@ upstream_commit = "{upstream_commit}"
 dataset_revision = "{dataset_revision}"
 
 [agent]
-timeout_sec = 3600.0
+timeout_sec = 5400.0
 
 [verifier]
-timeout_sec = 3600.0
+timeout_sec = {verifier_timeout_sec}
 environment_mode = "separate"
 
 [verifier.env]
