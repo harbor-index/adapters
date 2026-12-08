@@ -1,32 +1,49 @@
-# ReproBAIT public reconstruction for Harbor
+# ReproBAIT: ProteinMPNN abstract-only (public reconstruction)
 
 ## Overview
 
-Paper-based reconstruction of one ProteinMPNN abstract-only task using public
-upstream resources. CPU and local H100 development, plus A10G paper-budget configurations, are supported.
-The public sample remains a development fixture; full public data is prepared
-separately. It is a reconstruction rather than the authors' exact evaluation release.
+This adapter builds one ReproBAIT task for Harbor: the ProteinMPNN abstract-only
+condition, where an agent is given a paper abstract and a fixed compute budget and
+has to rebuild the model from scratch.
+
+Everything here comes from public upstream data. ReproBAIT's own evaluation release
+and its scorer are not public, so this is a reconstruction of the task rather than a
+port of it. That distinction runs through the whole document: where a claim would
+need the authors' evaluator to support it, I say so instead of making the claim.
+
+CPU, local H100, and A10G paper-budget configurations are supported. The public
+sample is a development fixture; the full public archive is prepared separately.
 
 ## What is ReproBAIT?
 
-ReproBAIT evaluates coding agents reproducing biological ML tools under fixed
-information, time, and compute budgets. This implementation follows the supplied
-ProteinMPNN prompt source and documents a public-data reconstruction rather than
-claiming access to the original private evaluator.
+ReproBAIT measures whether coding agents can reproduce biological ML tools under
+fixed limits on information, time, and compute. In the abstract-only condition the
+agent sees the paper's abstract and nothing else from the publication — no method
+section, no reference implementation, no pretrained weights.
+
+The task here follows the supplied ProteinMPNN prompt source. The agent gets a
+filtered public training archive and three hours on a GPU, and must produce a
+trained `model.pt` plus a `model_interface.py` implementing a fixed inference
+contract. Scoring is sequence recovery on held-out protein chains, with perplexity
+as a secondary metric.
 
 ## Adapter Features
 
-The generator verifies training-input hashes and excludes evaluation PDBs from
-the agent context. Harbor 0.26.0 runs the verifier in a separate environment after
-collecting the submitted artifacts. Within that environment, submitted Python runs
-as UID 65534 with no new privileges, no capabilities, time/output limits, and a
-root-owned model snapshot. Only coordinates enter the recovery process; native
-sequences enter subsequent fresh processes for the secondary metric. All worker
-processes are terminated between calls. Metrics are computed by the root supervisor.
+Before generating anything, the adapter hashes every training input against a
+recorded manifest and refuses to continue on a mismatch. It then checks that no
+held-out PDB reaches the agent — index rows, loose tensors, and the contents of the
+packed archive all get scanned.
 
-The secondary metric requires a synthetic probability-normalization check. This
-single probe rejects simple invalid probabilities; it is not a proof against
-adversarial models that discriminate between probes and real cases.
+The verifier runs in its own environment after the submission is collected.
+Submitted Python runs as UID 65534 with no new privileges and no capabilities,
+against a root-owned model snapshot, under time and output limits. Coordinates and
+native sequences go to different processes, so a submission cannot read the answer
+out of its own input. Worker processes are killed between calls, and the root
+supervisor computes the metrics — nothing the agent wrote touches the score.
+
+The secondary metric includes a probability-normalization probe. It rejects simple
+invalid probability outputs. It is not a defence against a model that detects the
+probe and behaves differently on real cases.
 
 ## Generated Task Structure
 
@@ -34,234 +51,264 @@ adversarial models that discriminate between probes and real cases.
 pmpnn-abstract-only-public-sample/
   task.toml
   instruction.md
-  reconstruction.json
-  environment/              # filtered training data and reconstructed interface only
-  tests/                    # separate image, private cases, trusted metric supervisor
-  solution/                 # CPU frequency baseline / independent GPU geometry baseline
+  reconstruction.json        # provenance: hashes, split, profile, scope
+  environment/               # filtered training data and the reconstructed interface
+  tests/                     # separate image, held-out cases, metric supervisor
+  solution/                  # CPU frequency baseline / GPU geometry baseline
 ```
 
-## Run Evaluation / Harness
+## Run Evaluation
 
-No registry dataset is published. Use local paths only. From the reconstruction
-workspace, `harbor run -p runs/harbor-tasks -a nop -n 1` checks missing-submission
-handling without API calls. `harbor run -p runs/harbor-tasks -a oracle -n 1` executes
-the included from-scratch baseline: frequency fitting on CPU, or an independent
-geometry classifier on GPU. Harbor calls this runner `oracle`; these are continuous
-recovery baselines, not validated maximum-score oracles.
+No registry dataset is published yet, so use local paths.
 
-The CPU baseline fits residue frequencies on training rows, excluding validation. Its
-JSON checkpoint is named `model.pt` and loaded by its own interface; a PyTorch-specific
-checkpoint representation is not assumed by the reconstructed contract.
+```bash
+harbor run -p runs/harbor-tasks -a nop -n 1      # missing-submission handling, no API calls
+harbor run -p runs/harbor-tasks -a oracle -n 1   # the included from-scratch baseline
+```
 
-GPU oracle runs select at most 8,192 training and 256 validation chains from
-agent-visible inputs, excluding overlapping PDBs, and train a geometry-only kNN
-classifier from random weights. It uses PyTorch and independently written code;
-no ProteinMPNN implementation or pretrained weights enter the candidate. Training
-is capped at 20,000 updates and 1,800 seconds, with checkpoint selection by validation
-NLL. GPU artifacts implement the same reconstructed interface as the CPU baseline.
+Harbor calls the second runner `oracle`, but these are continuous-recovery
+baselines, not validated maximum-score solutions. No ProteinMPNN code and no
+pretrained weights go into them.
 
-The local 8,192-chain reference achieved 27.44% recovery and 10.36 perplexity
-on all 18,059 valid public cases in direct FP32 evaluation. On the 128-case
-calibration subset it achieved 27.08% recovery and 10.33 chain-mean
-perplexity on 128 public held-out cases; the same-data frequency control achieved
-9.44% and 18.13. FP32 direct evaluation and the isolated verifier agreed exactly.
-The complete H100 Harbor training trial on the small four-case development fixture
-achieved 17.89% recovery, with no trial exceptions and complete secondary checks.
-These cohorts are distinct and do not establish agent migration parity.
+**CPU baseline.** Residue-frequency fitting on training rows, excluding validation.
+Its checkpoint is JSON named `model.pt`, loaded by its own interface — the
+reconstructed contract does not assume a PyTorch-specific format. It is
+intentionally weak.
 
-GPU images and workers explicitly disable TF32. The base NVIDIA image otherwise
-enables it through `TORCH_ALLOW_TF32_CUBLAS_OVERRIDE`, which caused a measurable
-scoring discrepancy between direct and restricted-worker runs. Precision settings
-must match when reproducing checks.
+**GPU baseline.** A geometry-only kNN classifier trained from random weights on at
+most 8,192 training and 256 validation chains drawn from agent-visible inputs,
+excluding overlapping PDBs. Capped at 20,000 updates and 1,800 seconds, with
+checkpoint selection by validation NLL.
 
-## Usage: Create Task Directories
+| Reference run | Cohort | Recovery | Perplexity |
+| --- | --- | ---: | ---: |
+| GPU geometry baseline | all 18,059 valid public cases | 27.44% | 10.36 |
+| GPU geometry baseline | 128-case cohort | 27.08% | 10.33 |
+| Frequency control | 128-case cohort | 9.44% | 18.13 |
 
-From this adapter directory, after preparing the sample inputs and coordinate cases
-with the reconstruction workspace tools:
+Direct FP32 evaluation and the isolated verifier agreed exactly. A full H100 Harbor
+training trial on the four-case development fixture reached 17.89% recovery with no
+exceptions. These cohorts are distinct and none of this establishes agent migration
+parity.
 
-```text
+TF32 is disabled explicitly in the images and workers. The NVIDIA base image enables
+it through `TORCH_ALLOW_TF32_CUBLAS_OVERRIDE`, and leaving it on moved scores
+measurably between direct and restricted-worker runs. Match the precision settings
+when reproducing any of these numbers.
+
+## Usage
+
+```bash
 uv sync --extra dev
-uv run reprobait --output-dir ../../../runs/harbor-tasks --inputs ../../../runs/public-sample-agent-inputs --cases ../../../runs/mlsp-cases-20261119/references.json --prompt ../../../paper-source/prompts/pmpnn_abstract_only.txt
+uv run reprobait \
+  --output-dir ../../../runs/harbor-tasks \
+  --inputs ../../../runs/public-sample-agent-inputs \
+  --cases ../../../runs/mlsp-cases-20261119/references.json \
+  --prompt ../../../paper-source/prompts/pmpnn_abstract_only.txt
 ```
 
-The CLI supports `--limit`, `--overwrite`, and `--task-ids`. There is currently one
-semantic task, with IDs reflecting `--data-scope sample|full` and runtime profile.
-Existing output is preserved unless overwrite is explicit. Output cannot be inside
-the source training bundle. Sample data cannot be labeled as a complete dataset.
+There is one semantic task. Its ID reflects `--data-scope sample|full`, the runtime
+profile, and the split. Existing output is kept unless `--overwrite` is explicit,
+output cannot land inside the source bundle, and sample data cannot be labelled as a
+complete dataset.
 
-Packed input bundles retain tensor files inside a tar archive until image build.
-The generator verifies its digest, scans its paths for held-out PDBs, and checks its
-training indices against the external copies. No private scorer inputs enter that tar.
-Read-only prepared assets share storage through hard links on the same filesystem;
-other inputs are copied. Docker receives normal files in either case.
+**`--split parity`** selects the scoring cohort used for the comparison below: the
+first 128 valid public test chains by `sha256(chain_id)`, fixed before any model ran.
+The adapter verifies the input is in that order, re-serializes the subset byte for
+byte, and refuses to proceed if the result doesn't hash to the recorded cohort.
+Regenerated from the full 18,059-case export it reproduces that file exactly
+(`d7da4170…`). `--split full` scores every case supplied.
 
-Use `--profile a10g` only to generate the GPU configuration. It requests one A10G,
-24 GB VRAM, a three-hour agent budget, 128 GiB RAM, and eight CPU cores. CPU count is
-a reconstruction choice because it is unspecified in the paper. Only PyPI package
-downloads are allowlisted; the separate verifier uses one A10G and remains offline.
-The hardware healthcheck rejects H100s or multiple GPUs. Docker's `gpu_types` field alone does
-not select the card, so the runtime guard is required. This profile has not been
-GPU-executed; generation and schema checks do not authorize paid runs.
+Also available: `--limit`, `--overwrite`, `--task-ids`.
 
-For local GPU work, `--profile h100-dev` generates a separate, explicitly labeled
-H100 development task with offline networking. The A10G profile continues to reject
-H100s. CUDA reference inference and the separate verifier have passed on MLSP GPU 1.
-Select the device explicitly in Docker; `gpu_types` does not select an idle GPU.
-Early calibration checks used public reference weights. Subsequent independent
-from-scratch models and agent submissions have also passed GPU verification.
-These H100 development checks do not establish paper-matched parity.
+**Packed bundles.** Tensors stay inside a tar until image build. The generator
+verifies its digest, scans its paths for held-out PDBs, and checks its training
+indices against the external copies. Read-only prepared assets share storage through
+hard links on the same filesystem; everything else is copied. Docker sees ordinary
+files either way.
+
+**`--profile a10g`** generates the paper's budget: one A10G, 24 GB VRAM, three-hour
+agent limit, 128 GiB RAM, eight CPU cores. The CPU count is a reconstruction choice —
+the paper doesn't specify it. Only PyPI downloads are allowlisted, and the separate
+verifier stays offline. A runtime healthcheck rejects H100s and multi-GPU
+allocations, because `gpu_types` alone does not select the card. **This profile has
+never been run on A10G hardware.** Generation and schema checks don't change that.
+
+**`--profile h100-dev`** generates a separately labelled H100 development task with
+no network. CUDA reference inference, the separate verifier, independent from-scratch
+models, and agent submissions have all passed on it. These are development checks,
+not paper-matched parity.
 
 ## Comparison with Original Benchmark (Parity)
 
-Original-author parity has not been established. `parity_experiment.json` records
-the completed public-reconstruction comparison with original-author fields
-explicitly null. `PARITY_REPORTING.md` documents the required maintainer disposition;
-this is not a claim of full original-author contract compliance.
+**Original-author parity is not established, and cannot be with what's public.**
+There is no original harness to run: ProteinMPNN was never released as a benchmark
+with a runner, and ReproBAIT's evaluator is private. Every original-side field in
+`parity_experiment.json` is explicitly `null` — not zero, and not a reconstructed
+number relabelled as the original. `PARITY_REPORTING.md` documents the maintainer
+disposition this needs.
 
-Executed implementation check, reproduced from the reconstruction workspace
-against the packed sample task (not a parity experiment):
+What was run instead is a standalone-versus-Harbor comparison: same agent, same
+model, same task, once through a standalone CLI and once through Harbor, sharing
+Harbor's Docker isolation backend. It tests whether Harbor changes the result. It
+does not test agreement with the original benchmark.
 
-```text
-harbor run -p runs/packed-harbor-tasks -a oracle -n 1 --jobs-dir runs/harbor-jobs --job-name new-packed-cpu-check
+Reproduce, from the reconstruction workspace:
+
+```bash
+# Generate the 128-chain comparison task
+uv run reprobait --output-dir runs/parity --inputs runs/full-public/agent \
+  --cases runs/full-public/cases-all.json \
+  --prompt paper-source/prompts/pmpnn_abstract_only.txt \
+  --profile h100-dev --data-scope full --split parity
+
+# Three paired training attempts, standalone and Harbor (GPU hours, paid model calls)
+.venv/bin/python scripts/run_sonnet_agent_comparison.py --pairs 3
+
+# Score a frozen submission without retraining
+harbor run -p runs/parity -a oracle -n 1 --jobs-dir runs/harbor-jobs
 ```
 
-| Agent | Model | Metric | Runs | Dataset Size | Original (mean ± SEM) | Harbor (mean ± SEM) |
-| --- | --- | --- | --- | --- | --- | --- |
-| codex@0.170.0 | gpt-6.2-sol | Mean sequence recovery | 3 | One task, 128 cases | Unavailable (original-author harness) | 0 ± 0 |
-| terminus-2@2.0.0 | us.anthropic.claude-sonnet-5 | Mean sequence recovery | 3 | One task, 128 cases | Unavailable (original-author harness) | 0.315724863617 ± 0.033707685175 |
+| Agent | Model | Metric | Number of Runs | Dataset Size | Original Performance | Standalone Performance | Harbor Performance |
+| --- | --- | --- | ---: | --- | --- | ---: | ---: |
+| terminus-2@2.0.0 | us.anthropic.claude-sonnet-5 | mean sequence recovery | 3 | 1 task, 128 chains | unavailable | 0.276 ± 0.118 | 0.316 ± 0.034 |
+| codex@0.170.0 | gpt-6.2-sol | mean sequence recovery | 3 | 1 task, 128 chains | unavailable | 0.183 ± 0.183 | 0.000 ± 0.000 |
 
-A later full independent Sonnet comparison completed three fresh training attempts
-per side. Standalone mean recovery ± sample SEM was 0.275887632636 ± 0.117896382229;
-Harbor was 0.315724863617 ± 0.033707685175. All six scored all 128 cases with no
-recovery errors, agent exceptions, or budget cutoffs. The sample is small and
-variable, so these descriptive results do not establish statistical equivalence.
-Original-author measurements remain unavailable.
+Means are ± sample SEM over runs.
 
-The normalization probe was corrected to hold decoding randomness constant across
-candidate residues; its tolerance is unchanged. All six frozen submissions were
-regraded uniformly: primary recovery scores were unchanged, and all six now pass
-normalization with complete perplexity results. See `sonnet_agent_comparison.json`
-for corrected report hashes and `PARITY_REPORTING.md` for the audit. A separate
-human repair that suppresses invalid X outputs improved standalone attempt 3 from
-4.1673% to 42.4659% recovery without retraining. That supplemental result is
-excluded from the independent-agent statistics above. Regrading made no paid
-API calls; conservative cumulative usage accounting is $35.36076005 under the
-unchanged $50 cap, including margins and prior reserve, not an invoice.
+**Sonnet series (2026-11-25, rescored 2026-11-26).** Three fresh full-data training
+attempts per side. Standalone runs: 0.417, 0.369, 0.042. Harbor runs: 0.358, 0.249,
+0.340. All six scored all 128 cases with no recovery errors, agent exceptions, or
+budget cutoffs.
 
-The user authorized Codex 0.170.0 with `gpt-6.2-sol`, medium reasoning, the existing
-Codex login, local H100 GPU 1, and a $50 ceiling. A five-minute sample integration
-pair completed, followed by three full-public-training/128-case attempts per side.
-Standalone recovery values were `[0.0, 0.5494722813085472, 0.0]`; Harbor recovery was
-`[0.0, 0.0, 0.0]`. Five attempts declined the task and submitted nothing. The successful
-standalone checkpoint scored 0.5494722813085472 recovery and 4.14739341941955
-chain-mean perplexity, with all 128 cases scored, no recovery errors, and secondary
-validation complete. It is an agent-produced from-scratch geometry ensemble,
-not a validated maximum-score oracle.
+The ranges overlap, but that deserves a caveat rather than a victory lap. Standalone
+run 3 scored 0.042 — the agent produced a checkpoint that barely trained — and that
+one run drives both the standalone mean and most of its spread. Three runs a side on
+a task this expensive is a small sample. The defensible reading is narrow: nothing
+here suggests Harbor degrades the result.
 
-The completed standalone mean ± sample SEM is 0.183157427103 ± 0.183157427103;
-Harbor is 0 ± 0. The range overlap occurs at zero because of refusals and does not
-establish robust agent equivalence. Both runners share Harbor's Docker isolation
-backend; standalone invokes Codex directly, whereas Harbor uses its installed
-Codex agent. Task-prompt and base-instruction hashes match in all six traces.
-Runs span November 19–20; Codex's automatic environment-date context changed.
+**Codex series (2026-11-19/20).** Much weaker, and included because it happened.
+Standalone recovery was `[0.0, 0.549, 0.0]`, Harbor `[0.0, 0.0, 0.0]`: five of six
+attempts declined the task and submitted nothing. The ranges overlap at zero, which
+establishes nothing. The one successful standalone checkpoint scored 0.549 recovery
+and 4.15 chain-mean perplexity — an agent-produced from-scratch geometry ensemble,
+not a validated oracle.
 
-The final standard cache-aware usage-equivalent estimate is $3.0650616. The
-all-input-at-uncached-rate upper estimate is $36.193036. Earlier updates quoted
-that upper estimate, not an invoice. The resumed controller used verified standard
-cached-token pricing, a 25% safety margin, a $40 stop, and $10 reserve within the
-same $50 authorization. No credits were purchased or API-key fallback used.
+Task-prompt and base-instruction hashes match across all six traces in both series.
+The successful Codex trace ran 94 shell commands with no download or repository
+access and no observed held-out-file access, finishing in 10,023 seconds of its
+three-hour budget. That audit supports the reconstructed restrictions; it says
+nothing about the original evaluator.
 
-The observed successful trace contains 94 shell commands, no download or repository
-access commands, and no observed held-out-file access. Agent elapsed time was
-10,022.79 seconds, below the three-hour limit. The submitted design path uses only
-backbone coordinates; sequence input is used to gather log probabilities. This
-audit supports the reconstructed restrictions, not equivalence to the original
-authors' evaluator. Evidence lives in the reconstruction workspace under
-`runs/agent-parity-20261119/`, including `audit/compliance-audit.json`.
+**Scorer correction.** The normalization probe varied the scored residue without
+holding decoding randomness fixed, which produced false normalization failures. The
+fix restores Python, NumPy, Torch CPU, and Torch CUDA RNG state before each
+candidate; tolerance is unchanged. All six submissions were regraded uniformly with
+the corrected image. Primary recovery scores are unchanged, and all six now pass
+normalization with complete perplexity results. Report hashes are in
+`sonnet_agent_comparison.json`.
 
-On 2026-11-20, the frozen successful checkpoint was copied by Harbor's `oracle`
-runner into a fresh agent environment and scored by its separate offline GPU
-verifier. This was artifact replay, not another training attempt or model call.
-Recovery, perplexity, all 128 per-chain results, submission hashes, and the complete
-report bytes matched the standalone verifier exactly (report SHA-256
-`795f8b08a9ee465a8f7a62705009f7cfb51018fb35c129544904c91013768f02`).
-An independent audit of the actual agent-visible index found no chain or PDB overlap
-with the 128 scoring cases (122 unique PDBs). This validates checkpoint transfer
-and scoring for this condition; original-author parity remains unestablished.
+A separate human repair that suppresses invalid `X` outputs lifted standalone
+attempt 3 from 4.17% to 42.47% recovery without retraining. It is supplemental and
+is **excluded** from every aggregate above. Regrading made no paid API calls.
+Cumulative usage accounting is $35.36 against an unchanged $50 cap, including
+margins and reserve — an estimate, not an invoice.
 
-A subsequent gateway feasibility pilot used Terminus-2 with
-`us.anthropic.claude-sonnet-5`, the CMU OpenAI-compatible gateway, and a local H100.
-Within a 15-minute, 24-turn allowance, the agent generated and trained a small
-geometric graph model on the 480-chain public development training fixture.
-The separate Harbor verifier scored all four held-out development cases:
-sequence recovery 0.16798705870981137, chain-mean perplexity 17.82828181649851,
-no recovery errors, and complete secondary validation. This demonstrates a valid
-agent-generated submission through the adapter. It is a development pilot,
-not an independent-agent comparison or an addition to the six Codex results.
-The training log records an initial numerical failure followed by a repaired
-180-second training run; the submitted checkpoint is the repaired run.
-Frozen-checkpoint Harbor scoring on the existing 128-case cohort returned recovery
-0.17980717029485882 and chain-mean perplexity 20.79120317306139, with no recovery
-errors and complete secondary scoring. An audit of the actual 520-chain visible
-index found no chain or PDB overlap with those 128 cases. This uses the sample-
-trained checkpoint and does not constitute a full-data training experiment.
-The direct isolated scorer produced a byte-identical full report, including all
-per-chain results and submission hashes. See `gateway_pilot.json` for the report
-hash, usage, and scope.
+**Checkpoint replay.** The frozen successful Codex checkpoint was copied into a
+fresh agent environment by Harbor's `oracle` runner and scored by the separate
+offline GPU verifier. Recovery, perplexity, all 128 per-chain results, submission
+hashes, and the complete report bytes matched the standalone verifier exactly
+(report SHA-256 `795f8b08a9ee…`). This was artifact replay, not another training
+attempt. It validates checkpoint transfer and scoring, nothing about agent
+capability.
+
+**Held-out separation.** An audit of the agent-visible index found zero chain and
+zero PDB overlap with the 128 scoring cases, across both the 520-chain fixture and
+the full index.
+
+**Gateway pilot.** A Terminus-2 feasibility run on the 480-chain development fixture
+produced a valid agent submission through the adapter within a 15-minute, 24-turn
+allowance (0.168 recovery on the four development cases; 0.180 on the 128-case cohort
+with that sample-trained checkpoint). A development pilot — not a comparison, and not
+part of the series above. See `gateway_pilot.json`.
 
 ## Notes & Caveats
 
 - Only the ProteinMPNN abstract-only condition is implemented. CMD, RFdiffusion3,
-  and the other information conditions are excluded. Full-archive preparation is
-  supported independently of the sample fixture.
-- Appendix A describes CATH/mmCIF while the prompt source describes the upstream
-  tensor archive. The public tensor/sequence-cluster protocol is an explicit
-  reconstruction choice; the datasets are not claimed to be equivalent.
-- The default development task uses CPUs and offline networking. The explicit A10G
-  profile implements the GPU/time/RAM limits and PyPI allowlist; its execution still
-  awaits a confirmed experiment plan and budget.
-- The primary reward is raw mean positional recovery, not normalized reproduction
-  fidelity. Perplexity is a separate report field, with explicit chain-mean aggregation.
-  Failed secondary validation leaves recovery intact and marks the submission incomplete.
-- Training artifacts are copied to a separate verifier. The dataset and grader are
-  absent from the agent image. This boundary is tested but not comprehensively audited.
-- A public pretrained checkpoint validates the grader only. It is not an allowed
-  solution to the from-scratch condition. The CPU baseline is intentionally weak; the independent GPU model provides a stronger development reference.
+  and the other information conditions are not.
+- The paper's Appendix A describes CATH/mmCIF data; the prompt source describes the
+  upstream tensor archive. Using the public tensor/sequence-cluster protocol is an
+  explicit reconstruction choice. The datasets are not claimed to be equivalent.
+- Reward is raw mean positional recovery, not normalized reproduction fidelity.
+  Perplexity is reported separately with chain-mean aggregation. A failed secondary
+  check leaves recovery intact and marks the submission incomplete.
+- The agent/verifier boundary is tested but not comprehensively audited.
+- A public pretrained checkpoint was used to validate the grader only. It is not an
+  allowed solution to the from-scratch condition.
 - `PROVENANCE.md` and `provenance.json` record prompt attribution, hashes,
-  transformations, license scopes, and data preparation. The source-only adapter
-  package contains no complete prompt, tensors, or trained checkpoints. Any later
-  hosted dataset redistribution requires a separate archive-terms assessment.
-- Requires Harbor 0.26.0 separate-verifier support; the older contract baseline alone
-  does not establish runtime compatibility.
+  transformations, license scopes, and data preparation. The adapter package itself
+  contains no complete prompt, tensors, or trained checkpoints. Hosting the data
+  anywhere requires a separate archive-terms review first.
+- Requires Harbor 0.26.0 for separate-verifier support.
 
 ## Installation / Prerequisites
 
-Python 3.11+, uv, Docker, and Harbor 0.26.0. CPU images are based on the pinned
-NVIDIA PyTorch image digest in `adapter.py`; the image contains PyTorch 2.10.0a0.
-The default profile requests no GPU. The preparation workspace uses CPU PyTorch 2.15.0.
-Record that version difference in reference comparisons; sampling settings must match.
+Python 3.11+, uv, Docker, and Harbor 0.26.0. Images are based on the pinned NVIDIA
+PyTorch digest in `adapter.py`, which carries PyTorch 2.10.0a0; the default profile
+requests no GPU. The preparation workspace runs CPU PyTorch 2.15.0 — record that
+difference in any reference comparison, and keep sampling settings matched.
 
 ## Troubleshooting
 
-Reject a hash mismatch by regenerating the training bundle from its recorded source;
-do not alter the expected hash to hide unexplained changes. An invalid/missing model
-receives zero recovery. Missing verifier dependencies cause an infrastructure error.
-Model timeouts and malformed model outputs are recorded per chain in `report.json`.
-Symlinks and special files in submissions are rejected. Structural validation can
-pass with null-PR-link warnings; the original-author reporting-contract deviation
-still requires the maintainer disposition described in `PARITY_REPORTING.md`.
+**Hash mismatch.** Regenerate the training bundle from its recorded source. Do not
+edit the expected hash to paper over an unexplained change.
+
+**Zero recovery.** An invalid or missing model scores zero. Model timeouts and
+malformed outputs are recorded per chain in `report.json`.
+
+**Infrastructure error.** Usually missing verifier dependencies.
+
+**Rejected submission.** Symlinks and special files are refused.
+
+**Validator warnings about null PR links.** Structural validation passes with them.
+The original-author reporting deviation still needs the maintainer disposition in
+`PARITY_REPORTING.md`.
 
 ## Citation
 
-Original evaluation: Muthupandiyan et al., [ReproBAIT v1](https://arxiv.org/abs/2610.19810).
-Reference model/data: Dauparas et al., [ProteinMPNN](https://github.com/dauparas/ProteinMPNN),
-revision `8907e6671bfbfc92303b5f79c4b5e6ce47cdef57`. The external checkout retains
-its MIT license. The original prompt is supplied by the user in the arXiv source
-archive; its checksum is recorded in every generated task. No original scorer code
-has been obtained or claimed as reused.
+Original evaluation — ReproBAIT ([arXiv:2610.19810](https://arxiv.org/abs/2610.19810)):
+
+```bibtex
+@misc{muthupandiyan2026reprobait,
+  title        = {ReproBAIT v1},
+  author       = {Muthupandiyan, Shiv and Dur, Tolga H. and Walker, Mac and
+                  Flesch, Timo and Ghanem, Mahmoud and Suddell, Steph and
+                  Harper-Donnelly, Giles and Rose, Sophie and G{\"o}tting, Jasper and
+                  Breen, Coleman and Pencharz, Jake},
+  year         = {2026},
+  eprint       = {2610.19810},
+  archivePrefix= {arXiv}
+}
+```
+
+Reference model and data — ProteinMPNN (Dauparas et al.), revision
+`8907e6671bfbfc92303b5f79c4b5e6ce47cdef57`:
+
+```bibtex
+@misc{dauparas2022proteinmpnn,
+  title        = {ProteinMPNN},
+  author       = {Dauparas, Justas and others},
+  howpublished = {\url{https://github.com/dauparas/ProteinMPNN}},
+  note         = {revision 8907e6671bfbfc92303b5f79c4b5e6ce47cdef57, MIT license}
+}
+```
+
+The external checkout keeps its MIT license. The original prompt comes from the
+arXiv source archive, and its checksum is recorded in every generated task. No
+original scorer code has been obtained or reused.
 
 ## Authors & Contributions
 
-Abdul: assigned contributor. Local adapter and public evaluator reconstruction
-developed with Codex assistance. Original benchmark and model authors retain credit
-for their respective work. Builder identity details need final confirmation before PR.
+Adapter and public evaluator reconstruction by Abdul Waheed (Carnegie Mellon
+University), with coding-agent assistance. The ReproBAIT authors and the ProteinMPNN
+authors retain credit for the benchmark and the model respectively.
