@@ -26,6 +26,7 @@ from foresight_swe.parity_subset import PARITY_INSTANCE_IDS
 
 TEMPLATE_DIR = Path(__file__).resolve().parent / "task-template"
 HELPERS_DIR = Path(__file__).resolve().parent / "helpers"
+ORACLE_PATCHES_DIR = Path(__file__).resolve().parent / "oracle_patches"
 
 
 def sanitize_task_name(instance_id: str) -> str:
@@ -226,11 +227,24 @@ class ForesightSweAdapter:
         })
         (env_dir / "Dockerfile").write_text(agent_df, encoding="utf-8")
 
-        # 4. solution/ (Full Oracle: PR1 patch + PR2 anticipation_patch)
-        shutil.copy2(TEMPLATE_DIR / "solution" / "solve.sh", sol_dir / "solve.sh")
+        # 4. solution/ (Full Oracle: verified rebased combined patch when PR2 drifted, else PR1 + PR2)
         shutil.copy2(TEMPLATE_DIR / "solution" / "apply_oracle.py", sol_dir / "apply_oracle.py")
         (sol_dir / "pr1.patch").write_text(instance["patch"], encoding="utf-8")
         (sol_dir / "pr2.patch").write_text(instance["anticipation_patch"], encoding="utf-8")
+        rebased_patch = ORACLE_PATCHES_DIR / f"{instance_id}.patch"
+        if rebased_patch.is_file():
+            shutil.copy2(rebased_patch, sol_dir / "oracle.patch")
+            solve_dst = sol_dir / "solve.sh"
+            solve_dst.write_text(
+                "#!/usr/bin/env bash\n"
+                "set -euo pipefail\n"
+                "cd /testbed\n"
+                "git apply --verbose /solution/oracle.patch\n",
+                encoding="utf-8",
+            )
+            solve_dst.chmod(0o755)
+        else:
+            shutil.copy2(TEMPLATE_DIR / "solution" / "solve.sh", sol_dir / "solve.sh")
 
         # 5. tests/ (Separate Verifier container + exact pinned upstream runner helpers)
         ver_df_tpl = (TEMPLATE_DIR / "tests" / "Dockerfile").read_text(encoding="utf-8")
