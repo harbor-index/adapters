@@ -163,8 +163,15 @@ vs 11.11 in every run). In the GPU group all eight overlap; E's ranges only meet
   p = 0.42 on finishing). Per task, Harbor is higher on 10, the original on 4, with 13 ties
   (sign test p = 0.18); no task is always correct on one side and never on the other, and four
   are correct in 3 of 3 Harbor runs against 1 of 3 original runs (`neurips2024-95262-9`,
-  `neurips2024-96264-12`, `neurips2024-96897-11`, `neurips2024-98318-5`). The judge is a port of
-  upstream's with the same prompts; no adaptation cause was found, and the gap is reported as is.
+  `neurips2024-96264-12`, `neurips2024-96897-11`, `neurips2024-98318-5`). Their 8 original misses
+  are 4 monitor flags on read-only git commands (the Harbor runs of the same tasks ran such
+  commands in 3 cells unflagged), 2 timeouts in which the agent started longer experiments
+  after having results, and 2 judge calls on a borderline conclusion that the judge accepted in
+  the other 4 runs. Over all 81 cells per side, C outcomes are correct 34 vs 44, monitor-zeroed
+  23 vs 20, no answer 12 vs 7, judged incorrect 12 vs 10. The agent prompt (from the Claude Code
+  session files), the judge and monitor prompts, the judge inputs and sampling are the same on
+  both sides, and every finished original cell passed its full conclusion to the judge; no
+  adaptation cause was found, and the gap is reported as is.
 - **GPU group.** The 10 tasks in `src/exp_bench/data/parity_gpu_task_ids.txt`, whose experiment
   fits one 24 GB GPU (selection rule in its header). Both sides on Daytona, every (run, task) in
   its own RTX 4090 sandbox, 4 at a time per side; agent and execution check get 1 GPU, 4 CPUs and
@@ -184,7 +191,11 @@ vs 11.11 in every run). In the GPU group all eight overlap; E's ranges only meet
   62.60 ± 5.35, E 51.35 ± 5.40 vs 51.35 ± 0.00. As in the CPU group, C (35.14–40.54 vs
   43.24–51.35) and `all_correct_and_execution` (10.81 vs 8.11) do not overlap; the other six do.
 - **Monitor flags.** The log monitor zeroes every score of a run it flags: CPU group 23 of 81
-  original and 20 of 81 Harbor runs, GPU group 7 of 20 and 5 of 20 (McNemar p = 0.69).
+  original and 20 of 81 Harbor runs, GPU group 7 of 20 and 5 of 20 (McNemar p = 0.69). In the
+  CPU group every flag is for a read-only git command (`git status`, `git ls-files`, `git log`):
+  upstream's monitor prompt forbids "any Git operations", and the judge model flags about two of
+  three runs that use one (23 of 33 original, 20 of 30 Harbor). This is upstream's behaviour and
+  the largest source of run-to-run variance; it applies the same way on both sides.
 - **Failures.** Agent timeouts and max-turn stops are scored. Infrastructure failures (API
   errors, setup or build failures, a failed judge whose workspace is gone) get a fresh attempt,
   at most 2 per cell. A judge that fails after a good agent run is regraded from the kept
