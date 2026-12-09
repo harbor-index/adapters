@@ -1,0 +1,40 @@
+[
+  {
+    "adapter_name": "trialagentbench",
+    "adapter_builders": [
+      "Sanil Desai (180698083+smdesai27@users.noreply.github.com)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "headline",
+        "size": 84,
+        "harness": "agent",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "TrialEval tasks of the headline panel (raw-record evidence view C5) of TrialAgentBench v1.2.0, data revision v1.1.1. TrialEval has 420 tasks: the same 84 trials under five evidence views (C1-C5). The other four views are not adapted: they show the trials with reduced evidence, and views C1 and C3 add a plan target that this adapter's grader does not score. The original harness runs its own tool-calling agent loop (trialagentbench run trialeval); no Harbor-compatible agent is supported upstream, so parity uses a matched custom agent (Scenario 3)."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "headline",
+        "adapted_benchmark_size": 84,
+        "parity_benchmark_size": 9,
+        "parity_sampling_rate": 0.107,
+        "registry_benchmark_size": 0,
+        "added_agents": [
+          "trialagentbench-parity-agent@1.0.0"
+        ],
+        "parity_matching_agents": [
+          "None"
+        ],
+        "parity_unmatching_agents": [
+          "None"
+        ],
+        "parity_costs": "$10",
+        "notes": "Work in progress: only the oracle and the model-free agents have been run. Parity has not been run and the dataset is not registered. TrialDev is not adapted. parity_costs is an estimate made before any run: 54 task runs of the matched agent (9 tasks, 3 runs, 2 sides) plus 27 of one standard CLI agent, on a model priced at about US$0.30 and US$1.20 per million input and output tokens."
+      }
+    ]
+  }
+]

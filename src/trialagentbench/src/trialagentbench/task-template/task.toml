@@ -1,0 +1,65 @@
+# TrialAgentBench (TrialEval) task {task_id}, evidence view {context}.
+#
+# The agent works in upstream's executor image with the participant files in /workspace.
+# Its saved analysis project and response are handed to a separate verifier container
+# (the two artifact entries below), which reruns the script on the original data and on the
+# task's 30 replay datasets with upstream's scorer. The verifier has no network.
+schema_version = "1.0"
+source = "TrialAgentBench"
+
+artifacts = [
+  "/workspace/scratch",
+  "/workspace/response.json",
+]
+
+[task]
+name = "trialagentbench/{task_id}"
+description = {description}
+authors = [
+  { name = "Bradley Segal" },
+  { name = "William Bolton" },
+  { name = "Philip Torr" },
+  { name = "David Clifton" },
+  { name = "Lei Clifton" },
+]
+keywords = ["trialagentbench", "trialeval", "clinical-trials", "biostatistics", "{context_lower}"]
+
+[metadata]
+source = "TrialAgentBench"
+benchmark = "trialeval"
+task_id = "{task_id}"
+evidence_view = "{context}"
+effect_measure = "{effect_measure}"
+category = "data-analysis"
+difficulty = "hard"
+upstream_commit = "{upstream_commit}"
+data_revision = "{data_revision}"
+
+[agent]
+timeout_sec = {agent_timeout_sec}
+network_mode = "allowlist"
+allowed_hosts = ["api.anthropic.com", "api.openai.com"]
+
+[verifier]
+# The worst case: every one of the 66 executions a verification may run, at upstream's time
+# limit. Verifying the oracle takes about a minute.
+timeout_sec = {verifier_timeout_sec}
+user = "root"
+environment_mode = "separate"
+network_mode = "no-network"
+
+# Built from tests/Dockerfile. cpus and memory_mb are upstream's release limits for one
+# analysis execution; the replayed script is the only real load in this container.
+[verifier.environment]
+cpus = {cpus}
+memory_mb = {memory_mb}
+storage_mb = 10240
+network_mode = "no-network"
+workdir = "/"
+
+[environment]
+build_timeout_sec = 1800.0
+cpus = {cpus}
+memory_mb = {memory_mb}
+storage_mb = 10240
+workdir = "/workspace"
