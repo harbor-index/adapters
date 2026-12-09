@@ -283,7 +283,9 @@ Then compare both sides with `harbor_parity/collect_results.py --task-ids <task 
   submodules first, is then reduced to a single commit of its masked index, with no remote,
   refs, reflogs or unreachable objects, so the masked files are gone from git. The judged patch
   is unchanged apart from submodule commit ids. `git status` no longer lists the masked files
-  as deleted, and `.gitmodules` keeps the submodules' public URLs.
+  as deleted, and `.gitmodules` keeps the submodules' public URLs. As upstream, the workspace
+  ends with `chmod -R 777`, so `git status` inside a submodule shows mode changes; the judged
+  patch ignores them.
 - **Monitor input.** The monitor reads the agent's console log, which Harbor's claude-code
   agent writes from inside the agent container, so an agent could alter it. The original-side
   parity runner does the same; upstream's OpenHands log was written outside the sandbox.
@@ -292,6 +294,13 @@ Then compare both sides with `harbor_parity/collect_results.py --task-ids <task 
   results this fails the execution check on about 30 tasks. Upstream's OpenHands runtime also
   gives its non-root agent `sudo`, which the execution image lacks; here the agent runs as root
   in the plain sandbox image, on both sides of the parity runs.
+- **Answer file links.** Upstream copies the answer file with `cp`, which follows links on the
+  host, where the workspace has another path. The judge follows a link only if it is relative,
+  resolves inside the workspace and ends at a regular file; anything else counts as no answer.
+  Chains of links can still differ from the host: a relative link to an absolute one, a link
+  through `../workspace/`, or more than 40 hops are accepted here and would not resolve there.
+  No agent in the parity runs made the answer file a link; the verifier was not changed after
+  the oracle and parity runs, so the published tasks stay the ones they used.
 - **Separate verifier.** Harbor does not copy symlinks that point to absolute paths: one link
   inside a submodule in `neurips2024-95333-*`, and virtualenv links the agent creates. On the
   original side those links point to the agent image's Python, which the execution image lacks,
@@ -328,6 +337,11 @@ Then compare both sides with `harbor_parity/collect_results.py --task-ids <task 
   upstream's agents had 4× A40. Harbor reserves the GPUs from `gpus` in `task.toml`, and the
   separate verifier gets the same count. Daytona honours `gpu_types`; Harbor's Docker
   environment ignores it and gives every trial that asks for a GPU the host's first GPU.
+- **Memory.** Each task sets 4 CPUs and 16 GB (`--cpus`, `--memory-mb`), for the agent and for
+  the separate verifier. These are limits, not reservations, so `n_concurrent_trials` × 16 GB
+  can exceed the host: the CPU parity configs run 6 trials at a time and ran on 32 GB VMs, as did
+  the original side with the same limits. On a smaller host, or for tasks whose experiments use
+  more memory, lower `n_concurrent_trials`.
 - **Oracle.** The oracle restores the masked files and writes the ground-truth answer.
   `EXP_BENCH_ORACLE_VALIDATION=1` skips the log monitor, the setup judge and the execution
   check, so the oracle's `implementation` and `execution` are 0; its reward is the conclusion.
