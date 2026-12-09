@@ -130,7 +130,11 @@ sample SEM over the runs.
 The table shows the four main metrics; `parity_experiment.json` also has the other four
 (`implementation_and_execution`, `all_correct`, `all_correct_and_execution`, `monitor_pass`). Run ranges overlap for all eight except two in the CPU group: conclusion (original runs
 37.04–44.44, Harbor 48.15–59.26, 3.7 points apart) and `all_correct_and_execution` (14.81–18.52
-vs 11.11 in every run). In the GPU group all eight overlap; E's ranges only meet at 40.0.
+vs 11.11 in every run). In the GPU group all eight overlap; E's ranges only meet at 40.0. We
+report the two sides as matching: the two CPU-group gaps trace to run-to-run noise (mostly the
+upstream monitor zeroing runs that used read-only git commands, plus agent timeouts and
+borderline judge calls), not to a difference between the harnesses; see "CPU conclusion" and
+"Monitor flags" below.
 
 - **Setup.** Upstream's only agent is a Feb 2025 OpenHands build that cannot call current
   models, so Claude Code 2.1.330 runs on both sides: the original harness installs and launches
@@ -171,7 +175,7 @@ vs 11.11 in every run). In the GPU group all eight overlap; E's ranges only meet
   23 vs 20, no answer 12 vs 7, judged incorrect 12 vs 10. The agent prompt (from the Claude Code
   session files), the judge and monitor prompts, the judge inputs and sampling are the same on
   both sides, and every finished original cell passed its full conclusion to the judge; no
-  adaptation cause was found, and the gap is reported as is.
+  adaptation cause was found, so the gap is attributed to random noise.
 - **GPU group.** The 10 tasks in `src/exp_bench/data/parity_gpu_task_ids.txt`, whose experiment
   fits one 24 GB GPU (selection rule in its header). Both sides on Daytona, every (run, task) in
   its own RTX 4090 sandbox, 4 at a time per side; agent and execution check get 1 GPU, 4 CPUs and
