@@ -128,13 +128,13 @@ sample SEM over the runs.
 | claude-code@2.1.330 | deepseek-flash | GPU group: execution (E) | 2 | 10 (2.4%) | 30.00 ± 10.00 | 45.00 ± 5.00 |
 
 The table shows the four main metrics; `parity_experiment.json` also has the other four
-(`implementation_and_execution`, `all_correct`, `all_correct_and_execution`, `monitor_pass`). Run ranges overlap for all eight except two in the CPU group: conclusion (original runs
-37.04–44.44, Harbor 48.15–59.26, 3.7 points apart) and `all_correct_and_execution` (14.81–18.52
-vs 11.11 in every run). In the GPU group all eight overlap; E's ranges only meet at 40.0. We
-report the two sides as matching: the two CPU-group gaps trace to run-to-run noise (mostly the
-upstream monitor zeroing runs that used read-only git commands, plus agent timeouts and
-borderline judge calls), not to a difference between the harnesses; see "CPU conclusion" and
-"Monitor flags" below.
+(`implementation_and_execution`, `all_correct`, `all_correct_and_execution`, `monitor_pass`). Run
+ranges overlap for all eight except two in the CPU group: conclusion (original runs 37.04–44.44,
+Harbor 48.15–59.26, 3.7 points apart) and `all_correct_and_execution` (14.81–18.52 vs 11.11 in
+every run). In the GPU group all eight overlap; E's ranges only meet at 40.0. We report the two
+sides as matching: the two CPU-group gaps trace to run-to-run noise (mostly the upstream monitor
+zeroing runs that used read-only git commands, plus agent timeouts and borderline judge calls),
+not to a difference between the harnesses; see "CPU conclusion" and "Monitor flags" below.
 
 - **Setup.** Upstream's only agent is a Feb 2025 OpenHands build that cannot call current
   models, so Claude Code 2.1.330 runs on both sides: the original harness installs and launches
@@ -183,16 +183,17 @@ borderline judge calls), not to a difference between the harnesses; see "CPU con
   what the config's one job per run with 4 concurrent trials does. Runs 1 and 2 are complete.
   Run 3 stopped when the Daytona GPU credits ran out, with 6 original and 3 Harbor cells scored
   (3 more Harbor agents finished but could not be graded); after runs 1–2 had been analysed,
-  no more credits were bought, so run 3 is not in the table. Counting its scored cells in any of three ways (each side's cells, the
-  cells scored on both sides, or only the 3 tasks with 3 runs on both sides) keeps all four
-  metrics overlapping. Agents hit the 4-hour limit in 1 of 20 runs on each side (median agent
-  time 2.05 h original, 1.72 h Harbor). Each cell gets a host from the same pool of Daytona 4090
-  hosts on both sides; host CPUs in runs 1–2: original Xeon Gold 6226R 8, 6248R 6, EPYC 9554P 5,
-  7713 1; Harbor Xeon Gold 6226R 8, EPYC 7713 6, 7543 3, 9554P 2, 1 not recorded.
+  no more credits were bought, so run 3 is not in the table. Counting its scored cells in any of
+  three ways (each side's cells, the cells scored on both sides, or only the 3 tasks with 3 runs
+  on both sides) keeps all four metrics overlapping. Agents hit the 4-hour limit in 1 of 20 runs
+  on each side (median agent time 2.05 h original, 1.72 h Harbor). Each cell gets a host from the
+  same pool of Daytona 4090 hosts on both sides; host CPUs in runs 1–2: original Xeon Gold 6226R
+  8, 6248R 6, EPYC 9554P 5, 7713 1; Harbor Xeon Gold 6226R 8, EPYC 7713 6, 7543 3, 9554P 2, 1 not
+  recorded.
 - **Both groups together.** Pooling run *i* of the CPU group with run *i* of the GPU group (runs
   1–2, so the CPU group's run 3 is left out; the two groups had different limits) over the 37
   tasks: C 37.84 ± 2.70 vs 47.30 ± 4.05, D 50.73 ± 2.08 vs 53.70 ± 3.95, I 59.18 ± 2.77 vs
-  62.60 ± 5.35, E 51.35 ± 5.40 vs 51.35 ± 0.00. As in the CPU group, C (35.14–40.54 vs
+  62.60 ± 5.35, E 51.35 ± 5.41 vs 51.35 ± 0.00. As in the CPU group, C (35.14–40.54 vs
   43.24–51.35) and `all_correct_and_execution` (10.81 vs 8.11) do not overlap; the other six do.
 - **Monitor flags.** The log monitor zeroes every score of a run it flags: CPU group 23 of 81
   original and 20 of 81 Harbor runs, GPU group 7 of 20 and 5 of 20 (McNemar p = 0.69). In the
@@ -227,14 +228,15 @@ borderline judge calls), not to a difference between the harnesses; see "CPU con
 - **Superseded runs.** Earlier runs with `claude-haiku-5-5` as agent and judge (CPU group at 30
   minutes, before the verifier hardening and the dropped git history; GPU group at 1 hour) are
   kept in the results as a record and not merged with these.
-- **Results:** [parity-experiments#331](https://huggingface.co/datasets/harborframework/parity-experiments/discussions/331),
-  mirrored at [jingjia/exp-bench-parity-experiments](https://huggingface.co/datasets/jingjia/exp-bench-parity-experiments/tree/main/adapters/exp-bench)
-  while that repository is over its file limit.
+- **Results:** [parity-experiments#331](https://huggingface.co/datasets/harborframework/parity-experiments/discussions/331)
+  has no files yet: that repository is over its file limit, so the files are at
+  [jingjia/exp-bench-parity-experiments](https://huggingface.co/datasets/jingjia/exp-bench-parity-experiments/tree/873d046ef8fba3cc22910438a7540f6b2a71850e/adapters/exp-bench)
+  until #331 can take them.
 
 **Oracle:** 425/425 at reward 1.0 at this commit (Harbor 0.27.0, `deepseek-flash` judge).
 
 Original side, from `benchmark/exp_bench` on branch `harbor-parity` of the EXP-Bench repository,
-[`b7ce809`](https://github.com/Just-Curieous/Curie/tree/b7ce8091ba780f30b8e7775c3e56d459b731856c/benchmark/exp_bench/harbor_parity)
+[`a3f435d`](https://github.com/Just-Curieous/Curie/tree/a3f435d3da0648b301daa3e74363907f931210ab/benchmark/exp_bench/harbor_parity)
 (the CPU group and the GPU cells used `1dcddc0`, except the GPU run-2 `iclr2024-19044-2` fresh
 attempt and 5 of the 6 run-3 cells, which used `0695d1c` with the token-counter fix; the GPU
 runner retried image builds from 05:50 UTC, about 7 hours after the runs started; usage in
@@ -283,9 +285,10 @@ Then compare both sides with `harbor_parity/collect_results.py --task-ids <task 
   submodules first, is then reduced to a single commit of its masked index, with no remote,
   refs, reflogs or unreachable objects, so the masked files are gone from git. The judged patch
   is unchanged apart from submodule commit ids. `git status` no longer lists the masked files
-  as deleted, and `.gitmodules` keeps the submodules' public URLs. As upstream, the workspace
-  ends with `chmod -R 777`, so `git status` inside a submodule shows mode changes; the judged
-  patch ignores them.
+  as deleted, and `.gitmodules` keeps the submodules' public URLs. As in upstream's OpenHands
+  runner, the workspace ends with `chmod -R 777`, so `git status` inside a submodule shows mode
+  changes; the original-side runner runs `chmod` before cloning submodules, so there it shows
+  none. The judged patch ignores file modes on both sides.
 - **Monitor input.** The monitor reads the agent's console log, which Harbor's claude-code
   agent writes from inside the agent container, so an agent could alter it. The original-side
   parity runner does the same; upstream's OpenHands log was written outside the sandbox.
@@ -315,8 +318,8 @@ Then compare both sides with `harbor_parity/collect_results.py --task-ids <task 
   and no `temperature`; the prompts are unchanged. Scores with it are not directly comparable
   with the paper's o3-mini numbers. The parity runs and the oracle used `deepseek-flash`
   (`EXP_BENCH_JUDGE_MODEL` with DeepSeek's OpenAI-compatible endpoint), which gets the same
-  long-context budget as the Claude judge. o3-mini can still be selected, but its 200k context cannot
-  hold the reference files of 4 tasks (`iclr2024-18447-11`, `neurips2024-97791-5`,
+  long-context budget as the Claude judge. o3-mini can still be selected, but its 200k context
+  cannot hold the reference files of 4 tasks (`iclr2024-18447-11`, `neurips2024-97791-5`,
   `iclr2024-18439-0`, `iclr2024-18439-2`; see `scripts/audit_judge_context.py`).
 - **Token counting.** The judge counts patch tokens with tiktoken's `disallowed_special=()`.
   Upstream's counter raises on text such as `<|endoftext|>` and then returns 0, so it sends such
@@ -331,12 +334,13 @@ Then compare both sides with `harbor_parity/collect_results.py --task-ids <task 
   D = I = 100 and C correct.
 - **Limits.** 30-minute agent limit (upstream's default); the parity splits use the parity
   runs' limits, 1 hour for the CPU group and 4 hours for the GPU group (`--agent-timeout-hours`
-  sets one limit for all tasks; upstream's judge script takes limits from 0.25 to 8 hours). Tasks set `gpus = 0` (`--gpus N`
-  changes it), except the 10 GPU parity tasks in the parity splits, which set `gpus = 1` and
-  `gpu_types = ["rtx-4090"]`, the GPU of both parity sides (`--gpu-types` overrides it);
-  upstream's agents had 4× A40. Harbor reserves the GPUs from `gpus` in `task.toml`, and the
-  separate verifier gets the same count. Daytona honours `gpu_types`; Harbor's Docker
-  environment ignores it and gives every trial that asks for a GPU the host's first GPU.
+  sets one limit for all tasks; upstream's judge script takes limits from 0.25 to 8 hours). Tasks
+  set `gpus = 0` (`--gpus N` changes it), except the 10 GPU parity tasks in the parity splits,
+  which set `gpus = 1` and `gpu_types = ["rtx-4090"]`, the GPU of both parity sides (`--gpu-types`
+  overrides it); upstream's agents had 4× A40. Harbor reserves the GPUs from `gpus` in
+  `task.toml`, and the separate verifier gets the same count. Daytona honours `gpu_types`;
+  Harbor's Docker environment ignores it and gives every trial that asks for a GPU the host's
+  first GPU.
 - **Memory.** Each task sets 4 CPUs and 16 GB (`--cpus`, `--memory-mb`), for the agent and for
   the separate verifier. These are limits, not reservations, so `n_concurrent_trials` × 16 GB
   can exceed the host: the CPU parity configs run 6 trials at a time and ran on 32 GB VMs, as did

@@ -9,7 +9,7 @@
 #   EXP_BENCH_JUDGE_MODEL=deepseek-flash              judge
 #   OPENAI_API_KEY=<DeepSeek key>  OPENAI_BASE_URL=https://api.deepseek.com
 # Run on a Docker host with at least 24 vCPUs, so 6 trials of 4 CPUs each are not oversubscribed;
-# the original side runs 6 tasks at a time on an identical host.
+# the original side runs 6 tasks at a time on a host of the same requested size.
 jobs_dir: jobs
 n_attempts: 1
 timeout_multiplier: 1.0
