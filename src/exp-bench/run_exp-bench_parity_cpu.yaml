@@ -1,25 +1,34 @@
 # Parity CPU group (27 tasks), one job per run:
 #   uv run exp-bench --split parity-cpu --output-dir ../../datasets/exp-bench-parity-cpu
+# The parity split gives these tasks the 1-hour agent limit of the parity runs.
 # Agent version, model and judge model must match the original-side run
 # (https://github.com/Just-Curieous/Curie/tree/harbor-parity, benchmark/exp_bench/harbor_parity).
-# Host env: ANTHROPIC_API_KEY, used by the agent and by the default judge (claude-haiku-5-5);
-# launch from a clean environment (no CLAUDE_CODE_* or MAX_THINKING_TOKENS variables).
+# Agent and judge are deepseek-flash. Host env (launch from a clean environment, no CLAUDE_CODE_*
+# or MAX_THINKING_TOKENS variables):
+#   ANTHROPIC_API_KEY=<DeepSeek key>                  agent (Anthropic-compatible endpoint below)
+#   EXP_BENCH_JUDGE_MODEL=deepseek-flash              judge
+#   OPENAI_API_KEY=<DeepSeek key>  OPENAI_BASE_URL=https://api.deepseek.com
 # Run on a Docker host with at least 24 vCPUs, so 6 trials of 4 CPUs each are not oversubscribed;
 # the original side runs 6 tasks at a time on an identical host.
 jobs_dir: jobs
 n_attempts: 1
 timeout_multiplier: 1.0
-orchestrator:
-  type: local
-  n_concurrent_trials: 6
+n_concurrent_trials: 6
 environment:
   type: docker
   force_build: true
   delete: true
 agents:
   - name: claude-code
-    model_name: anthropic/claude-haiku-5-5
+    model_name: deepseek-flash
     kwargs:
       version: 2.1.330
+    env:
+      ANTHROPIC_BASE_URL: https://api.deepseek.com/anthropic
+      ANTHROPIC_DEFAULT_SONNET_MODEL: deepseek-flash
+      ANTHROPIC_DEFAULT_OPUS_MODEL: deepseek-flash
+      ANTHROPIC_DEFAULT_HAIKU_MODEL: deepseek-flash
+      ANTHROPIC_DEFAULT_FABLE_MODEL: deepseek-flash
+      CLAUDE_CODE_SUBAGENT_MODEL: deepseek-flash
 datasets:
   - path: datasets/exp-bench-parity-cpu

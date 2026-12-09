@@ -28,11 +28,12 @@ PARITY_GPU_FILE = PACKAGE_DIR / "data" / "parity_gpu_task_ids.txt"
 # The GPU both sides of the parity runs used (24 GB, sm_89), so a provider that offers several
 # types (Daytona) gives every GPU parity trial the same one.
 PARITY_GPU_TYPES = ["rtx-4090"]
-# Agent time limit in hours: upstream's default, and the GPU parity group's, which runs GPU
-# experiments (chosen for both sides before any GPU parity run; upstream's judge script takes
-# 0.25 to 8 hours).
+# Agent time limit in hours: upstream's default, and the limits the reported parity runs used on
+# both sides (CPU group 1 hour, GPU group 4 hours, since its agents train models; upstream's judge
+# script takes 0.25 to 8 hours).
 DEFAULT_AGENT_TIMEOUT_HOURS = 0.5
-PARITY_GPU_AGENT_TIMEOUT_HOURS = 1.0
+PARITY_CPU_AGENT_TIMEOUT_HOURS = 1.0
+PARITY_GPU_AGENT_TIMEOUT_HOURS = 4.0
 
 
 def read_ids(path: Path) -> list[str]:
@@ -185,12 +186,13 @@ class ExpBenchAdapter:
         return self.gpus
 
     def task_timeout_hours(self, task_id: str) -> float:
-        """Agent time limit: --agent-timeout-hours, else 1 hour for the GPU parity group in the
-        parity split and upstream's 0.5 hours otherwise."""
+        """Agent time limit: --agent-timeout-hours, else the parity runs' limits in the parity
+        splits (4 hours for the GPU group, 1 hour for the CPU group) and upstream's 0.5 hours
+        otherwise."""
         if self.agent_timeout_hours is not None:
             return self.agent_timeout_hours
-        if self.split.startswith("parity") and task_id in self.gpu_parity_ids:
-            return PARITY_GPU_AGENT_TIMEOUT_HOURS
+        if self.split.startswith("parity"):
+            return PARITY_GPU_AGENT_TIMEOUT_HOURS if task_id in self.gpu_parity_ids else PARITY_CPU_AGENT_TIMEOUT_HOURS
         return DEFAULT_AGENT_TIMEOUT_HOURS
 
     def task_gpu_types(self, task_id: str) -> list[str] | None:

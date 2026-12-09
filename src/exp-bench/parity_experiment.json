@@ -2,13 +2,13 @@
   {
     "adapter_name": "exp-bench",
     "agent": "claude-code@2.1.330",
-    "model": "claude-haiku-5-5",
-    "date": "2026-11-30",
+    "model": "deepseek-flash",
     "adapted_benchmark_size": 425,
+    "date": "2026-12-07",
     "parity_benchmark_size": 27,
     "number_of_runs": 3,
-    "notes": "CPU group of the 37-task parity subset: 27 CPU-feasible tasks (20 papers); the 10-task GPU group has not been run yet. Both sides: same task bundle and pinned repository commits, Claude Code 2.1.330 with the same install command and flags, claude-haiku-5-5 as agent and judge, 30-minute agent limit, 1-hour exec check, and upstream's two images: the agent works in OpenHands' default sandbox image and the exec check runs in exp-bench-image. Original side: the EXP-Bench harness with Claude Code added (Scenario 2), on 16-CPU / 64 GB Modal VMs (docker-in-docker): 7 groups at once, each running its papers in turn and the tasks of a paper at once, so up to 14 agents at a time, next to 7 trials of an earlier, superseded single-image Harbor run. Harbor side: 8-CPU / 32 GB Modal VMs with 7 concurrent trials, the same share per trial. Harbor 0.27.0. Scores are percent over the 27 tasks, mean +/- sample SEM over 3 runs. Shared rerun rule (harbor_parity/collect_results.py): agent timeouts and max-turn stops are scored; infrastructure failures are rerun. Original side: 4 agent runs that ended in HTTP 429 after Claude Code's retries and 5 runs skipped by a stale attempt marker were rerun; 2 judge calls that hit HTTP 429 were regraded. Harbor side: 1 run whose judge hit HTTP 429 was rerun, since the workspace the exec check needs is not kept for a regrade. All four metrics overlap. Agent timeouts (scored): 42 of 81 original vs 27 of 81 Harbor runs. The original side hit the API rate limit more often (Claude Code retried after HTTP 429 748 times in 40 runs vs 39 times in 9 Harbor runs), but runs with no such retry show the same gap (21 of 41 vs 23 of 72 timed out), so the cause is not known. These Harbor runs replace an earlier single-image Harbor run made alongside the original side (C 23.5, D 36.8, I 61.4, E 64.2; E did not overlap), so they came after the original side's 3 runs. The verifier hardening added afterwards (git and the execution check run as an unprivileged user whose processes are killed before grading goes on) gives the same patch for an unmodified repository. These runs used the adapter as of 172c3b9, before that hardening and before the git history was dropped after masking, so the masked files were still in git on both sides, as upstream; dropping it leaves the judged patch unchanged apart from submodule commit ids. A rerun of both groups on the current code is planned. Without root, the execution check fails for two Harbor runs of neurips2024-95262-9 (runs 1 and 3) that wrote into system paths; Harbor E would be 60.49 +/- 6.17 [48.15, 66.67, 66.67], still overlapping the original side. The log monitor zeroes D, I and C of the runs it flags (mostly for read-only git commands): 13 of 81 original vs 18 of 81 Harbor runs (Fisher p = 0.42); over unflagged runs, I is 70.5 vs 69.7.",
-    "original_parity_repo": "https://github.com/Just-Curieous/Curie/tree/14b0eccc5eca7d886a891d186363094da5020a4f/benchmark/exp_bench/harbor_parity",
+    "notes": "CPU group of the 37-task parity subset: 27 tasks (20 papers) whose experiment can run on CPU (src/exp_bench/data/parity_cpu_task_ids.txt). Both sides: same tasks and pinned commits, Claude Code 2.1.330 installed and launched the same way, deepseek-flash as agent (DeepSeek's Anthropic-compatible endpoint, all Claude Code model aliases pointed to it) and judge (OpenAI-compatible endpoint), 1-hour agent limit, 1-hour execution check, upstream's two images. Harbor tasks from `uv run exp-bench --split parity-cpu` at this commit; Harbor 0.27.0, Docker, 6 trials at a time. Original side: fork commit 1dcddc0, `run_parity.py run --workers 6 --max-duration 1`. Each side's run on its own 12-core / 32 GB Modal VM (Docker inside), 4 CPUs / 16 GB per agent and per execution check. The original side's first run 1 ran on a VM that was slow before any agent started (image build 24 min vs 5-8, pip install median 44.6 s vs about 5 s); it had 15 agent timeouts and was repeated on a speed-checked VM, which is the run reported here (the slow attempt is kept in the results). No infrastructure failures or regrades. Ranges overlap for D, I and E but not for C (original 37.04-44.44, Harbor 48.15-59.26) or all_correct_and_execution (14.81-18.52 vs 11.11). Correct conclusions per run: original 12/10/12, Harbor 13/16/15; per cell 12 original-only vs 22 Harbor-only (exact McNemar p = 0.12). Agent timeouts 21 of 81 original (7/10/4) vs 17 of 81 Harbor (5/5/7), McNemar p = 0.42 on finishing. Monitor-flagged runs (all scores 0): 23 vs 20 of 81. Mean +/- sample SEM over the 3 run means, percent. Supersedes the earlier claude-haiku-5-5 runs (30-minute limit, before the verifier hardening and the dropped git history), which are kept in the results as a record.",
+    "original_parity_repo": "https://github.com/Just-Curieous/Curie/tree/3cec29cad34b6341bac3fee031989960bde11701/benchmark/exp_bench/harbor_parity",
     "adapter_pr": [
       "https://github.com/harbor-index/adapters/pull/28",
       "https://github.com/harbor-framework/harbor/pull/742"
@@ -23,65 +23,144 @@
       {
         "benchmark_name": "EXP-Bench",
         "metric": "conclusion (C)",
-        "original": "27.16 +/- 3.27",
-        "harbor": "29.63 +/- 3.70",
+        "original": "41.97 ± 2.47",
+        "harbor": "54.32 ± 3.27",
         "original_runs": [
-          33.33,
-          22.22,
-          25.93
+          44.44,
+          37.04,
+          44.44
         ],
         "harbor_runs": [
-          33.33,
-          22.22,
-          33.33
+          48.15,
+          59.26,
+          55.56
         ]
       },
       {
         "benchmark_name": "EXP-Bench",
         "metric": "design (D)",
-        "original": "36.41 +/- 4.79",
-        "harbor": "43.70 +/- 2.06",
+        "original": "50.06 ± 3.19",
+        "harbor": "55.74 ± 5.09",
         "original_runs": [
-          42.52,
-          26.96,
-          39.74
+          49.41,
+          44.89,
+          55.89
         ],
         "harbor_runs": [
-          40.74,
-          47.67,
-          42.7
+          46.63,
+          56.37,
+          64.22
         ]
       },
       {
         "benchmark_name": "EXP-Bench",
         "metric": "implementation (I)",
-        "original": "59.21 +/- 0.87",
-        "harbor": "54.23 +/- 1.87",
+        "original": "64.26 ± 2.58",
+        "harbor": "64.17 ± 6.02",
         "original_runs": [
-          60.63,
-          59.37,
-          57.63
+          61.11,
+          62.3,
+          69.37
         ],
         "harbor_runs": [
-          52.52,
-          52.22,
-          57.96
+          52.67,
+          73.0,
+          66.85
         ]
       },
       {
         "benchmark_name": "EXP-Bench",
         "metric": "execution (E)",
-        "original": "54.32 +/- 3.27",
-        "harbor": "62.96 +/- 5.66",
+        "original": "59.26 ± 2.14",
+        "harbor": "56.79 ± 3.27",
         "original_runs": [
-          59.26,
-          48.15,
-          55.56
+          55.56,
+          62.96,
+          59.26
         ],
         "harbor_runs": [
+          55.56,
           51.85,
-          66.67,
-          70.37
+          62.96
+        ]
+      }
+    ]
+  },
+  {
+    "adapter_name": "exp-bench",
+    "agent": "claude-code@2.1.330",
+    "model": "deepseek-flash",
+    "adapted_benchmark_size": 425,
+    "date": "2026-12-08",
+    "parity_benchmark_size": 10,
+    "number_of_runs": 2,
+    "notes": "GPU group of the 37-task parity subset: 10 tasks whose experiment fits one 24 GB GPU (src/exp_bench/data/parity_gpu_task_ids.txt). Same agent, model, judge and images as the CPU group; 4-hour agent limit on both sides. Both sides on Daytona, every (run, task) in its own RTX 4090 sandbox, 4 at a time per side; agent and execution check get 1 GPU, 4 CPUs, 16 GB. Harbor: tasks from `uv run exp-bench --split parity-gpu` at this commit, Harbor 0.27.0 with the Daytona environment's two 600-second tar limits raised to 3600 s (agents download models into /workspace; exports up to 46 GB), verifier and image-build limits doubled, and a sidecar keeping Daytona activity fresh for running trials. Original side: launch.py with one task per sandbox, fork 1dcddc0 for run 1 and 0695d1c after (image-build retry; judge token counter passes disallowed_special=() as the adapter's does, after upstream's counter returned 0 for a patch with special-token text and the judge request exceeded the context; that cell was rerun, no other judged patch has such text). number_of_runs is 2: runs 1 and 2 are complete; run 3 stopped when the Daytona GPU credits ran out (6 original and 3 Harbor cells scored, 3 more Harbor agents finished but were not graded) and is not in the table; adding its scored cells in any of three ways (each side's cells, cells scored on both sides, or the 3 tasks with 3 runs on both sides) keeps all four metrics overlapping. All 8 metrics overlap; E's ranges meet at 40.0. Agent timeouts 1 of 20 on each side; median agent time 2.07 h original vs 1.74 h Harbor; monitor-flagged runs 7 vs 5 of 20 (McNemar p = 0.69). Runs 1-2: 4 original fresh attempts (3 image builds broken by corrupt micromamba downloads, 1 judge failure above) and 1 Harbor regrade (verifier sandbox deleted during an 18 GB upload). Mean +/- sample SEM over the 2 run means, percent. Supersedes the earlier 1-hour claude-haiku-5-5 GPU runs, kept in the results as a record.",
+    "original_parity_repo": "https://github.com/Just-Curieous/Curie/tree/3cec29cad34b6341bac3fee031989960bde11701/benchmark/exp_bench/harbor_parity",
+    "adapter_pr": [
+      "https://github.com/harbor-index/adapters/pull/28",
+      "https://github.com/harbor-framework/harbor/pull/742"
+    ],
+    "dataset_pr": [
+      "https://github.com/harbor-framework/harbor-datasets/pull/328"
+    ],
+    "parity_pr": [
+      "https://huggingface.co/datasets/harborframework/parity-experiments/discussions/331"
+    ],
+    "metrics": [
+      {
+        "benchmark_name": "EXP-Bench",
+        "metric": "conclusion (C)",
+        "original": "30.00 ± 0.00",
+        "harbor": "30.00 ± 0.00",
+        "original_runs": [
+          30.0,
+          30.0
+        ],
+        "harbor_runs": [
+          30.0,
+          30.0
+        ]
+      },
+      {
+        "benchmark_name": "EXP-Bench",
+        "metric": "design (D)",
+        "original": "60.40 ± 13.80",
+        "harbor": "59.65 ± 1.45",
+        "original_runs": [
+          46.6,
+          74.2
+        ],
+        "harbor_runs": [
+          58.2,
+          61.1
+        ]
+      },
+      {
+        "benchmark_name": "EXP-Bench",
+        "metric": "implementation (I)",
+        "original": "52.35 ± 8.65",
+        "harbor": "61.95 ± 7.65",
+        "original_runs": [
+          43.7,
+          61.0
+        ],
+        "harbor_runs": [
+          69.6,
+          54.3
+        ]
+      },
+      {
+        "benchmark_name": "EXP-Bench",
+        "metric": "execution (E)",
+        "original": "30.00 ± 10.00",
+        "harbor": "45.00 ± 5.00",
+        "original_runs": [
+          20.0,
+          40.0
+        ],
+        "harbor_runs": [
+          40.0,
+          50.0
         ]
       }
     ]

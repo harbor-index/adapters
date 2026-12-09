@@ -1,26 +1,37 @@
 # Parity GPU group (10 tasks, 1 GPU each), one job per run:
 #   uv run exp-bench --split parity-gpu --output-dir ../../datasets/exp-bench-parity-gpu
-# Same agent, model and judge as the CPU group; the parity split gives these tasks a 1-hour
-# agent limit (the CPU group keeps upstream's 30 minutes). On Daytona every trial gets its own
-# sandbox with the GPU the tasks pin (gpu_types = ["rtx-4090"], 24 GB). Host env:
-# DAYTONA_API_KEY and ANTHROPIC_API_KEY. The original side runs each run in one Daytona RTX 4090
-# sandbox, one task at a time, so this config runs one trial at a time too; the three runs go at
-# once on both sides.
+# Same agent, model, judge and host env as the CPU group (see run_exp-bench_parity_cpu.yaml);
+# the parity split gives these tasks the 4-hour agent limit of the parity runs. Also set
+# DAYTONA_API_KEY. On Daytona every trial gets its own sandbox with the GPU the tasks pin
+# (gpu_types = ["rtx-4090"], 24 GB). The original side runs every (run, task) in its own Daytona
+# RTX 4090 sandbox, 4 at a time, so this config runs 4 trials at a time too.
+# The verifier gets twice the task's limit (judge plus the 1-hour execution check), and image
+# builds get twice theirs (some Daytona verifier-image builds took close to 30 minutes).
+# The reported runs used Harbor 0.27.0 with the Daytona environment's two 600-second tar limits
+# (workspace export and the verifier-side unpack) raised to 3600 seconds: GPU agents download
+# models and data into /workspace, and exports of up to 46 GB were seen.
 # On a Docker host instead (type: docker), Docker ignores gpu_types and gives every container
-# that asks for a GPU the host's first GPU, so use one single-GPU (24 GB) host per job.
+# that asks for a GPU the host's first GPU, so use one single-GPU (24 GB) host per trial.
 jobs_dir: jobs
 n_attempts: 1
 timeout_multiplier: 1.0
-orchestrator:
-  type: local
-  n_concurrent_trials: 1
+verifier_timeout_multiplier: 2.0
+environment_build_timeout_multiplier: 2.0
+n_concurrent_trials: 4
 environment:
   type: daytona
   delete: true
 agents:
   - name: claude-code
-    model_name: anthropic/claude-haiku-5-5
+    model_name: deepseek-flash
     kwargs:
       version: 2.1.330
+    env:
+      ANTHROPIC_BASE_URL: https://api.deepseek.com/anthropic
+      ANTHROPIC_DEFAULT_SONNET_MODEL: deepseek-flash
+      ANTHROPIC_DEFAULT_OPUS_MODEL: deepseek-flash
+      ANTHROPIC_DEFAULT_HAIKU_MODEL: deepseek-flash
+      ANTHROPIC_DEFAULT_FABLE_MODEL: deepseek-flash
+      CLAUDE_CODE_SUBAGENT_MODEL: deepseek-flash
 datasets:
   - path: datasets/exp-bench-parity-gpu

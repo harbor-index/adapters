@@ -1,13 +1,18 @@
 [
   {
     "adapter_name": "exp-bench",
-    "adapter_builders": ["Jingjia Peng (jingjia@umich.edu)"],
+    "adapter_builders": [
+      "Jingjia Peng (jingjia@umich.edu)"
+    ],
     "original_benchmark": [
       {
         "split": "full",
         "size": 461,
         "harness": "agent",
-        "supported_agents": ["openhands@02bc7de", "inspectai-iterative-agent@db1b1f5"],
+        "supported_agents": [
+          "openhands@02bc7de",
+          "inspectai-iterative-agent@db1b1f5"
+        ],
         "adaptable": true,
         "notes": "461 tasks from 51 ICLR/NeurIPS 2024 papers. 36 tasks fail upstream's own masking step (33 list scripts the construction agent wrote that are not in the paper repository, 3 list README.md) and are skipped by the upstream harness as invalid_task. Upstream judges with o3-mini; 4 tasks exceed its 200k-token context and need a long-context judge."
       }
@@ -16,14 +21,20 @@
       {
         "split": "full",
         "adapted_benchmark_size": 425,
-        "parity_benchmark_size": 27,
-        "parity_sampling_rate": 0.0635,
+        "parity_benchmark_size": 37,
+        "parity_sampling_rate": 0.0871,
         "registry_benchmark_size": 425,
-        "added_agents": ["None"],
-        "parity_matching_agents": ["claude-code@2.1.330+claude-haiku-5-5"],
-        "parity_unmatching_agents": ["None"],
-        "parity_costs": "$140",
-        "notes": "Parity on the 27 tasks whose experiment can finish on CPU within the 30-minute limit (20 papers), the CPU group of the 37-task parity subset (rules in src/exp_bench/data/parity_task_ids.txt); the 10-task GPU group has not been run yet. The runs predate the verifier hardening and the dropped git history; a rerun on the current code is planned. Both sides run Claude Code 2.1.330 with claude-haiku-5-5 (agent and judge); Claude Code is added to the original harness because its OpenHands build cannot call current models. As upstream, the agent works in OpenHands' default sandbox image and the execution check runs in a different image built from upstream's ExpDockerfile_default. parity_costs: Modal sandboxes $98 (billing report, all parity, sanity and oracle runs) plus Anthropic API about $40 (agent cost from Claude Code's reports, judge estimated from input sizes)."
+        "added_agents": [
+          "None"
+        ],
+        "parity_matching_agents": [
+          "claude-code@2.1.330+deepseek-flash"
+        ],
+        "parity_unmatching_agents": [
+          "None"
+        ],
+        "parity_costs": "$460",
+        "notes": "Parity on the 37-task parity subset (27 papers; rules in src/exp_bench/data/parity_task_ids.txt), in two groups: 27 CPU tasks (3 runs per side, 1-hour agent limit) and 10 GPU tasks on Daytona RTX 4090 sandboxes (2 complete runs per side, 4-hour agent limit). Both sides run Claude Code 2.1.330 with deepseek-flash as agent and judge; Claude Code is added to the original harness because its OpenHands build cannot call current models. As upstream, the agent works in OpenHands' default sandbox image and the execution check runs in a different image built from upstream's ExpDockerfile_default. All metrics overlap except two in the CPU group: conclusion (original 37.04-44.44 vs Harbor 48.15-59.26 over runs; per cell 12 vs 22 one-sided correct, McNemar p = 0.12) and all_correct_and_execution (14.81-18.52 vs 11.11); see the README. parity_costs: CPU group Modal $84 and DeepSeek about $40; GPU group Daytona about $280 (estimated from 164 RTX 4090 sandbox-hours), DeepSeek about $28, Modal drivers about $29. Earlier, superseded claude-haiku-5-5 runs (about $440 more) are not counted."
       }
     ]
   }
