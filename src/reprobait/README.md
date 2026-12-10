@@ -91,6 +91,14 @@ training trial on the four-case development fixture reached 17.89% recovery with
 exceptions. These cohorts are distinct and none of this establishes agent migration
 parity.
 
+**Reward scale.** Reward is continuous, so neither baseline scores 1.0 and no trained
+model would. Feeding the held-out native sequences back in as predictions does score
+reward 1.0 on all 128 chains, with the normalization probe passing and chain-mean
+perplexity 1.01 — the metric is correctly normalized and 100% is reachable. That is a
+scorer check, not an oracle solution: the submission embeds sequences no agent can
+see. Reproduce with `python adapters/src/reprobait/scripts/verifier_upper_bound.py` from the reconstruction
+workspace; the result is in `runs/verifier-upper-bound/summary.json`.
+
 TF32 is disabled explicitly in the images and workers. The NVIDIA base image enables
 it through `TORCH_ALLOW_TF32_CUBLAS_OVERRIDE`, and leaving it on moved scores
 measurably between direct and restricted-worker runs. Match the precision settings
@@ -186,6 +194,20 @@ run 3 scored 0.042 — the agent produced a checkpoint that barely trained — a
 one run drives both the standalone mean and most of its spread. Three runs a side on
 a task this expensive is a small sample. The defensible reading is narrow: nothing
 here suggests Harbor degrades the result.
+
+**Chain-level agreement.** With a single task, the guide's usual per-task MSE becomes
+per-chain. Across the 128 chains, comparing per-chain means over the three runs:
+
+| Comparison | MSE | RMSE | MAE |
+| --- | ---: | ---: | ---: |
+| Standalone vs Harbor (run means) | 0.0037 | 0.061 | 0.056 |
+| Standalone vs Harbor (individual runs) | 0.0391 | 0.165 | 0.154 |
+| Standalone vs standalone | 0.0977 | 0.277 | 0.258 |
+| Harbor vs Harbor | 0.0087 | 0.088 | 0.079 |
+
+The two sides agree with each other more closely than the standalone side agrees with
+itself. Reproduce with `python adapters/src/reprobait/scripts/chain_level_mse.py`; full output in
+`runs/analysis/chain-mse.json`.
 
 **Codex series (2026-11-19/20).** Much weaker, and included because it happened.
 Standalone recovery was `[0.0, 0.549, 0.0]`, Harbor `[0.0, 0.0, 0.0]`: five of six
