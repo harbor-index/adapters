@@ -1,0 +1,29 @@
+schema_version = "1.0"
+artifacts = ["/app/answer.md"]
+
+[task]
+name = "${name}"
+authors = [{ name = "Justin Waugh", email = "justin@approximatelabs.com" }]
+keywords = ["ppbench", "logic-puzzle", "${pid}"]
+
+[metadata]
+pid = "${pid}"
+width = ${width}
+height = ${height}
+number_required_moves = ${number_required_moves}
+upstream_id = "${upstream_id}"
+
+[agent]
+timeout_sec = 3600
+
+[verifier]
+timeout_sec = 300
+environment_mode = "separate"
+
+[verifier.environment]
+cpus = 1
+memory_mb = 2048
+
+[environment]
+cpus = 1
+memory_mb = 2048
