@@ -1,0 +1,25 @@
+[project]
+name = "harbor-ppbench-adapter"
+version = "0.1.0"
+description = "Harbor adapter for the Pencil Puzzle Bench direct-ask track"
+readme = "README.md"
+authors = [
+    { name = "Junhua Liu", email = "jeshualiu@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "ppbench @ git+https://github.com/approximatelabs/pencil-puzzle-bench.git@518012b082873f4d1691e320d2de00a0b896dafa",
+    "gymnasium==1.2.3",
+    "javascript==1!1.2.6",
+    "pydantic-ai==1.67.0",
+]
+
+[project.scripts]
+ppbench = "ppbench_adapter.main:main"
+
+[build-system]
+requires = ["uv_build>=0.13.9,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "ppbench_adapter"
