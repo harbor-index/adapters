@@ -6,7 +6,10 @@ The reward is the per-instance quantity that the official metrics are built from
 - T2, T4: 1 if the canonical predicted class equals the gold class, else 0.
 - T5: Event-F1 of this record from score_event_based_record. A record with no
   gold seizure and no prediction has no F1 upstream; here it scores 1.
-- T6: the record's Macro-F1 over W/N1/N2/N3/REM, the value official.py averages.
+- T6: Macro-F1 of the record over the sleep stages that appear in the gold or
+  the predicted hypnogram (scikit-learn's default). Upstream always averages all
+  five stages, so a night without N3 tops out at 0.8 there; that per-record
+  value is kept as macro_f1_5_stages, and metric.py reports the official one.
 
 result.json keeps the prediction and the raw counts, so metric.py can recompute
 the corpus-level metrics exactly as official.py does.
@@ -24,7 +27,11 @@ from eeg_agent_bench.evaluators.event_based_f1 import (
 from eeg_agent_bench.evaluators.hypnogram_metrics import (
     HypnogramCohenKappaEvaluator,
     HypnogramMacroF1Evaluator,
+    _macro_f1,
+    _parse_for_eval,
+    _per_class_prf,
 )
+from eeg_agent_bench.evaluators.hypnogram_parser import AASM_LABELS
 from eeg_agent_bench.reporting.official import (
     REFERENCE_CLASSES,
     _canonical_classification,
@@ -66,7 +73,11 @@ def score(task_id, scenario, prediction):
     if task_id == "T6":
         macro = HypnogramMacroF1Evaluator().evaluate(scenario, prediction).value
         kappa = HypnogramCohenKappaEvaluator().evaluate(scenario, prediction).value
-        return float(macro), {"macro_f1": macro, "cohen_kappa": kappa}
+        pred, gold, _ = _parse_for_eval(scenario, prediction)
+        present = tuple(label for label in AASM_LABELS if label in set(gold) | set(pred))
+        reward = _macro_f1(_per_class_prf(pred, gold, present))
+        return float(reward), {"macro_f1_5_stages": macro, "cohen_kappa": kappa,
+                               "stages_scored": list(present)}
     raise SystemExit(f"unsupported task {task_id}")
 
 
@@ -86,6 +97,7 @@ def main() -> None:
     if task_id == "T5":
         rewards.update({k: details[k] for k in ("tp", "fp", "fn")})
     if task_id == "T6":
+        rewards["macro_f1_5_stages"] = details["macro_f1_5_stages"]
         rewards["cohen_kappa"] = details["cohen_kappa"]
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "reward.json").write_text(json.dumps(rewards), encoding="utf-8")
