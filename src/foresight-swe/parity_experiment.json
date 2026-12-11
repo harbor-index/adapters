@@ -12,8 +12,13 @@
     "adapter_pr": [
       "https://github.com/harbor-index/adapters/pull/88"
     ],
-    "dataset_pr": null,
-    "parity_pr": null,
+    "dataset_pr": [
+      "https://github.com/harbor-framework/harbor-datasets/pull/358"
+    ],
+    "parity_pr": [
+      "https://huggingface.co/datasets/harborframework/parity-experiments/discussions/352",
+      "https://huggingface.co/datasets/yifei-liu/foresight-swe-parity-experiments"
+    ],
     "metrics": [
       {
         "benchmark_name": "Foresight-SWE",
