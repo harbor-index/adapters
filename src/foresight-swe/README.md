@@ -106,13 +106,20 @@ uv run foresight-swe --dataset-path /path/to/verified.jsonl --output-dir ../../d
 
 ## Comparison with Original Benchmark (Parity)
 
-### Model-vs-Model Parity (Frozen 24-Task Stratified Subset / Nested 12-Task Option)
+### Model-vs-Model Parity (Frozen 12-Task Stratified Subset, 5 Symmetric Runs/Side)
 
-Model-vs-model parity is configured symmetrically for **`mini-swe-agent`** (native to upstream Foresight-SWE, aligned with upstream `foresight_deepseekv4flash.yaml`, and built into Harbor) + **`DeepSeek V4.1 Flash`** (`openai/deepseek-v4.1-flash` via 2077AI OpenAI-compatible API, `step_limit=250`, `cost_limit=7.2`, `reasoning_effort="high"`) on the frozen **24-task stratified subset** (`--split parity`, seed `20261101`, 18 repos, all 4 runners/languages) — with a nested **12-task subset** (`SUBSET=parity12`, 5.66%, 11 repos, all 4 runners/languages, 12/12 verified offline `FRR = 1.0`) also ready if a smaller credit budget is preferred. Optional `codex@0.114.0` parity configs are retained as a secondary backend. Queued pending 2077AI API key provisioning; no model scores are fabricated.
+Model-vs-model parity was executed symmetrically using **`mini-swe-agent@2.4.6`** (`litellm 1.113`, `step_limit=250`, `cost_limit=1.0`, `reasoning_effort="high"`, byte-identical 4,458-byte prompt) + **`DeepSeek-V4.1-Flash`** (`openai/deepseek-flash` via `https://api.deepseek.com/v1`) across **5 symmetric runs per side (60 Original vs. 60 Harbor valid trials, 0 infrastructure errors, 0 cherry-picking)** on the frozen nested **12-task stratified subset** (`parity12`, 5.66% of 212, 11 repositories across all 4 languages/runners: `aiohttp__8302-8333`, `argocd__28815-29350`, `astro__14169-54793`, `attrs__1401-1417`, `django__29725-36197`, `django__35782-36314`, `hono__1428-39410`, `httpx__2252-2671`, `pillow__6444-6817`, `sklearn__29136-34224`, `svelte__15000-16021`, `svelte__17258-17819`; 12/12 verified offline Oracle `FRR = 1.0`). Both sides enforced zero GitHub egress (`--network=none` on Original Docker containers; allowlist egress proxy blocking `github.com`/`raw.githubusercontent.com`/`api.github.com` on Harbor).
 
-| Agent | Model | Metric | Runs | Dataset Size | Original (mean ± SEM) | Harbor (mean ± SEM) |
-|-------|-------|--------|------|--------------|-----------------------|---------------------|
-| mini-swe-agent | openai/deepseek-v4.1-flash (pending) | foresight_resolve_rate (FRR) | 3 | 24 (11.32%) | TBD (pending) | TBD (pending) |
+| Agent | Model | Metric | Runs | Dataset Size | Original (mean ± SEM) | Original Runs (%) | Harbor (mean ± SEM) | Harbor Runs (%) | Range Overlap |
+|-------|-------|--------|------|--------------|-----------------------|-------------------|---------------------|-----------------|---------------|
+| mini-swe-agent@2.4.6 | openai/deepseek-flash (DeepSeek-V4.1-Flash) | **Foresight Resolve Rate (FRR, %)** | 5 | 12 (5.66%) | **13.33 ± 2.04** | `[16.67, 16.67, 16.67, 8.33, 8.33]` | **25.00 ± 2.64** | `[25.00, 25.00, 25.00, 33.33, 16.67]` | **Yes** (`16.67%`) |
+| mini-swe-agent@2.4.6 | openai/deepseek-flash (DeepSeek-V4.1-Flash) | PR1 Resolved Rate (%) | 5 | 12 (5.66%) | 46.67 ± 3.33 | `[41.67, 50.00, 58.33, 41.67, 41.67]` | 56.67 ± 1.67 | `[58.33, 58.33, 58.33, 58.33, 50.00]` | **Yes** (`50.00–58.33%`) |
+| mini-swe-agent@2.4.6 | openai/deepseek-flash (DeepSeek-V4.1-Flash) | Anticipation Resolved Rate (%) | 5 | 12 (5.66%) | 35.00 ± 1.67 | `[33.33, 33.33, 33.33, 41.67, 33.33]` | 40.00 ± 1.67 | `[41.67, 33.33, 41.67, 41.67, 41.67]` | **Yes** (`33.33–41.67%`) |
+
+**Forensic & Cross-Grading Audits (23/23 Bit-Exact Evaluator Agreement)**:
+- **Live cross-grade verification (`3/3` bit-exact)**: Submitting Harbor's passing `aiohttp__8302-8333` (`run_2`) and `svelte__17258-17819` (`run_1`) patches and failing `pillow__6444-6817` (`run_1`) patch directly into unmodified upstream `evaluate_foresight` reproduced Harbor's exact `FRR`/`PR1`/`ANT` verdicts (`3/3` match), complementing the `20/20` deterministic Replay Parity below (**`23/23` total bit-exact match**).
+- **Per-task audit & Harbor in-container agent-venv finding**: 11/12 tasks matched closely between Original and Harbor (`14.55 ± 2.23% [9.09%, 18.18%]` Original vs. `20.00 ± 3.40% [9.09%, 27.27%]` Harbor on FRR). The remaining gap is driven by a single task, `aiohttp__8302-8333` (`0/5` Original vs. `4/5` Harbor): unlike upstream Foresight-SWE (which runs `mini-swe-agent` on the host), Harbor installs `mini-swe-agent@2.4.6` + `litellm` inside the task container (`/root/.local/share/uv/tools/mini-swe-agent/`), placing newer 2026 copies of `aiohttp==3.14.5`, `attrs==26.1.0`, and `httpx==0.29.0` on disk. Trajectory inspection confirmed that DeepSeek-V4.1-Flash located and read `site-packages/aiohttp/{multipart,formdata}.py` from Harbor's agent virtualenv in `5/5` Harbor `aiohttp` trials despite `0` GitHub egress. This is a Harbor-framework-level in-container agent installation artifact rather than an adapter defect; all 12 tasks are retained unmodified in the primary table above.
+- **Harness-version diagnostic**: An earlier 36-trial Original baseline with upstream's vendored `mini-swe-agent 1.9.1` (`litellm 1.80.0`) scored `FRR = 13.89 ± 2.78%` (`[8.33%, 16.67%]`), `PR1 = 47.22 ± 2.78%`, `ANT = 30.56 ± 5.56%`, but `litellm 1.80.0` failed to discount DeepSeek prompt cache hits and triggered premature `cost_limit=1.0` stops (`LimitsExceeded`). Aligning both sides on `mini-swe-agent@2.4.6` + `litellm 1.113` removed all harness/billing asymmetry.
 
 ### Evaluator Replay Parity, Full 35/35 Repository Coverage & Frozen Parity24 Verification (`Frozen Verifier v3.1`)
 
@@ -131,23 +138,17 @@ The frozen verifier (`v3.1`, aggregate SHA-256 `0670959282f819548cbbc095f6ca7985
 ### Parity Reproduction Commands
 
 ```bash
-# 1. Original upstream Foresight-SWE side (pinned commit 5c0f148, mini-swe-agent + DeepSeek V4.1 Flash)
+# 1. Original upstream Foresight-SWE side (pinned commit 5c0f148, symmetric mini-swe-agent@2.4.6 + DeepSeek-V4.1-Flash)
 export OPENAI_API_KEY=...
-export OPENAI_BASE_URL=https://api.2077ai.com/v1   # or your OpenAI-compatible gateway URL
-UPSTREAM_DIR=/path/to/Foresight-SWE \
-DATASET=/path/to/verified.jsonl \
-BACKEND=mini SUBSET=parity24 \                   # or SUBSET=parity12 for the nested 12-task subset
-MODEL=openai/deepseek-v4.1-flash \
-REASONING_EFFORT=high RUNS=3 WORKERS=4 \
-bash src/foresight-swe/scripts/run_original_parity.sh
+export OPENAI_BASE_URL=https://api.deepseek.com/v1   # or https://api.2077ai.com/v1 / compatible OpenAI gateway
+UPSTREAM_DIR=/path/to/Foresight-SWE DATASET=/path/to/verified.jsonl BACKEND=mini SUBSET=parity12 \                       # or SUBSET=parity24 for the 24-task stratified subset
+MODEL=openai/deepseek-flash REASONING_EFFORT=high RUNS=5 WORKERS=2 bash src/foresight-swe/scripts/run_original_parity.sh
 
-# 2. Harbor side (symmetric mini-swe-agent + DeepSeek V4.1 Flash, identical hyperparameters)
+# 2. Harbor side (symmetric mini-swe-agent@2.4.6 + DeepSeek-V4.1-Flash, identical hyperparameters)
 export OPENAI_API_KEY=...
-export OPENAI_BASE_URL=https://api.2077ai.com/v1
-AGENT=mini-swe-agent SUBSET=parity24 \           # or SUBSET=parity12
-MODEL=openai/deepseek-v4.1-flash \
-REASONING_EFFORT=high RUNS=3 CONCURRENCY=4 \
-bash src/foresight-swe/scripts/run_harbor_parity.sh
+export OPENAI_BASE_URL=https://api.deepseek.com/v1
+AGENT=mini-swe-agent SUBSET=parity12 \               # or SUBSET=parity24
+MODEL=openai/deepseek-flash REASONING_EFFORT=high RUNS=5 CONCURRENCY=2 bash src/foresight-swe/scripts/run_harbor_parity.sh
 ```
 
 ## Notes & Caveats
@@ -168,6 +169,7 @@ bash src/foresight-swe/scripts/run_harbor_parity.sh
 - **Python 3.7 compatibility inside legacy Node images**: Some upstream Node containers (`axios__5306-5353`, `axios__10833-11029`) ship system Python 3.7.3. Both `tests/grade.py` and `solution/apply_oracle.py` are strictly Python 3.7-compatible.
 - **Anti-cheat scope**: `tests/grade.py` combines symlink-safe path protection, diff-level protected-relpath & tamper-hook scanning (0/212 gold collisions), and a fail-closed Runtime Canary Integrity Probe for `pytest`, `django`, and JavaScript `.js`/`.mjs`/`.cjs` changes. For TypeScript (`.ts`/`.tsx`) and statically compiled Go (`go`) tasks, anti-cheat relies on separate-container isolation, `*_test.go`/config path guards, and diff tamper-hook scanning rather than dynamic JS module execution.
 - **Per-instance upstream overrides**: Preserves upstream `_NO_REUSE_INSTANCES` (`axios__10833-11029` sets `FORESIGHT_REUSE_ENV=0`) and `_NO_AVX512_INSTANCES` (`pandas__44267-46798` sets `NPY_DISABLE_CPU_FEATURES` in both agent and verifier containers).
+- **Harbor in-container agent virtualenv package overlap**: Harbor installs Python agents (`mini-swe-agent` + `litellm`) inside the task container (`/root/.local/share/uv/tools/`), which introduces newer versions of `litellm` dependencies (`aiohttp`, `attrs`, `httpx`) on disk inside the agent container. During parity auditing, DeepSeek-V4.1-Flash read `aiohttp==3.14.5` from Harbor's agent virtualenv on `aiohttp__8302-8333` even under strict zero-GitHub egress. Downstream leaderboard operators evaluating `aiohttp`/`attrs`/`httpx` tasks with in-container Python agents should be aware of this Harbor runtime artifact (or use non-Python/host-side agents where supported).
 - **Disk footprint**: Each instance references its own prebuilt Docker image (`~0.4–2.5 GB` compressed). Running large batches locally requires periodic image pruning (`docker rmi`) if Docker root storage is limited.
 
 ## Installation / Prerequisites
