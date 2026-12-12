@@ -1,0 +1,55 @@
+{
+  "paper": {
+    "title": "ReproBAIT: Can coding agents build their own biological AI tools?",
+    "version": "arXiv:2610.19810v1",
+    "url": "https://arxiv.org/abs/2610.19810v1",
+    "license": "CC-BY-4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "license_evidence": "arXiv abstract page view-license link verified 2026-11-20",
+    "source_archive_sha256": "2b87c97c9b4c630a8a029da5a055e6d2dd8e4c0d34cef376848ef46290c83125",
+    "main_tex_sha256": "0b49a57f766c1f162b885b3dc7251c8a50292b82aead6cb083cf8373fcb30627"
+  },
+  "prompt": {
+    "source_file": "prompts/pmpnn_abstract_only.txt",
+    "source_sha256": "796418d68b12ad846538ec495ed8f30a8de9d8c4c90c66232d1c9ed7b3b5b09c",
+    "rendered_instruction_sha256": "d2e1ae0494426a93403fc5ce2a72a4112ee6ce12fa553ae083b293bfa209f832",
+    "changes": [
+      "Reconstructed Python interface and output contract",
+      "Public tensor training layout and index/mask details",
+      "Explicit independent recovery/perplexity scoring and masking rules",
+      "H100 development scope notice and three-hour budget"
+    ],
+    "exact_published_proteinmpnn_abstract_verbatim": "not asserted; supplied prompt text is preserved as benchmark input",
+    "transformations": "audit/prompt-transformations.diff",
+    "vendored_in_adapter": false
+  },
+  "public_data": {
+    "provider": "ProteinMPNN training resources; curated by Ivan Anishchanko as credited by upstream README",
+    "upstream_repo": "https://github.com/dauparas/ProteinMPNN",
+    "revision": "8907e6671bfbfc92303b5f79c4b5e6ce47cdef57",
+    "documentation_url": "https://github.com/dauparas/ProteinMPNN/blob/8907e6671bfbfc92303b5f79c4b5e6ce47cdef57/training/README.md",
+    "archive_url": "https://files.ipd.uw.edu/pub/training_sets/pdb_2021aug02.tar.gz",
+    "archive_sha256": "84d51d0b9224011db8deeab8b83e96f092830aaf6a1f538b1d94b0144f295714",
+    "upstream_software_license": "MIT; not asserted as blanket archive-data license",
+    "coordinate_source_license": "CC0-1.0 for PDB archive data",
+    "coordinate_license_evidence": "https://www.wwpdb.org/about/usage-policies",
+    "archive_specific_terms": "No separate archive-specific grant identified in the inspected upstream documentation; download externally, do not redistribute archive as part of adapter",
+    "vendored_in_adapter": false,
+    "source_index": "Last list.csv entry in source archive; 555720 rows",
+    "agent_rows": 537583,
+    "training_rows": 519261,
+    "validation_rows": 18322,
+    "heldout_public_cases": 18059,
+    "evaluation_cohort": 128,
+    "split": "Upstream sequence clusters; every held-out-test PDB removed from agent inputs",
+    "paper_dataset_difference": "Paper Appendix A describes 51000 CATH monomers/mmCIF split by CATH superfamily. This reconstruction uses upstream tensor/sequence-cluster split, as the supplied prompt layout describes. This is an explicit alternative, not a fidelity claim."
+  },
+  "runtime": {
+    "profile": "h100-dev",
+    "gpu": "one H100 NVL",
+    "paper_profile": "one 24GB A10G",
+    "base_image": "nvcr.io/nvidia/pytorch@sha256:38ed2ecb2c16d10677006d73fb0a150855d6ec81db8fc66e800b5ae92741007e",
+    "harbor": "0.26.0"
+  },
+  "publication_scope": "Adapter source, metadata, notices and recipes only. No paper source, complete prompt text, tensor data, pretrained weights, or trained agent checkpoint is included in the adapter package."
+}

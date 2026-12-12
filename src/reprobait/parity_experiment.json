@@ -1,0 +1,116 @@
+[
+    {
+        "adapter_name": "reprobait",
+        "agent": "codex@0.170.0",
+        "model": "gpt-6.2-sol",
+        "date": "2026-11-20",
+        "adapted_benchmark_size": 1,
+        "parity_benchmark_size": 1,
+        "number_of_runs": 3,
+        "comparison_kind": "paper-based-public-reconstruction",
+        "original_author_parity": false,
+        "original_parity_repo": null,
+        "adapter_pr": [
+            "https://github.com/harbor-index/adapters/pull/89"
+        ],
+        "dataset_pr": null,
+        "parity_pr": null,
+        "status": "reconstructed comparison complete; original-author parity not established",
+        "notes": "Standalone CLI versus Harbor installed Codex agent; shared Harbor Docker isolation backend. Original-author fields are intentionally null, not zero and not reconstructed scores relabeled as original. PR links do not yet exist. This explicitly extends the current original-benchmark reporting contract and needs maintainer acceptance. Three attempts per side on one H100 NVL, 8 CPUs, 128 GiB RAM, 10800s agent timeout, full public training/validation inputs and 128 held-out public cases. Five attempts refused the task and submitted nothing. All six task-prompt and base-instruction hashes match. Runs span Nov 19-20 and Codex automatic environment-date context changed accordingly. Identical checkpoint replay reports independently validate artifact transfer/scoring, not agent capability equivalence. Standard cached-token usage-equivalent estimate $3.0650616; original all-input-uncached estimate $36.193036; neither is an invoice. Frozen model/config and no API key fallback.",
+        "metrics": [
+            {
+                "benchmark_name": "ReproBAIT public reconstruction: ProteinMPNN abstract-only, H100, 128 cases",
+                "metric": "mean_sequence_recovery",
+                "unit": "fraction",
+                "original": null,
+                "original_runs": null,
+                "standalone": "0.183157427103 \u00b1 0.183157427103",
+                "standalone_runs": [
+                    0.0,
+                    0.5494722813085472,
+                    0.0
+                ],
+                "harbor": "0.000000000000 \u00b1 0.000000000000",
+                "harbor_runs": [
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "refusal_runs": {
+                    "standalone": 2,
+                    "harbor": 3
+                },
+                "range_overlap": true,
+                "interpretation": "Overlap occurs at zero due to refusals; no robust agent-equivalence claim."
+            }
+        ],
+        "checkpoint_replay": {
+            "cases": 128,
+            "recovery": 0.5494722813085472,
+            "perplexity": 4.14739341941955,
+            "report_sha256": "795f8b08a9ee465a8f7a62705009f7cfb51018fb35c129544904c91013768f02",
+            "reports_identical": true,
+            "counts_as_agent_attempt": false
+        }
+    },
+    {
+        "adapter_name": "reprobait",
+        "agent": "terminus-2@2.0.0",
+        "model": "us.anthropic.claude-sonnet-5",
+        "date": "2026-11-25",
+        "scorer_corrected_date": "2026-11-26",
+        "adapted_benchmark_size": 1,
+        "parity_benchmark_size": 1,
+        "number_of_runs": 3,
+        "comparison_kind": "paper-based-public-reconstruction",
+        "original_author_parity": false,
+        "original_parity_repo": null,
+        "adapter_pr": [
+            "https://github.com/harbor-index/adapters/pull/89"
+        ],
+        "dataset_pr": null,
+        "parity_pr": null,
+        "status": "independent reconstructed comparison and corrected scoring complete; maintainer reporting disposition pending",
+        "metrics": [
+            {
+                "benchmark_name": "ReproBAIT public reconstruction: ProteinMPNN abstract-only, H100, 128 cases",
+                "metric": "mean_sequence_recovery",
+                "unit": "fraction",
+                "original": null,
+                "original_runs": null,
+                "standalone": "0.275887632636 \u00b1 0.117896382229",
+                "standalone_runs": [
+                    0.4165813910561869,
+                    0.36940844574056075,
+                    0.041673061111230626
+                ],
+                "harbor": "0.315724863617 \u00b1 0.033707685175",
+                "harbor_runs": [
+                    0.3582324129497398,
+                    0.24915602184429025,
+                    0.3397861560584287
+                ]
+            },
+            {
+                "benchmark_name": "ReproBAIT public reconstruction: ProteinMPNN abstract-only, H100, 128 cases",
+                "metric": "mean_chain_perplexity",
+                "unit": "perplexity",
+                "original": null,
+                "original_runs": null,
+                "standalone": "6.395178854832 \u00b1 0.562314960118",
+                "standalone_runs": [
+                    5.74170957047548,
+                    7.514584780658216,
+                    5.929242213361663
+                ],
+                "harbor": "9.210391225785 \u00b1 1.779395126808",
+                "harbor_runs": [
+                    7.12824664079321,
+                    12.7509127570772,
+                    7.752014279485067
+                ]
+            }
+        ],
+        "notes": "Three fresh full-data trained submissions per side; same Terminus-2 model/settings/task and shared Docker isolation backend. All six independently scored on 128 public held-out cases with no agent exceptions or budget censoring. Common-RNG correction removes false normalization failures; primary recovery is unchanged. Original-author measurements remain unavailable. Small sample and high standalone variance do not establish robust equivalence. The standalone-3 X-suppressed human repair is supplemental only and is excluded from all agent aggregates. Corrected reports and source hashes are in sonnet_agent_comparison.json. New model-cost estimate $23.88860804; conservative cumulative accounting $35.36076005; no paid calls for regrading; neither is an invoice."
+    }
+]
