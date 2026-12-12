@@ -1,13 +1,17 @@
 [
   {
     "adapter_name": "refspatial-bench",
-    "adapter_builders": ["Zongzheng Zhang (zzongzheng0918@gmail.com)"],
+    "adapter_builders": [
+      "Zongzheng Zhang (zzongzheng0918@gmail.com)"
+    ],
     "original_benchmark": [
       {
         "split": "full",
         "size": 200,
         "harness": "llm",
-        "supported_agents": ["None"],
+        "supported_agents": [
+          "None"
+        ],
         "adaptable": true,
         "notes": "100 Location and 100 Placement examples. The 77 Unseen examples overlap both splits."
       }
@@ -16,14 +20,20 @@
       {
         "split": "full",
         "adapted_benchmark_size": 200,
-        "parity_benchmark_size": null,
-        "parity_sampling_rate": null,
-        "registry_benchmark_size": null,
-        "added_agents": ["None"],
-        "parity_matching_agents": [],
-        "parity_unmatching_agents": null,
-        "parity_costs": null,
-        "notes": "RGB images with the normalized tuple prompt. Unseen is a diagnostic slice for models trained on RefSpatial. Parity and dataset registration are pending."
+        "parity_benchmark_size": 20,
+        "parity_sampling_rate": 0.1,
+        "registry_benchmark_size": 0,
+        "added_agents": [
+          "deepseek-point@1.0.0"
+        ],
+        "parity_matching_agents": [
+          "deepseek-point@1.0.0+deepseek-flash"
+        ],
+        "parity_unmatching_agents": [
+          "None"
+        ],
+        "parity_costs": "$0.006608",
+        "notes": "200 tasks awaiting registry publication. The 20-task subset has 8 overlapping Unseen examples. The DeepSeek bridge is shared by both runners. Estimated API cost for 120 formal calls at official off-peak USD rates. The pilot is excluded."
       }
     ]
   }
