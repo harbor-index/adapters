@@ -1,0 +1,40 @@
+[
+  {
+    "adapter_name": "last-translation",
+    "adapter_builders": [
+      "Gloria Tan (gloriayytan2021@gmail.com)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "LTBv1-eval",
+        "size": 911,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "Last Translation Benchmark v1, eval subset (tag LTBv1-eval): 911 text-only items over 117 language pairs, each with 1 to 10 hand-written verification rules (1,693 in all) and one human reference. Data: zouhar/last-translation-benchmark data/v1.json at revision a483825; code at commit dff5868. Upstream makes one model call per item (no agent); an LLM judge checks each rule with upstream's prompt and an item passes when every rule passes. The other 2,545 LTBv1 items (with images, audio or video, or not in the eval subset) are not adapted."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "LTBv1-eval",
+        "adapted_benchmark_size": 911,
+        "parity_benchmark_size": 150,
+        "parity_sampling_rate": 0.1647,
+        "registry_benchmark_size": null,
+        "added_agents": [
+          "ltb-direct@1.0.0"
+        ],
+        "parity_matching_agents": [
+          "TBD"
+        ],
+        "parity_unmatching_agents": [
+          "TBD"
+        ],
+        "parity_costs": null,
+        "notes": "WIP: parity not run yet. Plan: ltb-direct@1.0.0 (Harbor port of upstream's single translation call) with openai/gpt-6-luna, judge gpt-6-luna on both sides, 150-item parity split stratified by language pair (parity/parity_ids.txt), 5 runs per side."
+      }
+    ]
+  }
+]
