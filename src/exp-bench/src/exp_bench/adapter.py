@@ -42,7 +42,7 @@ DEFAULT_CACHE_DIR = Path.home() / ".cache" / "harbor-exp-bench-adapter"
 
 # Tasks whose setup-judge prompt exceeds o3-mini's 200k-token context even without an agent
 # patch (tiktoken counts from scripts/audit_judge_context.py): only long-context judges such
-# as the default Claude judge can grade them.
+# as the default DeepSeek judge or a Claude judge can grade them.
 JUDGE_CONTEXT_OVERFLOW = {
     "iclr2024-18447-11": 445900,  # demo.ipynb with embedded outputs
     "neurips2024-97791-5": 365244,

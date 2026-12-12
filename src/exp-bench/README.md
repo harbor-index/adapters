@@ -13,8 +13,9 @@ conclusion.
 - **This adapter:** 425 tasks. The 36 tasks that upstream's own masking step rejects are left
   out (see Notes & Caveats).
 - **Changes from upstream:** repositories are pinned to the commit the tasks were built from,
-  the masked repository keeps no git history, and the default judge is `claude-haiku-5-5`
-  instead of o3-mini. Prompts, masking, judge prompts and scoring are upstream's.
+  the masked repository keeps no git history, and the default judge is `deepseek-flash` (the
+  judge of the parity and oracle runs) instead of o3-mini. Prompts, masking, judge prompts and
+  scoring are upstream's.
 
 ## What is EXP-Bench?
 
@@ -88,9 +89,9 @@ harbor trial start -p datasets/exp-bench/neurips2024-98316-5 -a claude-code -m "
 
 Verifier settings (host environment):
 
-- `ANTHROPIC_API_KEY` for the default judge. For upstream's judge set
-  `EXP_BENCH_JUDGE_MODEL=o3-mini` and `OPENAI_API_KEY`; `OPENAI_BASE_URL` selects any other
-  OpenAI-compatible endpoint.
+- `DEEPSEEK_API_KEY` for the default judge (`deepseek-flash` on DeepSeek's endpoint). For
+  upstream's judge set `EXP_BENCH_JUDGE_MODEL=o3-mini` and `OPENAI_API_KEY`; a `claude-*` model
+  uses `ANTHROPIC_API_KEY`; `OPENAI_BASE_URL` selects any other OpenAI-compatible endpoint.
 - `EXP_BENCH_EXEC_CHECK=0` skips the execution check (E is then 0).
 - `EXP_BENCH_DEFER_JUDGE=1` saves the judge inputs instead of calling the judge; grade the job
   later with `scripts/judge_deferred.py <job-dir>` (usage in its docstring).
@@ -139,16 +140,19 @@ calls), since no difference between the harnesses was found. The attribution res
 of the parity debug playbook; step 5 (rerunning the most lopsided tasks) was not run; see "CPU
 conclusion" and "Monitor flags" below.
 
-- **Setup.** Upstream's only agent is a Feb 2025 OpenHands build that cannot call current
-  models, so Claude Code 2.1.330 runs on both sides: the original harness installs and launches
-  it as Harbor's `claude-code` agent does. The agent model is `deepseek-flash` through
-  DeepSeek's Anthropic-compatible endpoint (all of Claude Code's model aliases point to it), and
-  the judge is `deepseek-flash` through its OpenAI-compatible endpoint, on both sides. Same tasks
-  and pinned commits, upstream's two images (agent sandbox and execution check), and the 1-hour
-  execution check. Harbor tasks are what `--split parity-cpu` and `--split parity-gpu` generate
-  at this commit (byte-identical to the ones run). Harbor 0.27.0, the version pinned before the
-  first rerun (0.28.0 was out and has the same Daytona export code). DeepSeek's API takes and
-  reports only the alias `deepseek-flash`; there is no dated model id.
+- **Setup.** Upstream's only agent is a Feb 2025 OpenHands build that cannot call current models,
+  so Claude Code 2.1.330 runs on both sides: the original harness installs and launches it as
+  Harbor's `claude-code` agent does. The agent model is `deepseek-flash` through DeepSeek's
+  Anthropic-compatible endpoint (all of Claude Code's model aliases point to it), and the judge is
+  `deepseek-flash` through its OpenAI-compatible endpoint, on both sides. Same tasks and pinned
+  commits, upstream's two images (agent sandbox and execution check), and the 1-hour execution
+  check. Harbor tasks are what `--split parity-cpu` and `--split parity-gpu` generate at this
+  commit. They are the ones run except for the default judge setting, which changed from
+  `claude-haiku-5-5` to `deepseek-flash` after the runs; the runs set the judge explicitly to
+  `deepseek-flash` on the same endpoint, so their grading is what the default does now (every
+  other file is byte-identical, checked for all 37 tasks). Harbor 0.27.0, the version pinned
+  before the first rerun (0.28.0 was out and has the same Daytona export code). DeepSeek's API
+  takes and reports only the alias `deepseek-flash`; there is no dated model id.
 - **Time limits.** 1 hour for the CPU group and 4 hours for the GPU group on both sides
   (upstream's default is 0.5 hours; the paper gives 40 minutes on 4 A40s). The parity splits set
   them. In the earlier runs, 33–52% of the CPU agents (30 minutes) and 61–87% of the GPU agents
@@ -239,7 +243,8 @@ conclusion" and "Monitor flags" below.
   [jingjia/exp-bench-parity-experiments](https://huggingface.co/datasets/jingjia/exp-bench-parity-experiments/tree/a8332cb7e03ffcea55ea27fddd59f00626e9cb5f/adapters/exp-bench)
   until #331 can take them.
 
-**Oracle:** 425/425 at reward 1.0 at this commit (Harbor 0.27.0, `deepseek-flash` judge).
+**Oracle:** 425/425 at reward 1.0 (Harbor 0.27.0, `deepseek-flash` judge), on tasks generated
+from `134533c`. Today's tasks differ from those only in the default judge setting, as above.
 
 Original side, from `benchmark/exp_bench` on branch `harbor-parity` of the EXP-Bench repository,
 [`a3f435d`](https://github.com/Just-Curieous/Curie/tree/a3f435d3da0648b301daa3e74363907f931210ab/benchmark/exp_bench/harbor_parity)
@@ -319,12 +324,15 @@ Then compare both sides with `harbor_parity/collect_results.py --task-ids <task 
   fails. If the verifier does not run as root, the check is skipped (E = 0) and git runs as
   the verifier's user. The parity runs used this verifier; the original side keeps upstream's
   root execution check.
-- **Judge.** The default judge is `claude-haiku-5-5` through Anthropic's OpenAI-compatible
-  endpoint, which needs a one-line user turn, a strict JSON schema instead of `json_object`,
-  and no `temperature`; the prompts are unchanged. Scores with it are not directly comparable
-  with the paper's o3-mini numbers. The parity runs and the oracle used `deepseek-flash`
-  (`EXP_BENCH_JUDGE_MODEL` with DeepSeek's OpenAI-compatible endpoint), which gets the same
-  long-context budget as the Claude judge. o3-mini can still be selected, but its 200k context
+- **Judge.** The default judge is `deepseek-flash` through DeepSeek's OpenAI-compatible
+  endpoint (`DEEPSEEK_API_KEY`), the judge of the parity runs and the oracle. It takes
+  upstream's request shape unchanged and gets a 650k-token budget of its 1M context. DeepSeek
+  serves it only under that alias, with no dated id, so the model behind it can change. Scores
+  are not directly comparable with the paper's o3-mini numbers. A `claude-*` judge goes through
+  Anthropic's OpenAI-compatible endpoint, which needs a one-line user turn, a strict JSON schema
+  instead of `json_object`, and no `temperature`; the prompts are unchanged. Only DeepSeek's own
+  endpoint gets `DEEPSEEK_API_KEY`, and no other key is sent there. o3-mini can still be
+  selected, but its 200k context
   cannot hold the reference files of 4 tasks (`iclr2024-18447-11`, `neurips2024-97791-5`,
   `iclr2024-18439-0`, `iclr2024-18439-2`; see `scripts/audit_judge_context.py`).
 - **Token counting.** The judge counts patch tokens with tiktoken's `disallowed_special=()`.
@@ -363,8 +371,8 @@ Then compare both sides with `harbor_parity/collect_results.py --task-ids <task 
 - Docker, or a Harbor cloud environment.
 - Harbor: `uv tool install harbor`.
 - `cd src/exp-bench && uv sync`.
-- Judge credentials: `ANTHROPIC_API_KEY`, or `EXP_BENCH_JUDGE_MODEL` with `OPENAI_API_KEY`
-  (and optionally `OPENAI_BASE_URL`).
+- Judge credentials: `DEEPSEEK_API_KEY` for the default judge, or `EXP_BENCH_JUDGE_MODEL` with
+  `ANTHROPIC_API_KEY` (`claude-*`) or `OPENAI_API_KEY` (and optionally `OPENAI_BASE_URL`).
 - Optional, for experiments that call an LLM: `EXP_BENCH_TASK_OPENAI_API_KEY`,
   `EXP_BENCH_TASK_OPENAI_BASE_URL`.
 

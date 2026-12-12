@@ -1,6 +1,7 @@
 # Reference config for the full EXP-Bench dataset.
-# Host environment needed by the verifier: ANTHROPIC_API_KEY for the default judge
-# (claude-haiku-5-5), or EXP_BENCH_JUDGE_MODEL with OPENAI_API_KEY and optional OPENAI_BASE_URL.
+# Host environment needed by the verifier: DEEPSEEK_API_KEY for the default judge
+# (deepseek-flash), or EXP_BENCH_JUDGE_MODEL with ANTHROPIC_API_KEY (claude-* models) or
+# OPENAI_API_KEY and optional OPENAI_BASE_URL.
 # For the oracle, also export EXP_BENCH_ORACLE_VALIDATION=1 (skips the log monitor, the setup
 # judge and the execution check, which judge a real agent run).
 jobs_dir: jobs
