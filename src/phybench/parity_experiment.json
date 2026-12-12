@@ -1,0 +1,52 @@
+[
+  {
+    "adapter_name": "phybench",
+    "agent": "codex@0.172.0",
+    "model": "gpt-5.6-luna",
+    "date": "2026-11-29",
+    "adapted_benchmark_size": 100,
+    "parity_benchmark_size": 10,
+    "number_of_runs": 2,
+    "notes": "No parity API key from the organizers was available, so both sides authenticated Codex with the contributor's ChatGPT subscription login (Codex auth.json; Harbor's CODEX_AUTH_JSON_PATH on the Harbor side, --codex-auth-json on the original side). With a ChatGPT login Codex accepts only ChatGPT-plan models, hence gpt-5.6-luna (no dated snapshot ID is selectable with a ChatGPT login). To limit subscription usage, parity ran on a 10-task subset (random.Random(2026).sample of the sorted task names) with 2 runs per side. Both sides on local Docker, Harbor 0.27.0, codex 0.172.0, reasoning_effort=low. Metrics are per-run means over 10 tasks; mean +/- sample SEM over runs. Subset task names: phybench-124, phybench-133, phybench-256, phybench-336, phybench-497, phybench-498, phybench-600, phybench-636, phybench-65, phybench-654.",
+    "original_parity_repo": "https://github.com/dreiw2580/phybench/tree/harbor-parity",
+    "adapter_pr": [
+      "https://github.com/harbor-index/adapters/pull/44"
+    ],
+    "dataset_pr": [
+      "https://github.com/laude-institute/harbor-datasets/pull/TODO"
+    ],
+    "parity_pr": [
+      "https://huggingface.co/datasets/harborframework/parity-experiments/discussions/TODO"
+    ],
+    "metrics": [
+      {
+        "benchmark_name": "PHYBench",
+        "metric": "EED score",
+        "original": "19.55 ± 0.34",
+        "harbor": "18.30 ± 3.40",
+        "original_runs": [
+          19.89,
+          19.22
+        ],
+        "harbor_runs": [
+          14.89,
+          21.7
+        ]
+      },
+      {
+        "benchmark_name": "PHYBench",
+        "metric": "Accuracy (%)",
+        "original": "10.00 ± 0.00",
+        "harbor": "10.00 ± 0.00",
+        "original_runs": [
+          10.0,
+          10.0
+        ],
+        "harbor_runs": [
+          10.0,
+          10.0
+        ]
+      }
+    ]
+  }
+]
