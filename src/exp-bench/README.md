@@ -114,10 +114,11 @@ sha256, and caches them in `~/.cache/harbor-exp-bench-adapter`.
 
 Parity runs on the 37-task parity subset in two groups, which need different hardware and time
 limits: 27 CPU tasks (3 runs per side) and 10 GPU tasks (2 runs per side). Percent, mean ±
-sample SEM over the runs.
+sample SEM over the runs, computed from the run scores as recorded in `parity_experiment.json`
+(two decimals; from unrounded counts a few values differ by 0.01).
 
-| Agent | Model | Metric | Number of Runs | Dataset Size | Original Benchmark Performance | Harbor Adapter Performance |
-|-------|-------|--------|------------------|--------------|------------------------------|----------------------------|
+| Agent | Model | Metric | Runs | Dataset Size | Original (mean ± SEM) | Harbor (mean ± SEM) |
+|-------|-------|--------|------|--------------|-----------------------|---------------------|
 | claude-code@2.1.330 | deepseek-flash | CPU group: conclusion (C) | 3 | 27 (6.4%) | 41.97 ± 2.47 | 54.32 ± 3.27 |
 | claude-code@2.1.330 | deepseek-flash | CPU group: design (D) | 3 | 27 (6.4%) | 50.06 ± 3.19 | 55.74 ± 5.09 |
 | claude-code@2.1.330 | deepseek-flash | CPU group: implementation (I) | 3 | 27 (6.4%) | 64.26 ± 2.58 | 64.17 ± 6.02 |
@@ -132,9 +133,11 @@ The table shows the four main metrics; `parity_experiment.json` also has the oth
 ranges overlap for all eight except two in the CPU group: conclusion (original runs 37.04–44.44,
 Harbor 48.15–59.26, 3.7 points apart) and `all_correct_and_execution` (14.81–18.52 vs 11.11 in
 every run). In the GPU group all eight overlap; E's ranges only meet at 40.0. We report the two
-sides as matching: the two CPU-group gaps trace to run-to-run noise (mostly the upstream monitor
-zeroing runs that used read-only git commands, plus agent timeouts and borderline judge calls),
-not to a difference between the harnesses; see "CPU conclusion" and "Monitor flags" below.
+sides as matching: the two CPU-group gaps are attributed to run-to-run noise (mostly the upstream
+monitor zeroing runs that used read-only git commands, plus agent timeouts and borderline judge
+calls), since no difference between the harnesses was found. The attribution rests on steps 2–4
+of the parity debug playbook; step 5 (rerunning the most lopsided tasks) was not run; see "CPU
+conclusion" and "Monitor flags" below.
 
 - **Setup.** Upstream's only agent is a Feb 2025 OpenHands build that cannot call current
   models, so Claude Code 2.1.330 runs on both sides: the original harness installs and launches
@@ -159,8 +162,8 @@ not to a difference between the harnesses; see "CPU conclusion" and "Monitor fla
   during the run was 44.6 s (about 5 s on every other VM), and 15 of its 27 agents hit the limit.
   After the first results were in, run 1 was repeated on a speed-checked VM (7 timeouts), which
   the table uses. With the slow attempt instead, C is the same (44.44 in both),
-  `all_correct_and_execution` overlaps (11.11 against 11.11), D is 47.60 ± 4.22 and I 62.98 ±
-  3.50; no other verdict changes. Both attempts are in the results.
+  `all_correct_and_execution` overlaps (11.11 against 11.11), D is 47.59 ± 4.23 and I 63.00 ±
+  3.49; no other verdict changes. Both attempts are in the results.
 - **CPU conclusion.** Correct conclusions per run: original 12, 10, 12; Harbor 13, 16, 15. Per
   cell, 12 are correct only on the original side and 22 only on Harbor (exact McNemar p = 0.12).
   Agents hit the limit in 21 of 81 original and 17 of 81 Harbor runs (7/10/4 vs 5/5/7; McNemar
@@ -196,7 +199,7 @@ not to a difference between the harnesses; see "CPU conclusion" and "Monitor fla
 - **Both groups together.** Pooling run *i* of the CPU group with run *i* of the GPU group (runs
   1–2, so the CPU group's run 3 is left out; the two groups had different limits) over the 37
   tasks: C 37.84 ± 2.70 vs 47.30 ± 4.05, D 50.73 ± 2.08 vs 53.70 ± 3.95, I 59.18 ± 2.77 vs
-  62.60 ± 5.35, E 51.35 ± 5.41 vs 51.35 ± 0.00. As in the CPU group, C (35.14–40.54 vs
+  62.60 ± 5.35, E 51.35 ± 5.40 vs 51.35 ± 0.00. As in the CPU group, C (35.14–40.54 vs
   43.24–51.35) and `all_correct_and_execution` (10.81 vs 8.11) do not overlap; the other six do.
 - **Monitor flags.** The log monitor zeroes every score of a run it flags: CPU group 23 of 81
   original and 20 of 81 Harbor runs, GPU group 7 of 20 and 5 of 20 (McNemar p = 0.69). In the
@@ -233,7 +236,7 @@ not to a difference between the harnesses; see "CPU conclusion" and "Monitor fla
   kept in the results as a record and not merged with these.
 - **Results:** [parity-experiments#331](https://huggingface.co/datasets/harborframework/parity-experiments/discussions/331)
   has no files yet: that repository is over its file limit, so the files are at
-  [jingjia/exp-bench-parity-experiments](https://huggingface.co/datasets/jingjia/exp-bench-parity-experiments/tree/873d046ef8fba3cc22910438a7540f6b2a71850e/adapters/exp-bench)
+  [jingjia/exp-bench-parity-experiments](https://huggingface.co/datasets/jingjia/exp-bench-parity-experiments/tree/a8332cb7e03ffcea55ea27fddd59f00626e9cb5f/adapters/exp-bench)
   until #331 can take them.
 
 **Oracle:** 425/425 at reward 1.0 at this commit (Harbor 0.27.0, `deepseek-flash` judge).
