@@ -1,0 +1,30 @@
+[
+  {
+    "adapter_name": "refspatial-bench",
+    "adapter_builders": ["Zongzheng Zhang (zzongzheng0918@gmail.com)"],
+    "original_benchmark": [
+      {
+        "split": "full",
+        "size": 200,
+        "harness": "llm",
+        "supported_agents": ["None"],
+        "adaptable": true,
+        "notes": "100 Location and 100 Placement examples. The 77 Unseen examples overlap both splits."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "full",
+        "adapted_benchmark_size": 200,
+        "parity_benchmark_size": null,
+        "parity_sampling_rate": null,
+        "registry_benchmark_size": null,
+        "added_agents": ["None"],
+        "parity_matching_agents": [],
+        "parity_unmatching_agents": null,
+        "parity_costs": null,
+        "notes": "RGB images with the normalized tuple prompt. Unseen is a diagnostic slice for models trained on RefSpatial. Parity and dataset registration are pending."
+      }
+    ]
+  }
+]
