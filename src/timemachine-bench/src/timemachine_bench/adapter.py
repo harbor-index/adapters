@@ -1,9 +1,13 @@
-"""Generate Harbor tasks from the TimeMachine-bench Verified split.
+"""Generate Harbor tasks from TimeMachine-bench (Verified, Random or Full split).
 
 Each upstream record is a Python repository pinned to a historical commit whose
 unchanged tests fail on Python 3.12.11 with the dependency versions available
 on 2025-07-31. The agent edits the repository until the upstream test script
 passes. See README.md for the mapping from the upstream harness.
+
+Only the Verified split has gold patches (and difficulty labels). Tasks from the
+Random and Full splits are built and graded the same way (pass@1), but have no
+oracle solution and no prec@1, which is measured against the gold patch.
 """
 
 from __future__ import annotations
@@ -18,11 +22,20 @@ from pathlib import Path
 
 UPSTREAM_REPO = "https://github.com/tohoku-nlp/timemachine-bench"
 UPSTREAM_COMMIT = "9928dbf1af1405433d2c2e40227f39fd831d3863"
-VERIFIED_JSONL_URL = (
-    "https://raw.githubusercontent.com/tohoku-nlp/timemachine-bench/"
-    f"{UPSTREAM_COMMIT}/benchmark/data/v1/timemachine-bench-verified.jsonl"
+UPSTREAM_DATA_URL = (
+    f"https://raw.githubusercontent.com/tohoku-nlp/timemachine-bench/{UPSTREAM_COMMIT}"
+    "/benchmark/data/v1"
 )
-VERIFIED_JSONL_SHA256 = "eafedd60f623234fad760bf82a271cad98047ddcc2fdeed32cc89e96408ed3a9"
+# sha256 of benchmark/data/v1/timemachine-bench-<split>.jsonl at UPSTREAM_COMMIT.
+UPSTREAM_JSONL_SHA256 = {
+    "verified": "eafedd60f623234fad760bf82a271cad98047ddcc2fdeed32cc89e96408ed3a9",
+    "random": "3224b0b62fff0f816b90d2683ee844b2d0f10200606a1f4e439017084c322de7",
+    "full": "c8b19ed5a306e61a014f774c574f3c3f456cc2db513d0982fd357dcb978d88db",
+}
+VERIFIED_JSONL_URL = f"{UPSTREAM_DATA_URL}/timemachine-bench-verified.jsonl"
+VERIFIED_JSONL_SHA256 = UPSTREAM_JSONL_SHA256["verified"]
+# --split values and the upstream file each one reads.
+SPLIT_SOURCES = {"verified": "verified", "parity": "verified", "random": "random", "full": "full"}
 
 # services/pypi-timemachine submodule commit at UPSTREAM_COMMIT.
 PYPI_TIMEMACHINE_COMMIT = "37eb7d113cea9eafa653949f3223e0df2e8ea56c"
@@ -53,6 +66,12 @@ PARITY_TASK_IDS = [
 ]
 
 TEMPLATE_DIR = Path(__file__).parent / "task-template"
+NO_ORACLE_SOLVE_SH = """#!/bin/bash
+# This TimeMachine-bench record comes from the Random or Full split, which has
+# no gold patch, so the task has no reference solution.
+echo "No reference solution: only the Verified split of TimeMachine-bench has gold patches." >&2
+exit 1
+"""
 _PLACEHOLDER = re.compile(r"\{([a-z_]+)\}")
 _DOCKER_PLACEHOLDER = re.compile(r"__([A-Z_]+)__")
 
@@ -83,6 +102,11 @@ class Record:
         return f"test_{self.escaped_name}.sh"
 
     @property
+    def gold_patch(self) -> str:
+        # only Verified records have one
+        return self.raw.get("gold_patch") or ""
+
+    @property
     def test_files(self) -> list[str]:
         # same parsing as upstream agents/src/setup/init/02_extract_assets.py
         return [p.strip() for p in self.raw["test_files"].split(",") if p.strip()]
@@ -95,24 +119,33 @@ def sanitize_task_id(repo_name: str) -> str:
     return slug.strip("-.")
 
 
-def load_records(jsonl_path: Path | None, cache_dir: Path) -> list[Record]:
+def load_records(
+    jsonl_path: Path | None, cache_dir: Path, source: str = "verified"
+) -> list[Record]:
+    """Records of one upstream file (`verified`, `random` or `full`). Without
+    `jsonl_path` the file is downloaded from UPSTREAM_COMMIT and its sha256 checked."""
+    if source not in UPSTREAM_JSONL_SHA256:
+        raise ValueError(f"unknown upstream file {source!r}")
     if jsonl_path is None:
-        jsonl_path = cache_dir / f"timemachine-bench-verified-{UPSTREAM_COMMIT[:12]}.jsonl"
+        jsonl_path = cache_dir / f"timemachine-bench-{source}-{UPSTREAM_COMMIT[:12]}.jsonl"
         if not jsonl_path.exists():
             cache_dir.mkdir(parents=True, exist_ok=True)
             tmp = jsonl_path.with_suffix(".part")
-            with urllib.request.urlopen(VERIFIED_JSONL_URL, timeout=120) as resp:
+            url = f"{UPSTREAM_DATA_URL}/timemachine-bench-{source}.jsonl"
+            with urllib.request.urlopen(url, timeout=120) as resp:
                 tmp.write_bytes(resp.read())
             tmp.rename(jsonl_path)
         digest = hashlib.sha256(jsonl_path.read_bytes()).hexdigest()
-        if digest != VERIFIED_JSONL_SHA256:
+        expected = UPSTREAM_JSONL_SHA256[source]
+        if digest != expected:
             raise RuntimeError(
-                f"{jsonl_path} has sha256 {digest}, expected {VERIFIED_JSONL_SHA256} "
+                f"{jsonl_path} has sha256 {digest}, expected {expected} "
                 f"(upstream commit {UPSTREAM_COMMIT})"
             )
-    records = [
-        Record(json.loads(line)) for line in jsonl_path.read_text().splitlines() if line.strip()
-    ]
+    # split on "\n" only: str.splitlines() also breaks on characters such as
+    # form feeds, which some Full records contain inside JSON strings
+    text = jsonl_path.read_text(encoding="utf-8")
+    records = [Record(json.loads(line)) for line in text.split("\n") if line.strip()]
     ids = [r.task_id for r in records]
     if len(set(ids)) != len(ids):
         raise RuntimeError("task ids are not unique after sanitization")
@@ -187,8 +220,10 @@ class TimeMachineBenchAdapter:
         if self.split == "parity":
             wanted = set(PARITY_TASK_IDS)
             selected = [r for r in selected if r.task_id in wanted]
-        elif self.split != "verified":
-            raise ValueError(f"unknown split {self.split!r}; expected 'verified' or 'parity'")
+        elif self.split not in SPLIT_SOURCES:
+            raise ValueError(
+                f"unknown split {self.split!r}; expected one of {sorted(SPLIT_SOURCES)}"
+            )
         if self.task_ids:
             wanted = {sanitize_task_id(t) for t in self.task_ids}
             unknown = wanted - {r.task_id for r in records}
@@ -200,7 +235,13 @@ class TimeMachineBenchAdapter:
         return selected
 
     def run(self) -> None:
-        records = self.select(load_records(self.jsonl_path, self.cache_dir))
+        if self.split not in SPLIT_SOURCES:
+            raise ValueError(
+                f"unknown split {self.split!r}; expected one of {sorted(SPLIT_SOURCES)}"
+            )
+        records = self.select(
+            load_records(self.jsonl_path, self.cache_dir, SPLIT_SOURCES[self.split])
+        )
         self.output_dir.mkdir(parents=True, exist_ok=True)
         written = skipped = 0
         for record in records:
@@ -228,10 +269,11 @@ class TimeMachineBenchAdapter:
             "repo_name": _toml_str(record.repo_name),
             "repo_url": _toml_str(raw["repo_url"]),
             "commit_hash": raw["commit_hash"],
-            "difficulty": raw["difficulty"].lower(),
+            # Random and Full records have no difficulty label or related_modules
+            "difficulty": raw.get("difficulty", "unknown").lower(),
             "test_type": _toml_str(raw["test_type"]),
             "test_count": str(int(raw["test_count"])),
-            "related_modules": _toml_str(raw["related_modules"]),
+            "related_modules": _toml_str(raw.get("related_modules", "")),
             "license": _toml_str(raw["license"]),
             "reproduction_target_date": raw["reproduction_target_date"],
             "reproduction_target_version": raw["reproduction_target_version"],
@@ -261,7 +303,7 @@ class TimeMachineBenchAdapter:
         (patches_dir / "patch.diff").write_text(raw["patch"])
         (env_dir / "timemachine" / "dependency_versions.txt").write_text(raw["dependency_versions"])
         apply = "patch -p0 -t -E -d /work < /opt/timemachine/patches/patch.diff"
-        if raw["test_patch"].strip():
+        if raw.get("test_patch", "").strip():
             (patches_dir / "test_patch.diff").write_text(raw["test_patch"])
             apply += " \\\n && patch -p0 -t -E -d /work < /opt/timemachine/patches/test_patch.diff"
         extra = upstream_extra_steps(record)
@@ -288,8 +330,13 @@ class TimeMachineBenchAdapter:
             )
         )
 
-        (task_dir / "solution" / "gold.patch").write_text(raw["gold_patch"])
-        (task_dir / "tests" / "gold.patch").write_text(raw["gold_patch"])
+        if record.gold_patch:
+            (task_dir / "solution" / "gold.patch").write_text(record.gold_patch)
+            (task_dir / "tests" / "gold.patch").write_text(record.gold_patch)
+        else:
+            # No reference solution: the oracle fails, and the verifier reports
+            # prec@1 as null (it needs /tests/gold.patch).
+            (task_dir / "solution" / "solve.sh").write_text(NO_ORACLE_SOLVE_SH)
         (task_dir / "tests" / "task_info.json").write_text(
             json.dumps(
                 {

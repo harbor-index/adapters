@@ -5,7 +5,7 @@
 This adapter converts [Tohoku NLP's TimeMachine-bench](https://github.com/tohoku-nlp/timemachine-bench) into Harbor tasks. TimeMachine-bench evaluates agents on real-world Python repositories whose tests break when migrated to Python 3.12.11 and dependencies available as of 2025-07-31. 
 
 - **Source:** `tohoku-nlp/timemachine-bench` at commit `9928dbf`. The verified split contains 100 human-verified tasks with reference patches and difficulty labels.
-- **Tasks in this adapter:** 100 (the complete verified split). The random split (100) and full split (1,145) are not adapted because they do not provide gold patches.
+- **Tasks in this adapter:** 100 (the complete verified split), which is the registered dataset. The random (100) and full (1,145) splits can also be generated with `--split random` / `--split full`; they have no gold patches, so their tasks are graded on pass@1 only, with no oracle solution and no prec@1.
 - **Main adaptation:** each task reconstructs its original repository environment using the upstream Dockerfile semantics, applies the original repository and test patches, and runs the upstream setup process against its date-filtered PyPI index. A separate verifier collects agent edits, restores a clean grading environment, and evaluates the repository's original test script.
 - **Metrics:** pass@1 measures whether the test script exits successfully. prec@1 measures line-level precision of non-test Python edits against the upstream gold patch.
 
@@ -151,7 +151,7 @@ uv run timemachine-bench \
 Available flags:
 
 - `--output-dir`: directory to write generated tasks (default `datasets/timemachine-bench` at the repository root).
-- `--split`: select the dataset split. Use `verified` for the 100 adaptable tasks or `parity` for the parity subset.
+- `--split`: select the dataset split: `verified` (default, 100 tasks), `parity` (the 10-task parity subset), `random` (100) or `full` (1,145). Random and full tasks have no oracle solution and report `prec` as null, because those records have no gold patch. Without `--output-dir`, splits other than verified are written to `datasets/timemachine-bench-<split>`.
 - `--task-ids`: generate only specified repositories, e.g. `brmc/shortbus` or `brmc__shortbus`.
 - `--limit`: generate only the first N tasks.
 - `--overwrite`: overwrite existing task directories.
@@ -268,7 +268,7 @@ The parity job configuration uses one attempt per job, four concurrent trials, a
 
 ## Notes & Caveats
 
-- **Verified split only:** Only the verified split includes gold patches; the random and full splits don't support the same oracle and precision evaluation right now. Because of this, the adapter generates 100 tasks rather than the full 1,145 records.
+- **Random and full splits:** only the verified split includes gold patches and human verification. Random and full tasks (`--split random` / `--split full`) are built and graded the same way, but they have no oracle solution and no prec@1, and they lack the test patches that human verification added to 19 verified records, so some of them may not be solvable. Only the verified split is registered and was used for parity.
 - **Workspace restoration (`/work`):** Upstream edits a clean clone with patches applied and mounts it over `/work` on each test run. As a result, build artifacts written during image setup (like `build/`, `*.egg-info`, or the Poetry source config in `k8s-snapshots`) are hidden from the upstream agent. To replicate this, the adapter snapshots `/work` right after applying patches and restores it once setup and environment validation finish (fixed in commit `c66d05d`). Prior to this fix, sanity checks turned up extra search matches under `build/lib` in `demorest/sdmpy` (four matches vs. two upstream).
 - **Separate grading:** During the interaction loop, the agent runs tests inside its own container, whereas the verifier re-runs the test script from scratch in a fresh container. Any repository side effects from running those tests (like rewritten data files) carry over, which matches upstream's mounted-repo setup.
 - **pass@1 semantics:** Upstream measures pass@1 based on the agent's final test run, while Harbor determines the grade by re-running the test script in the verifier on the final state. 

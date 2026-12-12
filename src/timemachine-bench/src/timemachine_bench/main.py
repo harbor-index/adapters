@@ -1,7 +1,8 @@
-"""Generate Harbor tasks from the TimeMachine-bench Verified split.
+"""Generate Harbor tasks from TimeMachine-bench.
 
 uv run timemachine-bench --output-dir datasets/timemachine-bench
 uv run timemachine-bench --output-dir datasets/timemachine-bench-parity --split parity
+uv run timemachine-bench --output-dir datasets/timemachine-bench-random --split random
 """
 
 import argparse
@@ -9,8 +10,15 @@ from pathlib import Path
 
 from .adapter import TimeMachineBenchAdapter
 
-# Default output dir: <repo>/datasets/<adapter_id>
+# Default output dir: <repo>/datasets/<adapter_id> for the Verified split,
+# <repo>/datasets/<adapter_id>-<split> for the others.
 DEFAULT_OUTPUT_DIR = Path(__file__).resolve().parents[4] / "datasets" / "timemachine-bench"
+
+
+def default_output_dir(split: str) -> Path:
+    if split == "verified":
+        return DEFAULT_OUTPUT_DIR
+    return DEFAULT_OUTPUT_DIR.with_name(f"timemachine-bench-{split}")
 
 
 def main() -> None:
@@ -20,8 +28,9 @@ def main() -> None:
     parser.add_argument(
         "--output-dir",
         type=Path,
-        default=DEFAULT_OUTPUT_DIR,
-        help="Directory to write generated tasks",
+        default=None,
+        help="Directory to write generated tasks (default: datasets/timemachine-bench at the "
+        "repository root, or datasets/timemachine-bench-<split> for the other splits)",
     )
     parser.add_argument(
         "--limit",
@@ -42,22 +51,25 @@ def main() -> None:
     )
     parser.add_argument(
         "--split",
-        choices=["verified", "parity"],
+        choices=["verified", "parity", "random", "full"],
         default="verified",
         help="'verified': all 100 records of the Verified split (default); "
-        "'parity': the 10-task parity subset",
+        "'parity': the 10-task parity subset of Verified; "
+        "'random' (100) and 'full' (1,145): splits without gold patches, so their tasks "
+        "have no oracle solution and no prec@1",
     )
     parser.add_argument(
         "--jsonl",
         type=Path,
         default=None,
-        help="Local copy of timemachine-bench-verified.jsonl. By default the file is "
-        "downloaded from the pinned upstream commit and its sha256 is checked.",
+        help="Local copy of the split's upstream file (timemachine-bench-<verified|random|full>"
+        ".jsonl). By default the file is downloaded from the pinned upstream commit and its "
+        "sha256 is checked.",
     )
     args = parser.parse_args()
 
     adapter = TimeMachineBenchAdapter(
-        args.output_dir,
+        args.output_dir or default_output_dir(args.split),
         overwrite=args.overwrite,
         limit=args.limit,
         task_ids=args.task_ids,

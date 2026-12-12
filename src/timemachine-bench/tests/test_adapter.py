@@ -16,6 +16,7 @@ from pathlib import Path
 import pytest
 
 from timemachine_bench.adapter import (
+    NO_ORACLE_SOLVE_SH,
     PARITY_TASK_IDS,
     TEMPLATE_DIR,
     TimeMachineBenchAdapter,
@@ -241,6 +242,126 @@ def test_prec_matches_upstream_definition(tmp_path):
 def test_generated_tasks_contain_no_bytecode(generated):
     assert not list(generated.rglob("__pycache__"))
     assert not list(generated.rglob("*.pyc"))
+
+
+@pytest.fixture(scope="session")
+def generated_no_gold(tmp_path_factory):
+    out = {}
+    for split in ("random", "full"):
+        out[split] = tmp_path_factory.mktemp(split)
+        TimeMachineBenchAdapter(out[split], split=split).run()
+    return out
+
+
+def test_random_and_full_generate(generated, generated_no_gold):
+    sizes = {"random": 100, "full": 1145}
+    for split, out in generated_no_gold.items():
+        records = load_records(None, CACHE, split)
+        assert len(records) == sizes[split]
+        assert sorted(p.name for p in out.iterdir()) == sorted(r.task_id for r in records)
+        for task_dir in out.iterdir():
+            for rel in (
+                "task.toml",
+                "instruction.md",
+                "environment/Dockerfile",
+                "environment/timemachine/patches/patch.diff",
+                "solution/solve.sh",
+                "tests/test.sh",
+                "tests/evaluate.py",
+                "tests/task_info.json",
+            ):
+                assert (task_dir / rel).is_file(), f"{split}/{task_dir.name}: missing {rel}"
+            # no gold patch, so no oracle and no prec@1
+            assert not (task_dir / "solution" / "gold.patch").exists()
+            assert not (task_dir / "tests" / "gold.patch").exists()
+            assert (task_dir / "solution" / "solve.sh").read_text() == NO_ORACLE_SOLVE_SH
+            text = (task_dir / "task.toml").read_text()
+            assert not re.search(r"\{[a-z_]+\}", text), "unrendered placeholder"
+            config = tomllib.loads(text)
+            assert config["metadata"]["difficulty"] == "unknown"
+            assert config["verifier"]["environment_mode"] == "separate"
+            dockerfile = (task_dir / "environment" / "Dockerfile").read_text()
+            assert not re.search(r"__[A-Z_]+__", dockerfile), "unrendered placeholder"
+    # Records shared with Verified have the same build fields upstream, except
+    # that only Verified records carry a test_patch (added by the human
+    # verification). Without one, the environment matches the Verified task
+    # exactly; with one, the test patch is the only difference.
+    shared = same = 0
+    for split, out in generated_no_gold.items():
+        for task_dir in out.iterdir():
+            verified_dir = generated / task_dir.name
+            if not verified_dir.exists():
+                continue
+            shared += 1
+            test_patch = verified_dir / "environment/timemachine/patches/test_patch.diff"
+            assert not (task_dir / "environment/timemachine/patches/test_patch.diff").exists()
+            files = sorted(p for p in (task_dir / "environment").rglob("*") if p.is_file())
+            for path in files:
+                rel = path.relative_to(task_dir)
+                if test_patch.exists() and rel.name == "Dockerfile":
+                    assert "test_patch.diff" in (verified_dir / rel).read_text()
+                    continue
+                assert path.read_bytes() == (verified_dir / rel).read_bytes(), rel
+            same += not test_patch.exists()
+            instruction = (task_dir / "instruction.md").read_text()
+            assert instruction == (verified_dir / "instruction.md").read_text()
+    assert shared == 108  # 8 in Random, all 100 in Full
+    assert same > 80
+
+
+def test_unknown_split_is_rejected(tmp_path):
+    with pytest.raises(ValueError):
+        TimeMachineBenchAdapter(tmp_path, split="test").run()
+
+
+def test_evaluate_reports_null_prec_without_gold_patch(tmp_path, monkeypatch):
+    evaluate = _evaluate_module(tmp_path, monkeypatch)
+    tests_dir = tmp_path / "tests"
+    tests_dir.mkdir()
+    monkeypatch.setattr(evaluate, "TESTS", tests_dir)
+    monkeypatch.setattr(evaluate, "VERIFIER", tmp_path / "verifier")
+    monkeypatch.setattr(evaluate, "ENV_CHECK", tmp_path / "env_check.json")
+    monkeypatch.setattr(evaluate, "run_tests", lambda script, log: (0, False))
+    (tmp_path / "work").mkdir()
+    (tests_dir / "task_info.json").write_text(
+        json.dumps(
+            {
+                "repo_name": "owner/repo",
+                "setup_script": "setup_owner__repo.sh",
+                "test_script": "test_owner__repo.sh",
+                "test_files": [],
+            }
+        )
+    )
+    (tmp_path / "artifacts").mkdir()
+    tarfile.open(tmp_path / "artifacts" / "changes.tar", "w").close()
+
+    assert evaluate.main() == 0
+    metrics = json.loads((tmp_path / "verifier" / "metrics.json").read_text())
+    assert metrics["prec"] is None
+    assert (tmp_path / "verifier" / "reward.txt").read_text() == "1"
+
+    # with a gold patch, prec@1 is computed as before (no edits -> 0)
+    (tests_dir / "gold.patch").write_text("--- a.py\n+++ a.py\n@@ -1 +1 @@\n-x = 1\n+x = 2\n")
+    assert evaluate.main() == 0
+    assert json.loads((tmp_path / "verifier" / "metrics.json").read_text())["prec"] == 0
+
+
+def test_env_check_without_dependency_versions(tmp_path, monkeypatch):
+    env_check = _load_module(
+        TEMPLATE_DIR / "environment" / "timemachine" / "env_check.py", "tmb_env_check_empty"
+    )
+    monkeypatch.setattr(env_check, "HERE", tmp_path)
+    monkeypatch.setattr(env_check, "WORK", tmp_path)
+    (tmp_path / "dependency_versions.txt").write_text("")
+
+    class Freeze:
+        stdout = "requests==2.32.4\n"
+
+    monkeypatch.setattr(env_check.subprocess, "run", lambda *a, **k: Freeze())
+    assert env_check.main() == 0
+    result = json.loads((tmp_path / "env_check.json").read_text())
+    assert result == {"matches_upstream": None, "missing": [], "extra": ["requests==2.32.4"]}
 
 
 def test_env_check_normalization():

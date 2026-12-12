@@ -16,16 +16,16 @@
         "size": 1145,
         "harness": "agent",
         "supported_agents": ["timemachine-agent@9928dbf"],
-        "adaptable": false,
-        "notes": "Automatically constructed set; records have no gold_patch, so no oracle solution exists."
+        "adaptable": true,
+        "notes": "Automatically constructed set. Generated with --split full and graded on pass@1 like Verified, but records have no gold_patch (no oracle solution, prec@1 null) and no human-verified test_patch. Not registered; not used for parity."
       },
       {
         "split": "random",
         "size": 100,
         "harness": "agent",
         "supported_agents": ["timemachine-agent@9928dbf"],
-        "adaptable": false,
-        "notes": "Random sample of the full set; records have no gold_patch, so no oracle solution exists."
+        "adaptable": true,
+        "notes": "Random sample of the full set. Generated with --split random and graded on pass@1 like Verified, but records have no gold_patch (no oracle solution, prec@1 null) and no human-verified test_patch. Not registered; not used for parity."
       }
     ],
     "harbor_adapter": [
