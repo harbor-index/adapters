@@ -1,0 +1,20 @@
+# Reference config for the robust-kbench dataset
+# Generate tasks first: uv run robust-kbench --output-dir datasets/robust-kbench
+# One GPU per trial (see environment/docker-compose.yaml), so keep
+# n_concurrent_trials <= the number of GPUs on the host.
+jobs_dir: jobs
+n_attempts: 1
+timeout_multiplier: 1.0
+orchestrator:
+  type: local
+  n_concurrent_trials: 1
+  quiet: false
+environment:
+  type: docker
+  delete: true
+agents:
+  - name: oracle
+  # - name: claude-code
+  #   model_name: anthropic/claude-haiku-5-5
+datasets:
+  - path: datasets/robust-kbench
