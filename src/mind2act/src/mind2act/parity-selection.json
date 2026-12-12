@@ -8,28 +8,28 @@
       "runtime_spec_sha256": "97e516728cca733a28349ba1832d92ea14e3cf2e2be896c2c76a1c8041cbb53b"
     },
     {
-      "cell": "E2/easy",
-      "instance_id": "e2-arithmetic-easy-2003-d7bbc2e33a13",
-      "spec_sha256": "865c6ccdf27e4263074768b6fe23485d523e52decf0ace9a6ba6e1bb6c2db553",
-      "runtime_spec_sha256": "865c6ccdf27e4263074768b6fe23485d523e52decf0ace9a6ba6e1bb6c2db553"
+      "cell": "DR2/easy",
+      "instance_id": "FR2_easy_04b22660b7bed93b",
+      "spec_sha256": "79966442c987e5355fdfc847a0b3b5c7c491f209f599b805f906b149c9db4fd9",
+      "runtime_spec_sha256": "79966442c987e5355fdfc847a0b3b5c7c491f209f599b805f906b149c9db4fd9"
     },
     {
-      "cell": "CP05/medium",
-      "instance_id": "CP05-medium-train-100010-cp05-train-sequence-v1",
-      "spec_sha256": "9ce45d49e3704532d74312349c2fddfbc37bdf5657a1ef158c5ce4f32ae974b5",
-      "runtime_spec_sha256": "9ce45d49e3704532d74312349c2fddfbc37bdf5657a1ef158c5ce4f32ae974b5"
+      "cell": "E2/medium",
+      "instance_id": "e2-arithmetic-medium-2030-90bddf391b0f",
+      "spec_sha256": "d1e00493fab56db3954941beaf1e5e16f7ff01978764a358657d2a8aa327f84c",
+      "runtime_spec_sha256": "d1e00493fab56db3954941beaf1e5e16f7ff01978764a358657d2a8aa327f84c"
     },
     {
-      "cell": "M1/medium",
-      "instance_id": "M_medium_independent_train_bc45cc069308a80e",
-      "spec_sha256": "d6e50c2000623d1503326ab270eda9b0050f9eab740d38b72f11f4fae7478879",
-      "runtime_spec_sha256": "d6e50c2000623d1503326ab270eda9b0050f9eab740d38b72f11f4fae7478879"
+      "cell": "PR2/medium",
+      "instance_id": "PR2_medium_episode_0006",
+      "spec_sha256": "48d7a89468ec589713615e43ced72405aba347e126861b63575e3157f9f92976",
+      "runtime_spec_sha256": "48d7a89468ec589713615e43ced72405aba347e126861b63575e3157f9f92976"
     },
     {
-      "cell": "DR4/hard",
-      "instance_id": "PR7-hard-train-s712017",
-      "spec_sha256": "99e84a6c3fb634cc0aecbfc55035d71242307e4738bf425e727dcb7567d722cf",
-      "runtime_spec_sha256": "99e84a6c3fb634cc0aecbfc55035d71242307e4738bf425e727dcb7567d722cf"
+      "cell": "F1/hard",
+      "instance_id": "F_hard_episode_0004",
+      "spec_sha256": "2152b998a958b9990bd2032540dfed7485d47c0d69c4443f277ab21eb68c4e8e",
+      "runtime_spec_sha256": "2152b998a958b9990bd2032540dfed7485d47c0d69c4443f277ab21eb68c4e8e"
     }
   ]
 }

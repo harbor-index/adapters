@@ -74,7 +74,7 @@ uv run mind2act --package "$DATA" --oracle-dir "$ORACLES" \
 
 ## Comparison with Original Benchmark (Parity)
 
-The proposed subset contains five frozen instances covering numeric adjustment (PR1/easy), visual arithmetic (E2/easy), bimanual sequence reproduction (CP05/medium), occluded-object tracking (M1/medium) and dynamic transport (DR4/hard). This covers 5/90 instances (5.56%). See the [selection manifest](src/mind2act/parity-selection.json).
+The fixed subset covers slider adjustment (PR1/easy), timed button presses (DR2/easy), visual arithmetic (E2/medium), voltage adjustment (PR2/medium) and learning a control mapping (F1/hard). It includes two easy, two medium and one hard instance, or 5/90 (5.56%). We selected these instances before the paired runs to include tasks with partial credit and observable progress alongside tasks requiring precise final states. The results apply only to this diagnostic subset. See the [selection manifest](src/mind2act/parity-selection.json).
 
 ```bash
 unset M2A_ORACLE_PHYSICS_TICKS
