@@ -164,7 +164,7 @@ When a model call keeps failing, upstream gives no answer and the instance is re
 
 Size. All recordings together are 24.2 GB: 16.9 GB for T5, 5.1 GB for T6, 2.2 GB for T4 and under 1 MB for T2. The largest file is a 177 MB T5 recording.
 
-What I tested. I ran the oracle on all 846 tasks one by one outside Docker, with the upstream code and data. All T2, T4 and T5 tasks scored 1.0. That run used the old T6 reward, so I scored the 197 T6 oracle answers again with the current verifier, and all of them got 1.0. I also ran the full Harbor path with Docker (image build, MCP, artifact collection, separate verifier) on 40 tasks of all four types with Harbor 0.27.0, including the 177 MB recording, and on one task of each type with Harbor 0.28.0. On 0.28.0 a wrong T2 label scored 0 and an all-Wake T6 hypnogram scored about 0.09. The `nop` agent scores 0.
+What I tested. I ran the `oracle` agent on all 846 tasks with Harbor 0.28.0 and Docker. Each task builds its images, downloads the recording, submits the gold answer over MCP and is scored in the separate verifier. All 846 scored 1.0 with no exceptions. The tasks were created with `--agent-network public`, so this run did not test the allowlist. Earlier, 40 tasks of all four types also passed on Harbor 0.27.0. On 0.28.0 a wrong T2 label scored 0 and an all-Wake T6 hypnogram scored about 0.09. The `nop` agent scores 0.
 
 ## Installation / Prerequisites
 
