@@ -1,0 +1,46 @@
+schema_version = "1.0"
+
+[task]
+name = "__TASK_NAME__"
+authors = [
+    { name = "Xiaolin Zhou" },
+    { name = "Aojie Yuan" },
+    { name = "Zheng Luo" },
+    { name = "Zipeng Ling" },
+    { name = "Xixiao Pan" },
+    { name = "Yicheng Gao" },
+    { name = "Haiyue Zhang" },
+    { name = "Jiate Li" },
+    { name = "Shuli Jiang" },
+    { name = "Prince Zizhuang Wang" },
+    { name = "Zixuan Zhu" },
+    { name = "Jinbo Liu" },
+    { name = "Ryan A. Rossi" },
+    { name = "Hua Wei" },
+    { name = "Xiyang Hu" },
+]
+keywords = __KEYWORDS__
+
+[metadata]
+difficulty = "medium"
+category = "tool_use"
+source = "agentrobustbench"
+source_id = __SOURCE_ID__
+source_benchmark = __SOURCE_BENCHMARK__
+perturbation_type = __PERTURBATION_TYPE__
+mdp_category = __MDP_CATEGORY__
+
+[agent]
+timeout_sec = 600.0
+
+[verifier]
+timeout_sec = 120.0
+
+[environment]
+build_timeout_sec = 600.0
+cpus = 1
+memory_mb = 2048
+storage_mb = 4096
+
+[solution]
+timeout_sec = 60.0

@@ -1,0 +1,28 @@
+# Parity subset (230 tasks = 10 per group x 23 groups, see parity_task_ids.txt).
+# Generate (from src/agentrobustbench/):
+#   uv run agentrobustbench --split parity --output-dir ../../datasets/agentrobustbench-parity
+# Run (from src/agentrobustbench/; PYTHONPATH makes arb_direct_agent.py importable):
+#   PYTHONPATH=. harbor run -c agentrobustbench_parity.yaml
+# Original side: see make_original_parity_data.py. Use the same model ID,
+# endpoint, temperature and max tokens on both sides.
+schema_version: 2
+jobs_dir: ../../jobs
+n_samples: 1
+timeout_multiplier: 1.0
+n_concurrent_trials: 8
+quiet: false
+environment:
+  type: docker
+  force_build: false
+  delete: true
+agents:
+  - import_path: arb_direct_agent:ArbDirectAgent
+    model_name: openai/REPLACE_WITH_EXACT_MODEL_ID
+    kwargs:
+      temperature: 0.001
+      max_tokens: 1024
+    env:
+      OPENAI_API_KEY: ${OPENAI_API_KEY}
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL}
+datasets:
+  - path: ../../datasets/agentrobustbench-parity
