@@ -1,0 +1,42 @@
+[
+  {
+    "adapter_name": "foresight-swe",
+    "adapter_builders": [
+      "Yifei Liu (yfliu702@mail.ustc.edu.cn)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "verified",
+        "size": 212,
+        "harness": "agent",
+        "supported_agents": [
+          "codex",
+          "claude-code",
+          "mini-swe-agent@5c0f148"
+        ],
+        "adaptable": true,
+        "notes": "Foresight-SWE Verified (arXiv:2611.01181, HF shaswat123/Foresight-SWE revision a374e3873e947325ddceea703914b48f9731bf08) contains 212 dual-PR software engineering instances across 35 repositories, 4 languages (Python, JavaScript, TypeScript, Go), and 4 runners (pytest, node, django, go)."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "verified",
+        "adapted_benchmark_size": 212,
+        "parity_benchmark_size": 12,
+        "parity_sampling_rate": 0.0566,
+        "registry_benchmark_size": 212,
+        "added_agents": [
+          "None"
+        ],
+        "parity_matching_agents": [
+          "mini-swe-agent@2.4.6+openai/deepseek-flash"
+        ],
+        "parity_unmatching_agents": [
+          "None"
+        ],
+        "parity_costs": "$7",
+        "notes": "Completed symmetric 5-run Model-vs-Model parity (60 Original vs. 60 Harbor valid trials, 0 infra errors, ~$7 USD / ~46 CNY for the 120 symmetric trials via DeepSeek Official API; ~$14 USD / 100.66 CNY total including earlier 1.9.1 diagnostic cohort) using identical mini-swe-agent@2.4.6 + litellm 1.113 + openai/deepseek-flash (DeepSeek-V4.1-Flash, reasoning_effort=high, step_limit=250, cost_limit=1.0, byte-identical 4,458-byte prompt, 0 GitHub egress) on the frozen nested 12-task stratified subset (parity12, 5.66% of 212, 11 repos, all 4 languages/runners, 12/12 verified offline Oracle FRR=1.0). All 3 metrics passed strict Range Overlap: FRR 13.33 +/- 2.04% [8.33%, 16.67%] Original vs. 25.00 +/- 2.64% [16.67%, 33.33%] Harbor; PR1 46.67 +/- 3.33% [41.67%, 58.33%] vs. 56.67 +/- 1.67% [50.00%, 58.33%]; Anticipation 35.00 +/- 1.67% [33.33%, 41.67%] vs. 40.00 +/- 1.67% [33.33%, 41.67%]. Forensic audit verified 23/23 (100% bit-exact) evaluator agreement (20/20 deterministic Replay Parity + 3/3 live cross-grade of Harbor patches in unmodified upstream evaluate_foresight) and identified Harbor's in-container mini-swe-agent/litellm venv installing aiohttp==3.14.5 on disk (read in 5/5 Harbor aiohttp__8302-8333 trials; excluding that single task yields FRR 14.55 +/- 2.23% vs. 20.00 +/- 3.40%). Frozen Verifier v3.1 (28/28 SHA-256 unchanged) also passed 0/4 cheat-agent FP, 35/35 repo coverage (0/45 nop FP), and unified v3.1 Parity24 Harbor CLI sweep."
+      }
+    ]
+  }
+]
