@@ -1,0 +1,19 @@
+jobs_dir: jobs
+n_attempts: 1
+timeout_multiplier: 1.0
+
+orchestrator:
+  type: local
+  n_concurrent_trials: 4
+  quiet: false
+
+environment:
+  type: docker
+  delete: true
+
+# Default: oracle. Pass -a / -m to run an agent with MCP support.
+agents:
+  - name: oracle
+
+datasets:
+  - path: datasets/eegagentbench

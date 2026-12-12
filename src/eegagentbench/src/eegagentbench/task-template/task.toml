@@ -1,0 +1,44 @@
+schema_version = "1.1"
+
+# The answer lives in the eeg-tools service. Collect it for the verifier.
+artifacts = [{ source = "/state", service = "eeg-tools" }]
+
+[task]
+name = "eegagentbench/{task_name}"
+authors = [
+    { name = "Huyu Wu" },
+    { name = "Weining Weng" },
+    { name = "Yuchen Liu" },
+    { name = "Yiqiang Chen" },
+    { name = "Yang Gu" },
+]
+keywords = ["eeg", "tool-use", "{task_key}"]
+
+[metadata]
+category = "eeg-analysis"
+eeg_task = "{display_id}"
+dataset = "{dataset}"
+upstream_scenario_id = "{scenario_id}"
+
+[agent]
+timeout_sec = {agent_timeout}
+# Upstream agents only see the tools. The answer keys are public on GitHub and
+# Hugging Face, so the agent may reach its model API (added by Harbor) and the
+# eeg-tools service, nothing else.
+network_mode = "allowlist"
+allowed_hosts = ["eeg-tools"]
+
+[verifier]
+timeout_sec = 600.0
+environment_mode = "separate"
+
+[environment]
+build_timeout_sec = 1800.0
+cpus = 1
+memory_mb = 2048
+storage_mb = 4096
+
+[[environment.mcp_servers]]
+name = "eeg-tools"
+transport = "streamable-http"
+url = "http://eeg-tools:8000/mcp"

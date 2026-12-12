@@ -1,0 +1,38 @@
+[
+  {
+    "adapter_name": "eegagentbench",
+    "adapter_builders": [
+      "Yupeng Tang (85978465+yupengtang@users.noreply.github.com)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "full",
+        "size": 1072,
+        "harness": "agent",
+        "supported_agents": [
+          "openai_compatible@279601a3"
+        ],
+        "adaptable": true,
+        "notes": "Six tasks, 1,072 instances, ten deterministic EEG tools served by the upstream runtime. T1 (38, no recording) and T3 (188, Bonn data: research and teaching use only) are not adapted."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "full",
+        "adapted_benchmark_size": 846,
+        "parity_benchmark_size": 87,
+        "parity_sampling_rate": 0.103,
+        "registry_benchmark_size": 846,
+        "added_agents": [
+          "eeg-native-agent"
+        ],
+        "parity_matching_agents": null,
+        "parity_unmatching_agents": [
+          "None"
+        ],
+        "parity_costs": "$40",
+        "notes": "T2 300, T4 69, T5 280, T6 197. Parity split: 30 T2, 9 T4, 28 T5, 20 T6, balanced by gold class. eeg-native-agent runs the original agent loop with the tools over MCP. Parity not run yet; parity_costs is an estimate for 3 runs per side with DeepSeek 4.1 Flash, from the token counts the paper reports for DeepSeek-V4-Flash."
+      }
+    ]
+  }
+]

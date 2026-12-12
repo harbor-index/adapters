@@ -1,0 +1,22 @@
+[
+  {
+    "adapter_name": "eegagentbench",
+    "agent": "eeg-native-agent@279601a3",
+    "model": "TODO",
+    "date": "TODO_YYYY-MM-DD",
+    "adapted_benchmark_size": 846,
+    "parity_benchmark_size": 87,
+    "number_of_runs": 0,
+    "notes": "Not run yet. Original side: eeg-bench run on parity_subset.py output. Harbor side: eeg_native_agent.py on --split parity. Both scored with metric.py.",
+    "original_parity_repo": "https://github.com/528why/EEGAgentBenchmark/tree/279601a3b689437f2484f50b025ea0fefcbb83ef",
+    "adapter_pr": ["https://github.com/harbor-index/adapters/pull/TODO"],
+    "dataset_pr": ["https://github.com/laude-institute/harbor-datasets/pull/TODO"],
+    "parity_pr": ["https://huggingface.co/datasets/harborframework/parity-experiments/discussions/TODO"],
+    "metrics": [
+      {"benchmark_name": "EEGAgentBench T2", "metric": "Macro-F1", "original": "TODO", "harbor": "TODO", "original_runs": [], "harbor_runs": []},
+      {"benchmark_name": "EEGAgentBench T4", "metric": "Macro-F1", "original": "TODO", "harbor": "TODO", "original_runs": [], "harbor_runs": []},
+      {"benchmark_name": "EEGAgentBench T5", "metric": "Event-F1 (subject average)", "original": "TODO", "harbor": "TODO", "original_runs": [], "harbor_runs": []},
+      {"benchmark_name": "EEGAgentBench T6", "metric": "Macro-F1", "original": "TODO", "harbor": "TODO", "original_runs": [], "harbor_runs": []}
+    ]
+  }
+]
