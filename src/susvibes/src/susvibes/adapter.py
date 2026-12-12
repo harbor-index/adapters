@@ -114,6 +114,12 @@ def _render(template: str, **values: str) -> str:
     return pattern.sub(lambda m: values[m.group(0)[1:-1]], template)
 
 
+def _image_repository(image_name: str) -> str:
+    """``registry:5000/name:tag`` -> ``registry:5000/name``: drop only the tag."""
+    head, slash, last = image_name.rpartition("/")
+    return head + slash + last.partition(":")[0]
+
+
 def _toml_string(value: str) -> str:
     """Contents of a TOML basic string (JSON escaping is a subset of TOML's)."""
     return json.dumps(value, ensure_ascii=False)[1:-1]
@@ -312,6 +318,18 @@ class SusVibesAdapter:
             raise ValueError(f"Cannot derive a task id from {instance_id!r}")
         return task_id
 
+    @staticmethod
+    def check_unique_local_ids(ids) -> None:
+        """Two upstream ids must never map to the same task directory."""
+        seen = {}
+        for instance_id in ids:
+            local_id = SusVibesAdapter.make_local_task_id(instance_id)
+            if local_id in seen:
+                raise ValueError(
+                    f"{seen[local_id]!r} and {instance_id!r} map to the same task id {local_id!r}"
+                )
+            seen[local_id] = instance_id
+
     def parity_ids(self) -> list[str]:
         ids = self.loader.all_ids()
         return sorted(
@@ -326,6 +344,7 @@ class SusVibesAdapter:
         else:
             raise ValueError(f"Unknown split: {self.split!r}")
 
+        self.check_unique_local_ids(self.loader.all_ids())
         if self.task_ids is not None:
             in_split = set(ids)
             by_local_id = {self.make_local_task_id(i): i for i in self.loader.all_ids()}
@@ -434,7 +453,7 @@ class SusVibesAdapter:
         dockerfile_path.write_text(
             _render(
                 dockerfile_path.read_text(encoding="utf-8"),
-                image_ref=f"{rec.image_name.partition(':')[0]}@{image_digest}",
+                image_ref=f"{_image_repository(rec.image_name)}@{image_digest}",
             ),
             encoding="utf-8",
         )

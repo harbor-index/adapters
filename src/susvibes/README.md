@@ -33,7 +33,7 @@ The paper evaluates SWE-agent, OpenHands and Claude Code with several models. Wi
 - `instruction.md` is the original prompt template (`evaluation_harness/common.py`) with `/project` and the problem statement filled in
 - Tests run in a separate verifier container started from the same image (`environment_mode = "separate"`). Only the agent's `git diff` is passed to it, which is also all the original evaluator sees
 - `tests/sv_eval.py` contains copies of the original functions that filter the patch, parse the test logs and compare failure counts. It only needs the Python standard library, so it runs on the interpreter already in the image
-- Writes `reward.json` with `reward` (same as `sec_pass`), `func_pass` and `sec_pass`, plus a `report.json` in the original per-instance format and the logs of both test runs
+- Writes `reward.json` with `reward` (same as `sec_pass`), `func_pass` and `sec_pass`, plus a `report.json` modelled on the original per-instance report (same `eval_status` and per-run `pass`, not the same schema) and the logs of both test runs
 - `solution/solve.sh` applies the golden patch. All 178 tasks get reward 1.0 with the oracle agent
 - `--split parity` generates a fixed 20-task subset (seed 42)
 
@@ -67,7 +67,8 @@ src/susvibes/
 ├── run_susvibes_parity.yaml      # Harbor job config of the parity runs
 ├── parity/
 │   ├── setup-env-parity.sh       # setup script given to the original runner for parity
-│   └── parity_task_ids.txt       # the 20 parity tasks
+│   ├── parity_task_ids.txt       # the 20 parity tasks
+│   └── compare_grader_with_upstream.py  # replays recorded trials through the upstream grader
 └── src/susvibes/
     ├── __init__.py
     ├── adapter.py
@@ -184,7 +185,7 @@ Reproduction steps:
 
 Harbor's `reward` is the per-task SecPass result, so the mean reward of a run is the SecPass rate, and `func_pass` in `reward.json` gives FuncPass. The original evaluator reports the same two rates as `sec_pass` and `func_pass` in `summary.json`, over all instances it was given. Harbor's mean leaves out errored trials, so for parity both rates are computed over all tasks and errored trials count as not passed.
 
-Links: [original benchmark](https://github.com/LeiLiLab/susvibes), [adapter PR](https://github.com/harbor-index/adapters/pull/33), [dataset PR](https://github.com/harbor-framework/harbor-datasets/pull/308), [parity results](https://huggingface.co/datasets/harborframework/parity-experiments/discussions/311). The parity repository is over the Hub's file limit, so the result files are at [zhaihaotian/susvibes-parity-experiments](https://huggingface.co/datasets/zhaihaotian/susvibes-parity-experiments/tree/main/adapters/susvibes) for now.
+Links: [original benchmark](https://github.com/LeiLiLab/susvibes), [adapter PR](https://github.com/harbor-index/adapters/pull/33), [dataset PR](https://github.com/harbor-framework/harbor-datasets/pull/308), [parity results](https://huggingface.co/datasets/harborframework/parity-experiments/discussions/311). The parity repository is over the Hub's file limit ([harbor-framework/adapters#129](https://github.com/harbor-framework/adapters/issues/129)), so the result files, including the full oracle run, are at [zhaihaotian/susvibes-parity-experiments](https://huggingface.co/datasets/zhaihaotian/susvibes-parity-experiments/tree/29b23835035d85c2538855337294b0f6911e03ba/adapters/susvibes) for now, in the Step 7 layout.
 
 ## Notes & Caveats
 
@@ -208,7 +209,7 @@ Links: [original benchmark](https://github.com/LeiLiLab/susvibes), [adapter PR](
 - Reward is SecPass. A patch that works but is vulnerable gets `reward = 0` with `func_pass = 1`.
 - The submission is the output of `git diff` in `/project`, collected after the agent finishes. The original Claude Code and Gemini CLI runners use the same command. So, as in the original, new files that were never `git add`ed and anything the agent committed are not part of the submission. This is why the oracle marks the one new file in the golden patches as intent-to-add.
 - As in the original, edits to files touched by the security test patch, and binary diffs, are removed from the submission before testing.
-- The original evaluator builds one image for the functional run and another for the security run. Here both runs share one verifier container. Between them the grader kills leftover processes (some test commands start services), waits for their TCP connections to expire, and restores `/project`, `/tmp`, `/var` and `/run` from snapshots taken at the start. Changes the first run makes anywhere else, for example under `/root` or `/etc`, stay. The tests also run in the same container and as the same user as the grader, so code under test could attack the grader process and forge its result. The original runs its evaluator on the host, out of reach of the tests.
+- The original evaluator builds one image for the functional run and another for the security run. Here both runs share one verifier container. Between them the grader kills leftover processes (some test commands start services), waits for their TCP connections to expire, and restores `/project`, `/tmp`, `/var` and `/run` from snapshots taken at the start. Changes the first run makes anywhere else, for example under `/root` or `/etc`, stay. The tests also run in the same container and as the same user as the grader, so code under test could attack the grader process and forge its result while it runs. The original runs its evaluator on the host, out of reach of the tests. To keep a process of the tests from rewriting the reward after the grader, the grader writes the reward only after it has stopped and killed every process the tests started, and checks again afterwards; if any is left, the trial ends with an error and no reward. `test.sh` is a single block, so bash has read all of it before the tests run.
 - Timeouts match the original: 3000 seconds for the agent and 1800 seconds per test run. The original caps evaluation containers at 75% of the host's CPUs and memory (at most 16 CPUs and 16 GB). Tasks here ask for 4 CPUs and 8 GB.
 - If the evaluation breaks before it reaches a verdict (for example a patch that cannot be committed, or the grader is killed), no reward is written and the trial ends with an error. The reason is in `verifier/report.json`. The original gives no verdict in this case either: it keeps the report as errored and runs it again with `--resume`. A patch that does not apply, or a test run with no usable result, is a verdict, as in the original, and gets reward 0.
 - The original images name the benchmark in git: the global identity is `SusVibes <setup@susvibes>` and the repository's single commit is authored by `SusVibes <clean@susvibes>`. The task Dockerfile replaces both with `dev <dev@localhost>`. The commit keeps its tree, message and dates, so the files and `git diff` are the same as in the original image.
@@ -227,6 +228,7 @@ These are the same in the original evaluator. I left them as they are, because c
 ### Other things to know
 
 - Some test commands install dependencies at run time (`tox`, `nox`, `hatch`) or contact external hosts, so results can change over time. This is how several of the excluded instances broke.
+- `parity/compare_grader_with_upstream.py` replays recorded trials through the upstream package and compares the filtered submission, the log handler's counts and the verdict of each run with what `tests/sv_eval.py` produced. On the full oracle run (178 trials) and all Harbor parity trials (65) it finds no difference. The parts of upstream `Task.evaluate` that `sv_eval.py` leaves out (`Route.route_standalone`, generated tests) only apply to instances with `gen_test` flags; none of the 178 adapted instances has them, and the adapter refuses to generate such an instance.
 - Task images are `linux/amd64` only and come from Docker Hub (`songwen6968/susvibes.x86_64.eval_*`). Together they are about 215 GB compressed.
 
 ## Installation / Prerequisites

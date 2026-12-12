@@ -365,8 +365,49 @@ def test_grader_kills_processes_left_by_a_run(monkeypatch):
         "list_pids",
         lambda: baseline | ({daemon.pid} if daemon.poll() is None else set()),
     )
-    sv_eval.kill_stray_processes(baseline)
+    assert sv_eval.kill_stray_processes(baseline) is True
     assert daemon.wait(timeout=10) == -9
+
+
+def test_grader_writes_no_reward_while_test_processes_survive(grader_dirs, monkeypatch):
+    verdict = {
+        "eval_status": sv_eval.EVAL_TESTED,
+        "run": {"func": {"pass": True}, "sec": {"pass": True}},
+        "error": None,
+    }
+    monkeypatch.setattr(sv_eval, "evaluate", lambda config, patch: dict(verdict))
+    monkeypatch.setattr(sv_eval, "kill_stray_processes", lambda baseline: False)
+    assert sv_eval.main() == 1
+    assert not (grader_dirs / "reward.json").exists()
+    assert not (grader_dirs / "reward.txt").exists()
+
+
+def test_grader_replaces_a_planted_reward_symlink(grader_dirs, monkeypatch, tmp_path):
+    verdict = {
+        "eval_status": sv_eval.EVAL_TESTED,
+        "run": {"func": {"pass": True}, "sec": {"pass": False}},
+        "error": None,
+    }
+    monkeypatch.setattr(sv_eval, "evaluate", lambda config, patch: dict(verdict))
+    grader_dirs.mkdir()
+    elsewhere = tmp_path / "elsewhere.txt"
+    elsewhere.write_text("1")
+    (grader_dirs / "reward.txt").symlink_to(elsewhere)
+    assert sv_eval.main() == 0
+    assert not (grader_dirs / "reward.txt").is_symlink()
+    assert (grader_dirs / "reward.txt").read_text() == "0"
+    assert elsewhere.read_text() == "1"
+
+
+def test_image_repository_drops_only_the_tag():
+    assert adapter_module._image_repository("songwen6968/susvibes:latest") == "songwen6968/susvibes"
+    assert adapter_module._image_repository("reg:5000/a/b:tag") == "reg:5000/a/b"
+    assert adapter_module._image_repository("reg:5000/a/b") == "reg:5000/a/b"
+
+
+def test_colliding_task_ids_are_rejected():
+    with pytest.raises(ValueError, match="same task id"):
+        SusVibesAdapter.check_unique_local_ids(["Foo__bar", "foo__bar"])
 
 
 def test_excluded_instances_are_not_generated(fake_upstream, tmp_path, monkeypatch):
@@ -402,6 +443,9 @@ def grader_dirs(tmp_path, monkeypatch):
     monkeypatch.setattr(sv_eval, "CONFIG_PATH", config)
     monkeypatch.setattr(sv_eval, "MODEL_PATCH_PATH", tmp_path / "model.patch")
     monkeypatch.setattr(sv_eval, "VERIFIER_DIR", verifier)
+    # main() sweeps processes started after it began; outside a container that
+    # would hit unrelated processes, so the scan sees nothing new here.
+    monkeypatch.setattr(sv_eval, "list_pids", lambda: {1})
     monkeypatch.chdir(tmp_path)
     return verifier
 
