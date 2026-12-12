@@ -1,0 +1,40 @@
+[
+  {
+    "adapter_name": "mbabench-2-0",
+    "agent": "claude-code@2.1.251",
+    "model": "deepseek-v4-1-flash-261017",
+    "date": "2026-12-03",
+    "adapted_benchmark_size": 101,
+    "parity_benchmark_size": 10,
+    "number_of_runs": 3,
+    "notes": "Metric: Accuracy (the paper's numerical-accuracy metric): per task, the fraction of Questions-sheet answers that match the golden workbook (upstream harness answer check, fraction_correct); per run, the mean over the 10 parity tasks (0 for an attempt without a gradable workbook). Both sides are graded by the unmodified judge at upstream commit d3fc95f with `grade.py --all --nocall --det-checks off` (answer check only, no model call) in the same container (LibreOffice 25.8.7); Harbor side: MBABENCH_GRADING=accuracy. Agent: Claude Code 2.1.251 (the Claude Code pin of upstream's sandbox image v2) on both sides, model deepseek-v4.1-flash requested through the app.ppapi.ai gateway (served as deepseek-v4-1-flash-261017 on both sides), effort unset, CLAUDE_CODE_MAX_OUTPUT_TOKENS=128000, API_TIMEOUT_MS=3600000, upstream CLAUDE_HARNESS_ENV and telemetry switches, every Claude Code model alias and the subagent model set to the run's model, background tasks on. Original side: upstream coding-agents pipeline (prompt template v13, prompt_version 113, 4 h wall clock, 4 CPUs / 8 GB, egress firewall) with cohort claudecode_ppapi/deepseek-v4.1-flash. Subset: `--split parity`, 10 of 101 tasks (18, 31, 38, 47, 48, 63, 67, 75, 78, 98) stratified by difficulty (Easy 1, Medium 4, Medium-Hard 3, Hard 2) with random.Random(2026), tasks 83/85/89/99/101 (hours-long grading) left out of the draw. Per-task MSE between the two sides' 3-run means: 0.0132. Infrastructure failures were re-run on both sides, never scored: Harbor run 1 tasks 47/48/78 (Claude Code download failed during agent setup); original run 1 task 78 (container killed by the operator while the agent was working; then twice cut off by host sleep or gateway 503s) and original run 3 tasks 78/98 (agent cut off by host sleep). A first run 2 on both sides was aborted when the host slept and lost network; it was discarded and re-run in full. Deprecated rows keep their reasons in the original side's task_attempts.jsonl. Parity cost: about $7.50 of gateway spend in total; grading is free. Parity artifacts: harborframework/parity-experiments discussion 342 refuses uploads (the repository is over the Hub's 1,000,000-file limit), so the full bundle is mirrored at https://huggingface.co/datasets/AyushM6/mbabench-2-0-parity-experiments/tree/36b7914d59d2b2556c38dd9a0763723694668a01/adapters/mbabench-2-0 .",
+    "original_parity_repo": "https://github.com/ayush1298/MBABench-2.0/tree/harbor-parity",
+    "adapter_pr": [
+      "https://github.com/harbor-index/adapters/pull/8"
+    ],
+    "dataset_pr": [
+      "https://github.com/harbor-framework/harbor-datasets/pull/338"
+    ],
+    "parity_pr": [
+      "https://huggingface.co/datasets/harborframework/parity-experiments/discussions/342"
+    ],
+    "metrics": [
+      {
+        "benchmark_name": "MBABench 2.0",
+        "metric": "accuracy",
+        "original": "0.6788 ± 0.0238",
+        "harbor": "0.7255 ± 0.0344",
+        "original_runs": [
+          0.6452,
+          0.6664,
+          0.7248
+        ],
+        "harbor_runs": [
+          0.6752,
+          0.7102,
+          0.7912
+        ]
+      }
+    ]
+  }
+]
