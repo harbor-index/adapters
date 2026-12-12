@@ -1,0 +1,38 @@
+[
+  {
+    "adapter_name": "medcalc-bench-verified",
+    "agent": "medcalc-native@801592132bfd833f049b517a4e013e00a5fc40fa+bridge-0.2",
+    "model": "deepseek-v4.1-flash",
+    "date": "2026-12-01",
+    "adapted_benchmark_size": 1100,
+    "parity_benchmark_size": 55,
+    "number_of_runs": 3,
+    "notes": "Frozen one-case-per-calculator cohort, seed 1331887535; source 801592132bfd833f049b517a4e013e00a5fc40fa; shared restricted grader and credential-free Docker execution. All six sides cover the same 55 row IDs. Range overlap true; not a formal equivalence test. Cumulative raw evidence: https://github.com/mimosapudical/adapters/actions/runs/46616363474. Original-side reproduction code is in the adapter fork, not a separate benchmark fork.  The contributor reports that the initial maintainer guidance in Discord suggested 50 cases. We used 55 instead to cover every one of the 55 calculator types exactly once (each type has 20 test cases). This is a stratified, frozen sample, not a claim of separate approval for the expanded size. The retained pilot and three paired runs contain 340 case attempts and 3,482 recorded API calls (3,395 formal; 87 pilot), all reporting model deepseek-v4-1-flash-261017. Provider-reported usage: 13,027,380 input tokens (11,820,800 cached, included in input), 2,501,392 output tokens; 15,528,772 total. The sponsor budget was USD 50; actual USD/credit debits are not available in the retained traces and may include earlier attempts. parity_costs remains null until the provider statement is confirmed. No new paid calls were made for final integration or publication. The official HF upload was rejected by the server file-count limit (1,367,622 files after push versus 1,000,000 allowed). All 19,643 files were preserved in a lossless contributor-hosted archive, uploaded and downloaded for SHA-256 verification in publication CI: https://github.com/mimosapudical/adapters/actions/runs/46763287552. Immutable evidence mirror: https://huggingface.co/datasets/Nikki11111111111111/medcalc-bench-verified-parity-evidence/tree/59c443b27de39f48377e0b7cc68095afc271afee; official HF discussion/PR: https://huggingface.co/datasets/harborframework/parity-experiments/discussions/338 (draft, alternate storage acceptance pending). Archive SHA-256: b10af299d775f64068ec878f45db3275258e9a1fa68b7b6c124e937c83d5b7eb. Dataset PR: https://github.com/harbor-framework/harbor-datasets/pull/332 is open; registry publication and post-publish validation remain pending.",
+    "original_parity_repo": "https://github.com/mimosapudical/adapters",
+    "adapter_pr": null,
+    "dataset_pr": [
+      "https://github.com/harbor-framework/harbor-datasets/pull/332"
+    ],
+    "parity_pr": [
+      "https://huggingface.co/datasets/harborframework/parity-experiments/discussions/338"
+    ],
+    "metrics": [
+      {
+        "benchmark_name": "MedCalc-Bench Verified",
+        "metric": "accuracy (%)",
+        "original": "44.2424 ± 4.2424",
+        "harbor": "41.2121 ± 2.1852",
+        "original_runs": [
+          50.90909090909091,
+          36.36363636363637,
+          45.45454545454545
+        ],
+        "harbor_runs": [
+          40,
+          38.18181818181818,
+          45.45454545454545
+        ]
+      }
+    ]
+  }
+]
