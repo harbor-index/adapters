@@ -1,0 +1,26 @@
+[
+  {
+    "adapter_name": "dataspace",
+    "agent": "claude-code@2.1.217",
+    "model": "deepseek-v4.1-flash",
+    "date": "2026-12-12",
+    "adapted_benchmark_size": 60,
+    "parity_benchmark_size": 20,
+    "number_of_runs": 3,
+    "notes": "20-task stratified subset (parity_task_ids.txt; strata = has video x question language, seed 42). Model requested as deepseek-v4.1-flash through the 2077AI gateway, which serves it from snapshot deepseek-v4-1-flash-261017. Both sides: Claude Code 2.1.217, 1800 s per task, local Docker, WebSearch/WebFetch disabled, same single-backbone Claude Code environment (context 1048576, max output 32768, auto-compact 70%). Each original run executed at the same time as the matching Harbor run (concurrency 2 per side) so both shared gateway conditions. Original side uses the harbor-parity fork: the single-backbone audit accepts the gateway snapshot name, and the Claude Code relay image limit is raised to 600 so the original side sends the same full image history as Harbor's stock agent. Harbor scores apply the upstream rule that a prediction left after a timeout is not accepted (AgentTimeoutError scores 0; raw Harbor rewards were 0.65 / 0.40 / 0.40). Metric is task_accuracy on a 0-1 scale (passed tasks / 20). Timeouts per run: original 4/4/7, Harbor 1/6/6. A first round without these controls is documented in the README.",
+    "original_parity_repo": "https://github.com/dongdong3272/DataSpace/tree/harbor-parity",
+    "adapter_pr": ["https://github.com/harbor-index/adapters/pull/22"],
+    "dataset_pr": ["https://huggingface.co/datasets/harborframework/harbor-datasets/discussions/75"],
+    "parity_pr": ["https://huggingface.co/datasets/harborframework/parity-experiments/discussions/353"],
+    "metrics": [
+      {
+        "benchmark_name": "DataSpace",
+        "metric": "task_accuracy",
+        "original": "0.4833 ± 0.0726",
+        "harbor": "0.4333 ± 0.0833",
+        "original_runs": [0.5, 0.6, 0.35],
+        "harbor_runs": [0.6, 0.35, 0.35]
+      }
+    ]
+  }
+]

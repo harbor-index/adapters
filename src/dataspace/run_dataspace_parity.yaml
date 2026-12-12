@@ -1,0 +1,43 @@
+# Harbor side of the DataSpace parity experiment (20-task parity split).
+# Generate tasks with: uv run dataspace --split parity --output-dir datasets/dataspace-parity
+# Requires ANTHROPIC_API_KEY and ANTHROPIC_BASE_URL in the host environment
+# (Harbor's claude-code agent reads them from there; no key is stored here).
+jobs_dir: jobs
+n_attempts: 1
+timeout_multiplier: 1.0
+# Installing Claude Code (apt nodejs/npm + bootstrap download) takes ~270 s alone
+# and exceeds the 360 s default when several trials install at once. Only the
+# setup phase is extended; the 1800 s agent limit is unchanged.
+agent_setup_timeout_multiplier: 4.0
+# Upstream never accepts a prediction left behind after wall-time exhaustion,
+# so a timed-out trial is not graded and scores 0, as on the original side.
+override_error_policy:
+  AgentTimeoutError:
+    should_grade: false
+# Concurrency 2 per side: each Harbor run executes alongside the matching
+# original-side run (also concurrency 2), so both share gateway conditions.
+n_concurrent_trials: 2
+quiet: false
+environment:
+  type: docker
+  force_build: false
+  delete: true
+agents:
+  - name: claude-code
+    model_name: anthropic/deepseek-v4.1-flash
+    kwargs:
+      version: "2.1.217"
+      disallowed_tools: "WebSearch,WebFetch"
+    # Same single-backbone limits the upstream claude-code harness injects
+    # (context_window 1048576, max_output_tokens 32768, auto-compact at 70%).
+    env:
+      CLAUDE_CODE_NO_MODEL_FALLBACK: "1"
+      CLAUDE_CODE_DISABLE_FAST_MODE: "1"
+      CLAUDE_CODE_MAX_CONTEXT_TOKENS: "1048576"
+      CLAUDE_CODE_MAX_OUTPUT_TOKENS: "32768"
+      CLAUDE_CODE_AUTO_COMPACT_WINDOW: "1007616"
+      CLAUDE_AUTOCOMPACT_PCT_OVERRIDE: "70"
+      CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: "1"
+      DISABLE_AUTOUPDATER: "1"
+datasets:
+  - path: datasets/dataspace-parity
