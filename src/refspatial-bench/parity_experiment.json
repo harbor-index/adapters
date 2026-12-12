@@ -7,7 +7,7 @@
     "adapted_benchmark_size": 200,
     "parity_benchmark_size": 20,
     "number_of_runs": 3,
-    "notes": "Three paired runs on 10 Location and 10 Placement tasks stratified by split, step count and Unseen membership. The five-task pilot is excluded. Use --split parity. RoboRefer Evaluation/test_benchmark.py and summarize_acc.py are unmodified at d97a995ad28376720a4c8beb64915c58ed16c844. The bridge is in parity/ alongside the adapter. Data BAAI/RefSpatial-Bench at 5cb4c34a36c09962442fc5b76e2e462b75008329. Harbor 0.21.0, local Docker, separate offline verifier. Both sides used independent single-turn requests to the official DeepSeek API. Its documented mapping on the experiment date was DeepSeek-V4.1-Flash-1017. The API returned deepseek-flash, a floating alias. One original RGB image and the same prompt plus suffix, no system message or tools, thinking disabled, temperature 0, 128 output tokens, 90 s HTTP timeout, no retries. Only the file-routing header is removed from Harbor. Both scorers agreed on all 120 outputs, including six length-limited completions. All 60 request pairs had identical body hashes. Thirteen pairs had different rewards across independent generations. Run means overlap, paired run MSE 0.00685648 on the 0–1 scale. All reported uncertainties are sample SEM. Cost estimated at official off-peak rates, excluding pilot.",
+    "notes": "Three paired runs on 10 Location and 10 Placement tasks stratified by split, step count and Unseen membership. The five-task pilot is excluded. Use --split parity. RoboRefer Evaluation/test_benchmark.py and summarize_acc.py are unmodified at d97a995ad28376720a4c8beb64915c58ed16c844. The bridge is in parity/ alongside the adapter. Data BAAI/RefSpatial-Bench at 5cb4c34a36c09962442fc5b76e2e462b75008329. Harbor 0.21.0, local Docker, separate offline verifier. Both sides used independent single-turn requests to the official DeepSeek API. Its documented mapping on the experiment date was DeepSeek-V4.1-Flash-1017. The API returned deepseek-flash, a floating alias. One original RGB image and the same prompt plus suffix, no system message or tools, thinking disabled, temperature 0, 128 output tokens, 90 s HTTP timeout, no retries. Only the file-routing header is removed from Harbor. Both scorers agreed on all 120 outputs, including six length-limited completions. All 60 request pairs had identical body hashes. Thirteen pairs had different rewards across independent generations. Run means overlap, paired run MSE 0.00685648 on the 0–1 scale. All reported uncertainties are sample SEM. Cost estimated at official off-peak rates, excluding pilot. The shared HF repository exceeded its file limit. The complete evidence linked in the parity PR is pinned at https://huggingface.co/datasets/Zzz0918/refspatial-bench-parity-experiments/tree/c2d4def68ef6d610a796a660518f7c1bade2363a/adapters/refspatial-bench",
     "original_parity_repo": "https://github.com/Zhoues/RoboRefer/tree/d97a995ad28376720a4c8beb64915c58ed16c844",
     "metrics": [
       {
@@ -27,8 +27,14 @@
         ]
       }
     ],
-    "adapter_pr": null,
-    "dataset_pr": null,
-    "parity_pr": null
+    "adapter_pr": [
+      "https://github.com/harbor-index/adapters/pull/94"
+    ],
+    "dataset_pr": [
+      "https://github.com/harbor-framework/harbor-datasets/pull/360"
+    ],
+    "parity_pr": [
+      "https://huggingface.co/datasets/harborframework/parity-experiments/discussions/354"
+    ]
   }
 ]
