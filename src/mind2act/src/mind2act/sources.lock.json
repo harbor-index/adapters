@@ -1,0 +1,46 @@
+{
+  "schema": "mind2act.public_sources.v1",
+  "http_runtime": {
+    "url": "https://github.com/Mind2Act-Benchmark/mind2act-harbor.git",
+    "commit": "e259d15bcf476e51d0d6b41128eff49407fc58a0",
+    "patch_sha256": "3769a54c3832c56deb91040603ce2b38a3f38d083a5a7d0f7934be0841ab1ea8",
+    "source_archive_sha256": "6af5533e2729d18d3a2d94091a1c16b9084eab5c1cccc2bce867d28b2fa82812"
+  },
+  "evaluator": {
+    "version": "1.0.7",
+    "url": "https://github.com/Mind2Act-Benchmark/Mind2Act_World/releases/download/v1.0.7/mind2act_dev-1.0.7-py3-none-any.whl",
+    "sha256": "1b54acf90f514d4702442b47cebd4b21253340b784d3e89e407914a2da04615f",
+    "code_commit": "ce6c471c55ccf180ebed2e6499d0cafff334b6ef"
+  },
+  "assets": {
+    "repo": "Mind2Act-World/mind2act-dev-assets",
+    "revision": "7b93083c3dbca98f0ec447e10e47ac73714b33ba",
+    "release": "release-v1.0.0",
+    "metadata_sha256": {
+      "INSTANCE-MAP.json": "d829544b558c11bc67138ec20e6010af853924bc19610f02aa50d6a676e4a891",
+      "SHA256SUMS": "225f1fac517c4501a079e6370f6b3158d2f1d907793d24f85c677bb87a66195d"
+    }
+  },
+  "training_demos": {
+    "repo": "Mind2Act-World/mind2act-train",
+    "revision": "b3e406ebfd39ef8fca781101f2e5cd80503f9211"
+  },
+  "harbor": {
+    "repository": "https://github.com/harbor-framework/harbor.git",
+    "commit": "a215bfa03ccc026d22a0f11d5d6c51a8a46f0510",
+    "version": "0.26.0"
+  },
+  "isaac_sim": {
+    "version": "5.1.0",
+    "base_image": "nvcr.io/nvidia/isaac-sim:5.1.0@sha256:f3563cb2ba0c18af0b2fb321360dcb73a917b899f879e3213623d6bee484fa54"
+  },
+  "container_bases": {
+    "isaac_sim": "nvcr.io/nvidia/isaac-sim:5.1.0@sha256:f3563cb2ba0c18af0b2fb321360dcb73a917b899f879e3213623d6bee484fa54",
+    "python": "python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016",
+    "node": "node:22-bookworm-slim@sha256:bb1bfa8eeb0ecbb463fc52f1b689d147b73f53cc57ab6cf0d22eb27504e27070"
+  },
+  "client_requirements_sha256": "8e16128cfe5496c5f04a93e71d240e7ed1d23b6478db9ef01513a950cf5e81cb",
+  "oracles": {
+    "manifest_sha256": "151a10d5eb06b6842ce808bbabf05dff424aae3f2531e9c2e59850d6dbbb110e"
+  }
+}

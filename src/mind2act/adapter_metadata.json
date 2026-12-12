@@ -1,0 +1,40 @@
+[
+  {
+    "adapter_name": "mind2act",
+    "adapter_builders": [
+      "Jiazhen Huang (huangjiazhen1125@gmail.com)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "public-train-selected90",
+        "size": 90,
+        "harness": "agent",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "One public training instance per task and difficulty. Standalone Mind2Act device interface."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "public-train-selected90",
+        "adapted_benchmark_size": 90,
+        "parity_benchmark_size": 0,
+        "parity_sampling_rate": 0,
+        "registry_benchmark_size": 0,
+        "added_agents": [
+          "None"
+        ],
+        "parity_matching_agents": [
+          "None"
+        ],
+        "parity_unmatching_agents": [
+          "None"
+        ],
+        "parity_costs": null,
+        "notes": "90 tasks. Proposed parity subset of five tasks. Parity and registry counts reflect completed work."
+      }
+    ]
+  }
+]

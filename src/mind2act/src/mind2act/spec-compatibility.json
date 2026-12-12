@@ -1,0 +1,113 @@
+{
+  "purpose": "Public runtime version-label migration; frozen source bytes and every physical condition retained",
+  "entries": [
+    {
+      "cell": "PR4/easy",
+      "source_spec_sha256": "bd6c9c3585b35120effbc2500c8ebe53397ce412cefcd0fa712b7333ef61a55f",
+      "runtime_spec_sha256": "b309efe919d7d6f1ac483d2c7688975f61d21d9347637f3d23640981e8a6e6f5",
+      "only_changed_json_pointer": "/config/scoring_version",
+      "before": "mind2act-final-scoring-20261105",
+      "after": "mind2act-final-scoring-20261208",
+      "official_validate_passed": true,
+      "all_other_values_exactly_equal": true,
+      "scene_physics_thresholds_and_scoring_code_changed": false,
+      "resource": "runtime-specs/pr4-easy.json"
+    },
+    {
+      "cell": "PR4/medium",
+      "source_spec_sha256": "d290ed5e1d5331a63ff2f3b1d54fd2aecdc0d2b55f6522899dbda44f12c14c99",
+      "runtime_spec_sha256": "2beb94617e06bf7847da1d9a5e3e75ca8fbb08e2b3534de44e25f490732b436e",
+      "only_changed_json_pointer": "/config/scoring_version",
+      "before": "mind2act-final-scoring-20261105",
+      "after": "mind2act-final-scoring-20261208",
+      "official_validate_passed": true,
+      "all_other_values_exactly_equal": true,
+      "scene_physics_thresholds_and_scoring_code_changed": false,
+      "resource": "runtime-specs/pr4-medium.json"
+    },
+    {
+      "cell": "PR4/hard",
+      "source_spec_sha256": "5fee6b3130628b51045f1d99db354dbf5105a12cf41eef09b0f3b45f677cbcd1",
+      "runtime_spec_sha256": "04b04124e955a2187357aeef887ed6aee9c0ce3bdeb21a6782e22f4fc8c92786",
+      "only_changed_json_pointer": "/config/scoring_version",
+      "before": "mind2act-final-scoring-20261105",
+      "after": "mind2act-final-scoring-20261208",
+      "official_validate_passed": true,
+      "all_other_values_exactly_equal": true,
+      "scene_physics_thresholds_and_scoring_code_changed": false,
+      "resource": "runtime-specs/pr4-hard.json"
+    },
+    {
+      "cell": "PR5/easy",
+      "source_spec_sha256": "a54c0e6d60b998d461c787b98b75f016cb67c948477c3ce46739429f5876e6b6",
+      "runtime_spec_sha256": "b8c68e885cb64d45e654ef9d5089058a98f31f22e3ba619b78c3c55f59111aaf",
+      "only_changed_json_pointer": "/config/scoring_version",
+      "before": "mind2act-final-scoring-20261105",
+      "after": "mind2act-final-scoring-20261208",
+      "official_validate_passed": true,
+      "all_other_values_exactly_equal": true,
+      "scene_physics_thresholds_and_scoring_code_changed": false,
+      "resource": "runtime-specs/pr5-easy.json"
+    },
+    {
+      "cell": "PR5/medium",
+      "source_spec_sha256": "c56e22cc2a7bf583bcb44d524464dbc776e97f5e95e7d9c6504d53b9c9c22e7d",
+      "runtime_spec_sha256": "b424e7240b1ab477f3e2b9f2406587232dfe12340165a397a0359c96102568a7",
+      "only_changed_json_pointer": "/config/scoring_version",
+      "before": "mind2act-final-scoring-20261105",
+      "after": "mind2act-final-scoring-20261208",
+      "official_validate_passed": true,
+      "all_other_values_exactly_equal": true,
+      "scene_physics_thresholds_and_scoring_code_changed": false,
+      "resource": "runtime-specs/pr5-medium.json"
+    },
+    {
+      "cell": "PR5/hard",
+      "source_spec_sha256": "0051d68b0ce5e2bc428718fc5570954a07a866d044a315555a29cf9c035dd66e",
+      "runtime_spec_sha256": "020d12976da36edd7abeb83bc6eef10fad2c0c2fe3c5c16318ba31f71a7f6dcf",
+      "only_changed_json_pointer": "/config/scoring_version",
+      "before": "mind2act-final-scoring-20261105",
+      "after": "mind2act-final-scoring-20261208",
+      "official_validate_passed": true,
+      "all_other_values_exactly_equal": true,
+      "scene_physics_thresholds_and_scoring_code_changed": false,
+      "resource": "runtime-specs/pr5-hard.json"
+    },
+    {
+      "cell": "PR6/easy",
+      "source_spec_sha256": "565e8c75ec58902675c62da89c26aa183a3c11b2985fb05c2f61328b71bef453",
+      "runtime_spec_sha256": "78ff7a0014e6e431294b7c5d669834f0f51aaefd0964ae7b2810a421e180b65c",
+      "only_changed_json_pointer": "/config/scoring_version",
+      "before": "mind2act-final-scoring-20261105",
+      "after": "mind2act-final-scoring-20261208",
+      "official_validate_passed": true,
+      "all_other_values_exactly_equal": true,
+      "scene_physics_thresholds_and_scoring_code_changed": false,
+      "resource": "runtime-specs/pr6-easy.json"
+    },
+    {
+      "cell": "PR6/medium",
+      "source_spec_sha256": "e74802c706543284cb482862e3ea91a32e45867ff97c05535c54088f86b40d78",
+      "runtime_spec_sha256": "bf4bf4bf980df7156249b60d41f7f1593d74ac6c23922fa456084c26bcce49ce",
+      "only_changed_json_pointer": "/config/scoring_version",
+      "before": "mind2act-final-scoring-20261105",
+      "after": "mind2act-final-scoring-20261208",
+      "official_validate_passed": true,
+      "all_other_values_exactly_equal": true,
+      "scene_physics_thresholds_and_scoring_code_changed": false,
+      "resource": "runtime-specs/pr6-medium.json"
+    },
+    {
+      "cell": "PR6/hard",
+      "source_spec_sha256": "d78d4aa3211f7f8c661b92491ab03959ab12a3c11a19e0b97c95c3a530632765",
+      "runtime_spec_sha256": "0dce0c593a242d9d2a09340371bf00459703d3fe40abd627ba5cd8c342d10186",
+      "only_changed_json_pointer": "/config/scoring_version",
+      "before": "mind2act-final-scoring-20261105",
+      "after": "mind2act-final-scoring-20261208",
+      "official_validate_passed": true,
+      "all_other_values_exactly_equal": true,
+      "scene_physics_thresholds_and_scoring_code_changed": false,
+      "resource": "runtime-specs/pr6-hard.json"
+    }
+  ]
+}

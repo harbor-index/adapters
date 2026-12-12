@@ -1,0 +1,35 @@
+{
+  "scope": "Five fixed public training instances for paired comparison",
+  "entries": [
+    {
+      "cell": "PR1/easy",
+      "instance_id": "PR1_easy_episode_0001",
+      "spec_sha256": "97e516728cca733a28349ba1832d92ea14e3cf2e2be896c2c76a1c8041cbb53b",
+      "runtime_spec_sha256": "97e516728cca733a28349ba1832d92ea14e3cf2e2be896c2c76a1c8041cbb53b"
+    },
+    {
+      "cell": "E2/easy",
+      "instance_id": "e2-arithmetic-easy-2003-d7bbc2e33a13",
+      "spec_sha256": "865c6ccdf27e4263074768b6fe23485d523e52decf0ace9a6ba6e1bb6c2db553",
+      "runtime_spec_sha256": "865c6ccdf27e4263074768b6fe23485d523e52decf0ace9a6ba6e1bb6c2db553"
+    },
+    {
+      "cell": "CP05/medium",
+      "instance_id": "CP05-medium-train-100010-cp05-train-sequence-v1",
+      "spec_sha256": "9ce45d49e3704532d74312349c2fddfbc37bdf5657a1ef158c5ce4f32ae974b5",
+      "runtime_spec_sha256": "9ce45d49e3704532d74312349c2fddfbc37bdf5657a1ef158c5ce4f32ae974b5"
+    },
+    {
+      "cell": "M1/medium",
+      "instance_id": "M_medium_independent_train_bc45cc069308a80e",
+      "spec_sha256": "d6e50c2000623d1503326ab270eda9b0050f9eab740d38b72f11f4fae7478879",
+      "runtime_spec_sha256": "d6e50c2000623d1503326ab270eda9b0050f9eab740d38b72f11f4fae7478879"
+    },
+    {
+      "cell": "DR4/hard",
+      "instance_id": "PR7-hard-train-s712017",
+      "spec_sha256": "99e84a6c3fb634cc0aecbfc55035d71242307e4738bf425e727dcb7567d722cf",
+      "runtime_spec_sha256": "99e84a6c3fb634cc0aecbfc55035d71242307e4738bf425e727dcb7567d722cf"
+    }
+  ]
+}

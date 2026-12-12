@@ -1,0 +1,1184 @@
+{
+  "scope": "90 selected public training instances; one per task and difficulty",
+  "entries": [
+    {
+      "cell": "CP01/easy",
+      "task": "CP01",
+      "difficulty": "easy",
+      "instance_id": "CP01_easy_episode_0005",
+      "spec_sha256": "e896e77dbaf9858496e0d64961780aa96064f4d57c222b50b8a6e1277bd7af21",
+      "public_source": {
+        "repo": "Mind2Act-World/mind2act-train",
+        "revision": "b3e406ebfd39ef8fca781101f2e5cd80503f9211",
+        "path": "data/CP01/easy/CP01_easy_episode_0005/episode.hdf5",
+        "sha256": "c1ef109769e92b56014e861e7fc3123d113cc974a9fbe63c141efeaafe857a2c"
+      }
+    },
+    {
+      "cell": "CP01/hard",
+      "task": "CP01",
+      "difficulty": "hard",
+      "instance_id": "CP01_hard_episode_0004",
+      "spec_sha256": "f76f4c99f9424ec6f47329da866329527b8c1c829dec0369a533a852ed6ae52c",
+      "public_source": {
+        "repo": "Mind2Act-World/mind2act-train",
+        "revision": "b3e406ebfd39ef8fca781101f2e5cd80503f9211",
+        "path": "data/CP01/hard/CP01_hard_episode_0004/episode.hdf5",
+        "sha256": "3ff8154e55ebbdafe39059bffbdbc09ae6fed069a72637c07b1c1ecadf97f1d1"
+      }
+    },
+    {
+      "cell": "CP01/medium",
+      "task": "CP01",
+      "difficulty": "medium",
+      "instance_id": "CP01_medium_episode_0026",
+      "spec_sha256": "83389573a8ea77751dd45901ba01a3fb6ece283cfb3bd167ce72c3467bcf72b5",
+      "public_source": {
+        "repo": "Mind2Act-World/mind2act-train",
+        "revision": "b3e406ebfd39ef8fca781101f2e5cd80503f9211",
+        "path": "data/CP01/medium/CP01_medium_episode_0026/episode.hdf5",
+        "sha256": "b9ad57588f29bd424a4e2831e7d920235a8fcf720cc74d9ae9b42fd36cae1604"
+      }
+    },
+    {
+      "cell": "CP02/easy",
+      "task": "CP02",
+      "difficulty": "easy",
+      "instance_id": "CP02_easy_episode_0001",
+      "spec_sha256": "ed8e2bb4898fdf83018eeb646732d5c7bf01a33c8309b29ecdbfb3990f5c8909",
+      "public_source": {
+        "repo": "Mind2Act-World/mind2act-train",
+        "revision": "b3e406ebfd39ef8fca781101f2e5cd80503f9211",
+        "path": "data/CP02/easy/CP02_easy_episode_0001/episode.hdf5",
+        "sha256": "4812585d589caed858a7610f13b594b93749d2b976e4586f7660f28142cd26a0"
+      }
+    },
+    {
+      "cell": "CP02/hard",
+      "task": "CP02",
+      "difficulty": "hard",
+      "instance_id": "CP02_hard_episode_0014",
+      "spec_sha256": "9a2cefceb07aabe44a6e555e9384158d6a307d33a4f99d33f4f3c85bcd23745a",
+      "public_source": {
+        "repo": "Mind2Act-World/mind2act-train",
+        "revision": "b3e406ebfd39ef8fca781101f2e5cd80503f9211",
+        "path": "data/CP02/hard/CP02_hard_episode_0014/episode.hdf5",
+        "sha256": "0b5a817d2eeb23f3d83b03acd730e004e11d224fc3384dbb5962347842bfd50b"
+      }
+    },
+    {
+      "cell": "CP02/medium",
+      "task": "CP02",
+      "difficulty": "medium",
+      "instance_id": "CP02_medium_episode_0007",
+      "spec_sha256": "7f8fcbdb1b2431d377c4ef35c95a8b7458b3ec0edc5940b2dd08c1ef04354a4f",
+      "public_source": {
+        "repo": "Mind2Act-World/mind2act-train",
+        "revision": "b3e406ebfd39ef8fca781101f2e5cd80503f9211",
+        "path": "data/CP02/medium/CP02_medium_episode_0007/episode.hdf5",
+        "sha256": "89121a3c918585b10d46035353b47d57df99b499337d3bf302052001bf2a3089"
+      }
+    },
+    {
+      "cell": "CP03/easy",
+      "task": "CP03",
+      "difficulty": "easy",
+      "instance_id": "CP03_easy_09804203d74db728",
+      "spec_sha256": "91d5d583ee7e334a16f758e81452b1655037f1b7e5536b4c86d71cf3559b18f8",
+      "public_source": {
+        "repo": "Mind2Act-World/mind2act-train",
+        "revision": "b3e406ebfd39ef8fca781101f2e5cd80503f9211",
+        "path": "data/CP03/easy/CP03_easy_09804203d74db728/episode.hdf5",
+        "sha256": "6af7987298dc3a83513472e956fd0d9b56917d6beddcf8eb921f8b1c1beb2618"
+      }
+    },
+    {
+      "cell": "CP03/hard",
+      "task": "CP03",
+      "difficulty": "hard",
+      "instance_id": "CP03_hard_supp_4261922da224eef8",
+      "spec_sha256": "e150d7e2690855ff634a33caa5980a6b0fedf753601f4cf9c76853f99c531d2c",
+      "public_source": {
+        "repo": "Mind2Act-World/mind2act-train",
+        "revision": "b3e406ebfd39ef8fca781101f2e5cd80503f9211",
+        "path": "data/CP03/hard/CP03_hard_supp_4261922da224eef8/episode.hdf5",
+        "sha256": "6db8b4d3f06aa71475e0d1fed5c1e17ee4016a9887acf34f7ae469453437d71d"
+      }
+    },
+    {
+      "cell": "CP03/medium",
+      "task": "CP03",
+      "difficulty": "medium",
+      "instance_id": "CP03_medium_supp_603a1dc646bfb344",
+      "spec_sha256": "b562a652692b8f0313a644a181d91dba433142b8c638750abf759c0c4eaccd9c",
+      "public_source": {
+        "repo": "Mind2Act-World/mind2act-train",
+        "revision": "b3e406ebfd39ef8fca781101f2e5cd80503f9211",
+        "path": "data/CP03/medium/CP03_medium_supp_603a1dc646bfb344/episode.hdf5",
+        "sha256": "6c94530a884237928fe609ae71a29ae22b759dfb57443c6e5e05f6dcda7c959c"
+      }
+    },
+    {
+      "cell": "CP04/easy",
+      "task": "CP04",
+      "difficulty": "easy",
+      "instance_id": "CP04_easy_train_rebuilt_c7e72efb78361206",
+      "spec_sha256": "6e66071c23cfbc16e6ae457937565c4c4c55699f95216004e71efa1efe33c623",
+      "public_source": {
+        "repo": "Mind2Act-World/mind2act-train",
+        "revision": "b3e406ebfd39ef8fca781101f2e5cd80503f9211",
+        "path": "data/CP04/easy/CP04_easy_train_rebuilt_c7e72efb78361206/episode.hdf5",
+        "sha256": "167e7d3e52052f6ce6e6f4d7fce37545df3526afba6086674c22cfa0828adabe"
+      }
+    },
+    {
+      "cell": "CP04/hard",
+      "task": "CP04",
+      "difficulty": "hard",
+      "instance_id": "CP04_hard_train_rebuilt_f6af70d1e0338b87",
+      "spec_sha256": "a47ba6c20ca1f6768bd329e62b9d6900b016b43b58507b98386d07ca0b07c402",
+      "public_source": {
+        "repo": "Mind2Act-World/mind2act-train",
+        "revision": "b3e406ebfd39ef8fca781101f2e5cd80503f9211",
+        "path": "data/CP04/hard/CP04_hard_train_rebuilt_f6af70d1e0338b87/episode.hdf5",
+        "sha256": "b05d25dbc907bbadadc4266442bb76cc98f9383706449474a5a1ab859cffff09"
+      }
+    },
+    {
+      "cell": "CP04/medium",
+      "task": "CP04",
+      "difficulty": "medium",
+      "instance_id": "CP04_medium_train_rebuilt_23473548aa77b167",
+      "spec_sha256": "ada3661809248de0bfadbf9e0946b1465263c181e527ec5c37251fdffd693363",
+      "public_source": {
+        "repo": "Mind2Act-World/mind2act-train",
+        "revision": "b3e406ebfd39ef8fca781101f2e5cd80503f9211",
+        "path": "data/CP04/medium/CP04_medium_train_rebuilt_23473548aa77b167/episode.hdf5",
+        "sha256": "a30b41c796820d67af58c5380dda63db17cb189eb294d9a5b6fae8b5fee3213f"
+      }
+    },
+    {
+      "cell": "CP05/easy",
+      "task": "CP05",
+      "difficulty": "easy",
+      "instance_id": "CP05-easy-train-100047-cp05-train-sequence-v1",
+      "spec_sha256": "b9c23b85db07902f078635e6888e3f5d9343f2ef875460ee3a803f3d63fcb3e5",
+      "public_source": {
+        "repo": "Mind2Act-World/mind2act-train",
+        "revision": "b3e406ebfd39ef8fca781101f2e5cd80503f9211",
+        "path": "data/CP05/easy/CP05-easy-train-100047-cp05-train-sequence-v1/episode.hdf5",
+        "sha256": "cf5e8593b8268c15a134994882901a7497f736d0fe40908382b94deaf9b71c94"
+      }
+    },
+    {
+      "cell": "CP05/hard",
+      "task": "CP05",
+      "difficulty": "hard",
+      "instance_id": "CP05-hard-train-100011-cp05-train-sequence-v1",
+      "spec_sha256": "c32c5312fec32c26a0e07a35eb630f10a96138e1de932e297ffd46d2e84e4ad8",
+      "public_source": {
+        "repo": "Mind2Act-World/mind2act-train",
+        "revision": "b3e406ebfd39ef8fca781101f2e5cd80503f9211",
+        "path": "data/CP05/hard/CP05-hard-train-100011-cp05-train-sequence-v1/episode.hdf5",
+        "sha256": "cbff568fae1e4f84177dd7e16e1ef0c746c9e5989986c904e6d524557820ea07"
+      }
+    },
+    {
+      "cell": "CP05/medium",
+      "task": "CP05",
+      "difficulty": "medium",
+      "instance_id": "CP05-medium-train-100010-cp05-train-sequence-v1",
+      "spec_sha256": "9ce45d49e3704532d74312349c2fddfbc37bdf5657a1ef158c5ce4f32ae974b5",
+      "public_source": {
+        "repo": "Mind2Act-World/mind2act-train",
+        "revision": "b3e406ebfd39ef8fca781101f2e5cd80503f9211",
+        "path": "data/CP05/medium/CP05-medium-train-100010-cp05-train-sequence-v1/episode.hdf5",
+        "sha256": "1d9b73b9fb95d3c23813fe1c8d0455cb10c10274f90e7c1fb0a6a74b57890356"
+      }
+    },
+    {
+      "cell": "CP06/easy",
+      "task": "CP06",
+      "difficulty": "easy",
+      "instance_id": "cp06-easy-train-000",
+      "spec_sha256": "5e70091925c70811c497fc19b3eb3e5281d16ec290d853af2db356c320c57f64",
+      "public_source": {
+        "repo": "Mind2Act-World/mind2act-train",
+        "revision": "b3e406ebfd39ef8fca781101f2e5cd80503f9211",
+        "path": "data/CP06/easy/cp06-easy-train-000/episode.hdf5",
+        "sha256": "54559e06ac0976e589816bb90d4ac3d6a27266640f6ac1d4a9c66ea261498c29"
+      }
+    },
+    {
+      "cell": "CP06/hard",
+      "task": "CP06",
+      "difficulty": "hard",
+      "instance_id": "cp06-hard-train-030",
+      "spec_sha256": "7e6b139adf056ddad3c641dd10bcf5087cd4c4978b3d010659efb154e986d051",
+      "public_source": {
+        "repo": "Mind2Act-World/mind2act-train",
+        "revision": "b3e406ebfd39ef8fca781101f2e5cd80503f9211",
+        "path": "data/CP06/hard/cp06-hard-train-030/episode.hdf5",
+        "sha256": "5e5d0eab7b2e7429bd0737bd376951de13d31ba60556b8df4dd184da51f05ee6"
+      }
+    },
+    {
+      "cell": "CP06/medium",
+      "task": "CP06",
+      "difficulty": "medium",
+      "instance_id": "cp06-medium-train-049",
+      "spec_sha256": "355111db1674abf3dff5dbfac15113843438061d3112653b76381a048430d532",
+      "public_source": {
+        "repo": "Mind2Act-World/mind2act-train",
+        "revision": "b3e406ebfd39ef8fca781101f2e5cd80503f9211",
+        "path": "data/CP06/medium/cp06-medium-train-049/episode.hdf5",
+        "sha256": "aca76fb9b0bb6342a41cc9fead0330bbfab13b0316fd377947447619121d06d9"
+      }
+    },
+    {
+      "cell": "CP07/easy",
+      "task": "CP07",
+      "difficulty": "easy",
+      "instance_id": "bridge_easy_s000101",
+      "spec_sha256": "6c5d6927db999c6da241584c4bc54b14d219857ceae8d7afb08038eb9e8c0a02",
+      "public_source": {
+        "repo": "Mind2Act-World/mind2act-train",
+        "revision": "b3e406ebfd39ef8fca781101f2e5cd80503f9211",
+        "path": "data/CP07/easy/bridge_easy_s000101/episode.hdf5",
+        "sha256": "77b1663362f513d23566c7517d7ed6acf3a6461b8e0a0b6a127e6baa889d069e"
+      }
+    },
+    {
+      "cell": "CP07/hard",
+      "task": "CP07",
+      "difficulty": "hard",
+      "instance_id": "bridge_train_supplement_v1_hard_s010010",
+      "spec_sha256": "0233a8db3e9dd3e25d762de720184078e0bb6b1403873efe16e16821d2574b6b",
+      "public_source": {
+        "repo": "Mind2Act-World/mind2act-train",
+        "revision": "b3e406ebfd39ef8fca781101f2e5cd80503f9211",
+        "path": "data/CP07/hard/bridge_train_supplement_v1_hard_s010010/episode.hdf5",
+        "sha256": "47af3a11b2ebd974cb328cf4429ea19f8143ba103f9b7dee1097b3ecd5ac3d57"
+      }
+    },
+    {
+      "cell": "CP07/medium",
+      "task": "CP07",
+      "difficulty": "medium",
+      "instance_id": "bridge_medium_s000131",
+      "spec_sha256": "381a1b397089d729d6d84f67e48fea1a72e0af36891c73cf746be0cebb535271",
+      "public_source": {
+        "repo": "Mind2Act-World/mind2act-train",
+        "revision": "b3e406ebfd39ef8fca781101f2e5cd80503f9211",
+        "path": "data/CP07/medium/bridge_medium_s000131/episode.hdf5",
+        "sha256": "176bf0eea57dc9b3c008566386898ccd58194bc7f261c17ad50456b2f6f19fa7"
+      }
+    },
+    {
+      "cell": "CP08/easy",
+      "task": "CP08",
+      "difficulty": "easy",
+      "instance_id": "CP08-easy-train-2002-source-semantic-coverage-v1",
+      "spec_sha256": "99f9b569e43988066ac4e7851af7e05c66efbf49eeee3c13117ad11bdffa6ca5",
+      "public_source": {
+        "repo": "Mind2Act-World/mind2act-train",
+        "revision": "b3e406ebfd39ef8fca781101f2e5cd80503f9211",
+        "path": "data/CP08/easy/CP08-easy-train-2002-source-semantic-coverage-v1/episode.hdf5",
+        "sha256": "1f0902f7c8c156b72297f2822fad11e65dea70f29ed2ca24620bc453b4b2cb06"
+      }
+    },
+    {
+      "cell": "CP08/hard",
+      "task": "CP08",
+      "difficulty": "hard",
+      "instance_id": "CP08-hard-train-2003-source-semantic-coverage-v1",
+      "spec_sha256": "47032a49377b6032c37e0906dac08833ce3f460199c1ec275847cad445bbf74c",
+      "public_source": {
+        "repo": "Mind2Act-World/mind2act-train",
+        "revision": "b3e406ebfd39ef8fca781101f2e5cd80503f9211",
+        "path": "data/CP08/hard/CP08-hard-train-2003-source-semantic-coverage-v1/episode.hdf5",
+        "sha256": "e51468cb163355d8b00726ee0aa8f690e3401981bee946d2635a7d89480a7dc6"
+      }
+    },
+    {
+      "cell": "CP08/medium",
+      "task": "CP08",
+      "difficulty": "medium",
+      "instance_id": "CP08-medium-train-2014-source-semantic-coverage-v1",
+      "spec_sha256": "e7640412da6ce401d52b7213cbdddabf7fab2ec53e0d1d27b7a4999a88ab311f",
+      "public_source": {
+        "repo": "Mind2Act-World/mind2act-train",
+        "revision": "b3e406ebfd39ef8fca781101f2e5cd80503f9211",
+        "path": "data/CP08/medium/CP08-medium-train-2014-source-semantic-coverage-v1/episode.hdf5",
+        "sha256": "a59b0fa310842fb5af7a8bf26129b878472541328b6b01b287cce064385864ec"
+      }
+    },
+    {
+      "cell": "CP09/easy",
+      "task": "CP09",
+      "difficulty": "easy",
+      "instance_id": "CP09-cov1-easy-f0-i4-l0",
+      "spec_sha256": "3c5d6f2b3c571d32b8359c5594c5c77761f4cf6d5da6b4beae170b85efdc6e16",
+      "public_source": {
+        "repo": "Mind2Act-World/mind2act-train",
+        "revision": "b3e406ebfd39ef8fca781101f2e5cd80503f9211",
+        "path": "data/CP09/easy/CP09-cov1-easy-f0-i4-l0/episode.hdf5",
+        "sha256": "e7fb5c12227fd2379f36d0de70f7d5d165221408877f9d23e1e9853e81c70c5c"
+      }
+    },
+    {
+      "cell": "CP09/hard",
+      "task": "CP09",
+      "difficulty": "hard",
+      "instance_id": "seed034",
+      "spec_sha256": "1f9c5d198683a01df99a24282b505e754e798f9d530e8dfd9611fb48c475da97",
+      "public_source": {
+        "repo": "Mind2Act-World/mind2act-train",
+        "revision": "b3e406ebfd39ef8fca781101f2e5cd80503f9211",
+        "path": "data/CP09/hard/seed034/episode.hdf5",
+        "sha256": "ef46803bcd9939e1458d3e1e65779c0051aba4675418e5bf5dead183889ed548"
+      }
+    },
+    {
+      "cell": "CP09/medium",
+      "task": "CP09",
+      "difficulty": "medium",
+      "instance_id": "seed006",
+      "spec_sha256": "d51e4ab5cf256f2ee80a5aca4be14f6b69f54d29deab085448e3e4a39e46fef5",
+      "public_source": {
+        "repo": "Mind2Act-World/mind2act-train",
+        "revision": "b3e406ebfd39ef8fca781101f2e5cd80503f9211",
+        "path": "data/CP09/medium/seed006/episode.hdf5",
+        "sha256": "f30f38d03dbd17b2e27ef340852d3a001f119f09e06bd8257b0f5e0ed550fae2"
+      }
+    },
+    {
+      "cell": "CP10/easy",
+      "task": "CP10",
+      "difficulty": "easy",
+      "instance_id": "CP10-easy-seed617-cp10-semantic50-v1",
+      "spec_sha256": "e510a7f42ade59d34f0191cd8d4f0577236cbc98f8f64e2422795e92ae1a95c3",
+      "public_source": {
+        "repo": "Mind2Act-World/mind2act-train",
+        "revision": "b3e406ebfd39ef8fca781101f2e5cd80503f9211",
+        "path": "data/CP10/easy/CP10-easy-seed617-cp10-semantic50-v1/episode.hdf5",
+        "sha256": "90281b377458068819190862de1497070e98b19b50e815a24a84da735fba8326"
+      }
+    },
+    {
+      "cell": "CP10/hard",
+      "task": "CP10",
+      "difficulty": "hard",
+      "instance_id": "CP10-hard-seed100069-train-supplement-v3",
+      "spec_sha256": "7af0f1e91b283ada4eeb8b07f4c8ac1dc188ab5a222b72d9db156650900eecf1",
+      "public_source": {
+        "repo": "Mind2Act-World/mind2act-train",
+        "revision": "b3e406ebfd39ef8fca781101f2e5cd80503f9211",
+        "path": "data/CP10/hard/CP10-hard-seed100069-train-supplement-v3/episode.hdf5",
+        "sha256": "2b9da9d655382f14f8e254aba7de8a9fc50f667988986f01b0d01977845edfde"
+      }
+    },
+    {
+      "cell": "CP10/medium",
+      "task": "CP10",
+      "difficulty": "medium",
+      "instance_id": "CP10-medium-seed951-cp10-semantic50-v1",
+      "spec_sha256": "04a40157efceed805c6a6d970a8cf794dc79502288c55d8898361854f6895529",
+      "public_source": {
+        "repo": "Mind2Act-World/mind2act-train",
+        "revision": "b3e406ebfd39ef8fca781101f2e5cd80503f9211",
+        "path": "data/CP10/medium/CP10-medium-seed951-cp10-semantic50-v1/episode.hdf5",
+        "sha256": "acb1168956ab8dc8cd6ec6593f2fa7afcbb6135a6a3c41f0fd894d81094b43d4"
+      }
+    },
+    {
+      "cell": "DR1/easy",
+      "task": "DR1",
+      "difficulty": "easy",
+      "instance_id": "FR1_easy_episode_0001",
+      "spec_sha256": "d86f68eb22d0ee6a7b24daaa2fffd59b64d07de80a81f28018c9a1ce9cb81cc2",
+      "public_source": {
+        "repo": "Mind2Act-World/mind2act-train",
+        "revision": "b3e406ebfd39ef8fca781101f2e5cd80503f9211",
+        "path": "data/DR1/easy/FR1_easy_episode_0001/episode.hdf5",
+        "sha256": "1408eb8fa6786c9ef66060d72f0c0f47e79394c0757c30d073d3fd9ad63cf67f"
+      }
+    },
+    {
+      "cell": "DR1/hard",
+      "task": "DR1",
+      "difficulty": "hard",
+      "instance_id": "FR1_hard_episode_0021",
+      "spec_sha256": "cbe06b4a1d5150ba8eda96d6eafbd948a1aa8cf648ac587873cece2d06d2e14c",
+      "public_source": {
+        "repo": "Mind2Act-World/mind2act-train",
+        "revision": "b3e406ebfd39ef8fca781101f2e5cd80503f9211",
+        "path": "data/DR1/hard/FR1_hard_episode_0021/episode.hdf5",
+        "sha256": "a36071c4cfcbd4f17bef29b45c161dc971367dae9282dbd87b10df35cba3637f"
+      }
+    },
+    {
+      "cell": "DR1/medium",
+      "task": "DR1",
+      "difficulty": "medium",
+      "instance_id": "FR1_medium_episode_0011",
+      "spec_sha256": "3d11dbf12a170561a9006b66bd1f761acc27a797ef3a35649c424905bc345608",
+      "public_source": {
+        "repo": "Mind2Act-World/mind2act-train",
+        "revision": "b3e406ebfd39ef8fca781101f2e5cd80503f9211",
+        "path": "data/DR1/medium/FR1_medium_episode_0011/episode.hdf5",
+        "sha256": "d81f1587647190193de08807b79c255db5c6cb6b7160d79dceea3ebdeeb78175"
+      }
+    },
+    {
+      "cell": "DR2/easy",
+      "task": "DR2",
+      "difficulty": "easy",
+      "instance_id": "FR2_easy_04b22660b7bed93b",
+      "spec_sha256": "79966442c987e5355fdfc847a0b3b5c7c491f209f599b805f906b149c9db4fd9",
+      "public_source": {
+        "repo": "Mind2Act-World/mind2act-train",
+        "revision": "b3e406ebfd39ef8fca781101f2e5cd80503f9211",
+        "path": "data/DR2/easy/FR2_easy_04b22660b7bed93b/episode.hdf5",
+        "sha256": "68ea22df64f367ed111c2785ab374be232c48abcbf34fbd6f5477fbf8892e73a"
+      }
+    },
+    {
+      "cell": "DR2/hard",
+      "task": "DR2",
+      "difficulty": "hard",
+      "instance_id": "FR2_hard_1165832d61465a51",
+      "spec_sha256": "20fd0e52dda569e2d7471002bff9c0372cb202fcf9b60783267e0e41c6356a91",
+      "public_source": {
+        "repo": "Mind2Act-World/mind2act-train",
+        "revision": "b3e406ebfd39ef8fca781101f2e5cd80503f9211",
+        "path": "data/DR2/hard/FR2_hard_1165832d61465a51/episode.hdf5",
+        "sha256": "2ddc4189ccff755c6763ff14b77b937f49f02302bd547ec75544bc3f1f4772f2"
+      }
+    },
+    {
+      "cell": "DR2/medium",
+      "task": "DR2",
+      "difficulty": "medium",
+      "instance_id": "FR2_medium_fc5c1f08f2d1e5fb",
+      "spec_sha256": "891ca3790addf8b5b8ca6e3e9e3c58abe58fbeb4bddd7f89012a6a1cb3c917bd",
+      "public_source": {
+        "repo": "Mind2Act-World/mind2act-train",
+        "revision": "b3e406ebfd39ef8fca781101f2e5cd80503f9211",
+        "path": "data/DR2/medium/FR2_medium_fc5c1f08f2d1e5fb/episode.hdf5",
+        "sha256": "8f57010e1ab0dcf0e2e25d389a8fb87aa10ac80b9317feba69ee33f9a9829592"
+      }
+    },
+    {
+      "cell": "DR3/easy",
+      "task": "DR3",
+      "difficulty": "easy",
+      "instance_id": "FR3-phase-v1-easy-p0141",
+      "spec_sha256": "9e21334f52137a6cdcda018a2136e7e285e06cfee30a91f17dd4b4a766b83761",
+      "public_source": {
+        "repo": "Mind2Act-World/mind2act-train",
+        "revision": "b3e406ebfd39ef8fca781101f2e5cd80503f9211",
+        "path": "data/DR3/easy/FR3-phase-v1-easy-p0141/episode.hdf5",
+        "sha256": "2a9b726e3709747e06bafa7a2a839b1082e8bbe425fea543a3b03467e43d26d5"
+      }
+    },
+    {
+      "cell": "DR3/hard",
+      "task": "DR3",
+      "difficulty": "hard",
+      "instance_id": "FR3-phase-v1-hard-p0496",
+      "spec_sha256": "0d79b67ff2e328f70bb7ccddb26e0188d631319d433bb58e364bafb0fb4f3755",
+      "public_source": {
+        "repo": "Mind2Act-World/mind2act-train",
+        "revision": "b3e406ebfd39ef8fca781101f2e5cd80503f9211",
+        "path": "data/DR3/hard/FR3-phase-v1-hard-p0496/episode.hdf5",
+        "sha256": "26df87b4e9a44ff4166ff6a0c6bfeedea40c4c03e99c1be21df9a1ab68e254f1"
+      }
+    },
+    {
+      "cell": "DR3/medium",
+      "task": "DR3",
+      "difficulty": "medium",
+      "instance_id": "FR3-phase-v1-medium-p0413",
+      "spec_sha256": "25704a01edd1556f223b7baa467c3866a1e593f2226ea1a8bc760423a0e71624",
+      "public_source": {
+        "repo": "Mind2Act-World/mind2act-train",
+        "revision": "b3e406ebfd39ef8fca781101f2e5cd80503f9211",
+        "path": "data/DR3/medium/FR3-phase-v1-medium-p0413/episode.hdf5",
+        "sha256": "97c540ceef07b743572ca71179023fa42de60d58c2edae97a651c383b8914c36"
+      }
+    },
+    {
+      "cell": "DR4/easy",
+      "task": "DR4",
+      "difficulty": "easy",
+      "instance_id": "PR7-easy-train-s710035",
+      "spec_sha256": "5dca10cd92695d677f662f66c446ece8e390a49e52a6dc1476c6f07ce0842d35",
+      "public_source": {
+        "repo": "Mind2Act-World/mind2act-train",
+        "revision": "b3e406ebfd39ef8fca781101f2e5cd80503f9211",
+        "path": "data/DR4/easy/PR7-easy-train-s710035/episode.hdf5",
+        "sha256": "c7958f82155d1ef4037462e6bf224c0766213d804f80f86c01044d36157d55c0"
+      }
+    },
+    {
+      "cell": "DR4/hard",
+      "task": "DR4",
+      "difficulty": "hard",
+      "instance_id": "PR7-hard-train-s712017",
+      "spec_sha256": "99e84a6c3fb634cc0aecbfc55035d71242307e4738bf425e727dcb7567d722cf",
+      "public_source": {
+        "repo": "Mind2Act-World/mind2act-train",
+        "revision": "b3e406ebfd39ef8fca781101f2e5cd80503f9211",
+        "path": "data/DR4/hard/PR7-hard-train-s712017/episode.hdf5",
+        "sha256": "af72c6773e85ca4a6f2817b34fffee89fa2408ab40db51cf420922cb5069948d"
+      }
+    },
+    {
+      "cell": "DR4/medium",
+      "task": "DR4",
+      "difficulty": "medium",
+      "instance_id": "PR7-medium-train-s711007",
+      "spec_sha256": "fd56011f3419d95c4cd85a7404f35f29c30617dade8504c41b8b58534226f428",
+      "public_source": {
+        "repo": "Mind2Act-World/mind2act-train",
+        "revision": "b3e406ebfd39ef8fca781101f2e5cd80503f9211",
+        "path": "data/DR4/medium/PR7-medium-train-s711007/episode.hdf5",
+        "sha256": "8c26a47bf5f747e1b6d8a22c1d9f787ec9e95739e941686877589e741545dcaa"
+      }
+    },
+    {
+      "cell": "E1/easy",
+      "task": "E1",
+      "difficulty": "easy",
+      "instance_id": "E_easy_episode_0048",
+      "spec_sha256": "ec44c2c8644169380e4e191b20078cb7d8f0051ce6649d4448d8f63497301fb0",
+      "public_source": {
+        "repo": "Mind2Act-World/mind2act-train",
+        "revision": "b3e406ebfd39ef8fca781101f2e5cd80503f9211",
+        "path": "data/E1/easy/E_easy_episode_0048/episode.hdf5",
+        "sha256": "ff0aaf46905946107e8e1980cc652aa0e6f85958dc616b0eee56c21714c094cb"
+      }
+    },
+    {
+      "cell": "E1/hard",
+      "task": "E1",
+      "difficulty": "hard",
+      "instance_id": "E_hard_episode_0026",
+      "spec_sha256": "95c3a0ee14214e6a01efa20b8a4e90a6470e7c492846c863d44ca58768600897",
+      "public_source": {
+        "repo": "Mind2Act-World/mind2act-train",
+        "revision": "b3e406ebfd39ef8fca781101f2e5cd80503f9211",
+        "path": "data/E1/hard/E_hard_episode_0026/episode.hdf5",
+        "sha256": "5970769ac7915414f0f4d442b333c289feaa4eabf21be3a3f2da0aecdc0dd355"
+      }
+    },
+    {
+      "cell": "E1/medium",
+      "task": "E1",
+      "difficulty": "medium",
+      "instance_id": "E_medium_episode_0037",
+      "spec_sha256": "012634baf871f79ab94006c7f2ddbeb9407a9177b833da5c3ef2bebfe640b56f",
+      "public_source": {
+        "repo": "Mind2Act-World/mind2act-train",
+        "revision": "b3e406ebfd39ef8fca781101f2e5cd80503f9211",
+        "path": "data/E1/medium/E_medium_episode_0037/episode.hdf5",
+        "sha256": "f75aa317c3bd63af951bac010578f6f2c67ff9ec4b0dd8ba5370b896e8e42068"
+      }
+    },
+    {
+      "cell": "E2/easy",
+      "task": "E2",
+      "difficulty": "easy",
+      "instance_id": "e2-arithmetic-easy-2003-d7bbc2e33a13",
+      "spec_sha256": "865c6ccdf27e4263074768b6fe23485d523e52decf0ace9a6ba6e1bb6c2db553",
+      "public_source": {
+        "repo": "Mind2Act-World/mind2act-train",
+        "revision": "b3e406ebfd39ef8fca781101f2e5cd80503f9211",
+        "path": "data/E2/easy/e2-arithmetic-easy-2003-d7bbc2e33a13/episode.hdf5",
+        "sha256": "7b4b8d6d8b50c2ff4c3f71f8431d42194d5c0c4e1c1059dc0129f8597e934bd8"
+      }
+    },
+    {
+      "cell": "E2/hard",
+      "task": "E2",
+      "difficulty": "hard",
+      "instance_id": "e2-arithmetic-hard-2030-9c366f5571a8",
+      "spec_sha256": "988c2107bcefb636923cb3307b9bac2f0db3fccb9fa3dc70ddb4d348e2c266aa",
+      "public_source": {
+        "repo": "Mind2Act-World/mind2act-train",
+        "revision": "b3e406ebfd39ef8fca781101f2e5cd80503f9211",
+        "path": "data/E2/hard/e2-arithmetic-hard-2030-9c366f5571a8/episode.hdf5",
+        "sha256": "2af5d87f58e69b0711d54282bb41a39a58b96b335f64a1c58adbb534b677872f"
+      }
+    },
+    {
+      "cell": "E2/medium",
+      "task": "E2",
+      "difficulty": "medium",
+      "instance_id": "e2-arithmetic-medium-2030-90bddf391b0f",
+      "spec_sha256": "d1e00493fab56db3954941beaf1e5e16f7ff01978764a358657d2a8aa327f84c",
+      "public_source": {
+        "repo": "Mind2Act-World/mind2act-train",
+        "revision": "b3e406ebfd39ef8fca781101f2e5cd80503f9211",
+        "path": "data/E2/medium/e2-arithmetic-medium-2030-90bddf391b0f/episode.hdf5",
+        "sha256": "4d48cbae6c7b641cb0ea80662fc7c18e51888fbd9405c9337df67cad76e6da6a"
+      }
+    },
+    {
+      "cell": "F1/easy",
+      "task": "F1",
+      "difficulty": "easy",
+      "instance_id": "F_easy_episode_0003",
+      "spec_sha256": "f9c6412cb3eb5826b7778d4a8a179c14020db474c40f9ef2295279dc17a15774",
+      "public_source": {
+        "repo": "Mind2Act-World/mind2act-train",
+        "revision": "b3e406ebfd39ef8fca781101f2e5cd80503f9211",
+        "path": "data/F1/easy/F_easy_episode_0003/episode.hdf5",
+        "sha256": "ef30ebf17824ac53900efe63d7c08804fe58975c59676e360948504bcf558e62"
+      }
+    },
+    {
+      "cell": "F1/hard",
+      "task": "F1",
+      "difficulty": "hard",
+      "instance_id": "F_hard_episode_0004",
+      "spec_sha256": "2152b998a958b9990bd2032540dfed7485d47c0d69c4443f277ab21eb68c4e8e",
+      "public_source": {
+        "repo": "Mind2Act-World/mind2act-train",
+        "revision": "b3e406ebfd39ef8fca781101f2e5cd80503f9211",
+        "path": "data/F1/hard/F_hard_episode_0004/episode.hdf5",
+        "sha256": "6ada208c59a876fd865b0940b3fccc0ae1fa1f388c4a1e03d0879e5b048e225f"
+      }
+    },
+    {
+      "cell": "F1/medium",
+      "task": "F1",
+      "difficulty": "medium",
+      "instance_id": "F_medium_episode_0045",
+      "spec_sha256": "7ccd47dfd70193d835b0f1f84a3006a71287a4d5fe28aad9a3ede023db725253",
+      "public_source": {
+        "repo": "Mind2Act-World/mind2act-train",
+        "revision": "b3e406ebfd39ef8fca781101f2e5cd80503f9211",
+        "path": "data/F1/medium/F_medium_episode_0045/episode.hdf5",
+        "sha256": "c506753de4f45e29ea9293eeff1b73ed2c6d37a513368cb6a4a815d52281431d"
+      }
+    },
+    {
+      "cell": "F2/easy",
+      "task": "F2",
+      "difficulty": "easy",
+      "instance_id": "F2-easy-seed1-f2-semantic50-v1",
+      "spec_sha256": "66ece03b02287ec4bc207fc79bb3a216cadd5f9e607ba5bb6696c724256fe598",
+      "public_source": {
+        "repo": "Mind2Act-World/mind2act-train",
+        "revision": "b3e406ebfd39ef8fca781101f2e5cd80503f9211",
+        "path": "data/F2/easy/F2-easy-seed1-f2-semantic50-v1/episode.hdf5",
+        "sha256": "6541c844ccd8597aaa38d78671b6dfe1629bf4255ce20f97fe836c04e4699c3f"
+      }
+    },
+    {
+      "cell": "F2/hard",
+      "task": "F2",
+      "difficulty": "hard",
+      "instance_id": "F2-hard-seed36-f2-semantic50-v1",
+      "spec_sha256": "595e0a3b1c072e3d9e306d9497d7b7c9a8b278390c922733e67304fa1684ab55",
+      "public_source": {
+        "repo": "Mind2Act-World/mind2act-train",
+        "revision": "b3e406ebfd39ef8fca781101f2e5cd80503f9211",
+        "path": "data/F2/hard/F2-hard-seed36-f2-semantic50-v1/episode.hdf5",
+        "sha256": "ff7eb00167bbf5a34f9e8d8de3b7fa4fe7de45258821ca50bb4c8c41230f6bce"
+      }
+    },
+    {
+      "cell": "F2/medium",
+      "task": "F2",
+      "difficulty": "medium",
+      "instance_id": "F2-medium-seed46-f2-semantic50-v1",
+      "spec_sha256": "d969455d1392bdf66ae86d2ceb9b32d258f8c8d7cc9b3cfd66223fb9d1036f72",
+      "public_source": {
+        "repo": "Mind2Act-World/mind2act-train",
+        "revision": "b3e406ebfd39ef8fca781101f2e5cd80503f9211",
+        "path": "data/F2/medium/F2-medium-seed46-f2-semantic50-v1/episode.hdf5",
+        "sha256": "98628e51a8d6b21fea5ad1e7b7fd91f494d2eb937673ef5700fc96e29275f3f1"
+      }
+    },
+    {
+      "cell": "M1/easy",
+      "task": "M1",
+      "difficulty": "easy",
+      "instance_id": "M_easy_0b99b74bc2c9d981",
+      "spec_sha256": "2982f8ca72294c2d339d2a700ad46e7a8b89285bb7cc88f27eacefaacc77604b",
+      "public_source": {
+        "repo": "Mind2Act-World/mind2act-train",
+        "revision": "b3e406ebfd39ef8fca781101f2e5cd80503f9211",
+        "path": "data/M1/easy/M_easy_0b99b74bc2c9d981/episode.hdf5",
+        "sha256": "76d365a57b5d5ac0cb451be13f5176ee5a06baf8700592c9c25b93967507d7b6"
+      }
+    },
+    {
+      "cell": "M1/hard",
+      "task": "M1",
+      "difficulty": "hard",
+      "instance_id": "M_hard_independent_train_2e95d5d288cfdc1c",
+      "spec_sha256": "85a04e3c7189efaa91cd6009561ea4989824a4fe493ffb26746a7c8979df1c0e",
+      "public_source": {
+        "repo": "Mind2Act-World/mind2act-train",
+        "revision": "b3e406ebfd39ef8fca781101f2e5cd80503f9211",
+        "path": "data/M1/hard/M_hard_independent_train_2e95d5d288cfdc1c/episode.hdf5",
+        "sha256": "a772b2dc90fc879057e7318e3c346e93ee30f0a715644283142ea56f8c3a26c3"
+      }
+    },
+    {
+      "cell": "M1/medium",
+      "task": "M1",
+      "difficulty": "medium",
+      "instance_id": "M_medium_independent_train_bc45cc069308a80e",
+      "spec_sha256": "d6e50c2000623d1503326ab270eda9b0050f9eab740d38b72f11f4fae7478879",
+      "public_source": {
+        "repo": "Mind2Act-World/mind2act-train",
+        "revision": "b3e406ebfd39ef8fca781101f2e5cd80503f9211",
+        "path": "data/M1/medium/M_medium_independent_train_bc45cc069308a80e/episode.hdf5",
+        "sha256": "c439e741123797195c1f80b9bd7e0a83d2928d21617fae7b3f32b67d31433eda"
+      }
+    },
+    {
+      "cell": "M2/easy",
+      "task": "M2",
+      "difficulty": "easy",
+      "instance_id": "memory_train_supplement_v1_easy_s010001",
+      "spec_sha256": "67d13e84584ca3fc1ff151a97c042249cb19fb0cc07ad098d41fa156f24d87f7",
+      "public_source": {
+        "repo": "Mind2Act-World/mind2act-train",
+        "revision": "b3e406ebfd39ef8fca781101f2e5cd80503f9211",
+        "path": "data/M2/easy/memory_train_supplement_v1_easy_s010001/episode.hdf5",
+        "sha256": "a587931a520c8c78622c4abb02df86850144d91b5930b7d8e003b58a20ed66cf"
+      }
+    },
+    {
+      "cell": "M2/hard",
+      "task": "M2",
+      "difficulty": "hard",
+      "instance_id": "memory_hard_s000145",
+      "spec_sha256": "25bfb18e8d69577e2384b37a209ee53e5627b3a2441386ee5ab0afcf0cc14ad0",
+      "public_source": {
+        "repo": "Mind2Act-World/mind2act-train",
+        "revision": "b3e406ebfd39ef8fca781101f2e5cd80503f9211",
+        "path": "data/M2/hard/memory_hard_s000145/episode.hdf5",
+        "sha256": "2e5647ff4a109f73e5e443c48480dcf5ab60a7570655c01fff6c17321062ce20"
+      }
+    },
+    {
+      "cell": "M2/medium",
+      "task": "M2",
+      "difficulty": "medium",
+      "instance_id": "memory_train_supplement_v1_medium_s010046",
+      "spec_sha256": "ae169d1f3bb10239f15e9ab51394b810d7edf06d7a8fa991228ba9bfd4b90a1c",
+      "public_source": {
+        "repo": "Mind2Act-World/mind2act-train",
+        "revision": "b3e406ebfd39ef8fca781101f2e5cd80503f9211",
+        "path": "data/M2/medium/memory_train_supplement_v1_medium_s010046/episode.hdf5",
+        "sha256": "cb4a20dcd8309cb4f4bb93e9e3419ed6e2e6ff6140b103cab24c60bc772c61ae"
+      }
+    },
+    {
+      "cell": "P1/easy",
+      "task": "P1",
+      "difficulty": "easy",
+      "instance_id": "P_easy_220a069624f1013b",
+      "spec_sha256": "59165d76980e3b8d1de7dc755fd65208aa262dc191c695178c78b562128607e1",
+      "public_source": {
+        "repo": "Mind2Act-World/mind2act-train",
+        "revision": "b3e406ebfd39ef8fca781101f2e5cd80503f9211",
+        "path": "data/P1/easy/P_easy_220a069624f1013b/episode.hdf5",
+        "sha256": "2404e1397b862fbaac38402377fa871b69b16866c9307cb8c357aa6207b7f946"
+      }
+    },
+    {
+      "cell": "P1/hard",
+      "task": "P1",
+      "difficulty": "hard",
+      "instance_id": "P_hard_supp_ce000af2b0f35ea4",
+      "spec_sha256": "a36cb570792eafb3e59ea2d4419442cf9e862c48e45fded2a3d415b3e82ecb71",
+      "public_source": {
+        "repo": "Mind2Act-World/mind2act-train",
+        "revision": "b3e406ebfd39ef8fca781101f2e5cd80503f9211",
+        "path": "data/P1/hard/P_hard_supp_ce000af2b0f35ea4/episode.hdf5",
+        "sha256": "f45e66f2cfce6537c023abb423869016b2331a3e90aafd1eb808c2407ca4199c"
+      }
+    },
+    {
+      "cell": "P1/medium",
+      "task": "P1",
+      "difficulty": "medium",
+      "instance_id": "P_medium_supp_904867e9992b0517",
+      "spec_sha256": "04f0050f5acb334c18598fcd8bf5acabd84391c0f50608dc08382eec68cd8745",
+      "public_source": {
+        "repo": "Mind2Act-World/mind2act-train",
+        "revision": "b3e406ebfd39ef8fca781101f2e5cd80503f9211",
+        "path": "data/P1/medium/P_medium_supp_904867e9992b0517/episode.hdf5",
+        "sha256": "2a8d2b49d477cbe1e9b7dbf74854a46bb9c7a474d25d253e822e4c196794945f"
+      }
+    },
+    {
+      "cell": "P2/easy",
+      "task": "P2",
+      "difficulty": "easy",
+      "instance_id": "P_STEAMER_easy_train_001",
+      "spec_sha256": "7a39c8c2df73f07d076fca4e1aed6233a32aa0900ad53e3d3ab49f21ab526bf9",
+      "public_source": {
+        "repo": "Mind2Act-World/mind2act-train",
+        "revision": "b3e406ebfd39ef8fca781101f2e5cd80503f9211",
+        "path": "data/P2/easy/P_STEAMER_easy_train_001/episode.hdf5",
+        "sha256": "0bc5d45bb20a02ecd99fc1ceafc2064d84a0909619b126e4a73a4dcedad6c30e"
+      }
+    },
+    {
+      "cell": "P2/hard",
+      "task": "P2",
+      "difficulty": "hard",
+      "instance_id": "P_STEAMER_hard_train_011",
+      "spec_sha256": "b992de9976010db7503b74941bf789a3cad4ad1e94de0caef3b011619fd492e9",
+      "public_source": {
+        "repo": "Mind2Act-World/mind2act-train",
+        "revision": "b3e406ebfd39ef8fca781101f2e5cd80503f9211",
+        "path": "data/P2/hard/P_STEAMER_hard_train_011/episode.hdf5",
+        "sha256": "a1b0c9a823a3e965ae7e3f55b70891459efc71f89a7a084c7b2a37dacb5042ca"
+      }
+    },
+    {
+      "cell": "P2/medium",
+      "task": "P2",
+      "difficulty": "medium",
+      "instance_id": "P_STEAMER_medium_train_004",
+      "spec_sha256": "4898b551e70f75fad3ef9e47a2355f047bd28c682abf4821c1e877e9c121b7a8",
+      "public_source": {
+        "repo": "Mind2Act-World/mind2act-train",
+        "revision": "b3e406ebfd39ef8fca781101f2e5cd80503f9211",
+        "path": "data/P2/medium/P_STEAMER_medium_train_004/episode.hdf5",
+        "sha256": "f7146b49cb8a2440659c202fa69b7ff5bc5c5ce60ed98b5190849cf2b9f21b5b"
+      }
+    },
+    {
+      "cell": "PR1/easy",
+      "task": "PR1",
+      "difficulty": "easy",
+      "instance_id": "PR1_easy_episode_0001",
+      "spec_sha256": "97e516728cca733a28349ba1832d92ea14e3cf2e2be896c2c76a1c8041cbb53b",
+      "public_source": {
+        "repo": "Mind2Act-World/mind2act-train",
+        "revision": "b3e406ebfd39ef8fca781101f2e5cd80503f9211",
+        "path": "data/PR1/easy/PR1_easy_episode_0001/episode.hdf5",
+        "sha256": "8fbfe3ef6073bbc267ab3eeb8d387bc3898bc0c63c598b6cab182351e7539a95"
+      }
+    },
+    {
+      "cell": "PR1/hard",
+      "task": "PR1",
+      "difficulty": "hard",
+      "instance_id": "PR1_hard_episode_0024",
+      "spec_sha256": "3f2f4410715dc342e0e72812eb88f8a003678e4e9bf269adf249cfaf61879334",
+      "public_source": {
+        "repo": "Mind2Act-World/mind2act-train",
+        "revision": "b3e406ebfd39ef8fca781101f2e5cd80503f9211",
+        "path": "data/PR1/hard/PR1_hard_episode_0024/episode.hdf5",
+        "sha256": "16de7493a51f36204e3bef552dc2e78730620be58b5e01f5ddd159f655b79527"
+      }
+    },
+    {
+      "cell": "PR1/medium",
+      "task": "PR1",
+      "difficulty": "medium",
+      "instance_id": "PR1_medium_episode_0031",
+      "spec_sha256": "5df6cced7a946844e5fdebdb7e078ccf90fe17aaa67479fa188e555b8e515c6e",
+      "public_source": {
+        "repo": "Mind2Act-World/mind2act-train",
+        "revision": "b3e406ebfd39ef8fca781101f2e5cd80503f9211",
+        "path": "data/PR1/medium/PR1_medium_episode_0031/episode.hdf5",
+        "sha256": "bd64bbf3ddf117ef4f2f246a755deb4c1c911de53187087127345f45b7a46a52"
+      }
+    },
+    {
+      "cell": "PR2/easy",
+      "task": "PR2",
+      "difficulty": "easy",
+      "instance_id": "PR2_easy_episode_0022",
+      "spec_sha256": "80d92b6b2afad91fb60b4181325ad688590a0c933bcae14e18ec954efc981e21",
+      "public_source": {
+        "repo": "Mind2Act-World/mind2act-train",
+        "revision": "b3e406ebfd39ef8fca781101f2e5cd80503f9211",
+        "path": "data/PR2/easy/PR2_easy_episode_0022/episode.hdf5",
+        "sha256": "ad24b8e88418f5cb2754a3c15cdd8c2c7c1195aee373d3bc762ac8ab639b63d8"
+      }
+    },
+    {
+      "cell": "PR2/hard",
+      "task": "PR2",
+      "difficulty": "hard",
+      "instance_id": "PR2_hard_episode_0027",
+      "spec_sha256": "4f5a24e9a0a228082e12f52b7c70cca2a18acf96c545e74f478620a5414c853b",
+      "public_source": {
+        "repo": "Mind2Act-World/mind2act-train",
+        "revision": "b3e406ebfd39ef8fca781101f2e5cd80503f9211",
+        "path": "data/PR2/hard/PR2_hard_episode_0027/episode.hdf5",
+        "sha256": "c4ed9ea81ea5f83868c1e0fcaab78a3e5f0f374fbbe74cea9d5c98f2165de0e4"
+      }
+    },
+    {
+      "cell": "PR2/medium",
+      "task": "PR2",
+      "difficulty": "medium",
+      "instance_id": "PR2_medium_episode_0006",
+      "spec_sha256": "48d7a89468ec589713615e43ced72405aba347e126861b63575e3157f9f92976",
+      "public_source": {
+        "repo": "Mind2Act-World/mind2act-train",
+        "revision": "b3e406ebfd39ef8fca781101f2e5cd80503f9211",
+        "path": "data/PR2/medium/PR2_medium_episode_0006/episode.hdf5",
+        "sha256": "3380ff33baa1e84e2f2ab42497f4082f195cd11549354c83e7ffdd0f1c6376fa"
+      }
+    },
+    {
+      "cell": "PR3/easy",
+      "task": "PR3",
+      "difficulty": "easy",
+      "instance_id": "PR3_easy_episode_0002",
+      "spec_sha256": "20222091b492132d2069a1565f2cd960dcce83be420a77c65934ae8e04c49cfb",
+      "public_source": {
+        "repo": "Mind2Act-World/mind2act-train",
+        "revision": "b3e406ebfd39ef8fca781101f2e5cd80503f9211",
+        "path": "data/PR3/easy/PR3_easy_episode_0002/episode.hdf5",
+        "sha256": "473cf5f03a264dce9c76cb041b7665da024d1aee56d9308bdb4043b00054bbcb"
+      }
+    },
+    {
+      "cell": "PR3/hard",
+      "task": "PR3",
+      "difficulty": "hard",
+      "instance_id": "PR3_hard_episode_0037",
+      "spec_sha256": "71e940849264cc55ac986b653f0e21d18120c9037a65476f9f5f70a28373a905",
+      "public_source": {
+        "repo": "Mind2Act-World/mind2act-train",
+        "revision": "b3e406ebfd39ef8fca781101f2e5cd80503f9211",
+        "path": "data/PR3/hard/PR3_hard_episode_0037/episode.hdf5",
+        "sha256": "55935d0746ce4171fce93b1427ea9200ae456d86ff78a111f99989a12f1e1234"
+      }
+    },
+    {
+      "cell": "PR3/medium",
+      "task": "PR3",
+      "difficulty": "medium",
+      "instance_id": "PR3_medium_episode_0022",
+      "spec_sha256": "055d552106c2adcec309a4da68006cee7c3f4f7ee7073adea91d0b81f337e660",
+      "public_source": {
+        "repo": "Mind2Act-World/mind2act-train",
+        "revision": "b3e406ebfd39ef8fca781101f2e5cd80503f9211",
+        "path": "data/PR3/medium/PR3_medium_episode_0022/episode.hdf5",
+        "sha256": "c14dfc52f18904e25c8111672b91aa401951404eb49ec6abf961c71b974ac33f"
+      }
+    },
+    {
+      "cell": "PR4/easy",
+      "task": "PR4",
+      "difficulty": "easy",
+      "instance_id": "PR4-easy-train-seed410000",
+      "spec_sha256": "bd6c9c3585b35120effbc2500c8ebe53397ce412cefcd0fa712b7333ef61a55f",
+      "public_source": {
+        "repo": "Mind2Act-World/mind2act-train",
+        "revision": "b3e406ebfd39ef8fca781101f2e5cd80503f9211",
+        "path": "data/PR4/easy/PR4-easy-train-seed410000/episode.hdf5",
+        "sha256": "efec1b93e4cdb060507df24b22b708499db9525b24eaef7dbd2a247d6e958f01"
+      },
+      "runtime_spec_sha256": "b309efe919d7d6f1ac483d2c7688975f61d21d9347637f3d23640981e8a6e6f5"
+    },
+    {
+      "cell": "PR4/hard",
+      "task": "PR4",
+      "difficulty": "hard",
+      "instance_id": "PR4-hard-train-seed430043",
+      "spec_sha256": "5fee6b3130628b51045f1d99db354dbf5105a12cf41eef09b0f3b45f677cbcd1",
+      "public_source": {
+        "repo": "Mind2Act-World/mind2act-train",
+        "revision": "b3e406ebfd39ef8fca781101f2e5cd80503f9211",
+        "path": "data/PR4/hard/PR4-hard-train-seed430043/episode.hdf5",
+        "sha256": "b895209c465f863d508ee9efe6c965f6eed488390cd90b0ccf1c80ebf50b76a9"
+      },
+      "runtime_spec_sha256": "04b04124e955a2187357aeef887ed6aee9c0ce3bdeb21a6782e22f4fc8c92786"
+    },
+    {
+      "cell": "PR4/medium",
+      "task": "PR4",
+      "difficulty": "medium",
+      "instance_id": "PR4-medium-train-seed420032",
+      "spec_sha256": "d290ed5e1d5331a63ff2f3b1d54fd2aecdc0d2b55f6522899dbda44f12c14c99",
+      "public_source": {
+        "repo": "Mind2Act-World/mind2act-train",
+        "revision": "b3e406ebfd39ef8fca781101f2e5cd80503f9211",
+        "path": "data/PR4/medium/PR4-medium-train-seed420032/episode.hdf5",
+        "sha256": "9f197e05e61200f10081182be66584bb90cc528ececa03b29f74a7534d067eb1"
+      },
+      "runtime_spec_sha256": "2beb94617e06bf7847da1d9a5e3e75ca8fbb08e2b3534de44e25f490732b436e"
+    },
+    {
+      "cell": "PR5/easy",
+      "task": "PR5",
+      "difficulty": "easy",
+      "instance_id": "PR5-easy-train-002-source-semantic-coverage-v1",
+      "spec_sha256": "a54c0e6d60b998d461c787b98b75f016cb67c948477c3ce46739429f5876e6b6",
+      "public_source": {
+        "repo": "Mind2Act-World/mind2act-train",
+        "revision": "b3e406ebfd39ef8fca781101f2e5cd80503f9211",
+        "path": "data/PR5/easy/PR5-easy-train-002-source-semantic-coverage-v1/episode.hdf5",
+        "sha256": "d955c8afa11d73a4ad37633d95e7c2efc7b2173471388861c6c79a68d09606d8"
+      },
+      "runtime_spec_sha256": "b8c68e885cb64d45e654ef9d5089058a98f31f22e3ba619b78c3c55f59111aaf"
+    },
+    {
+      "cell": "PR5/hard",
+      "task": "PR5",
+      "difficulty": "hard",
+      "instance_id": "PR5-hard-train-004-source-semantic-coverage-v1",
+      "spec_sha256": "0051d68b0ce5e2bc428718fc5570954a07a866d044a315555a29cf9c035dd66e",
+      "public_source": {
+        "repo": "Mind2Act-World/mind2act-train",
+        "revision": "b3e406ebfd39ef8fca781101f2e5cd80503f9211",
+        "path": "data/PR5/hard/PR5-hard-train-004-source-semantic-coverage-v1/episode.hdf5",
+        "sha256": "6d44d659b03812aecd0c8c0742ae307674b08f540065b78828a63526c0ffb4a7"
+      },
+      "runtime_spec_sha256": "020d12976da36edd7abeb83bc6eef10fad2c0c2fe3c5c16318ba31f71a7f6dcf"
+    },
+    {
+      "cell": "PR5/medium",
+      "task": "PR5",
+      "difficulty": "medium",
+      "instance_id": "PR5-medium-train-001-source-semantic-coverage-v1",
+      "spec_sha256": "c56e22cc2a7bf583bcb44d524464dbc776e97f5e95e7d9c6504d53b9c9c22e7d",
+      "public_source": {
+        "repo": "Mind2Act-World/mind2act-train",
+        "revision": "b3e406ebfd39ef8fca781101f2e5cd80503f9211",
+        "path": "data/PR5/medium/PR5-medium-train-001-source-semantic-coverage-v1/episode.hdf5",
+        "sha256": "e43a5e22ac9a01f24276c815300bb1782b453e3ccccdf96b1efeec5ff5dcc432"
+      },
+      "runtime_spec_sha256": "b424e7240b1ab477f3e2b9f2406587232dfe12340165a397a0359c96102568a7"
+    },
+    {
+      "cell": "PR6/easy",
+      "task": "PR6",
+      "difficulty": "easy",
+      "instance_id": "PR8-easy-seed100003-train-supplement-v1",
+      "spec_sha256": "565e8c75ec58902675c62da89c26aa183a3c11b2985fb05c2f61328b71bef453",
+      "public_source": {
+        "repo": "Mind2Act-World/mind2act-train",
+        "revision": "b3e406ebfd39ef8fca781101f2e5cd80503f9211",
+        "path": "data/PR6/easy/PR8-easy-seed100003-train-supplement-v1/episode.hdf5",
+        "sha256": "3fbfe5429bbbc077130868ac8a7984703b7e3352d7eed4dee9e7e7d7e7b40c81"
+      },
+      "runtime_spec_sha256": "78ff7a0014e6e431294b7c5d669834f0f51aaefd0964ae7b2810a421e180b65c"
+    },
+    {
+      "cell": "PR6/hard",
+      "task": "PR6",
+      "difficulty": "hard",
+      "instance_id": "PR8-hard-seed1-source-seeds-v1",
+      "spec_sha256": "d78d4aa3211f7f8c661b92491ab03959ab12a3c11a19e0b97c95c3a530632765",
+      "public_source": {
+        "repo": "Mind2Act-World/mind2act-train",
+        "revision": "b3e406ebfd39ef8fca781101f2e5cd80503f9211",
+        "path": "data/PR6/hard/PR8-hard-seed1-source-seeds-v1/episode.hdf5",
+        "sha256": "f427bac3274fe1b9abf99df48f55a8f5530f580d62574d93daf409467525773c"
+      },
+      "runtime_spec_sha256": "0dce0c593a242d9d2a09340371bf00459703d3fe40abd627ba5cd8c342d10186"
+    },
+    {
+      "cell": "PR6/medium",
+      "task": "PR6",
+      "difficulty": "medium",
+      "instance_id": "PR8-medium-seed31-source-seeds-v1",
+      "spec_sha256": "e74802c706543284cb482862e3ea91a32e45867ff97c05535c54088f86b40d78",
+      "public_source": {
+        "repo": "Mind2Act-World/mind2act-train",
+        "revision": "b3e406ebfd39ef8fca781101f2e5cd80503f9211",
+        "path": "data/PR6/medium/PR8-medium-seed31-source-seeds-v1/episode.hdf5",
+        "sha256": "2f1367b2d0eba49fe0ca14dfaac3c377e1600448c523c132ba95366bfeab64e7"
+      },
+      "runtime_spec_sha256": "bf4bf4bf980df7156249b60d41f7f1593d74ac6c23922fa456084c26bcce49ce"
+    },
+    {
+      "cell": "S1/easy",
+      "task": "S1",
+      "difficulty": "easy",
+      "instance_id": "S_easy_episode_0002",
+      "spec_sha256": "49c914cb041fa6ef30f8fad0dc7002d266a3edc3df6bd7e81609f38a9865c2d6",
+      "public_source": {
+        "repo": "Mind2Act-World/mind2act-train",
+        "revision": "b3e406ebfd39ef8fca781101f2e5cd80503f9211",
+        "path": "data/S1/easy/S_easy_episode_0002/episode.hdf5",
+        "sha256": "80cddd3636244f82ac2d699f00f73cbf177772561b99c6187bde63d91bc0b7eb"
+      }
+    },
+    {
+      "cell": "S1/hard",
+      "task": "S1",
+      "difficulty": "hard",
+      "instance_id": "S_hard_episode_0043",
+      "spec_sha256": "016bfac0e2b9d5b3cd156da55f0db6406df2a03907d57996cc5daa6303c7eee1",
+      "public_source": {
+        "repo": "Mind2Act-World/mind2act-train",
+        "revision": "b3e406ebfd39ef8fca781101f2e5cd80503f9211",
+        "path": "data/S1/hard/S_hard_episode_0043/episode.hdf5",
+        "sha256": "f7b0725215078418bba652c661eb7e2354c748425c189d4027be0ee80d9306c3"
+      }
+    },
+    {
+      "cell": "S1/medium",
+      "task": "S1",
+      "difficulty": "medium",
+      "instance_id": "S_medium_episode_0044",
+      "spec_sha256": "5c3e8dea428d55dd844b18616e3572da7fc84284b20e1c102a6134802cb74422",
+      "public_source": {
+        "repo": "Mind2Act-World/mind2act-train",
+        "revision": "b3e406ebfd39ef8fca781101f2e5cd80503f9211",
+        "path": "data/S1/medium/S_medium_episode_0044/episode.hdf5",
+        "sha256": "0947b6c0157f09f30dc24f8fea8fe508aa3677ed3c188c31553abc32b7f67c62"
+      }
+    },
+    {
+      "cell": "S2/easy",
+      "task": "S2",
+      "difficulty": "easy",
+      "instance_id": "S2-easy-seed1003-s2-semantic50-v1",
+      "spec_sha256": "d7aa8dfbba180c29ffc83ac718b2dbc3128272aad34c4899c5ec896bdcc95520",
+      "public_source": {
+        "repo": "Mind2Act-World/mind2act-train",
+        "revision": "b3e406ebfd39ef8fca781101f2e5cd80503f9211",
+        "path": "data/S2/easy/S2-easy-seed1003-s2-semantic50-v1/episode.hdf5",
+        "sha256": "fe46f0546e9acbc05b809cd7a797818291d136059425f15c81c19e1247c6298e"
+      }
+    },
+    {
+      "cell": "S2/hard",
+      "task": "S2",
+      "difficulty": "hard",
+      "instance_id": "S2-hard-seed3252-s2-semantic50-v1",
+      "spec_sha256": "1c60170f8bd958eb54e36c536c584559ef9cd02b4e4f28f8a9f6f9e6d11a569d",
+      "public_source": {
+        "repo": "Mind2Act-World/mind2act-train",
+        "revision": "b3e406ebfd39ef8fca781101f2e5cd80503f9211",
+        "path": "data/S2/hard/S2-hard-seed3252-s2-semantic50-v1/episode.hdf5",
+        "sha256": "f1ea169af264f6310e7e2f06704be7708b76217a4548d1c9d7e671b1caf3dfc7"
+      }
+    },
+    {
+      "cell": "S2/medium",
+      "task": "S2",
+      "difficulty": "medium",
+      "instance_id": "S2-medium-seed2307-s2-semantic50-v1",
+      "spec_sha256": "dcc99347518d0f49ef71f4df17a147cd022b58b7eecd2faf26fcf69e9be95de2",
+      "public_source": {
+        "repo": "Mind2Act-World/mind2act-train",
+        "revision": "b3e406ebfd39ef8fca781101f2e5cd80503f9211",
+        "path": "data/S2/medium/S2-medium-seed2307-s2-semantic50-v1/episode.hdf5",
+        "sha256": "25a64ee7bf34fb94e84f122e7a838040ad771d491cf111a5056eff5244bd1591"
+      }
+    }
+  ]
+}
