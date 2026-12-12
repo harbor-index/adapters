@@ -1,0 +1,41 @@
+#!/bin/bash
+# Parity, original side: one T0 trial with the EmbodiedLab 0.2.1 trial runner, the agent being Claude Code in a container
+# with the same CLI flags and environment as Harbor's claude-code agent.
+#
+# usage: run_original.sh EXP SEED RUN
+#   EMBODIEDLAB_DIR   checkout of EmbodiedLab v0.2.1 with its stack up (./embodiedlab setup && build && up)
+#   AGENT_IMAGE       built from Dockerfile.agent (default embodiedlab-parity-agent:2.1.296)
+#   MODEL             default deepseek-flash
+#   ANTHROPIC_BASE_URL, ANTHROPIC_AUTH_TOKEN   the model endpoint (Anthropic Messages API)
+set -uo pipefail
+EXP=$1; SEED=$2; RUN=$3
+EL=${EMBODIEDLAB_DIR:?set EMBODIEDLAB_DIR}; IMAGE=${AGENT_IMAGE:-embodiedlab-parity-agent:2.1.296}
+MODEL=${MODEL:-deepseek-flash}; NAME=parity-$EXP-s$SEED-r$RUN
+OUT=${PARITY_OUT:-$PWD/parity-runs}/$NAME
+cd "$EL"
+export EMBODIEDLAB_TRIAL_PYTHON=/opt/agent-venv/bin/python   # ./py inside the agent container
+./embodiedlab trial start --exp "$EXP" --seed "$SEED" --exposure T0 --agent "claude-code-$MODEL" --name "$NAME" || exit 1
+T=${EMBODIEDLAB_DATA:-$EL/data}/trials/$NAME   # set EMBODIEDLAB_DATA if embodiedlab.conf.local moves the data directory
+W=$T/workspace
+mkdir -p "$OUT/config" "$OUT/home"
+./embodiedlab trial prompt "$NAME" > "$OUT/prompt.txt"
+WALL=$(python3 -c "import json,sys;print(int(json.load(open(sys.argv[1]))['wall_s']))" "$T/trial.json")
+docker run -d --name "el-$NAME" --network host --user "$(id -u):$(id -g)" --cpus 8 --memory 32g \
+  -v "$W:$W" -v "$OUT:/agent" -w "$W" \
+  -e ANTHROPIC_BASE_URL -e ANTHROPIC_AUTH_TOKEN \
+  -e HOME=/agent/home -e CLAUDE_CONFIG_DIR=/agent/config -e ANTHROPIC_MODEL="$MODEL" \
+  -e ANTHROPIC_DEFAULT_SONNET_MODEL="$MODEL" -e ANTHROPIC_DEFAULT_OPUS_MODEL="$MODEL" \
+  -e ANTHROPIC_DEFAULT_HAIKU_MODEL="$MODEL" -e ANTHROPIC_DEFAULT_FABLE_MODEL="$MODEL" \
+  -e CLAUDE_CODE_SUBAGENT_MODEL="$MODEL" -e CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1 -e IS_SANDBOX=1 \
+  "$IMAGE" bash -c 'claude --verbose --output-format=stream-json --permission-mode=bypassPermissions --disallowedTools WebSearch,WebFetch,AskUserQuestion,EnterPlanMode,ExitPlanMode --print < /agent/prompt.txt > /agent/claude-code.jsonl 2> /agent/claude-code.stderr' > /dev/null
+START=$(date +%s)
+while [ "$(docker inspect -f '{{.State.Running}}' "el-$NAME" 2>/dev/null)" = true ]; do
+  [ -f "$T/result.json" ] && break
+  [ $(( $(date +%s) - START )) -gt "$WALL" ] && break
+  sleep 20
+done
+docker rm -f "el-$NAME" > /dev/null 2>&1
+sleep 30
+[ -f "$T/result.json" ] || ./embodiedlab trial finish "$NAME" --reason agent_exited
+for i in $(seq 60); do [ -f "$T/result.json" ] && break; sleep 10; done
+python3 -c "import json,sys;r=json.load(open(sys.argv[1]));print(sys.argv[2], r.get('status'), int(bool(r.get('task_completed'))))" "$T/result.json" "$NAME"

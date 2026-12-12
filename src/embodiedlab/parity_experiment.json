@@ -1,0 +1,40 @@
+[
+  {
+    "adapter_name": "embodiedlab",
+    "agent": "claude-code@2.1.296",
+    "model": "DeepSeek-V4.1-Flash-1017",
+    "date": "2026-12-01",
+    "adapted_benchmark_size": 35,
+    "parity_benchmark_size": 4,
+    "number_of_runs": 3,
+    "notes": "Parity subset: rod_expansion, pendulum_g, coupled_modes, airtrack_collision (dev instance of each task, interface level T0). A run is one trial of each of the 4 tasks; its score is the success rate (%) over the 4 tasks. Both sides: Claude Code 2.1.296 with the same CLI flags and environment (bypassPermissions; WebSearch, WebFetch, AskUserQuestion, EnterPlanMode, ExitPlanMode disallowed), the experiments' own wall-clock limits, on one 8 x RTX 4090 host with local Docker. Original side: EmbodiedLab 0.2.1 trial runner, agent container from parity/Dockerfile.agent, parity/run_original.sh. Harbor side: harbor 0.26.0, -e docker.",
+    "original_parity_repo": "https://github.com/HexaFuture/EmbodiedLab/tree/v0.2.1",
+    "adapter_pr": [
+      "https://github.com/harbor-index/adapters/pull/36"
+    ],
+    "dataset_pr": [
+      "https://github.com/harbor-framework/harbor-datasets/pull/335"
+    ],
+    "parity_pr": [
+      "https://huggingface.co/datasets/harborframework/parity-experiments/discussions/340"
+    ],
+    "metrics": [
+      {
+        "benchmark_name": "EmbodiedLab",
+        "metric": "Success rate (%)",
+        "original": "66.67 ± 22.05",
+        "harbor": "58.33 ± 8.33",
+        "original_runs": [
+          75.0,
+          100.0,
+          25.0
+        ],
+        "harbor_runs": [
+          75.0,
+          50.0,
+          50.0
+        ]
+      }
+    ]
+  }
+]
