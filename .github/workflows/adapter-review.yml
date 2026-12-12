@@ -160,9 +160,6 @@ jobs:
       issues: read
       id-token: write
     env:
-      # Repository variables (Settings → Secrets and variables → Actions → Variables). Unset
-      # ANTHROPIC_BASE_URL uses the Anthropic API; unset REVIEW_BOT_MODEL_NAME keeps
-      # claude-code-action's default model.
       ANTHROPIC_BASE_URL: ${{ vars.ANTHROPIC_BASE_URL }}
     steps:
       - name: Validate review model
@@ -170,8 +167,6 @@ jobs:
         env:
           REVIEW_MODEL: ${{ vars.REVIEW_BOT_MODEL_NAME }}
         run: |
-          # The model name is spliced into Claude's command-line arguments; accept only a plain model id
-          # (a whole-string match, so a newline cannot smuggle in another argument line).
           if [ -n "$REVIEW_MODEL" ] && ! [[ "$REVIEW_MODEL" =~ ^[A-Za-z0-9][A-Za-z0-9._:/@-]{0,127}$ ]]; then
             echo "::error::Invalid review model name. Set REVIEW_BOT_MODEL_NAME to a model id such as claude-sonnet-5-5."
             exit 1
