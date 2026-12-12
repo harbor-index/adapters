@@ -1,0 +1,30 @@
+[
+  {
+    "adapter_name": "longmemeval",
+    "adapter_builders": ["Fengze Cai (fc389@cornell.edu)"],
+    "original_benchmark": [
+      {
+        "split": "longmemeval_s_cleaned",
+        "size": 500,
+        "harness": "llm",
+        "supported_agents": ["None"],
+        "adaptable": true,
+        "notes": null
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "longmemeval_s_cleaned",
+        "adapted_benchmark_size": 500,
+        "parity_benchmark_size": 25,
+        "parity_sampling_rate": 0.05,
+        "registry_benchmark_size": 500,
+        "added_agents": ["None"],
+        "parity_matching_agents": ["codex@0.166.0+gpt-6-luna-2026-09-22"],
+        "parity_unmatching_agents": ["None"],
+        "parity_costs": "$2.5",
+        "notes": null
+      }
+    ]
+  }
+]
