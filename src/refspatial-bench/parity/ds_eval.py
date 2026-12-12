@@ -6,6 +6,7 @@ import json
 import math
 import os
 import runpy
+import shutil
 import statistics
 import struct
 import sys
@@ -76,7 +77,8 @@ def original(stage):
         dest = out / "RefSpatial-Bench" / subset
         dest.mkdir(parents=True)
         for name in ("image", "mask"):
-            (dest / name).symlink_to(src / name, target_is_directory=True)
+            # The frozen sample is small. Copies also work without symlink privileges.
+            shutil.copytree(src / name, dest / name)
         ids = {
             v["source_id"]: k
             for k, v in selected(stage).items()
