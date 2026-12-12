@@ -175,7 +175,10 @@ not to a difference between the harnesses; see "CPU conclusion" and "Monitor fla
   23 vs 20, no answer 12 vs 7, judged incorrect 12 vs 10. The agent prompt (from the Claude Code
   session files), the judge and monitor prompts, the judge inputs and sampling are the same on
   both sides, and every finished original cell passed its full conclusion to the judge; no
-  adaptation cause was found, so the gap is attributed to random noise.
+  adaptation cause was found, so the gap is attributed to random noise. This rests on these
+  checks (steps 2–4 of the parity debug playbook). Step 5, rerunning the four tasks above, was
+  planned with a fixed test in the PR but not run, for cost; the tests above show no
+  significant difference but do not prove the two sides equivalent.
 - **GPU group.** The 10 tasks in `src/exp_bench/data/parity_gpu_task_ids.txt`, whose experiment
   fits one 24 GB GPU (selection rule in its header). Both sides on Daytona, every (run, task) in
   its own RTX 4090 sandbox, 4 at a time per side; agent and execution check get 1 GPU, 4 CPUs and
