@@ -6,6 +6,7 @@ import gzip
 import io
 import json
 import logging
+import re
 import shutil
 import ssl
 import tarfile
@@ -147,7 +148,11 @@ class NL2RepoAdapter:
 
         generated = 0
         for name in names:
-            self.generate_task(name)
+            try:
+                self.generate_task(name)
+            except Exception:
+                logger.exception("Failed to generate %s", name)
+                continue
             generated += 1
             logger.info("Generated %s", name)
         return generated
@@ -177,7 +182,7 @@ class NL2RepoAdapter:
             self._fetch_upstream_text(f"{spec_dir}/test_case_count.txt").strip()
         )
 
-        hidden, gold = self._extract_image_payload(slug)
+        hidden, gold, gold_prefixes = self._extract_image_payload(slug)
         if not gold.is_dir() or not any(gold.iterdir()):
             raise RuntimeError(f"No gold source in eval image for {slug}")
 
@@ -193,7 +198,9 @@ class NL2RepoAdapter:
             INSTRUCTION_PREFIX + instruction.rstrip() + "\n",
             encoding="utf-8",
         )
-        (env_dir / "Dockerfile").write_text(self._dockerfile(slug), encoding="utf-8")
+        (env_dir / "Dockerfile").write_text(
+            self._dockerfile(slug, gold_prefixes), encoding="utf-8"
+        )
         self._copy_script("solution/solve.sh", sol_dir / "solve.sh")
         self._copy_script("tests/test.sh", tests_dir / "test.sh")
         self._copy_script("tests/grade.py", tests_dir / "grade.py")
@@ -240,12 +247,15 @@ memory_mb = 4096
 storage_mb = 20480
 '''
 
-    def _dockerfile(self, slug: str) -> str:
+    def _dockerfile(self, slug: str, gold_prefixes: list[str]) -> str:
         image = self._image(slug)
+        # The reference repo stays in the image after the build for some tasks.
+        # Remove it so the agent cannot read the oracle.
+        extras = " ".join(f"/{name}" for name in gold_prefixes if name != "workspace")
         return f"""FROM {image}
 USER root
 WORKDIR /
-RUN rm -rf /workspace && mkdir -p /workspace && chmod 1777 /workspace
+RUN rm -rf /workspace {extras} && mkdir -p /workspace && chmod 1777 /workspace
 WORKDIR /workspace
 """
 
@@ -263,8 +273,8 @@ WORKDIR /workspace
         )
         return self._http_bytes(url).decode("utf-8")
 
-    def _extract_image_payload(self, slug: str) -> tuple[Path, Path]:
-        """Return (hidden workspace dir, gold source dir)."""
+    def _extract_image_payload(self, slug: str) -> tuple[Path, Path, list[str]]:
+        """Return hidden workspace, gold source, and gold directory names."""
         repo = f"{IMAGE_REPO_PREFIX}/{slug}"
         token = self._ghcr_token(repo)
         manifest = json.loads(
@@ -289,30 +299,40 @@ WORKDIR /workspace
         workspace_root.mkdir(parents=True)
         gold_root.mkdir(parents=True)
 
+        workdir = "/"
         layer_index = 0
+        used_prefixes: list[str] = []
         for item in history:
+            created = item.get("created_by") or ""
+            workdir_match = re.search(r"WORKDIR\s+(\S+)", created)
+            if workdir_match:
+                workdir = workdir_match.group(1)
             if item.get("empty_layer"):
                 continue
             layer = layers[layer_index]
             layer_index += 1
-            created = item.get("created_by") or ""
-            is_project_copy = "COPY" in created and "/project" in created
-            if layer["size"] > MAX_REPLAY_LAYER_BYTES and not is_project_copy:
+            kind, prefix = _classify_copy(created, workdir)
+            replay_workspace = kind == "workspace" or (
+                kind is None and layer["size"] <= MAX_REPLAY_LAYER_BYTES
+            )
+            if kind != "gold" and not replay_workspace:
                 continue
             blob = self._blob(repo, token, layer["digest"])
             with tarfile.open(fileobj=io.BytesIO(_gunzip(blob)), mode="r:") as archive:
-                if is_project_copy:
-                    _apply_tar(archive, gold_root, "project")
-                else:
+                if kind == "gold" and prefix:
+                    _apply_tar(archive, gold_root, prefix)
+                    if prefix not in used_prefixes:
+                        used_prefixes.append(prefix)
+                if replay_workspace or kind == "workspace":
                     _apply_tar(archive, workspace_root, "workspace")
 
         hidden = workspace_root / "workspace"
-        gold = gold_root / "project"
+        gold = _only_child_or_self(gold_root, used_prefixes or ["project"])
         if not hidden.exists():
             hidden.mkdir()
         if not gold.exists():
             gold.mkdir()
-        return hidden, gold
+        return hidden, gold, used_prefixes
 
     def _ghcr_token(self, repo: str) -> str:
         payload = json.loads(
@@ -346,6 +366,42 @@ WORKDIR /workspace
         context = ssl.create_default_context(cafile=certifi.where())
         with urllib.request.urlopen(request, timeout=120, context=context) as response:
             return response.read()
+
+
+_COPY_CMD = re.compile(r"COPY\s+(?:--\S+\s+)*(\S+)\s+(\S+)\s*(?:#|$)")
+
+
+def _classify_copy(created: str, workdir: str) -> tuple[str | None, str | None]:
+    """Return ('gold'|'workspace', tar prefix) for a COPY layer."""
+    if "COPY" not in created:
+        return None, None
+    match = _COPY_CMD.search(created)
+    if match is None:
+        return None, None
+    dest = match.group(2)
+    if dest.startswith("/workspace") or (
+        dest.startswith(".") and workdir.rstrip("/") == "/workspace"
+    ):
+        return "workspace", "workspace"
+    if dest in {".", "./"}:
+        prefix = workdir.strip("/") or "project"
+        if prefix == "workspace":
+            return "workspace", "workspace"
+        return "gold", prefix
+    if dest.startswith("/"):
+        prefix = dest.strip("/").split("/")[0]
+        if prefix == "workspace":
+            return "workspace", "workspace"
+        return "gold", prefix
+    return "workspace", "workspace"
+
+
+def _only_child_or_self(gold_root: Path, prefixes: list[str]) -> Path:
+    for prefix in prefixes:
+        candidate = gold_root / prefix
+        if candidate.is_dir() and any(candidate.iterdir()):
+            return candidate
+    return gold_root
 
 
 def _gunzip(data: bytes) -> bytes:

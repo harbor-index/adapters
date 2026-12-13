@@ -122,7 +122,8 @@ harbor run -p datasets/nl2repo-parity -a openhands -m deepseek/deepseek-v4.1-fla
 - Hidden tests are removed from the agent filesystem. They are not a secret against an agent that can read image history; they are absent from the running container, which matches the upstream split between the OpenHands runtime and the eval image.
 - The oracle is the reference repository baked into the eval image. It is the upstream project the tests were written for, not a fresh solution written for this adapter.
 - Pytest runs as the image's `nonroot` user. The image build does the same. As root, `os.access` checks pass when the tests expect them to fail. `pip install` still runs as root so it can write into the image's site-packages.
-- Local oracle check on `aiofiles` scored 1.0 (211 passed / 211). The other 103 tasks have not been oracle-checked yet, and parity has not been run.
+- Some eval images copy in the reference repository (`/project`, `/arguably`, or the image `WORKDIR`) and others copy only the tests. Generation skips a task when the image has no reference tree to use as the oracle. Those tasks are not in the generated set.
+- `aiofiles` and `arguably` scored 1.0 in local oracle checks. A full pass over every generated task is still running. Parity has not been run.
 - Some tasks install heavy Python stacks. Agent timeout is 4 hours and the verifier timeout is 30 minutes, with 2 CPUs, 4 GB RAM, and 20 GB disk.
 - `--split parity` indices: sort the 104 names, take 10 positions from 0 through 103 at even spacing (`round(i * 103 / 9)`).
 
