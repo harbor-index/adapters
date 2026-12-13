@@ -32,8 +32,8 @@
         "parity_unmatching_agents": [
           "None"
         ],
-        "parity_costs": "$2",
-        "notes": "Frozen Python batch predictions with protected test labels and native error metrics. Parity uses mean reference-relative reward on 12 tasks, 9 runs per side. The cost is a rounded estimate of Bedrock inference for the reported trials on both sides, excluding Modal compute."
+        "parity_costs": "$7",
+        "notes": "Frozen Python batch predictions with protected test labels and native error metrics. Parity uses mean reference-relative reward on 12 tasks, 9 runs per side. The rounded cost estimate includes Bedrock inference and Modal sandbox compute for both sides before credits."
       }
     ]
   }
