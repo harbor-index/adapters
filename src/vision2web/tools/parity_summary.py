@@ -4,6 +4,8 @@ Keep native run.json at the run root for a single run of the entire split. When
 collecting one native job per task, copy each original run.json beside its
 metrics/<level>/<name>/metrics.json. Keep each Harbor <trial>/result.json beside
 <trial>/verifier/metrics.json. Both receipts are required for paired evidence.
+Preserve agent/claude-code.txt privately inside each Harbor trial. An exception
+requires matching terminal evidence in that file and a valid verifier reward.
 Formal native metrics carry the UUID of their source run. In round one, a
 single-task legacy pilot receipt can instead use an adjacent native-session.json
 with its Claude Code session UUID and SHA-256 hashes of the receipt and metrics.
@@ -25,6 +27,7 @@ from vision2web.sources import PACKAGE_DIR
 
 MANIFEST = PACKAGE_DIR / "data/parity_subset.json"
 CODING_ENV_KEYS = ("CLAUDE_AUTOCOMPACT_PCT_OVERRIDE", "API_TIMEOUT_MS")
+REFILL_BREAKER = "rapid_refill_breaker"
 
 
 def unique_keys(pairs):
@@ -60,6 +63,8 @@ def validate_record(record, expected):
     success = status == "graded"
     if status not in ("graded", "deployment_failed") or record.get("success") is not success:
         raise ValueError(f"{task_id}: unavailable or inconsistent grading status")
+    if record.get("agent_termination") not in (None, REFILL_BREAKER):
+        raise ValueError(f"{task_id}: unknown agent termination")
     prototypes, cases = record.get("prototypes"), record.get("function")
     prototype_names = {Path(filename).stem for filename in task["prototypes"]}
     if not isinstance(prototypes, dict) or set(prototypes) != prototype_names:
@@ -80,11 +85,15 @@ def validate_record(record, expected):
     return task_id
 
 
-def evidence_json(path, root, *, sha256=None):
+def check_evidence_file(path, root):
     if not path.is_file():
         raise ValueError(f"Missing evidence: {path}")
     if any(p.is_symlink() for p in (path, *path.parents) if p.is_relative_to(root)):
         raise ValueError(f"Symlink in evidence path: {path}")
+
+
+def evidence_json(path, root, *, sha256=None):
+    check_evidence_file(path, root)
     return read_json(path, sha256=sha256)
 
 
@@ -196,9 +205,85 @@ def check_native(
     return None
 
 
+def transcript_termination(path):
+    check_evidence_file(path, path.parent.parent)
+    terminal = None
+    with path.open("rb") as stream:
+        for line in stream:
+            if not line.strip():
+                continue
+            try:
+                event = json.loads(line, object_pairs_hook=unique_keys)
+            except ValueError:
+                raise ValueError(f"Unreadable Harbor agent stream: {path}") from None
+            if not isinstance(event, dict) or event.get("type") == "error":
+                raise ValueError(f"Invalid Harbor agent stream: {path}")
+            if event.get("type") == "result":
+                if terminal is not None:
+                    raise ValueError(f"Multiple Harbor agent results: {path}")
+                terminal = {
+                    k: event[k]
+                    for k in ("subtype", "is_error", "terminal_reason", "api_error_status")
+                    if k in event
+                }
+    if (
+        terminal is None
+        or terminal.get("subtype") != "success"
+        or terminal.get("api_error_status") is not None
+    ):
+        raise ValueError(f"Missing or failed Harbor agent result: {path}")
+    if (
+        terminal.get("is_error") is True
+        and terminal.get("terminal_reason") == REFILL_BREAKER
+        and "api_error_status" in terminal
+    ):
+        return REFILL_BREAKER
+    if terminal.get("is_error") is not False or terminal.get("terminal_reason") == REFILL_BREAKER:
+        raise ValueError(f"Unrecognized Harbor agent termination: {path}")
+    return None
+
+
+def harbor_termination(trial, path):
+    exception = trial.get("exception_info")
+    marker = path.with_name("exception.txt")
+    transcript = path.parent / "agent/claude-code.txt"
+    if any(step.get("exception_info") is not None for step in trial.get("step_results") or []):
+        raise ValueError(f"Harbor trial reported a step exception: {path}")
+    if exception is not None:
+        policy = exception.get("policy") if isinstance(exception, dict) else None
+        expected = {"should_grade": True, "has_valid_reward": True, "should_retry": False}
+        if (
+            not isinstance(policy, dict)
+            or policy.keys() != expected.keys()
+            or any(policy[k] is not v for k, v in expected.items())
+            or exception.get("exception_type") != "NonZeroAgentExitCodeError"
+            or exception.get("policy_override") is not None
+        ):
+            raise ValueError(
+                f"Harbor trial reported an exception outside the grading policy: {path}"
+            )
+    if marker.exists() or marker.is_symlink():
+        check_evidence_file(marker, path.parent)
+        traceback = exception.get("exception_traceback") if exception else None
+        if not isinstance(traceback, str) or not traceback:
+            raise ValueError(f"Unmatched Harbor trial exception file: {marker}")
+        with marker.open("rb") as stream:
+            if (
+                hashlib.file_digest(stream, "sha256").digest()
+                != hashlib.sha256(traceback.encode()).digest()
+            ):
+                raise ValueError(f"Unmatched Harbor trial exception file: {marker}")
+    reason = None
+    if transcript.exists() or transcript.is_symlink():
+        reason = transcript_termination(transcript)
+    if exception is not None and reason != REFILL_BREAKER:
+        raise ValueError(f"Harbor exception lacks matching agent termination: {path}")
+    if reason is not None and trial.get("reward_valid") is not True:
+        raise ValueError(f"Harbor termination lacks a valid verifier reward: {path}")
+    return reason
+
+
 def check_harbor(trial, path, task, record, generation, trial_ids):
-    if trial.get("exception_info") is not None:
-        raise ValueError(f"Harbor trial reported an exception: {path}")
     if (
         "exception_info" not in trial
         or not isinstance(trial.get("finished_at"), str)
@@ -207,6 +292,9 @@ def check_harbor(trial, path, task, record, generation, trial_ids):
         raise ValueError(f"Harbor trial did not record completion: {path}")
     if trial.get("reward_valid", True) is not True:
         raise ValueError(f"Harbor trial reported an invalid reward: {path}")
+    termination = harbor_termination(trial, path)
+    if record.get("agent_termination") is not None and record["agent_termination"] != termination:
+        raise ValueError(f"Harbor verifier and agent termination evidence disagree: {path}")
     slug_name = slug(task)
     if trial.get("task_name") not in (slug_name, f"zai-org/{slug_name}"):
         raise ValueError(f"Harbor task name does not match metrics: {path}")
@@ -247,6 +335,7 @@ def check_harbor(trial, path, task, record, generation, trial_ids):
         or not math.isclose(reward, task_reward(record), rel_tol=0, abs_tol=1e-9)
     ):
         raise ValueError(f"Harbor reward differs from verifier metrics: {path}")
+    return termination
 
 
 def load_run(
@@ -289,8 +378,9 @@ def load_run(
         root_receipt = evidence_json(native_root_receipt, root)
         root_run_id = check_native(root_receipt, expected, manifest, generation, trial_ids, formal)
     if side == "harbor":
-        if next(root.glob("*/exception.txt"), None) is not None:
-            raise ValueError(f"Harbor run contains a trial exception: {root}")
+        for marker in root.glob("*/exception.txt"):
+            if not marker.with_name("result.json").is_file():
+                raise ValueError(f"Unmatched Harbor trial exception file: {marker}")
         for result in root.glob("*/result.json"):
             if not (result.parent / "verifier" / "metrics.json").is_file():
                 raise ValueError(f"Harbor trial has no verifier metrics: {result}")
@@ -345,7 +435,7 @@ def load_run(
                     )
         else:
             result = path.parent.parent / "result.json"
-            check_harbor(
+            termination = check_harbor(
                 evidence_json(result, root),
                 result,
                 expected[task_id],
@@ -353,6 +443,8 @@ def load_run(
                 generation,
                 trial_ids,
             )
+            if termination is not None:
+                record["agent_termination"] = termination
         records[task_id] = record
     if sessions:
         raise ValueError(f"Unexpected unpaired native session evidence: {min(sessions)}")
@@ -433,6 +525,33 @@ def diagnostics(tasks, levels, failures):
     }
 
 
+def termination_diagnostics(runs, task_results):
+    """Separate the MSE contributions of affected and unaffected tasks, keeping all pairs."""
+    stops = {
+        side: [
+            {
+                key: row["agent_termination"]
+                for key, row in run.items()
+                if row.get("agent_termination")
+            }
+            for run in side_runs
+        ]
+        for side, side_runs in runs.items()
+    }
+    affected = {key for rounds in stops.values() for group in rounds for key in group}
+    breakdown = {}
+    for name, ids in (
+        ("with_agent_stop", affected),
+        ("without_agent_stop", task_results.keys() - affected),
+    ):
+        gaps = [task_results[key]["score"]["harbor_minus_original"] ** 2 for key in sorted(ids)]
+        breakdown[name] = {
+            "tasks": len(ids),
+            "mse_contribution": math.fsum(gaps) / len(task_results),
+        }
+    return stops, breakdown
+
+
 def summarize(split, original_dirs, harbor_dirs, manifest):
     if split not in ("pilot", "parity"):
         raise ValueError("Expected pilot or parity split")
@@ -502,6 +621,7 @@ def summarize(split, original_dirs, harbor_dirs, manifest):
             },
         }
     mse = fmean(task["score"]["harbor_minus_original"] ** 2 for task in task_results.values())
+    stops, breakdown = termination_diagnostics(runs, task_results)
     failures = {
         side: [
             sorted(key for key, row in run.items() if row["status"] == "deployment_failed")
@@ -526,7 +646,11 @@ def summarize(split, original_dirs, harbor_dirs, manifest):
         "levels": levels,
         "tasks": task_results,
         "deployment_failures": failures,
-        "diagnostics": diagnostics(task_results, levels, failures),
+        "agent_terminations": stops,
+        "diagnostics": {
+            **diagnostics(task_results, levels, failures),
+            "task_mean_mse_by_agent_stop": breakdown,
+        },
     }
 
 

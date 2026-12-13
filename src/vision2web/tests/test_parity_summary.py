@@ -230,6 +230,161 @@ def test_reject_failed_trial_stale_metric_and_duplicate_attempt(tmp_path, manife
         summary.load_run("harbor", harbor, expected, manifest)
 
 
+REFILL = {
+    "type": "result",
+    "subtype": "success",
+    "is_error": True,
+    "terminal_reason": "rapid_refill_breaker",
+    "api_error_status": None,
+}
+SCORED_EXIT = {
+    "exception_type": "NonZeroAgentExitCodeError",
+    "policy": {"should_grade": True, "has_valid_reward": True, "should_retry": False},
+    "exception_traceback": "synthetic traceback from the fixture\n",
+}
+
+
+def write_transcript(trial, events):
+    transcript = trial / "agent/claude-code.txt"
+    transcript.parent.mkdir(exist_ok=True)
+    transcript.write_text("".join(json.dumps(event) + "\n" for event in events))
+    return transcript
+
+
+def test_paired_breaker_reports_deployed_scores_and_valid_deployment_failures(tmp_path, manifest):
+    originals = [
+        write_run(tmp_path / f"o{i}", "original", manifest["tasks"], 0.5) for i in range(2)
+    ]
+    harbors = [write_run(tmp_path / f"h{i}", "harbor", manifest["tasks"], 0.5) for i in range(2)]
+    task_id = "frontend/input"
+    edit(
+        originals[0] / "metrics" / task_id / "metrics.json",
+        agent_termination="rapid_refill_breaker",
+    )
+    for i, harbor in enumerate(harbors):
+        trial = harbor / "frontend-input"
+        write_transcript(trial, [{"type": "assistant"}, REFILL])
+        if i == 0:
+            edit(
+                trial / "result.json",
+                exception_info=SCORED_EXIT,
+                verifier_result={"rewards": {"reward": 0}},
+            )
+            (trial / "exception.txt").write_text(SCORED_EXIT["exception_traceback"])
+            edit(
+                trial / "verifier/metrics.json",
+                status="deployment_failed",
+                success=False,
+                prototypes={"page0": 0},
+                function={"workflow_0:test_case_0": 0},
+            )
+        # A process returning 0 can carry the same terminal error without a Harbor exception.
+    report = summary.summarize("parity", originals, harbors, manifest)
+    expected = {task_id: "rapid_refill_breaker"}
+    assert report["agent_terminations"] == {
+        "original": [expected, {}],
+        "harbor": [expected, expected],
+    }
+    assert report["deployment_failures"] == {"original": [[], []], "harbor": [[task_id], []]}
+    assert report["tasks"][task_id]["score"]["harbor"]["runs"] == [0, 0.75]
+    breakdown = report["diagnostics"]["task_mean_mse_by_agent_stop"]
+    assert breakdown["with_agent_stop"] == {"tasks": 1, "mse_contribution": 0.375**2 / 4}
+    assert breakdown["without_agent_stop"] == {"tasks": 3, "mse_contribution": 0}
+    assert sum(row["mse_contribution"] for row in breakdown.values()) == report["task_mean_mse"]
+
+
+@pytest.mark.parametrize(
+    "exception",
+    [
+        {**SCORED_EXIT, "exception_type": "ContextWindowExceededError"},
+        {**SCORED_EXIT, "exception_type": "ApiConnectionClosedError"},
+        {**SCORED_EXIT, "policy_override": {}},
+        {**SCORED_EXIT, "policy": {**SCORED_EXIT["policy"], "should_retry": 0}},
+        {**SCORED_EXIT, "policy": {**SCORED_EXIT["policy"], "has_valid_reward": False}},
+        {**SCORED_EXIT, "policy": {**SCORED_EXIT["policy"], "extra_field": True}},
+        {"exception_type": "NonZeroAgentExitCodeError"},
+    ],
+)
+def test_harbor_breaker_needs_precise_unmodified_policy(tmp_path, manifest, exception):
+    harbor = write_run(tmp_path / "h", "harbor", manifest["tasks"], 0.5)
+    trial = harbor / "frontend-input"
+    edit(trial / "result.json", exception_info=exception)
+    write_transcript(trial, [REFILL])
+    with pytest.raises(ValueError, match="trial reported an exception"):
+        summary.load_run("harbor", harbor, {t["id"]: t for t in manifest["tasks"]}, manifest)
+
+
+@pytest.mark.parametrize(
+    "events",
+    [
+        None,
+        [],
+        [REFILL, REFILL],
+        [{**REFILL, "subtype": "error_during_execution"}],
+        [{**REFILL, "is_error": False}],
+        [{**REFILL, "is_error": 1}],
+        [{**REFILL, "terminal_reason": "unknown"}],
+        [{**REFILL, "api_error_status": 429}],
+        [{k: v for k, v in REFILL.items() if k != "api_error_status"}],
+        [{"type": "error"}, REFILL],
+        [{"type": "result", "subtype": "success", "is_error": False}],
+    ],
+)
+def test_harbor_scored_exception_requires_unambiguous_breaker_stream(tmp_path, manifest, events):
+    harbor = write_run(tmp_path / "h", "harbor", manifest["tasks"], 0.5)
+    trial = harbor / "frontend-input"
+    edit(trial / "result.json", exception_info=SCORED_EXIT)
+    if events is not None:
+        write_transcript(trial, events)
+    with pytest.raises(ValueError, match="Harbor"):
+        summary.load_run("harbor", harbor, {t["id"]: t for t in manifest["tasks"]}, manifest)
+
+
+def test_clean_harbor_receipt_does_not_mask_recorded_stream_errors(tmp_path, manifest):
+    harbor = write_run(tmp_path / "h", "harbor", manifest["tasks"], 0.5)
+    trial = harbor / "frontend-input"
+    expected = {t["id"]: t for t in manifest["tasks"]}
+    healthy = {"type": "result", "subtype": "success", "is_error": False}
+    write_transcript(trial, [healthy])
+    assert (
+        "agent_termination"
+        not in summary.load_run("harbor", harbor, expected, manifest)["frontend/input"]
+    )
+    write_transcript(trial, [{**healthy, "api_error_status": 500}])
+    with pytest.raises(ValueError, match="failed Harbor agent result"):
+        summary.load_run("harbor", harbor, expected, manifest)
+    write_transcript(trial, [REFILL])
+    remove_field(trial / "result.json", "reward_valid")
+    with pytest.raises(ValueError, match="valid verifier reward"):
+        summary.load_run("harbor", harbor, expected, manifest)
+
+
+def test_harbor_breaker_cannot_bypass_marker_or_verifier(tmp_path, manifest):
+    harbor = write_run(tmp_path / "h", "harbor", manifest["tasks"], 0.5)
+    expected = {t["id"]: t for t in manifest["tasks"]}
+    trial = harbor / "frontend-input"
+    marker = trial / "exception.txt"
+    marker.write_text("some other traceback")
+    with pytest.raises(ValueError, match="Unmatched Harbor trial exception file"):
+        summary.load_run("harbor", harbor, expected, manifest)
+    edit(trial / "result.json", exception_info=SCORED_EXIT)
+    write_transcript(trial, [REFILL])
+    with pytest.raises(ValueError, match="Unmatched Harbor trial exception file"):
+        summary.load_run("harbor", harbor, expected, manifest)
+    marker.write_text(SCORED_EXIT["exception_traceback"])
+    edit(trial / "result.json", verifier_result={"rewards": {"reward": 0.01}})
+    with pytest.raises(ValueError, match="differs from verifier metrics"):
+        summary.load_run("harbor", harbor, expected, manifest)
+
+
+def test_harbor_cannot_assert_breaker_in_verifier_metrics_alone(tmp_path, manifest):
+    harbor = write_run(tmp_path / "h", "harbor", manifest["tasks"], 0.5)
+    edit(harbor / "frontend-input/verifier/metrics.json", agent_termination="rapid_refill_breaker")
+    expected = {t["id"]: t for t in manifest["tasks"]}
+    with pytest.raises(ValueError, match="termination evidence disagree"):
+        summary.load_run("harbor", harbor, expected, manifest)
+
+
 def test_duplicate_json_score_is_rejected(tmp_path):
     path = tmp_path / "metrics.json"
     path.write_text('{"function": {"workflow_0:test_case_0": 0, "workflow_0:test_case_0": 1}}')

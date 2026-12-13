@@ -42,6 +42,29 @@ def completed_session(events):
         len(results) == 1
         and results[0].get("subtype") == "success"
         and results[0].get("is_error") is False
+        and results[0].get("api_error_status") is None
+        and results[0].get("terminal_reason") != "rapid_refill_breaker"
+    )
+
+
+def stopped_on_context_refill(result):
+    """Recognize the Claude Code context guard independently of API or transport errors."""
+    terminals = [
+        e
+        for e in result.get("conversation", [])
+        if isinstance(e, dict) and e.get("type") == "result"
+    ]
+    if len(terminals) != 1:
+        return False
+    event = terminals[0]
+    return (
+        result.get("status") == "failed"
+        and result.get("error") == "Claude Code exited with code 1"
+        and event.get("subtype") == "success"
+        and event.get("is_error") is True
+        and event.get("terminal_reason") == "rapid_refill_breaker"
+        and "api_error_status" in event
+        and event["api_error_status"] is None
     )
 
 
@@ -363,19 +386,48 @@ def validate_scores(workspace, workflows, observations):
     return events
 
 
+async def generate_project(inference, project):
+    # The pinned engine logs success even when its final copy returns False.
+    # Require positive confirmation before grading the exported workspace.
+    manager = inference.sandbox_manager
+    copy = manager.copy_from_container
+    transfers = []
+
+    async def checked_copy(*args, **kwargs):
+        ok = await copy(*args, **kwargs)
+        if kwargs.get("container_path") == "/workspace":
+            transfers.append(ok is True)
+        return ok
+
+    manager.copy_from_container = checked_copy
+    try:
+        result = await inference.run_single_project(project)
+    finally:
+        manager.copy_from_container = copy
+    if transfers != [True]:
+        raise TrialFailure("Unconfirmed native workspace transfer", "workspace_transfer")
+    return result
+
+
 async def run_task(
     task_id, project, config, inference, evaluator, analyzer, args, errors, observed
 ):
     level, name = task_id.split("/")
     observed.clear()
     workspace = inference._get_project_workspace(project)
+    stopped = False
     if args.candidate_dir:
         inference._copy_project_files(project, workspace)
         copy_candidate(args.candidate_dir.resolve() / task_id, workspace)
     else:
-        result = await inference.run_single_project(project)
-        if not completed_session(result.get("conversation", [])) or (
-            result.get("status") != "success" and result.get("error") != NO_START
+        result = await generate_project(inference, project)
+        stopped = stopped_on_context_refill(result)
+        if not stopped and (
+            not completed_session(result.get("conversation", []))
+            or (
+                result.get("status") != "success"
+                and (result.get("status") != "failed" or result.get("error") != NO_START)
+            )
         ):
             raise TrialFailure("Native generation did not complete", "workflow_runner")
         if result.get("status") == "success" and not (workspace / "start.sh").is_file():
@@ -427,6 +479,10 @@ async def run_task(
             "FUNCTIONAL_MODEL": config.evaluation.functional_model,
         },
     }
+    if stopped:
+        # Upstream evaluates the final project even after a coding-agent stop.
+        # In particular, an existing start.sh must go through normal deployment.
+        record["agent_termination"] = "rapid_refill_breaker"
     return record
 
 

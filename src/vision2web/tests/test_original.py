@@ -30,8 +30,63 @@ def test_coding_overrides_preserve_upstream_settings_and_match_harbor():
 def test_generation_requires_one_successful_terminal_event():
     ok = {"type": "result", "subtype": "success", "is_error": False}
     assert runner.completed_session([{"type": "assistant"}, ok])
-    for events in ([], [ok, ok], [dict(ok, is_error=True)], [dict(ok, subtype="error")]):
+    for events in (
+        [],
+        [ok, ok],
+        [dict(ok, is_error=True)],
+        [dict(ok, subtype="error")],
+        [dict(ok, api_error_status=429)],
+        [dict(ok, terminal_reason="rapid_refill_breaker")],
+    ):
         assert not runner.completed_session(events)
+
+
+CONTEXT_STOP = {
+    "status": "failed",
+    "error": "Claude Code exited with code 1",
+    "conversation": [
+        {
+            "type": "result",
+            "subtype": "success",
+            "is_error": True,
+            "terminal_reason": "rapid_refill_breaker",
+            "api_error_status": None,
+        }
+    ],
+}
+
+
+def test_context_guard_requires_exact_exit_and_terminal_evidence():
+    assert runner.stopped_on_context_refill(CONTEXT_STOP)
+    event = CONTEXT_STOP["conversation"][0]
+    for fields in (
+        {"status": "success"},
+        {"error": "Claude Code exited with code 2"},
+        {"conversation": []},
+        {"conversation": [event, event]},
+        {"conversation": [dict(event, api_error_status=503)]},
+        {"conversation": [{k: v for k, v in event.items() if k != "api_error_status"}]},
+        {"conversation": [dict(event, terminal_reason="api_error")]},
+        {"conversation": [dict(event, subtype="error")]},
+        {"conversation": [dict(event, is_error=False)]},
+    ):
+        assert not runner.stopped_on_context_refill(CONTEXT_STOP | fields)
+
+
+@pytest.mark.parametrize("copies", [[], [False], [None], [True, True]])
+def test_unconfirmed_export_is_not_a_zero_score(copies):
+    manager = Mock()
+    copy = manager.copy_from_container = AsyncMock(side_effect=copies)
+
+    async def generate(_):
+        for _ in copies:
+            await manager.copy_from_container(container_path="/workspace")
+        return CONTEXT_STOP
+
+    engine = SimpleNamespace(sandbox_manager=manager, run_single_project=generate)
+    with pytest.raises(runner.TrialFailure, match="Unconfirmed native workspace transfer"):
+        asyncio.run(runner.generate_project(engine, Mock()))
+    assert manager.copy_from_container is copy
 
 
 def test_selection_limits_explicit_ids_to_frozen_split():
@@ -122,6 +177,15 @@ def test_trace_scrubbing_before_both_native_writers():
     "generation,has_script,evaluation,expected",
     [
         ({"status": "failed", "error": runner.NO_START}, False, None, "missing_start_script"),
+        (CONTEXT_STOP, False, None, "missing_start_script"),
+        (
+            CONTEXT_STOP,
+            True,
+            {"status": "error", "error": runner.DEPLOY_TIMEOUT},
+            "service_not_ready",
+        ),
+        (CONTEXT_STOP | {"error": "generation unavailable"}, False, None, "failure"),
+        ({"status": "error", "error": runner.NO_START}, False, None, "failure"),
         (
             {"status": "success"},
             True,
@@ -158,7 +222,13 @@ def test_native_failure_classification(tmp_path, generation, has_script, evaluat
         (tmp_path / "start.sh").write_text("exit 0")
     inference = Mock()
     inference._get_project_workspace.return_value = tmp_path
-    inference.run_single_project = AsyncMock(return_value=generation)
+    inference.sandbox_manager.copy_from_container = AsyncMock(return_value=True)
+
+    async def generate(_):
+        await inference.sandbox_manager.copy_from_container(container_path="/workspace")
+        return generation
+
+    inference.run_single_project = generate
     evaluator = Mock()
     evaluator.discover_result_projects.return_value = [{"name": "one"}]
     evaluator.evaluate_single_project = AsyncMock(return_value=evaluation)
@@ -193,6 +263,11 @@ def test_native_failure_classification(tmp_path, generation, has_script, evaluat
             False,
         )
         assert row["prototypes"] == {"desktop": 0}
+        assert evaluator.evaluate_single_project.await_count == int(has_script)
+        if generation == CONTEXT_STOP:
+            assert row["agent_termination"] == "rapid_refill_breaker"
+        else:
+            assert "agent_termination" not in row
 
 
 def test_native_deployment_setup_is_evaluation_only(monkeypatch):
