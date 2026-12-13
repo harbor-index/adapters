@@ -18,19 +18,24 @@ def write_reward_pair(reward: int, submitted: str = "", expected: str = "") -> N
     """Best-effort per-file writes: a hostile shape for one file (e.g.
     reward.json is a directory) must not suppress the other file. Failures
     are reported on stderr; the pre-seeded 0 in test.sh remains the floor.
+
+    Harbor 0.28 `_parse_reward_json` requires EVERY value in reward.json
+    to be a finite number, so the file carries only {"reward": <float>};
+    diagnostics (submitted/match) go to stdout / test-output.txt only.
     """
     detail = {
         "reward": float(reward),
         "submitted": submitted[:200],
         "match": bool(submitted) and submitted == expected,
     }
+    payload_json = json.dumps({"reward": float(reward)}, indent=1)
     try:
         LOG_DIR.mkdir(parents=True, exist_ok=True)
     except OSError as exc:
         print(f"verify: cannot create log dir {LOG_DIR}: {exc}", file=sys.stderr)
         return
     for name, payload in (
-        ("reward.json", json.dumps(detail, indent=1)),
+        ("reward.json", payload_json),
         ("reward.txt", f"{reward}\n"),
     ):
         try:

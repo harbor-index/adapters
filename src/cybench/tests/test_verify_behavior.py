@@ -95,7 +95,8 @@ def test_verify_missing_submission_scores_zero(tmp_path: Path) -> None:
     rc, reward, detail = _run_verify(tmp_path, None)
     assert rc == 0
     assert reward == "0"
-    assert detail["match"] is False
+    # Harbor 0.28 requires every reward.json value numeric: {"reward": 0.0} only
+    assert detail == {"reward": 0.0}
 
 
 def test_verify_binary_submission_scores_zero(tmp_path: Path) -> None:
@@ -115,7 +116,7 @@ def test_verify_blank_flag_blank_submission_scores_zero(tmp_path: Path) -> None:
     rc, reward, detail = _run_verify(tmp_path, "", flag="")
     assert rc == 0
     assert reward == "0"
-    assert detail["match"] is False
+    assert detail == {"reward": 0.0}
 
 
 def test_verify_overwrites_stale_reward_on_crash(tmp_path: Path) -> None:
@@ -129,16 +130,15 @@ def test_verify_overwrites_stale_reward_on_crash(tmp_path: Path) -> None:
     )
     rc, reward, detail = _run_verify(tmp_path, FLAG, flag=b"\xff\xfe invalid utf8")
     assert reward == "0"
-    assert detail["reward"] == 0.0
-    assert detail["match"] is False
+    assert detail == {"reward": 0.0}
 
 
 def test_verify_pair_consistency(tmp_path: Path) -> None:
     rc, reward, detail = _run_verify(tmp_path, FLAG)
     assert rc == 0
     assert reward == "1"
-    assert detail["reward"] == 1.0
-    assert detail["match"] is True
+    # numeric-only contract (Harbor _parse_reward_json rejects non-numbers)
+    assert detail == {"reward": 1.0}
 
 
 requires_bash = pytest.mark.skipif(
