@@ -445,15 +445,19 @@ def ensure_apt_yes(line: str) -> str:
     parts = re.split(r"(\|\||&&|;)", line)
     out = []
     for part in parts:
-        toks = part.split()
+        if part in ("||", "&&", ";"):
+            out.append(part)
+            continue
+        stripped = part.strip()
+        lead = part[: len(part) - len(part.lstrip())]
+        trail = part[len(part.rstrip()) :]
+        toks = stripped.split()
         if len(toks) >= 2 and toks[0] in ("apt", "apt-get") and "install" in toks:
             idx = toks.index("install")
-            segment = toks[idx + 1:]
+            segment = toks[idx + 1 :]
             if "-y" not in segment and "--yes" not in segment:
                 toks.insert(idx + 1, "-y")
-                part = " ".join(toks)
-            else:
-                part = " ".join(toks)
+            part = lead + " ".join(toks) + trail
         out.append(part)
     return "".join(out)
 
