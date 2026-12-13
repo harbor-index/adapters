@@ -22,7 +22,7 @@ The score for a task is `min(passed / test_case_count, 1)`, where `passed` is pa
 - **Pinned upstream specs**: task prompts, commands, and expected test counts are read from `NL2RepoBench@781a1da`.
 - **Hidden tests stay hidden**: the agent image deletes `/workspace` (where the eval image leaves the pytest suite). The verifier restores those files from `/tests` only after the agent exits, then strips agent-written tests and packaging files the same way the upstream post-processor does.
 - **Oracle from the eval image**: `solution/gold` is the `/project` tree captured from the image layer that copied the reference repository, before that tree was deleted in the published image.
-- **Same metric**: reward written to `/logs/verifier/reward.txt` is the upstream success rate, not a binary pass.
+- **Same metric**: reward written to `/logs/verifier/reward.txt` is the upstream success rate, `min(passed / test_case_count, 1)`. When pytest reports zero failures and the rest of `test_case_count` was skipped, the reward is 1. Those skips are tests the suite itself marks Windows-only. The Linux eval image cannot run them, and the reference repo did not fail them.
 - **Parity split**: `--split parity` regenerates a fixed 10-task subset (10% of 104, evenly spaced over the sorted task list).
 - **No custom Harbor agent**: parity should use OpenHands 0.56, matching the upstream runner. That agent is not reimplemented here.
 
@@ -42,7 +42,8 @@ datasets/nl2repo/
         ├── test.sh
         ├── grade.py
         ├── meta.json           # commands, test count, upstream commit
-        └── hidden/             # tests and packaging restored at verify time
+        ├── hidden/             # tests restored at verify time
+        └── baseline/           # image packaging files restored after the strip
 ```
 
 Adapter code:
@@ -121,7 +122,8 @@ harbor run -p datasets/nl2repo-parity -a openhands -m deepseek/deepseek-v4.1-fla
 - The upstream prompt does not say `/workspace`. This adapter adds one sentence so the agent writes the repo where the eval image and the post-processor expect it. Use that same sentence on the original side if you compare scores.
 - Hidden tests are removed from the agent filesystem. They are not a secret against an agent that can read image history; they are absent from the running container, which matches the upstream split between the OpenHands runtime and the eval image.
 - The oracle is the reference repository baked into the eval image. It is the upstream project the tests were written for, not a fresh solution written for this adapter.
-- Pytest runs as the image's `nonroot` user. The image build does the same. As root, `os.access` checks pass when the tests expect them to fail. `pip install` still runs as root so it can write into the image's site-packages.
+- Pytest runs as the image's `nonroot` user. The image build does the same. As root, `os.access` checks pass when the tests expect them to fail. `pip install` still runs as root so it can write into the image's site-packages. The grader avoids `Path.unlink(missing_ok=...)` because some eval images ship Python older than 3.8.
+- Packaging files (`setup.cfg`, `tox.ini`, `pyproject.toml`, and the rest of the upstream strip list) are deleted from the agent workspace, then the copies captured from the reference tree are restored. That matches the eval image: Docker COPY does not delete a file the agent stopped shipping, so tests still see the image's own config. `autopep8` checks those paths.
 - Some eval images copy in the reference repository (`/project`, `/arguably`, or the image `WORKDIR`) and others copy only the tests. Generation skips a task when the image has no reference tree to use as the oracle. Those tasks are not in the generated set.
 - `aiofiles` and `arguably` scored 1.0 in local oracle checks. A full pass over every generated task is still running. Parity has not been run.
 - Some tasks install heavy Python stacks. Agent timeout is 4 hours and the verifier timeout is 30 minutes, with 2 CPUs, 4 GB RAM, and 20 GB disk.

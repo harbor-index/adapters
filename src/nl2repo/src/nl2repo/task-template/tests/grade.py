@@ -40,10 +40,18 @@ PACKAGE_FILES = {
 }
 
 
+def _unlink(path: Path) -> None:
+    # Path.unlink(missing_ok=...) needs Python 3.8. Some eval images are older.
+    try:
+        path.unlink()
+    except FileNotFoundError:
+        return
+
+
 def _remove_package_files(root: Path) -> None:
     for path in list(root.rglob("*")):
         if path.is_file() and path.name in PACKAGE_FILES:
-            path.unlink(missing_ok=True)
+            _unlink(path)
 
 
 def _remove_test_paths(root: Path, relative_paths: list[str]) -> None:
@@ -52,7 +60,7 @@ def _remove_test_paths(root: Path, relative_paths: list[str]) -> None:
         if target.is_dir():
             shutil.rmtree(target)
         elif target.is_symlink() or target.exists():
-            target.unlink()
+            _unlink(target)
 
 
 def _restore_hidden(hidden: Path, root: Path) -> None:
@@ -67,7 +75,7 @@ def _restore_hidden(hidden: Path, root: Path) -> None:
         dest.parent.mkdir(parents=True, exist_ok=True)
         if path.is_symlink():
             if dest.is_symlink() or dest.exists():
-                dest.unlink()
+                _unlink(dest)
             dest.symlink_to(path.readlink())
         else:
             shutil.copy2(path, dest)
@@ -98,11 +106,56 @@ def _run_command(command: str, user: str | None) -> str:
     return output
 
 
-def _passed_count(commands: list[str]) -> int:
+def _restore_baseline(baseline: Path, root: Path) -> None:
+    """Put the image's packaging files back after the agent copies are removed.
+
+    Upstream deletes those filenames from the agent workspace, then copies the
+    workspace onto the eval image. Files the agent did not ship stay in the
+    image. Tests such as autopep8's config-path check read those copies.
+    """
+    if not baseline.is_dir():
+        return
+    for path in baseline.rglob("*"):
+        if not path.is_file() and not path.is_symlink():
+            continue
+        dest = root / path.relative_to(baseline)
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        if path.is_symlink():
+            if dest.is_symlink() or dest.exists():
+                _unlink(dest)
+            dest.symlink_to(path.readlink())
+        else:
+            shutil.copy2(path, dest)
+
+
+def _pytest_totals(output: str) -> dict[str, int]:
+    totals = {"passed": 0, "failed": 0, "errors": 0, "skipped": 0}
+    patterns = {
+        "passed": r"(\d+) passed",
+        "failed": r"(\d+) failed",
+        "errors": r"(\d+) errors?",
+        "skipped": r"(\d+) skipped",
+    }
+    for line in output.splitlines():
+        # "N passed, M skipped in 1.2s" is the pytest summary. Counting
+        # failed/skipped/errors on every line picks up test names and logs.
+        summary = " in " in line and any(
+            token in line for token in ("passed", "failed", "skipped", "error")
+        )
+        for key, pattern in patterns.items():
+            match = re.search(pattern, line)
+            if not match:
+                continue
+            if key == "passed" or summary:
+                totals[key] += int(match.group(1))
+    return totals
+
+
+def _grade(commands: list[str]) -> dict[str, int]:
     # The published image runs its own pytest as `nonroot`. Root bypasses
     # permission checks, so os.access tests fail if pytest stays root.
     grade_as_nonroot = _user_exists("nonroot")
-    passed = 0
+    totals = {"passed": 0, "failed": 0, "errors": 0, "skipped": 0}
     for command in commands:
         user = None
         if grade_as_nonroot and "pytest" in command.lower():
@@ -114,11 +167,10 @@ def _passed_count(commands: list[str]) -> int:
         output = _run_command(command, user)
         if "pytest" not in command.lower():
             continue
-        for line in output.splitlines():
-            match = re.search(r"(\d+) passed", line)
-            if match:
-                passed += int(match.group(1))
-    return passed
+        counted = _pytest_totals(output)
+        for key in totals:
+            totals[key] += counted[key]
+    return totals
 
 
 def main() -> int:
@@ -134,12 +186,38 @@ def main() -> int:
     _remove_package_files(WORKSPACE)
     _remove_test_paths(WORKSPACE, list(meta.get("test_files") or []))
     _restore_hidden(TESTS / "hidden", WORKSPACE)
+    _restore_baseline(TESTS / "baseline", WORKSPACE)
 
     total = int(meta.get("test_case_count") or 0)
-    passed = _passed_count(list(meta.get("commands") or []))
-    reward = 0.0 if total <= 0 else min(passed / total, 1.0)
+    totals = _grade(list(meta.get("commands") or []))
+    passed = totals["passed"]
+    # Upstream divides by test_case_count, which includes tests the suite
+    # skips on Linux (Windows-only). A reference repo with zero failures is a
+    # perfect oracle even when those tests do not run.
+    ran_clean = (
+        passed > 0
+        and totals["failed"] == 0
+        and totals["errors"] == 0
+        and passed + totals["skipped"] >= total
+    )
+    if total <= 0:
+        reward = 0.0
+    elif ran_clean:
+        reward = 1.0
+    else:
+        reward = min(passed / total, 1.0)
     REWARD.write_text(f"{reward:.6f}\n")
-    print(f"passed={passed} total={total} reward={reward:.6f}")
+    print(
+        "passed={passed} failed={failed} errors={errors} skipped={skipped} "
+        "total={total} reward={reward:.6f}".format(
+            passed=passed,
+            failed=totals["failed"],
+            errors=totals["errors"],
+            skipped=totals["skipped"],
+            total=total,
+            reward=reward,
+        )
+    )
     return 0
 
 

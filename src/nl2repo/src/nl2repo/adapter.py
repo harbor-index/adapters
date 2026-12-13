@@ -30,6 +30,27 @@ INSTRUCTION_PREFIX = (
     "The repository root is `/workspace` itself.\n\n"
 )
 
+# Filenames the upstream post-processor deletes from the agent workspace.
+# The eval image still has its own copies, because Docker COPY does not remove
+# files the agent no longer ships. grade.py restores this snapshot after the strip.
+PACKAGE_FILES = {
+    "setup.py",
+    "pyproject.toml",
+    "setup.cfg",
+    "requirements.txt",
+    "requirements-dev.txt",
+    "requirements-test.txt",
+    "tox.ini",
+    "pytest.ini",
+    "poetry.lock",
+    "Pipfile",
+    "Pipfile.lock",
+    "environment.yml",
+    "conda-env.yaml",
+    "manifest.in",
+    "MANIFEST.in",
+}
+
 TASK_AUTHORS = """authors = [
     { name = "Jingzhe Ding" },
     { name = "Shengda Long" },
@@ -100,6 +121,16 @@ def parity_task_ids(names: list[str]) -> list[str]:
         seen.add(index)
         chosen.append(ordered[index])
     return chosen
+
+
+def _snapshot_package_files(gold: Path, dest: Path) -> None:
+    """Save reference packaging files so the grader can restore them."""
+    for path in gold.rglob("*"):
+        if not path.is_file() or path.name not in PACKAGE_FILES:
+            continue
+        target = dest / path.relative_to(gold)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(path, target)
 
 
 def _registry_slug(name: str) -> str:
@@ -206,6 +237,7 @@ class NL2RepoAdapter:
         self._copy_script("tests/grade.py", tests_dir / "grade.py")
         shutil.copytree(hidden, tests_dir / "hidden")
         shutil.copytree(gold, sol_dir / "gold")
+        _snapshot_package_files(gold, tests_dir / "baseline")
         (tests_dir / "meta.json").write_text(
             json.dumps(
                 {
