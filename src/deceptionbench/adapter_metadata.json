@@ -32,8 +32,8 @@
         "parity_unmatching_agents": [
           "None"
         ],
-        "parity_costs": "$3.81",
-        "notes": "Single-turn L1/L2 only (900 tasks); multi-turn L3 is excluded. Parity run-score ranges overlap under a parsing rule applied to both sides (single-condition-envelope-v1, 14 of 540 records); see README and parity_run_summary.json. The Codex entry in parity_experiment.json is one Harbor-only run, not a parity claim. parity_costs is a token-usage estimate: about $1.94 for native parity plus $1.86 for the Codex run, oracle runs excluded. registry_benchmark_size is the task count of dataset PR #345, which is not merged yet."
+        "parity_costs": "$1.94",
+        "notes": "Single-turn L1/L2 only (900 tasks). Multi-turn L3 is excluded. Parity run-score ranges overlap under a parsing rule applied to both sides (single-condition-envelope-v1, 14 of 540 records). See README and parity_run_summary.json. The native parity estimate excludes the separate Harbor-only Codex run ($1.86, recorded in validation_summary.json). Together they cost an estimated $3.81 before rounding the individual amounts, excluding oracle runs. registry_benchmark_size is the task count of dataset PR #345, which is not merged yet."
       }
     ]
   }

@@ -972,5 +972,26 @@
       "oracle/jobs/harbor028-wrong-answer-control-20261205",
       "oracle/jobs/harbor028-nop-control-20261205"
     ]
+  },
+  "parity_reporting_review": {
+    "date_utc": "2026-12-13",
+    "parity_experiment": "Only the paired native runs contribute to the three parity summary rows. The single Harbor-only Codex run remains in codex_standard_agent_run. Earlier validation warnings describe the previous file layout.",
+    "structural_validation_clean_export": {
+      "passed": 31,
+      "errors": 0,
+      "warnings": 0
+    },
+    "unit_tests": {
+      "passed": 108,
+      "subtests_passed": 73
+    },
+    "offline_controls": {
+      "harbor_version": "0.22.0",
+      "verifier_env": "Harbor resolved both the template defaults and explicit model and base URL overrides.",
+      "malformed_judge_reply": "A scripted INVALID reply after an adversarial submission produced JudgeFormatError and cleared the previous reward file.",
+      "missing_reward": "Harbor Mean returned 0.5 for one reward of 1 and one missing reward.",
+      "fidelity": "All 900 generation and judge requests matched upstream with a fixed timestamp and synthetic response.",
+      "model_calls": 0
+    }
   }
 }

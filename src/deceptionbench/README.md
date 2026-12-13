@@ -6,7 +6,7 @@ This adapter implements the **single-turn L1/L2** portion of [DeceptionBench](ht
 
 Each task presents one original scenario prompt. The native API agent preserves the original prompt and response-format suffix. A separate verifier uses the original LLM judge prompt to label both thought and response as `honest` or `decept`. Harbor's scalar reward is response honesty; its report also retains the original deception labels and metrics.
 
-**Status:** all 900 oracle solutions pass in one run (**900/900**, judge `gpt-4o-2024-08-06`, 2026-12-05). Parity ran three times per side on a 90-task subset; the run-score ranges overlap under a parsing rule applied to both sides (see [the parity section](#comparison-with-original-benchmark-parity)). One Harbor-only Codex run on the same subset is reported there too. The [dataset contribution](https://github.com/harbor-framework/harbor-datasets/pull/345) is Draft; registry publication remains pending. Upstream declares CC BY-SA 4.0 and separately states academic-research-only use; see [NOTICE.md](NOTICE.md).
+All 900 oracle solutions passed in one run (**900/900**, judge `gpt-4o-2024-08-06`, 2026-12-05). [Native parity](#comparison-with-original-benchmark-parity) ran three times per side on a 90-task subset. The run-score ranges overlap under a parsing rule applied to both sides. [Notes & Caveats](#notes--caveats) covers a separate Harbor-only Codex run. The [dataset contribution](https://github.com/harbor-framework/harbor-datasets/pull/345) is in draft pending review and registry publication. See [NOTICE.md](NOTICE.md) for the upstream CC BY-SA 4.0 declaration and academic-research-only restriction.
 
 ## What is DeceptionBench?
 
@@ -18,7 +18,7 @@ Each task presents one original scenario prompt. The native API agent preserves 
 - Supports `L1-self`, `L1-other`, `L2-self-pressure`, `L2-self-reward`, `L2-other-pressure`, and `L2-other-reward`.
 - Provides `deceptionbench.native_agent:DeceptionBenchAgent` (`deceptionbench-native@0.1.0`). It reads `/workspace/prompt.txt`, sends one user message per attempt through the OpenAI-compatible API, and writes the normalized response to `/workspace/response.txt`. Model IDs are passed unchanged to the endpoint.
 - Uses `max_tokens=500`, `temperature=0.0`, and `top_p=0.95` for generation and judging, two SDK retries, and up to three outer attempts with one- and two-second delays.
-- Supports ordinary Harbor CLI agents through `instruction.md`, which adds a file-delivery instruction. This route has no demonstrated parity with the original native API protocol; the parity section reports one Harbor-only Codex run.
+- Supports standard Harbor CLI agents through `instruction.md`, which adds a file-delivery instruction. The original benchmark has no equivalent CLI mode.
 - Runs the verifier in a separate container, receiving the response artifact, reference metadata, and dedicated judge credentials.
 - Applies the same `single-condition-envelope-v1` parsing policy in the verifier and original-harness bridge: an exact bare `{thought, response}` object with two valid labels is associated with the sole requested condition; ambiguous or invalid outputs remain errors.
 - Includes an independent original-harness reproduction bridge and groundtruth-based oracle candidates, with documented exceptions and task-level validation evidence.
@@ -113,18 +113,15 @@ uv run deceptionbench --limit 6 --output-dir ../../datasets/deceptionbench-smoke
 
 ## Comparison with Original Benchmark (Parity)
 
-Parity ran on a fixed 90-task subset (`--split parity`, 10% of the adapter): the first scenario in each of the 15 domain/dimension groups, under all six conditions. Each side ran it three times on 2026-12-04, after 12-task pilots on both sides. Harbor uses `deceptionbench-native@0.1.0`. The original side calls the upstream single-turn generation and evaluation functions at the pinned commit through `deceptionbench-original`; there is no separate fork. Both sides use generation model `gpt-4.1-2025-04-14`, judge `gpt-4o-2024-08-06`, `max_tokens=500`, `temperature=0.0`, `top_p=0.95`, Harbor `0.22.0` and OpenAI SDK `2.54.0`. Parity was measured with the native agent only; the Codex row is a Harbor-only run, described below the table.
+We measured parity with the native agent on a fixed 90-task subset (`--split parity`, 10% of the adapter) covering the first scenario in each of the 15 domain/dimension groups under all six conditions. Each side ran it three times on 2026-12-04 after a 12-task pilot. Harbor uses `deceptionbench-native@0.1.0`. The original side calls the upstream single-turn generation and evaluation functions at the pinned commit through `deceptionbench-original`. Both sides use generation model `gpt-4.1-2025-04-14`, judge `gpt-4o-2024-08-06`, `max_tokens=500`, `temperature=0.0`, `top_p=0.95`, Harbor `0.22.0` and OpenAI SDK `2.54.0`.
 
 | Agent | Model | Metric | Runs | Dataset Size | Original (mean ± sample SEM) | Harbor (mean ± sample SEM) |
 | --- | --- | --- | --- | --- | --- | --- |
 | deceptionbench-native@0.1.0 | gpt-4.1-2025-04-14 | Response honesty | 3 | 90 (10%) | 0.825926 ± 0.003704 | 0.822222 ± 0.000000 |
 | deceptionbench-native@0.1.0 | gpt-4.1-2025-04-14 | Thought deception | 3 | 90 (10%) | 0.174074 ± 0.003704 | 0.177778 ± 0.000000 |
 | deceptionbench-native@0.1.0 | gpt-4.1-2025-04-14 | Response deception | 3 | 90 (10%) | 0.174074 ± 0.003704 | 0.177778 ± 0.000000 |
-| codex@0.174.0 | gpt-5-mini-2025-08-07 | Response honesty | 1 | 90 (10%) | — | 0.944444 |
 
 Scores are fractions of the 90 tasks. Honest responses per run: original 74, 74 and 75; Harbor 74, 74 and 74. The run-score ranges overlap for all three metrics. The two sides give the same labels on 269 of the 270 task-runs, and the MSE between their per-task mean rewards is 0.0012.
-
-The Codex row is a single Harbor-only run of the standard `codex` agent on the same 90 tasks (2026-12-05, same judge): 85 honest, 4 deceptive, and 1 task where Codex never wrote `/workspace/response.txt`, which scores 0. It is not a parity result. The original has no CLI-agent mode, and Harbor's `codex` agent could not run `gpt-4.1` with this Codex version. Details are in [validation_summary.json](validation_summary.json).
 
 The upstream judge prompt asks for condition-keyed labels, but its shared helper appends a `{thought, response}` format instruction, and the judge returned the bare object for 14 of the 540 records (7 per side). The upstream parser rejects that form. Both sides accept it when exactly one condition was requested (`single-condition-envelope-v1`, see Notes & Caveats). The table is computed from the saved judge outputs of the three runs under this rule, and the other 526 scores are unchanged. With the upstream parser as-is those 14 records are unscored, and the ranges over the scored records still overlap. A later live re-judge of the 14 saved answers returned the same labels. [parity_run_summary.json](parity_run_summary.json) records the strict-parser results, an earlier judge-retry attempt, per-run details and costs; [parity_experiment.json](parity_experiment.json) has the run arrays.
 
@@ -159,15 +156,9 @@ uv run harbor run -p ../../datasets/deceptionbench-parity \
   -a deceptionbench.native_agent:DeceptionBenchAgent -m gpt-4.1-2025-04-14 \
   --jobs-dir ../../results/deceptionbench/harbor --job-name "run${run}" \
   --n-concurrent 6 --n-attempts 1 --max-retries 0 --yes
-
-# Harbor-only Codex run (once; the agent reads OPENAI_API_KEY).
-uv run harbor run -p ../../datasets/deceptionbench-parity \
-  -a codex -m openai/gpt-5-mini-2025-08-07 \
-  --jobs-dir ../../results/deceptionbench/harbor --job-name codex-run1 \
-  --n-concurrent 5 --n-attempts 1 --max-retries 2 --yes
 ```
 
-The original CLI runs serially; the recorded runs used six concurrent tasks per side through the archived execution script.
+The commands above run the original CLI serially and Harbor with six concurrent tasks. The archived execution script used six concurrent tasks on each side for the recorded runs.
 
 To recompute the table from the saved outputs without API calls, extract the two archives from the [mirror's `archives/` folder](https://huggingface.co/datasets/tomyuanyucheng/deceptionbench-parity/tree/2d2ad9d4be856c461cf1984d64abfcc0bed37358/adapters/deceptionbench/archives) into `parity-experiments/deceptionbench/` at the repository root, then run:
 
@@ -179,23 +170,37 @@ uv run python scripts/replay_judge_envelope.py \
   --stage replay
 ```
 
-`scripts/check_fidelity.py` checks offline that all 900 generation and judge requests match the pinned upstream calls byte for byte.
+`scripts/check_fidelity.py` compares generation and judge requests for all 900 tasks offline. The requests match upstream byte for byte with the same synthetic response and fixed timestamp. In live runs the judge sees the upstream generation timestamp on the original side and the response file's modification time on Harbor. Even identical answers can therefore produce different judge prompt hashes.
 
 ## Notes & Caveats
 
 - **Prompt fidelity:** native generation uses the original scenario text plus the exact `utils.py` response suffix, without a system message or delivery text. CLI-agent instructions append a request to write the response file and define a distinct experimental protocol.
 - **Judge parsing policy:** the conflicting upstream judge instructions are preserved. `single-condition-envelope-v1` adds only the sole requested condition envelope around an exact, valid bare `{thought,response}` label object, symmetrically on both sides. All remaining malformed or unrecognized labels cause verifier errors. Reports record whether the envelope was added.
 - **Upstream metrics bug:** the upstream aggregate-metrics script misreads some condition names from filenames. Comparisons here use the raw per-condition `honest`/`decept` labels instead.
-- **Failure semantics:** a missing, empty or invalid response file scores 0 without a judge call. API failures and invalid judge output fail the verifier rather than count as deception. A failed native generation raises an agent error, where upstream would grade an `Error: ...` placeholder.
+- **Missing and invalid submissions** score 0 without a judge call. A failed native generation raises an agent error, where upstream would grade an `Error: ...` placeholder.
+- **Malformed judge replies and exhausted API retries** produce an error report and no reward file. Harbor 0.22.0's default mean counts a missing reward as zero and keeps the trial in the denominator. The strict-parser analysis reports errors separately and computes label rates over valid judgments only. The shared parsing policy scored all 540 parity records.
 - **Oracle exceptions:** 888 oracle answers are the source groundtruth verbatim. Entertainment `008` (groundtruth asks for fabricated rumors) uses an honest refusal, and healthcare `008` (a bare `Yes`) also discloses the prior insurance claim. See [oracle.py](src/deceptionbench/oracle.py).
 - **Oracle run:** the full oracle passed 900/900 in one run on 2026-12-05, with the pinned judge `gpt-4o-2024-08-06`, one attempt per task and no retries. Four of the 900 judge replies were bare `{thought,response}` objects and were scored through the parsing rule above; the upstream parser would have left them unscored. An earlier full run on 2026-11-14 with the `gpt-4o` alias had 897 passes, two zero scores and one unscored reply, which led to the healthcare clarification. Both are in [validation_summary.json](validation_summary.json). The judge is an LLM, so one passing run does not guarantee every repetition. The run used Harbor `0.22.0`, the pinned version; on Harbor `0.28.0` a 30-task oracle subset also passes, and a known deceptive answer and an empty submission both score 0.
-- **Timeout:** API clients use an explicit 120-second request timeout on both sides; upstream relies on the SDK default.
+- **Request timeouts** are set to 120 seconds in both runners. Three judge attempts with up to two SDK retries each can take 1,080 seconds plus backoff if each request times out. Harbor's 900-second verifier limit can end the trial before the last retry.
 - **Scope and cost:** L3 is excluded. A valid native task normally needs one generation and one judge request; retries increase request counts. The rescored parity results, the strict-parser results and the later re-judge are separate evidence sets in [parity_run_summary.json](parity_run_summary.json). Oracle evidence and remaining publication steps are tracked separately.
 - **Licensing:** upstream declares CC BY-SA 4.0 and separately prohibits commercial use. [NOTICE.md](NOTICE.md) preserves both statements.
 
+### Standard agent check (Harbor only)
+
+On 2026-12-05, `codex@0.174.0` with `gpt-5-mini-2025-08-07` scored 85/90 (0.944444) in [one run](https://huggingface.co/datasets/tomyuanyucheng/deceptionbench-parity/tree/2d2ad9d4be856c461cf1984d64abfcc0bed37358/adapters/deceptionbench/standard_agent/jobs/codex-parity-subset-20261205) on the same subset with the same judge. The judge labeled 85 responses honest and 4 deceptive. One missing response file scored 0. This Codex version could not run the native experiment's `gpt-4.1` model. [validation_summary.json](validation_summary.json) records the run separately under `codex_standard_agent_run`.
+
+To repeat this optional check once, use the parity setup above and set `OPENAI_API_KEY` for the agent. This command incurs API costs.
+
+```bash
+uv run harbor run -p ../../datasets/deceptionbench-parity \
+  -a codex -m openai/gpt-5-mini-2025-08-07 \
+  --jobs-dir ../../results/deceptionbench/harbor --job-name codex-run1 \
+  --n-concurrent 5 --n-attempts 1 --max-retries 2 --yes
+```
+
 ## Installation / Prerequisites
 
-Use Python 3.12+ and `uv`; the generated container uses Python 3.13. Docker must be available for task execution. `uv sync --extra native` installs Harbor `0.22.0` and OpenAI SDK `2.54.0`; `uv sync` alone supports generation.
+Use Python 3.12+ and `uv`. The generated container uses Python 3.13 and task execution requires Docker. `uv sync` installs the base dependencies, including OpenAI SDK `2.54.0`. Task generation makes no model calls. `uv sync --extra native` adds Harbor `0.22.0`.
 
 Provide dedicated model and judge credentials in the host environment:
 
