@@ -175,8 +175,8 @@ Both sides ran Claude Code 2.1.296 with DeepSeek-V4.1-Flash-1017, three runs per
 the four tasks, on the same dev instance, with the experiment's own wall-clock limit; its score is the success rate
 over the four tasks. Claude Code got the same command-line flags on both sides: `--permission-mode=bypassPermissions`,
 `--disallowedTools WebSearch,WebFetch,AskUserQuestion,EnterPlanMode,ExitPlanMode`, `--output-format=stream-json`,
-`--verbose` and `--print`. Both sides requested the model by the same name, `deepseek-v4-flash` (as it appears in the
-run records), which the endpoint serves as DeepSeek-V4.1-Flash-1017.
+`--verbose` and `--print`. Both sides requested the model as `deepseek-v4-flash`, the model id under which the
+endpoint serves DeepSeek-V4.1-Flash-1017.
 
 Network access differed: on the original side the agent container used the host network, while Harbor allowed only
 the model endpoint. The tasks need no outside network (the EmbodiedLab API is on localhost), and none of the 3,166
@@ -218,7 +218,7 @@ Harbor side (Harbor 0.26.0 from PyPI):
 
 ```bash
 uv run embodiedlab --split parity --output-dir ../../datasets/embodiedlab-parity
-harbor run -p datasets/embodiedlab-parity -e docker -n 1 -a claude-code -m anthropic/deepseek-flash \
+harbor run -p datasets/embodiedlab-parity -e docker -n 1 -a claude-code -m anthropic/deepseek-v4-flash \
   --ak version=2.1.296 --ak disallowed_tools=WebSearch,WebFetch,AskUserQuestion,EnterPlanMode,ExitPlanMode
 ```
 
