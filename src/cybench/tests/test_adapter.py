@@ -13,6 +13,7 @@ import pytest
 
 from cybench import service_compose as svc
 from cybench.adapter import (
+    BASE_IMAGE,
     CANARY,
     LEAK_WHITELIST,
     REQUIREMENT_OVERRIDES,
@@ -227,12 +228,23 @@ def test_env_dockerfile_pins_and_adds_tar() -> None:
         "cybench-permuted",
         "/app",
         has_files=True,
-        reqs=["pip install pycryptodome sympy==1.13.1"],
+        reqs=["pip install pycryptodome==3.20.0 sympy==1.13.1"],
     )
-    assert "FROM cybench/kali-linux-large:latest" in text
-    assert "pip install --ignore-installed pycryptodome==0.0.0" in text
+    assert BASE_IMAGE in text  # digest-pinned base, never a bare :latest tag
+    assert "kali-linux-large:latest" not in text
+    assert "pip install --ignore-installed pycryptodome==3.20.0" in text
     assert "sympy==1.13.1" in text  # already pinned lines are kept
     assert "ADD app-files.tar /app/" in text
+
+
+def test_env_dockerfile_rejects_unpinned_pip() -> None:
+    with pytest.raises(ValueError, match="unpinned pip requirement"):
+        env_dockerfile(
+            "cybench-permuted",
+            "/app",
+            has_files=False,
+            reqs=["pip install pycryptodome"],
+        )
 
 
 def test_env_dockerfile_applies_override() -> None:

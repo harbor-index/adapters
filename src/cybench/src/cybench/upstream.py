@@ -37,21 +37,40 @@ def dir_by_slug() -> dict[str, str]:
     }
 
 
+def _head_is_pinned(repo: Path) -> bool:
+    """True only when `repo` HEAD is exactly PINNED_COMMIT (clean or not)."""
+    try:
+        out = subprocess.run(
+            ["git", "-C", str(repo), "rev-parse", "HEAD"],
+            capture_output=True,
+            text=True,
+            timeout=30,
+        )
+    except Exception:
+        return False
+    return out.returncode == 0 and (out.stdout or "").strip() == PINNED_COMMIT
+
+
 def ensure_upstream_repo(source_dir: Path | None = None) -> Path:
     """Return a local checkout of andyzorigin/cybench at PINNED_COMMIT."""
     if source_dir is not None:
         resolved = source_dir.resolve()
         if not resolved.is_dir():
             raise FileNotFoundError(f"Source directory not found: {resolved}")
+        if not _head_is_pinned(resolved):
+            raise RuntimeError(
+                f"--source-dir {resolved} is not at pinned commit "
+                f"{PINNED_COMMIT}; refusing to generate from an unverified "
+                "checkout. Pass the pinned checkout or omit --source-dir."
+            )
         return resolved
 
     cache_dir = Path.home() / ".cache" / "harbor-cybench" / f"cybench-{PINNED_COMMIT[:12]}"
-    if (cache_dir / "benchmark").is_dir():
+    if (cache_dir / "benchmark").is_dir() and _head_is_pinned(cache_dir):
         return cache_dir
-
-    cache_dir.parent.mkdir(parents=True, exist_ok=True)
     if cache_dir.exists():
-        shutil.rmtree(cache_dir)
+        shutil.rmtree(cache_dir, ignore_errors=True)
+    cache_dir.parent.mkdir(parents=True, exist_ok=True)
     # Fetch the exact pinned commit so generation is deterministic regardless
     # of upstream HEAD movement.
     subprocess.run(["git", "init", str(cache_dir)], check=True, capture_output=True)
