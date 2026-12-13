@@ -15,6 +15,7 @@ import shutil
 import sys
 import tempfile
 from pathlib import Path
+from types import SimpleNamespace
 from uuid import uuid4
 
 ADAPTER = Path(__file__).resolve().parents[1]
@@ -217,7 +218,7 @@ chown -hR website:website .
 chown root:root .
 chmod 1777 .
 rm -rf -- test_results .playwright-cli
-install -d -m 0700 test_results .playwright-cli /run/vision2web-launch
+install -d -m 0700 test_results .playwright-cli /run/vision2web-launch /logs/verifier/qa
 mv -- start.sh /run/vision2web-launch/start.sh
 cat >start.sh <<'LAUNCH'
 set -eu
@@ -289,6 +290,28 @@ def match_website_deployment(evaluator):
 
     manager.start_container = start
     evaluator._wait_for_port = bounded_readiness
+
+
+@contextlib.contextmanager
+def judge_working_directory(tester_module):
+    """Match Harbor's neutral judge cwd without changing the agent, prompt or output paths."""
+    original = tester_module.asyncio
+
+    async def invoke(*command, **kwargs):
+        if command[:2] == ("docker", "exec"):
+            if command[2:4] != ("-w", "/workspace"):
+                raise TrialFailure("Unexpected upstream judge command", "workflow_runner")
+            command = (*command[:3], "/logs/verifier/qa", *command[4:])
+        return await original.create_subprocess_exec(*command, **kwargs)
+
+    # Scope the substitution to the pinned FunctionalTester, never the shared event loop.
+    tester_module.asyncio = SimpleNamespace(
+        create_subprocess_exec=invoke, subprocess=original.subprocess
+    )
+    try:
+        yield
+    finally:
+        tester_module.asyncio = original
 
 
 class WorkflowErrors(logging.Handler):
@@ -502,6 +525,7 @@ async def run(args):
     # The adapter and upstream both use the top-level package name "vision2web".
     sys.path.insert(0, str(args.upstream_dir.resolve()))
     from vision2web.analyze.analyzer import ResultAnalyzer
+    from vision2web.evaluation import functional_tester
     from vision2web.evaluation.engine import EvaluationEngine
     from vision2web.inference.adapters import claude_code
     from vision2web.inference.engine import InferenceEngine
@@ -554,6 +578,7 @@ async def run(args):
         "cpus": args.cpus,
         "timeout_sec": args.timeout,
         "website_user": "website (uid 1000)",
+        "judge_working_directory": "/logs/verifier/qa",
         "readiness": {"deadline_sec": 600, "curl_max_sec": 5, "poll_sec": 3},
     }
     write_json(args.output_dir / "run.json", receipt)
@@ -566,7 +591,10 @@ async def run(args):
     observe_visual(evaluator, observed)
     # Pinned native copy-back interpolates its host path into a shell command without
     # quoting. A private, shell-safe alias also supports spaces in the user's output path.
-    with tempfile.TemporaryDirectory(prefix="vision2web-", dir="/tmp") as directory:
+    with (
+        judge_working_directory(functional_tester),
+        tempfile.TemporaryDirectory(prefix="vision2web-", dir="/tmp") as directory,
+    ):
         alias = Path(directory) / "results"
         alias.symlink_to(config.results_dir, target_is_directory=True)
         config.results_dir = alias

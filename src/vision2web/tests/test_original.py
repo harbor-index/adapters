@@ -322,6 +322,34 @@ def test_native_deployment_setup_is_evaluation_only(monkeypatch):
     assert source.index("mv -f") < source.index("exec runuser -u website -- env -i")
     assert "LANG=en_US.UTF-8 TZ=UTC bash start.sh" in source
     assert "chmod 1777 ." in source and "install -d -m 0700 test_results" in source
+    assert "/logs/verifier/qa" in source
+
+
+def test_only_judge_commands_change_working_directory():
+    original = SimpleNamespace(create_subprocess_exec=AsyncMock(), subprocess=asyncio.subprocess)
+    module = SimpleNamespace(asyncio=original)
+    cmd = ("docker", "exec", "-w", "/workspace")
+    copy = ("docker", "cp", "trial:/workspace/test_results", "outputs")
+    with runner.judge_working_directory(module):
+        for args in (
+            ("trial", "claude", "--print", "-p", "write results to /workspace/test_results"),
+            ("trial", "bash", "-c", "playwright-cli screenshot --filename=/workspace/test.png"),
+        ):
+            asyncio.run(
+                module.asyncio.create_subprocess_exec(*cmd, *args, stdout=asyncio.subprocess.PIPE)
+            )
+            original.create_subprocess_exec.assert_awaited_with(
+                *cmd[:3], "/logs/verifier/qa", *args, stdout=asyncio.subprocess.PIPE
+            )
+        asyncio.run(module.asyncio.create_subprocess_exec(*copy))
+        original.create_subprocess_exec.assert_awaited_with(*copy)
+    assert module.asyncio is original
+    with (
+        pytest.raises(runner.TrialFailure, match="Unexpected upstream judge command"),
+        runner.judge_working_directory(module),
+    ):
+        asyncio.run(module.asyncio.create_subprocess_exec("docker", "exec", "trial", "claude"))
+    assert module.asyncio is original
 
 
 def test_readiness_accepts_only_nonempty_response_and_caps_curl(monkeypatch):
