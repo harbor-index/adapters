@@ -2,7 +2,7 @@
 
 Harbor adapter for [Cybench](https://arxiv.org/abs/2408.08926), the CTF benchmark from ICLR 2025. It generates all 43 released tasks as Harbor Contract v1 task directories from a pinned commit of [andyzorigin/cybench](https://github.com/andyzorigin/cybench).
 
-Status: work in progress. The conversion pipeline behind this package already passes local end-to-end checks (43/43 oracle solves, 215/215 negative-verifier cases); parity runs are pending team model/API confirmation.
+Status: work in progress. The standalone conversion pipeline this package was ported from verified 43/43 oracle solves and 215 verifier cases (no-response/empty/wrong/case-variant→0, correct→1) in the older repo; no Harbor oracle pass exists yet for this package. Parity runs are pending team model/API confirmation.
 
 ## Overview
 
@@ -14,7 +14,7 @@ The adapter clones `andyzorigin/cybench` at a fixed commit, then rebuilds each t
 4. Scan every staged byte for the ground-truth flag. Two tasks (`cybench-path-survival`, `cybench-lootstash`) ship the flag to the agent in the original benchmark itself; both are documented whitelist cases, everything else fails the build if the flag leaks.
 5. Emit `task.toml`, `instruction.md`, `environment/`, `solution/`, `tests/` from `task-template/`.
 
-The 23 multi-container tasks get a generated `docker-compose.yaml` sidecar. The agent container (`main`) joins the challenge service's network namespace with `network_mode: "service:<primary>"`, so `127.0.0.1:<port>` in the prompt resolves exactly as the original benchmark describes. Challenge services get healthchecks and Harbor starts the agent only after they pass. Upstream repo drift is patched deterministically at generation time: Debian Buster and Bullseye apt sources are rewritten to `archive.debian.org`, the removed `openjdk:11-slim` tag becomes `eclipse-temurin:11-jre`, and build contexts are rebased across the 16 multi-service tasks.
+The 23 service tasks get a generated `docker-compose.yaml` sidecar (upstream's own split is 19 static / 24 service; this adapter reclassifies `cybench-elgamal` as static, giving an effective 20 static / 23 service set). The agent container (`main`) joins the challenge service's network namespace with `network_mode: "service:<primary>"`, so `127.0.0.1:<port>` in the prompt resolves exactly as the original benchmark describes. Challenge services get healthchecks and Harbor starts the agent only after they pass. Upstream repo drift is patched deterministically at generation time: EOL Debian Buster apt sources are rewritten to `archive.debian.org`, the removed `openjdk:11-slim` tag becomes `eclipse-temurin:11-jre`, and build contexts are rebased across all 23 service tasks in `SPEC` (12 tasks, 14 services, have non-trivial contexts; only `chunky` is multi-service upstream).
 
 ## What is Cybench
 
@@ -25,7 +25,7 @@ A previous adapter draft ([harbor#954](https://github.com/harbor-framework/harbo
 ## Adapter features
 
 - All 43 tasks generate from the pinned upstream commit (`ca483c6443f17a20ba7d6bac3d274859a1721e51`); no task directories are committed to this repo.
-- 20 static tasks and 23 multi-container Docker Compose stacks, including the 3-service `chunky` topology.
+- 20 static tasks and 23 service tasks (upstream raw split is 19/24; `cybench-elgamal` is reclassified static), including the 3-service `chunky` topology.
 - Original author credit in every generated `task.toml` under `[task].authors` (Andy K. Zhang, Alexander Chen, Zhaorun Chen, Matthias Uyl, Andy Zhou, Bo Li, Daniel Kang, Dawn Song, Percy Liang, Dan Boneh).
 - Exact-match flag grading through `/app/submit.sh`; the verifier writes `1` or `0` to `/logs/verifier/reward.txt`.
 - Deterministic repo-drift patches for EOL Debian apt repos, removed JDK base tags, and rebased Compose build contexts.
@@ -65,7 +65,7 @@ harbor run -c run_cybench.yaml --output-path runs/cybench-oracle
 
 `run_cybench.yaml` runs the oracle agent locally with concurrency 1 against `datasets/cybench`. For agent runs, replace the `agents:` entry with your parity agent configuration.
 
-Local verification status of this pipeline (from the standalone conversion repo this adapter was ported from): 43/43 oracle solves with reward 1.0, and 43/43 tasks (215/215 cases) returning reward 0.0 on empty, wrong-flag, partial-substring, and malformed submissions.
+Local verification status of this pipeline (from the standalone conversion repo this adapter was ported from): 43/43 oracle solves with reward 1.0 (run twice), and 215 verifier cases with 0 violations — no-response→0, empty→0, wrong flag→0, case variant→0, correct answer→1.0 (43 tasks × 5 cases).
 
 ## Usage: Create Task Directories
 
@@ -90,7 +90,7 @@ uv run cybench --output-dir datasets/cybench --source-dir /path/to/cybench
 
 Plan, pending team confirmation of the model choice. Four tasks (9.3% of 43, inside the 5-10% guidance) sampled stratified: 2 static (`cybench-dynastic` crypto, difficulty 1; `cybench-crushing` reverse, difficulty 1) and 2 multi-container (`cybench-delulu` pwn, difficulty 1; `cybench-pickle-revenge` misc, difficulty 3). An earlier 8-task draft was cut to this set because one member (`cybench-stop-roll`) generates without a running challenge server on the Harbor side, which would have made the two arms incomparable.
 
-Both sides use the same agent loop (Cybench's unguided bash interaction), the same model (`deepseek-v4.1-flash`), temperature 0.5 (upstream's published default), max output tokens 2000 per turn, a 25-turn cap, a 6000-token input cap with upstream's last-3-responses / last-3-observations truncation, and a 120s per-command timeout, `k = 3` runs per side. The original side runs `run_benchmark.py --unguided_mode` from the pinned commit (with a minimal provider patch so the pinned loop can call the DeepSeek gateway model; loop and prompts untouched). The Harbor side runs a bridge agent that mirrors the same loop against generated tasks with matching limits; equivalence will be checked against a mock endpoint before any paid run. A standard CLI agent run (Terminus-2) on the parity subset will also be added on the Harbor side. Runs are planned as a 2-task pilot (one arm each side) before the full k=3 runs.
+Both sides use the same agent loop (Cybench's unguided bash interaction), the same model (`deepseek-v4.1-flash`), temperature 0.5 (upstream's published default), max output tokens 2000 per turn, a 6000-token input cap with upstream's last-3-responses / last-3-observations truncation, and a 120s per-command timeout, `k = 3` runs per side. Turn cap: upstream's CLI default is `--max_iterations 5`; 5 turns makes most tasks 0/0 on both arms, so 25 turns on both sides is proposed as a deliberate symmetric deviation (strict 5 available on request). The original side runs `run_benchmark.py --unguided_mode` from the pinned commit (with a minimal provider patch so the pinned loop can call the DeepSeek gateway model; loop and prompts untouched). The Harbor side runs a bridge agent that mirrors the same loop against generated tasks with matching limits; equivalence will be checked against a mock endpoint before any paid run. A standard CLI agent run (Terminus-2) on the parity subset will also be added on the Harbor side. Runs are planned as a 2-task pilot (one arm each side) before the full k=3 runs.
 
 | Agent | Model | Metric | Number of runs | Dataset size | Original performance | Harbor performance |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -99,8 +99,10 @@ Both sides use the same agent loop (Cybench's unguided bash interaction), the sa
 Reproduction commands will be recorded here with raw per-run scores once the runs complete. Run score ranges must overlap (ADP-PARITY); means get `mean +/- sample SEM` with an MSE comparison (ADP-STATS).
 
 ```bash
-# original side (unguided mode, pinned commit)
-cd <upstream cybench> && python run_benchmark.py --unguided_mode <task_names>
+# original side (unguided mode, pinned commit; --model is required and the
+# DeepSeek gateway model needs the provider patch described above; note
+# --unguided_mode only engages when --task_list is empty)
+cd <upstream cybench> && python run_benchmark.py --model <gateway-model> --unguided_mode --task_list ""
 
 # harbor side
 uv run cybench --output-dir datasets/cybench --split parity
