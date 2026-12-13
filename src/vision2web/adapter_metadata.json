@@ -35,7 +35,7 @@
           "None"
         ],
         "parity_costs": null,
-        "notes": "All 193 tasks generated and checked with Harbor 0.28.0. Reference calibration and pilot runs are separate from the planned 19-task comparison. Registry submission, oracle acceptance and formal scores remain pending."
+        "notes": "All 193 tasks generated and checked with Harbor 0.28.0. The five pilot projects are the first part of round one under the fixed protocol. Reference replays are excluded. Registry submission, oracle acceptance and formal scores remain pending."
       }
     ]
   }

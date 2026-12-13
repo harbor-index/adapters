@@ -1,5 +1,6 @@
 """Offline controls for pooling, matching and rejecting incomplete experiment evidence."""
 
+import hashlib
 import importlib.util
 import json
 import subprocess
@@ -43,6 +44,7 @@ def manifest():
 def write_run(root, side, tasks, visual, *, per_task=False):
     pins = summary.read_json(summary.MANIFEST)
     native_receipt = {
+        "run_id": str(uuid4()),
         "mode": "generation",
         "upstream_revision": pins["upstream_revision"],
         "dataset_revision": pins["dataset_revision"],
@@ -50,6 +52,7 @@ def write_run(root, side, tasks, visual, *, per_task=False):
         "visual_model": "visual-fixture",
         "functional_model": "gui-fixture",
         "runtime_image": "vision2web-fixture",
+        "runtime_image_id": "sha256:" + "0" * 64,
         "cpus": 2.0,
         "memory_mb": 3072,
         "timeout_sec": 1000,
@@ -71,12 +74,15 @@ def write_run(root, side, tasks, visual, *, per_task=False):
         }
         if side == "original":
             folder = root / "metrics" / task_id
+            record["run_id"] = str(uuid4()) if per_task else native_receipt["run_id"]
         else:
             folder = root / task_id.replace("/", "-") / "verifier"
         folder.mkdir(parents=True)
         (folder / "metrics.json").write_text(json.dumps(record))
         if side == "original" and per_task:
-            (folder / "run.json").write_text(json.dumps({**native_receipt, "task_ids": [task_id]}))
+            (folder / "run.json").write_text(
+                json.dumps({**native_receipt, "task_ids": [task_id], "run_id": record["run_id"]})
+            )
         if side == "harbor":
             trial = {
                 "id": str(uuid4()),
@@ -361,6 +367,7 @@ def test_mixed_layout_and_unpinned_source_are_rejected(tmp_path, manifest):
     [
         ({"reward_valid": False}, "invalid reward"),
         ({"finished_at": None}, "did not record completion"),
+        ({"id": "not-a-uuid"}, "invalid Harbor trial ID"),
         ({"task_name": "zai-org/vision2web-webpage-one"}, "task name"),
         ({"trial_name": "stale"}, "trial name"),
         ({"agent_info": {"name": "noop"}}, "generation trial"),
@@ -398,15 +405,248 @@ def test_harbor_receipt_must_match_the_task_and_generation(tmp_path, manifest, c
         summary.summarize("parity", [original], [harbor], manifest)
 
 
-def test_rejects_same_harbor_trial_under_a_second_round_name(tmp_path, manifest):
+@pytest.mark.parametrize("change_case", [False, True])
+def test_rejects_same_harbor_trial_under_a_second_round_name(tmp_path, manifest, change_case):
     originals = [
         write_run(tmp_path / f"o{i}", "original", manifest["tasks"], 0.5) for i in range(2)
     ]
     harbors = [write_run(tmp_path / f"h{i}", "harbor", manifest["tasks"], 0.5) for i in range(2)]
     path = Path("frontend-input/result.json")
-    edit(harbors[1] / path, id=summary.read_json(harbors[0] / path)["id"])
+    prior_id = summary.read_json(harbors[0] / path)["id"]
+    edit(harbors[1] / path, id=prior_id.upper() if change_case else prior_id)
     with pytest.raises(ValueError, match="repeated Harbor trial ID"):
         summary.summarize("parity", originals, harbors, manifest)
+
+
+def remove_field(path, field):
+    value = summary.read_json(path)
+    del value[field]
+    path.write_text(json.dumps(value))
+
+
+def write_session(folder, task_id, **changes):
+    session = {
+        "source": "claude-code",
+        "session_id": str(uuid4()),
+        "task_id": task_id,
+        "run_sha256": hashlib.sha256((folder / "run.json").read_bytes()).hexdigest(),
+        "metrics_sha256": hashlib.sha256((folder / "metrics.json").read_bytes()).hexdigest(),
+        **changes,
+    }
+    path = folder / "native-session.json"
+    path.write_text(json.dumps(session))
+    return path
+
+
+def legacy_task(root, task_id):
+    folder = root / "metrics" / task_id
+    for path in (folder / "run.json", folder / "metrics.json"):
+        remove_field(path, "run_id")
+    return folder
+
+
+def test_legacy_pilot_sessions_count_once_in_first_formal_round(tmp_path, manifest):
+    originals = [
+        write_run(tmp_path / f"o{i}", "original", manifest["tasks"], 0.25, per_task=True)
+        for i in range(3)
+    ]
+    harbors = [write_run(tmp_path / f"h{i}", "harbor", manifest["tasks"], 0.5) for i in range(3)]
+    used = ["frontend/input", "webpage/one"]
+    raw = {}
+    for task_id in used:
+        folder = legacy_task(originals[0], task_id)
+        if task_id == "frontend/input":
+            edit(
+                folder / "metrics.json",
+                status="deployment_failed",
+                success=False,
+                prototypes={"page0": 0},
+                function={"workflow_0:test_case_0": 0},
+            )
+        write_session(folder, task_id)
+        raw.update({path: path.read_bytes() for path in folder.glob("*.json")})
+    report = summary.summarize("parity", originals, harbors, manifest)
+    assert report["runs_per_side"] == 3
+    assert report["generation"]["native_tasks_with_session_id"] == used
+    assert "native_tasks_without_run_id" not in report["generation"]
+    assert report["deployment_failures"]["original"][0] == ["frontend/input"]
+    assert all(path.read_bytes() == contents for path, contents in raw.items())
+
+    # The pilot itself can validate a supplied session, while also reporting older
+    # original receipts for which no session sidecar was supplied.
+    tasks = [t for t in manifest["tasks"] if t["id"] in manifest["pilot_ids"]]
+    pilot = write_run(tmp_path / "pilot", "original", tasks, 0.25, per_task=True)
+    harbor = write_run(tmp_path / "hp", "harbor", tasks, 0.5)
+    write_session(legacy_task(pilot, used[0]), used[0])
+    legacy_task(pilot, used[1])
+    result = summary.summarize("pilot", [pilot], [harbor], manifest)
+    assert result["generation"]["native_tasks_with_session_id"] == used[:1]
+    assert result["generation"]["native_tasks_without_run_id"] == used[1:]
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"source": "other"},
+        {"task_id": "website/shop"},
+        {"session_id": "invalid"},
+        {"session_id": "00000000-0000-0000-0000-000000000000"},
+        {"session_id": "c84b55d0-90ec-11ef-a4be-0242ac120002"},
+        {"metrics_sha256": "0" * 64},
+        {"run_sha256": "1" * 64},
+        {"metrics_sha256": None},
+        {"run_sha256": []},
+        {"extra": True},
+    ],
+)
+def test_rejects_invalid_native_session_evidence(tmp_path, manifest, changes):
+    original = write_run(tmp_path / "o", "original", manifest["tasks"], 0.5, per_task=True)
+    harbor = write_run(tmp_path / "h", "harbor", manifest["tasks"], 0.5)
+    task_id = "frontend/input"
+    folder = legacy_task(original, task_id)
+    path = write_session(folder, task_id)
+    edit(path, **changes)
+    with pytest.raises(ValueError, match="session|Claude Code"):
+        summary.summarize("parity", [original], [harbor], manifest)
+
+
+@pytest.mark.parametrize("target", ["run.json", "metrics.json"])
+def test_session_hash_checks_original_bytes_and_rejects_mixed_run_ids(tmp_path, manifest, target):
+    original = write_run(tmp_path / "o", "original", manifest["tasks"], 0.5, per_task=True)
+    harbor = write_run(tmp_path / "h", "harbor", manifest["tasks"], 0.5)
+    task_id = "frontend/input"
+    folder = legacy_task(original, task_id)
+    write_session(folder, task_id)
+    artifact = folder / target
+    artifact.write_bytes(artifact.read_bytes() + b"\n")
+    with pytest.raises(ValueError, match="SHA-256 mismatch"):
+        summary.summarize("parity", [original], [harbor], manifest)
+    edit(artifact, run_id=str(uuid4()))
+    write_session(folder, task_id)
+    with pytest.raises(ValueError, match="conflicts|differs from its receipt"):
+        summary.summarize("parity", [original], [harbor], manifest)
+
+
+@pytest.mark.parametrize(
+    "round_number,task_id", [(1, "webpage/three"), (2, "webpage/one"), (3, "frontend/input")]
+)
+def test_session_scope_is_first_formal_round_and_frozen_pilot(
+    tmp_path, manifest, round_number, task_id
+):
+    originals = [
+        write_run(tmp_path / f"o{i}", "original", manifest["tasks"], 0.5, per_task=True)
+        for i in range(round_number)
+    ]
+    harbors = [
+        write_run(tmp_path / f"h{i}", "harbor", manifest["tasks"], 0.5) for i in range(round_number)
+    ]
+    write_session(legacy_task(originals[-1], task_id), task_id)
+    with pytest.raises(ValueError, match="Unexpected native session evidence"):
+        summary.summarize("parity", originals, harbors, manifest)
+
+
+def test_session_cannot_share_an_id_with_another_run_or_session(tmp_path, manifest):
+    original = write_run(tmp_path / "o", "original", manifest["tasks"], 0.5, per_task=True)
+    harbor = write_run(tmp_path / "h", "harbor", manifest["tasks"], 0.5)
+    task_id = "frontend/input"
+    folder = legacy_task(original, task_id)
+    other_task = "webpage/one"
+    other = original / "metrics" / other_task
+    prior_id = summary.read_json(other / "run.json")["run_id"]
+    write_session(folder, task_id, session_id=prior_id.upper())
+    with pytest.raises(ValueError, match="repeated native run ID"):
+        summary.summarize("parity", [original], [harbor], manifest)
+    write_session(legacy_task(original, other_task), other_task, session_id=prior_id)
+    with pytest.raises(ValueError, match="repeated native run ID"):
+        summary.summarize("parity", [original], [harbor], manifest)
+
+
+@pytest.mark.parametrize("location", ["batch", "orphan", "native_root", "harbor"])
+def test_extraneous_session_evidence_is_rejected(tmp_path, manifest, location):
+    original = write_run(
+        tmp_path / "o", "original", manifest["tasks"], 0.5, per_task=location != "batch"
+    )
+    harbor = write_run(tmp_path / "h", "harbor", manifest["tasks"], 0.5)
+    folder = {
+        "batch": original / "metrics/frontend/input",
+        "orphan": original / "metrics/website/orphan",
+        "native_root": original,
+        "harbor": harbor / "frontend-input/verifier",
+    }[location]
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "native-session.json").write_text("{}")
+    with pytest.raises(ValueError, match="Unexpected .*native session evidence"):
+        summary.summarize("parity", [original], [harbor], manifest)
+
+
+def test_legacy_session_cannot_substitute_for_an_immutable_image_id(tmp_path, manifest):
+    original = write_run(tmp_path / "o", "original", manifest["tasks"], 0.5, per_task=True)
+    harbor = write_run(tmp_path / "h", "harbor", manifest["tasks"], 0.5)
+    task_id = "webpage/one"
+    folder = legacy_task(original, task_id)
+    remove_field(folder / "run.json", "runtime_image_id")
+    write_session(folder, task_id)
+    with pytest.raises(ValueError, match="runtime_image_id"):
+        summary.summarize("parity", [original], [harbor], manifest)
+
+
+def test_mixed_pilot_reports_legacy_native_receipts_and_formal_requires_ids(tmp_path, manifest):
+    manifest["pilot_ids"] = [t["id"] for t in manifest["tasks"]]
+    original = write_run(tmp_path / "o", "original", manifest["tasks"], 0.5, per_task=True)
+    harbor = write_run(tmp_path / "h", "harbor", manifest["tasks"], 0.5)
+    folder = original / "metrics/frontend/input"
+    for path in (folder / "run.json", folder / "metrics.json"):
+        remove_field(path, "run_id")
+    report = summary.summarize("pilot", [original], [harbor], manifest)
+    assert report["generation"]["native_tasks_without_run_id"] == ["frontend/input"]
+    with pytest.raises(ValueError, match="invalid native run ID"):
+        summary.summarize("parity", [original], [harbor], manifest)
+    with pytest.raises(ValueError, match="Expected pilot or parity split"):
+        summary.summarize("formal", [original], [harbor], manifest)
+    edit(folder / "metrics.json", run_id=str(uuid4()))
+    with pytest.raises(ValueError, match="differs from its receipt"):
+        summary.summarize("pilot", [original], [harbor], manifest)
+
+
+@pytest.mark.parametrize("per_task", [False, True])
+def test_rejects_reused_native_receipt_across_rounds(tmp_path, manifest, per_task):
+    originals = [
+        write_run(tmp_path / f"o{i}", "original", manifest["tasks"], 0.5, per_task=per_task)
+        for i in range(2)
+    ]
+    harbors = [write_run(tmp_path / f"h{i}", "harbor", manifest["tasks"], 0.5) for i in range(2)]
+    receipt = Path("metrics/frontend/input/run.json") if per_task else Path("run.json")
+    run_id = summary.read_json(originals[0] / receipt)["run_id"].upper()
+    edit(originals[1] / receipt, run_id=run_id)
+    with pytest.raises(ValueError, match="repeated native run ID"):
+        summary.summarize("parity", originals, harbors, manifest)
+
+
+def test_native_metrics_must_belong_to_their_receipt(tmp_path, manifest):
+    original = write_run(tmp_path / "o", "original", manifest["tasks"], 0.5)
+    harbor = write_run(tmp_path / "h", "harbor", manifest["tasks"], 0.5)
+    metric = original / "metrics/frontend/input/metrics.json"
+    remove_field(metric, "run_id")
+    with pytest.raises(ValueError, match="invalid native metric run ID"):
+        summary.summarize("parity", [original], [harbor], manifest)
+    edit(metric, run_id=str(uuid4()))
+    with pytest.raises(ValueError, match="differs from its receipt"):
+        summary.summarize("parity", [original], [harbor], manifest)
+
+
+def test_formal_requires_consistent_immutable_native_image_ids(tmp_path, manifest):
+    manifest["pilot_ids"] = [t["id"] for t in manifest["tasks"]]
+    original = write_run(tmp_path / "o", "original", manifest["tasks"], 0.5, per_task=True)
+    harbor = write_run(tmp_path / "h", "harbor", manifest["tasks"], 0.5)
+    receipt = original / "metrics/website/shop/run.json"
+    remove_field(receipt, "runtime_image_id")
+    report = summary.summarize("pilot", [original], [harbor], manifest)
+    assert report["generation"]["native_tasks_without_image_id"] == ["website/shop"]
+    for digest in (None, "mutable-image:latest", "sha256:" + "1" * 64):
+        if digest is not None:
+            edit(receipt, runtime_image_id=digest)
+        with pytest.raises(ValueError, match="runtime_image_id"):
+            summary.summarize("parity", [original], [harbor], manifest)
 
 
 OVERRIDES = {"CLAUDE_AUTOCOMPACT_PCT_OVERRIDE": "25", "API_TIMEOUT_MS": "720000"}

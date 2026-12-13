@@ -5,6 +5,7 @@ from importlib.util import module_from_spec, spec_from_file_location
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock
+from uuid import uuid4
 
 import pytest
 
@@ -45,6 +46,20 @@ def test_selection_limits_explicit_ids_to_frozen_split():
     for invalid in (["frontend/two"], ["webpage/one", "webpage/one"], ["../../foo"]):
         with pytest.raises(ValueError):
             runner.task_selection(manifest, "pilot", invalid)
+
+
+def test_native_writer_binds_all_task_metrics_to_the_invocation(tmp_path, monkeypatch):
+    ids = ["webpage/one", "frontend/two"]
+    projects = dict.fromkeys(ids)
+    args = SimpleNamespace(output_dir=tmp_path)
+    monkeypatch.setattr(runner, "run_task", AsyncMock(return_value={"status": "graded"}))
+    run_id = str(uuid4())
+    asyncio.run(runner.run_selected(ids, projects, None, None, None, None, args, None, {}, run_id))
+    for task_id in ids:
+        assert runner.read_json(tmp_path / "metrics" / task_id / "metrics.json") == {
+            "status": "graded",
+            "run_id": run_id,
+        }
 
 
 def test_frozen_candidate_excludes_old_grades(tmp_path):

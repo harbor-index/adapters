@@ -4,15 +4,20 @@ Keep native run.json at the run root for a single run of the entire split. When
 collecting one native job per task, copy each original run.json beside its
 metrics/<level>/<name>/metrics.json. Keep each Harbor <trial>/result.json beside
 <trial>/verifier/metrics.json. Both receipts are required for paired evidence.
+Formal native metrics carry the UUID of their source run. In round one, a
+single-task legacy pilot receipt can instead use an adjacent native-session.json
+with its Claude Code session UUID and SHA-256 hashes of the receipt and metrics.
 """
 
 import argparse
+import hashlib
 import json
 import math
 import re
 from operator import itemgetter
 from pathlib import Path
 from statistics import fmean, stdev
+from uuid import UUID
 
 from vision2web.adapter import slug
 from vision2web.metrics import LEVELS, aggregate, task_reward
@@ -31,9 +36,12 @@ def unique_keys(pairs):
     return result
 
 
-def read_json(path):
+def read_json(path, *, sha256=None):
     try:
-        data = json.loads(path.read_text(), object_pairs_hook=unique_keys)
+        raw = path.read_bytes()
+        if sha256 is not None and hashlib.sha256(raw).hexdigest() != sha256:
+            raise ValueError("SHA-256 mismatch with native session evidence")
+        data = json.loads(raw, object_pairs_hook=unique_keys)
         if not isinstance(data, dict):
             raise TypeError("Expected a JSON object")
         return data
@@ -72,12 +80,12 @@ def validate_record(record, expected):
     return task_id
 
 
-def evidence_json(path, root):
+def evidence_json(path, root, *, sha256=None):
     if not path.is_file():
         raise ValueError(f"Missing evidence: {path}")
     if any(p.is_symlink() for p in (path, *path.parents) if p.is_relative_to(root)):
         raise ValueError(f"Symlink in evidence path: {path}")
-    return read_json(path)
+    return read_json(path, sha256=sha256)
 
 
 def consistent(config, key, value):
@@ -112,7 +120,41 @@ def check_coding_env(env, generation):
     consistent(generation, "coding_env_overrides", overrides)
 
 
-def check_native(receipt, ids, manifest, generation):
+def parse_uuid(value, label):
+    if isinstance(value, str):
+        try:
+            return UUID(value)
+        except ValueError:
+            pass
+    raise ValueError(f"Missing or invalid {label}")
+
+
+def register_uuid(value, label, seen):
+    parsed = parse_uuid(value, label)
+    if parsed in seen:
+        raise ValueError(f"Found repeated {label}: {parsed}")
+    seen.add(parsed)
+    return parsed
+
+
+def read_native_session(path, root, task_id):
+    session = evidence_json(path, root)
+    if (
+        set(session) != {"source", "session_id", "task_id", "run_sha256", "metrics_sha256"}
+        or session["source"] != "claude-code"
+        or session["task_id"] != task_id
+        or parse_uuid(session["session_id"], "Claude Code session UUID").version != 4
+    ):
+        raise ValueError(f"Invalid Claude Code session evidence: {path}")
+    for key in ("run_sha256", "metrics_sha256"):
+        if not isinstance(session[key], str) or not re.fullmatch(r"[0-9a-f]{64}", session[key]):
+            raise ValueError(f"Invalid {key} in Claude Code session evidence: {path}")
+    return session
+
+
+def check_native(
+    receipt, ids, manifest, generation, seen_ids=None, formal=False, *, session_id=None
+):
     selected = receipt.get("task_ids")
     if (
         receipt.get("mode") != "generation"
@@ -132,12 +174,26 @@ def check_native(receipt, ids, manifest, generation):
         if type(value) not in (float, int) or not math.isfinite(value) or value <= 0:
             raise ValueError(f"Invalid native {field}")
         consistent(generation, field, value)
-    # Older upstream runner records may contain only the image tag.
     consistent(generation, "native_runtime_image", required_text(receipt, "runtime_image"))
-    if "runtime_image_id" in receipt:
-        consistent(
-            generation, "native_runtime_image_id", required_text(receipt, "runtime_image_id")
-        )
+    if formal or "runtime_image_id" in receipt:
+        digest = required_text(receipt, "runtime_image_id")
+        if not re.fullmatch(r"sha256:[0-9a-f]{64}", digest):
+            raise ValueError("Invalid native runtime_image_id")
+        consistent(generation, "native_runtime_image_id", digest)
+    else:
+        generation.setdefault("native_tasks_without_image_id", []).extend(sorted(ids))
+
+    seen_ids = set() if seen_ids is None else seen_ids
+    if session_id is not None:
+        if "run_id" in receipt:
+            raise ValueError("Native session evidence conflicts with the run receipt ID")
+        register_uuid(session_id, "native run ID", seen_ids)
+        generation.setdefault("native_tasks_with_session_id", []).extend(ids)
+        return None
+    if formal or "run_id" in receipt:
+        return register_uuid(receipt.get("run_id"), "native run ID", seen_ids)
+    generation.setdefault("native_tasks_without_run_id", []).extend(sorted(ids))
+    return None
 
 
 def check_harbor(trial, path, task, record, generation, trial_ids):
@@ -156,10 +212,7 @@ def check_harbor(trial, path, task, record, generation, trial_ids):
         raise ValueError(f"Harbor task name does not match metrics: {path}")
     if trial.get("trial_name") != path.parent.name:
         raise ValueError(f"Harbor trial name does not match directory: {path}")
-    trial_id = trial.get("id")
-    if not isinstance(trial_id, str) or not trial_id or trial_id in trial_ids:
-        raise ValueError(f"Missing or repeated Harbor trial ID: {path}")
-    trial_ids.add(trial_id)
+    register_uuid(trial.get("id"), "Harbor trial ID", trial_ids)
     agent = required_object(trial, "agent_info")
     if agent.get("name") != "claude-code":
         raise ValueError(f"Expected a Claude Code generation trial: {path}")
@@ -196,7 +249,17 @@ def check_harbor(trial, path, task, record, generation, trial_ids):
         raise ValueError(f"Harbor reward differs from verifier metrics: {path}")
 
 
-def load_run(side, root, expected, manifest, generation=None, trial_ids=None):
+def load_run(
+    side,
+    root,
+    expected,
+    manifest,
+    generation=None,
+    trial_ids=None,
+    *,
+    formal=False,
+    round_number=None,
+):
     if not root.is_dir():
         raise ValueError(f"Missing {side} run directory: {root}")
     pattern = "metrics/*/*" if side == "original" else "*/verifier"
@@ -206,12 +269,25 @@ def load_run(side, root, expected, manifest, generation=None, trial_ids=None):
     generation = {} if generation is None else generation
     trial_ids = set() if trial_ids is None else trial_ids
     native_root_receipt = root / "run.json"
+    # Inspect only runner-owned evidence, never submitted sites or agent artifacts.
+    sessions = set(root.glob("native-session.json")) | set(root.glob("*/native-session.json"))
+    if side == "original":
+        sessions.update((root / "metrics").rglob("native-session.json"))
+    else:
+        sessions.update(root.glob("*/verifier/native-session.json"))
+    if sessions and (
+        side != "original" or native_root_receipt.exists() or (formal and round_number != 1)
+    ):
+        raise ValueError(
+            "Unexpected native session evidence outside first-round per-task pilot receipts"
+        )
     root_receipt = None
+    root_run_id = None
     if side == "original" and native_root_receipt.exists():
         if next(root.glob(f"{pattern}/run.json"), None) is not None:
             raise ValueError(f"Ambiguous native run and per-task receipts: {root}")
         root_receipt = evidence_json(native_root_receipt, root)
-        check_native(root_receipt, expected, manifest, generation)
+        root_run_id = check_native(root_receipt, expected, manifest, generation, trial_ids, formal)
     if side == "harbor":
         if next(root.glob("*/exception.txt"), None) is not None:
             raise ValueError(f"Harbor run contains a trial exception: {root}")
@@ -221,7 +297,17 @@ def load_run(side, root, expected, manifest, generation=None, trial_ids=None):
 
     records = {}
     for path in sorted(root.glob(f"{pattern}/metrics.json")):
-        record = evidence_json(path, root)
+        session = {}
+        session_path = path.with_name("native-session.json")
+        if session_path in sessions:
+            sessions.remove(session_path)
+            task_id = path.parent.relative_to(root / "metrics").as_posix()
+            if task_id not in manifest["pilot_ids"]:
+                raise ValueError(
+                    f"Unexpected native session evidence for non-pilot task: {task_id}"
+                )
+            session = read_native_session(session_path, root, task_id)
+        record = evidence_json(path, root, sha256=session.get("metrics_sha256"))
         task_id = validate_record(record, expected)
         if side == "original" and path.parent.relative_to(root / "metrics").as_posix() != task_id:
             raise ValueError(f"Task ID does not match native result path: {path}")
@@ -229,9 +315,24 @@ def load_run(side, root, expected, manifest, generation=None, trial_ids=None):
             raise ValueError(f"Duplicate task {task_id} in {root}")
         if side == "original":
             receipt = root_receipt
+            run_id = root_run_id
             if receipt is None:
-                receipt = evidence_json(path.with_name("run.json"), root)
-                check_native(receipt, [task_id], manifest, generation)
+                receipt = evidence_json(
+                    path.with_name("run.json"), root, sha256=session.get("run_sha256")
+                )
+                run_id = check_native(
+                    receipt,
+                    [task_id],
+                    manifest,
+                    generation,
+                    trial_ids,
+                    formal,
+                    session_id=session.get("session_id"),
+                )
+            if (run_id is not None or "run_id" in record) and (
+                parse_uuid(record.get("run_id"), f"native metric run ID: {path}") != run_id
+            ):
+                raise ValueError(f"Native metric run ID differs from its receipt: {path}")
             roles = {"visual_model": "VISUAL_MODEL"}
             if record["level"] != "webpage":
                 roles["functional_model"] = "FUNCTIONAL_MODEL"
@@ -253,6 +354,8 @@ def load_run(side, root, expected, manifest, generation=None, trial_ids=None):
                 trial_ids,
             )
         records[task_id] = record
+    if sessions:
+        raise ValueError(f"Unexpected unpaired native session evidence: {min(sessions)}")
     missing = expected.keys() - records.keys()
     if missing:
         raise ValueError(f"Incomplete {side} run {root}: missing {', '.join(sorted(missing))}")
@@ -331,6 +434,8 @@ def diagnostics(tasks, levels, failures):
 
 
 def summarize(split, original_dirs, harbor_dirs, manifest):
+    if split not in ("pilot", "parity"):
+        raise ValueError("Expected pilot or parity split")
     count = len(original_dirs)
     if count != len(harbor_dirs) or not 1 <= count <= (1 if split == "pilot" else 3):
         raise ValueError("Expected paired runs: one per side for pilot, one to three for parity")
@@ -339,9 +444,22 @@ def summarize(split, original_dirs, harbor_dirs, manifest):
         raise ValueError("A run directory cannot be reused")
     tasks = {task["id"]: task for task in manifest["tasks"]}
     expected = {key: tasks[key] for key in manifest["pilot_ids"]} if split == "pilot" else tasks
-    generation, trial_ids = {}, set()
+    generation = {}
+    ids_seen = {"original": set(), "harbor": set()}
     runs = {
-        side: [load_run(side, root, expected, manifest, generation, trial_ids) for root in rounds]
+        side: [
+            load_run(
+                side,
+                root,
+                expected,
+                manifest,
+                generation,
+                ids_seen[side],
+                formal=split == "parity",
+                round_number=round_number,
+            )
+            for round_number, root in enumerate(rounds, 1)
+        ]
         for side, rounds in (("original", roots[:count]), ("harbor", roots[count:]))
     }
 

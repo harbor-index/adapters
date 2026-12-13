@@ -11,10 +11,16 @@ Three different selections are available.
 | Generator option | L1 / L2 / L3 | Purpose |
 | --- | --- | --- |
 | `--split references` | 1 / 1 / 1 | Replay public candidates with the oracle agent. This replaces the initial draft's three-site pilot selector. |
-| `--split pilot` | 2 / 2 / 1 | Independent generation and grading on five of the selected projects to estimate costs. |
-| `--split parity` | 10 / 6 / 3 | Three fresh, paired rounds of 19 projects each. Pilot runs are excluded. |
+| `--split pilot` | 2 / 2 / 1 | The first five pairs of round one. Inspect cost, transport and scoring before continuing. |
+| `--split parity` | 10 / 6 / 3 | Three paired rounds of 19 projects. Complete round one with the remaining 14, then run two fresh rounds of 19. |
 
 The [frozen selection](../src/vision2web/data/parity_subset.json) precedes model evaluation. L1 takes the ten lowest SHA-256 ranks across the level. L2 and L3 sort by number of scored cases, workflow count, prototype count and ID, then divide into three equal groups. Each group contributes its two lowest ranks for L2 and its lowest rank for L3. The rank hashes the UTF-8 string `vision2web-parity-v1|20261120|<level>/<task>`. The 19 projects contain 89 prototypes and 111 validated cases.
+
+### Counting trials
+
+Before the first paired coding score, we designated the five preselected pilot tasks as the start of round one. The three rounds together contain 57 pairs (114 independent coding trials). The five-task report is an interim view of round one and adds no observations to the final statistics. Each round uses exactly one original and one Harbor result for each of the same 19 IDs.
+
+Include all complete trials under the agreed configuration, including genuine deployment failures and low or zero scores. Keep incomplete runs and transport failures outside the score table and record why. A change affecting generation, execution or grading requires new trials for the affected comparison. Keep both sides on the same protocol. The fixed-candidate replays and blank-page control never enter these rounds.
 
 ## Reference checks
 
@@ -28,13 +34,21 @@ The [frozen selection](../src/vision2web/data/parity_subset.json) precedes model
 
 All 25 scored verdicts agree, including two failed trailer checks on Film Movement. RecipeCloud received different visual scores on identical images. Its first native replay used the upstream deployment user. Later runs use UID 1000 on both sides. A blank page that deployed on Harbor scored zero on all three viewports. These results cover three of 193 tasks and do not estimate judge variance. All fixed candidates and negative controls are excluded from coding-agent parity.
 
-To stage the three candidates, run the following commands in the adapter directory. For all 193 tasks, change both split arguments to `full` and use fresh paths on a case-sensitive volume. The fetcher verifies Git or LFS object IDs, omits prior grades and logs, and writes SHA-256 receipts. It selects Claude Code with Opus 5 for L1 and L2 and Codex with GPT-5.6-Sol for L3. The first Opus 5 L3 deployment lacked seed data. Downloading a site does not certify that it deploys or earns full reward.
+### Obtaining reference implementations
+
+To stage the three candidates, run these commands in the adapter directory. For all 193 tasks, change both split arguments to `full` and use fresh paths on a case-sensitive volume. The fetcher verifies Git or LFS object IDs, omits prior grades and logs, and writes SHA-256 receipts. If you supply `--reference-dir`, every selected task must have a `start.sh`. When a download receipt is present, the generator checks the complete file list and hashes before replacing any task.
 
 ```bash
 uv run python tools/fetch_references.py --split references --output-dir "$CANDIDATES"
 uv run vision2web --split references --dataset-dir "$DATA" --upstream-dir "$UPSTREAM" \
   --reference-dir "$CANDIDATES" --output-dir "$REFERENCE_TASKS" --memory-mb 3072
 ```
+
+The [packaging audit](all-193.json) covers 14,741 candidate files. Adding these files under `solution/reference` left the instructions, agent inputs, task settings and verifier byte-identical to the original export. The manifest digest covers the bytes of `candidate-sources.json`.
+
+The [source selection](../tools/fetch_references.py) uses Opus 5 for 82 static pages and all 66 frontends. The first Opus 5 full-stack candidate lacked the seed data for Film Movement, so all 27 full-stack candidates use Codex with GPT-5.6-Sol. Eighteen static pages needed different submissions. Five startup scripts required missing files. The other thirteen linked images or fonts that were absent from both the task and submission. We chose complete submissions from the same snapshot based on available files, without consulting grades. No files were mixed across submissions.
+
+All 18 replacements started in network-disabled containers and produced 54 PNGs across desktop, tablet and mobile. The audit used the generated verifier with `--capture-only`, one CPU and 1,536 MiB per site. The screenshot manifest digest covers compact, key-sorted UTF-8 JSON mapping task IDs to filename-to-SHA-256 dictionaries. Capture verifies that the browser can take screenshots. It does not measure visual quality, validate workflows or award oracle credit.
 
 The original runner takes `--candidate-dir "$CANDIDATES" --split references`. For Harbor, use `harbor run -p "$REFERENCE_TASKS" -a oracle`. Both commands require the paid judge settings below. To check the archived replays offline, use `uv run python tools/reference_checks.py --evidence-dir "$REPLAY_ARCHIVE" --download-receipts "$CANDIDATES"`. The archive contains the generated reference tasks, raw native and Harbor job folders and an independent per-trial audit. Neither trial transcripts nor website source files are committed here.
 
@@ -51,7 +65,7 @@ The first Classic Clashes coding attempt on each side ended in a connection erro
 
 ## Running the comparison
 
-Use the same Linux Docker image and host architecture for both harnesses. The local ARM64 runtime has Claude Code 2.1.221, Playwright CLI 0.1.24 and Python Playwright 1.65.2. Build once, verify those versions and record the actual image ID. Both jobs use two CPUs, 3072 MiB per container in the local pilot, a 600-second site readiness deadline and 36,000 seconds each for generation and grading. The 3072 MiB setting is a local pilot limit. Keep resource limits identical for a formal comparison.
+Use the same Linux Docker image and host architecture for both harnesses. The local ARM64 runtime has Claude Code 2.1.221, Playwright CLI 0.1.24 and Python Playwright 1.65.2. Build once, verify those versions and record the actual image ID. Both jobs use two CPUs, 3072 MiB per container, a 600-second site readiness deadline and 36,000 seconds each for generation and grading. Use the same limits for all three rounds.
 
 Start in the adapter directory. Set `UPSTREAM` to the pinned upstream checkout and `DATA` to the extracted files. Use distinct Python environments because both packages import as `vision2web`. The original runner imports the upstream inference engine, evaluator and analyzer from the validated checkout. It configures the site user, readiness probes and resource limits at runtime. The Harbor verifier uses separate protected outputs and invokes the pinned GUI prompts, visual scorer and analyzer.
 
@@ -71,24 +85,52 @@ uv run vision2web --download --upstream-dir "$UPSTREAM" --dataset-dir "$DATA" \
 
 Inject the coding credential in `ANTHROPIC_AUTH_TOKEN`, the GUI credential in `VISION2WEB_FUNCTIONAL_API_KEY` and the visual credential in `VISION2WEB_VISUAL_API_KEY`. Set `ANTHROPIC_BASE_URL` and `VISION2WEB_FUNCTIONAL_BASE_URL` to the Anthropic-compatible gateway and `VISION2WEB_VISUAL_BASE_URL` to its OpenAI-compatible endpoint including `/v1`. The Docker containers must be able to reach the gateway. Keep credentials, raw transcripts and task assets private. Use scoped credentials for each process.
 
-The following commands make paid requests. Start both jobs for each round together. Always use a fresh job name. For a task-by-task run, select one ID via `--task-id` in the original runner and point the Harbor config's `tasks` list to the corresponding single local task path in place of the `datasets` list.
+The commands below make paid requests. Launch one pair per project. This example runs the first five pairs sequentially, with both sides of each pair running together. To overlap different pairs, use a separate pinned checkout per native worker and distinct task IDs because the upstream container names include the project name. All commands assume a fresh job directory.
 
 ```bash
+set -euo pipefail
 export ANTHROPIC_MODEL=deepseek-v4.1-flash
 export VISION2WEB_FUNCTIONAL_MODEL=claude-sonnet-4-6
 export VISION2WEB_VISUAL_MODEL=gemini-3.1-pro-preview
 export VISION2WEB_ENABLE_MODEL_GRADING=1
-/tmp/vision2web-native/bin/python tools/run_original.py \
-  --upstream-dir "$UPSTREAM" --dataset-dir "$DATA" --split pilot \
-  --runtime-image "$IMAGE" --memory-mb 3072 --output-dir jobs/native-pilot &
-native_pid=$!
-harbor run -c run_vision2web_parity.yaml --jobs-dir jobs --job-name harbor-pilot
-wait "$native_pid"
+mkdir -p jobs/native-1/metrics jobs/harbor-1
+uv run python - <<'PY' > jobs/pilot-tasks.txt
+import json
+from vision2web.adapter import slug
+from vision2web.sources import PACKAGE_DIR
+plan = json.loads((PACKAGE_DIR / "data/parity_subset.json").read_text())
+rows = {row["id"]: row for row in plan["tasks"]}
+for task_id in plan["pilot_ids"]:
+    print(task_id, slug(rows[task_id]))
+PY
+while read -r id task; do
+  native="jobs/native-$task"
+  harbor_job="harbor-$task"
+  config="jobs/$task.yaml"
+  sed "s/^datasets:/tasks:/;s#datasets/vision2web-parity#$PWD/datasets/vision2web-parity/$task#" \
+    run_vision2web_parity.yaml > "$config"
+  /tmp/vision2web-native/bin/python tools/run_original.py \
+    --upstream-dir "$UPSTREAM" --dataset-dir "$DATA" --split pilot --task-id "$id" \
+    --runtime-image "$IMAGE" --memory-mb 3072 --output-dir "$native" &
+  native_pid=$!
+  harbor run -c "$config" --jobs-dir jobs --job-name "$harbor_job" --yes </dev/null
+  wait "$native_pid"
+  dest="jobs/native-1/metrics/$id"
+  mkdir -p "$dest"
+  cp "$native/run.json" "$native/metrics/$id/metrics.json" "$dest/"
+  for result in jobs/"$harbor_job"/*/result.json; do
+    trial=$(dirname "$result")
+    out="jobs/harbor-1/$(basename "$trial")"
+    mkdir -p "$out/verifier"
+    cp "$result" "$out/"
+    cp "$trial/verifier/metrics.json" "$out/verifier/"
+  done
+done < jobs/pilot-tasks.txt
 uv run python tools/parity_summary.py --split pilot \
-  --original jobs/native-pilot --harbor jobs/harbor-pilot
+  --original jobs/native-1 --harbor jobs/harbor-1
 ```
 
-For formal runs generate `--split parity` into an empty directory, point the YAML to that directory, and use `--split parity` on the native side. Supply one pair of paths per round, in order.
+After validating the pilot, generate `--split parity` into a fresh directory. Adjust the generated task path in the example, use `--split parity` on the native side and replace the Python loop's selector with `[key for key in rows if key not in plan["pilot_ids"]]`. Add those 14 pairs to the same round-one output directories. Do not run the five pilot IDs again in round one. For rounds two and three, launch each full split afresh with unique job names. Finish both sides of one round before proceeding to the next. Supply one pair of paths per round, in order.
 
 ```bash
 uv run python tools/parity_summary.py --split parity \
@@ -98,5 +140,7 @@ uv run python tools/parity_summary.py --split parity \
 ```
 
 For a collection of single-task launches, keep each native `run.json` next to its corresponding `metrics/<level>/<name>/metrics.json`. A single launch of the entire split uses the root `run.json` instead. Keep each Harbor `<trial>/result.json` alongside `<trial>/verifier/metrics.json`. Never combine a partial launch and a full-split receipt. Store private credentials and unreleased traces outside shared evidence.
+
+Each new native launch records a run UUID in its receipt and in each task's metrics. Formal aggregation requires those IDs to match, rejects reused runs or Harbor trial IDs across rounds, and checks that the native image digest stays fixed. Pilot reporting lists tasks from older receipts without IDs separately. The first two native launches predate this field. For those single-task pilot jobs we recorded the actual Claude Code session UUID from each running container before either trial had a score. The first round can use a separate `native-session.json` beside the unchanged per-task `run.json` and `metrics.json`. Its five fields are `source` (set to `claude-code`), `task_id`, `session_id` (the observed UUIDv4), `run_sha256` and `metrics_sha256` (lowercase hexadecimal SHA-256 of each original file's bytes). These hashes bind the files to the observation. They cannot independently verify who recorded the ID. The report lists the affected tasks. Later rounds require fresh run IDs.
 
 Before aggregating, inspect each agent's terminal event, transport and artifact transfer logs. A genuine website deployment failure contributes zero. A broken agent session, unavailable judge or lost artifact needs investigation. Do not count those as low performance. Keep failed-attempt receipts separate. The report pools prototypes and functional cases by level, averages the three level scores, and records the individual runs, sample SEM, per-task mean squared error and overlap of the two overall run ranges.

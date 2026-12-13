@@ -14,6 +14,7 @@ import shutil
 import sys
 import tempfile
 from pathlib import Path
+from uuid import uuid4
 
 ADAPTER = Path(__file__).resolve().parents[1]
 PACKAGE = ADAPTER / "src/vision2web"
@@ -473,6 +474,7 @@ async def run(args):
     args.output_dir.mkdir(parents=True, exist_ok=False)
     config.results_dir.mkdir()
     receipt = {
+        "run_id": str(uuid4()),
         "mode": "frozen_candidate" if args.candidate_dir else "generation",
         "upstream_revision": manifest["upstream_revision"],
         "dataset_revision": manifest["dataset_revision"],
@@ -504,12 +506,21 @@ async def run(args):
         alias.symlink_to(config.results_dir, target_is_directory=True)
         config.results_dir = alias
         await run_selected(
-            ids, projects, config, inference, evaluator, analyzer, args, errors, observed
+            ids,
+            projects,
+            config,
+            inference,
+            evaluator,
+            analyzer,
+            args,
+            errors,
+            observed,
+            receipt["run_id"],
         )
 
 
 async def run_selected(
-    ids, projects, config, inference, evaluator, analyzer, args, errors, observed
+    ids, projects, config, inference, evaluator, analyzer, args, errors, observed, run_id
 ):
     for task_id in ids:
         target = args.output_dir / "metrics" / task_id
@@ -539,7 +550,7 @@ async def run_selected(
                 },
             )
             raise TrialFailure(f"{task_id}: {cause}") from None
-        write_json(target / "metrics.json", record)
+        write_json(target / "metrics.json", {**record, "run_id": run_id})
         print(f"{task_id}: {record['status']}", flush=True)
 
 
