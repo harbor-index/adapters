@@ -73,7 +73,8 @@ Start in the adapter directory. Set `UPSTREAM` to the pinned upstream checkout a
 
 ```bash
 uv sync --frozen
-uv tool install harbor==0.28.0
+uv venv --python 3.12 /tmp/vision2web-harbor
+uv pip install --python /tmp/vision2web-harbor/bin/python harbor==0.28.0
 uv venv --python 3.12 /tmp/vision2web-native
 uv pip install --python /tmp/vision2web-native/bin/python \
   'click>=8' pyyaml==6.0.3 openai==3.54.0 playwright==1.65.2 Pillow==12.3.0
@@ -91,6 +92,7 @@ The commands below make paid requests. Launch one pair per project. This example
 
 ```bash
 set -euo pipefail
+umask 077
 export ANTHROPIC_MODEL=deepseek-v4.1-flash
 export VISION2WEB_FUNCTIONAL_MODEL=claude-sonnet-4-6
 export VISION2WEB_VISUAL_MODEL=gemini-3.1-pro-preview
@@ -115,7 +117,7 @@ while read -r id task; do
     --upstream-dir "$UPSTREAM" --dataset-dir "$DATA" --split pilot --task-id "$id" \
     --runtime-image "$IMAGE" --memory-mb 3072 --output-dir "$native" &
   native_pid=$!
-  harbor run -c "$config" --jobs-dir jobs --job-name "$harbor_job" --yes </dev/null
+  /tmp/vision2web-harbor/bin/harbor run -c "$config" --jobs-dir jobs --job-name "$harbor_job" --yes </dev/null
   wait "$native_pid"
   dest="jobs/native-1/metrics/$id"
   mkdir -p "$dest"
@@ -123,8 +125,22 @@ while read -r id task; do
   for result in jobs/"$harbor_job"/*/result.json; do
     trial=$(dirname "$result")
     out="jobs/harbor-1/$(basename "$trial")"
-    mkdir -p "$out/verifier"
+    mkdir "$out"
+    mkdir "$out/verifier" "$out/agent"
+    /tmp/vision2web-harbor/bin/python - "$trial" "datasets/vision2web-parity/$task" <<'PY'
+import json, sys
+from pathlib import Path
+from harbor.models.job.lock import Packager
+trial, task = map(Path, sys.argv[1:])
+lock = json.loads((trial / "lock.json").read_text())["task"]
+digest, _ = Packager.compute_content_hash(task)
+if lock["name"] != task.name or lock["digest"] != "sha256:" + digest:
+    raise SystemExit("The generated task differs from the trial lock")
+PY
+    cp "datasets/vision2web-parity/$task/task.toml" "$out/"
     cp "$result" "$out/"
+    cp "$trial/agent/claude-code.txt" "$out/agent/"
+    if test -f "$trial/exception.txt"; then cp "$trial/exception.txt" "$out/"; fi
     cp "$trial/verifier/metrics.json" "$out/verifier/"
   done
 done < jobs/pilot-tasks.txt
@@ -141,7 +157,7 @@ uv run python tools/parity_summary.py --split parity \
   --original jobs/native-3 --harbor jobs/harbor-3
 ```
 
-For a collection of single-task launches, keep each native `run.json` next to its corresponding `metrics/<level>/<name>/metrics.json`. A single launch of the entire split uses the root `run.json` instead. Keep each Harbor `<trial>/result.json` alongside `<trial>/verifier/metrics.json`. Never combine a partial launch and a full-split receipt. Store private credentials and unreleased traces outside shared evidence.
+For a collection of single-task launches, keep each native `run.json` next to its corresponding `metrics/<level>/<name>/metrics.json`. A single launch of the entire split uses the root `run.json` instead. Keep each Harbor `<trial>/result.json` alongside `<trial>/task.toml` and `<trial>/verifier/metrics.json`. The example checks the complete generated task against the launch digest before copying the configuration. The summary checks inherited resources, overrides, time limits and multipliers for both phases. Never combine a partial launch and a full-split receipt. Keep the entire jobs directory private.
 
 Each new native launch records a run UUID in its receipt and in each task's metrics. Formal aggregation requires those IDs to match, rejects reused runs or Harbor trial IDs across rounds, and checks that the native image digest stays fixed. Pilot reporting lists tasks from older receipts without IDs separately. The first two native launches predate this field. For those single-task pilot jobs we recorded the actual Claude Code session UUID from each running container before either trial had a score. The first round can use a separate `native-session.json` beside the unchanged per-task `run.json` and `metrics.json`. Its five fields are `source` (set to `claude-code`), `task_id`, `session_id` (the observed UUIDv4), `run_sha256` and `metrics_sha256` (lowercase hexadecimal SHA-256 of each original file's bytes). These hashes bind the files to the observation. They cannot independently verify who recorded the ID. The report lists the affected tasks. Later rounds require fresh run IDs.
 

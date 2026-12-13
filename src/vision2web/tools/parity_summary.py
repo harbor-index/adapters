@@ -4,6 +4,8 @@ Keep native run.json at the run root for a single run of the entire split. When
 collecting one native job per task, copy each original run.json beside its
 metrics/<level>/<name>/metrics.json. Keep each Harbor <trial>/result.json beside
 <trial>/verifier/metrics.json. Both receipts are required for paired evidence.
+Keep the exact generated task.toml beside each Harbor result.json. It supplies
+inherited agent and verifier resource limits for formal runs.
 Preserve agent/claude-code.txt privately inside each Harbor trial. An exception
 requires matching terminal evidence in that file and a valid verifier reward.
 Formal native metrics carry the UUID of their source run. In round one, a
@@ -16,6 +18,7 @@ import hashlib
 import json
 import math
 import re
+import tomllib
 from operator import itemgetter
 from pathlib import Path
 from statistics import fmean, stdev
@@ -184,6 +187,10 @@ def check_native(
             raise ValueError(f"Invalid native {field}")
         consistent(generation, field, value)
     consistent(generation, "native_runtime_image", required_text(receipt, "runtime_image"))
+    cwd = receipt.get("judge_working_directory", "/workspace")
+    if cwd not in ("/workspace", "/logs/verifier/qa"):
+        raise ValueError("Unknown native judge_working_directory")
+    consistent(generation, "judge_working_directory", cwd)
     if formal or "runtime_image_id" in receipt:
         digest = required_text(receipt, "runtime_image_id")
         if not re.fullmatch(r"sha256:[0-9a-f]{64}", digest):
@@ -283,7 +290,72 @@ def harbor_termination(trial, path):
     return reason
 
 
-def check_harbor(trial, path, task, record, generation, trial_ids):
+def positive(value, field):
+    if type(value) not in (int, float) or not math.isfinite(value) or value <= 0:
+        raise ValueError(f"Invalid Harbor {field}")
+    return value
+
+
+def check_harbor_resources(trial, path, task, generation, formal):
+    receipt = path.with_name("task.toml")
+    if not formal and not receipt.exists() and not receipt.is_symlink():
+        generation.setdefault("harbor_tasks_without_resource_evidence", []).append(task["id"])
+        return
+    check_evidence_file(receipt, path.parent)
+    with receipt.open("rb") as stream:
+        spec = tomllib.load(stream)
+    if required_object(spec, "task").get("name") != "zai-org/" + slug(task):
+        raise ValueError(f"Harbor task.toml identity differs from trial: {receipt}")
+    verifier = required_object(spec, "verifier")
+    if (
+        verifier.get("environment_mode") != "separate"
+        or trial.get("verifier_environment_mode", "separate") != "separate"
+    ):
+        raise ValueError(f"Expected a separate Vision2Web verifier: {receipt}")
+
+    config = trial["config"]
+    env = required_object(config, "environment")
+    kwargs = env.get("kwargs", {})
+    if not isinstance(kwargs, dict):
+        raise TypeError(f"Invalid Harbor environment kwargs: {receipt}")
+    if env.get("import_path") or env.get("type") != "docker":
+        raise ValueError(f"Cannot resolve non-Docker resource limits: {receipt}")
+    if env.get("extra_docker_compose") or kwargs.get("extra_docker_compose"):
+        raise ValueError(f"Cannot verify resource limits from external Compose overlays: {receipt}")
+    for key, policy_key in (
+        ("cpus", "cpu_enforcement_policy"),
+        ("memory_mb", "memory_enforcement_policy"),
+    ):
+        policy = env.get(policy_key, "auto")
+        if policy == "auto":
+            policy = kwargs.get(policy_key, "auto")
+        if policy not in ("auto", "limit", "guarantee"):
+            raise ValueError(f"Harbor {key} does not enforce a limit: {receipt}")
+        override = kwargs.get("override_" + key, env.get("override_" + key))
+        for phase in (spec, verifier):
+            declared = required_object(phase, "environment").get(key)
+            value = declared if override is None else override
+            consistent(generation, key, positive(value, key))
+
+    # Harbor 0.28.0 caps the base time first, then applies phase or global multiplier.
+    for phase in ("agent", "verifier"):
+        fields = config.get(phase, {})
+        if not isinstance(fields, dict):
+            raise TypeError(f"Invalid Harbor {phase} configuration: {receipt}")
+        base = fields.get("override_timeout_sec")
+        if base is None:
+            base = required_object(spec, phase).get("timeout_sec")
+        limit = positive(base, "timeout_sec")
+        cap = fields.get("max_timeout_sec")
+        if cap is not None:
+            limit = min(limit, positive(cap, "max_timeout_sec"))
+        multiplier = config.get(phase + "_timeout_multiplier")
+        if multiplier is None:
+            multiplier = config.get("timeout_multiplier", 1)
+        consistent(generation, "timeout_sec", limit * positive(multiplier, "timeout_multiplier"))
+
+
+def check_harbor(trial, path, task, record, generation, trial_ids, *, formal=False):
     if (
         "exception_info" not in trial
         or not isinstance(trial.get("finished_at"), str)
@@ -306,6 +378,8 @@ def check_harbor(trial, path, task, record, generation, trial_ids):
         raise ValueError(f"Expected a Claude Code generation trial: {path}")
     consistent(generation, "harbor_agent_version", required_text(agent, "version"))
     trial_config = required_object(trial, "config")
+    if trial_config.get("source_trial") is not None:
+        raise ValueError(f"A regraded Harbor trial is not a new generation: {path}")
     config = required_object(trial_config, "agent")
     if config.get("name") != "claude-code":
         raise ValueError(f"Missing Harbor Claude Code generation configuration: {path}")
@@ -313,17 +387,7 @@ def check_harbor(trial, path, task, record, generation, trial_ids):
         raise ValueError(f"Harbor trial reused a trajectory: {path}")
     consistent(generation, "coding_model", required_text(config, "model_name"))
     check_coding_env(config.get("env", {}), generation)
-    # A null Harbor override inherits the generated task's limits.
-    env = trial_config.get("environment") or {}
-    for key, override in (
-        ("cpus", env.get("override_cpus")),
-        ("memory_mb", env.get("override_memory_mb")),
-        ("timeout_sec", config.get("override_timeout_sec")),
-    ):
-        if override is not None:
-            if type(override) not in (float, int):
-                raise ValueError(f"Invalid Harbor resource override: {key}")
-            consistent(generation, key, override)
+    check_harbor_resources(trial, path, task, generation, formal)
     if agent.get("model_info") is not None:
         reported = required_object(agent, "model_info")
         consistent(generation, "coding_model", required_text(reported, "name"))
@@ -442,6 +506,7 @@ def load_run(
                 record,
                 generation,
                 trial_ids,
+                formal=formal,
             )
             if termination is not None:
                 record["agent_termination"] = termination
@@ -662,6 +727,10 @@ def summarize(split, original_dirs, harbor_dirs, manifest):
     mse = fmean(task["score"]["harbor_minus_original"] ** 2 for task in task_results.values())
     stops, breakdown = termination_diagnostics(runs, task_results)
     coverage, warnings = grading_coverage(runs)
+    if generation.get("harbor_tasks_without_resource_evidence"):
+        warnings.append(
+            "Some pilot trials lack task.toml. Their Harbor resource limits are unverified."
+        )
     failures = {
         side: [
             sorted(key for key, row in run.items() if row["status"] == "deployment_failed")

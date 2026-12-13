@@ -84,6 +84,10 @@ def write_run(root, side, tasks, visual, *, per_task=False):
                 json.dumps({**native_receipt, "task_ids": [task_id], "run_id": record["run_id"]})
             )
         if side == "harbor":
+            template = summary.PACKAGE_DIR / "task-template/task.toml"
+            toml = template.read_text().replace("{{TASK_NAME}}", "zai-org/" + summary.slug(task))
+            toml = toml.replace("{{LEVEL}}", task["level"]).replace("8192", "3072")
+            (folder.parent / "task.toml").write_text(toml.replace("36000", "1000"))
             trial = {
                 "id": str(uuid4()),
                 "task_name": "zai-org/" + summary.slug(task),
@@ -92,7 +96,10 @@ def write_run(root, side, tasks, visual, *, per_task=False):
                 "exception_info": None,
                 "reward_valid": True,
                 "agent_info": {"name": "claude-code", "version": "2.1.221"},
-                "config": {"agent": {"name": "claude-code", "model_name": "coding-fixture"}},
+                "config": {
+                    "environment": {"type": "docker"},
+                    "agent": {"name": "claude-code", "model_name": "coding-fixture"},
+                },
                 "verifier_result": {"rewards": {"reward": summary.task_reward(record)}},
             }
             (folder.parent / "result.json").write_text(json.dumps(trial))
@@ -103,6 +110,99 @@ def edit(path, **fields):
     record = json.loads(path.read_text())
     record.update(fields)
     path.write_text(json.dumps(record))
+
+
+def test_resource_evidence_is_required_for_formal_and_disclosed_for_pilot(tmp_path, manifest):
+    for split in ("pilot", "parity"):
+        tasks = [
+            t for t in manifest["tasks"] if split == "parity" or t["id"] in manifest["pilot_ids"]
+        ]
+        original = write_run(tmp_path / f"original-{split}", "original", tasks, 1)
+        harbor = write_run(tmp_path / f"harbor-{split}", "harbor", tasks, 1)
+        (harbor / "website-shop/task.toml").unlink()
+        if split == "pilot":
+            report = summary.summarize(split, [original], [harbor], manifest)
+            assert report["generation"]["harbor_tasks_without_resource_evidence"] == [
+                "website/shop"
+            ]
+            assert any("resource limits are unverified" in note for note in report["warnings"])
+        else:
+            with pytest.raises(ValueError, match=r"Missing evidence: .*task\.toml"):
+                summary.summarize(split, [original], [harbor], manifest)
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "reason"),
+    [
+        ("zai-org/vision2web-website-shop", "zai-org/vision2web-website-other", "identity"),
+        ("memory_mb = 3072", "memory_mb = 8192", "memory_mb"),
+        ("cpus = 2", "cpus = 1", "cpus"),
+        ("[verifier]\ntimeout_sec = 1000", "[verifier]\ntimeout_sec = 600", "timeout_sec"),
+    ],
+)
+def test_archived_task_identity_and_inherited_limits(tmp_path, manifest, old, new, reason):
+    original = write_run(tmp_path / "native", "original", manifest["tasks"], 1)
+    harbor = write_run(tmp_path / "harbor", "harbor", manifest["tasks"], 1)
+    task_file = harbor / "website-shop/task.toml"
+    task_file.write_text(task_file.read_text().replace(old, new, 1))
+    with pytest.raises(ValueError, match=reason):
+        summary.summarize("parity", [original], [harbor], manifest)
+
+
+def test_harbor_resolves_resource_overrides_phase_caps_and_multipliers(tmp_path, manifest):
+    original = write_run(tmp_path / "native", "original", manifest["tasks"], 1)
+    harbor = write_run(tmp_path / "harbor", "harbor", manifest["tasks"], 1)
+    trial = harbor / "website-shop/result.json"
+    spec = trial.with_name("task.toml")
+    spec.write_text(spec.read_text().replace("3072", "8192").replace("cpus = 2", "cpus = 4"))
+    config = summary.read_json(trial)["config"]
+    config.update(
+        environment={"type": "docker", "override_memory_mb": 3072, "override_cpus": 2},
+        timeout_multiplier=2,
+        verifier_timeout_multiplier=4,
+        verifier={"override_timeout_sec": 300, "max_timeout_sec": 250},
+    )
+    config["agent"].update(override_timeout_sec=700, max_timeout_sec=500)
+    edit(trial, config=config)
+    report = summary.summarize("parity", [original], [harbor], manifest)
+    assert report["generation"]["timeout_sec"] == 1000
+    config["verifier"]["max_timeout_sec"] = 100
+    edit(trial, config=config)
+    with pytest.raises(ValueError, match="timeout_sec"):
+        summary.summarize("parity", [original], [harbor], manifest)
+    config["environment"]["cpu_enforcement_policy"] = "request"
+    edit(trial, config=config)
+    with pytest.raises(ValueError, match="enforce a limit"):
+        summary.summarize("parity", [original], [harbor], manifest)
+
+
+def test_regrading_a_trial_never_counts_as_fresh_generation(tmp_path, manifest):
+    original = write_run(tmp_path / "native", "original", manifest["tasks"], 1)
+    harbor = write_run(tmp_path / "harbor", "harbor", manifest["tasks"], 1)
+    trial = harbor / "website-shop/result.json"
+    config = summary.read_json(trial)["config"]
+    edit(
+        trial,
+        config={
+            **config,
+            "source_trial": {"type": "hub", "action": "regrade", "trial_id": str(uuid4())},
+        },
+    )
+    with pytest.raises(ValueError, match="not a new generation"):
+        summary.summarize("parity", [original], [harbor], manifest)
+
+
+def test_legacy_native_judge_directory_cannot_mix_with_new_layout(tmp_path, manifest):
+    originals, harbors = [], []
+    for index in range(2):
+        originals.append(write_run(tmp_path / f"native-{index}", "original", manifest["tasks"], 1))
+        harbors.append(write_run(tmp_path / f"harbor-{index}", "harbor", manifest["tasks"], 1))
+    edit(originals[1] / "run.json", judge_working_directory="/logs/verifier/qa")
+    with pytest.raises(ValueError, match="judge_working_directory"):
+        summary.summarize("parity", originals, harbors, manifest)
+    edit(originals[0] / "run.json", judge_working_directory="/logs/verifier/qa")
+    report = summary.summarize("parity", originals, harbors, manifest)
+    assert report["generation"]["judge_working_directory"] == "/logs/verifier/qa"
 
 
 def test_formal_pooling_run_ranges_and_task_mse(tmp_path, manifest):
@@ -582,7 +682,7 @@ def test_mixed_layout_and_unpinned_source_are_rejected(tmp_path, manifest):
             {
                 "config": {
                     "agent": {"name": "claude-code", "model_name": "coding-fixture"},
-                    "environment": {"override_memory_mb": 8192},
+                    "environment": {"type": "docker", "override_memory_mb": 8192},
                 }
             },
             "memory_mb",
