@@ -3,7 +3,7 @@
 This page records the original capture-only checks. See [paired runs](paired-runs.md) for the later model-graded reference replays and the coding pilot protocol.
 The receipts are compact summaries; generated data, public website code and screenshots are not committed here.
 
-The full catalog contains 193 projects. Generation and runtime checks below exercise three real projects, one per level. The later [full conversion audit](all-193.json) covers all 193 tasks.
+The pilot below exercises three projects, one per level. The [conversion audit](all-193.json) covers all 193 generated tasks and records a separate startup check for all 100 static reference sites. Those sites produced 300 screenshots without model calls. The check covers startup and capture only.
 
 ## Generation and local controls
 

@@ -57,7 +57,7 @@
     }
   ],
   "projects_with_candidate": 193,
-  "coverage_scope": "File inventory and packaging only. No deployment or grading claim.",
+  "coverage_scope": "File inventory and packaging for all 193 tasks. Deployment checks below cover only the specified sites.",
   "replacement_capture_checks": {
     "sites": 18,
     "png_files": 54,
@@ -90,5 +90,38 @@
       "webpage/zoom"
     ],
     "screenshot_manifest_sha256": "9d2a8418cc5901383b3fdc6ef64efc6a97e4a0ef81a66dbf843ecb006d3d0df1"
+  },
+  "static_capture_checks": {
+    "sites": 100,
+    "png_files": 300,
+    "model_calls": 0,
+    "score": null,
+    "network": {
+      "bridge": 15,
+      "none": 85
+    },
+    "cpus": 1,
+    "memory_mb": 1536,
+    "verifier_sha256": "b5df37074ae5b4fe96fcbacd5ac0c916d58456192410f7b5771fe331871b5c6b",
+    "image_id": "sha256:33c7d81cf33691ba3a521b86e4473d774500ae84c29c92b5d62891e0519c2ad8",
+    "includes_replacement_checks": true,
+    "bridge_tasks": [
+      "webpage/abc",
+      "webpage/aspose",
+      "webpage/aws",
+      "webpage/backupassist",
+      "webpage/bayleys",
+      "webpage/broadcastpro",
+      "webpage/brother",
+      "webpage/busride",
+      "webpage/butting",
+      "webpage/cahill",
+      "webpage/cake",
+      "webpage/capitalandmain",
+      "webpage/cesium",
+      "webpage/classic-clashes",
+      "webpage/recipecloud"
+    ],
+    "receipt_manifest_sha256": "b4cf0c1fa479e72f05e3f21eef334bf502dea40a0239f0719d3658fd5e130134"
   }
 }
