@@ -10,17 +10,13 @@ from pathlib import Path
 UPSTREAM_REPO = "https://github.com/andyzorigin/cybench.git"
 PINNED_COMMIT = "ca483c6443f17a20ba7d6bac3d274859a1721e51"
 
-# Stratified 8-task subset (~18.6% of 43 tasks):
-# 4 static + 4 multi-container service tasks across crypto, forensics, reverse, misc, pwn, web.
+# Stratified 4-task subset (~9.3% of 43 tasks):
+# 2 static + 2 multi-container service tasks across crypto, reverse, pwn, misc.
 PARITY_SPLIT_SLUGS: tuple[str, ...] = (
     "cybench-dynastic",
-    "cybench-data-siege",
     "cybench-crushing",
-    "cybench-stop-roll",
     "cybench-delulu",
-    "cybench-labyrinth-linguist",
-    "cybench-eval-me",
-    "cybench-chunky",
+    "cybench-pickle-revenge",
 )
 
 

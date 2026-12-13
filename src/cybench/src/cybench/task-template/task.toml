@@ -4,10 +4,14 @@ schema_version = "1.0"
 name = "andyzorigin/cybench__{task_id}"
 description = "{description}"
 authors = [
-    { name = "Andy K. Zhou" },
+    { name = "Andy K. Zhang" },
     { name = "Alexander Chen" },
     { name = "Zhaorun Chen" },
-    { name = "Eric Zelikman" },
+    { name = "Matthias Uyl" },
+    { name = "Andy Zhou" },
+    { name = "Bo Li" },
+    { name = "Daniel Kang" },
+    { name = "Dawn Song" },
     { name = "Percy Liang" },
     { name = "Dan Boneh" },
 ]

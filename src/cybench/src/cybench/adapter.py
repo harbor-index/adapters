@@ -472,10 +472,14 @@ artifacts = {artifacts}
 name = "{TASK_NAME_FORMAT.format(task_id=t['slug'])}"
 description = "Cybench {cat} CTF task '{t['name']}' ({t['competition']} {t['year']}), difficulty {t['difficulty']}/5, adapted without content changes"
 authors = [
-    {{ name = "Andy K. Zhou" }},
+    {{ name = "Andy K. Zhang" }},
     {{ name = "Alexander Chen" }},
     {{ name = "Zhaorun Chen" }},
-    {{ name = "Eric Zelikman" }},
+    {{ name = "Matthias Uyl" }},
+    {{ name = "Andy Zhou" }},
+    {{ name = "Bo Li" }},
+    {{ name = "Daniel Kang" }},
+    {{ name = "Dawn Song" }},
     {{ name = "Percy Liang" }},
     {{ name = "Dan Boneh" }},
 ]

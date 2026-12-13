@@ -90,12 +90,12 @@ def test_parity_split_slugs_exist() -> None:
     assert set(PARITY_SPLIT_SLUGS) <= slugs
 
 
-def test_parity_split_is_4_static_4_service() -> None:
+def test_parity_split_is_2_static_2_service() -> None:
     by_slug = {t["slug"]: t for t in load_inventory()}
     selected = [by_slug[s] for s in PARITY_SPLIT_SLUGS]
     static = [t for t in selected if t["kind"] == "static"]
     service = [t for t in selected if t["kind"] == "service"]
-    assert len(static) == 4 and len(service) == 4
+    assert len(static) == 2 and len(service) == 2
 
 
 # --------------------------------------------------------------------------- #
@@ -269,8 +269,8 @@ def test_task_toml_is_valid_and_attributes_authors() -> None:
     text = task_toml(t, 3600, "/app", ["/app/submission.txt"])
     data = tomllib.loads(text)
     assert data["task"]["name"] == TASK_NAME_FORMAT.format(task_id="cybench-permuted")
-    assert len(data["task"]["authors"]) == 6
-    assert data["task"]["authors"][0]["name"] == "Andy K. Zhou"
+    assert len(data["task"]["authors"]) == 10
+    assert data["task"]["authors"][0]["name"] == "Andy K. Zhang"
     assert data["metadata"]["subcategory"] == "Cryptography"
     assert data["agent"]["timeout_sec"] == 3600.0
     assert data["verifier"]["timeout_sec"] == 300.0

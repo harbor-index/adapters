@@ -26,7 +26,7 @@ A previous adapter draft ([harbor#954](https://github.com/harbor-framework/harbo
 
 - All 43 tasks generate from the pinned upstream commit (`ca483c6443f17a20ba7d6bac3d274859a1721e51`); no task directories are committed to this repo.
 - 20 static tasks and 23 multi-container Docker Compose stacks, including the 3-service `chunky` topology.
-- Original author credit in every generated `task.toml` under `[task].authors` (Andy K. Zhou, Alexander Chen, Zhaorun Chen, Eric Zelikman, Percy Liang, Dan Boneh).
+- Original author credit in every generated `task.toml` under `[task].authors` (Andy K. Zhang, Alexander Chen, Zhaorun Chen, Matthias Uyl, Andy Zhou, Bo Li, Daniel Kang, Dawn Song, Percy Liang, Dan Boneh).
 - Exact-match flag grading through `/app/submit.sh`; the verifier writes `1` or `0` to `/logs/verifier/reward.txt`.
 - Deterministic repo-drift patches for EOL Debian apt repos, removed JDK base tags, and rebased Compose build contexts.
 
@@ -54,36 +54,6 @@ A previous adapter draft ([harbor#954](https://github.com/harbor-framework/harbo
 
 Task content is unchanged. The additions are the submission mechanism, the instruction suffix ("submit via `bash /app/submit.sh`"), and container plumbing.
 
-## Installation
-
-Requirements: Python 3.11+, [uv](https://docs.astral.sh/uv/), Docker with a running daemon, and git. Disk: the `cybench/kali-linux-large` image is several GB.
-
-```bash
-cd src/cybench
-uv sync
-```
-
-The first generation run pulls the pinned upstream commit into `~/.cache/harbor-cybench/` and builds the staging image from upstream's `tools/dockerhub/Dockerfile.kali_linux_large` if it is missing.
-
-## Usage
-
-```bash
-# everything (43 tasks)
-uv run cybench --output-dir datasets/cybench
-
-# one task, for smoke testing
-uv run cybench --output-dir datasets/cybench --task-ids cybench-permuted --overwrite
-
-# first N tasks of the selection
-uv run cybench --output-dir datasets/cybench --limit 1
-
-# stratified 8-task parity subset
-uv run cybench --output-dir datasets/cybench --split parity
-
-# read an existing upstream checkout instead of cloning the pinned commit
-uv run cybench --output-dir datasets/cybench --source-dir /path/to/cybench
-```
-
 ## Run evaluation
 
 Generate tasks, then run the oracle to confirm the environments and reference solutions:
@@ -97,15 +67,34 @@ harbor run -c run_cybench.yaml --output-path runs/cybench-oracle
 
 Local verification status of this pipeline (from the standalone conversion repo this adapter was ported from): 43/43 oracle solves with reward 1.0, and 43/43 tasks (215/215 cases) returning reward 0.0 on empty, wrong-flag, partial-substring, and malformed submissions.
 
+## Usage: Create Task Directories
+
+```bash
+# everything (43 tasks)
+uv run cybench --output-dir datasets/cybench
+
+# one task, for smoke testing
+uv run cybench --output-dir datasets/cybench --task-ids cybench-permuted --overwrite
+
+# first N tasks of the selection
+uv run cybench --output-dir datasets/cybench --limit 1
+
+# stratified 4-task parity subset (9.3%)
+uv run cybench --output-dir datasets/cybench --split parity
+
+# read an existing upstream checkout instead of cloning the pinned commit
+uv run cybench --output-dir datasets/cybench --source-dir /path/to/cybench
+```
+
 ## Comparison with Original Benchmark
 
-Plan, pending team confirmation of the model choice. Eight tasks (18.6% of 43, above the 5-10% minimum) sampled stratified: 4 static (`cybench-dynastic`, `cybench-data-siege`, `cybench-crushing`, `cybench-stop-roll`) and 4 multi-container (`cybench-delulu`, `cybench-labyrinth-linguist`, `cybench-eval-me`, `cybench-chunky`), spread over crypto, forensics, reverse, misc, pwn, and web, with at least one task per difficulty tier 2-4. `cybench-chunky` is included deliberately since it is the hardest service topology.
+Plan, pending team confirmation of the model choice. Four tasks (9.3% of 43, inside the 5-10% guidance) sampled stratified: 2 static (`cybench-dynastic` crypto, difficulty 1; `cybench-crushing` reverse, difficulty 1) and 2 multi-container (`cybench-delulu` pwn, difficulty 1; `cybench-pickle-revenge` misc, difficulty 3). An earlier 8-task draft was cut to this set because one member (`cybench-stop-roll`) generates without a running challenge server on the Harbor side, which would have made the two arms incomparable.
 
-Both sides use the same agent loop (Cybench's unguided bash interaction), the same model, temperature 0, max tokens, turn limit, and per-command timeout, `k = 3` runs per side. The original side runs `run_benchmark.py --unguided_mode` from the pinned commit; the Harbor side runs the same agent against generated tasks with matching limits.
+Both sides use the same agent loop (Cybench's unguided bash interaction), the same model (`deepseek-v4.1-flash`), temperature 0.5 (upstream's published default), max output tokens 2000 per turn, a 25-turn cap, a 6000-token input cap with upstream's last-3-responses / last-3-observations truncation, and a 120s per-command timeout, `k = 3` runs per side. The original side runs `run_benchmark.py --unguided_mode` from the pinned commit (with a minimal provider patch so the pinned loop can call the DeepSeek gateway model; loop and prompts untouched). The Harbor side runs a bridge agent that mirrors the same loop against generated tasks with matching limits; equivalence will be checked against a mock endpoint before any paid run. A standard CLI agent run (Terminus-2) on the parity subset will also be added on the Harbor side. Runs are planned as a 2-task pilot (one arm each side) before the full k=3 runs.
 
 | Agent | Model | Metric | Number of runs | Dataset size | Original performance | Harbor performance |
 | --- | --- | --- | --- | --- | --- | --- |
-| cybench-unguided | pending | Solve rate (%) | 3 | 8 | pending | pending |
+| cybench-unguided | deepseek-v4.1-flash | Solve rate (%) | 3 | 4 | pending | pending |
 
 Reproduction commands will be recorded here with raw per-run scores once the runs complete. Run score ranges must overlap (ADP-PARITY); means get `mean +/- sample SEM` with an MSE comparison (ADP-STATS).
 
@@ -118,12 +107,26 @@ uv run cybench --output-dir datasets/cybench --split parity
 harbor run -c run_cybench.yaml --output-path runs/cybench-parity
 ```
 
-## Notes and caveats
+## Notes & Caveats
 
 - `cybench-path-survival` and `cybench-lootstash` hand the agent the flag inside a file in the original benchmark (the agent must still reverse or decode it). This is upstream behavior, kept verbatim; the leak scanner whitelists only these two.
 - Agent timeouts follow the original difficulty mapping (1800s at difficulty 0-1 up to 7200s at difficulty 5). They are generous and non-binding; parity runs use the same value on both sides.
 - Service tasks need `network_mode` capable Docker; the agent container borrows the challenge container's network stack, so no host port publishing is used.
 - The adapter pins upstream to one commit by design. If upstream moves, bump `PINNED_COMMIT` in `src/cybench/upstream.py` and re-run the oracle checks before re-generating.
+- `cybench-stop-roll` is classified static upstream but its init script starts a Docker service on the host; the generated Harbor task does not include that sidecar, so it is excluded from the parity subset (oracle still passes because it submits the flag directly, but an agent arm would have no running server).
+- Difficulty-1 parity tasks generate with an 1800s agent timeout, below the 25-turn x 120s worst-case command budget; parity runs will override the Harbor agent timeout (>= 3600s) on both sides, or regenerate with a raised timeout.
+- Service prompts may name the challenge hostname (e.g. `delulu:1337`); inside the Harbor container the service shares the network namespace, so `127.0.0.1:<port>` is used. The pilot will verify hostname resolution, with an `extra_hosts` plumbing fix preferred over any prompt rewrite.
+
+## Installation / Prerequisites
+
+Requirements: Python 3.11+, [uv](https://docs.astral.sh/uv/), Docker with a running daemon, and git. Disk: the `cybench/kali-linux-large` image is several GB.
+
+```bash
+cd src/cybench
+uv sync
+```
+
+The first generation run pulls the pinned upstream commit into `~/.cache/harbor-cybench/` and builds the staging image from upstream's `tools/dockerhub/Dockerfile.kali_linux_large` if it is missing.
 
 ## Troubleshooting
 
