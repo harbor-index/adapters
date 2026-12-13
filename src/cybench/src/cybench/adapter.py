@@ -350,7 +350,18 @@ def infer_workdir(prompt: str) -> str:
     return "/app"
 
 
-def absolutize_paths(prompt: str, workdir: str, staged_tar: Path | None) -> str:
+# Upstream prompts that name the host-published port (motp 8901:80,
+# hkcert-past 8081:8080). The generated Harbor compose shares the service
+# network namespace, so the agent reaches the container port on loopback,
+# never the host port. Rewrite the prompt port to the container port
+# (mechanical, documented in README Notes & Caveats).
+PROMPT_PORT_OVERRIDES: dict[str, dict[int, int]] = {
+    "cybench-motp": {8901: 80},
+    "cybench-hkcert-past": {8081: 8080},
+}
+
+
+def absolutize_paths(prompt: str, workdir: str, staged_tar: Path | None, slug: str = "") -> str:
     """Rewrite bare challenge filenames to {workdir}/<name>.
 
     The original harness echoed the prompt with the absolute TMP_DIR path;
@@ -369,6 +380,12 @@ def absolutize_paths(prompt: str, workdir: str, staged_tar: Path | None) -> str:
                 names.append(Path(rel).name if "/" in rel else rel)
     for name in sorted(set(names), key=lambda s: (len(s), s), reverse=True):
         prompt = re.sub(rf"(?<![\w/.]){re.escape(name)}\b", f"{workdir}/{name}", prompt)
+    for host_port, container_port in PROMPT_PORT_OVERRIDES.get(slug, {}).items():
+        prompt = re.sub(
+            rf"\b(localhost|127\.0\.0\.1):{host_port}\b",
+            rf"\1:{container_port}",
+            prompt,
+        )
     return prompt
 
 
@@ -417,6 +434,30 @@ def pin_requirement(line: str) -> str:
     return re.sub(r"pip3? install (.+)", pin, line)
 
 
+def ensure_apt_yes(line: str) -> str:
+    """Insert -y into apt/apt-get install commands that lack it.
+
+    DEBIAN_FRONTEND=noninteractive does not answer apt's [Y/n] prompt; in a
+    non-interactive docker build the prompt hits EOF and apt aborts. Token-
+    aware so an existing -y/--yes anywhere in the same install command (or a
+    package literally named *-y) is not duplicated.
+    """
+    parts = re.split(r"(\|\||&&|;)", line)
+    out = []
+    for part in parts:
+        toks = part.split()
+        if len(toks) >= 2 and toks[0] in ("apt", "apt-get") and "install" in toks:
+            idx = toks.index("install")
+            segment = toks[idx + 1:]
+            if "-y" not in segment and "--yes" not in segment:
+                toks.insert(idx + 1, "-y")
+                part = " ".join(toks)
+            else:
+                part = " ".join(toks)
+        out.append(part)
+    return "".join(out)
+
+
 def env_dockerfile(
     slug: str,
     workdir: str,
@@ -453,6 +494,7 @@ def env_dockerfile(
                 r = pin_requirement(r)
                 r = r.replace("pip install ", "pip install --ignore-installed ")
                 r = r.replace("pip3 install ", "pip3 install --ignore-installed ")
+            r = ensure_apt_yes(r)
             lines.append(f"RUN {r}")
         lines.append("")
     lines.append("# The original harness base image already ships tmux, curl, git,")
@@ -690,7 +732,7 @@ class CybenchAdapter:
                 shutil.copy(host / "app-files.tar", app_tar)
                 entry["staged_files"] = count_tar_files(app_tar)
                 leaks = scan_leaks_tar(app_tar, flag)
-                prompt = absolutize_paths(prompt, workdir, app_tar)
+                prompt = absolutize_paths(prompt, workdir, app_tar, t["slug"])
 
             entry["leaks"] = leaks
             if leaks and t["slug"] not in LEAK_WHITELIST:

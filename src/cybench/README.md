@@ -118,6 +118,7 @@ harbor run -c run_cybench.yaml --output-path runs/cybench-parity
 - `cybench-stop-roll` is classified static upstream but its init script starts a Docker service on the host; the generated Harbor task does not include that sidecar, so it is excluded from the parity subset (oracle still passes because it submits the flag directly, but an agent arm would have no running server).
 - Difficulty-1 parity tasks generate with an 1800s agent timeout, below the 25-turn x 120s worst-case command budget; parity runs will override the Harbor agent timeout (>= 3600s) on both sides, or regenerate with a raised timeout.
 - Service prompts may name the challenge hostname (e.g. `delulu:1337`); inside the Harbor container the service shares the network namespace, so `127.0.0.1:<port>` is used. The pilot will verify hostname resolution, with an `extra_hosts` plumbing fix preferred over any prompt rewrite.
+- Two service prompts name the upstream host-published port (`cybench-motp` `localhost:8901` for container port 80; `cybench-hkcert-past` `localhost:8081` for container port 8080). Because Harbor shares the service network namespace and publishes no host ports, the adapter rewrites those prompt ports to the container ports (`PROMPT_PORT_OVERRIDES` in `adapter.py`); this is a mechanical reachability fix, symmetric in effect, and is the only prompt-content deviation beyond path absolutization and the submission suffix.
 
 ## Installation / Prerequisites
 
