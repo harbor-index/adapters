@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import csv
 import ctypes
+import errno
 import hashlib
 import importlib.metadata
 import json
@@ -55,14 +56,21 @@ def _json_constant(value):
     raise InvalidSubmission(f"Nonfinite JSON constant: {value}")
 
 
+def _open_submission_file(path):
+    """Reject missing or unsafe entries, but propagate system I/O failures."""
+    try:
+        return os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    except OSError as exc:
+        if exc.errno not in (errno.ENOENT, errno.ENOTDIR, errno.ELOOP, errno.ENXIO):
+            raise
+        raise InvalidSubmission(
+            f"Missing or unsafe submission file: {exc.strerror}"
+        ) from exc
+
+
 def read_json(path, limit):
     """Read a bounded regular file without following links or importing code."""
-    try:
-        descriptor = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
-    except OSError as exc:
-        raise InvalidSubmission(
-            f"Missing or unsafe output file: {exc.strerror}"
-        ) from exc
+    descriptor = _open_submission_file(path)
     try:
         info = os.fstat(descriptor)
         if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
@@ -73,24 +81,35 @@ def read_json(path, limit):
             content = stream.read(limit + 1)
         if len(content) > limit:
             raise InvalidSubmission("Output exceeds the declared size limit")
+    finally:
+        os.close(descriptor)
+    try:
         return json.loads(
             content, object_pairs_hook=_json_pairs, parse_constant=_json_constant
         )
-    except (UnicodeError, json.JSONDecodeError, RecursionError) as exc:
+    except InvalidSubmission:
+        raise
+    except (ValueError, RecursionError) as exc:
+        # Includes invalid encodings and integers beyond Python's digit limit.
         raise InvalidSubmission("Malformed prediction JSON") from exc
-    finally:
-        os.close(descriptor)
 
 
 def freeze_submission(source, destination):
     """Copy a static submission into a root-owned, child-read-only bundle."""
+
+    def raise_walk_error(error):
+        # os.walk otherwise silently skips unreadable directories.
+        raise error
+
     source, destination = Path(source), Path(destination)
     if source.is_symlink() or not source.is_dir():
         raise InvalidSubmission("Missing or unsafe submission directory")
     destination.mkdir(mode=0o755)
     count = total = 0
     hashes = {}
-    for directory, names, files in os.walk(source, followlinks=False):
+    for directory, names, files in os.walk(
+        source, followlinks=False, onerror=raise_walk_error
+    ):
         names.sort()
         files.sort()
         relative = Path(directory).relative_to(source)
@@ -110,10 +129,7 @@ def freeze_submission(source, destination):
             if count > MAX_FILES:
                 raise InvalidSubmission("Too many submission files")
             entry = Path(directory) / name
-            try:
-                descriptor = os.open(entry, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
-            except OSError as exc:
-                raise InvalidSubmission("Unsafe submission entry") from exc
+            descriptor = _open_submission_file(entry)
             try:
                 info = os.fstat(descriptor)
                 if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
@@ -136,7 +152,9 @@ def freeze_submission(source, destination):
                 os.close(descriptor)
     if not (destination / "predict.py").is_file():
         raise InvalidSubmission("Missing predict.py")
-    for directory, _, _ in os.walk(destination, topdown=False):
+    for directory, _, _ in os.walk(
+        destination, topdown=False, onerror=raise_walk_error
+    ):
         Path(directory).chmod(0o555)
     return hashes
 
@@ -215,7 +233,7 @@ def native_score(predictions, labels, metadata, training_labels):
         gold = scorer.error(y_true=y_true, y_pred=ideal)
     error, gold = float(error), float(gold)
     if not np.isfinite(error) or not np.isfinite(gold):
-        raise InvalidSubmission("Native scorer produced a nonfinite result")
+        raise RuntimeError("Native scorer produced a nonfinite result")
     return {
         "native_error": error,
         "native_optimum_error": gold,
@@ -468,14 +486,7 @@ def evaluate(submission, tests, output, training):
                 json.dumps(predictions.tolist(), allow_nan=False)
             )
             shutil.copyfile(base / "predictor.log", output / "predictor.log")
-    except (
-        InvalidSubmission,
-        OSError,
-        ValueError,
-        OverflowError,
-        RecursionError,
-        subprocess.SubprocessError,
-    ) as exc:
+    except InvalidSubmission as exc:
         result = {
             "status": "invalid_submission",
             "metric_optimal": 0,

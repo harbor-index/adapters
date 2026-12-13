@@ -12,7 +12,7 @@ The `tabarena` adapter generates the official **TabArena-Lite v0.1** selection: 
 
 Agents receive typed `train.json` and public feature metadata. They fit a model and write `/workspace/submission/predict.py` plus fitted artifacts and a reproducible `train.py`. The frozen predictor runs as `python predict.py QUERY_DIRECTORY OUTPUT_JSON`; it reads feature-only `test.json` and returns `classes` and an N×K `predictions` matrix (N×1 for regression).
 
-Harbor reads a single higher-is-better reward from `/logs/verifier/reward.txt`. For native error `e` and the [best reference error](src/tabarena/task-template/tests/tabarena_v01_fold0_defaults.csv) `b` on the same task, reward is 1 when `e ≤ b` (including zero), otherwise `b / e`. Invalid submissions receive zero.
+Harbor reads a single higher-is-better reward from `/logs/verifier/reward.txt`. For native error `e` and the [best reference error](src/tabarena/task-template/tests/tabarena_v01_fold0_defaults.csv) `b` on the same task, reward is 1 when `e ≤ b` (including zero), otherwise `b / e`. Invalid submissions receive zero. If trusted inputs cannot be loaded or the verifier fails, the trial remains unscored.
 
 The verifier records the unmodified `native_error` (binary 1−AUROC, multiclass log loss or regression RMSE) and `metric_optimal` in `/logs/verifier/result.json`. Lower error is better. Only `metric_optimal` checks exact equality with the scorer's optimum, including the floating-point log-loss floor.
 

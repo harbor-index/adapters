@@ -6,10 +6,12 @@ are deliberately not described as evidence that macOS provided that isolation.
 
 from __future__ import annotations
 
+import errno
 import importlib.util
 import json
 import os
 from pathlib import Path
+from unittest.mock import Mock
 
 import numpy as np
 import pytest
@@ -102,6 +104,101 @@ def test_invalid_submission_writes_zero(tmp_path):
     verifier.write_result(tmp_path, result, 0.2)
     assert float((tmp_path / "reward.txt").read_text()) == 0
     assert "native_error" not in json.loads((tmp_path / "result.json").read_text())
+
+
+@pytest.fixture
+def evaluation(tmp_path, monkeypatch):
+    """Exercise grading locally with a stub in place of the Linux child."""
+    submission, tests, logs = (tmp_path / name for name in ("bundle", "tests", "logs"))
+    for folder in (submission, tests, logs):
+        folder.mkdir()
+    (submission / "predict.py").touch()
+    for name in ("reward.txt", "reward.json"):
+        (logs / name).write_text("1")
+    meta = dict(
+        metadata("regression"),
+        task_id=363612,
+        dataset_name="airfoil_self_noise",
+        repeat=0,
+        fold=0,
+    )
+    (tests / "metadata.json").write_text(json.dumps(meta))
+    reference = "tabarena_v01_fold0_defaults.csv"
+    (tests / reference).write_bytes((TEMPLATE / "tests" / reference).read_bytes())
+    (tests / "test_labels.json").write_text("[1, 2]")
+    (tests / "test.json").write_text(
+        '{"columns":["number","category"],"data":[[1,"a"],[2,"b"]]}'
+    )
+    training = tmp_path / "train.json"
+    training.write_text(
+        '{"columns":["number","category","target"],"data":[[3,"a",3],[4,"b",4]]}'
+    )
+
+    def predict(bundle, query, scratch):
+        path = scratch / "predictions.json"
+        path.write_text(json.dumps(output([[1], [2]], [])))
+        (scratch.parent / "predictor.log").touch()
+        return path
+
+    monkeypatch.setattr(verifier, "run_predictor", predict)
+    monkeypatch.setattr(verifier.os, "geteuid", lambda: 0)
+    monkeypatch.setattr(verifier.os, "chown", lambda *args: None)
+    monkeypatch.setattr(verifier.sys, "platform", "linux")
+    return submission, tests, logs, training
+
+
+@pytest.mark.parametrize(
+    "fault, error",
+    [
+        ("metadata", FileNotFoundError),
+        ("labels", json.JSONDecodeError),
+        ("training", FileNotFoundError),
+        ("scorer", ValueError),
+        ("io", OSError),
+    ],
+)
+def test_verifier_failure_leaves_trial_unscored(evaluation, monkeypatch, fault, error):
+    _, tests, logs, training = evaluation
+    if fault == "metadata":
+        (tests / "metadata.json").unlink()
+    elif fault == "labels":
+        (tests / "test_labels.json").write_text("broken")
+    elif fault == "training":
+        training.unlink()
+    elif fault == "scorer":
+        monkeypatch.setattr(
+            verifier, "native_score", Mock(side_effect=ValueError("scorer failed"))
+        )
+    else:
+        monkeypatch.setattr(
+            verifier,
+            "run_predictor",
+            Mock(side_effect=OSError(errno.EIO, "I/O failed")),
+        )
+
+    with pytest.raises(error):
+        verifier.evaluate(*evaluation)
+    for name in ("reward.txt", "reward.json", "result.json"):
+        assert not (logs / name).exists()
+
+
+def test_valid_predictor_receives_reward(evaluation):
+    result = verifier.evaluate(*evaluation)
+    assert result["status"] == "scored"
+    assert float((evaluation[2] / "reward.txt").read_text()) == 1
+
+
+def test_malformed_predictor_output_still_scores_zero(evaluation, monkeypatch):
+    def broken_output(bundle, query, scratch):
+        path = scratch / "predictions.json"
+        path.write_text("broken")
+        return path
+
+    monkeypatch.setattr(verifier, "run_predictor", broken_output)
+    result = verifier.evaluate(*evaluation)
+    assert result["status"] == "invalid_submission"
+    assert float((evaluation[2] / "reward.txt").read_text()) == 0
+    assert not (evaluation[2] / "reward.json").exists()
 
 
 def test_all_lite_references_match_the_pinned_splits():
