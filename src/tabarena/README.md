@@ -12,7 +12,9 @@ The `tabarena` adapter generates the official **TabArena-Lite v0.1** selection: 
 
 Agents receive typed `train.json` and public feature metadata. They fit a model and write `/workspace/submission/predict.py` plus fitted artifacts and a reproducible `train.py`. The frozen predictor runs as `python predict.py QUERY_DIRECTORY OUTPUT_JSON`; it reads feature-only `test.json` and returns `classes` and an N×K `predictions` matrix (N×1 for regression).
 
-Raw `native_error` is binary 1−AUROC, multiclass log loss, or regression RMSE; lower is better. Errors remain per dataset. `metric_optimal` compares against the same scorer's exact optimum, including its floating-point log-loss floor. It is an oracle diagnostic, not learned-model performance.
+Harbor reads a single higher-is-better reward from `/logs/verifier/reward.txt`. For native error `e` and the [best reference error](src/tabarena/task-template/tests/tabarena_v01_fold0_defaults.csv) `b` on the same task, reward is 1 when `e ≤ b` (including zero), otherwise `b / e`. Invalid submissions receive zero.
+
+The verifier records the unmodified `native_error` (binary 1−AUROC, multiclass log loss or regression RMSE) and `metric_optimal` in `/logs/verifier/result.json`. Lower error is better. Only `metric_optimal` checks exact equality with the scorer's optimum, including the floating-point log-loss floor.
 
 ## Generated Task Structure
 
@@ -32,7 +34,7 @@ Registry publication is pending; use local tasks. All commands below assume the 
 harbor run -c run_tabarena.yaml
 ```
 
-The Modal config defaults to oracle and includes a standard Claude Code alternative. Select an authorized Modal profile/environment first. The oracle should report `metric_optimal` 1.000 and `native_error` 0.000 over all 51 trials.
+The Modal config defaults to oracle and includes a standard Claude Code alternative. Select an authorized Modal profile/environment first. The oracle should report a mean reward of 1.000 over all 51 tasks.
 
 ## Usage: Create Task Directories
 
@@ -44,33 +46,43 @@ Use `--limit`, `--task-ids` or `--overwrite` as needed. `--split parity` generat
 
 ## Comparison with Original Benchmark (Parity)
 
-Parity was run with `claude-code@2.1.333` + `us.anthropic.claude-haiku-5-5` (Amazon Bedrock), 9 runs per side, with identical agent version, model, instruction, image and limits on both sides (3600 s, 2 CPUs, 4 GiB, no web tools).
+Both sides used Harbor 0.26.0 on Modal with the same agent, model, instruction, image and limits (3600 s, 2 CPUs, 4 GiB, no web tools). [Anthropic](https://platform.claude.com/docs/en/models/haiku-5-5/migration-guide) publishes `claude-haiku-5-5` as a fixed model ID without a date suffix. [Amazon Bedrock](https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-anthropic-claude-haiku-5-5.html) lists `us.anthropic.claude-haiku-5-5` as its US inference profile.
 
-- **Subset:** 12 of 51 tasks (5 binary, 3 multiclass, 4 regression), sampled with `random.Random(42)` within each problem type ([`parity_subset.json`](src/tabarena/data/parity_subset.json)).
-- **Original side:** TabArena has no agent harness, so [joebaumann/tabarena@harbor-parity](https://github.com/joebaumann/tabarena/tree/harbor-parity) wraps the same agent as an upstream `ExternalSystemModel`: TabArena's `OpenMLTaskWrapper` loads the data and official split, `fit_custom` drives fitting and the native test shuffle, and `experiment_runner.evaluate` scores the frozen `predict.py`.
-- **Metric:** per run, mean improvability over the subset, (error − best) / error × 100%, with `best` the best published TabArena-v0.1 default-config error on that fold ([`scripts/tabarena_v01_fold0_defaults.csv`](scripts/tabarena_v01_fold0_defaults.csv)). Failed submissions are imputed with the default RandomForest error, as in the TabArena paper; none were needed (all 216 trials were scored).
+- **Subset** — We sampled 12 of 51 tasks (5 binary, 3 multiclass, 4 regression) with `random.Random(42)` within each problem type. See [the fixed task list](src/tabarena/data/parity_subset.json).
+- **Original side** — TabArena has no agent harness. The adapter author implemented a [Scenario 2 wrapper in a pinned fork](https://github.com/joebaumann/tabarena/tree/154760f69bda306c9ffa807f8ab66b721171dcc0/harbor_parity) of TabArena at `bfa8c50`. It runs Claude Code as an `ExternalSystemModel`. TabArena's `OpenMLTaskWrapper` supplies the data and split, `fit_custom` drives fitting and test shuffling, and `experiment_runner.evaluate` scores the frozen predictor.
+- **Results** — We derived rewards offline from all 216 published native errors, with no new agent runs. Each run averages 12 task rewards. The table reports the mean and sample SEM across nine runs per side. The reward ranges overlap (original 0.9444–0.9803, Harbor 0.9464–0.9791).
 
 | Agent | Model | Metric | Runs | Dataset Size | Original (mean ± SEM) | Harbor (mean ± SEM) |
-|-------|-------|--------|------|--------------|-----------------------|---------------------|
-| claude-code@2.1.333 | us.anthropic.claude-haiku-5-5 | Mean improvability (%) | 9 | 12 (23.5%) | 3.7298 ± 0.3679 | 3.6397 ± 0.3884 |
+|---|---|---|---|---|---|---|
+| claude-code@2.1.333 | claude-haiku-5-5 | Mean reward ↑ | 9 | 12 (23.5%) | 0.9627 ± 0.0037 | 0.9636 ± 0.0039 |
+| claude-code@2.1.333 | claude-haiku-5-5 | Mean improvability (%) ↓ | 9 | 12 (23.5%) | 3.7298 ± 0.3679 | 3.6397 ± 0.3884 |
 
-Results: [parity-experiments discussion 345](https://huggingface.co/datasets/harborframework/parity-experiments/discussions/345). Dataset: [harbor-datasets PR 74](https://huggingface.co/datasets/harborframework/harbor-datasets/discussions/74).
+[Adapter PR](https://github.com/harbor-index/adapters/pull/9) · [Dataset PR](https://huggingface.co/datasets/harborframework/harbor-datasets/discussions/74) · [Parity discussion](https://huggingface.co/datasets/harborframework/parity-experiments/discussions/345) · [Result files](https://huggingface.co/datasets/joebaumann/tabarena-parity-experiments/tree/main/adapters/tabarena)
 
-Reproduction (working directory `src/tabarena`; Bedrock credentials `AWS_BEARER_TOKEN_BEDROCK`, `AWS_REGION=us-east-1`):
+To reproduce the table without model calls, download the result files and run from `src/tabarena` with `RESULTS` pointing to the downloaded `adapters/tabarena` directory.
+
+```bash
+python scripts/parity_aggregate.py --native "$RESULTS"/original_parity/run*.json \
+  --harbor "$RESULTS"/harbor_parity/run*.json --output parity_summary.json
+```
+
+To run fresh trials, follow the [fork setup instructions](https://github.com/joebaumann/tabarena/blob/154760f69bda306c9ffa807f8ab66b721171dcc0/harbor_parity/README.md) and check out `154760f69bda306c9ffa807f8ab66b721171dcc0` in the fork. Set `FORK` to that checkout's absolute path and configure Bedrock credentials (`AWS_BEARER_TOKEN_BEDROCK`, `AWS_REGION=us-east-1`). Generate the tasks once, then repeat both run commands with distinct run names.
 
 ```bash
 uv run tabarena --split parity --output-dir datasets/tabarena-parity
-harbor run -c tabarena_parity.yaml --job-name tabarena-parity-run1        # Harbor side; one job per run
-python harbor_parity/run_parity.py --tasks-dir <adapter>/datasets/tabarena-parity \
-  --output-dir parity-runs/run1 --run-label run1                          # original side, in the fork
-python scripts/parity_aggregate.py --reference scripts/tabarena_v01_fold0_defaults.csv \
-  --subset src/tabarena/data/parity_subset.json \
-  --harbor jobs/tabarena-parity-run1 ... --native <fork>/parity-runs/run1 ... --output parity_summary.json
+harbor run -c tabarena_parity.yaml --job-name tabarena-parity-run1
+PYTHONPATH="$FORK/packages/tabarena/src:$FORK/packages/bencheval/src" \
+  "$FORK/.venv-parity/bin/python" "$FORK/harbor_parity/run_parity.py" \
+  --tasks-dir "$PWD/datasets/tabarena-parity" --output-dir "$PWD/parity-runs/run1" --run-label run1
+python scripts/parity_aggregate.py --native parity-runs/run* \
+  --harbor jobs/tabarena-parity-run* --output parity_summary.json
 ```
 
-Native oracle cross-validation instructions are in [scripts/NATIVE.md](scripts/NATIVE.md). To reproduce Harbor oracle validation (not model parity), run `harbor run -c run_tabarena.yaml`.
+Native oracle cross-validation instructions are in [scripts/NATIVE.md](scripts/NATIVE.md). To reproduce Harbor oracle validation, run `harbor run -c run_tabarena.yaml`.
 
 ## Notes & Caveats
+
+The reward adapts [TabArena improvability](https://arxiv.org/html/2506.16791v1) to a fixed comparison set of eight published v0.1 default configurations on fold 0. For valid submissions, reward equals `1 − improvability (%) / 100`. It gives full credit for matching or beating the reference, so use native errors to distinguish stronger predictions. Only the secondary improvability calculation substitutes the default RandomForest error for invalid submissions. All reported trials were scored without imputation.
 
 The oracle uses privileged reference outputs through ordinary prediction and scoring; it does not demonstrate learned generalization. The adapter adds a CLI-agent fitting interface, not the paper's prescribed model/HPO experiments.
 

@@ -1,27 +1,14 @@
-"""Aggregate TabArena parity runs (original/native vs Harbor) into one scalar per run.
+"""Aggregate TabArena-Lite parity from original and Harbor trials or published run files.
 
-Headline metric (TabArena paper, arXiv:2506.16791, appendix definition of "Improvability"):
-    improvability_i = (err_i - best_i) / err_i * 100%,  averaged over datasets,
-    best_i = min(best published TabArena-v0.1 default-config error on that fold, err_i)
-Failed/invalid submissions are imputed with the published default RandomForest error,
-the paper's imputation rule. Lower improvability is better.
+Mean reward is higher-is-better. For valid submissions it equals 1 minus mean
+improvability / 100. Invalid submissions earn zero. Only the secondary
+improvability statistic uses the historical RandomForest imputation.
+Incomplete runs and infrastructure exceptions require investigation.
 
-Supporting (not gated): per-dataset native errors, per-problem-type mean native error
-(binary 1-AUROC, multiclass log loss), failure counts.
-
-Reference: scripts/tabarena_v01_fold0_defaults.csv, built from the published TabArena-v0.1
-results (https://tabarena.s3.amazonaws.com/cache/artifacts/tabarena-2025-06-12/methods/<Family>/results/model_results.parquet;
-fold 0, *_c1_BAG_L1 default configs of CatBoost, Dummy, ExtraTrees, KNeighbors, LightGBM,
-LinearModel, RandomForest, XGBoost).
-
-Usage (working directory src/tabarena):
-  python scripts/parity_aggregate.py --reference scripts/tabarena_v01_fold0_defaults.csv \
-      --subset src/tabarena/data/parity_subset.json \
-      --harbor jobs/tabarena-parity-run1 jobs/tabarena-parity-run2 ... \
-      --native <original-side run dirs> \
-      --output parity_summary.json
-Each --harbor arg is one Harbor job dir (= one run); each --native arg is one directory
-holding <task_name>/native_result.json for one run.
+Reference errors come from the TabArena-v0.1 results at
+https://tabarena.s3.amazonaws.com/cache/artifacts/tabarena-2025-06-12/methods/<Family>/results/model_results.parquet
+(fold 0, *_c1_BAG_L1 defaults of CatBoost, Dummy, ExtraTrees, KNeighbors,
+LightGBM, LinearModel, RandomForest and XGBoost). See arXiv:2506.16791, App. A.1.
 """
 
 from __future__ import annotations
@@ -32,84 +19,93 @@ import json
 import math
 from pathlib import Path
 
+PACKAGE = Path(__file__).resolve().parents[1] / "src/tabarena"
+REFERENCE = PACKAGE / "task-template/tests/tabarena_v01_fold0_defaults.csv"
+SUBSET = PACKAGE / "data/parity_subset.json"
+
 
 def load_reference(path):
-    with open(path) as stream:
-        return {
-            int(r["task_id"]): {
-                **r,
-                "best_default_error": float(r["best_default_error"]),
-                "rf_default_error": float(r["rf_default_error"]),
-            }
-            for r in csv.DictReader(stream)
-        }
+    reference = {}
+    with path.open() as stream:
+        for row in csv.DictReader(stream):
+            tid = int(row["task_id"])
+            if tid in reference:
+                raise ValueError(f"Duplicate reference for task {tid}")
+            for key in ("best_default_error", "rf_default_error"):
+                row[key] = float(row[key])
+                if not math.isfinite(row[key]) or row[key] <= 0:
+                    raise ValueError(f"Invalid {key} for task {tid}")
+            reference[tid] = row
+    return reference
 
 
 def task_id_of(name):
     return int(name.removeprefix("tabarena/").split("-")[2])
 
 
-def harbor_run(job_dir):
-    errors = {}
-    for result in Path(job_dir).glob("*/result.json"):
-        d = json.loads(result.read_text())
-        rewards = (d.get("verifier_result") or {}).get("rewards") or {}
-        tid = task_id_of(d["task_name"])
-        if tid in errors:
-            raise ValueError(f"Duplicate trial for task {tid} in {job_dir}")
-        value = rewards.get("native_error")
-        errors[tid] = {
-            "native_error": value
-            if isinstance(value, (int, float)) and math.isfinite(value)
-            else None,
-            "exception": (d.get("exception_info") or {}).get("exception_type"),
-        }
-    return errors
+def trials(path, side):
+    """Yield task ID and native diagnostics, preserving Harbor's recorded reward."""
+    if path.is_file():
+        # The published compact run files preserve the original native errors.
+        for row in json.loads(path.read_text()):
+            yield task_id_of(row["task"]), row
+    elif side == "original":
+        for result in path.glob("*/native_result.json"):
+            row = json.loads(result.read_text())
+            yield int(row["task_id"]), row
+    else:
+        for result in path.glob("*/result.json"):
+            trial = json.loads(result.read_text())
+            if trial.get("exception_info"):
+                raise ValueError(f"Trial exception in {result}")
+            rewards = (trial.get("verifier_result") or {}).get("rewards")
+            if not rewards:
+                raise ValueError(f"Missing verifier reward in {result}")
+            # Earlier verifiers stored native_error directly in reward.json.
+            if "native_error" in rewards and "reward" not in rewards:
+                details = rewards
+            else:
+                details = json.loads(
+                    (result.parent / "verifier/result.json").read_text()
+                )
+                if rewards.get("reward") != details.get("reward"):
+                    raise ValueError(f"Inconsistent reward in {result}")
+            yield task_id_of(trial["task_name"]), details
 
 
-def native_run(run_dir):
-    errors = {}
-    for result in Path(run_dir).glob("*/native_result.json"):
-        d = json.loads(result.read_text())
-        value = d.get("native_error") if d.get("status") == "scored" else None
-        errors[int(d["task_id"])] = {
-            "native_error": value,
-            "exception": None if value is not None else d.get("status"),
-        }
-    return errors
-
-
-def score_run(errors, reference, task_ids):
-    per_task, failures, missing = {}, 0, []
-    for tid in task_ids:
+def score_run(path, side, reference, task_ids):
+    per_task = {}
+    for tid, row in trials(path, side):
+        if tid in per_task or tid not in task_ids:
+            raise ValueError(f"Duplicate or unexpected task {tid} in {path}")
         ref = reference[tid]
-        entry = errors.get(tid)
-        if entry is None:
-            missing.append(tid)
-        err = entry["native_error"] if entry else None
-        imputed = err is None
-        if imputed:
-            failures += 1
-            err = ref["rf_default_error"]
+        status = row.get("status", "scored")
+        if row.get("exception") or status not in ("scored", "invalid_submission"):
+            raise ValueError(f"Unscored trial for task {tid} in {path}")
+        imputed = status == "invalid_submission"
+        error = row.get("native_error")
+        if not imputed and (
+            type(error) not in (int, float) or not math.isfinite(error) or error < 0
+        ):
+            raise ValueError(f"Invalid native error for task {tid} in {path}")
+        err = ref["rf_default_error"] if imputed else error
         best = min(ref["best_default_error"], err)
-        imp = 0.0 if err == 0 else (err - best) / err * 100.0
+        reward = 0.0 if imputed else (1.0 if err == 0 else best / err)
+        if "reward" in row and row["reward"] != reward:
+            raise ValueError(f"Reward mismatch for task {tid} in {path}")
         per_task[tid] = {
-            "native_error": err,
+            "native_error": None if imputed else error,
+            "reward": reward,
             "imputed": imputed,
-            "improvability": imp,
-            "exception": entry["exception"] if entry else "missing",
+            "improvability": 0.0 if err == 0 else (err - best) / err * 100.0,
         }
-    by_type = {}
-    for tid in task_ids:
-        by_type.setdefault(reference[tid]["problem_type"], []).append(
-            per_task[tid]["native_error"]
-        )
+    if len(per_task) != len(task_ids):
+        raise ValueError(f"Incomplete run in {path}")
     return {
-        "mean_improvability": sum(p["improvability"] for p in per_task.values())
+        "mean_reward": sum(per_task[t]["reward"] for t in task_ids) / len(task_ids),
+        "mean_improvability": sum(per_task[t]["improvability"] for t in task_ids)
         / len(task_ids),
-        "failures_imputed": failures,
-        "missing_trials": missing,
-        "mean_native_error_by_type": {k: sum(v) / len(v) for k, v in by_type.items()},
+        "failures_imputed": sum(p["imputed"] for p in per_task.values()),
         "per_task": per_task,
     }
 
@@ -125,14 +121,21 @@ def mean_sem(values):
     return mean, sem
 
 
+def summarize(values):
+    return {
+        "values": values,
+        "mean_sem": "%.4f ± %.4f" % mean_sem(values) if len(values) > 1 else None,
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
-    parser.add_argument("--reference", type=Path, required=True)
-    parser.add_argument("--subset", type=Path, required=True)
-    parser.add_argument("--harbor", type=Path, nargs="*", default=[])
-    parser.add_argument("--native", type=Path, nargs="*", default=[])
+    parser.add_argument("--reference", type=Path, default=REFERENCE)
+    parser.add_argument("--subset", type=Path, default=SUBSET)
+    parser.add_argument("--harbor", type=Path, nargs="+", required=True)
+    parser.add_argument("--native", type=Path, nargs="+", required=True)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     reference = load_reference(args.reference)
@@ -142,50 +145,42 @@ def main():
         if "tasks" in subset
         else [task_id_of(name) for name in subset["task_names"]]
     )
-    sides = {
-        "original": [
-            score_run(native_run(d), reference, task_ids) for d in args.native
-        ],
-        "harbor": [score_run(harbor_run(d), reference, task_ids) for d in args.harbor],
-    }
+    if not task_ids or len(set(task_ids)) != len(task_ids):
+        parser.error("Expected a nonempty subset of distinct tasks")
+    if len(args.native) != len(args.harbor):
+        parser.error("Expected the same number of runs per side")
     summary = {
-        "metric": "mean improvability (%) over parity datasets, lower is better",
+        "metric": "mean reference-relative reward (higher is better)",
         "n_tasks": len(task_ids),
         "runs": {},
+        "per_task": {},
     }
-    for side, runs in sides.items():
-        values = [r["mean_improvability"] for r in runs]
+    for side, paths in (("original", args.native), ("harbor", args.harbor)):
+        runs = [score_run(p, side, reference, task_ids) for p in paths]
         summary["runs"][side] = {
-            "run_dirs": [
-                str(p) for p in (args.native if side == "original" else args.harbor)
-            ],
-            "values": values,
-            "mean_sem": "%.4f ± %.4f" % mean_sem(values) if len(values) > 1 else None,
+            "run_dirs": [str(p) for p in paths],
+            **summarize([r["mean_reward"] for r in runs]),
+            "improvability_pct": summarize([r["mean_improvability"] for r in runs]),
             "failures_imputed": [r["failures_imputed"] for r in runs],
-            "missing_trials": [r["missing_trials"] for r in runs],
-            "mean_native_error_by_type": [r["mean_native_error_by_type"] for r in runs],
         }
-    o, h = sides["original"], sides["harbor"]
-    if o and h:
-        ov, hv = (
-            [r["mean_improvability"] for r in o],
-            [r["mean_improvability"] for r in h],
-        )
-        summary["ranges_overlap"] = max(ov) >= min(hv) and max(hv) >= min(ov)
-    summary["per_task"] = {
-        reference[tid]["dataset"]: {
-            "task_id": tid,
-            "problem_type": reference[tid]["problem_type"],
-            "metric": reference[tid]["metric"],
-            "best_default_error": reference[tid]["best_default_error"],
-            "original_errors": [r["per_task"][tid]["native_error"] for r in o],
-            "harbor_errors": [r["per_task"][tid]["native_error"] for r in h],
-            "original_imputed": [r["per_task"][tid]["imputed"] for r in o],
-            "harbor_imputed": [r["per_task"][tid]["imputed"] for r in h],
-        }
-        for tid in task_ids
-    }
-    args.output.write_text(json.dumps(summary, indent=2) + "\n")
+        for tid in task_ids:
+            ref = reference[tid]
+            task = summary["per_task"].setdefault(
+                ref["dataset"],
+                {
+                    "task_id": tid,
+                    "problem_type": ref["problem_type"],
+                    "metric": ref["metric"],
+                    "best_default_error": ref["best_default_error"],
+                },
+            )
+            task[f"{side}_errors"] = [r["per_task"][tid]["native_error"] for r in runs]
+            task[f"{side}_rewards"] = [r["per_task"][tid]["reward"] for r in runs]
+            task[f"{side}_imputed"] = [r["per_task"][tid]["imputed"] for r in runs]
+    ov = summary["runs"]["original"]["values"]
+    hv = summary["runs"]["harbor"]["values"]
+    summary["ranges_overlap"] = max(ov) >= min(hv) and max(hv) >= min(ov)
+    args.output.write_text(json.dumps(summary, indent=2, allow_nan=False) + "\n")
     print(json.dumps({k: summary[k] for k in summary if k != "per_task"}, indent=2))
 
 

@@ -7,6 +7,7 @@ must invoke this verifier as root in a fresh, no-network verifier environment.
 from __future__ import annotations
 
 import argparse
+import csv
 import ctypes
 import hashlib
 import importlib.metadata
@@ -225,6 +226,47 @@ def native_score(predictions, labels, metadata, training_labels):
     }
 
 
+def load_best_error(tests, metadata):
+    """Read the fixed Lite fold reference from the protected test files."""
+    with (tests / "tabarena_v01_fold0_defaults.csv").open() as stream:
+        matches = [
+            row
+            for row in csv.DictReader(stream)
+            if int(row["task_id"]) == metadata["task_id"]
+        ]
+    if len(matches) != 1:
+        raise RuntimeError("Expected one reference error for this task")
+    row = matches[0]
+    best = float(row["best_default_error"])
+    if (
+        metadata["repeat"] != 0
+        or metadata["fold"] != 0
+        or row["dataset"] != metadata["dataset_name"]
+        or row["metric"] != metadata["metric"]
+        or row["problem_type"] != metadata["problem_type"]
+        or not np.isfinite(best)
+        or best <= 0
+    ):
+        raise RuntimeError("Invalid TabArena-Lite reference")
+    return best
+
+
+def write_result(output, result, best):
+    """Expose one Harbor reward and keep the native diagnostics separately."""
+    if result["status"] == "scored":
+        error = result["native_error"]
+        if not np.isfinite(error) or error < 0:
+            raise RuntimeError("Invalid native error")
+        reward = 1.0 if error <= best else best / error
+    elif result["status"] == "invalid_submission":
+        reward = 0.0
+    else:
+        raise RuntimeError("Unexpected verifier status")
+    result.update(best_default_error=best, reward=reward)
+    (output / "result.json").write_text(json.dumps(result, indent=2, allow_nan=False))
+    (output / "reward.txt").write_text(f"{reward}\n")
+
+
 def read_frame(path, metadata):
     """Preserve JSON null versus nominal strings such as NA/nan/empty string."""
     value = json.loads(Path(path).read_text())
@@ -344,7 +386,6 @@ def run_predictor(bundle, query, scratch):
 def evaluate(submission, tests, output, training):
     tests, output = Path(tests).resolve(), Path(output).resolve()
     output.mkdir(parents=True, exist_ok=True)
-    result = {"status": "invalid_submission", "metric_optimal": 0}
     if os.geteuid() != 0 or sys.platform != "linux":
         raise RuntimeError(
             "Protected predictor evaluation requires Linux root verifier"
@@ -354,15 +395,17 @@ def evaluate(submission, tests, output, training):
     output.chmod(0o700)
     for name in ("reward.txt", "reward.json", "result.json", "predictions.json"):
         (output / name).unlink(missing_ok=True)
+    # A missing or corrupt grading input is a verifier failure.
+    metadata = json.loads((tests / "metadata.json").read_text())
+    best = load_best_error(tests, metadata)
+    labels = json.loads((tests / "test_labels.json").read_text())
+    raw_test = json.loads((tests / "test.json").read_text())
+    frame = read_frame(tests / "test.json", metadata)
+    training_labels = read_frame(training, metadata)[metadata["target"]]
+    if len(frame) != len(labels):
+        raise RuntimeError("Trusted test features/labels are misaligned")
+    permutation, inverse = native_permutation(len(frame))
     try:
-        metadata = json.loads((tests / "metadata.json").read_text())
-        labels = json.loads((tests / "test_labels.json").read_text())
-        raw_test = json.loads((tests / "test.json").read_text())
-        frame = read_frame(tests / "test.json", metadata)
-        training_labels = read_frame(training, metadata)[metadata["target"]]
-        if len(frame) != len(labels):
-            raise RuntimeError("Trusted test features/labels are misaligned")
-        permutation, inverse = native_permutation(len(frame))
         with tempfile.TemporaryDirectory(prefix="tabarena-predict-") as temporary:
             base = Path(temporary)
             base.chmod(0o711)
@@ -438,11 +481,7 @@ def evaluate(submission, tests, output, training):
             "metric_optimal": 0,
             "error": str(exc),
         }
-    rewards = {"metric_optimal": result["metric_optimal"]}
-    if result["status"] == "scored":
-        rewards["native_error"] = result["native_error"]
-    (output / "reward.json").write_text(json.dumps(rewards, allow_nan=False))
-    (output / "result.json").write_text(json.dumps(result, indent=2, allow_nan=False))
+    write_result(output, result, best)
     return result
 
 

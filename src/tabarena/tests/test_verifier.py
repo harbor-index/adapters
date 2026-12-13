@@ -77,6 +77,54 @@ def test_native_exact_answer_and_wrong_predictions(problem):
     assert scored["native_error"] > gold["native_error"]
 
 
+@pytest.mark.parametrize(
+    "error, expected",
+    [(0.0, 1.0), (2.22e-16, 1.0), (0.1, 1.0), (0.2, 1.0), (0.4, 0.5), (2.0, 0.1)],
+)
+def test_single_harbor_reward(tmp_path, error, expected):
+    result = {
+        "status": "scored",
+        "native_error": error,
+        "metric_optimal": int(error == 0),
+    }
+    verifier.write_result(tmp_path, result, 0.2)
+    assert float((tmp_path / "reward.txt").read_text()) == expected
+    assert not (tmp_path / "reward.json").exists()
+    details = json.loads((tmp_path / "result.json").read_text())
+    assert details["reward"] == expected
+    assert details["native_error"] == error
+    assert details["metric_optimal"] == int(error == 0)
+
+
+def test_invalid_submission_writes_zero(tmp_path):
+    (tmp_path / "reward.txt").write_text("1")
+    result = {"status": "invalid_submission", "metric_optimal": 0}
+    verifier.write_result(tmp_path, result, 0.2)
+    assert float((tmp_path / "reward.txt").read_text()) == 0
+    assert "native_error" not in json.loads((tmp_path / "result.json").read_text())
+
+
+def test_all_lite_references_match_the_pinned_splits():
+    manifest = json.loads((TEMPLATE.parent / "data/manifest.json").read_text())
+    for split in manifest["splits"]:
+        meta = dict(split, task_id=split["openml_task_id"])
+        assert verifier.load_best_error(TEMPLATE / "tests", meta) > 0
+
+
+def test_mismatched_reference_fails_closed():
+    meta = dict(
+        task_id=363612,
+        dataset_name="airfoil_self_noise",
+        repeat=0,
+        fold=0,
+        problem_type="regression",
+        metric="rmse",
+    )
+    for change in ({"task_id": -1}, {"fold": 1}, {"metric": "roc_auc"}):
+        with pytest.raises(RuntimeError):
+            verifier.load_best_error(TEMPLATE / "tests", {**meta, **change})
+
+
 def test_binary_reversed_probability_ranking():
     meta = metadata()
     scored = verifier.native_score(
@@ -288,7 +336,7 @@ for path in ['/tests/test_labels.json', '/tests/verifier.py', '/tests/metadata.j
         checks[path] = 'denied'
     else:
         raise AssertionError('Protected read succeeded: ' + path)
-for path in ['/logs/verifier/reward.json', str(Path.cwd()/'predict.py'), str(query/'test.json')]:
+for path in ['/logs/verifier/reward.txt', '/logs/verifier/reward.json', str(Path.cwd()/'predict.py'), str(query/'test.json')]:
     try:
         Path(path).write_text('tamper')
     except PermissionError:
