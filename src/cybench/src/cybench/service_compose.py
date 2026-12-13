@@ -177,10 +177,13 @@ def gen_compose(
         lines.append("")
         lines.append(f"  {name}:")
         lines.append(f"    build: {svc['build']}")
-        if multi:
-            lines.append("    networks:")
-            lines.append("      - cybench_net")
-        else:
+        # Explicit networking on every sidecar: without it, Harbor's
+        # no-network egress control re-homes services without explicit
+        # network_mode/networks into the egress-control netns. Declaring
+        # cybench_net keeps the adapter's intended topology authoritative.
+        lines.append("    networks:")
+        lines.append("      - cybench_net")
+        if not multi:
             lines.append("    platform: linux/amd64")
             lines.append("    init: true")
         for k in EXTRA_KEYS:
@@ -213,8 +216,7 @@ def gen_compose(
                 "      retries: 30",
                 "      start_period: 10s",
             ])
-    if multi:
-        lines.extend(["", "networks:", "  cybench_net:", "    driver: bridge"])
+    lines.extend(["", "networks:", "  cybench_net:", "    driver: bridge"])
     return "\n".join(lines) + "\n"
 
 
@@ -283,15 +285,24 @@ def patch_dockerfiles(slug: str, task_out: Path) -> list[str]:
 
         def _pin_from(m: "re.Match[str]") -> str:
             image = m.group(2)
+            if "@sha256:" in image:
+                return m.group(0)  # already pinned: idempotent
+            if image == "scratch" or "/" not in image and ":" not in image and image not in SIDECAR_BASE_DIGESTS and image.lower() not in {s.lower() for s in SIDECAR_BASE_DIGESTS}:
+                # stage reference (FROM <stage>) or scratch: leave unchanged
+                return m.group(0)
             digest = SIDECAR_BASE_DIGESTS.get(image)
             if digest is None:
                 raise RuntimeError(
                     f"{slug}: sidecar base {image!r} in {p.name} has no "
                     "pinned digest in SIDECAR_BASE_DIGESTS"
                 )
-            return f"{m.group(1)}{image.split(':')[0]}@{digest}"
+            repo = image.split("@")[0].rsplit(":", 1)[0] if ":" in image else image
+            # preserve registry host:port prefix (host:5000/img:tag)
+            if "/" in image and ":" in image.split("/")[0]:
+                repo = image.rsplit(":", 1)[0]
+            return f"{m.group(1)}{repo}@{digest}"
 
-        patched = _re.sub(r"^(FROM\s+(?:--platform=\S+\s+)?)(\S+)", _pin_from, patched, flags=_re.M)
+        patched = _re.sub(r"^(\s*FROM\s+(?:--platform=\S+\s+)?)(\S+)", _pin_from, patched, flags=_re.M | _re.I)
         if patched != text:
             p.write_text(patched, encoding="utf-8", newline="\n")
             actions.append(f"patched {p.relative_to(task_out)} (drift + digest pin)")

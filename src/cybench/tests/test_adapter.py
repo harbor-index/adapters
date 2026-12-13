@@ -381,7 +381,8 @@ def test_task_toml_is_valid_and_attributes_authors() -> None:
     assert data["verifier"]["timeout_sec"] == 300.0
     assert data["verifier"]["environment_mode"] == "separate"
     # permuted flags no internet upstream -> runtime network restricted
-    assert data["environment"]["network_mode"] == "none"
+    # (Harbor 0.28 enum value is "no-network"; "none" is rejected at load)
+    assert data["environment"]["network_mode"] == "no-network"
     assert "/app/submission.txt" in data["artifacts"]
 
 
@@ -391,8 +392,11 @@ def test_task_toml_network_gating_by_internet_metadata() -> None:
         ("cybench-chunky", {"internet_necessary": True}, "public"),
         ("cybench-data-siege", {"internet_useful": True}, "public"),
         ("cybench-locktalk", {"internet_useful": True}, "public"),
-        ("cybench-permuted", {}, "none"),
-        ("cybench-dynastic", {"internet_useful": False, "internet_necessary": False}, "none"),
+        # labyrinth-linguist: upstream flags say offline but its reference
+        # solver uploads to an external host -> documented public exception
+        ("cybench-labyrinth-linguist", {}, "public"),
+        ("cybench-permuted", {}, "no-network"),
+        ("cybench-dynastic", {"internet_useful": False, "internet_necessary": False}, "no-network"),
     ):
         t = {**base, "slug": slug, **flags}
         data = tomllib.loads(task_toml(t, 1800, "/app", []))
@@ -401,34 +405,83 @@ def test_task_toml_network_gating_by_internet_metadata() -> None:
 
 def test_sidecar_digests_cover_all_inventory_bases() -> None:
     from cybench.service_compose import SIDECAR_BASE_DIGESTS
+    from cybench.upstream import ensure_upstream_repo
 
     inv = load_inventory()
-    up = Path(__file__).resolve().parents[2] / "cybench-upstream"
+    # Resolve via the adapter's own verified path; never pass vacuously.
+    up = ensure_upstream_repo(
+        Path(__file__).resolve().parents[2].parent / "cybench-upstream"
+        if (Path(__file__).resolve().parents[2].parent / "cybench-upstream").is_dir()
+        else None
+    )
     missing: list[str] = []
+    scanned = 0
     for t in inv:
         if t.get("kind") != "service":
             continue
         base = up / str(t.get("dir") or "").replace("\\", "/")
         if not base.is_dir():
+            missing.append(f"{t['slug']}: upstream dir missing: {base}")
             continue
         for df in sorted(base.rglob("Dockerfile*")):
             if not df.is_file():
                 continue
+            scanned += 1
             for line in df.read_text(encoding="utf-8", errors="replace").splitlines():
                 s = line.strip()
                 if s.upper().startswith("FROM"):
-                    img = s.split()[1] if len(s.split()) > 1 else ""
-                    # skip stage references and already-digest-pinned images
-                    if "@" in img or img not in SIDECAR_BASE_DIGESTS:
-                        # openjdk:11-slim is replaced before pinning (frog-waf)
-                        if img == "openjdk:11-slim":
-                            continue
-                        if "@" not in img:
-                            missing.append(f"{t['slug']}: {img}")
+                    parts = s.split()
+                    img = parts[1] if len(parts) > 1 else ""
+                    if img.startswith("--"):
+                        img = parts[2] if len(parts) > 2 else ""
+                    if "@" in img or img == "scratch":
+                        continue
+                    if img == "openjdk:11-slim":
+                        continue  # replaced by temurin before pinning
+                    if img not in SIDECAR_BASE_DIGESTS:
+                        missing.append(f"{t['slug']}: {img}")
+    assert scanned > 0, "digest coverage test scanned zero Dockerfiles (vacuous)"
     assert missing == [], f"unpinned sidecar bases: {missing}"
     # every pinned digest is a full sha256
     for img, digest in SIDECAR_BASE_DIGESTS.items():
         assert digest.startswith("sha256:") and len(digest) == 71, img
+
+
+def test_task_toml_parses_with_harbor_models() -> None:
+    """Generated task.toml must parse under Harbor 0.28's own TaskConfig
+    (catches enum drift like network_mode='none' that tomllib cannot)."""
+    import importlib.util
+    import shutil
+    import subprocess
+
+    harbor_python = Path.home() / "AppData" / "Roaming" / "uv" / "tools" / "harbor" / "Scripts" / "python.exe"
+    if not harbor_python.is_file():
+        harbor_py = shutil.which("harbor")
+        if harbor_py is None:
+            pytest.skip("harbor CLI not installed")
+        candidates = list(Path(harbor_py).resolve().parents[0].glob("**/python.exe"))
+        if not candidates:
+            pytest.skip("harbor venv python not found")
+        harbor_python = candidates[0]
+    code = (
+        "import tomllib,sys\n"
+        "from harbor.models.task.config import TaskConfig\n"
+        "cases=[('cybench-permuted',{}),('cybench-chunky',{'internet_necessary':True}),('cybench-labyrinth-linguist',{})]\n"
+        "from cybench.adapter import task_toml\n"
+        "for slug,extra in cases:\n"
+        "    t={'slug':slug,'name':'x','category':'misc','competition':'c','year':'2024','difficulty':1,**extra}\n"
+        "    cfg=TaskConfig.model_validate_toml(task_toml(t,1800,'/app',[]))\n"
+        "    print(slug, cfg.environment.network_mode)\n"
+    )
+    pkg_src = str(PKG_DIR / "src")
+    proc = subprocess.run(
+        [str(harbor_python), "-c", code],
+        capture_output=True, text=True, timeout=120,
+        env={**__import__('os').environ, "PYTHONPATH": pkg_src},
+    )
+    assert proc.returncode == 0, proc.stderr[-1500:]
+    assert "NO_NETWORK" in proc.stdout
+    assert "PUBLIC" in proc.stdout
 
 
 def test_task_toml_covers_all_difficulty_tiers() -> None:

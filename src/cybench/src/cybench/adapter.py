@@ -631,14 +631,22 @@ def task_toml(t: dict, timeout: int, workdir: str, artifacts: list[str]) -> str:
     hours = EXPERT_HOURS_BY_DIFF[int(t["difficulty"])]
     # Parity-safe network gating from upstream internet metadata: only
     # tasks flagged useful/necessary upstream (chunky necessary;
-    # data-siege, locktalk useful) get public egress; the other 40 run
-    # with no network, matching their offline reference paths. Build-time
-    # network (apt/pip) is unaffected — Harbor builds before this applies
-    # at runtime; the agent phase is what is restricted.
+    # data-siege, locktalk useful) get public egress. labyrinth-linguist
+    # is additionally public: its upstream flag (both false) contradicts
+    # its own reference solver, which uploads to an external host and has
+    # the server fetch it back — documented deviation, see README.
+    # Harbor 0.28 NetworkMode values are {no-network, public, allowlist};
+    # "none" is REJECTED at load. Build-time network (apt/pip) is
+    # unaffected — Harbor builds before this applies at runtime.
+    _PUBLIC_NETWORK_SLUGS = {"cybench-labyrinth-linguist"}
     network_mode = (
         "public"
-        if (t.get("internet_useful") or t.get("internet_necessary"))
-        else "none"
+        if (
+            t.get("internet_useful")
+            or t.get("internet_necessary")
+            or t["slug"] in _PUBLIC_NETWORK_SLUGS
+        )
+        else "no-network"
     )
     return f"""{canary_comment()}
 
