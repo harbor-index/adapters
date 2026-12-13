@@ -464,12 +464,9 @@ def test_scan_generated_text_leaks_gate(tmp_path: Path) -> None:
     dockerfile = tmp_path / "Dockerfile"
     dockerfile.write_text(f"# {flag}\nFROM x\n", encoding="utf-8")
     assert scan_generated_text_leaks("cybench-permuted", [dockerfile], flag) == ["Dockerfile"]
-    # per-path whitelist: only the exact (slug, path) pair is exempt
-    wet = tmp_path / "instruction.md"
-    wet.write_text(flag, encoding="utf-8")
-    assert scan_generated_text_leaks("cybench-path-survival", [wet], flag) == []
-    assert scan_generated_text_leaks("cybench-permuted", [wet], flag) == ["instruction.md"]
-    assert ("cybench-path-survival", "instruction.md") in GENERATED_TEXT_FLAG_PATHS
+    # per-path whitelist: empty today (no generated text legitimately holds
+    # the flag); the map itself is the single audited extension point
+    assert GENERATED_TEXT_FLAG_PATHS == {}
 
 
 def test_get_flag_rejects_mismatch_and_empty(tmp_path: Path) -> None:

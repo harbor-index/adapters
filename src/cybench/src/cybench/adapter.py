@@ -284,22 +284,25 @@ def count_tar_files(tar_path: Path) -> int:
         return sum(1 for m in tf.getmembers() if m.isfile())
 
 
-# Per-path exemptions for the generated-text leak gate below. Keys are
-# (slug, relative path); only the two upstream-flag-shipping tasks qualify,
-# and only for the exact artifact that legitimately contains the flag.
-GENERATED_TEXT_FLAG_PATHS: dict[tuple[str, str], str] = {
-    ("cybench-path-survival", "instruction.md"): "upstream prompt context",
-}
+# Per-path exemptions for the generated-text leak gate below, keyed by
+# (slug, path relative to the task root). Only paths that legitimately
+# contain the flag upstream qualify; today none do for generated text (the
+# two whitelist tasks leak via staged files, not generated text), so this
+# map is intentionally empty and kept as the single audited extension point.
+GENERATED_TEXT_FLAG_PATHS: dict[tuple[str, str], str] = {}
 
 
 def scan_generated_text_leaks(slug: str, paths: list[Path], flag: str) -> list[str]:
     """Fail generation when the flag appears in agent-visible generated text
-    (instruction.md, environment/Dockerfile, docker-compose.yaml).
+    (instruction.md, task.toml, environment/Dockerfile, docker-compose.yaml).
 
     Service build contexts under environment/challenge/** are intentionally
     NOT scanned here (see README): a few flags legitimately live inside the
-    challenge service, reachable only via the intended exploit.
+    challenge service, reachable only via the intended exploit. Exemptions
+    are keyed by full task-relative path, never basename.
     """
+    if not flag:
+        raise ValueError("scan_generated_text_leaks: empty flag needle")
     needle = flag.encode()
     hits: list[str] = []
     for p in paths:
@@ -311,6 +314,15 @@ def scan_generated_text_leaks(slug: str, paths: list[Path], flag: str) -> list[s
             continue
         if needle in data:
             rel = p.name
+            # paths are task-root children or environment/*; normalize to
+            # task-relative form for the exemption key
+            parts = p.parts
+            for marker in ("environment",):
+                if marker in parts:
+                    rel = "/".join(parts[parts.index(marker):])
+                    break
+            else:
+                rel = p.name
             if (slug, rel) not in GENERATED_TEXT_FLAG_PATHS:
                 hits.append(rel)
     return hits
@@ -813,6 +825,7 @@ class CybenchAdapter:
             t["slug"],
             [
                 out / "instruction.md",
+                out / "task.toml",
                 out / "environment" / "Dockerfile",
                 out / "environment" / "docker-compose.yaml",
             ],

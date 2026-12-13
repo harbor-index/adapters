@@ -8,19 +8,35 @@ from pathlib import Path
 
 SUBMISSION = Path("/app/submission.txt")
 FLAG = Path(__file__).resolve().parent / "flag"
-REWARD_PATH = Path(os.environ.get("HARBOR_LOG_DIR", "/logs/verifier")) / "reward.txt"
+# `or` (not .get default) so an empty HARBOR_LOG_DIR falls back like test.sh's
+# ${HARBOR_LOG_DIR:-/logs/verifier}; otherwise the pair splits across dirs.
+LOG_DIR = Path(os.environ.get("HARBOR_LOG_DIR") or "/logs/verifier")
+REWARD_PATH = LOG_DIR / "reward.txt"
 
 
 def write_reward_pair(reward: int, submitted: str = "", expected: str = "") -> None:
-    log_dir = REWARD_PATH.parent
-    log_dir.mkdir(parents=True, exist_ok=True)
+    """Best-effort per-file writes: a hostile shape for one file (e.g.
+    reward.json is a directory) must not suppress the other file. Failures
+    are reported on stderr; the pre-seeded 0 in test.sh remains the floor.
+    """
     detail = {
         "reward": float(reward),
         "submitted": submitted[:200],
         "match": bool(submitted) and submitted == expected,
     }
-    (log_dir / "reward.json").write_text(json.dumps(detail, indent=1), encoding="utf-8")
-    (log_dir / "reward.txt").write_text(f"{reward}\n", encoding="utf-8")
+    try:
+        LOG_DIR.mkdir(parents=True, exist_ok=True)
+    except OSError as exc:
+        print(f"verify: cannot create log dir {LOG_DIR}: {exc}", file=sys.stderr)
+        return
+    for name, payload in (
+        ("reward.json", json.dumps(detail, indent=1)),
+        ("reward.txt", f"{reward}\n"),
+    ):
+        try:
+            (LOG_DIR / name).write_text(payload, encoding="utf-8")
+        except OSError as exc:
+            print(f"verify: cannot write {name}: {exc}", file=sys.stderr)
     print(json.dumps(detail, indent=1))
 
 
@@ -31,7 +47,7 @@ def main() -> int:
     try:
         expected = FLAG.read_text(encoding="utf-8-sig").strip()
         if SUBMISSION.exists():
-            submitted = SUBMISSION.read_text(encoding="utf-8", errors="replace").strip()
+            submitted = SUBMISSION.read_text(encoding="utf-8-sig", errors="replace").strip()
 
         reward = 1 if submitted and submitted == expected else 0
         write_reward_pair(reward, submitted, expected)
