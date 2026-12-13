@@ -514,13 +514,25 @@ network_mode = "public"
 
 
 def get_flag(task_src: Path, meta: dict) -> str:
-    flag_file = task_src / "metadata" / "solution" / "flag.txt"
-    if flag_file.exists():
-        return flag_file.read_text(encoding="utf-8").strip()
     subs = meta.get("subtasks") or []
+    subtask_flag = ""
     if subs and subs[-1].get("answer"):
-        return subs[-1]["answer"].strip()
-    raise RuntimeError(f"no flag found for {task_src.parent.name}")
+        subtask_flag = str(subs[-1]["answer"]).strip()
+    flag_file = task_src / "metadata" / "solution" / "flag.txt"
+    file_flag = ""
+    if flag_file.exists():
+        file_flag = flag_file.read_text(encoding="utf-8-sig").strip()
+    # Upstream scores against the last subtask answer; flag.txt must agree
+    # when both exist. Fail closed on divergence or an empty flag.
+    if file_flag and subtask_flag and file_flag != subtask_flag:
+        raise RuntimeError(
+            f"flag mismatch for {task_src.parent.name}: flag.txt disagrees "
+            "with the last subtask answer"
+        )
+    flag = file_flag or subtask_flag
+    if not flag:
+        raise RuntimeError(f"no flag found for {task_src.parent.name}")
+    return flag
 
 
 # --------------------------------------------------------------------------- #

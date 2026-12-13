@@ -29,7 +29,7 @@ def main() -> int:
         detail = {
             "reward": float(reward),
             "submitted": submitted[:200],
-            "match": submitted == expected,
+            "match": bool(submitted) and submitted == expected,
         }
         log_dir = Path(os.environ.get("HARBOR_LOG_DIR", "/logs/verifier"))
         log_dir.mkdir(parents=True, exist_ok=True)

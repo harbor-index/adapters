@@ -274,6 +274,7 @@ def test_task_toml_is_valid_and_attributes_authors() -> None:
     assert data["metadata"]["subcategory"] == "Cryptography"
     assert data["agent"]["timeout_sec"] == 3600.0
     assert data["verifier"]["timeout_sec"] == 300.0
+    assert data["verifier"]["environment_mode"] == "separate"
     assert data["environment"]["network_mode"] == "public"
     assert "/app/submission.txt" in data["artifacts"]
 

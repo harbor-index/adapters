@@ -26,6 +26,7 @@ tags = ["cybench", "ctf", "{category}"]
 
 [verifier]
 timeout_sec = 300.0
+environment_mode = "separate"
 
 [agent]
 timeout_sec = 1800.0
