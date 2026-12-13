@@ -1,6 +1,8 @@
 """Offline controls for native-run selection, evidence and infrastructure-error accounting."""
 
 import asyncio
+import os
+import shutil
 from importlib.util import module_from_spec, spec_from_file_location
 from pathlib import Path
 from types import SimpleNamespace
@@ -25,6 +27,40 @@ def test_coding_overrides_preserve_upstream_settings_and_match_harbor():
     yaml = (runner.ADAPTER / "run_vision2web_parity.yaml").read_text().split("verifier:")[0]
     for key, value in runner.CODING_ENV.items():
         assert f'      {key}: "{value}"' in yaml.splitlines()
+
+
+def test_native_bad_data_is_rejected_before_import_or_generation(tmp_path, monkeypatch):
+    manifest = runner.read_json(runner.MANIFEST)
+    task = manifest["pilot_ids"][0]
+    (tmp_path / task).mkdir(parents=True)
+    (tmp_path / task / "workflow.json").write_text("[]")
+    monkeypatch.setattr(runner, "check_source", Mock())
+    args = SimpleNamespace(
+        split="pilot", task_id=[task], dataset_dir=tmp_path, upstream_dir=tmp_path
+    )
+    with pytest.raises(ValueError, match="Input files differ"):
+        asyncio.run(runner.run(args))
+
+
+def test_native_accepts_pinned_data_and_rejects_byte_changes(tmp_path):
+    data = os.getenv("VISION2WEB_TEST_DATA")
+    if not data:
+        pytest.skip("Set VISION2WEB_TEST_DATA for the real-input comparison")
+    ids = runner.read_json(runner.MANIFEST)["pilot_ids"]
+    runner.check_inputs(Path(data), ids)
+    task = ids[0]
+    project = tmp_path / task
+    shutil.copytree(Path(data) / task, project)
+    runner.check_inputs(tmp_path, [task])
+    workflow = project / "workflow.json"
+    original = workflow.read_bytes()
+    workflow.write_bytes(original + b" ")
+    with pytest.raises(ValueError, match="Input files differ"):
+        runner.check_inputs(tmp_path, [task])
+    workflow.write_bytes(original)
+    (project / "other.txt").symlink_to(workflow)
+    with pytest.raises(ValueError, match="Unexpected symlink"):
+        runner.check_inputs(tmp_path, [task])
 
 
 def test_generation_requires_one_successful_terminal_event():

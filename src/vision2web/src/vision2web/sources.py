@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import hashlib
 import json
 import shutil
 import subprocess
@@ -10,14 +9,10 @@ import tarfile
 import urllib.request
 from pathlib import Path, PurePosixPath
 
+from .input_files import sha256
 from .pins import ARCHIVES, DATASET_REPO, DATASET_REVISION, LEVELS, UPSTREAM_REVISION
 
 PACKAGE_DIR = Path(__file__).parent
-
-
-def sha256(path: Path) -> str:
-    with path.open("rb") as stream:
-        return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
 def catalog() -> list[dict]:

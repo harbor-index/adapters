@@ -10,6 +10,7 @@ import logging
 import math
 import os
 import re
+import runpy
 import shutil
 import sys
 import tempfile
@@ -114,6 +115,13 @@ def check_source(source, manifest):
         with path.open("rb") as stream:
             if hashlib.file_digest(stream, "sha256").hexdigest() != expected:
                 raise ValueError(f"Changed pinned source file: {relative}")
+
+
+def check_inputs(dataset_dir, ids):
+    # Loading the adapter package here would shadow upstream's package of the same name.
+    verify = runpy.run_path(str(PACKAGE / "input_files.py"))["verified_files"]
+    for task_id in ids:
+        verify(dataset_dir / task_id, task_id)
 
 
 def native_config(args, ids, env):
@@ -490,6 +498,7 @@ async def run(args):
     manifest = read_json(MANIFEST)
     ids = task_selection(manifest, args.split, args.task_id)
     check_source(args.upstream_dir, manifest)
+    check_inputs(args.dataset_dir, ids)
     # The adapter and upstream both use the top-level package name "vision2web".
     sys.path.insert(0, str(args.upstream_dir.resolve()))
     from vision2web.analyze.analyzer import ResultAnalyzer

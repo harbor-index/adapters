@@ -3,15 +3,15 @@
 from __future__ import annotations
 
 import ast
-import hashlib
 import json
 import re
 import shutil
 import tempfile
 from pathlib import Path
 
+from .input_files import sha256, verified_files
 from .pins import DATASET_REVISION, LEVELS, RUNTIME_IMAGE, UPSTREAM_REVISION
-from .sources import PACKAGE_DIR, catalog, check_upstream, sha256
+from .sources import PACKAGE_DIR, catalog, check_upstream
 
 
 def slug(row: dict) -> str:
@@ -168,22 +168,7 @@ class Vision2WebAdapter:
             raise FileNotFoundError(project / requirement)
         if row["resources_count"] and not (project / "resources").is_dir():
             raise FileNotFoundError(project / "resources")
-        files = {}
-        for path in sorted(project.rglob("*")):
-            if path.is_symlink():
-                raise ValueError(f"Unexpected symlink: {path}")
-            if path.is_file() and path.name != ".DS_Store" and not path.name.startswith("._"):
-                files[path.relative_to(project).as_posix()] = sha256(path)
-        expected = json.loads((PACKAGE_DIR / "data/input-sha256.json").read_text())
-        if (
-            hashlib.sha256(json.dumps(files, sort_keys=True).encode()).hexdigest()
-            != expected[row["id"]]
-        ):
-            raise ValueError(
-                f"Input files differ from pinned archive for {row['id']}. "
-                "Re-extract on a case-sensitive filesystem."
-            )
-        return project, files
+        return project, verified_files(project, row["id"])
 
     def run(self) -> list[Path]:
         trusted_files = check_upstream(self.upstream_dir)
