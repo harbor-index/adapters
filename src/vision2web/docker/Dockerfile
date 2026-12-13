@@ -31,7 +31,7 @@ RUN curl -fsSL https://deb.nodesource.com/setup_20.x | bash - \
 # ── Node tooling and agent CLIs ──────────────────────────────────────
 RUN npm install -g \
         pnpm yarn typescript ts-node \
-        @playwright/cli@latest \
+        @playwright/cli@0.1.24 \
         @anthropic-ai/claude-code@2.1.221 \
         @openai/codex \
         @google/gemini-cli
@@ -43,7 +43,7 @@ RUN pip install --no-cache-dir --ignore-installed \
         sqlalchemy psycopg2-binary redis pymongo \
         celery \
         pytest black ruff \
-        playwright \
+        playwright==1.65.2 \
         openhands
 
 # ── Browser used by `playwright-cli open` ─────────────────────────────

@@ -1,0 +1,200 @@
+"""Offline controls for native-run selection, evidence and infrastructure-error accounting."""
+
+import asyncio
+from importlib.util import module_from_spec, spec_from_file_location
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import AsyncMock, Mock
+
+import pytest
+
+SPEC = spec_from_file_location(
+    "original_runner", Path(__file__).parents[1] / "tools/run_original.py"
+)
+runner = module_from_spec(SPEC)
+SPEC.loader.exec_module(runner)
+
+
+def test_selection_limits_explicit_ids_to_frozen_split():
+    manifest = {
+        "tasks": [{"id": "webpage/one"}, {"id": "frontend/two"}],
+        "pilot_ids": ["webpage/one"],
+        "reference_calibration_ids": ["website/ref"],
+    }
+    assert runner.task_selection(manifest, "pilot", None) == ["webpage/one"]
+    assert runner.task_selection(manifest, "parity", ["frontend/two"]) == ["frontend/two"]
+    assert runner.task_selection(manifest, "references", None) == ["website/ref"]
+    for invalid in (["frontend/two"], ["webpage/one", "webpage/one"], ["../../foo"]):
+        with pytest.raises(ValueError):
+            runner.task_selection(manifest, "pilot", invalid)
+
+
+def test_frozen_candidate_excludes_old_grades(tmp_path):
+    source, dest = tmp_path / "ref", tmp_path / "work"
+    source.mkdir()
+    (source / "start.sh").write_text("exit 0")
+    (source / "test_results").mkdir()
+    (source / "evaluation_result.json").write_text("{}")
+    runner.copy_candidate(source, dest)
+    assert {p.name for p in dest.iterdir()} == {"start.sh"}
+    (source / "outside").symlink_to("../other")
+    with pytest.raises(ValueError, match="external symlink"):
+        runner.copy_candidate(source, dest)
+
+
+def test_visual_and_functional_evidence(tmp_path):
+    workflow = [
+        {
+            "content": [{"validations": []}, {"validations": ["present"]}],
+            "prototype": {"desktop": {}},
+        }
+    ]
+    scores = [{"score": 0}]
+    root = tmp_path / "test_results"
+    runner.write_json(root / "workflow_0/test_case_0/result.json", {"result": "Pass"})
+    runner.write_json(root / "workflow_0/test_case_1/result.json", {"result": "Blocked"})
+    image = root / "prototypes/desktop_actual.png"
+    image.parent.mkdir()
+    image.write_bytes(b"test image")
+    score_file = root / "prototypes/desktop_scores.json"
+    runner.write_json(score_file, scores)
+    observations = {0: ({"desktop"}, {"desktop": scores})}
+    assert runner.validate_scores(tmp_path, workflow, observations)[0]["scored"] == ["desktop"]
+    for invalid in ([], [{"score": True}], [{"score": 0.2}], "bad"):
+        runner.write_json(score_file, invalid)
+        with pytest.raises(runner.TrialFailure):
+            runner.validate_scores(tmp_path, workflow, {0: ({"desktop"}, {"desktop": invalid})})
+    image.unlink()
+    with pytest.raises(runner.TrialFailure, match="screenshot"):
+        runner.validate_scores(tmp_path, workflow, observations)
+
+
+def test_trace_scrubbing_before_both_native_writers():
+    engine = Mock()
+    original_save_logs, original_save_result = engine._save_logs, engine._save_result
+    evaluator = Mock()
+    original_eval_result = evaluator._save_evaluation_result
+    runner.redact_native_traces(engine, evaluator, ["credential-placeholder"])
+    evaluator._save_evaluation_result({"error": "credential-placeholder"})
+    original_eval_result.assert_called_once_with({"error": "[redacted]"})
+    engine._save_logs("work", ["credential-placeholder"])
+    engine._save_result("work", {"conversation": [{"text": "saw credential-placeholder"}]})
+    original_save_logs.assert_called_once_with("work", ["[redacted]"])
+    original_save_result.assert_called_once_with(
+        "work", {"conversation": [{"text": "saw [redacted]"}]}
+    )
+
+
+@pytest.mark.parametrize(
+    "generation,has_script,evaluation,expected",
+    [
+        ({"status": "failed", "error": runner.NO_START}, False, None, "missing_start_script"),
+        (
+            {"status": "success"},
+            True,
+            {"status": "error", "error": runner.DEPLOY_TIMEOUT},
+            "service_not_ready",
+        ),
+        ({"status": "failed", "error": "model unavailable"}, False, None, "failure"),
+        (
+            {
+                "status": "failed",
+                "error": runner.NO_START,
+                "conversation": [{"type": "result", "is_error": True}],
+            },
+            False,
+            None,
+            "failure",
+        ),
+        ({"status": "success"}, False, None, "failure"),
+        ({"status": "skipped"}, False, None, "failure"),
+        (
+            {"status": "success"},
+            True,
+            {"status": "error", "error": "container unavailable"},
+            "failure",
+        ),
+    ],
+)
+def test_native_failure_classification(tmp_path, generation, has_script, evaluation, expected):
+    if has_script:
+        (tmp_path / "start.sh").write_text("exit 0")
+    inference = Mock()
+    inference._get_project_workspace.return_value = tmp_path
+    inference.run_single_project = AsyncMock(return_value=generation)
+    evaluator = Mock()
+    evaluator.discover_result_projects.return_value = [{"name": "one"}]
+    evaluator.evaluate_single_project = AsyncMock(return_value=evaluation)
+    analyzer = Mock()
+    analyzer._get_prototype_scores.return_value = {"desktop": 0}
+    analyzer._get_function_scores.return_value = {}
+    config = SimpleNamespace(
+        inference=SimpleNamespace(model="coder"),
+        results_dir=tmp_path,
+        datasets_dir=tmp_path,
+        evaluation=SimpleNamespace(visual_model="v", functional_model="f"),
+    )
+    trial = runner.run_task(
+        "webpage/one",
+        Mock(),
+        config,
+        inference,
+        evaluator,
+        analyzer,
+        SimpleNamespace(candidate_dir=None, timeout=30),
+        runner.WorkflowErrors(),
+        {},
+    )
+    if expected == "failure":
+        with pytest.raises(runner.TrialFailure):
+            asyncio.run(trial)
+    else:
+        row = asyncio.run(trial)
+        assert (row["status"], row["deployment"], row["success"]) == (
+            "deployment_failed",
+            expected,
+            False,
+        )
+        assert row["prototypes"] == {"desktop": 0}
+
+
+def test_native_deployment_setup_is_evaluation_only(monkeypatch):
+    evaluator = SimpleNamespace(sandbox_manager=Mock())
+    evaluator.sandbox_manager.get_container_id.return_value = "fake-container"
+    upstream_start = AsyncMock(return_value=True)
+    evaluator.sandbox_manager.start_container = upstream_start
+    proc = SimpleNamespace(communicate=AsyncMock(), returncode=0)
+    fake_docker = AsyncMock(return_value=proc)
+    monkeypatch.setattr(asyncio, "create_subprocess_exec", fake_docker)
+    runner.match_website_deployment(evaluator)
+    assert asyncio.run(evaluator.sandbox_manager.start_container("work"))
+    upstream_start.assert_awaited_once_with("work")
+    assert fake_docker.call_args.args == ("docker", "exec", "-i", "fake-container", "sh", "-s")
+    source = proc.communicate.call_args.args[0].decode()
+    assert source.index("mv -f") < source.index("exec runuser -u website -- env -i")
+    assert "LANG=en_US.UTF-8 TZ=UTC bash start.sh" in source
+    assert "chmod 1777 ." in source and "install -d -m 0700 test_results" in source
+
+
+def test_readiness_accepts_only_nonempty_response_and_caps_curl(monkeypatch):
+    proc = SimpleNamespace(communicate=AsyncMock(return_value=(b"home", b"")), returncode=0)
+    fake_docker = AsyncMock(return_value=proc)
+    monkeypatch.setattr(asyncio, "create_subprocess_exec", fake_docker)
+    assert asyncio.run(runner.bounded_readiness("fake-container"))
+    assert fake_docker.call_args.args[-5:] == (
+        "--noproxy",
+        "*",
+        "--max-time",
+        "5.000",
+        "http://localhost:3000",
+    )
+    proc.communicate.return_value = (b"   ", b"")
+    assert not asyncio.run(runner.bounded_readiness("fake-container", timeout=0.001))
+    assert float(fake_docker.call_args.args[-2]) <= 0.001
+
+
+def test_readiness_docker_errors_are_infrastructure(monkeypatch):
+    proc = SimpleNamespace(communicate=AsyncMock(return_value=(b"", None)), returncode=127)
+    monkeypatch.setattr(asyncio, "create_subprocess_exec", AsyncMock(return_value=proc))
+    with pytest.raises(runner.TrialFailure, match="Could not run"):
+        asyncio.run(runner.bounded_readiness("fake-container"))

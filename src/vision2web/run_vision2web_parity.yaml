@@ -1,0 +1,32 @@
+# Harbor 0.28.0. Generate this directory with --split pilot or --split parity first.
+# Use a new job directory for each repetition. Supply authentication via environment only.
+schema_version: 2
+datasets:
+  - path: datasets/vision2web-parity
+agents:
+  - name: claude-code
+    model_name: deepseek-v4.1-flash
+    model_api_key_name: ANTHROPIC_AUTH_TOKEN
+    skip_model_parsing: true
+    kwargs:
+      skip_install: true  # Claude Code 2.1.221 is baked into the shared image.
+      reasoning_effort: high
+    env:
+      IS_SANDBOX: "1"
+      CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS: "1"
+      CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: "1"
+      CLAUDE_STREAM_IDLE_TIMEOUT_MS: "3600000"
+      CLAUDE_CODE_MAX_OUTPUT_TOKENS: "64000"
+      CLAUDE_CODE_AUTO_COMPACT_WINDOW: "200000"
+      CLAUDE_CODE_MAX_CONTEXT_TOKENS: "200000"
+verifier:
+  env:
+    VISION2WEB_FUNCTIONAL_MODEL: claude-sonnet-4-6
+    VISION2WEB_VISUAL_MODEL: gemini-3.1-pro-preview
+environment:
+  type: docker
+  delete: true
+n_concurrent_trials: 1
+n_samples: 1
+retry:
+  max_retries: 0

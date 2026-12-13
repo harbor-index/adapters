@@ -24,12 +24,13 @@ def catalog() -> list[dict]:
     return json.loads((PACKAGE_DIR / "data/catalog.json").read_text())["tasks"]
 
 
-def check_upstream(source: Path) -> None:
+def check_upstream(source: Path) -> list[str]:
     manifest = json.loads((PACKAGE_DIR / "data/upstream-files.json").read_text())
     for relative, expected in manifest["files"].items():
         path = source / relative
         if not path.is_file() or path.is_symlink() or sha256(path) != expected:
             raise ValueError(f"Upstream source differs from {UPSTREAM_REVISION}: {relative}")
+    return list(manifest["files"])
 
 
 def fetch_upstream(destination: Path) -> None:
@@ -68,6 +69,12 @@ def extract_archive(archive: Path, destination: Path, level: str) -> None:
             if item.isdir():
                 target.mkdir(parents=True, exist_ok=True)
             elif item.isfile():
+                if target.exists() and target.name not in {
+                    entry.name for entry in target.parent.iterdir()
+                }:
+                    raise ValueError(
+                        f"Case collision at {target}. Use a case-sensitive filesystem."
+                    )
                 target.parent.mkdir(parents=True, exist_ok=True)
                 with source.extractfile(item) as incoming, target.open("wb") as outgoing:
                     shutil.copyfileobj(incoming, outgoing)

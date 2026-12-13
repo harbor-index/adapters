@@ -46,7 +46,7 @@ def test_unknown_id_does_not_silently_generate(tmp_path):
 def test_selection_aliases(tmp_path):
     row = next(r for r in catalog() if r["id"] == "website/filmmovement")
     assert adapter(tmp_path, task_ids=["zai-org/" + slug(row)]).selected() == [row]
-    assert len(adapter(tmp_path, split="pilot").selected()) == 3
+    assert len(adapter(tmp_path, split="references").selected()) == 3
     with pytest.raises(ValueError):
         adapter(tmp_path, limit=0).selected()
 
@@ -163,7 +163,7 @@ def real_sources():
 
 def test_real_task_generation_hides_workflows_and_preserves_prompts(tmp_path, real_sources):
     upstream, dataset = real_sources
-    obj = Vision2WebAdapter(tmp_path / "out", dataset, upstream, split="pilot", memory_mb=2048)
+    obj = Vision2WebAdapter(tmp_path / "out", dataset, upstream, split="references", memory_mb=2048)
     paths = obj.run()
     assert len(paths) == 3
     prompts = load_prompts(upstream)
@@ -199,3 +199,50 @@ def test_real_task_generation_hides_workflows_and_preserves_prompts(tmp_path, re
 def test_changed_upstream_source_is_detected(tmp_path):
     with pytest.raises(ValueError, match="differs"):
         check_upstream(tmp_path)
+
+
+def test_frozen_comparison_splits(tmp_path):
+    pilot = adapter(tmp_path, split="pilot").selected()
+    parity = adapter(tmp_path, split="parity").selected()
+    assert [
+        sum(t["level"] == level for t in pilot) for level in ["webpage", "frontend", "website"]
+    ] == [2, 2, 1]
+    assert [
+        sum(t["level"] == level for t in parity) for level in ["webpage", "frontend", "website"]
+    ] == [10, 6, 3]
+    assert all(t in parity for t in pilot)
+    assert sum(len(t["prototypes"]) for t in parity) == 89
+    assert sum(t["num_test_cases"] for t in parity) == 111
+    with pytest.raises(ValueError, match="Unknown split"):
+        adapter(tmp_path, split="typo").selected()
+
+
+def test_asset_content_changes_rejected_before_writing(tmp_path, real_sources):
+    import shutil
+
+    upstream, dataset = real_sources
+    task_id = "webpage/recipecloud"
+    project = tmp_path / "data" / task_id
+    shutil.copytree(dataset / task_id, project)
+    next((project / "prototypes").glob("*.jpg")).write_bytes(b"changed")
+    obj = Vision2WebAdapter(tmp_path / "out", tmp_path / "data", upstream, task_ids=[task_id])
+    with pytest.raises(ValueError, match="Input files differ"):
+        obj.run()
+    assert not obj.output_dir.exists()
+
+
+def test_unpinned_extra_code_not_copied(tmp_path, real_sources):
+    import shutil
+
+    upstream, dataset = real_sources
+    for rel in check_upstream(upstream):
+        dest = tmp_path / "checkout" / rel
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(upstream / rel, dest)
+    extra = tmp_path / "checkout/vision2web/extra.py"
+    extra.write_text("unrelated = True")
+    obj = Vision2WebAdapter(
+        tmp_path / "out", dataset, tmp_path / "checkout", task_ids=["webpage/recipecloud"]
+    )
+    [output] = obj.run()
+    assert not (output / "tests/upstream/vision2web/extra.py").exists()

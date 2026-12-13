@@ -3,13 +3,14 @@
 from __future__ import annotations
 
 import ast
+import hashlib
 import json
 import re
 import shutil
 import tempfile
 from pathlib import Path
 
-from .pins import DATASET_REVISION, LEVELS, PILOT_IDS, RUNTIME_IMAGE, UPSTREAM_REVISION
+from .pins import DATASET_REVISION, LEVELS, RUNTIME_IMAGE, UPSTREAM_REVISION
 from .sources import PACKAGE_DIR, catalog, check_upstream, sha256
 
 
@@ -66,10 +67,32 @@ class Vision2WebAdapter:
         rows = catalog()
         if len({slug(r) for r in rows}) != len(rows):
             raise ValueError("Sanitized task names collide")
-        if self.split == "pilot":
-            rows = [r for r in rows if r["id"] in PILOT_IDS]
+        if self.split in ("references", "pilot", "parity"):
+            plan = json.loads((PACKAGE_DIR / "data/parity_subset.json").read_text())
+            if (
+                plan["catalog_sha256"] != sha256(PACKAGE_DIR / "data/catalog.json")
+                or plan["upstream_revision"] != UPSTREAM_REVISION
+                or plan["dataset_revision"] != DATASET_REVISION
+            ):
+                raise ValueError("Selection does not match the pinned benchmark")
+            frozen_ids = [r["id"] for r in plan["tasks"]]
+            ids = {
+                "pilot": plan["pilot_ids"],
+                "references": plan["reference_calibration_ids"],
+                "parity": frozen_ids,
+            }[self.split]
+            lookup = {r["id"]: r for r in rows}
+            if (
+                not set(plan["pilot_ids"]) <= set(frozen_ids)
+                or not set(ids) <= lookup.keys()
+                or len(set(ids)) != len(ids)
+            ):
+                raise ValueError("Unknown or duplicate ID in frozen split")
+            rows = [lookup[name] for name in ids]
         elif self.split in LEVELS:
             rows = [r for r in rows if r["level"] == self.split]
+        elif self.split != "full":
+            raise ValueError(f"Unknown split: {self.split}")
         if self.task_ids:
             aliases = {
                 alias: r["id"] for r in rows for alias in [r["id"], slug(r), "zai-org/" + slug(r)]
@@ -85,7 +108,7 @@ class Vision2WebAdapter:
             rows = rows[: self.limit]
         return rows
 
-    def _validate_project(self, row: dict) -> Path:
+    def _validate_project(self, row: dict) -> tuple[Path, dict[str, str]]:
         project = self.dataset_dir / row["level"] / row["task_name"]
         if not (project / "workflow.json").is_file():
             raise FileNotFoundError(f"Missing complete task inputs: {project}; use --download")
@@ -104,10 +127,25 @@ class Vision2WebAdapter:
             raise FileNotFoundError(project / requirement)
         if row["resources_count"] and not (project / "resources").is_dir():
             raise FileNotFoundError(project / "resources")
-        return project
+        files = {}
+        for path in sorted(project.rglob("*")):
+            if path.is_symlink():
+                raise ValueError(f"Unexpected symlink: {path}")
+            if path.is_file() and path.name != ".DS_Store" and not path.name.startswith("._"):
+                files[path.relative_to(project).as_posix()] = sha256(path)
+        expected = json.loads((PACKAGE_DIR / "data/input-sha256.json").read_text())
+        if (
+            hashlib.sha256(json.dumps(files, sort_keys=True).encode()).hexdigest()
+            != expected[row["id"]]
+        ):
+            raise ValueError(
+                f"Input files differ from pinned archive for {row['id']}. "
+                "Re-extract on a case-sensitive filesystem."
+            )
+        return project, files
 
     def run(self) -> list[Path]:
-        check_upstream(self.upstream_dir)
+        trusted_files = check_upstream(self.upstream_dir)
         prompts = load_prompts(self.upstream_dir)
         projects = [(r, self._validate_project(r)) for r in self.selected()]
         # Validate all selected inputs before writing anything; never silently skip tasks.
@@ -119,7 +157,7 @@ class Vision2WebAdapter:
                 raise ValueError(f"Refusing symlink output: {target}")
         self.output_dir.mkdir(parents=True, exist_ok=True)
         written = []
-        for row, project in projects:
+        for row, (project, source_files) in projects:
             target = self.output_dir / slug(row)
             with tempfile.TemporaryDirectory(prefix=".vision2web-", dir=self.output_dir) as tmp:
                 staged = Path(tmp) / "task"
@@ -153,17 +191,16 @@ class Vision2WebAdapter:
                 trusted.mkdir(parents=True)
                 shutil.copy2(project / "workflow.json", trusted / "workflow.json")
                 copy_tree(project / "prototypes", trusted / "prototypes")
-                copy_tree(self.upstream_dir / "vision2web", staged / "tests/upstream/vision2web")
+                for relative in trusted_files:
+                    dest = staged / "tests/upstream" / relative
+                    dest.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copy2(self.upstream_dir / relative, dest)
                 (staged / "tests/task.json").write_text(json.dumps(row, indent=2) + "\n")
                 provenance = {
                     "task": row["id"],
                     "dataset_revision": DATASET_REVISION,
                     "upstream_revision": UPSTREAM_REVISION,
-                    "source_files": {
-                        str(p.relative_to(project)): sha256(p)
-                        for p in sorted(project.rglob("*"))
-                        if p.is_file()
-                    },
+                    "source_files": source_files,
                     "instruction_sha256": sha256(staged / "instruction.md"),
                     "reference_status": "not supplied",
                 }
@@ -178,6 +215,19 @@ class Vision2WebAdapter:
                             if p.is_file()
                         }
                 (staged / "provenance.json").write_text(json.dumps(provenance, indent=2) + "\n")
+                # macOS can store the two Home Instead images on a case-sensitive
+                # input volume yet silently merge them on a different output volume.
+                expected_names = set(source_files) - {"workflow.json"}
+                copied_names = {
+                    path.relative_to(staged / "environment/input").as_posix()
+                    for path in (staged / "environment/input").rglob("*")
+                    if path.is_file()
+                }
+                if copied_names != expected_names:
+                    raise ValueError(
+                        f"Output inventory mismatch for {row['id']}. "
+                        "Use a case-sensitive output filesystem."
+                    )
                 if target.exists():
                     shutil.rmtree(target)
                 staged.rename(target)

@@ -1,0 +1,95 @@
+{
+  "anomali": {
+    "changed_rgb_pixels": 314203,
+    "difference_box": [
+      0,
+      5966,
+      1920,
+      7345
+    ],
+    "harbor": {
+      "homepage_sha256": "5ee08dd3b4c9b9812300a3a766ae5549e36d0bcb860926ed2d5b2d4f586bcce0",
+      "verdicts": {
+        "test_case_0": "Pass",
+        "test_case_1": "Pass",
+        "test_case_2": "Pass",
+        "test_case_3": "Pass",
+        "test_case_4": "Pass"
+      }
+    },
+    "image_size": [
+      1920,
+      8423
+    ],
+    "original": {
+      "homepage_sha256": "4c3ab86a51d28bf6ce3bf252513e409f63389db90878ac7d1a47612e67d80985",
+      "verdicts": {
+        "test_case_0": "Pass",
+        "test_case_1": "Pass",
+        "test_case_2": "Pass",
+        "test_case_3": "Pass",
+        "test_case_4": "Pass"
+      }
+    },
+    "scope": "Workflow 0 only. The five validated interactions and initial homepage capture.",
+    "total_pixels": 16172160
+  },
+  "candidate": "ClaudeCode+Claude-Opus-5",
+  "date_pacific": "2026-12-12",
+  "environment": {
+    "arch": "linux/arm64",
+    "cpus": 2,
+    "docker": "28.5.1",
+    "harbor": "0.28.0",
+    "memory_mb": 3072,
+    "runtime_image_id": "sha256:4a2f717cacecae28d89559aa451f0ce0d90283014fdfa8926bdb33f644b5bb4f"
+  },
+  "leaderboard_revision": "dd464e60b02f836e768fd9d21baa49c97a53edf6",
+  "models": {
+    "gui": "claude-sonnet-4-6",
+    "visual": "gemini-3.1-pro-preview"
+  },
+  "recipecloud": {
+    "harbor": {
+      "prototypes": {
+        "desktop": 0.6,
+        "mobile": 0.5625,
+        "tablet": 0.7
+      },
+      "screenshots_sha256": {
+        "desktop": "76bf10befc7adf715db87cd5cf1e7bd76690ce754815525f49c86b30ff237478",
+        "mobile": "053c94dafa2feb4e14a35b351e77499ea35c32b205ab8c009452d25682ca9bad",
+        "tablet": "78e5b48ac0b4fc3d3c37953c26dce1e022b0bc8fee66ad297c6316200199acf2"
+      },
+      "visual": 0.6208333333333333
+    },
+    "harbor_blank_page": {
+      "prototypes": {
+        "desktop": 0.0,
+        "mobile": 0.0,
+        "tablet": 0.0
+      },
+      "screenshots_sha256": {
+        "desktop": "e474a175f992442a69e502e42d7748076f7b37bd4715cf7c03ed2b7ff55231c3",
+        "mobile": "f2a0ab9fcc290a4a5f855020e8c314e3b8cf8fc57738fbad162ef2805c152fc8",
+        "tablet": "44cc8e643a440902f514fc8bdf0d329658abf5d9cb9602c4693110a31cdb1bea"
+      },
+      "visual": 0.0
+    },
+    "note": "First native replay used the default upstream deployment user. The later native runner aligns the site UID with Harbor.",
+    "original": {
+      "prototypes": {
+        "desktop": 0.625,
+        "mobile": 0.5625,
+        "tablet": 0.65
+      },
+      "screenshots_sha256": {
+        "desktop": "76bf10befc7adf715db87cd5cf1e7bd76690ce754815525f49c86b30ff237478",
+        "mobile": "053c94dafa2feb4e14a35b351e77499ea35c32b205ab8c009452d25682ca9bad",
+        "tablet": "78e5b48ac0b4fc3d3c37953c26dce1e022b0bc8fee66ad297c6316200199acf2"
+      },
+      "visual": 0.6125
+    }
+  },
+  "scope": "Reference calibration only. Excluded from agent parity."
+}

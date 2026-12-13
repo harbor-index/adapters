@@ -5,7 +5,6 @@ DATASET_REVISION = "8f03299d92b9bd852e93852d0c21e8a4848ab661"
 DATASET_REPO = "zai-org/Vision2Web"
 RUNTIME_IMAGE = "vision2web-sandbox:d80a4a3-arm64-browser"
 LEVELS = ("webpage", "frontend", "website")
-PILOT_IDS = ("webpage/recipecloud", "frontend/anomali", "website/filmmovement")
 FUNCTIONAL_MODEL = "claude-sonnet-4-5-20250929"
 VISUAL_MODEL = "gemini-3-pro-preview"
 ARCHIVES = {

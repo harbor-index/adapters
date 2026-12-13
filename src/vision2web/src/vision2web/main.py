@@ -16,7 +16,9 @@ def main() -> None:
     parser.add_argument("--limit", type=int)
     parser.add_argument("--overwrite", action="store_true")
     parser.add_argument("--task-ids", nargs="+")
-    parser.add_argument("--split", choices=["full", "pilot", *LEVELS], default="full")
+    parser.add_argument(
+        "--split", choices=["full", "references", "pilot", "parity", *LEVELS], default="full"
+    )
     parser.add_argument("--dataset-dir", type=Path, default=cache / "datasets")
     parser.add_argument("--upstream-dir", type=Path, default=cache / "upstream")
     parser.add_argument(

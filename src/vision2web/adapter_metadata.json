@@ -35,7 +35,7 @@
           "None"
         ],
         "parity_costs": null,
-        "notes": "WIP full-catalog conversion target. Generation exercised on three real projects; full asset/generation validation, certified oracles, live judges, parity and registry are pending."
+        "notes": "All 193 tasks generated and checked with Harbor 0.28.0. Reference calibration and pilot runs are separate from the planned 19-task comparison. Registry submission, oracle acceptance and formal scores remain pending."
       }
     ]
   }
