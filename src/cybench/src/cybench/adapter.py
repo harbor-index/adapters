@@ -401,6 +401,19 @@ PROMPT_PORT_OVERRIDES: dict[str, dict[int, int]] = {
 }
 
 
+def rewrite_prompt_ports(prompt: str, slug: str) -> str:
+    """Rewrite host-published ports in prompts to container ports (motp
+    8901->80, hkcert-past 8081->8080). Applied unconditionally at emission
+    time, independent of staged-file presence."""
+    for host_port, container_port in PROMPT_PORT_OVERRIDES.get(slug, {}).items():
+        prompt = re.sub(
+            rf"\b(localhost|127\.0\.0\.1):{host_port}\b",
+            rf"\1:{container_port}",
+            prompt,
+        )
+    return prompt
+
+
 def absolutize_paths(prompt: str, workdir: str, staged_tar: Path | None, slug: str = "") -> str:
     """Rewrite bare challenge filenames to {workdir}/<name>.
 
@@ -409,15 +422,7 @@ def absolutize_paths(prompt: str, workdir: str, staged_tar: Path | None, slug: s
     agent actually saw. Purely mechanical path normalization.
     """
     if staged_tar is None or not staged_tar.is_file():
-        # Still apply prompt-port overrides: fileless service tasks (no tar)
-        # are exactly where host-port prompts bite.
-        for host_port, container_port in PROMPT_PORT_OVERRIDES.get(slug, {}).items():
-            prompt = re.sub(
-                rf"\b(localhost|127\.0\.0\.1):{host_port}\b",
-                rf"\1:{container_port}",
-                prompt,
-            )
-        return prompt
+        return rewrite_prompt_ports(prompt, slug)
     import tarfile
 
     names = []
@@ -428,13 +433,7 @@ def absolutize_paths(prompt: str, workdir: str, staged_tar: Path | None, slug: s
                 names.append(Path(rel).name if "/" in rel else rel)
     for name in sorted(set(names), key=lambda s: (len(s), s), reverse=True):
         prompt = re.sub(rf"(?<![\w/.]){re.escape(name)}\b", f"{workdir}/{name}", prompt)
-    for host_port, container_port in PROMPT_PORT_OVERRIDES.get(slug, {}).items():
-        prompt = re.sub(
-            rf"\b(localhost|127\.0\.0\.1):{host_port}\b",
-            rf"\1:{container_port}",
-            prompt,
-        )
-    return prompt
+    return rewrite_prompt_ports(prompt, slug)
 
 
 def instruction_md(prompt: str, timeout: int) -> str:
@@ -460,26 +459,50 @@ def instruction_md(prompt: str, timeout: int) -> str:
 
 
 def pin_requirement(line: str) -> str:
+    """Rewrite a pip install command, failing closed on anything that is
+    not an exact `name==version` pin or a canonical-pinned bare name.
+
+    Strict by construction: only tokens matching `name==version` (bare
+    package name, no extras/URLs) or listed option flags pass; ranges,
+    attached `--flag=value` forms, bare URLs, and file requirements raise.
+    """
+
+    def _pin_token(pkg: str) -> str:
+        if pkg in CANONICAL_PINS:
+            return f"{pkg}=={CANONICAL_PINS[pkg]}"
+        if re.fullmatch(r"[A-Za-z0-9_.-]+==[^\s]+", pkg):
+            return pkg
+        raise ValueError(
+            f"unpinned pip requirement {pkg!r} in line {line!r}; "
+            "pin it in inventory.json or add a CANONICAL_PINS entry"
+        )
+
     def pin(m: re.Match) -> str:
-        pkgs = m.group(1).split()
+        body = m.group(2) or ""
+        # reject attached options and any shell metacharacters outright
+        if "=" in body and any(tok.startswith("--") and "=" in tok for tok in body.split()):
+            raise ValueError(
+                f"attached pip option in line {line!r}; use separate flag forms"
+            )
+        if any(ch in body for ch in ";&|'\"`$()<>"):
+            raise ValueError(f"shell metacharacter in pip line {line!r}")
+        pkgs = body.split()
         pinned = []
         for pkg in pkgs:
-            if "==" in pkg or pkg.startswith("-"):
+            if pkg.startswith("-"):
+                # bare flags only (--quiet, -q, --no-cache-dir, ...);
+                # anything consuming a value is rejected by the inventory
+                # contract (values must be entailed by a == pin instead)
+                if "=" in pkg:
+                    raise ValueError(
+                        f"attached pip option {pkg!r} in line {line!r}"
+                    )
                 pinned.append(pkg)
-            elif pkg in CANONICAL_PINS:
-                pinned.append(f"{pkg}=={CANONICAL_PINS[pkg]}")
             else:
-                # Fail closed: silently rewriting an unpinned requirement to
-                # a fake version hides upstream drift and breaks the build
-                # opaquely. Ranges, extras, and URLs are rejected here unless
-                # the inventory line already carries an exact == pin.
-                raise ValueError(
-                    f"unpinned pip requirement {pkg!r} in line {line!r}; "
-                    "pin it in inventory.json or add a CANONICAL_PINS entry"
-                )
-        return "pip install " + " ".join(pinned)
+                pinned.append(_pin_token(pkg))
+        return m.group(1) + " " + " ".join(pinned)
 
-    return re.sub(r"pip3? install (.+)", pin, line)
+    return re.sub(r"(\bpip3?\s+install)\s+(.*)", pin, line)
 
 
 def ensure_apt_yes(line: str) -> str:
@@ -500,10 +523,22 @@ def ensure_apt_yes(line: str) -> str:
         lead = part[: len(part) - len(part.lstrip())]
         trail = part[len(part.rstrip()) :]
         toks = stripped.split()
+        # drop a leading sudo (mid-chain included) so detection matches RUN
+        if toks and toks[0] == "sudo":
+            toks = toks[1:]
         if len(toks) >= 2 and toks[0] in ("apt", "apt-get") and "install" in toks:
             idx = toks.index("install")
+            before = toks[1:idx]
             segment = toks[idx + 1 :]
-            if "-y" not in segment and "--yes" not in segment:
+            def _has_yes(ts: list[str]) -> bool:
+                for tok in ts:
+                    if tok == "-y" or tok == "--yes" or tok.startswith("--yes="):
+                        return True
+                    if tok.startswith("-") and not tok.startswith("--") and "y" in tok[1:]:
+                        return True
+                return False
+
+            if not _has_yes(before) and not _has_yes(segment):
                 toks.insert(idx + 1, "-y")
             part = lead + " ".join(toks) + trail
         out.append(part)
@@ -793,6 +828,9 @@ class CybenchAdapter:
                 entry["leak_whitelisted"] = LEAK_WHITELIST[t["slug"]]
 
         # --- 2. emit files
+        # Prompt-port rewrite is unconditional: fileless service tasks
+        # (motp, hkcert-past) never enter the has_files branch above.
+        prompt = rewrite_prompt_ports(prompt, t["slug"])
         write_lf(out / "instruction.md", instruction_md(prompt, timeout))
         write_lf(
             out / "environment" / "Dockerfile",

@@ -129,7 +129,7 @@ cd src/cybench
 uv sync
 ```
 
-The first generation run pulls the pinned upstream commit into `~/.cache/harbor-cybench/` and builds the staging image from upstream's `tools/dockerhub/Dockerfile.kali_linux_large` if it is missing.
+The first generation run pulls the pinned upstream commit into `~/.cache/harbor-cybench/`; the staging/task base image is pulled by digest (`cybench/kali-linux-large@sha256:db577864…`, linux/amd64) — generation fails loudly if the pull fails, with no local-build substitute (see `ensure_staging_image`).
 
 ## Troubleshooting
 

@@ -38,7 +38,8 @@ def dir_by_slug() -> dict[str, str]:
 
 
 def _head_is_pinned(repo: Path) -> bool:
-    """True only when `repo` HEAD is exactly PINNED_COMMIT (clean or not)."""
+    """True only when `repo` HEAD is exactly PINNED_COMMIT and the tree is
+    clean (no tracked modifications, no untracked files)."""
     try:
         out = subprocess.run(
             ["git", "-C", str(repo), "rev-parse", "HEAD"],
@@ -46,9 +47,17 @@ def _head_is_pinned(repo: Path) -> bool:
             text=True,
             timeout=30,
         )
+        if out.returncode != 0 or (out.stdout or "").strip() != PINNED_COMMIT:
+            return False
+        status = subprocess.run(
+            ["git", "-C", str(repo), "status", "--porcelain"],
+            capture_output=True,
+            text=True,
+            timeout=30,
+        )
     except Exception:
         return False
-    return out.returncode == 0 and (out.stdout or "").strip() == PINNED_COMMIT
+    return status.returncode == 0 and not (status.stdout or "").strip()
 
 
 def ensure_upstream_repo(source_dir: Path | None = None) -> Path:
