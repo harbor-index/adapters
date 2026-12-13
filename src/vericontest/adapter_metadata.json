@@ -1,0 +1,44 @@
+[
+  {
+    "adapter_name": "vericontest",
+    "adapter_builders": [
+      "Ming Liu (pkulium@gmail.com)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "full",
+        "size": 1006,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "ProofGen task (input mode code_spec) of release v2026.10.1: 722 LeetCode and 284 Codeforces problems. The original harness is single-shot generation (evaluation/generate.py) scored by evaluation/score.py. SpecGen, CodeGen and End2End are not adapted."
+      },
+      {
+        "split": "lite",
+        "size": 300,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "VeriContest Lite, the benchmark's fixed 300-problem subset (leaderboard/lite_problem_ids.txt); used as the parity subset."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "full",
+        "adapted_benchmark_size": 1006,
+        "parity_benchmark_size": 300,
+        "parity_sampling_rate": 0.2982,
+        "registry_benchmark_size": 1006,
+        "added_agents": [],
+        "parity_matching_agents": [],
+        "parity_unmatching_agents": null,
+        "parity_costs": null,
+        "notes": "Parity pending: to run on the 300-task VeriContest Lite subset (--split parity) once the plan is agreed with the Harbor team."
+      }
+    ]
+  }
+]

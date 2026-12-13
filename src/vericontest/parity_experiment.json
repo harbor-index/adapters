@@ -1,0 +1,26 @@
+[
+  {
+    "adapter_name": "vericontest",
+    "agent": "TBD",
+    "model": "TBD",
+    "date": "TBD",
+    "adapted_benchmark_size": 1006,
+    "parity_benchmark_size": 300,
+    "number_of_runs": null,
+    "notes": "Parity pending. Planned on the 300-task VeriContest Lite subset (--split parity); agent, model and number of runs to be agreed with the Harbor team.",
+    "original_parity_repo": "https://github.com/HIPREL-Group/VeriContest",
+    "adapter_pr": [],
+    "dataset_pr": [],
+    "parity_pr": [],
+    "metrics": [
+      {
+        "benchmark_name": "VeriContest",
+        "metric": "pass@1",
+        "original": "TBD",
+        "harbor": "TBD",
+        "original_runs": [],
+        "harbor_runs": []
+      }
+    ]
+  }
+]

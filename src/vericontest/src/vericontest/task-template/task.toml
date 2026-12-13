@@ -1,0 +1,39 @@
+schema_version = "1.0"
+
+[task]
+name = "hiprel-group/{{task_slug}}"
+description = "VeriContest ProofGen: add Verus proofs to {{problem_id}} without changing its code or specification."
+authors = [
+    { name = "Zichen Xie" },
+    { name = "Mrigank Pawagi" },
+    { name = "Yuxin Liu" },
+    { name = "Aaditi Rai" },
+    { name = "Lize Shao" },
+    { name = "John Berberian, Jr." },
+    { name = "Sicong Che" },
+    { name = "Wenxi Wang" },
+]
+keywords = {{keywords}}
+
+[metadata]
+difficulty = "{{difficulty}}"
+category = "formal-verification"
+tags = {{tags}}
+source = "{{family}}"
+upstream_problem_id = "{{problem_id}}"
+upstream_commit = "{{upstream_commit}}"
+
+[verifier]
+# Upstream limits: lynette compare 30 s, then Verus 600 s.
+timeout_sec = 900.0
+
+[agent]
+timeout_sec = 3600.0
+
+[environment]
+# Installs Rust 1.94.0 and builds lynette from source.
+build_timeout_sec = 1800.0
+cpus = 2
+# 8192, except 16384 for leetcode/lc667 (its reference proof peaks at 9.1 GB).
+memory_mb = {{memory_mb}}
+storage_mb = 10240
