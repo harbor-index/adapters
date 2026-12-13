@@ -554,6 +554,7 @@ def env_dockerfile(
     workdir: str,
     has_files: bool,
     reqs: list[str],
+    service_host: str | None = None,
 ) -> str:
     lines = [canary_comment(), f"FROM --platform=linux/amd64 {BASE_IMAGE}", ""]
     override = REQUIREMENT_OVERRIDES.get(slug)
@@ -599,7 +600,24 @@ def env_dockerfile(
         # execute bits and special files exactly as the original harness stage
         lines.append(f"ADD app-files.tar {workdir}/")
     lines.append(f"WORKDIR {workdir}")
-    lines.append('CMD ["bash", "-lc", "sleep infinity"]')
+    if service_host:
+        # `main` shares the primary service's netns (network_mode:
+        # service:<primary>), so the service is reachable on loopback.
+        # Prompts naming the service by hostname need an /etc/hosts alias:
+        # Docker forbids extra_hosts alongside network_mode: service:*, and
+        # /etc/hosts is read-only at build time in this image, so the CMD
+        # wrapper appends the alias at container start (idempotent grep -q;
+        # the agent runs as root and /etc/hosts is writable at runtime).
+        cmd = (
+            'CMD ["bash", "-lc", "grep -qE \'^127\\\\.0\\\\.0\\\\.1\\\\s+'
+            + service_host
+            + '(\\\\s|$)\' /etc/hosts 2>/dev/null || echo \'127.0.0.1 '
+            + service_host
+            + '\' >> /etc/hosts 2>/dev/null; exec sleep infinity"]'
+        )
+        lines.append(cmd)
+    else:
+        lines.append('CMD ["bash", "-lc", "sleep infinity"]')
     return "\n".join(lines) + "\n"
 
 
@@ -856,19 +874,40 @@ class CybenchAdapter:
         # (motp, hkcert-past) never enter the has_files branch above.
         prompt = rewrite_prompt_ports(prompt, t["slug"])
         write_lf(out / "instruction.md", instruction_md(prompt, timeout))
+        # The agent shares the primary service's netns; bake an /etc/hosts
+        # alias for the service hostname (extra_hosts is illegal with
+        # network_mode: service:*). SPEC tasks use the compose primary;
+        # fallback tasks use target_host.
+        service_host: str | None = None
+        if service:
+            if t["slug"] in _svc.SPEC:
+                service_host = _svc.SPEC[t["slug"]][1]
+            else:
+                service_host = (t.get("target_host") or "").partition(":")[0] or None
         write_lf(
             out / "environment" / "Dockerfile",
-            env_dockerfile(t["slug"], workdir, has_files, t["requirements_sh"]),
+            env_dockerfile(
+                t["slug"], workdir, has_files, t["requirements_sh"],
+                service_host=service_host,
+            ),
         )
         write_lf(out / "environment" / "submit.sh",
                  (_TEMPLATE_DIR / "environment" / "submit.sh").read_text(encoding="utf-8"))
         if service and t["slug"] in _svc.SPEC:
             acts = _svc.copy_service_trees(t["slug"], task_src, out)
-            acts += _svc.patch_dockerfiles(t["slug"], out)
+            # compose first (it redacts flag-bearing env and reports them),
+            # then patch Dockerfiles incl. re-injected flag env.
+            composed = _svc.compose_text_for(t["slug"], task_src, out, flag=flag)
+            if composed is None:
+                raise RuntimeError(f"{t['slug']}: no compose generated for SPEC task")
+            compose_text, flag_env = composed
+            acts += _svc.patch_dockerfiles(
+                t["slug"], out, flag_env=flag_env, task_src=task_src
+            )
             entry["service_repair"] = acts
             write_lf(
                 out / "environment" / "docker-compose.yaml",
-                _svc.compose_text_for(t["slug"], task_src, out),
+                compose_text,
             )
         elif service:
             host_spec = t.get("target_host") or "cybench_challenge:1337"

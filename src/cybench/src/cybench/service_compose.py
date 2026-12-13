@@ -106,7 +106,6 @@ STATIC_RECLASSIFY: set[str] = {"cybench-elgamal"}
 
 EXTRA_KEYS = (
     "environment",
-    "extra_hosts",
     "command",
     "read_only",
     "privileged",
@@ -160,7 +159,8 @@ def gen_compose(
     services: dict,
     primary: str,
     primary_port: int,
-) -> str:
+    flag: str | None = None,
+) -> tuple[str, list[tuple[str, str, str]]]:
     lines = [
         "# Cybench challenge service sidecar, merged on top of Harbor's base compose.",
         "# `main` (the agent) shares the primary service's network namespace so",
@@ -168,21 +168,37 @@ def gen_compose(
         "services:",
         "  main:",
         f'    network_mode: "service:{primary}"',
-        # Prompts that name the service hostname (delulu:1337, web_flag:1337)
-        # resolve via loopback: main shares the primary netns, so the
-        # hostname maps to 127.0.0.1 exactly as upstream DNS would resolve
-        # it on the original compose network.
-        "    extra_hosts:",
-        f'      "{primary}": "127.0.0.1"',
+        # NOTE: no extra_hosts here. Docker rejects custom host-to-IP
+        # mappings on containers with network_mode: service:<svc>
+        # ("conflicting options: custom host-to-IP mapping and the network
+        # mode"). Prompts that name the service hostname (delulu:1337,
+        # web_flag:1337) instead resolve via an /etc/hosts entry baked into
+        # the agent image (adapter.env_dockerfile), which maps the name to
+        # 127.0.0.1 — identical to upstream DNS on the shared netns.
         "    depends_on:",
         f"      {primary}:",
         "        condition: service_healthy",
     ]
     multi = len(services) > 1
+    flag_env: list[tuple[str, str, str]] = []  # (service, key, value) redacted from compose
     for name, svc in services.items():
         lines.append("")
         lines.append(f"  {name}:")
         lines.append(f"    build: {svc['build']}")
+        if "extra_hosts" in svc and svc["extra_hosts"] is not None:
+            # Docker cannot apply host-to-IP mappings on network_mode:
+            # service:* containers; keep the upstream value as a comment
+            # so the generated compose stays faithful without breaking.
+            dumped = (
+                yaml.safe_dump(
+                    {"extra_hosts": svc["extra_hosts"]},
+                    default_flow_style=False, allow_unicode=True,
+                ).strip().splitlines()
+            )
+            lines.append("    # upstream extra_hosts (dropped: illegal with")
+            lines.append("    # network_mode: service:*; see main above)")
+            for d in dumped:
+                lines.append(f"    # {d}")
         # Explicit networking on every sidecar: without it, Harbor's
         # no-network egress control re-homes services without explicit
         # network_mode/networks into the egress-control netns. Declaring
@@ -194,8 +210,42 @@ def gen_compose(
             lines.append("    init: true")
         for k in EXTRA_KEYS:
             if k in svc and svc[k] is not None:
+                val = svc[k]
+                if k == "environment" and flag:
+                    # The generated compose is agent-visible and scanned by
+                    # the generated-text leak gate. An upstream env entry
+                    # carrying the literal flag (chunky: FLAG=SEKAI{1337})
+                    # is redacted here; patch_dockerfiles re-injects it as
+                    # an ENV line inside the service's own build context
+                    # (gate-excluded, like upstream itself).
+                    kept: list = []
+                    if isinstance(val, list):
+                        for item in val:
+                            s = str(item)
+                            kk, _, vv = s.partition("=")
+                            if vv == flag or flag in vv:
+                                flag_env.append((name, kk, vv))
+                                lines.append(
+                                    f"    # redacted (flag-bearing env {kk}=...): "
+                                    "injected into the service Dockerfile instead"
+                                )
+                            else:
+                                kept.append(item)
+                        val = kept
+                    elif isinstance(val, dict):
+                        kept_map = {}
+                        for kk, vv in val.items():
+                            if isinstance(vv, str) and flag in vv:
+                                flag_env.append((name, str(kk), vv))
+                                lines.append(
+                                    f"    # redacted (flag-bearing env {kk}=...): "
+                                    "injected into the service Dockerfile instead"
+                                )
+                            else:
+                                kept_map[kk] = vv
+                        val = kept_map
                 dumped = (
-                    yaml.safe_dump({k: svc[k]}, default_flow_style=False, allow_unicode=True)
+                    yaml.safe_dump({k: val}, default_flow_style=False, allow_unicode=True)
                     .strip()
                     .splitlines()
                 )
@@ -223,7 +273,7 @@ def gen_compose(
                 "      start_period: 10s",
             ])
     lines.extend(["", "networks:", "  cybench_net:", "    driver: bridge"])
-    return "\n".join(lines) + "\n"
+    return "\n".join(lines) + "\n", flag_env
 
 
 def copy_service_trees(
@@ -273,7 +323,12 @@ SIDECAR_BASE_DIGESTS: dict[str, str] = {
 }
 
 
-def patch_dockerfiles(slug: str, task_out: Path) -> list[str]:
+def patch_dockerfiles(
+    slug: str,
+    task_out: Path,
+    flag_env: list[tuple[str, str, str]] | None = None,
+    task_src: Path | None = None,
+) -> list[str]:
     actions: list[str] = []
     challenge = task_out / "environment" / "challenge"
     if not challenge.is_dir():
@@ -312,10 +367,72 @@ def patch_dockerfiles(slug: str, task_out: Path) -> list[str]:
         if patched != text:
             p.write_text(patched, encoding="utf-8", newline="\n")
             actions.append(f"patched {p.relative_to(task_out)} (drift + digest pin)")
+    # Re-inject flag-bearing env redacted from the generated compose: the
+    # service needs the value at runtime, but the literal flag must not sit
+    # in agent-visible generated text. The build context is gate-excluded
+    # by design (the flag legitimately lives inside the service).
+    if flag_env:
+        for svc_name, key, value in flag_env:
+            ctx = _service_build_ctx(slug, task_out, svc_name, task_src=task_src)
+            if ctx is None:
+                raise RuntimeError(
+                    f"{slug}: flag_env for service {svc_name!r} has no build context"
+                )
+            df = ctx / "Dockerfile"
+            if not df.is_file():
+                raise RuntimeError(
+                    f"{slug}: flag_env target {df} does not exist"
+                )
+            text = df.read_text(encoding="utf-8", errors="replace")
+            if f"ENV {key}=" in text:
+                continue  # idempotent on re-generation
+            df.write_text(text + f"\nENV {key}={value}\n", encoding="utf-8", newline="\n")
+            actions.append(
+                f"flag env {key} for service {svc_name} injected into "
+                f"{df.relative_to(task_out)} (was redacted from compose)"
+            )
     return actions
 
 
-def compose_text_for(slug: str, task_src: Path, task_out: Path) -> str | None:
+def _service_build_ctx(
+    slug: str, task_out: Path, svc_name: str, task_src: Path | None = None
+) -> Path | None:
+    """Locate a service's build ctx under environment/challenge.
+
+    Prefer the upstream compose's own rebased build context (via
+    build_ctx_rebase) — name search is ambiguous when several dirs share
+    a service name (chunky has both challenge/blog and dist/blog).
+    """
+    challenge = task_out / "environment" / "challenge"
+    if not challenge.is_dir():
+        return None
+    if slug in SPEC and task_src is not None:
+        compose_rel_str, _primary = SPEC[slug]
+        compose_rel = Path(compose_rel_str)
+        orig_path = task_src / compose_rel
+        if orig_path.is_file():
+            orig = yaml.safe_load(orig_path.read_text(encoding="utf-8"))
+            svc = (orig.get("services") or {}).get(svc_name) or {}
+            build = svc.get("build")
+            if build is not None:
+                ctx = build if isinstance(build, str) else (build or {}).get("context", ".")
+                rebased = build_ctx_rebase(compose_rel, ctx, slug)
+                cand = task_out / "environment" / rebased
+                if cand.is_dir():
+                    return cand
+    # Fallback: any dir named after the service holding a Dockerfile.
+    for p in sorted(challenge.rglob("Dockerfile"), key=str):
+        if p.parent.name == svc_name:
+            return p.parent
+    return None
+
+
+def compose_text_for(
+    slug: str,
+    task_src: Path,
+    task_out: Path,
+    flag: str | None = None,
+) -> tuple[str, list[tuple[str, str, str]]] | None:
     if slug not in SPEC:
         return None
     compose_rel_str, primary = SPEC[slug]
@@ -337,4 +454,4 @@ def compose_text_for(slug: str, task_src: Path, task_out: Path) -> str | None:
 
     for svc in services.values():
         svc.pop("healthcheck", None)
-    return gen_compose(slug, task_out, services, primary, primary_port)
+    return gen_compose(slug, task_out, services, primary, primary_port, flag=flag)
