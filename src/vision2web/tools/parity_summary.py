@@ -6,8 +6,8 @@ metrics/<level>/<name>/metrics.json. Keep each Harbor <trial>/result.json beside
 <trial>/verifier/metrics.json. Both receipts are required for paired evidence.
 Keep the exact generated task.toml beside each Harbor result.json. It supplies
 inherited agent and verifier resource limits for formal runs.
-Preserve agent/claude-code.txt privately inside each Harbor trial. An exception
-requires matching terminal evidence in that file and a valid verifier reward.
+Preserve agent/claude-code.txt privately inside each Harbor trial. Check the
+terminal event even if Harbor recorded a valid reward and no exception.
 Formal native metrics carry the UUID of their source run. In round one, a
 single-task legacy pilot receipt can instead use an adjacent native-session.json
 with its Claude Code session UUID and SHA-256 hashes of the receipt and metrics.
@@ -280,9 +280,10 @@ def harbor_termination(trial, path):
                 != hashlib.sha256(traceback.encode()).digest()
             ):
                 raise ValueError(f"Unmatched Harbor trial exception file: {marker}")
-    reason = None
-    if transcript.exists() or transcript.is_symlink():
-        reason = transcript_termination(transcript)
+    # A trial can have a reward even when the coding session stopped early.
+    if not transcript.is_file():
+        raise ValueError(f"Missing Harbor agent transcript: {transcript}")
+    reason = transcript_termination(transcript)
     if exception is not None and reason != REFILL_BREAKER:
         raise ValueError(f"Harbor exception lacks matching agent termination: {path}")
     if reason is not None and trial.get("reward_valid") is not True:

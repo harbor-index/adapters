@@ -84,6 +84,10 @@ def write_run(root, side, tasks, visual, *, per_task=False):
                 json.dumps({**native_receipt, "task_ids": [task_id], "run_id": record["run_id"]})
             )
         if side == "harbor":
+            write_transcript(
+                folder.parent,
+                [{"type": "result", "subtype": "success", "is_error": False}],
+            )
             template = summary.PACKAGE_DIR / "task-template/task.toml"
             toml = template.read_text().replace("{{TASK_NAME}}", "zai-org/" + summary.slug(task))
             toml = toml.replace("{{LEVEL}}", task["level"]).replace("8192", "3072")
@@ -495,8 +499,18 @@ def test_harbor_scored_exception_requires_unambiguous_breaker_stream(tmp_path, m
     edit(trial / "result.json", exception_info=SCORED_EXIT)
     if events is not None:
         write_transcript(trial, events)
+    else:
+        (trial / "agent/claude-code.txt").unlink()
     with pytest.raises(ValueError, match="Harbor"):
         summary.load_run("harbor", harbor, {t["id"]: t for t in manifest["tasks"]}, manifest)
+
+
+def test_clean_harbor_receipt_cannot_replace_missing_terminal_evidence(tmp_path, manifest):
+    original = write_run(tmp_path / "original", "original", manifest["tasks"], 1)
+    harbor = write_run(tmp_path / "harbor", "harbor", manifest["tasks"], 1)
+    (harbor / "website-shop/agent/claude-code.txt").unlink()
+    with pytest.raises(ValueError, match="Missing Harbor agent transcript"):
+        summary.summarize("parity", [original], [harbor], manifest)
 
 
 def test_clean_harbor_receipt_does_not_mask_recorded_stream_errors(tmp_path, manifest):
