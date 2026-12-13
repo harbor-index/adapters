@@ -402,6 +402,29 @@ WORKDIR /workspace
 
 _COPY_CMD = re.compile(r"COPY\s+(?:--\S+\s+)*(\S+)\s+(\S+)\s*(?:#|$)")
 
+# A COPY into these roots is a base-image install (site-packages, user local),
+# not the reference repository. Deleting them breaks the image.
+_SYSTEM_ROOTS = {
+    "bin",
+    "boot",
+    "dev",
+    "etc",
+    "home",
+    "lib",
+    "lib64",
+    "media",
+    "mnt",
+    "opt",
+    "proc",
+    "root",
+    "run",
+    "sbin",
+    "sys",
+    "tmp",
+    "usr",
+    "var",
+}
+
 
 def _classify_copy(created: str, workdir: str) -> tuple[str | None, str | None]:
     """Return ('gold'|'workspace', tar prefix) for a COPY layer."""
@@ -424,6 +447,8 @@ def _classify_copy(created: str, workdir: str) -> tuple[str | None, str | None]:
         prefix = dest.strip("/").split("/")[0]
         if prefix == "workspace":
             return "workspace", "workspace"
+        if prefix in _SYSTEM_ROOTS:
+            return None, None
         return "gold", prefix
     return "workspace", "workspace"
 
