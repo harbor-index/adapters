@@ -16,7 +16,79 @@
     "prompt equality",
     "verifier-only workflow and prototype hashes",
     "pinned Python evaluator file set and hashes",
-    "required task layout and separate verifier"
+    "required task layout and separate verifier",
+    "candidate start.sh and all candidate file hashes match pinned inventory",
+    "instruction, task.toml, agent environment, verifier and solve.sh byte-identical with and without candidate files"
   ],
-  "model_calls": 0
+  "model_calls": 0,
+  "candidate_files": 14741,
+  "manifest_sha256": "f2955a57bbd7377a895ee4077657ecc081a163e9a6c07505dad2454097b897fd",
+  "candidate_revision": "dd464e60b02f836e768fd9d21baa49c97a53edf6",
+  "candidate_sources": [
+    {
+      "level": "frontend",
+      "submission": "ClaudeCode+Claude-Opus-5",
+      "tasks": 66
+    },
+    {
+      "level": "webpage",
+      "submission": "ClaudeCode+Claude-Opus-4.8",
+      "tasks": 2
+    },
+    {
+      "level": "webpage",
+      "submission": "ClaudeCode+Claude-Opus-5",
+      "tasks": 82
+    },
+    {
+      "level": "webpage",
+      "submission": "ClaudeCode+GLM-5.3-Flash",
+      "tasks": 4
+    },
+    {
+      "level": "webpage",
+      "submission": "Codex+GPT-5.6-Sol",
+      "tasks": 12
+    },
+    {
+      "level": "website",
+      "submission": "Codex+GPT-5.6-Sol",
+      "tasks": 27
+    }
+  ],
+  "projects_with_candidate": 193,
+  "coverage_scope": "File inventory and packaging only. No deployment or grading claim.",
+  "replacement_capture_checks": {
+    "sites": 18,
+    "png_files": 54,
+    "model_calls": 0,
+    "score": null,
+    "network": "none",
+    "cpus": 1,
+    "memory_mb": 1536,
+    "verifier_sha256": "b5df37074ae5b4fe96fcbacd5ac0c916d58456192410f7b5771fe331871b5c6b",
+    "image_id": "sha256:33c7d81cf33691ba3a521b86e4473d774500ae84c29c92b5d62891e0519c2ad8",
+    "description": "Each selected L1 replacement started and produced desktop, tablet and mobile screenshots in capture-only mode. This checks startup and capture, not screenshot quality or oracle acceptance.",
+    "tasks": [
+      "webpage/aihw",
+      "webpage/alberta_alis",
+      "webpage/ani",
+      "webpage/clickatell",
+      "webpage/cloudera",
+      "webpage/cms",
+      "webpage/dermstore",
+      "webpage/golfonline",
+      "webpage/hachette",
+      "webpage/hcss",
+      "webpage/monash",
+      "webpage/nxp",
+      "webpage/saskatoon",
+      "webpage/statista",
+      "webpage/weill-cornell-medicine",
+      "webpage/wikipedia",
+      "webpage/windpower_monthly",
+      "webpage/zoom"
+    ],
+    "screenshot_manifest_sha256": "9d2a8418cc5901383b3fdc6ef64efc6a97e4a0ef81a66dbf843ecb006d3d0df1"
+  }
 }

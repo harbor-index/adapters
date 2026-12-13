@@ -21,6 +21,29 @@ SUBMISSIONS = {
     "frontend": "ClaudeCode+Claude-Opus-5",
     "website": "Codex+GPT-5.6-Sol",
 }
+# Five primary L1 sites check for missing files on startup. Thirteen others
+# link missing images or fonts. Pin complete alternatives by availability,
+# without consulting leaderboard scores or mixing files between submissions.
+REPLACEMENTS = {
+    "webpage/aihw": "Codex+GPT-5.6-Sol",
+    "webpage/alberta_alis": "ClaudeCode+GLM-5.3-Flash",
+    "webpage/ani": "Codex+GPT-5.6-Sol",
+    "webpage/clickatell": "ClaudeCode+GLM-5.3-Flash",
+    "webpage/cloudera": "ClaudeCode+Claude-Opus-4.8",
+    "webpage/cms": "Codex+GPT-5.6-Sol",
+    "webpage/dermstore": "Codex+GPT-5.6-Sol",
+    "webpage/golfonline": "ClaudeCode+Claude-Opus-4.8",
+    "webpage/hachette": "Codex+GPT-5.6-Sol",
+    "webpage/hcss": "ClaudeCode+GLM-5.3-Flash",
+    "webpage/monash": "Codex+GPT-5.6-Sol",
+    "webpage/nxp": "Codex+GPT-5.6-Sol",
+    "webpage/saskatoon": "Codex+GPT-5.6-Sol",
+    "webpage/statista": "Codex+GPT-5.6-Sol",
+    "webpage/weill-cornell-medicine": "Codex+GPT-5.6-Sol",
+    "webpage/wikipedia": "ClaudeCode+GLM-5.3-Flash",
+    "webpage/windpower_monthly": "Codex+GPT-5.6-Sol",
+    "webpage/zoom": "Codex+GPT-5.6-Sol",
+}
 EXCLUDE = {
     "results",
     "test_results",
@@ -108,6 +131,23 @@ def materialize(item, target, cache):
     return digest
 
 
+def candidate_sources(tasks):
+    for level, primary in SUBMISSIONS.items():
+        names = [t.split("/")[1] for t in tasks if t.startswith(level + "/")]
+        defaults = [name for name in names if f"{level}/{name}" not in REPLACEMENTS]
+        prefix = f"{primary}/{level}"
+        selected = select_files(prefix, list_files(prefix), defaults) if defaults else {}
+        for name in names:
+            task = f"{level}/{name}"
+            if task in REPLACEMENTS:
+                submission = REPLACEMENTS[task]
+                tree = list_files(f"{submission}/{task}")
+                files = select_files(f"{submission}/{level}", tree, [name])[name]
+                yield task, submission, files
+            else:
+                yield task, primary, selected[name]
+
+
 def fetch(split, dest, cache):
     manifest = json.loads((DATA / "parity_subset.json").read_text())
     catalog = json.loads((DATA / "catalog.json").read_text())
@@ -124,27 +164,22 @@ def fetch(split, dest, cache):
     receipts = []
     with tempfile.TemporaryDirectory(dir=dest.parent) as tmp, ThreadPoolExecutor(4) as pool:
         staged = Path(tmp) / "candidates"
-        for level, submission in SUBMISSIONS.items():
-            prefix = f"{submission}/{level}"
-            names = [t.split("/")[1] for t in groups[split] if t.startswith(level + "/")]
-            selected = select_files(prefix, list_files(prefix), names)
-            for name, files in selected.items():
-                task = f"{level}/{name}"
-                jobs = {
-                    path: pool.submit(materialize, item, staged / task / path, cache)
-                    for path, item in sorted(files.items())
+        for task, submission, files in candidate_sources(groups[split]):
+            jobs = {
+                path: pool.submit(materialize, item, staged / task / path, cache)
+                for path, item in sorted(files.items())
+            }
+            receipts.append(
+                {
+                    "task": task,
+                    "submission": submission,
+                    "dataset_revision": catalog["revision"],
+                    "code_revision": REVISION,
+                    "candidate_files": [
+                        {"path": path, "sha256": job.result()} for path, job in jobs.items()
+                    ],
                 }
-                receipts.append(
-                    {
-                        "task": task,
-                        "submission": submission,
-                        "dataset_revision": catalog["revision"],
-                        "code_revision": REVISION,
-                        "candidate_files": [
-                            {"path": path, "sha256": job.result()} for path, job in jobs.items()
-                        ],
-                    }
-                )
+            )
         (staged / "candidate-sources.json").write_text(json.dumps(receipts, indent=2) + "\n")
         staged.rename(dest)
     print(f"Prepared {len(receipts)} candidates. No websites executed or graded.")

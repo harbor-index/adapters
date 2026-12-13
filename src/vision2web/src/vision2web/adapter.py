@@ -42,6 +42,47 @@ def load_prompts(upstream: Path) -> dict[str, str]:
     return {level: values[f"{level.upper()}_PROMPT"] for level in LEVELS}
 
 
+def reference_hashes(site: Path) -> dict[str, str]:
+    files = {}
+    for path in sorted(site.rglob("*")):
+        rel = path.relative_to(site)
+        if path.is_symlink():
+            raise ValueError(f"Refusing symlink in reference: {path}")
+        if any(
+            part in {".DS_Store", "__pycache__"} or part.startswith("._") or part.endswith(".pyc")
+            for part in rel.parts
+        ):
+            continue
+        if path.is_file():
+            files[rel.as_posix()] = sha256(path)
+    return files
+
+
+def reference_inventory(root: Path, ids: list[str]) -> dict[str, dict[str, str]]:
+    """Check every requested candidate before replacing any existing task."""
+    receipt = root / "candidate-sources.json"
+    expected = {}
+    if receipt.exists():
+        for row in json.loads(receipt.read_text()):
+            task = row["task"]
+            if task in expected or row["dataset_revision"] != DATASET_REVISION:
+                raise ValueError(f"Duplicate or incompatible reference receipt for {task}")
+            files = {f["path"]: f["sha256"] for f in row["candidate_files"]}
+            if len(files) != len(row["candidate_files"]):
+                raise ValueError(f"Duplicate reference file in receipt for {task}")
+            expected[task] = files
+    inventory = {}
+    for task in ids:
+        site = root / task
+        if site.is_symlink() or site.parent.is_symlink() or not (site / "start.sh").is_file():
+            raise ValueError(f"Expected a reference directory with start.sh for {task}")
+        files = reference_hashes(site)
+        if receipt.exists() and files != expected.get(task):
+            raise ValueError(f"Reference files differ from download receipt for {task}")
+        inventory[task] = files
+    return inventory
+
+
 class Vision2WebAdapter:
     def __init__(
         self,
@@ -148,6 +189,8 @@ class Vision2WebAdapter:
         trusted_files = check_upstream(self.upstream_dir)
         prompts = load_prompts(self.upstream_dir)
         projects = [(r, self._validate_project(r)) for r in self.selected()]
+        if self.reference_dir:
+            references = reference_inventory(self.reference_dir, [r["id"] for r, _ in projects])
         # Validate all selected inputs before writing anything; never silently skip tasks.
         for row, _ in projects:
             target = self.output_dir / slug(row)
@@ -205,15 +248,13 @@ class Vision2WebAdapter:
                     "reference_status": "not supplied",
                 }
                 if self.reference_dir:
-                    reference = self.reference_dir / row["level"] / row["task_name"]
-                    if (reference / "start.sh").is_file():
-                        copy_tree(reference, staged / "solution/reference")
-                        provenance["reference_status"] = "candidate supplied; not certified"
-                        provenance["reference_files"] = {
-                            str(p.relative_to(reference)): sha256(p)
-                            for p in sorted(reference.rglob("*"))
-                            if p.is_file()
-                        }
+                    dest = staged / "solution/reference"
+                    copy_tree(self.reference_dir / row["id"], dest)
+                    actual = reference_hashes(dest)
+                    if actual != references[row["id"]]:
+                        raise ValueError(f"Copied reference differs for {row['id']}")
+                    provenance["reference_status"] = "candidate supplied; not certified"
+                    provenance["reference_files"] = actual
                 (staged / "provenance.json").write_text(json.dumps(provenance, indent=2) + "\n")
                 # macOS can store the two Home Instead images on a case-sensitive
                 # input volume yet silently merge them on a different output volume.

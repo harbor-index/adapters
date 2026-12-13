@@ -66,6 +66,30 @@ def test_follow_pinned_tree_pages(monkeypatch):
     assert list(fetcher.list_files("submission/webpage")) == [file("start.sh"), file("src/app")]
 
 
+def test_replacement_is_a_whole_submission_without_mixing_files(monkeypatch):
+    monkeypatch.setattr(fetcher, "SUBMISSIONS", {"webpage": "primary", "website": "other"})
+    monkeypatch.setattr(fetcher, "REPLACEMENTS", {"webpage/b": "replacement"})
+    seen = []
+
+    def tree(prefix):
+        seen.append(prefix)
+        paths = {
+            "primary/webpage": ["a/start.sh", "b/start.sh", "b/unusable.html"],
+            "replacement/webpage/b": ["start.sh", "index.html", "evaluation_result.json"],
+        }
+        return [{"type": "file", "path": f"{prefix}/{p}"} for p in paths[prefix]]
+
+    monkeypatch.setattr(fetcher, "list_files", tree)
+    tasks = ["webpage/b", "webpage/a"]
+    chosen = list(fetcher.candidate_sources(tasks))
+    assert [(tid, src, sorted(files)) for tid, src, files in chosen] == [
+        ("webpage/b", "replacement", ["index.html", "start.sh"]),
+        ("webpage/a", "primary", ["start.sh"]),
+    ]
+    assert seen == ["primary/webpage", "replacement/webpage/b"]
+    assert chosen[0][2]["start.sh"]["path"] == "replacement/webpage/b/start.sh"
+
+
 @pytest.mark.parametrize("lfs", [False, True])
 def test_verify_cached_contents_and_detect_corruption(tmp_path, lfs, monkeypatch):
     data = b"test"

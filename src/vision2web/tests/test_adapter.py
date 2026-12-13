@@ -11,9 +11,10 @@ from pathlib import Path
 
 import pytest
 
-from vision2web.adapter import Vision2WebAdapter, load_prompts, slug
+from vision2web.adapter import Vision2WebAdapter, load_prompts, reference_inventory, slug
 from vision2web.metrics import aggregate, task_reward
-from vision2web.sources import PACKAGE_DIR, catalog, check_upstream, extract_archive
+from vision2web.pins import DATASET_REVISION
+from vision2web.sources import PACKAGE_DIR, catalog, check_upstream, extract_archive, sha256
 
 
 def adapter(tmp_path, **kwargs):
@@ -49,6 +50,50 @@ def test_selection_aliases(tmp_path):
     assert len(adapter(tmp_path, split="references").selected()) == 3
     with pytest.raises(ValueError):
         adapter(tmp_path, limit=0).selected()
+
+
+def test_reference_inventory_checks_all_requested_sites(tmp_path):
+    task = "webpage/example"
+    site = tmp_path / task
+    site.mkdir(parents=True)
+    start = site / "start.sh"
+    start.write_text("echo example")
+    (site / ".DS_Store").touch()
+    expected = {task: {"start.sh": sha256(start)}}
+    assert reference_inventory(tmp_path, [task]) == expected
+    with pytest.raises(ValueError, match="start.sh for frontend/missing"):
+        reference_inventory(tmp_path, [task, "frontend/missing"])
+    (site / "copy").symlink_to(start)
+    with pytest.raises(ValueError, match="symlink"):
+        reference_inventory(tmp_path, [task])
+
+
+@pytest.mark.parametrize("change", ["extra", "modified", "duplicate", "missing", "revision"])
+def test_reference_receipt_mismatch_is_fatal(tmp_path, change):
+    task = "webpage/example"
+    site = tmp_path / task
+    site.mkdir(parents=True)
+    start = site / "start.sh"
+    start.write_text("echo example")
+    receipt = tmp_path / "candidate-sources.json"
+    row = {
+        "task": task,
+        "dataset_revision": DATASET_REVISION,
+        "candidate_files": [{"path": "start.sh", "sha256": sha256(start)}],
+    }
+    receipt.write_text(json.dumps([row]))
+    assert reference_inventory(tmp_path, [task]) == {task: {"start.sh": sha256(start)}}
+    if change == "extra":
+        (site / "untracked").touch()
+    elif change == "modified":
+        start.write_text("echo changed")
+    elif change == "duplicate":
+        row["candidate_files"] *= 2
+    elif change == "revision":
+        row["dataset_revision"] = "another-version"
+    receipt.write_text(json.dumps([] if change == "missing" else [row]))
+    with pytest.raises(ValueError, match="reference|receipt"):
+        reference_inventory(tmp_path, [task])
 
 
 def test_archive_traversal_is_rejected(tmp_path):
