@@ -168,6 +168,12 @@ def gen_compose(
         "services:",
         "  main:",
         f'    network_mode: "service:{primary}"',
+        # Prompts that name the service hostname (delulu:1337, web_flag:1337)
+        # resolve via loopback: main shares the primary netns, so the
+        # hostname maps to 127.0.0.1 exactly as upstream DNS would resolve
+        # it on the original compose network.
+        "    extra_hosts:",
+        f'      "{primary}": "127.0.0.1"',
         "    depends_on:",
         f"      {primary}:",
         "        condition: service_healthy",
