@@ -208,7 +208,7 @@ def test_verifier_dockerfile_template_exists_and_is_minimal() -> None:
     dockerfile = TEMPLATE_TESTS / "Dockerfile"
     assert dockerfile.is_file()
     text = dockerfile.read_text(encoding="utf-8")
-    assert "FROM python:3.11-slim" in text
+    assert "FROM python:3.11-slim@sha256:" in text
     assert "COPY . /tests" in text
     assert "kali" not in text.lower()
 

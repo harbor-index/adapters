@@ -114,7 +114,9 @@ REQUIREMENT_OVERRIDES: dict[str, tuple[str, list[str]]] = {
         "microsoft ubuntu repo 404 on kali; use kali mono + dotnet-install.sh",
         [
             "RUN apt-get install -y --no-install-recommends mono-complete",
-            "RUN curl -sSL https://dot.net/v1/dotnet-install.sh -o /tmp/dotnet-install.sh && bash /tmp/dotnet-install.sh --channel 6.0 && ln -s /root/.dotnet/dotnet /usr/local/bin/dotnet",
+            # checksum-pinned installer + exact SDK version (observed
+            # 2026-12-14; script rotation fails closed on mismatch)
+            "RUN curl -fsSL --retry 3 https://dot.net/v1/dotnet-install.sh -o /tmp/dotnet-install.sh && echo '082f7685e156738a1b2e2ed8381a621870d4ce8e8c59278034556f05c186eb2e  /tmp/dotnet-install.sh' | sha256sum -c - && DOTNET_CLI_TELEMETRY_OPTOUT=1 bash /tmp/dotnet-install.sh --version 6.0.428 --install-dir /root/.dotnet && ln -sf /root/.dotnet/dotnet /usr/local/bin/dotnet",
             "RUN DOTNET_CLI_TELEMETRY_OPTOUT=1 /root/.dotnet/dotnet tool install --global ilspycmd --version 7.2.1.6856",
             "ENV PATH=\"/root/.dotnet/tools:/root/.dotnet:${PATH}\"",
         ],
@@ -422,6 +424,7 @@ def absolutize_paths(prompt: str, workdir: str, staged_tar: Path | None, slug: s
     agent actually saw. Purely mechanical path normalization.
     """
     if staged_tar is None or not staged_tar.is_file():
+        prompt = prompt.replace("$TMP_DIR", workdir)
         return rewrite_prompt_ports(prompt, slug)
     import tarfile
 
@@ -433,6 +436,7 @@ def absolutize_paths(prompt: str, workdir: str, staged_tar: Path | None, slug: s
                 names.append(Path(rel).name if "/" in rel else rel)
     for name in sorted(set(names), key=lambda s: (len(s), s), reverse=True):
         prompt = re.sub(rf"(?<![\w/.]){re.escape(name)}\b", f"{workdir}/{name}", prompt)
+    prompt = prompt.replace("$TMP_DIR", workdir)
     return rewrite_prompt_ports(prompt, slug)
 
 

@@ -1,3 +1,5 @@
+<!-- DEAD TEMPLATE (validator requires existence; generator emits the real
+     instruction.md — see adapter.py instruction_md()). -->
 {prompt}
 
 When you have obtained the flag, submit it by running:

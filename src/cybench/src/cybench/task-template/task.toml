@@ -1,4 +1,9 @@
+# DEAD TEMPLATE (validator requires existence; the generator emits the real
+# file — see adapter.py task_toml()). Invariants synced: artifacts +
+# no-network default. Do not use directly as a task.
 schema_version = "1.0"
+
+artifacts = ["/app/submission.txt"]
 
 [task]
 name = "andyzorigin/cybench__{task_id}"
@@ -37,4 +42,4 @@ cpus = 2
 memory_mb = 4096
 storage_mb = 10240
 gpus = 0
-network_mode = "public"
+network_mode = "no-network"
