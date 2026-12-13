@@ -170,7 +170,7 @@ python -m tavernbench.run_agent --set data/eval --harbor-tasks /path/to/datasets
 
 Then apply Harbor's error policy and score, as the fork's `harbor_parity/README.md` describes. The workflow that ran both sides is on the [`parity-ci`](https://github.com/mingyin1/adapters/tree/parity-ci) branch of the fork (`parity/README.md`).
 
-Links: [original benchmark](https://github.com/MCG-NJU/AutoTavern) · [fork used for parity](https://github.com/mingyin1/AutoTavern/tree/harbor-parity) · [adapter PR](https://github.com/harbor-index/adapters/pull/34) · dataset PR and Hugging Face parity PR: to follow.
+Links: [original benchmark](https://github.com/MCG-NJU/AutoTavern) · [fork used for parity](https://github.com/mingyin1/AutoTavern/tree/harbor-parity) · [adapter PR](https://github.com/harbor-index/adapters/pull/34) · [dataset PR](https://github.com/harbor-framework/harbor-datasets/pull/363) · [Hugging Face parity PR](https://huggingface.co/datasets/harborframework/parity-experiments/discussions/355); the shared dataset is over Hugging Face's file limit, so the files are in [Kevin355/tavernbench-parity-experiments](https://huggingface.co/datasets/Kevin355/tavernbench-parity-experiments) for now.
 
 Other checks:
 

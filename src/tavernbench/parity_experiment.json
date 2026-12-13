@@ -7,13 +7,17 @@
     "adapted_benchmark_size": 368,
     "parity_benchmark_size": 30,
     "number_of_runs": 3,
-    "notes": "Parity on a 30-task subset of the 368-task eval split (--split parity), at the Harbor team's request for about 30 tasks with deepseek-v4.1-flash; stratified by category in proportion to eval, including the 10 pilot tasks. Original side: tavernbench/run_agent.py on the harbor-parity branch of a fork of AutoTavern, which runs Claude Code as Harbor's claude-code agent does (same image definition plus Claude Code, instruction text, setup and launch scripts, environment, CLI flags, 600 s / 1 CPU / 2 GB limits) and scores /app/answer.json with the unchanged tavernbench.score; a pre-run check with Harbor's own code confirmed identical scripts, environment, flags and instructions. Both sides: Claude Code 2.1.330, disable_web_search=true, default reasoning settings, deepseek-v4.1-flash (served as deepseek-v4-1-flash-261017) through the parity API's Anthropic-compatible endpoint https://app.ppapi.ai, Harbor 0.27.0 with Docker on GitHub-hosted Ubuntu runners, both sides of each run at the same time. Order: 10-task pilot (original 5/10, Harbor 7/10), run 1, runs 2 and 3. Agent runs that reached the 600 s limit score 0 on both sides: 13 of 90 original, 9 of 90 Harbor; no API or other errors. Results and logs: https://github.com/mingyin1/adapters/tree/parity-results/runs/parity",
+    "notes": "Parity on a 30-task subset of the 368-task eval split (--split parity), at the Harbor team's request for about 30 tasks with deepseek-v4.1-flash; stratified by category in proportion to eval, including the 10 pilot tasks. Original side: tavernbench/run_agent.py on the harbor-parity branch of a fork of AutoTavern, which runs Claude Code as Harbor's claude-code agent does (same image definition plus Claude Code, instruction text, setup and launch scripts, environment, CLI flags, 600 s / 1 CPU / 2 GB limits) and scores /app/answer.json with the unchanged tavernbench.score; a pre-run check with Harbor's own code confirmed identical scripts, environment, flags and instructions. Both sides: Claude Code 2.1.330, disable_web_search=true, default reasoning settings, deepseek-v4.1-flash (served as deepseek-v4-1-flash-261017) through the parity API's Anthropic-compatible endpoint https://app.ppapi.ai, Harbor 0.27.0 with Docker on GitHub-hosted Ubuntu runners, both sides of each run at the same time. Order: 10-task pilot (original 5/10, Harbor 7/10), run 1, runs 2 and 3. Agent runs that reached the 600 s limit score 0 on both sides: 13 of 90 original, 9 of 90 Harbor; no API or other errors. Results and logs: https://github.com/mingyin1/adapters/tree/parity-results/runs/parity. Artifacts: harborframework/parity-experiments refused the files (it is over Hugging Face's 1,000,000-file limit), so the PR links to https://huggingface.co/datasets/Kevin355/tavernbench-parity-experiments, which holds them in the step 7 layout (adapters/tavernbench/) to be copied over when there is room.",
     "original_parity_repo": "https://github.com/mingyin1/AutoTavern/tree/harbor-parity",
     "adapter_pr": [
       "https://github.com/harbor-index/adapters/pull/34"
     ],
-    "dataset_pr": [],
-    "parity_pr": [],
+    "dataset_pr": [
+      "https://github.com/harbor-framework/harbor-datasets/pull/363"
+    ],
+    "parity_pr": [
+      "https://huggingface.co/datasets/harborframework/parity-experiments/discussions/355"
+    ],
     "metrics": [
       {
         "benchmark_name": "TavernBench",
