@@ -18,12 +18,36 @@ The [frozen selection](../src/vision2web/data/parity_subset.json) precedes model
 
 ## Reference checks
 
-[Recorded scores and screenshot hashes](reference-checks.json) cover two specific checks.
+[Recorded scores, screenshot hashes and individual case verdicts](reference-checks.json) cover one replay per website on each harness. The [leaderboard snapshot](https://huggingface.co/datasets/zai-org/Vision2Web-Leaderboard/tree/dd464e60b02f836e768fd9d21baa49c97a53edf6) supplies public submissions without certified scores.
 
-* On RecipeCloud, a public candidate scored 0.6125 in the original harness and 0.62083 in Harbor. The desktop, mobile and tablet PNGs matched byte for byte. The visual judge can return different scores on identical screenshots. The first original replay used the upstream deployment user. The matched runner now uses UID 1000 on both sides. A separate, successfully deployed blank HTML page scored zero on all three Harbor viewports.
-* On Anomali, both GUI judges returned Pass for all five validated interactions in workflow 0. The initial 1920 by 8423 images differed at 314,203 of 16,172,160 pixels. This is a comparison of a single workflow. It does not certify the remaining pages or measure architecture effects.
+| Candidate | Original | Harbor | Byte-identical PNG pairs | Validated GUI checks |
+| --- | ---: | ---: | ---: | --- |
+| RecipeCloud | 0.6125 | 0.6208 | 3/3 | None at L1 |
+| Anomali | 0.8243 | 0.8023 | 3/6 | Both passed 5/5 |
+| Film Movement | 0.6952 | 0.7328 | 6/7 | Both passed 18/20 |
 
-The reference source is the [public leaderboard](https://huggingface.co/datasets/zai-org/Vision2Web-Leaderboard/tree/dd464e60b02f836e768fd9d21baa49c97a53edf6). These are generated submissions. Neither the public candidates nor this negative control are part of coding-agent parity.
+All 25 scored verdicts agree, including two failed trailer checks on Film Movement. RecipeCloud received different visual scores on identical images. Its first native replay used the upstream deployment user. Later runs use UID 1000 on both sides. A blank page that deployed on Harbor scored zero on all three viewports. These results cover three of 193 tasks and do not estimate judge variance. All fixed candidates and negative controls are excluded from coding-agent parity.
+
+To stage the three candidates, run the following commands in the adapter directory. For all 193 tasks, change both split arguments to `full` and use fresh paths on a case-sensitive volume. The fetcher verifies Git or LFS object IDs, omits prior grades and logs, and writes SHA-256 receipts. It selects Claude Code with Opus 5 for L1 and L2 and Codex with GPT-5.6-Sol for L3. The first Opus 5 L3 deployment lacked seed data. Downloading a site does not certify that it deploys or earns full reward.
+
+```bash
+uv run python tools/fetch_references.py --split references --output-dir "$CANDIDATES"
+uv run vision2web --split references --dataset-dir "$DATA" --upstream-dir "$UPSTREAM" \
+  --reference-dir "$CANDIDATES" --output-dir "$REFERENCE_TASKS" --memory-mb 3072
+```
+
+The original runner takes `--candidate-dir "$CANDIDATES" --split references`. For Harbor, use `harbor run -p "$REFERENCE_TASKS" -a oracle`. Both commands require the paid judge settings below. To check the archived replays offline, use `uv run python tools/reference_checks.py --evidence-dir "$REPLAY_ARCHIVE" --download-receipts "$CANDIDATES"`. The archive contains the generated reference tasks, raw native and Harbor job folders and an independent per-trial audit. Neither trial transcripts nor website source files are committed here.
+
+## Model choices and recovery
+
+| Role | [Paper](https://arxiv.org/html/2603.26648v1) | [Released configuration](https://github.com/zai-org/Vision2Web/blob/d80a4a3d0ea7326541ad87314294269a633789e4/vision2web/core/config.py) | Both local harnesses |
+| --- | --- | --- | --- |
+| GUI checks | GLM-4.6V | Claude Sonnet 4.5 | `claude-sonnet-4-6` |
+| Visual scoring | Gemini 3 Pro Preview | Gemini 3 Pro Preview | `gemini-3.1-pro-preview` |
+
+The gateway returned `model_not_found` for both released judge IDs on December 4. The replacements use the pinned prompts and scoring rules. This comparison measures agreement under the selected judges. It cannot establish equivalence to the paper's leaderboard.
+
+The first Classic Clashes coding attempt on each side ended in a connection error after long image histories. Neither attempt produced an eligible score. The recovery starts both agents from clean workspaces on the same task. The CLI now uses `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE=25` and `API_TIMEOUT_MS=720000` for generation only. It retains the 200,000-token window, 64,000-token output budget, high effort and upstream task deadline. Claude Code handles context compaction. The relay does not remove images or rewrite prompts. The coding ID is `deepseek-v4.1-flash`, which the gateway reported as `deepseek-v4-1-flash-261017` on both sides. Preserve the reported snapshot and check it before pooling results.
 
 ## Running the comparison
 
@@ -72,5 +96,7 @@ uv run python tools/parity_summary.py --split parity \
   --original jobs/native-2 --harbor jobs/harbor-2 \
   --original jobs/native-3 --harbor jobs/harbor-3
 ```
+
+For a collection of single-task launches, keep each native `run.json` next to its corresponding `metrics/<level>/<name>/metrics.json`. A single launch of the entire split uses the root `run.json` instead. Keep each Harbor `<trial>/result.json` alongside `<trial>/verifier/metrics.json`. Never combine a partial launch and a full-split receipt. Store private credentials and unreleased traces outside shared evidence.
 
 Before aggregating, inspect each agent's terminal event, transport and artifact transfer logs. A genuine website deployment failure contributes zero. A broken agent session, unavailable judge or lost artifact needs investigation. Do not count those as low performance. Keep failed-attempt receipts separate. The report pools prototypes and functional cases by level, averages the three level scores, and records the individual runs, sample SEM, per-task mean squared error and overlap of the two overall run ranges.

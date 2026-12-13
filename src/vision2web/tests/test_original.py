@@ -15,6 +15,24 @@ runner = module_from_spec(SPEC)
 SPEC.loader.exec_module(runner)
 
 
+def test_coding_overrides_preserve_upstream_settings_and_match_harbor():
+    defaults = {"CLAUDE_CODE_AUTO_COMPACT_WINDOW": "200000", "ANTHROPIC_MODEL": "coder"}
+    adapter = SimpleNamespace(build_claude_code_env=lambda **kwargs: defaults)
+    runner.configure_coding_agent(adapter)
+    assert adapter.build_claude_code_env(model="coder") == defaults | runner.CODING_ENV
+    assert defaults.keys().isdisjoint(runner.CODING_ENV)
+    yaml = (runner.ADAPTER / "run_vision2web_parity.yaml").read_text().split("verifier:")[0]
+    for key, value in runner.CODING_ENV.items():
+        assert f'      {key}: "{value}"' in yaml.splitlines()
+
+
+def test_generation_requires_one_successful_terminal_event():
+    ok = {"type": "result", "subtype": "success", "is_error": False}
+    assert runner.completed_session([{"type": "assistant"}, ok])
+    for events in ([], [ok, ok], [dict(ok, is_error=True)], [dict(ok, subtype="error")]):
+        assert not runner.completed_session(events)
+
+
 def test_selection_limits_explicit_ids_to_frozen_split():
     manifest = {
         "tasks": [{"id": "webpage/one"}, {"id": "frontend/two"}],
@@ -117,6 +135,10 @@ def test_trace_scrubbing_before_both_native_writers():
     ],
 )
 def test_native_failure_classification(tmp_path, generation, has_script, evaluation, expected):
+    generation = {
+        "conversation": [{"type": "result", "subtype": "success", "is_error": False}],
+        **generation,
+    }
     if has_script:
         (tmp_path / "start.sh").write_text("exit 0")
     inference = Mock()

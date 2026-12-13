@@ -1,9 +1,9 @@
 # Local validation of the Vision2Web draft
 
-These checks use **no model calls** and do not establish oracle pass rate or parity.
+This page records the original capture-only checks. See [paired runs](paired-runs.md) for the later model-graded reference replays and the coding pilot protocol.
 The receipts are compact summaries; generated data, public website code and screenshots are not committed here.
 
-The full catalog contains 193 projects. Generation and runtime checks below exercise three real projects, one per level. Full archive/full-generation validation remains pending.
+The full catalog contains 193 projects. Generation and runtime checks below exercise three real projects, one per level. The later [full conversion audit](all-193.json) covers all 193 tasks.
 
 ## Generation and local controls
 
@@ -33,7 +33,7 @@ Reproduction from `src/vision2web/`:
 ```bash
 uv run vision2web --download --output-dir /tmp/v2w-all
 uv run python tools/fetch_references.py --output-dir /tmp/v2w-references
-uv run vision2web --split pilot --reference-dir /tmp/v2w-references --output-dir /tmp/v2w-pilot
+uv run vision2web --split references --reference-dir /tmp/v2w-references --output-dir /tmp/v2w-pilot
 uv run python tools/capture.py /tmp/v2w-pilot/vision2web-webpage-recipecloud --output-dir /tmp/v2w-capture-l1
 uv run python tools/capture.py /tmp/v2w-pilot/vision2web-frontend-anomali --output-dir /tmp/v2w-capture-l2
 uv run python tools/capture.py /tmp/v2w-pilot/vision2web-website-filmmovement --output-dir /tmp/v2w-capture-l3
@@ -41,12 +41,3 @@ uv run python tools/capture.py /tmp/v2w-pilot/vision2web-website-filmmovement --
 
 Build the runtime as documented in the main README first. The download step is the complete approximately 4.11 GB archive transfer; existing extracted inputs can be supplied with `--dataset-dir` instead.
 The reference fetcher uses the fixed leaderboard revision and does not infer oracle quality.
-
-## Remaining work
-
-- Confirm continuous-score oracle acceptance, judge models/endpoints and API budget.
-- Validate the live GUI/VLM code paths and error accounting with team-provided access.
-- Finish original-side matching of the verifier UID and protected-output path changes.
-- Verify full task generation, complete references, then matched model parity and registry publication.
-
-The repository validator's missing `parity_experiment.json` finding is expected for this WIP; no measured parity records have been fabricated.

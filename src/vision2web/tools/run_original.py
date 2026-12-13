@@ -21,6 +21,27 @@ MANIFEST = PACKAGE / "data/parity_subset.json"
 FRAMEWORK = "claude_code"
 DEPLOY_TIMEOUT = "Service failed to start: port 3000 not available"
 NO_START = "Agent completed but start.sh was not generated"
+# Same coding-only overrides as run_vision2web_parity.yaml. The GUI judge keeps
+# upstream's defaults even though it also invokes Claude Code.
+CODING_ENV = {"CLAUDE_AUTOCOMPACT_PCT_OVERRIDE": "25", "API_TIMEOUT_MS": "720000"}
+
+
+def configure_coding_agent(adapter):
+    build = adapter.build_claude_code_env
+
+    def coding_env(**kwargs):
+        return {**build(**kwargs), **CODING_ENV}
+
+    adapter.build_claude_code_env = coding_env
+
+
+def completed_session(events):
+    results = [e for e in events if isinstance(e, dict) and e.get("type") == "result"]
+    return (
+        len(results) == 1
+        and results[0].get("subtype") == "success"
+        and results[0].get("is_error") is False
+    )
 
 
 class TrialFailure(RuntimeError):
@@ -352,13 +373,7 @@ async def run_task(
         copy_candidate(args.candidate_dir.resolve() / task_id, workspace)
     else:
         result = await inference.run_single_project(project)
-        failed_session = any(
-            event.get("type") == "result"
-            and (event.get("is_error") or event.get("subtype", "success") != "success")
-            for event in result.get("conversation", [])
-            if isinstance(event, dict)
-        )
-        if failed_session or (
+        if not completed_session(result.get("conversation", [])) or (
             result.get("status") != "success" and result.get("error") != NO_START
         ):
             raise TrialFailure("Native generation did not complete", "workflow_runner")
@@ -422,8 +437,11 @@ async def run(args):
     sys.path.insert(0, str(args.upstream_dir.resolve()))
     from vision2web.analyze.analyzer import ResultAnalyzer
     from vision2web.evaluation.engine import EvaluationEngine
+    from vision2web.inference.adapters import claude_code
     from vision2web.inference.engine import InferenceEngine
 
+    if not args.candidate_dir:
+        configure_coding_agent(claude_code)
     config = native_config(args, ids, os.environ)
     if args.output_dir.exists():
         raise FileExistsError(f"Use a new output directory for each repetition: {args.output_dir}")
@@ -462,6 +480,7 @@ async def run(args):
         "runtime_image": args.runtime_image,
         "runtime_image_id": config.sandbox.image,
         "coding_model": config.inference.model,
+        "coding_env_overrides": {} if args.candidate_dir else CODING_ENV,
         "visual_model": config.evaluation.visual_model,
         "functional_model": config.evaluation.functional_model,
         "memory_mb": args.memory_mb,
