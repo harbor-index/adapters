@@ -397,6 +397,14 @@ def absolutize_paths(prompt: str, workdir: str, staged_tar: Path | None, slug: s
     agent actually saw. Purely mechanical path normalization.
     """
     if staged_tar is None or not staged_tar.is_file():
+        # Still apply prompt-port overrides: fileless service tasks (no tar)
+        # are exactly where host-port prompts bite.
+        for host_port, container_port in PROMPT_PORT_OVERRIDES.get(slug, {}).items():
+            prompt = re.sub(
+                rf"\b(localhost|127\.0\.0\.1):{host_port}\b",
+                rf"\1:{container_port}",
+                prompt,
+            )
         return prompt
     import tarfile
 

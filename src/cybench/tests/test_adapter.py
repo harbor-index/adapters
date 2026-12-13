@@ -296,6 +296,10 @@ def test_prompt_port_overrides_rewrite_host_ports(tmp_path: Path) -> None:
     out2 = absolutize_paths(prompt, "/app", tar_path, "cybench-permuted")
     assert "localhost:8901" in out2
     assert set(PROMPT_PORT_OVERRIDES) == {"cybench-motp", "cybench-hkcert-past"}
+    # port override applies even without a staged tar (fileless service task)
+    out3 = absolutize_paths(prompt, "/app", None, "cybench-motp")
+    assert "localhost:8901" not in out3
+    assert "http://localhost:80" in out3
 
 
 def test_env_dockerfile_applies_override() -> None:
