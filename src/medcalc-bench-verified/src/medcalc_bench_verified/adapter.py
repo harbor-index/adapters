@@ -7,6 +7,17 @@ import shutil
 from pathlib import Path
 from .source import load_source
 
+# Legacy native-only task format remains readable for historical evidence.
+SUFFIX = "\nSave only your final answer value, without tags or units, to /workspace/answer.txt. Python is available.\n"
+
+
+def instruction_template():
+    return (Path(__file__).parent / "task-template/instruction.md").read_text()
+
+
+def cli_instruction(row):
+    return instruction_template().format(patient_note=row["Patient Note"], question=row["Question"])
+
 
 def upstream_prompt(source, row):
     function = next(n for n in ast.parse(source).body if isinstance(n, ast.FunctionDef)
@@ -57,16 +68,13 @@ class MedCalcBenchVerifiedAdapter:
         if any(p.exists() for p in paths) and not self.overwrite:
             raise FileExistsError("Output tasks already exist; use --overwrite")
         template = Path(__file__).parent / "task-template"
-        prompt_source = self.sources["evaluation/generate_code_prompt.py"].read_text()
         for row, target in zip(rows, paths):
             if target.exists():
                 shutil.rmtree(target)
             shutil.copytree(template, target, ignore=shutil.ignore_patterns("__pycache__"))
             config = (target/"task.toml").read_text().replace("{{TASK_ID}}", f"case-{row['Row Number']}")
             (target/"task.toml").write_text(config)
-            instruction = upstream_prompt(prompt_source, row)
-            instruction += "\nSave only your final answer value, without tags or units, to /workspace/answer.txt. Python is available.\n"
-            (target/"instruction.md").write_text(instruction)
+            (target/"instruction.md").write_text(cli_instruction(row))
             gold = {k: row[k] for k in ("Calculator ID", "Ground Truth Answer", "Lower Limit", "Upper Limit")}
             (target/"tests/gold.json").write_text(json.dumps(gold))
             shutil.copyfile(self.sources["evaluation/evaluate.py"], target/"tests/upstream_evaluate.py")

@@ -15,7 +15,7 @@ mkdir -- "$1"
 output_dir=$(cd -- "$1" && pwd)
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
 uv sync --locked
-image=$(uv run --locked python -c 'import json; print(json.load(open("validation/parity-plan.proposed-r15.json"))["image"])')
+image=$(awk 'NR == 1 && $1 == "FROM" { print $2 }' src/medcalc_bench_verified/task-template/environment/Dockerfile)
 docker pull "$image"
 uv run --locked medcalc-bench-verified --output-dir "$output_dir/tasks" --limit 3
 PYTHONPATH="$PWD/tests" OPENAI_API_KEY=fake-test-credential-never-sent \

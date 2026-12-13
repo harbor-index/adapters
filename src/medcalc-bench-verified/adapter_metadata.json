@@ -27,7 +27,7 @@
           "medcalc-native@801592132bfd833f049b517a4e013e00a5fc40fa+bridge-0.2"
         ],
         "parity_matching_agents": [
-          "medcalc-native@801592132bfd833f049b517a4e013e00a5fc40fa+bridge-0.2"
+          "medcalc-native@801592132bfd833f049b517a4e013e00a5fc40fa+bridge-0.2+deepseek-v4.1-flash"
         ],
         "parity_unmatching_agents": [
           "None"

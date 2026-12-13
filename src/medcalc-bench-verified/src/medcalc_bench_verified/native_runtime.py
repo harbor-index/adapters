@@ -97,8 +97,10 @@ def docker_executor(source, image):
                 timeout=15, env=docker_env,
             )
             return "Python execution timed out."
-        if result.returncode:
+        if result.returncode in (125, 126, 127) or result.returncode < 0:
             raise RuntimeError(f"Docker code worker failed: {result.stderr}")
+        if result.returncode:
+            return f"Python execution failed (worker exit code {result.returncode})."
         return result.stdout
 
     return execute

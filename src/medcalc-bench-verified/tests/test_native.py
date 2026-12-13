@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 from types import SimpleNamespace
 import unittest
-from medcalc_bench_verified.adapter import upstream_prompt
+from medcalc_bench_verified.adapter import cli_instruction, upstream_prompt
 from medcalc_bench_verified.native_agent import request_from_instruction, SUFFIX, MedCalcNativeAgent
 from medcalc_bench_verified.native_runtime import load_controller
 from medcalc_bench_verified.parity import select_ids, validate_plan
@@ -34,6 +34,13 @@ class NativeTests(unittest.TestCase):
         for row in self.rows:
             request = request_from_instruction(upstream_prompt(self.controller_source, row) + SUFFIX, self.controller_source)
             self.assertEqual(request, {'question': row['Question'], 'patient_note': row['Patient Note']})
+
+    def test_all_cli_instructions_preserve_native_request(self):
+        for row in self.rows:
+            instruction = cli_instruction(row)
+            self.assertNotIn("<answer>", instruction)
+            self.assertEqual(request_from_instruction(instruction, self.controller_source),
+                             {"question": row["Question"], "patient_note": row["Patient Note"]})
 
     def test_real_controller_executes_code_then_returns_answer(self):
         api = StubAPI(['```python\nprint(2 + 3)\n```', '<answer> 5 <\\answer>'])
@@ -213,6 +220,21 @@ class StagedParityTests(unittest.TestCase):
 
 
 class IsolatedRuntimeTests(unittest.TestCase):
+    def test_worker_failure_is_distinct_from_docker_infrastructure_failure(self):
+        from unittest.mock import patch
+        import subprocess
+        from medcalc_bench_verified.native_runtime import docker_executor
+        source = "def capture_exec_output_and_errors(code):\n    return code\n"
+        execute = docker_executor(source, "python@sha256:" + "a" * 64)
+        with patch("medcalc_bench_verified.native_runtime.subprocess.run") as launch:
+            for status in (1, 137, 139):
+                launch.return_value = subprocess.CompletedProcess([], status, "", "")
+                self.assertIn(str(status), execute("stub"))
+            for status in (125, 126, 127, -9):
+                launch.return_value = subprocess.CompletedProcess([], status, "", "failure")
+                with self.assertRaises(RuntimeError):
+                    execute("stub")
+
     def test_controller_keeps_api_key_outside_code_worker(self):
         from unittest.mock import patch
         import os

@@ -3,17 +3,22 @@ import asyncio
 import json
 from pathlib import Path
 import tempfile
-from .adapter import upstream_prompt
+from .adapter import SUFFIX, cli_instruction, instruction_template, upstream_prompt
 from .native_runtime import ChatAPI, run_controller
 from .source import load_source, REVISION
 from harbor.agents.base import BaseAgent
 
-SUFFIX = "\nSave only your final answer value, without tags or units, to /workspace/answer.txt. Python is available.\n"
-
-
 def request_from_instruction(instruction, source):
     if not instruction.endswith(SUFFIX):
-        raise ValueError("Unexpected adapter instruction suffix")
+        prefix, fields = instruction_template().split("{patient_note}")
+        separator, suffix = fields.split("{question}")
+        if not instruction.startswith(prefix) or not instruction.endswith(suffix):
+            raise ValueError("Unexpected CLI instruction format")
+        note, question = instruction[len(prefix):-len(suffix)].rsplit(separator, 1)
+        row = {"Patient Note": note, "Question": question}
+        if cli_instruction(row) != instruction:
+            raise ValueError("Instruction did not round-trip")
+        return {"patient_note": note, "question": question}
     original = instruction[:-len(SUFFIX)]
     _, user = original.split("Patient Note:\n\n", 1)
     note, question = user.rsplit("\n\nQuestion:\n\n", 1)
