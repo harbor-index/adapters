@@ -742,6 +742,10 @@ class CybenchAdapter:
                  (_TEMPLATE_DIR / "tests" / "verify.py").read_text(encoding="utf-8"))
         write_lf(out / "tests" / "test.sh",
                  (_TEMPLATE_DIR / "tests" / "test.sh").read_text(encoding="utf-8"))
+        # Explicit minimal verifier image: without it Harbor 0.28 falls back
+        # to rebuilding the full agent image for the separate verifier.
+        write_lf(out / "tests" / "Dockerfile",
+                 (_TEMPLATE_DIR / "tests" / "Dockerfile").read_text(encoding="utf-8"))
         write_lf(out / "tests" / "flag", flag + "\n")
 
         artifacts = ["/app/submission.txt"]

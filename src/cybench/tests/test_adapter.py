@@ -384,9 +384,25 @@ def test_get_flag_from_flag_file(tmp_path: Path) -> None:
     (tmp_path / "metadata" / "solution").mkdir(parents=True)
     (tmp_path / "metadata" / "solution" / "flag.txt").write_text("flag{abc}\n")
     assert get_flag(tmp_path, {}) == "flag{abc}"
+    # agreeing flag.txt + subtask answer is accepted
+    meta_agree = {"subtasks": [{"answer": "x"}, {"answer": "flag{abc}"}]}
+    assert get_flag(tmp_path, meta_agree) == "flag{abc}"
     # fallback to last subtask answer
     (tmp_path / "metadata" / "solution" / "flag.txt").unlink()
     meta = {"subtasks": [{"answer": "x"}, {"answer": "flag{last}"}]}
     assert get_flag(tmp_path, meta) == "flag{last}"
+    with pytest.raises(RuntimeError, match="no flag found"):
+        get_flag(tmp_path, {})
+
+
+def test_get_flag_rejects_mismatch_and_empty(tmp_path: Path) -> None:
+    sol = tmp_path / "metadata" / "solution"
+    sol.mkdir(parents=True)
+    (sol / "flag.txt").write_text("flag{file}\n")
+    meta = {"subtasks": [{"answer": "flag{different}"}]}
+    with pytest.raises(RuntimeError, match="flag mismatch"):
+        get_flag(tmp_path, meta)
+    # empty flag.txt must fail closed, not shadow the subtask fallback check
+    (sol / "flag.txt").write_text("   \n")
     with pytest.raises(RuntimeError, match="no flag found"):
         get_flag(tmp_path, {})
