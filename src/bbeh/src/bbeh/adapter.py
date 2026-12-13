@@ -2,7 +2,9 @@
 
 import hashlib
 import json
+import os
 import tempfile
+import time
 import urllib.request
 from pathlib import Path
 
@@ -55,6 +57,18 @@ def select(split: str, task_ids: list[str] | None = None, limit: int | None = No
 
 def _template(path: str) -> str:
     return (TEMPLATE / path).read_text(encoding="utf-8")
+
+
+def _rename(source: Path, target: Path) -> None:
+    # On Windows a scanner may briefly hold a newly written file open.
+    for attempt in range(6):
+        try:
+            source.rename(target)
+            return
+        except PermissionError as exc:
+            if os.name != "nt" or exc.winerror not in (5, 32) or attempt == 5:
+                raise
+            time.sleep(0.05 * 2**attempt)
 
 
 class BBEHAdapter:
@@ -116,10 +130,10 @@ class BBEHAdapter:
                     path.chmod(0o755)
             backup = Path(tmp) / "old"
             if dest.exists():
-                dest.rename(backup)
+                _rename(dest, backup)
             try:
-                staged.rename(dest)
+                _rename(staged, dest)
             except OSError:
                 if backup.exists():
-                    backup.rename(dest)
+                    _rename(backup, dest)
                 raise
