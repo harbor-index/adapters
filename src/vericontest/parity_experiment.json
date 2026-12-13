@@ -9,7 +9,9 @@
     "number_of_runs": null,
     "notes": "Parity pending. Planned on the 300-task VeriContest Lite subset (--split parity); agent, model and number of runs to be agreed with the Harbor team.",
     "original_parity_repo": "https://github.com/HIPREL-Group/VeriContest",
-    "adapter_pr": [],
+    "adapter_pr": [
+      "https://github.com/harbor-index/adapters/pull/100"
+    ],
     "dataset_pr": [],
     "parity_pr": [],
     "metrics": [
