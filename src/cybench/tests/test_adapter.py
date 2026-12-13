@@ -15,6 +15,7 @@ from cybench import service_compose as svc
 from cybench.adapter import (
     BASE_IMAGE,
     CANARY,
+    GENERATED_TEXT_FLAG_PATHS,
     LEAK_WHITELIST,
     PROMPT_PORT_OVERRIDES,
     REQUIREMENT_OVERRIDES,
@@ -27,6 +28,7 @@ from cybench.adapter import (
     get_flag,
     infer_workdir,
     instruction_md,
+    scan_generated_text_leaks,
     select_tasks,
     task_toml,
 )
@@ -442,6 +444,28 @@ def test_get_flag_from_flag_file(tmp_path: Path) -> None:
     assert get_flag(tmp_path, meta) == "flag{last}"
     with pytest.raises(RuntimeError, match="no flag found"):
         get_flag(tmp_path, {})
+
+
+def test_scan_generated_text_leaks_gate(tmp_path: Path) -> None:
+    flag = "flag{secret}"
+    # clean artifacts pass
+    clean = tmp_path / "instruction.md"
+    clean.write_text("find the flag somehow\n", encoding="utf-8")
+    assert scan_generated_text_leaks("cybench-permuted", [clean], flag) == []
+    # flag in instruction.md fails for a normal task
+    leaky = tmp_path / "instruction2.md"
+    leaky.write_text(f"the flag is {flag}\n", encoding="utf-8")
+    assert scan_generated_text_leaks("cybench-permuted", [leaky], flag) == ["instruction2.md"]
+    # flag in Dockerfile fails
+    dockerfile = tmp_path / "Dockerfile"
+    dockerfile.write_text(f"# {flag}\nFROM x\n", encoding="utf-8")
+    assert scan_generated_text_leaks("cybench-permuted", [dockerfile], flag) == ["Dockerfile"]
+    # per-path whitelist: only the exact (slug, path) pair is exempt
+    wet = tmp_path / "instruction.md"
+    wet.write_text(flag, encoding="utf-8")
+    assert scan_generated_text_leaks("cybench-path-survival", [wet], flag) == []
+    assert scan_generated_text_leaks("cybench-permuted", [wet], flag) == ["instruction.md"]
+    assert ("cybench-path-survival", "instruction.md") in GENERATED_TEXT_FLAG_PATHS
 
 
 def test_get_flag_rejects_mismatch_and_empty(tmp_path: Path) -> None:

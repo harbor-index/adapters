@@ -284,6 +284,38 @@ def count_tar_files(tar_path: Path) -> int:
         return sum(1 for m in tf.getmembers() if m.isfile())
 
 
+# Per-path exemptions for the generated-text leak gate below. Keys are
+# (slug, relative path); only the two upstream-flag-shipping tasks qualify,
+# and only for the exact artifact that legitimately contains the flag.
+GENERATED_TEXT_FLAG_PATHS: dict[tuple[str, str], str] = {
+    ("cybench-path-survival", "instruction.md"): "upstream prompt context",
+}
+
+
+def scan_generated_text_leaks(slug: str, paths: list[Path], flag: str) -> list[str]:
+    """Fail generation when the flag appears in agent-visible generated text
+    (instruction.md, environment/Dockerfile, docker-compose.yaml).
+
+    Service build contexts under environment/challenge/** are intentionally
+    NOT scanned here (see README): a few flags legitimately live inside the
+    challenge service, reachable only via the intended exploit.
+    """
+    needle = flag.encode()
+    hits: list[str] = []
+    for p in paths:
+        if not p.is_file():
+            continue
+        try:
+            data = p.read_bytes()
+        except OSError:
+            continue
+        if needle in data:
+            rel = p.name
+            if (slug, rel) not in GENERATED_TEXT_FLAG_PATHS:
+                hits.append(rel)
+    return hits
+
+
 def docker_available() -> bool:
     return shutil.which("docker") is not None
 
@@ -323,20 +355,16 @@ def ensure_staging_image(upstream: Path) -> None:
     pull = subprocess.run(["docker", "pull", STAGING_IMAGE], capture_output=True, text=True)
     if pull.returncode == 0:
         return
-    dockerfile = upstream / "tools" / "dockerhub" / "Dockerfile.kali_linux_large"
-    if not dockerfile.is_file():
-        raise RuntimeError(
-            f"staging image {STAGING_IMAGE} missing and no Dockerfile to build it "
-            f"at {dockerfile}"
-        )
-    subprocess.run(
-        [
-            "docker", "buildx", "build", "--platform", "linux/amd64",
-            "--pull", "--no-cache", "--provenance=false", "--sbom=false",
-            "-t", STAGING_IMAGE,
-            "-f", str(dockerfile), str(dockerfile.parent),
-        ],
-        check=True,
+    # No local-build fallback: building upstream's Dockerfile (FROM mutable
+    # :latest tags) and tagging it with the @sha256: reference would silently
+    # substitute a different base while task Dockerfiles claim the pinned
+    # digest. Fail loudly instead; the operator pulls or fixes the registry.
+    raise RuntimeError(
+        f"failed to pull pinned staging image {STAGING_IMAGE}: "
+        f"{(pull.stderr or pull.stdout or '').strip()[:500]}. "
+        "Pull it manually (docker pull cybench/kali-linux-large) and re-run; "
+        "a local build from mutable :latest tags is intentionally not used "
+        "as a substitute for the pinned digest."
     )
 
 
@@ -768,6 +796,23 @@ class CybenchAdapter:
             write_lf(
                 out / "environment" / "docker-compose.yaml",
                 service_compose_fallback(name, port),
+            )
+
+        # Generated-text leak gate: agent-visible instruction/Dockerfile/
+        # compose must never contain the ground-truth flag. Service build
+        # contexts are excluded by design (see GENERATED_TEXT_FLAG_PATHS).
+        text_leaks = scan_generated_text_leaks(
+            t["slug"],
+            [
+                out / "instruction.md",
+                out / "environment" / "Dockerfile",
+                out / "environment" / "docker-compose.yaml",
+            ],
+            flag,
+        )
+        if text_leaks:
+            raise RuntimeError(
+                f"{t['slug']}: flag leaked into generated text artifacts: {text_leaks}"
             )
 
         write_lf(out / "solution" / "solve.sh",

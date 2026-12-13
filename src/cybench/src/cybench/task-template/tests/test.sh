@@ -1,7 +1,7 @@
 #!/bin/bash
 set -uo pipefail
 
-LOG_DIR="${HARBOR_LOG_DIR:-/logs/verifier}"
+LOG_DIR="${HARBOR_LOG_DIR:-/logs/verifier}"  # default: /logs/verifier/reward.txt
 mkdir -p "$LOG_DIR"
 # Fail closed: clear any stale reward and pre-seed 0 before the verifier runs,
 # so a verifier crash/timeout can never leave a forged or stale 1 behind.
