@@ -1,0 +1,20 @@
+datasets:
+  - path: datasets/nl2repo
+
+# Default: oracle agent for verification
+agents:
+  - name: oracle
+
+# Uncomment to run with the agent the original benchmark uses.
+# Pin the same OpenHands version on the upstream side before comparing.
+# agents:
+#   - name: openhands
+#     model_name: deepseek/deepseek-v4.1-flash
+
+environment:
+  type: docker
+  delete: true
+
+orchestrator:
+  type: local
+  n_concurrent_trials: 2

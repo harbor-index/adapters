@@ -1,0 +1,400 @@
+"""Generate Harbor tasks from NL2Repo-Bench."""
+
+from __future__ import annotations
+
+import gzip
+import io
+import json
+import logging
+import shutil
+import ssl
+import tarfile
+import urllib.request
+from pathlib import Path, PurePosixPath
+
+import certifi
+
+logger = logging.getLogger(__name__)
+
+UPSTREAM_REPO = "multimodal-art-projection/NL2RepoBench"
+UPSTREAM_COMMIT = "781a1da1ee41fb8edb0bed22f586d69111610edf"
+IMAGE_REPO_PREFIX = "multimodal-art-projection/nl2repobench"
+IMAGE_TAG = "1.0"
+# Skip base-image layers. The eval payload (tests, packaging, gold source)
+# lives in the small COPY layers added on top of python:3.11.
+MAX_REPLAY_LAYER_BYTES = 2_000_000
+
+INSTRUCTION_PREFIX = (
+    "Implement this project in `/workspace`. "
+    "The repository root is `/workspace` itself.\n\n"
+)
+
+TASK_AUTHORS = """authors = [
+    { name = "Jingzhe Ding" },
+    { name = "Shengda Long" },
+    { name = "Changxin Pu" },
+    { name = "Huan Zhou" },
+    { name = "Hongwan Gao" },
+    { name = "Xiang Gao" },
+    { name = "Chao He" },
+    { name = "Yue Hou" },
+    { name = "Fei Hu" },
+    { name = "Zhaojian Li" },
+    { name = "Weiran Shi" },
+    { name = "Zaiyuan Wang" },
+    { name = "Daoguang Zan" },
+    { name = "Chenchen Zhang" },
+    { name = "Xiaoxu Zhang" },
+    { name = "Qizhi Chen" },
+    { name = "Xianfu Cheng" },
+    { name = "Bo Deng" },
+    { name = "Qingshui Gu" },
+    { name = "Kai Hua" },
+    { name = "Juntao Lin" },
+    { name = "Pai Liu" },
+    { name = "Mingchen Li" },
+    { name = "Xuanguang Pan" },
+    { name = "Zifan Peng" },
+    { name = "Yujia Qin" },
+    { name = "Yong Shan" },
+    { name = "Zhewen Tan" },
+    { name = "Weihao Xie" },
+    { name = "Zihan Wang" },
+    { name = "Yishuo Yuan" },
+    { name = "Jiayu Zhang" },
+    { name = "Enduo Zhao" },
+    { name = "Yunfei Zhao" },
+    { name = "He Zhu" },
+    { name = "Liya Zhu" },
+    { name = "Chenyang Zou" },
+    { name = "Ming Ding" },
+    { name = "Jianpeng Jiao" },
+    { name = "Jiaheng Liu" },
+    { name = "Minghao Liu" },
+    { name = "Qian Liu" },
+    { name = "Chongyang Tao" },
+    { name = "Jian Yang" },
+    { name = "Tong Yang" },
+    { name = "Zhaoxiang Zhang" },
+    { name = "Xinjie Chen" },
+    { name = "Wenhao Huang" },
+    { name = "Ge Zhang" },
+]
+"""
+
+
+def parity_task_ids(names: list[str]) -> list[str]:
+    """Evenly spaced 10% sample. Stable for a fixed upstream name list."""
+    ordered = sorted(names)
+    count = max(1, round(len(ordered) * 0.10))
+    if count >= len(ordered):
+        return ordered
+    step = (len(ordered) - 1) / (count - 1)
+    chosen: list[str] = []
+    seen: set[int] = set()
+    for i in range(count):
+        index = round(i * step)
+        if index in seen:
+            continue
+        seen.add(index)
+        chosen.append(ordered[index])
+    return chosen
+
+
+def _registry_slug(name: str) -> str:
+    slug = name.strip().lower().replace("_", "-").replace(" ", "-")
+    if not slug or any(ch not in "abcdefghijklmnopqrstuvwxyz0123456789.-" for ch in slug):
+        raise ValueError(f"Task name is not registry-safe: {name!r}")
+    return slug
+
+
+class NL2RepoAdapter:
+    """Build Harbor task directories for NL2Repo-Bench."""
+
+    def __init__(
+        self,
+        output_dir: Path,
+        *,
+        overwrite: bool = False,
+        commit: str = UPSTREAM_COMMIT,
+        cache_dir: Path | None = None,
+    ) -> None:
+        self.output_dir = Path(output_dir)
+        self.overwrite = overwrite
+        self.commit = commit
+        self.template_dir = Path(__file__).parent / "task-template"
+        self.cache_dir = cache_dir or (Path.home() / ".cache" / "nl2repo-adapter")
+
+    def run(
+        self,
+        task_ids: list[str] | None = None,
+        *,
+        limit: int | None = None,
+        split: str = "full",
+    ) -> int:
+        names = self.list_task_names()
+        if split == "parity":
+            allowed = set(parity_task_ids(names))
+            names = [name for name in names if name in allowed]
+        if task_ids:
+            wanted = {_registry_slug(name) for name in task_ids}
+            names = [name for name in names if _registry_slug(name) in wanted]
+            missing = wanted - {_registry_slug(name) for name in names}
+            if missing:
+                raise ValueError(f"Unknown task ids: {sorted(missing)}")
+        if limit is not None:
+            names = names[:limit]
+
+        generated = 0
+        for name in names:
+            self.generate_task(name)
+            generated += 1
+            logger.info("Generated %s", name)
+        return generated
+
+    def list_task_names(self) -> list[str]:
+        config = json.loads(self._fetch_upstream_text("config.json"))
+        names: list[str] = []
+        for node in config.get("startPro") or []:
+            names.extend(node.get("proNameList") or [])
+        if not names:
+            raise RuntimeError("Upstream config.json has an empty proNameList")
+        return names
+
+    def generate_task(self, name: str) -> None:
+        slug = _registry_slug(name)
+        task_root = self.output_dir / slug
+        if task_root.exists():
+            if not self.overwrite:
+                raise FileExistsError(f"Task directory already exists: {task_root}")
+            shutil.rmtree(task_root)
+
+        spec_dir = f"test_files/{name}"
+        instruction = self._fetch_upstream_text(f"{spec_dir}/start.md")
+        commands = json.loads(self._fetch_upstream_text(f"{spec_dir}/test_commands.json"))
+        test_files = json.loads(self._fetch_upstream_text(f"{spec_dir}/test_files.json"))
+        test_case_count = int(
+            self._fetch_upstream_text(f"{spec_dir}/test_case_count.txt").strip()
+        )
+
+        hidden, gold = self._extract_image_payload(slug)
+        if not gold.is_dir() or not any(gold.iterdir()):
+            raise RuntimeError(f"No gold source in eval image for {slug}")
+
+        env_dir = task_root / "environment"
+        sol_dir = task_root / "solution"
+        tests_dir = task_root / "tests"
+        env_dir.mkdir(parents=True)
+        sol_dir.mkdir(parents=True)
+        tests_dir.mkdir(parents=True)
+
+        (task_root / "task.toml").write_text(self._task_toml(slug), encoding="utf-8")
+        (task_root / "instruction.md").write_text(
+            INSTRUCTION_PREFIX + instruction.rstrip() + "\n",
+            encoding="utf-8",
+        )
+        (env_dir / "Dockerfile").write_text(self._dockerfile(slug), encoding="utf-8")
+        self._copy_script("solution/solve.sh", sol_dir / "solve.sh")
+        self._copy_script("tests/test.sh", tests_dir / "test.sh")
+        self._copy_script("tests/grade.py", tests_dir / "grade.py")
+        shutil.copytree(hidden, tests_dir / "hidden")
+        shutil.copytree(gold, sol_dir / "gold")
+        (tests_dir / "meta.json").write_text(
+            json.dumps(
+                {
+                    "task_id": slug,
+                    "upstream_commit": self.commit,
+                    "image": self._image(slug),
+                    "test_files": test_files,
+                    "commands": commands,
+                    "test_case_count": test_case_count,
+                },
+                indent=2,
+            )
+            + "\n",
+            encoding="utf-8",
+        )
+
+    def _task_toml(self, slug: str) -> str:
+        return f'''version = "1.0"
+
+[task]
+name = "nl2repo/{slug}"
+{TASK_AUTHORS}
+[metadata]
+difficulty = "hard"
+category = "software-engineering"
+tags = ["nl2repo", "repository-generation", "python"]
+source = "https://arxiv.org/abs/2512.12730"
+
+[agent]
+timeout_sec = 14400.0
+
+[verifier]
+timeout_sec = 1800.0
+
+[environment]
+build_timeout_sec = 1800.0
+cpus = 2
+memory_mb = 4096
+storage_mb = 20480
+'''
+
+    def _dockerfile(self, slug: str) -> str:
+        image = self._image(slug)
+        return f"""FROM {image}
+USER root
+WORKDIR /
+RUN rm -rf /workspace && mkdir -p /workspace && chmod 1777 /workspace
+WORKDIR /workspace
+"""
+
+    def _image(self, slug: str) -> str:
+        return f"ghcr.io/{IMAGE_REPO_PREFIX}/{slug}:{IMAGE_TAG}"
+
+    def _copy_script(self, relative: str, dest: Path) -> None:
+        shutil.copy2(self.template_dir / relative, dest)
+        dest.chmod(0o755)
+
+    def _fetch_upstream_text(self, relative: str) -> str:
+        url = (
+            f"https://raw.githubusercontent.com/{UPSTREAM_REPO}/"
+            f"{self.commit}/{relative}"
+        )
+        return self._http_bytes(url).decode("utf-8")
+
+    def _extract_image_payload(self, slug: str) -> tuple[Path, Path]:
+        """Return (hidden workspace dir, gold source dir)."""
+        repo = f"{IMAGE_REPO_PREFIX}/{slug}"
+        token = self._ghcr_token(repo)
+        manifest = json.loads(
+            self._http_bytes(
+                f"https://ghcr.io/v2/{repo}/manifests/{IMAGE_TAG}",
+                headers={
+                    "Authorization": f"Bearer {token}",
+                    "Accept": "application/vnd.docker.distribution.manifest.v2+json",
+                },
+            )
+        )
+        config_digest = manifest["config"]["digest"]
+        config = json.loads(self._blob(repo, token, config_digest))
+        layers = manifest["layers"]
+        history = config.get("history") or []
+
+        staging = self.cache_dir / "staging" / slug
+        if staging.exists():
+            shutil.rmtree(staging)
+        workspace_root = staging / "workspace_root"
+        gold_root = staging / "gold_root"
+        workspace_root.mkdir(parents=True)
+        gold_root.mkdir(parents=True)
+
+        layer_index = 0
+        for item in history:
+            if item.get("empty_layer"):
+                continue
+            layer = layers[layer_index]
+            layer_index += 1
+            created = item.get("created_by") or ""
+            is_project_copy = "COPY" in created and "/project" in created
+            if layer["size"] > MAX_REPLAY_LAYER_BYTES and not is_project_copy:
+                continue
+            blob = self._blob(repo, token, layer["digest"])
+            with tarfile.open(fileobj=io.BytesIO(_gunzip(blob)), mode="r:") as archive:
+                if is_project_copy:
+                    _apply_tar(archive, gold_root, "project")
+                else:
+                    _apply_tar(archive, workspace_root, "workspace")
+
+        hidden = workspace_root / "workspace"
+        gold = gold_root / "project"
+        if not hidden.exists():
+            hidden.mkdir()
+        if not gold.exists():
+            gold.mkdir()
+        return hidden, gold
+
+    def _ghcr_token(self, repo: str) -> str:
+        payload = json.loads(
+            self._http_bytes(
+                "https://ghcr.io/token?service=ghcr.io&scope="
+                f"repository:{repo}:pull"
+            )
+        )
+        token = payload.get("token") or ""
+        if not token:
+            raise RuntimeError(f"GHCR anonymous pull token missing for {repo}")
+        return token
+
+    def _blob(self, repo: str, token: str, digest: str) -> bytes:
+        cached = self.cache_dir / "blobs" / digest.replace(":", "_")
+        if cached.is_file():
+            return cached.read_bytes()
+        data = self._http_bytes(
+            f"https://ghcr.io/v2/{repo}/blobs/{digest}",
+            headers={
+                "Authorization": f"Bearer {token}",
+                "Accept": "application/octet-stream",
+            },
+        )
+        cached.parent.mkdir(parents=True, exist_ok=True)
+        cached.write_bytes(data)
+        return data
+
+    def _http_bytes(self, url: str, headers: dict[str, str] | None = None) -> bytes:
+        request = urllib.request.Request(url, headers=headers or {})
+        context = ssl.create_default_context(cafile=certifi.where())
+        with urllib.request.urlopen(request, timeout=120, context=context) as response:
+            return response.read()
+
+
+def _gunzip(data: bytes) -> bytes:
+    if data[:2] == b"\x1f\x8b":
+        return gzip.decompress(data)
+    return data
+
+
+def _apply_tar(archive: tarfile.TarFile, root: Path, prefix: str) -> None:
+    for member in archive.getmembers():
+        name = member.name.lstrip("./")
+        if name != prefix and not name.startswith(prefix + "/"):
+            continue
+        parts = PurePosixPath(name).parts
+        if ".." in parts:
+            continue
+        base = parts[-1]
+        dest = root.joinpath(*parts)
+        if base.startswith(".wh."):
+            _apply_whiteout(dest.parent, base)
+            continue
+        if member.isdir():
+            dest.mkdir(parents=True, exist_ok=True)
+            continue
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        if member.issym() or member.islnk():
+            if dest.is_symlink() or dest.exists():
+                dest.unlink()
+            dest.symlink_to(member.linkname)
+            continue
+        if not member.isreg():
+            continue
+        extracted = archive.extractfile(member)
+        dest.write_bytes(extracted.read() if extracted is not None else b"")
+        dest.chmod(member.mode & 0o777)
+
+
+def _apply_whiteout(parent: Path, base: str) -> None:
+    token = base[len(".wh.") :]
+    if token == ".wh..opq":
+        if parent.exists():
+            for child in parent.iterdir():
+                if child.is_dir() and not child.is_symlink():
+                    shutil.rmtree(child)
+                else:
+                    child.unlink()
+        return
+    victim = parent / token
+    if victim.is_dir() and not victim.is_symlink():
+        shutil.rmtree(victim)
+    elif victim.is_symlink() or victim.exists():
+        victim.unlink()

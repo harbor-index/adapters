@@ -1,0 +1,24 @@
+[
+  {
+    "adapter_name": "nl2repo",
+    "agent": "openhands@0.56",
+    "model": "deepseek-v4.1-flash",
+    "date": "2026-12-13",
+    "number_of_runs": 0,
+    "adapted_benchmark_size": 104,
+    "parity_benchmark_size": 10,
+    "adapter_pr": null,
+    "dataset_pr": null,
+    "parity_pr": null,
+    "metrics": [
+      {
+        "benchmark_name": "nl2repo",
+        "metric": "success_rate",
+        "original": null,
+        "harbor": null,
+        "notes": "No runs yet. Nulls are not scores."
+      }
+    ],
+    "notes": "Proposed parity plan only. Do not read this file as an experimental result. Agent OpenHands 0.56, model DeepSeek 4.1 Flash, 10-task subset, 3 runs per side, after the plan is confirmed."
+  }
+]

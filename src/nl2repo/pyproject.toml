@@ -1,0 +1,21 @@
+[project]
+name = "harbor-nl2repo-adapter"
+version = "0.1.0"
+description = "Harbor adapter for NL2Repo-Bench"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["certifi"]
+
+[project.scripts]
+nl2repo = "nl2repo.main:main"
+
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["nl2repo", "nl2repo.*"]
+
+[tool.setuptools.package-data]
+nl2repo = ["task-template/**/*"]
