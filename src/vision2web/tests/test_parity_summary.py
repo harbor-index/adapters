@@ -114,6 +114,9 @@ def test_formal_pooling_run_ranges_and_task_mse(tmp_path, manifest):
         edit(harbors[-1] / "webpage-one/result.json", verifier_result={"rewards": {"reward": 0}})
     report = summary.summarize("parity", originals, harbors, manifest)
     assert report["formal_range_match"] is True
+    assert report["warnings"] == []
+    # A valid judged zero still counts as graded.
+    assert report["grading_coverage"]["webpage"]["both_graded_without_agent_stop"] == 6
     assert report["levels"]["webpage"]["pooled"]["visual"]["harbor"]["runs"] == [
         0.1875,
         0.375,
@@ -251,6 +254,32 @@ def write_transcript(trial, events):
     return transcript
 
 
+def test_matching_deployment_zeros_do_not_establish_grading_parity(tmp_path, manifest):
+    originals = []
+    harbors = []
+    for i in range(3):
+        originals.append(write_run(tmp_path / f"o{i}", "original", manifest["tasks"], 0))
+        harbors.append(write_run(tmp_path / f"h{i}", "harbor", manifest["tasks"], 0))
+        for task in manifest["tasks"]:
+            result = harbors[-1] / task["id"].replace("/", "-")
+            for directory in (originals[-1] / "metrics" / task["id"], result / "verifier"):
+                edit(
+                    directory / "metrics.json",
+                    status="deployment_failed",
+                    success=False,
+                    function={
+                        f"workflow_0:test_case_{j}": 0 for j in range(task["num_test_cases"])
+                    },
+                )
+            edit(result / "result.json", verifier_result={"rewards": {"reward": 0}})
+    report = summary.summarize("parity", originals, harbors, manifest)
+    assert report["overall"]["ranges_overlap"] is True
+    assert report["task_mean_mse"] == 0
+    assert report["formal_range_match"] is None
+    assert len(report["warnings"]) == 3
+    assert sum(level["neither_graded"] for level in report["grading_coverage"].values()) == 12
+
+
 def test_paired_breaker_reports_deployed_scores_and_valid_deployment_failures(tmp_path, manifest):
     originals = [
         write_run(tmp_path / f"o{i}", "original", manifest["tasks"], 0.5) for i in range(2)
@@ -286,6 +315,16 @@ def test_paired_breaker_reports_deployed_scores_and_valid_deployment_failures(tm
         "harbor": [expected, expected],
     }
     assert report["deployment_failures"] == {"original": [[], []], "harbor": [[task_id], []]}
+    assert report["grading_coverage"]["frontend"] == {
+        "pairs": 2,
+        "both_graded": 1,
+        "only_original_graded": 1,
+        "only_harbor_graded": 0,
+        "neither_graded": 0,
+        "pairs_with_agent_stop": 2,
+        "both_graded_without_agent_stop": 0,
+    }
+    assert report["warnings"] == ["frontend: every fully graded pair involved an early agent stop."]
     assert report["tasks"][task_id]["score"]["harbor"]["runs"] == [0, 0.75]
     breakdown = report["diagnostics"]["task_mean_mse_by_agent_stop"]
     assert breakdown["with_agent_stop"] == {"tasks": 1, "mse_contribution": 0.375**2 / 4}

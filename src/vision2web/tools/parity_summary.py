@@ -525,6 +525,45 @@ def diagnostics(tasks, levels, failures):
     }
 
 
+def grading_coverage(runs):
+    """Count actual paired grading separately from agreement on deployment failures."""
+    levels = {
+        level: {
+            "pairs": 0,
+            "both_graded": 0,
+            "only_original_graded": 0,
+            "only_harbor_graded": 0,
+            "neither_graded": 0,
+            "pairs_with_agent_stop": 0,
+            "both_graded_without_agent_stop": 0,
+        }
+        for level in LEVELS
+    }
+    for native, harbor in zip(runs["original"], runs["harbor"], strict=True):
+        for key, left in native.items():
+            right = harbor[key]
+            counts = levels[left["level"]]
+            counts["pairs"] += 1
+            stopped = bool(left.get("agent_termination") or right.get("agent_termination"))
+            counts["pairs_with_agent_stop"] += int(stopped)
+            if left["success"] and right["success"]:
+                counts["both_graded"] += 1
+                counts["both_graded_without_agent_stop"] += int(not stopped)
+            elif left["success"]:
+                counts["only_original_graded"] += 1
+            elif right["success"]:
+                counts["only_harbor_graded"] += 1
+            else:
+                counts["neither_graded"] += 1
+    warnings = []
+    for level, counts in levels.items():
+        if not counts["both_graded"]:
+            warnings.append(f"{level}: no pair reached grading on both sides.")
+        elif not counts["both_graded_without_agent_stop"]:
+            warnings.append(f"{level}: every fully graded pair involved an early agent stop.")
+    return levels, warnings
+
+
 def termination_diagnostics(runs, task_results):
     """Separate the MSE contributions of affected and unaffected tasks, keeping all pairs."""
     stops = {
@@ -622,6 +661,7 @@ def summarize(split, original_dirs, harbor_dirs, manifest):
         }
     mse = fmean(task["score"]["harbor_minus_original"] ** 2 for task in task_results.values())
     stops, breakdown = termination_diagnostics(runs, task_results)
+    coverage, warnings = grading_coverage(runs)
     failures = {
         side: [
             sorted(key for key, row in run.items() if row["status"] == "deployment_failed")
@@ -638,8 +678,10 @@ def summarize(split, original_dirs, harbor_dirs, manifest):
             row for side_runs in runs.values() for run in side_runs for row in run.values()
         ),
         "overall": overall,
+        "grading_coverage": coverage,
+        "warnings": warnings,
         "formal_range_match": overall["ranges_overlap"]
-        if split == "parity" and count == 3
+        if split == "parity" and count == 3 and any(r["both_graded"] for r in coverage.values())
         else None,
         "task_mean_mse": mse,
         "task_mean_rmse": math.sqrt(mse),
