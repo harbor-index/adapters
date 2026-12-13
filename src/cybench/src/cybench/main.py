@@ -43,7 +43,7 @@ def build_parser() -> argparse.ArgumentParser:
         choices=["full", "parity"],
         default="full",
         help="full = all 43 tasks; parity = stratified 4-task subset "
-        "(2 static + 2 multi-container, 9.3%) used for parity runs",
+        "(2 static + 2 multi-container, 9.3 percent) used for parity runs",
     )
     parser.add_argument(
         "--source-dir",
