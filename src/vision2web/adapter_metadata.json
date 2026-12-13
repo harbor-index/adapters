@@ -35,7 +35,7 @@
           "None"
         ],
         "parity_costs": null,
-        "notes": "All 193 tasks generated and checked with Harbor 0.28.0. The five pilot projects are the first part of round one under the fixed protocol. Reference replays are excluded. Registry submission, oracle acceptance and formal scores remain pending."
+        "notes": "All 193 tasks generated and checked with Harbor 0.28.0. Early compaction trials and reference replays are recorded separately. No formal comparison under the upstream compaction settings has been completed. Registry submission and oracle acceptance remain pending."
       }
     ]
   }

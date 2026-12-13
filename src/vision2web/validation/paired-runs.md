@@ -61,7 +61,9 @@ The original runner takes `--candidate-dir "$CANDIDATES" --split references`. Fo
 
 The gateway returned `model_not_found` for both released judge IDs on December 4. The replacements use the pinned prompts and scoring rules. This comparison measures agreement under the selected judges. It cannot establish equivalence to the paper's leaderboard.
 
-The first Classic Clashes coding attempt on each side ended in a connection error after long image histories. Neither attempt produced an eligible score. The recovery starts both agents from clean workspaces on the same task. The CLI now uses `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE=25` and `API_TIMEOUT_MS=720000` for generation only. It retains the 200,000-token window, 64,000-token output budget, high effort and upstream task deadline. Claude Code handles context compaction. The relay does not remove images or rewrite prompts. The coding ID is `deepseek-v4.1-flash`, which the gateway reported as `deepseek-v4-1-flash-261017` on both sides. Preserve the reported snapshot and check it before pooling results.
+The first Classic Clashes coding attempt on each side ended in a connection error after long image histories. Neither attempt produced an eligible score. We then tried `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE=25` for generation in both harnesses. Four sessions across Foerster Group and VoucherCodes stopped with `rapid_refill_breaker`. The token-count endpoint also returned HTTP 503 on these runs. We cannot isolate the effect of either factor from these observations.
+
+The current configuration removes that percentage override on both sides and keeps `API_TIMEOUT_MS=720000` for generation. It retains the upstream 200,000-token window, 64,000-token output budget, high effort and task deadline. The relay does not remove images or rewrite prompts. The coding ID is `deepseek-v4.1-flash`, which the gateway reported as `deepseek-v4-1-flash-261017` on the earlier trials. Check the actual snapshot before pooling results. Live validation with the restored compaction settings is pending. Keep the early-compaction trials separate from that comparison.
 
 ## Running the comparison
 

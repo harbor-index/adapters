@@ -26,7 +26,7 @@ DEPLOY_TIMEOUT = "Service failed to start: port 3000 not available"
 NO_START = "Agent completed but start.sh was not generated"
 # Same coding-only overrides as run_vision2web_parity.yaml. The GUI judge keeps
 # upstream's defaults even though it also invokes Claude Code.
-CODING_ENV = {"CLAUDE_AUTOCOMPACT_PCT_OVERRIDE": "25", "API_TIMEOUT_MS": "720000"}
+CODING_ENV = {"API_TIMEOUT_MS": "720000"}
 
 
 def configure_coding_agent(adapter):

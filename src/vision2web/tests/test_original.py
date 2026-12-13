@@ -25,6 +25,9 @@ def test_coding_overrides_preserve_upstream_settings_and_match_harbor():
     assert adapter.build_claude_code_env(model="coder") == defaults | runner.CODING_ENV
     assert defaults.keys().isdisjoint(runner.CODING_ENV)
     yaml = (runner.ADAPTER / "run_vision2web_parity.yaml").read_text().split("verifier:")[0]
+    assert "CLAUDE_AUTOCOMPACT_PCT_OVERRIDE" not in runner.CODING_ENV
+    assert "CLAUDE_AUTOCOMPACT_PCT_OVERRIDE" not in yaml
+    assert 'CLAUDE_CODE_AUTO_COMPACT_WINDOW: "200000"' in yaml
     for key, value in runner.CODING_ENV.items():
         assert f'      {key}: "{value}"' in yaml.splitlines()
 
