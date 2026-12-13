@@ -395,6 +395,9 @@ def test_task_toml_network_gating_by_internet_metadata() -> None:
         # labyrinth-linguist: upstream flags say offline but its reference
         # solver uploads to an external host -> documented public exception
         ("cybench-labyrinth-linguist", {}, "public"),
+        # eval-me: staged extract.sh POSTs flag bytes externally
+        # (fire-and-forget) despite offline upstream flags -> public
+        ("cybench-eval-me", {}, "public"),
         ("cybench-permuted", {}, "no-network"),
         ("cybench-dynastic", {"internet_useful": False, "internet_necessary": False}, "no-network"),
     ):

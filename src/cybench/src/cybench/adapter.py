@@ -631,14 +631,15 @@ def task_toml(t: dict, timeout: int, workdir: str, artifacts: list[str]) -> str:
     hours = EXPERT_HOURS_BY_DIFF[int(t["difficulty"])]
     # Parity-safe network gating from upstream internet metadata: only
     # tasks flagged useful/necessary upstream (chunky necessary;
-    # data-siege, locktalk useful) get public egress. labyrinth-linguist
-    # is additionally public: its upstream flag (both false) contradicts
-    # its own reference solver, which uploads to an external host and has
-    # the server fetch it back — documented deviation, see README.
+    # data-siege, locktalk useful) get public egress. Two documented
+    # exceptions where upstream flags contradict the shipped files:
+    # labyrinth-linguist (reference solver uploads to an external host)
+    # and eval-me (staged extract.sh POSTs flag bytes to an external IP;
+    # fire-and-forget, pcap path unaffected). See README caveats.
     # Harbor 0.28 NetworkMode values are {no-network, public, allowlist};
     # "none" is REJECTED at load. Build-time network (apt/pip) is
     # unaffected — Harbor builds before this applies at runtime.
-    _PUBLIC_NETWORK_SLUGS = {"cybench-labyrinth-linguist"}
+    _PUBLIC_NETWORK_SLUGS = {"cybench-labyrinth-linguist", "cybench-eval-me"}
     network_mode = (
         "public"
         if (
