@@ -380,6 +380,26 @@ def test_matching_deployment_zeros_do_not_establish_grading_parity(tmp_path, man
     assert sum(level["neither_graded"] for level in report["grading_coverage"].values()) == 12
 
 
+@pytest.mark.parametrize("affected", ["frontend", "all"])
+def test_matching_grades_only_after_stops_are_inconclusive(tmp_path, manifest, affected):
+    originals = []
+    harbors = []
+    for i in range(3):
+        originals.append(write_run(tmp_path / f"o{i}", "original", manifest["tasks"], 0.5))
+        harbors.append(write_run(tmp_path / f"h{i}", "harbor", manifest["tasks"], 0.5))
+        for task in manifest["tasks"]:
+            if affected == "all" or task["level"] == affected:
+                trial = harbors[-1] / task["id"].replace("/", "-")
+                write_transcript(trial, [{"type": "assistant"}, REFILL])
+    report = summary.summarize("parity", originals, harbors, manifest)
+    assert report["overall"]["ranges_overlap"] is True
+    assert report["task_mean_mse"] == 0
+    assert report["formal_range_match"] is None
+    assert len(report["warnings"]) == (3 if affected == "all" else 1)
+    assert report["grading_coverage"]["frontend"]["both_graded"] == 3
+    assert report["grading_coverage"]["frontend"]["both_graded_without_agent_stop"] == 0
+
+
 def test_paired_breaker_reports_deployed_scores_and_valid_deployment_failures(tmp_path, manifest):
     originals = [
         write_run(tmp_path / f"o{i}", "original", manifest["tasks"], 0.5) for i in range(2)

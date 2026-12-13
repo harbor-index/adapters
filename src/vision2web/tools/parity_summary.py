@@ -750,7 +750,9 @@ def summarize(split, original_dirs, harbor_dirs, manifest):
         "grading_coverage": coverage,
         "warnings": warnings,
         "formal_range_match": overall["ranges_overlap"]
-        if split == "parity" and count == 3 and any(r["both_graded"] for r in coverage.values())
+        if split == "parity"
+        and count == 3
+        and all(r["both_graded_without_agent_stop"] for r in coverage.values())
         else None,
         "task_mean_mse": mse,
         "task_mean_rmse": math.sqrt(mse),
