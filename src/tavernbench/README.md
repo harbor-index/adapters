@@ -7,7 +7,7 @@ This adapter converts [TavernBench](https://github.com/MCG-NJU/AutoTavern/blob/m
 - **Source:** [`MCG-NJU/AutoTavern`](https://github.com/MCG-NJU/AutoTavern), `tavernbench/data/`, pinned to commit `fb61201a557ddd36a411cf44aac51ce4d9b606ce` (tag `v1.0.0`). The adapter checks the SHA-256 of every file it reads.
 - **Paper:** Ma and Wang, [*Build, Don't Play: Self-Improving LLM Research Agents Develop a Hearthstone Battlegrounds AI That Rivals Top Players*](https://arxiv.org/abs/2610.33845).
 - **License:** MIT for the tasks, labels and scoring code. The card names and card texts inside the prompts are game content of Blizzard Entertainment; see the upstream [NOTICE](https://github.com/MCG-NJU/AutoTavern/blob/main/NOTICE).
-- **Adapted size:** 368 tasks, the `eval` split. This is the fixed set every system answers in the paper: 8 tasks from each of 37 scenarios, plus all tasks of the three play-out scenarios D4 (16), N1 (29) and N2 (27). `--split full` generates all 960 tasks of the benchmark; `eval` is a subset of it.
+- **Adapted size:** 368 tasks, the `eval` split. This is the fixed set every system answers in the paper: 8 tasks from each of 37 scenarios, plus all tasks of the three play-out scenarios D4 (16), N1 (29) and N2 (27). `--split full` generates all 960 tasks of the benchmark; `eval` is a subset of it. `--split parity` generates the 30 tasks used for parity.
 - **Metric:** accuracy, the share of tasks whose answer is correct under the task's scoring rule. Each task has a reward of 1 or 0.
 
 The prompts are not changed. The adapter puts the benchmark's one-line system prompt in front of each prompt and adds one closing sentence that tells the agent to write the JSON object to `/app/answer.json`.
@@ -107,7 +107,7 @@ Flags:
 - `--limit N` — generate only the first N tasks
 - `--overwrite` — replace task directories that already exist (they are skipped otherwise)
 - `--task-ids ...` — generate only these tasks; accepts upstream ids (`R1-000`), task ids (`r1-000`) and full task names
-- `--split eval|full` — `eval` (default) is the paper's 368-task evaluation set, `full` is all 960 tasks
+- `--split eval|full|parity` — `eval` (default) is the paper's 368-task evaluation set, `full` is all 960 tasks, `parity` is the 30-task subset of `eval` used for the parity experiments
 - `--source-dir PATH` — root of a local AutoTavern checkout, used instead of downloading
 - `--cache-dir PATH` — where downloaded source files are kept (default: `~/.cache/harbor-adapters/tavernbench`)
 
@@ -119,23 +119,60 @@ uv run tavernbench --output-dir ../../datasets/tavernbench-smoke --limit 5
 
 ## Comparison with Original Benchmark (Parity)
 
-Parity experiments have not been run yet. The agent, the model and the number of runs are to be agreed with the Harbor team before any run.
+| Agent | Model | Metric | Runs | Dataset Size | Original (mean ± SEM) | Harbor (mean ± SEM) |
+|-------|-------|--------|------|--------------|-----------------------|---------------------|
+| claude-code@2.1.330 | deepseek-v4.1-flash | accuracy (%) | 3 | 30 (8.2% of the 368 `eval` tasks) | 67.78 ± 2.94 | 72.22 ± 4.84 |
 
-| Agent | Model | Metric | Number of Runs | Dataset Size | Original Benchmark Performance | Harbor Adapter Performance |
-|-------|-------|--------|----------------|--------------|--------------------------------|----------------------------|
-| pending | pending | accuracy (%) | pending | 368 tasks (100% of the eval split) | pending | pending |
+Per run: original 66.67, 63.33 and 73.33; Harbor 63.33, 80.00 and 73.33. The ranges, 63.33 to 73.33 and 63.33 to 80.00, overlap. Per task over the three runs, 9 tasks did better on Harbor, 6 on the original side and 15 equally well (sign test p = 0.61); no task was right in all three runs on one side and wrong in all three on the other. Results, logs and a summary: [`parity-results`](https://github.com/mingyin1/adapters/tree/parity-results/runs/parity) on the adapter author's fork.
 
-**Planned setup (Scenario 2).** The original runners make one model call per task and score the reply. One of them, `run_claude`, already uses the Claude Code CLI, but as a single call without tools. A fork of AutoTavern will add a runner that starts Claude Code inside the image of the Harbor task, gives it the text of the Harbor `instruction.md`, reads `/app/answer.json` and scores it with the unchanged `tavernbench.score`. Both sides then use the same pinned Claude Code version, model, timeout and tool settings, with web tools disabled. Proposed order: a 10-task sanity check on both sides, one full run on both sides, then three runs per side. The fork and its commands will be linked here.
+**Subset.** The Harbor team asked for parity on about 30 tasks, with `deepseek-v4.1-flash`. `--split parity` generates the 30 tasks used, a subset of `eval`. They are stratified by category in proportion to `eval` (largest remainder: combat 4, selection 4, economy 3, strategy 5, ordering 3, positioning 3, rules 5, targets 3). They contain the 10 pilot tasks, which cover all 8 categories and all 8 scoring rules. The other 20 come from scenarios the pilot does not use, one per scenario while unused ones remain, drawn with seed 2026 ([`make_parity_ids.py`](https://github.com/mingyin1/adapters/blob/parity-ci/parity/make_parity_ids.py)). The 30 tasks span 27 of the 40 scenarios.
 
-Harbor side, from the repository root:
+**Original side (Scenario 2).** The original runners make one model call per task, so the [`harbor-parity`](https://github.com/mingyin1/AutoTavern/tree/harbor-parity) branch of a fork of AutoTavern adds `tavernbench/run_agent.py`. It runs Claude Code exactly as Harbor's `claude-code` agent does:
+
+- **Container and instruction:** a container from the task's image definition plus Claude Code, given the text of the Harbor task's `instruction.md`.
+- **Commands and limits:** the same setup and launch scripts, environment and CLI flags, the same 600 s, 1 CPU and 2 GB limits.
+- **Scoring:** it reads `/app/answer.json` and scores it with the unchanged `tavernbench.score`.
+
+Before every run, a check that uses Harbor's own code confirms two things: both sides send identical scripts, environment and flags, and give the agent identical instructions for all 368 tasks. A run that ends in a model-API error counts as 0 on both sides; the original side applies Harbor's error policy with Harbor's own classifier. A timeout is graded on the answer left, as Harbor does. No API errors occurred.
+
+**Settings, both sides:**
+
+- **Agent:** Claude Code 2.1.330 with `disable_web_search=true` and default reasoning settings.
+- **Model:** `deepseek-v4.1-flash` (the API reported `deepseek-v4-1-flash-261017`) through the parity API's Anthropic-compatible endpoint, `https://app.ppapi.ai`.
+- **Infrastructure:** Harbor 0.27.0 with Docker on GitHub-hosted Ubuntu runners. Both sides of a run ran at the same time, in the same [workflow](https://github.com/mingyin1/adapters/tree/parity-ci/parity), with four agents per job.
+
+Order:
+
+1. Pilot on 10 tasks, both sides: original 5/10, Harbor 7/10.
+2. Run 1, both sides.
+3. Runs 2 and 3, both sides.
+
+**Errors.** Some agent runs hit the 600 s limit, 13 of 90 on the original side and 9 of 90 on Harbor (Fisher's exact test p = 0.50). They left no answer and score 0 on both sides. There were no other errors.
+
+**Reproduce.** Harbor side, from the repository root:
 
 ```bash
-cd src/tavernbench && uv run tavernbench --output-dir ../../datasets/tavernbench && cd ../..
-harbor run -p datasets/tavernbench -a claude-code -m "<model>" \
-  --ak version=<claude-code version> --ak disable_web_search=true
+cd src/tavernbench && uv run tavernbench --split parity --output-dir ../../datasets/tavernbench-parity && cd ../..
+export ANTHROPIC_API_KEY=<parity API key> ANTHROPIC_BASE_URL=https://app.ppapi.ai
+harbor run -p datasets/tavernbench-parity -a claude-code -m anthropic/deepseek-v4.1-flash \
+  --ak version=2.1.330 --ak disable_web_search=true -n 4
 ```
 
-Checks so far:
+Original side, in the fork, from `tavernbench/` (the eval tasks generated as above, without `--split parity`):
+
+```bash
+docker build -f harbor_parity/Dockerfile.agent --build-arg CLAUDE_CODE_VERSION=2.1.330 \
+  -t tavernbench-agent:2.1.330 harbor_parity
+python -m tavernbench.run_agent --set data/eval --harbor-tasks /path/to/datasets/tavernbench \
+  --image tavernbench-agent:2.1.330 --model deepseek-v4.1-flash --jobs 4 --keep-logs \
+  --ids "$(paste -sd, /path/to/parity_ids.txt)" --out answers/run1/answers.jsonl
+```
+
+Then apply Harbor's error policy and score, as the fork's `harbor_parity/README.md` describes. The workflow that ran both sides is on the [`parity-ci`](https://github.com/mingyin1/adapters/tree/parity-ci) branch of the fork (`parity/README.md`).
+
+Links: [original benchmark](https://github.com/MCG-NJU/AutoTavern) · [fork used for parity](https://github.com/mingyin1/AutoTavern/tree/harbor-parity) · [adapter PR](https://github.com/harbor-index/adapters/pull/34) · dataset PR and Hugging Face parity PR: to follow.
+
+Other checks:
 
 - **Oracle with Harbor:** with Harbor 0.27.0 and Docker on a GitHub-hosted Ubuntu runner, `harbor run -a oracle` gives reward 1 on all 368 `eval` tasks and on all 960 `full` tasks (mean 1.000, no exceptions).
 - **Verifier flow outside Docker:** for all 368 `eval` tasks and all 960 `full` tasks, running `solution/solve.sh` and then `tests/test.sh` gives reward 1. A missing answer file, a file without a JSON object and a deliberately wrong answer each give reward 0, and the reference answer inside a Markdown code fence gives reward 1.
@@ -145,7 +182,7 @@ Checks so far:
 
 ## Notes & Caveats
 
-- **Prompt.** The system line and the prompt are the benchmark's text. The only addition is the closing `## Output` section that names the answer file. The planned parity runs give the original side the same text.
+- **Prompt.** The system line and the prompt are the benchmark's text. The only addition is the closing `## Output` section that names the answer file. The parity runs give the original side the same text.
 - **Per-call checks are not applied.** The original scorer zeroes a reply when the API call ended early (`finish_reason` of `length`, `timeout` and similar) or spent more than 4,096 output tokens, reasoning included. These checks belong to a single model call and have no counterpart for a file written by an agent. They matter for the published numbers: in the released answer files they turn 102 otherwise correct answers of one system into failures, and 39 of another. Harbor scores of tool-using agents are therefore not comparable with the paper's table of direct model calls.
 - **Agents can use tools.** The benchmark was designed as one model call with a small output budget. In Harbor an agent may write and run code before answering. The task image has Python and no game simulator.
 - **Public labels.** The labels and the released model answers are public in the upstream repository, and the task network is public because agents need it to reach their model. Disable web tools when evaluating (for Claude Code, `--ak disable_web_search=true`) and inspect trajectories for downloads.
@@ -153,6 +190,8 @@ Checks so far:
 - **Frozen at patch 36.6.3.** The upstream simulator has since moved to 37.0.2. The benchmark's tasks and labels were not recomputed, and this adapter uses them as released.
 - **Not included.** The paper's tool-use protocol (`run_tools`, which lets a model try plays in the simulator from a saved state) and the saved states (`states.jsonl.gz`) are not part of this adapter.
 - **`eval` and `full`.** The registered dataset is planned to be the 368-task `eval` split, which is what the paper's results use. The 960-task `full` split is available with `--split full`.
+- **`parity`.** `--split parity` generates the 30-task subset of `eval` used for the parity experiments; see the parity section for how it was chosen. Please publish it under the `parity` tag.
+- **Timeouts.** The agent timeout is 600 s. With `deepseek-v4.1-flash`, about one agent run in eight reached it in the parity runs and scored 0; slower models or agents may need a larger `--timeout-multiplier`.
 - **Game content.** Card names, card texts and other game data in the prompts are the property of Blizzard Entertainment. The upstream project describes itself as independent, non-commercial research; see its NOTICE.
 
 ## Installation / Prerequisites

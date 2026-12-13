@@ -12,6 +12,8 @@ import unittest
 from pathlib import Path
 
 from tavernbench.adapter import (
+    PARITY_TASK_IDS,
+    SPLITS,
     TEMPLATE_DIR,
     TavernBenchAdapter,
     TavernBenchTask,
@@ -161,6 +163,31 @@ class AdapterTests(unittest.TestCase):
             self.assertEqual(
                 json.loads((task_dir / "tests" / "label.json").read_text()), label
             )
+
+    def test_parity_split_is_a_fixed_subset_of_eval(self):
+        self.assertIn("parity", SPLITS)
+        self.assertEqual(len(PARITY_TASK_IDS), 30)
+        self.assertEqual(len(set(PARITY_TASK_IDS)), 30)
+
+        # Fake eval files: every parity id plus two others, in upstream order.
+        ids = ["A1-000", *PARITY_TASK_IDS, "Z9-000"]
+        with tempfile.TemporaryDirectory() as tmp:
+            prompts, labels = Path(tmp) / "prompts.jsonl", Path(tmp) / "labels.jsonl"
+            prompts.write_text("".join(json.dumps({"id": i}) + "\n" for i in ids))
+            labels.write_text(
+                "".join(json.dumps({"id": i, "scoring": "exact", "answer": 1}) + "\n" for i in ids)
+            )
+            adapter = TavernBenchAdapter(Path(tmp), split="parity")
+            self.assertEqual(adapter.source_split, "eval")
+            adapter._source_file = lambda name: Path(tmp) / name
+            self.assertEqual(
+                [task.source_id for task in adapter.load_tasks()], list(PARITY_TASK_IDS)
+            )
+
+            # The parity tasks must all exist in the eval files.
+            prompts.write_text("".join(json.dumps({"id": i}) + "\n" for i in ids[2:]))
+            with self.assertRaises(ValueError):
+                adapter.load_tasks()
 
 
 if __name__ == "__main__":

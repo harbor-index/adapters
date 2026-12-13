@@ -46,7 +46,10 @@ def main() -> None:
         "--split",
         choices=SPLITS,
         default=DEFAULT_SPLIT,
-        help="eval: the 368 tasks every system answers in the paper (default); full: all 960 tasks",
+        help=(
+            "eval: the 368 tasks every system answers in the paper (default); full: all 960 tasks; "
+            "parity: the 30 eval tasks used for the parity experiments"
+        ),
     )
     parser.add_argument(
         "--source-dir",

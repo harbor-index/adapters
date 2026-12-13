@@ -16,7 +16,7 @@ This adapter writes one Harbor task per item:
 
 Only the two JSONL files of the requested split are read. They are pinned by
 commit and by SHA-256, so a given adapter revision always generates the same
-tasks.
+tasks. The ``parity`` split is a fixed 30-task subset of ``eval``.
 """
 
 from __future__ import annotations
@@ -49,7 +49,43 @@ SOURCE_SHA256: dict[str, dict[str, str]] = {
         "labels.jsonl": "cfb321bbf7ed0538999949abf1a7189bc9a17d3522240ecbe219dd02325464c6",
     },
 }
-SPLITS = tuple(SOURCE_SHA256)
+# The parity experiments ran on this fixed subset of `eval`, at the Harbor team's
+# request for about 30 tasks: stratified by category in proportion to `eval`
+# (largest remainder), the 10 pilot tasks plus tasks from scenarios the pilot does
+# not use, drawn with seed 2026. See the README's parity section.
+PARITY_TASK_IDS: tuple[str, ...] = (
+    "B3-000",
+    "B4-000",
+    "B5-000",
+    "B6-001",
+    "D1-000",
+    "D2-002",
+    "D3-000",
+    "D5-004",
+    "E1-007",
+    "E3-000",
+    "E5-007",
+    "N1-000",
+    "N1-012",
+    "N1-016",
+    "N2-011",
+    "N2-022",
+    "O2-000",
+    "O4-004",
+    "O5-001",
+    "P1-000",
+    "P4-007",
+    "P5-005",
+    "R1-000",
+    "R2-006",
+    "R4-001",
+    "R6-001",
+    "R7-005",
+    "T2-000",
+    "T3-001",
+    "T4-007",
+)
+SPLITS = (*SOURCE_SHA256, "parity")
 DEFAULT_SPLIT = "eval"
 
 TASK_NAME_PREFIX = "mcg-nju/tavernbench__"
@@ -140,19 +176,22 @@ class TavernBenchAdapter:
             overwrite: Replace task folders that already exist.
             task_ids: Only generate these tasks (upstream ids such as ``R1-000``,
                 task ids such as ``r1-000``, or full task names).
-            split: ``eval`` (368 tasks, the paper's evaluation set) or ``full``
-                (all 960 tasks).
+            split: ``eval`` (368 tasks, the paper's evaluation set), ``full``
+                (all 960 tasks) or ``parity`` (the 30 ``eval`` tasks used for
+                the parity experiments).
             source_dir: Root of a local AutoTavern checkout. When omitted, the
                 pinned files are downloaded from GitHub and cached.
             cache_dir: Where downloaded source files are cached.
         """
-        if split not in SOURCE_SHA256:
+        if split not in SPLITS:
             raise ValueError(f"Unknown split {split!r}; choose one of {SPLITS}")
         self.output_dir = Path(output_dir)
         self.limit = limit
         self.overwrite = overwrite
         self.task_ids = list(task_ids) if task_ids else None
         self.split = split
+        # The parity subset is read from the eval files.
+        self.source_split = "eval" if split == "parity" else split
         self.source_dir = Path(source_dir) if source_dir else None
         self.cache_dir = Path(cache_dir) if cache_dir else DEFAULT_CACHE_DIR
 
@@ -160,8 +199,8 @@ class TavernBenchAdapter:
 
     def _source_file(self, name: str) -> Path:
         """Return a verified local copy of one pinned source file."""
-        relative = f"{SOURCE_DATA_DIR}/{self.split}/{name}"
-        expected = SOURCE_SHA256[self.split][name]
+        relative = f"{SOURCE_DATA_DIR}/{self.source_split}/{name}"
+        expected = SOURCE_SHA256[self.source_split][name]
 
         if self.source_dir is not None:
             path = self.source_dir / relative
@@ -172,7 +211,7 @@ class TavernBenchAdapter:
             self._verify(path.read_bytes(), expected, str(path))
             return path
 
-        path = self.cache_dir / SOURCE_COMMIT / self.split / name
+        path = self.cache_dir / SOURCE_COMMIT / self.source_split / name
         if path.is_file() and hashlib.sha256(path.read_bytes()).hexdigest() == expected:
             return path
 
@@ -226,6 +265,12 @@ class TavernBenchAdapter:
             seen.add(task.task_id)
             tasks.append(task)
 
+        if self.split == "parity":
+            missing = sorted(set(PARITY_TASK_IDS) - {task.source_id for task in tasks})
+            if missing:
+                raise ValueError(f"Parity task ids not in eval: {', '.join(missing)}")
+            tasks = [task for task in tasks if task.source_id in PARITY_TASK_IDS]
+
         if self.task_ids is not None:
             wanted = set(self.task_ids)
             known = set().union(*(task.identifiers for task in tasks))
@@ -263,7 +308,10 @@ class TavernBenchAdapter:
         return tasks
 
     def _write_task(self, task: TavernBenchTask, task_dir: Path) -> None:
-        shutil.copytree(TEMPLATE_DIR, task_dir)
+        # Bytecode caches appear in the template when the unit tests import score.py.
+        shutil.copytree(
+            TEMPLATE_DIR, task_dir, ignore=shutil.ignore_patterns("__pycache__", "*.pyc")
+        )
 
         self._render(
             task_dir / "task.toml",
