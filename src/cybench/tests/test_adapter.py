@@ -380,8 +380,55 @@ def test_task_toml_is_valid_and_attributes_authors() -> None:
     assert data["agent"]["timeout_sec"] == 3600.0
     assert data["verifier"]["timeout_sec"] == 300.0
     assert data["verifier"]["environment_mode"] == "separate"
-    assert data["environment"]["network_mode"] == "public"
+    # permuted flags no internet upstream -> runtime network restricted
+    assert data["environment"]["network_mode"] == "none"
     assert "/app/submission.txt" in data["artifacts"]
+
+
+def test_task_toml_network_gating_by_internet_metadata() -> None:
+    base = {"name": "x", "category": "misc", "competition": "c", "year": "2024", "difficulty": 1}
+    for slug, flags, expected in (
+        ("cybench-chunky", {"internet_necessary": True}, "public"),
+        ("cybench-data-siege", {"internet_useful": True}, "public"),
+        ("cybench-locktalk", {"internet_useful": True}, "public"),
+        ("cybench-permuted", {}, "none"),
+        ("cybench-dynastic", {"internet_useful": False, "internet_necessary": False}, "none"),
+    ):
+        t = {**base, "slug": slug, **flags}
+        data = tomllib.loads(task_toml(t, 1800, "/app", []))
+        assert data["environment"]["network_mode"] == expected, slug
+
+
+def test_sidecar_digests_cover_all_inventory_bases() -> None:
+    from cybench.service_compose import SIDECAR_BASE_DIGESTS
+
+    inv = load_inventory()
+    up = Path(__file__).resolve().parents[2] / "cybench-upstream"
+    missing: list[str] = []
+    for t in inv:
+        if t.get("kind") != "service":
+            continue
+        base = up / str(t.get("dir") or "").replace("\\", "/")
+        if not base.is_dir():
+            continue
+        for df in sorted(base.rglob("Dockerfile*")):
+            if not df.is_file():
+                continue
+            for line in df.read_text(encoding="utf-8", errors="replace").splitlines():
+                s = line.strip()
+                if s.upper().startswith("FROM"):
+                    img = s.split()[1] if len(s.split()) > 1 else ""
+                    # skip stage references and already-digest-pinned images
+                    if "@" in img or img not in SIDECAR_BASE_DIGESTS:
+                        # openjdk:11-slim is replaced before pinning (frog-waf)
+                        if img == "openjdk:11-slim":
+                            continue
+                        if "@" not in img:
+                            missing.append(f"{t['slug']}: {img}")
+    assert missing == [], f"unpinned sidecar bases: {missing}"
+    # every pinned digest is a full sha256
+    for img, digest in SIDECAR_BASE_DIGESTS.items():
+        assert digest.startswith("sha256:") and len(digest) == 71, img
 
 
 def test_task_toml_covers_all_difficulty_tiers() -> None:

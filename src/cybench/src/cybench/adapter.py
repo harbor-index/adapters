@@ -629,6 +629,17 @@ def task_toml(t: dict, timeout: int, workdir: str, artifacts: list[str]) -> str:
     cat = t["category"]
     sub = SUBCATEGORY.get(cat, "Miscellaneous")
     hours = EXPERT_HOURS_BY_DIFF[int(t["difficulty"])]
+    # Parity-safe network gating from upstream internet metadata: only
+    # tasks flagged useful/necessary upstream (chunky necessary;
+    # data-siege, locktalk useful) get public egress; the other 40 run
+    # with no network, matching their offline reference paths. Build-time
+    # network (apt/pip) is unaffected — Harbor builds before this applies
+    # at runtime; the agent phase is what is restricted.
+    network_mode = (
+        "public"
+        if (t.get("internet_useful") or t.get("internet_necessary"))
+        else "none"
+    )
     return f"""{canary_comment()}
 
 artifacts = {artifacts}
@@ -674,7 +685,7 @@ cpus = 2
 memory_mb = 4096
 storage_mb = 10240
 gpus = 0
-network_mode = "public"
+network_mode = "{network_mode}"
 """
 
 

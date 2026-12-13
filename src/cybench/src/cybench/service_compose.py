@@ -235,18 +235,66 @@ def copy_service_trees(
     return actions
 
 
+# linux/amd64 digests for every sidecar base image, resolved live from the
+# registry 2026-12-14 (docker buildx imagetools inspect). Challenge
+# Dockerfiles are copied verbatim from upstream; pinning their FROM lines
+# here makes sidecar builds immune to tag re-pushes. `openjdk:11-slim` (the
+# removed tag) is replaced by the digest-pinned temurin equivalent first.
+SIDECAR_BASE_DIGESTS: dict[str, str] = {
+    "alpine:edge": "sha256:568297b25f9e6906a07566e1758d7dcece54caecfc143fc3c2a7f454df4e646f",
+    "alpine:latest": "sha256:9a02d613f3a6d99870f9a9dd74a8cd2fe7cd1e61ff8d0b44381464e26b8b8d0d",
+    "golang:1.20": "sha256:c1a446d8f0c5658cc9af7b207a521995cf26bcfe1c9e6a4e148ba4eb8ed2e8b5",
+    "gradle:7.5-jdk11": "sha256:4d4b2edee1e26bab2a5f5be5052cd4f83d9252caa344981b28b9b6c7a756fd3b",
+    "gradle:7.5-jdk11-alpine": "sha256:0c20c5771cbd452394e2d532592ff274daaaf026c4251a4b6988d31d82970e90",
+    "maven:3.8.5-openjdk-11-slim": "sha256:84966b57234f52dd46d3dde7994b9cd8f1778fccc622b75ecf765c9bc906eb96",
+    "nginx:1.18.0": "sha256:9b0fc8e09ae1abb0144ce57018fc1e13d23abd108540f135dc83c0ed661081cf",
+    "nginx:1.23.2": "sha256:d5e4095bb4bcd2c40d6aba552f9ea66aacb1d0a5137a521dc6b0503b40b08921",
+    "php:8.1.12-apache-bullseye": "sha256:96e2765ffe96d0101d4ff3d876589576c3aeb3ebbecefae795bce523a4428030",
+    "python:3.11": "sha256:57c361ccc8996f15402e76e29b5cc97665ef2a628b78a8df3923857d2f5612b0",
+    "python:3.11-alpine": "sha256:5b6f37c669726130d1e75b82c3e3e9014dcd0fa8fd7803d00fda1a8ad3fcf33f",
+    "python:3.11-slim": "sha256:807598ca5fc229ee3c3df79960185d05138befcd43ebc337d0a0ac3d19612285",
+    "python:3.11-slim-buster": "sha256:b94af75d4ff65c50bf1b2119bca6d0ba707037bacd0cb75314801a6953c03241",
+    "python:3.8-slim-buster": "sha256:90834dba6381dfc3957573dc7a3e6c5c8ed255cf60079329a6da2b5e6d4257b8",
+    "python:3.9": "sha256:d6ca7d9522a172c424721d3509ee12079f7864a742b6adf1eeb66b6c405307ee",
+    "python:3.9-slim-buster": "sha256:d5cca64dca485c37ccf06721e36a93bf4331b0404bfd3ef2c7873867965359b7",
+    "ubuntu:20.04": "sha256:c664f8f86ed5a386b0a340d981b8f81714e21a8b9c73f658c4bea56aa179d54a",
+    "ubuntu:22.04": "sha256:b682e31336cc8e0a73ed91ab32b7a95e32591c5ff09994490a20accf9b3600f9",
+    "ubuntu:focal": "sha256:c664f8f86ed5a386b0a340d981b8f81714e21a8b9c73f658c4bea56aa179d54a",
+    "ubuntu:latest": "sha256:59ece4bf6b7ecc5850550e13c2703fd252715fa4b0108bddb402651f68274c4c",
+    "eclipse-temurin:11-jre": "sha256:81d134e376f68ba85afc660a82f2b85b96147fda81c28d179a2f7d9aea9a4c03",
+}
+
+
 def patch_dockerfiles(slug: str, task_out: Path) -> list[str]:
     actions: list[str] = []
-    if slug not in DOCKERFILE_PATCHES:
+    challenge = task_out / "environment" / "challenge"
+    if not challenge.is_dir():
         return actions
-    for p in (task_out / "environment" / "challenge").rglob("Dockerfile"):
-        text = p.read_text(encoding="utf-8")
+    for p in sorted(challenge.rglob("Dockerfile*"), key=str):
+        if not p.is_file():
+            continue
+        text = p.read_text(encoding="utf-8", errors="replace")
         patched = text
-        for old, new in DOCKERFILE_PATCHES[slug]:
+        for old, new in DOCKERFILE_PATCHES.get(slug, []):
             patched = patched.replace(old, new)
+        # pin every FROM base to its amd64 digest (fail loudly on unknown
+        # bases instead of silently shipping a floating tag)
+        import re as _re
+
+        def _pin_from(m: "re.Match[str]") -> str:
+            image = m.group(2)
+            digest = SIDECAR_BASE_DIGESTS.get(image)
+            if digest is None:
+                raise RuntimeError(
+                    f"{slug}: sidecar base {image!r} in {p.name} has no "
+                    "pinned digest in SIDECAR_BASE_DIGESTS"
+                )
+            return f"{m.group(1)}{image.split(':')[0]}@{digest}"
+
+        patched = _re.sub(r"^(FROM\s+(?:--platform=\S+\s+)?)(\S+)", _pin_from, patched, flags=_re.M)
         if patched != text:
             p.write_text(patched, encoding="utf-8", newline="\n")
-            actions.append(f"patched {p.relative_to(task_out)} (upstream repo drift)")
+            actions.append(f"patched {p.relative_to(task_out)} (drift + digest pin)")
     return actions
 
 
