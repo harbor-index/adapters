@@ -1,6 +1,7 @@
 """Generate the EmbodiedLab Harbor tasks (T0 interface level, one dev instance per experiment)."""
 import argparse
 import os
+import subprocess
 from pathlib import Path
 
 from .adapter import SOURCE_REF, EmbodiedLabAdapter
@@ -8,7 +9,9 @@ from .adapter import SOURCE_REF, EmbodiedLabAdapter
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output-dir", type=Path, required=True, help="where the task directories are written")
+    parser.add_argument("--output-dir", type=Path, default=Path("../../datasets/embodiedlab"),
+                        help="where the task directories are written (default: ../../datasets/embodiedlab, the "
+                             "adapters repository's datasets/embodiedlab when run from src/embodiedlab)")
     parser.add_argument("--limit", type=int, help="generate at most this many tasks")
     parser.add_argument("--overwrite", action="store_true", help="replace task directories that already exist")
     parser.add_argument("--task-ids", nargs="+",
@@ -33,7 +36,7 @@ def main() -> None:
     args = parser.parse_args()
     try:
         tasks = EmbodiedLabAdapter(**vars(args)).run()
-    except (ValueError, OSError) as exc:
+    except (ValueError, OSError, subprocess.CalledProcessError) as exc:
         parser.error(str(exc))
     print(f"Generated {len(tasks)} EmbodiedLab tasks in {args.output_dir}")
     if not (args.oracle_bundle or args.oracle_dir or os.environ.get("EMBODIEDLAB_ORACLE_BUNDLE")):

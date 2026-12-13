@@ -51,6 +51,7 @@ used.
   (`embodiedlab-oracle-0.2.1.tar`) are not public, because each ends in the submitted answer of its task's
   instance; we provide the bundle to the Harbor team privately. `--oracle-bundle` takes it (a local path or a private
   https link) and checks its SHA-256 against `oracle.json`; without it the tasks are generated without their replay.
+  Tasks published to the registry carry no replay; to run the oracle, generate the tasks with the bundle.
 - **Timeouts from the benchmark.** The agent timeout is the experiment's wall-clock limit (2 to 8 hours for the
   determination experiments, 11.5 to 63.5 hours for the five optimization experiments); the simulated-time budget is
   enforced inside the simulator, as in the original.
@@ -126,6 +127,17 @@ harbor run -p datasets/embodiedlab -e daytona -a <agent> -m <model>
 
 Each trial uses one GPU; on a local Docker host run one trial per GPU.
 
+## Oracle Results
+
+With the oracle bundle, the oracle passes all 35 tasks (Harbor 0.26.0, local Docker on RTX 4090):
+
+| Agent | Tasks | Mean reward |
+|-------|-------|-------------|
+| oracle | 35 | 1.0 (35/35) |
+
+The oracle trial of each task (config, result, log, verifier output) and `summary.json` are at
+[Leo-Zheng/embodiedlab-parity-experiments@43f60aa](https://huggingface.co/datasets/Leo-Zheng/embodiedlab-parity-experiments/tree/43f60aae176eaf9384485c393b76002494d2286f/adapters/embodiedlab/oracle).
+
 ## Usage: Create Task Directories
 
 ```bash
@@ -161,8 +173,14 @@ lower-cost models. Both sides therefore score well above zero, and any differenc
 
 Both sides ran Claude Code 2.1.296 with DeepSeek-V4.1-Flash-1017, three runs per side. A run is one trial of each of
 the four tasks, on the same dev instance, with the experiment's own wall-clock limit; its score is the success rate
-over the four tasks. Claude Code got the same flags and environment on both sides: `bypassPermissions`, and
-`WebSearch`, `WebFetch`, `AskUserQuestion`, `EnterPlanMode` and `ExitPlanMode` disallowed.
+over the four tasks. Claude Code got the same command-line flags on both sides: `--permission-mode=bypassPermissions`,
+`--disallowedTools WebSearch,WebFetch,AskUserQuestion,EnterPlanMode,ExitPlanMode`, `--output-format=stream-json`,
+`--verbose` and `--print`. Both sides requested the model by the same name, `deepseek-v4-flash` (as it appears in the
+run records), which the endpoint serves as DeepSeek-V4.1-Flash-1017.
+
+Network access differed: on the original side the agent container used the host network, while Harbor allowed only
+the model endpoint. The tasks need no outside network (the EmbodiedLab API is on localhost), and none of the 3,166
+shell commands the agent ran across the 12 original-side trials accessed the network.
 
 | Agent | Model | Metric | Runs | Dataset Size | Original (mean ± SEM) | Harbor (mean ± SEM) |
 |-------|-------|--------|------|--------------|-----------------------|---------------------|
@@ -178,12 +196,13 @@ Per-run scores: original 75, 100, 25; Harbor 75, 50, 50. Per task (successful tr
 | `airtrack_collision` | 2/3 | 2/3 |
 
 Every Harbor run scores within the range of the original runs, and per task the two sides differ by at most one of
-three trials: the adapter reproduces the original benchmark. Both sides ran on an 8 × RTX 4090 server with local
-Docker. Trajectories, verifier outputs and per-run results:
+three trials: on these four tasks the adapter matches the original benchmark. The subset was chosen for its success
+rates, so it does not cover the optimization experiments. Both sides ran on an 8 × RTX 4090 server with local Docker. Trajectories, verifier outputs and per-run results:
 [harborframework/parity-experiments#340](https://huggingface.co/datasets/harborframework/parity-experiments/discussions/340),
 files at [Leo-Zheng/embodiedlab-parity-experiments@43f60aa](https://huggingface.co/datasets/Leo-Zheng/embodiedlab-parity-experiments/tree/43f60aae176eaf9384485c393b76002494d2286f/adapters/embodiedlab).
 
-Original side (EmbodiedLab 0.2.1; the agent container is built from `parity/Dockerfile.agent`):
+Original side (EmbodiedLab 0.2.1, tag `v0.2.1` = commit `953201a`; the agent container is built from
+`parity/Dockerfile.agent`):
 
 ```bash
 git clone https://github.com/HexaFuture/EmbodiedLab.git && cd EmbodiedLab && git checkout v0.2.1
@@ -195,7 +214,7 @@ export EMBODIEDLAB_DIR=$PWD ANTHROPIC_BASE_URL=<endpoint> ANTHROPIC_AUTH_TOKEN=<
 ./embodiedlab trial score
 ```
 
-Harbor side:
+Harbor side (Harbor 0.26.0 from PyPI):
 
 ```bash
 uv run embodiedlab --split parity --output-dir ../../datasets/embodiedlab-parity
@@ -223,7 +242,12 @@ harbor run -p datasets/embodiedlab-parity -e docker -n 1 -a claude-code -m anthr
 - **Agent CLI in the image.** The image has Python 3 with NumPy, SciPy, Pillow and OpenCV for the agent (in
   `/opt/agent-python`, first on `PATH`). Harbor installs the agent's own CLI at setup.
 - **Process score.** The verifier writes the six-level process score to `/logs/verifier/details.json`; it is not
-  part of the reward.
+  part of the reward. `details.json` also records `sealed`: `false` means the evidence could not be sealed (an
+  infrastructure failure, not an agent failure), though the reward is 0 in both cases.
+- **The benchmark is not hidden.** The agent's workspace names EmbodiedLab, as in the original trial runner. The
+  hidden values of the instance are only in the verifier.
+- **Hidden tools stay hidden.** The gateway forwards tool calls without its own list; the environment daemon checks
+  every call against the T0 exposure and refuses the others, as in the original.
 
 ## Installation / Prerequisites
 
@@ -231,7 +255,8 @@ harbor run -p datasets/embodiedlab-parity -e docker -n 1 -a claude-code -m anthr
   Container Toolkit, and about 40 GB of disk for the images.
 - The EmbodiedLab lab image `embodiedlab/lab:0.2.1`, built as the EmbodiedLab README describes (it needs the Isaac
   Sim base image `nvcr.io/nvidia/isaac-sim:6.0.1` from NGC).
-- Harbor (`uv tool install harbor`) and `uv` for this adapter.
+- Harbor 0.26.0 or later (`uv tool install harbor`; the tasks use the environment healthcheck, `[agent].user` and
+  `[[verifier.collect]]`) and `uv` for this adapter.
 - For Daytona: GPU sandboxes with an RTX-class GPU (`rtx-4090`, `rtx-5090` or `rtx-pro-6000`) and the task image in a
   registry the sandboxes can pull.
 
