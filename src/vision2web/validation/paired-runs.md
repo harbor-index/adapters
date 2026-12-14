@@ -56,13 +56,25 @@ uv run vision2web --split references --dataset-dir "$DATA" --upstream-dir "$UPST
   --reference-dir "$CANDIDATES" --output-dir "$REFERENCE_TASKS" --memory-mb 3072
 ```
 
-The [packaging audit](all-193.json) covers 14,741 candidate files. Adding these files under `solution/reference` left the instructions, agent inputs, task settings and verifier byte-identical to the original export. The manifest digest covers the bytes of `candidate-sources.json`.
+The [packaging audit](all-193.json) covers 15,215 files from 193 public submissions. Adding a reference under `solution/reference` left the instructions, agent inputs, task settings and verifier byte-identical to the coding export.
 
-The [source selection](../tools/fetch_references.py) uses Opus 5 for 82 static pages and all 66 frontends. The first Opus 5 full-stack candidate lacked the seed data for Film Movement, so all 27 full-stack candidates use Codex with GPT-5.6-Sol. Eighteen static pages needed different submissions. Five startup scripts required missing files. The other thirteen linked images or fonts that were absent from both the task and submission. We chose complete submissions from the same snapshot based on available files, without consulting grades. No files were mixed across submissions.
+| Level | Started | Initial PNGs | Alternate submissions |
+| --- | ---: | ---: | ---: |
+| L1 | 100/100 | 300 | 18 |
+| L2 | 66/66 | 69 | 9 |
+| L3 | 27/27 | 28 | 17 |
 
-All 100 static references started and produced desktop, tablet and mobile screenshots (300 PNGs). The generated verifier ran with `--capture-only`, one CPU and 1,536 MiB per site. Of these sites, 85 ran with networking disabled, including the 18 replacements. The other 15 ran with Docker bridge networking. We reused earlier captures only after checking that the reference files, task inputs, verifier and image matched. These checks establish startup and capture only. They do not measure visual quality, validate interactive workflows or award oracle credit.
+We ran the generated verifier with `--capture-only` on ARM64 Docker, with one CPU and 1,536 MiB per site. We disabled networking for 85 sites and used Docker bridge networking for 108. UK IXL and Scenario require an interaction before their first screenshot. The ten-project comparison subset accounts for 19 of the 397 initial captures. These checks use no models and award no reward. None of the final screenshots was a single color, and no two projects shared an identical PNG. These checks do not exercise the GUI workflows or establish a full oracle score.
 
-The [audit](all-193.json) uses SHA-256 over compact, key-sorted UTF-8 JSON. For the 18 replacements the manifest maps task IDs to screenshot filenames and hashes. For all 100 sites each task ID maps to `submission`, `network`, `candidate_sha256` (the path-to-file-hash map digest), `capture_sha256` (the capture receipt digest), `verifier_sha256` and `screenshots` (the filename-to-hash map).
+The [fetcher](../tools/fetch_references.py) pins one complete submission per site. We started with Opus 5 for L1 and L2 and Codex with GPT-5.6-Sol for L3 because the Opus 5 Film Movement submission lacked seed data. We replaced references only for missing files, deployment issues or a confirmed client crash. We never used grades or combined submissions. Coding runs use independent agent outputs.
+
+- **L1.** Five scripts required missing files. Thirteen other sites referenced absent images or fonts.
+- **L2.** About GitLab bundled x86-64 dependencies. CaseFox tried to install a system package without the required permissions. Caplugs and CPR exited when their port checks found no listener. Community HPE and FSB referenced missing images. Gourmania and TeacherServer required missing lockfiles for dependency checks. AFL returned HTML but crashed in its carousel. Three captures were a single color and two independent browser checks found an empty React root. The replacement rendered 38 links and loaded all 54 page images.
+- **L3.** Seventeen startup scripts required `npm ci` without a published lockfile. We confirmed the prerequisite in isolated offline checks and used complete Opus 4.8 submissions for these sites.
+
+For L2 and L3 we considered Codex with GPT-5.6-Sol, Claude Code with Opus 4.8, then Claude Code with GLM-5.3-Flash, skipping the original submission and incompatible releases. Reused captures had to match the reference, inputs, verifier and image.
+
+The audit hashes compact, key-sorted UTF-8 JSON. The submission map links each task ID to a public submission. Each startup receipt records its submission, network, candidate file-map digest, capture digest, verifier digest and screenshot hashes. The two older L1 checks overlap the 193-site audit. The download manifest hash covers the bytes of `candidate-sources.json`.
 
 The original runner takes `--candidate-dir "$CANDIDATES" --split references`. For Harbor, use `harbor run -p "$REFERENCE_TASKS" -a oracle`. Both commands require the paid judge settings below. To check the archived replays offline, use `uv run python tools/reference_checks.py --evidence-dir "$REPLAY_ARCHIVE" --download-receipts "$CANDIDATES"`. The archive contains the generated reference tasks, raw native and Harbor job folders and an independent per-trial audit. Neither trial transcripts nor website source files are committed here.
 
@@ -86,6 +98,8 @@ Both coding containers use two CPUs and 3,072 MiB of RAM. The native runner disa
 ### Pilot memory incident
 
 On December 13, 2026, the Docker VM exhausted its shared memory while six trials were active. The kernel killed Chrome during Scenario's original GUI evaluation and a helper process during the Harbor build of VoucherCodes. We marked both attempts ineligible before either had a final score. The Scenario evaluator still returned a score, so a successful exit alone cannot establish a valid trial.
+
+Scenario's recorded visual mean was 0.4229. Of 24 scored GUI cases, 17 passed, three failed and four were blocked. The Chrome event fell between the setup receipt and the result for the “Use as Reference” action. That result reported an empty browser page. We cannot infer what would have happened in an uninterrupted browser. The observed reward of 0.565625 remains outside the comparison.
 
 Retain each unaffected counterpart and all attempt costs. The VoucherCodes incident affected generation, so the affected side needs a fresh build. Scenario's original agent completed successfully before the incident. Its exported website matches a fingerprint recorded before the first score became available. We retained the observed score for inspection and put the proposed scoring recovery on hold. A valid zero or a score difference never triggers a replacement. Check Docker events and container memory counters before admitting scores. Limit concurrency according to available VM memory, host pressure and actual grading peaks.
 
@@ -122,13 +136,17 @@ To audit a recovery, retain the following evidence privately.
 
 An early local request cap interrupted the native VoucherCodes and Blackbelt builds before verification. Keep their logs and costs outside the score table. Replace only interrupted builds on their original task and round. The project budget guard applies to subsequent launches. The 36,000-second benchmark deadline is unchanged.
 
+Blackbelt's Harbor build reached the benchmark deadline. The exported site lacked `start.sh`, so the verifier returned `missing_start_script` and a reward of zero. We retain that result for round one. The pair remains incomplete until the native side has an eligible score.
+
 ### First-request alignment
 
 The upstream coding agent maps Haiku, Sonnet and Opus to the selected model. Harbor 0.28.0 also sets Fable and subagent aliases for custom endpoints. With the coding model assigned to Fable, Claude Code 2.1.221 changed its system instructions and Bash tool description. On Blackbelt AC and Electric and Scenario this added 706 bytes. The session directory path accounted for another seven bytes. Both live Harbor requests used 155 more input tokens than the corresponding original.
 
 Before grading, we recorded both affected Harbor attempts as diagnostics and stopped them. We retained the two native runs and started one corrected Harbor attempt per project. The parity YAML sets `ANTHROPIC_DEFAULT_FABLE_MODEL` and `CLAUDE_CODE_SUBAGENT_MODEL` to empty strings. The formal comparison rejects Harbor receipts that omit these overrides.
 
-We replayed the initial requests for both projects against a local stub. We removed the per-session `metadata` field and normalized Harbor's `/logs/agent/sessions` path to the native `/root/.claude` for comparison only. The resulting JSON hashes matched, including all 24 tool definitions. We also checked the real Harbor launcher against the stub. The live relay forwarded each request unchanged and retained size and usage counters. The remaining difference was seven bytes and one input token on each project. These checks concern the initial request only. Subsequent steps depend on each agent's own outputs.
+We checked all ten project workspaces offline. For each one, we ran Claude Code 2.1.221 under each harness's CLI settings in separate containers with external networking disabled. An in-container stub recorded the first request and returned an error before any generation. For comparison only, we removed session `metadata` and mapped Harbor's `/logs/agent/sessions` path to the native `/root/.claude`. The canonical JSON matched on all ten pairs, including all 24 tool definitions. Harbor's requests were seven bytes longer before normalization.
+
+For Blackbelt and Scenario, the actual Harbor launcher had also been tested against a local stub. Its normalized request hashes matched the offline checks. The live relay forwarded each request unchanged. Each of those two live Harbor requests used one extra input token. These checks cover the initial request only. Later steps depend on the agent's own outputs.
 
 ## Running the comparison
 

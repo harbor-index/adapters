@@ -3,7 +3,7 @@
 This page records the original capture-only checks. See [paired runs](paired-runs.md) for the later model-graded reference replays and the coding pilot protocol.
 The receipts are compact summaries; generated data, public website code and screenshots are not committed here.
 
-The pilot below exercises three projects, one per level. The [conversion audit](all-193.json) covers all 193 generated tasks and records a separate startup check for all 100 static reference sites. Those sites produced 300 screenshots without model calls. The check covers startup and capture only.
+The pilot below covers one site per level. We subsequently [checked all 193 reference sites](all-193.json) using the generated verifier in capture-only mode on ARM64. All started successfully. L1, L2 and L3 produced 300, 69 and 28 initial screenshots respectively. These checks made no model calls. See [reference selection and limits](paired-runs.md#obtaining-reference-implementations) for deployment issues, substitutions and the distinction between startup and grading.
 
 ## Generation and local controls
 

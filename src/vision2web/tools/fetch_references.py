@@ -21,10 +21,19 @@ SUBMISSIONS = {
     "frontend": "ClaudeCode+Claude-Opus-5",
     "website": "Codex+GPT-5.6-Sol",
 }
-# Five primary L1 sites check for missing files on startup. Thirteen others
-# link missing images or fonts. Pin complete alternatives by availability,
-# without consulting leaderboard scores or mixing files between submissions.
+# Use one complete public implementation per site. The startup checks exposed
+# missing files, client crashes and platform-specific dependencies.
+# See validation/paired-runs.md for the selection rule and capture coverage.
 REPLACEMENTS = {
+    "frontend/about_gitlab": "Codex+GPT-5.6-Sol",
+    "frontend/afl": "Codex+GPT-5.6-Sol",
+    "frontend/caplugs": "Codex+GPT-5.6-Sol",
+    "frontend/casefox": "Codex+GPT-5.6-Sol",
+    "frontend/community_hpe": "Codex+GPT-5.6-Sol",
+    "frontend/cpr": "ClaudeCode+Claude-Opus-4.8",
+    "frontend/fsb": "ClaudeCode+Claude-Opus-4.8",
+    "frontend/gourmania": "ClaudeCode+Claude-Opus-4.8",
+    "frontend/teacherserver": "Codex+GPT-5.6-Sol",
     "webpage/aihw": "Codex+GPT-5.6-Sol",
     "webpage/alberta_alis": "ClaudeCode+GLM-5.3-Flash",
     "webpage/ani": "Codex+GPT-5.6-Sol",
@@ -43,6 +52,23 @@ REPLACEMENTS = {
     "webpage/wikipedia": "ClaudeCode+GLM-5.3-Flash",
     "webpage/windpower_monthly": "Codex+GPT-5.6-Sol",
     "webpage/zoom": "Codex+GPT-5.6-Sol",
+    "website/agendrix": "ClaudeCode+Claude-Opus-4.8",
+    "website/bettys": "ClaudeCode+Claude-Opus-4.8",
+    "website/biblio": "ClaudeCode+Claude-Opus-4.8",
+    "website/brandeis": "ClaudeCode+Claude-Opus-4.8",
+    "website/enzazaden": "ClaudeCode+Claude-Opus-4.8",
+    "website/frauzinnie": "ClaudeCode+Claude-Opus-4.8",
+    "website/gallup": "ClaudeCode+Claude-Opus-4.8",
+    "website/invoicera": "ClaudeCode+Claude-Opus-4.8",
+    "website/learnvern": "ClaudeCode+Claude-Opus-4.8",
+    "website/luxurycleaning": "ClaudeCode+Claude-Opus-4.8",
+    "website/marketingprofs": "ClaudeCode+Claude-Opus-4.8",
+    "website/minneapolismn": "ClaudeCode+Claude-Opus-4.8",
+    "website/permanent": "ClaudeCode+Claude-Opus-4.8",
+    "website/scenario": "ClaudeCode+Claude-Opus-4.8",
+    "website/stjohnsschool": "ClaudeCode+Claude-Opus-4.8",
+    "website/storytel": "ClaudeCode+Claude-Opus-4.8",
+    "website/trailrunnerstore": "ClaudeCode+Claude-Opus-4.8",
 }
 EXCLUDE = {
     "results",

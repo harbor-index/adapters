@@ -167,7 +167,7 @@ For all three rounds, the [summary tool](tools/parity_summary.py) reports the ra
 
 ## Notes & Caveats
 
-- **Oracle coverage.** We [verified candidate packaging](validation/all-193.json) for all 193 projects and captured 300 images from 100 static references without model calls. We have no full-set oracle score. Public submissions carry no guaranteed reward.
+- **Oracle coverage.** [All 193 public reference sites started](validation/all-193.json) on ARM64 Docker. The verifier captured 397 initial screenshots without calling any models. Only [three fixed sites](validation/paired-runs.md) have paired judge results. The 193-site check awards no oracle credit.
 - **Reference scores.** [Three websites](validation/reference-checks.json) were graded once on each harness. The judges agreed on all 25 GUI verdicts, including two failures. Only 12 of 16 screenshot pairs were byte-identical. RecipeCloud received different visual scores on identical screenshots. The [replay notes](validation/paired-runs.md#reference-checks) record the difference in deployment users.
 - **Judge substitutions.** The gateway did not serve the released judge IDs. The [substitute models](validation/paired-runs.md#model-choices-and-recovery) support a comparison of the two harnesses under these settings. They cannot establish agreement with the paper's leaderboard. Actual API costs remain pending.
 - **Known candidate defects:** RecipeCloud adds CAPTCHA/cookie UI absent from its prototype. Anomali's scroll-reveal blocks are hidden in an initial full-page screenshot. A Film Movement submission omits `src/data` and fails seeding. Raw observations are retained rather than presented as quality scores.

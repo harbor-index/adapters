@@ -4,6 +4,7 @@ import hashlib
 import importlib.util
 import io
 import json
+from collections import Counter
 from pathlib import Path
 
 import pytest
@@ -111,3 +112,46 @@ def test_verify_cached_contents_and_detect_corruption(tmp_path, lfs, monkeypatch
     with pytest.raises(ValueError, match="differs"):
         fetcher.materialize(item, tmp_path / "third", cache)
     assert not (tmp_path / "third").exists()
+
+
+def test_reference_selection_matches_the_audit():
+    audit = json.loads((fetcher.DATA.parents[2] / "validation/all-193.json").read_text())
+    tasks = [row["id"] for row in json.loads((fetcher.DATA / "catalog.json").read_text())["tasks"]]
+    subset = json.loads((fetcher.DATA / "parity_subset.json").read_text())
+    assert len(tasks) == len(set(tasks)) == audit["generated_tasks"] == 193
+    assert audit["candidate_revision"] == fetcher.REVISION
+    assert fetcher.REPLACEMENTS.keys() <= set(tasks)
+    assert fetcher.REPLACEMENTS.keys().isdisjoint(subset["reference_calibration_ids"])
+    sources = {}
+    for key in tasks:
+        level = key.split("/")[0]
+        sources[key] = fetcher.REPLACEMENTS.get(key, fetcher.SUBMISSIONS[level])
+        if key in fetcher.REPLACEMENTS:
+            assert sources[key] != fetcher.SUBMISSIONS[level]
+    counts = Counter((key.split("/")[0], label) for key, label in sources.items())
+    assert counts == {(r["level"], r["submission"]): r["tasks"] for r in audit["candidate_sources"]}
+    checks = audit["startup_checks"]
+    mapping = json.dumps(sources, sort_keys=True, separators=(",", ":")).encode()
+    assert hashlib.sha256(mapping).hexdigest() == checks["submission_map_sha256"]
+    assert checks["replacements_by_level"] == Counter(k.split("/")[0] for k in fetcher.REPLACEMENTS)
+    assert checks["sites"] == len(tasks) == sum(checks["sites_by_level"].values())
+    assert checks["png_files"] == sum(checks["pngs_by_level"].values())
+    assert checks["no_initial_checkpoint"] == ["frontend/uk_ixl", "website/scenario"]
+    assert checks["model_calls"] == 0 and checks["score"] is None
+    assert checks["comparison_subset"]["sites"] == len(subset["tasks"])
+    assert (
+        checks["comparison_subset"]["task_manifest_sha256"]
+        == hashlib.sha256((fetcher.DATA / "parity_subset.json").read_bytes()).hexdigest()
+    )
+
+    assert checks["sites_by_level"] == Counter(key.split("/")[0] for key in tasks)
+    assert checks["pngs_by_level"] == {"webpage": 300, "frontend": 69, "website": 28}
+    assert sum(checks["network"].values()) == checks["sites"]
+    assert checks["comparison_subset"]["png_files"] == 19
+    assert checks["constant_color_pngs"] == checks["pngs_shared_across_projects"] == 0
+    assert (
+        checks["verifier_sha256"]
+        == hashlib.sha256(
+            (fetcher.DATA.parent / "task-template/tests/verify.py").read_bytes()
+        ).hexdigest()
+    )
