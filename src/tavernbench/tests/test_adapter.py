@@ -8,6 +8,7 @@ from __future__ import annotations
 import importlib.util
 import json
 import tempfile
+import tomllib
 import unittest
 from pathlib import Path
 
@@ -145,6 +146,13 @@ class AdapterTests(unittest.TestCase):
             self.assertIn('name = "mcg-nju/tavernbench__x2-000"', toml_text)
             self.assertIn('scenario = "X2"', toml_text)
             self.assertNotIn("{task_name}", toml_text)
+            # Grading runs in its own container and only the answer file goes there;
+            # the agent may reach only its model's API.
+            config = tomllib.loads(toml_text)
+            self.assertEqual(config["artifacts"], ["/app/answer.json"])
+            self.assertEqual(config["verifier"]["environment_mode"], "separate")
+            self.assertEqual(config["agent"]["network_mode"], "allowlist")
+            self.assertEqual(config["agent"]["allowed_hosts"], [])
 
             instruction = (task_dir / "instruction.md").read_text()
             self.assertTrue(instruction.startswith(prompt["system"]))

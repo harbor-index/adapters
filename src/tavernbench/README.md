@@ -33,7 +33,8 @@ Each label names one scoring rule:
 
 - Downloads the two JSONL files of the requested split at the pinned commit, verifies their SHA-256 and caches them. `--source-dir` reads a local AutoTavern checkout instead.
 - Writes one Harbor task per benchmark item, in the benchmark's order. Task ids are the upstream ids in lower case (`R1-000` becomes `r1-000`).
-- Keeps the label out of the agent's reach: it is stored in `tests/`, which Harbor copies into the container only for verification.
+- Keeps the label out of the agent's reach: it is stored in `tests/`, and grading runs in a separate verifier container built from the same image (`[verifier] environment_mode = "separate"`). Only `/app/answer.json` is carried from the agent's container to the verifier's (`artifacts`), so the label never enters the container the agent ran in.
+- Limits the agent's network to its model's API. The labels and released model answers are public upstream, so the agent phase uses `[agent] network_mode = "allowlist"` with an empty list: Harbor adds the agent's inference host (for Claude Code, the host of `ANTHROPIC_BASE_URL`, else `api.anthropic.com`), and `--allow-agent-host` adds any other host an agent needs. Agent installation runs before the agent phase and keeps public network. With Docker, Harbor enforces the list with its egress-control sidecar; an environment that cannot enforce it rejects the trial instead of running it unrestricted.
 - Verifies with the benchmark's own scoring rules. `tests/score.py` holds `parse` and `score_item` from `tavernbench/tavernbench/score.py` with the same behaviour.
 - Records the graded score (0 to 1) and the parsed answer in `/logs/verifier/score.json` next to the reward.
 - Includes an oracle that writes an answer built from the label. For the `value_*` rules it picks the option with the highest value.
@@ -44,7 +45,7 @@ Each label names one scoring rule:
 ```text
 datasets/tavernbench/
 ├── r1-000/
-│   ├── task.toml             # name, benchmark authors, scenario, category, scoring rule
+│   ├── task.toml             # name, authors, scenario, category, scoring rule; separate verifier, agent network allowlist
 │   ├── instruction.md        # system line + prompt + where to write the answer
 │   ├── environment/
 │   │   └── Dockerfile        # python:3.13-slim, working directory /app
@@ -185,7 +186,7 @@ Other checks:
 - **Prompt.** The system line and the prompt are the benchmark's text. The only addition is the closing `## Output` section that names the answer file. The parity runs give the original side the same text.
 - **Per-call checks are not applied.** The original scorer zeroes a reply when the API call ended early (`finish_reason` of `length`, `timeout` and similar) or spent more than 4,096 output tokens, reasoning included. These checks belong to a single model call and have no counterpart for a file written by an agent. They matter for the published numbers: in the released answer files they turn 102 otherwise correct answers of one system into failures, and 39 of another. Harbor scores of tool-using agents are therefore not comparable with the paper's table of direct model calls.
 - **Agents can use tools.** The benchmark was designed as one model call with a small output budget. In Harbor an agent may write and run code before answering. The task image has Python and no game simulator.
-- **Public labels.** The labels and the released model answers are public in the upstream repository, and the task network is public because agents need it to reach their model. Disable web tools when evaluating (for Claude Code, `--ak disable_web_search=true`) and inspect trajectories for downloads.
+- **Public labels.** The labels and the released model answers are public in the upstream repository, and a task's prompt is enough to find its label there. That is why the agent may reach only its model's API during the agent phase (see Adapter Features). Do not widen the allowlist to code hosts or the general web, and keep web tools off where an agent has its own (for Claude Code, `--ak disable_web_search=true`), since a provider-side web search would not pass through the sandbox.
 - **Tolerances.** Labels of simulation-based tasks carry a tolerance for sampling noise, so several options can be correct in a `value_*` task. The verifier applies the label's tolerance as the original scorer does.
 - **Frozen at patch 36.6.3.** The upstream simulator has since moved to 37.0.2. The benchmark's tasks and labels were not recomputed, and this adapter uses them as released.
 - **Not included.** The paper's tool-use protocol (`run_tools`, which lets a model try plays in the simulator from a saved state) and the saved states (`states.jsonl.gz`) are not part of this adapter.
