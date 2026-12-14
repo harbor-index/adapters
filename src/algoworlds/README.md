@@ -1,4 +1,4 @@
-## AlgoWorlds → Harbor Adapter
+# AlgoWorlds → Harbor Adapter
 
 ## Overview
 
@@ -29,8 +29,8 @@ The official metric is **exact optimality**. A world scores 1 if and only if (1)
   - The snapshot is graded in a separate verifier container (`environment_mode = "separate"`, built from `tests/`, no network).
   - Reward keys: `reward` = `exact_optimality` (0/1), plus `feasible` and `submitted` for diagnostics.
 - **No benchmark identity or answers visible to the agent.**
-  - No agent-visible file names the benchmark or contains an upstream id. The agent-reachable `/status` endpoint returns only `{"submitted": bool}`.
-  - Agent egress is an **allowlist** by default: the world runtime and common model APIs (`api.anthropic.com`, `api.openai.com`, `generativelanguage.googleapis.com`, `openrouter.ai`). `github.com` is deliberately excluded, because the public AlgoWorlds release contains every hidden instance and certificate. Use `--agent-allowed-hosts` or Harbor's `extra_allowed_hosts` to add a model endpoint.
+  - No task file visible to the agent names the benchmark or contains an upstream id. The agent-reachable `/status` endpoint returns only `{"submitted": bool}`.
+  - Agent egress is an **allowlist** by default: the world runtime and common model APIs (`api.anthropic.com`, `api.openai.com`, `generativelanguage.googleapis.com`, `openrouter.ai`). `github.com` is deliberately excluded, because the public AlgoWorlds release contains every hidden instance and certificate. To add a model endpoint, pass `--agent-allowed-hosts` when generating tasks, or `--allow-agent-host` / `extra_allowed_hosts` to `harbor run`.
 - **Oracle.** Upstream ships certified optimal *values* but not optimal *decisions*, so `oracle/` reconstructs the decisions offline.
   - Per-family exact solvers in `oracle/solvers/` (CP-SAT, HiGHS, exact DPs). For `fleet_dispatch` the solver searches for an assignment that reaches the certificate's optimum instead of proving optimality itself.
   - Every decision is accepted by upstream's `score_decision` before it is stored.
@@ -76,6 +76,7 @@ src/algoworlds/
 ├── pyproject.toml
 ├── run_algoworlds.yaml               # Default job config (oracle)
 ├── run_algoworlds_parity.yaml        # Harbor side of the parity experiment
+├── run_algoworlds_claude_code.yaml   # Claude Code standard-agent run
 ├── oracle/                           # Offline solvers and reconstructed decisions
 ├── parity/                           # Original-side scripts and result summarizer
 ├── parity_agent/                     # algoworlds-llm-agent
@@ -101,7 +102,7 @@ harbor run -d algoworlds/algoworlds
 harbor run -d algoworlds/algoworlds -a <agent_name> -m "<model_name>"
 ```
 
-The 36-world parity subset is requested under the `parity` tag.
+The 36-world parity subset is requested under the `parity` tag; once published, run it with `harbor run -d algoworlds/algoworlds@parity`.
 
 ### Using Job Configurations
 
@@ -155,8 +156,8 @@ Available flags:
 
 AlgoWorlds' own runner is a function-calling model loop, not a CLI agent, so parity uses the custom `algoworlds-llm-agent` on the Harbor side (Scenario 3) against upstream's unmodified `algoworlds evaluate` on the original side. Full results are in [`parity_experiment.json`](parity_experiment.json).
 
-| Agent | Model | Metric | Number of Runs | Dataset Size | Original Benchmark Performance | Harbor Adapter Performance |
-|-------|-------|--------|------------------|--------------|------------------------------|----------------------------|
+| Agent | Model | Metric | Runs | Dataset Size | Original (mean ± SEM) | Harbor (mean ± SEM) |
+|-------|-------|--------|------|--------------|-----------------------|---------------------|
 | algoworlds-llm-agent@1.0 | deepseek-ai/deepseek-v4.1-flash-1017 | Exact optimality (%) | 3 | 36 (16.7% of 216) | 36.11 ± 1.61 | 36.11 ± 1.61 |
 
 - Per-run scores. Original: 38.89, 36.11, 33.33. Harbor: 36.11, 38.89, 33.33. The run ranges overlap; pooled over the three runs both sides solved 39/108.
@@ -173,8 +174,8 @@ AlgoWorlds' own runner is a function-calling model loop, not a CLI agent, so par
 
 To show that the tasks work with an off-the-shelf agent and not only with the parity agent, Harbor's built-in `claude-code` agent ran once on the same 36-world subset. This is a generalization check, not parity: upstream has no CLI-agent mode, and unlike upstream's model loop Claude Code can also run code in its container, so its score is not comparable to the table above.
 
-| Agent | Model | Metric | Number of Runs | Dataset Size | Original Benchmark Performance | Harbor Adapter Performance |
-|-------|-------|--------|------------------|--------------|------------------------------|----------------------------|
+| Agent | Model | Metric | Runs | Dataset Size | Original (mean ± SEM) | Harbor (mean ± SEM) |
+|-------|-------|--------|------|--------------|-----------------------|---------------------|
 | claude-code@2.1.340 | deepseek-ai/deepseek-v4.1-flash-1017 | Exact optimality (%) | 1 | 36 (16.7% of 216) | N/A | 83.33 (30/36) |
 
 - The model was reached through the aiand gateway's Anthropic Messages endpoint (`ANTHROPIC_BASE_URL=https://api.aiand.com`, host added with `extra_allowed_hosts`), with the default 3600 s agent timeout; the full configuration is [`run_algoworlds_claude_code.yaml`](run_algoworlds_claude_code.yaml).
@@ -185,6 +186,12 @@ To show that the tasks work with an off-the-shelf agent and not only with the pa
 export ANTHROPIC_API_KEY=... ANTHROPIC_BASE_URL=https://api.aiand.com
 harbor run -c src/algoworlds/run_algoworlds_claude_code.yaml --job-name algoworlds-claude-code
 ```
+
+### Links
+
+- Adapter PR: [harbor-index/adapters#65](https://github.com/harbor-index/adapters/pull/65)
+- Dataset PR: [harbor-framework/harbor-datasets#364](https://github.com/harbor-framework/harbor-datasets/pull/364)
+- Parity upload: [harborframework/parity-experiments#358](https://huggingface.co/datasets/harborframework/parity-experiments/discussions/358). That repository is over Hugging Face's limit of 1,000,000 files per repository and rejects new files (HTTP 422), so the full bundle (parity runs on both sides, Claude Code, oracle) is hosted at a [pinned revision of zren0825/algoworlds-parity-experiments](https://huggingface.co/datasets/zren0825/algoworlds-parity-experiments/tree/c79a3bac4b5334b17396f689738c4ac5b58f75f6/adapters/algoworlds) and linked from #358.
 
 ### Reproduction
 
@@ -229,8 +236,9 @@ python src/algoworlds/parity/summarize.py \
   - Reported upstream: [xzx34/AlgoWorlds#20](https://github.com/xzx34/AlgoWorlds/issues/20). The exclusion was decided on this defect, not on scores. If upstream publishes a fix, the pin will move and the family will be restored.
 - **Deviation: `max_output_tokens=131072` in parity (both sides).** Upstream's default is 16384. With DeepSeek V4.1 Flash in thinking mode at high effort, that limit cut the reasoning off mid-solve (`finish_reason=length` with no tool call), which upstream records as no final decision, so almost no world got a submission. Single solving turns were measured at up to ~62k output tokens. Both sides use the same raised limit.
 - **Parity on a subset.** Three runs per side over all 216 tasks were too expensive, so parity uses the 36-world subset described above.
-- **Parity runs.** Three runs per side, all on the final adapter version, with no infrastructure errors. An infrastructure error (crash, timeout, missing result) is never scored as 0: the world is rerun, which matches upstream's rule.
+- **Parity runs.** Development runs (sanity checks, runs at upstream's 16384-token default, and every run made before the MCP keep-alive fix) are not reported. Sanity checks and single full runs on both sides came first, during development. The reported results are one complete set of three runs per side on the final adapter version, run back to back on both sides at the same time, with no run dropped or repeated and no infrastructure errors. An infrastructure error (crash, timeout, missing result) is never scored as 0: the world is rerun, which matches upstream's rule.
 - **MCP keep-alive.** The world runtime never closes idle agent connections. With uvicorn's default 5 s keep-alive, a connection closed just as the client reused it through Harbor's allowlist egress proxy left the MCP request hanging until the client's 600 s limit (reproduced through Harbor's egress sidecar: 1 hang in 320 calls with the default, 0 in 1024 with the setting). See `runtime-server/server.py`.
+- **Prompt for CLI agents.** Upstream sends `environment.md` as the system prompt and `user_request.txt` as the first user message. A Harbor task has one instruction, so `instruction.md` joins the two inside a short neutral preamble that points the agent at the `world` MCP tools. The parity agent removes the preamble and restores upstream's system/user split, so the parity model sees upstream's exact messages.
 - **Agent timeout.** Upstream has no wall-clock limit per world. Generated tasks default to a 3600 s agent timeout; the parity config raises it to 12 h so that no trial is cut short, and a timed-out trial would be treated as an infrastructure error.
 - **Network.** The default allowlist is required for a fair evaluation: the public AlgoWorlds release, including every hidden instance and certificate, is on GitHub. Prefer adding a specific model host over switching to `--agent-network public`.
 - **Oracle for `fleet_dispatch`** reaches the certified optimum by search rather than by an independent optimality proof. The certificate itself comes from upstream.

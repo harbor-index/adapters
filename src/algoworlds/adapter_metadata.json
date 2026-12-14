@@ -30,7 +30,9 @@
           "algoworlds-llm-agent@1.0+deepseek-ai/deepseek-v4.1-flash-1017",
           "claude-code@2.1.340+deepseek-ai/deepseek-v4.1-flash-1017"
         ],
-        "parity_unmatching_agents": [],
+        "parity_unmatching_agents": [
+          "None"
+        ],
         "parity_costs": null,
         "notes": "216 of upstream's 240 worlds: the 24 evidence_joined_routing worlds are excluded because their information tools raise an uncaught ImportError in the public release at the pinned commit (api.py imports canonical_source_documents, which checker.py does not define), so no agent can play them; reported upstream at https://github.com/xzx34/AlgoWorlds/issues/20. Parity subset: 36 worlds (instance 1 of every remaining family and level, interface alternating by level). Oracle: decisions reconstructed offline by exact solvers (oracle/solvers) and accepted by upstream score_decision."
       }
