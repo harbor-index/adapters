@@ -181,5 +181,41 @@
     },
     "constant_color_pngs": 0,
     "pngs_shared_across_projects": 0
+  },
+  "workflow_checks": {
+    "previous_verifier_sha256": "b5df37074ae5b4fe96fcbacd5ac0c916d58456192410f7b5771fe331871b5c6b",
+    "current_verifier_sha256": "2a522bd90bc320e8bdbffa8ee7ce64c5136b74d9222f73c4ad843f64586caa0a",
+    "unchanged_outside_evaluate_sha256": "f33031ff36985409fd12fc36cd6ecc55a2f83f4c5ebc9ae0027641b305265419",
+    "generated_tasks": 193,
+    "files_compared": 41007,
+    "changed_paths_per_task": [
+      "tests/verify.py"
+    ],
+    "gui_prompts_matched": 615,
+    "static_commands_matched": 303,
+    "static_commands": 304,
+    "quoted_path": {
+      "id": "frontend/fsb",
+      "workflow": 3,
+      "file": "Climate-related Risks_actual.png"
+    },
+    "capture_without_design": {
+      "id": "frontend/1daycloud",
+      "workflow": 6,
+      "file": "company.jpg",
+      "designs": 6,
+      "manual_capture_sha256": "baa2b2e00303ff17144979a204502e7e9782bf1fdd14e749da84e11f49d42df5"
+    },
+    "capture_only_sha256": {
+      "frontend/1daycloud": {
+        "home_actual.png": "34db223fd05253b298359052063da334cf75435a2ab34ee9ee8f3e2d447aefe5"
+      },
+      "frontend/fsb": {
+        "Climate-related Risks_actual.png": "29720f189eb9a5010f6bb0de1d51a945f017bb902085932ed3417d40b5247835",
+        "Homepage_actual.png": "29720f189eb9a5010f6bb0de1d51a945f017bb902085932ed3417d40b5247835"
+      }
+    },
+    "model_calls": 0,
+    "score": null
   }
 }

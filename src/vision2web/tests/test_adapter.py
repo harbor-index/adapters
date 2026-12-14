@@ -208,6 +208,34 @@ def real_sources():
     return Path(upstream), Path(dataset)
 
 
+def test_workflow_captures_cover_the_pinned_design_inventory(real_sources):
+    _, dataset = real_sources
+    unscored = []
+    static = gui = validated = 0
+    for row in catalog():
+        project = dataset / row["id"]
+        designs = {path.name for path in (project / "prototypes").glob("*.jpg")}
+        assert designs == set(row["prototypes"])
+        workflows = json.loads((project / "workflow.json").read_bytes())
+        captures = []
+        for index, step in enumerate(workflows):
+            cases = step.get("content", [])
+            validated += sum(bool(case.get("validations")) for case in cases)
+            if not cases and step.get("prototype"):
+                static += 1
+            else:
+                gui += 1
+            for name in step.get("prototype", {}):
+                filename = name + ".jpg"
+                if filename in designs:
+                    captures.append(filename)
+                else:
+                    unscored.append((row["id"], index, filename))
+        assert sorted(captures) == sorted(designs)
+    assert (static, gui, validated) == (304, 615, 1255)
+    assert unscored == [("frontend/1daycloud", 6, "company.jpg")]
+
+
 def test_real_task_generation_hides_workflows_and_preserves_prompts(tmp_path, real_sources):
     upstream, dataset = real_sources
     obj = Vision2WebAdapter(tmp_path / "out", dataset, upstream, split="references", memory_mb=2048)

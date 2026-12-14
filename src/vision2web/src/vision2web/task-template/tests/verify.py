@@ -211,6 +211,13 @@ async def capture_static(workflow, index):
 
 
 async def evaluate(task, workflows, config):
+    project = ROOT / "data" / task["level"] / task["task_name"]
+    # The upstream analyzer enumerates the supplied JPGs. For example, 1daycloud
+    # requests a Company screenshot but ships no company.jpg to score it against.
+    designs = set(task["prototypes"])
+    if {p.name for p in (project / "prototypes").glob("*.jpg") if p.is_file()} != designs:
+        raise VerificationError("prototype_inventory", "Designs differ from the task manifest")
+
     # Import the original pinned package in the generated verifier, not the adapter package.
     sys.path.insert(0, str(ROOT / "upstream"))
     from vision2web.core.utils import build_claude_code_env
@@ -278,11 +285,14 @@ async def evaluate(task, workflows, config):
         scores = await visual.score_all_prototypes(
             workflow_item=workflow,
             workflow_idx=index,
-            dataset_path=str(ROOT / "data" / task["level"] / task["task_name"]),
+            dataset_path=str(project),
             output_dir=RESULTS,
             actual_pages=result["screenshots"],
         )
-        for name in expected:
+        targets = [name for name in expected if name + ".jpg" in designs]
+        if set(scores) - set(targets):
+            raise VerificationError("visual_evidence", f"Workflow {index} returned extra scores")
+        for name in targets:
             validate_visual_evidence(name, index, scores.get(name))
         events.append(
             {

@@ -6,6 +6,16 @@
 
 The generator checks a SHA-256 digest of each project's sorted JSON map from relative paths to file digests. Extract and generate on case-sensitive filesystems. The Home Instead project contains two different WebP files whose names differ only by case. Copying either tree onto a typical case-insensitive Mac volume can lose one.
 
+### Workflow checks
+
+We compared the commands each harness prepared, stopping before model execution. After accounting for the result directory and prompt transport, all 615 GUI prompts matched. Of 304 screenshot-only commands, 303 matched. The remaining command in `frontend/fsb` uses a filename with a space. The upstream shell splits the argument. Harbor quotes it and saved `Climate-related Risks_actual.png` in a fresh offline capture.
+
+The 919 requested screenshots correspond to 918 supplied designs. Workflow 6 in `frontend/1daycloud` opens Company but ships no `company.jpg`. In an offline browser check, the reference site opened `/company`. Given the screenshot, the [upstream scorer](https://github.com/zai-org/Vision2Web/blob/d80a4a3d0ea7326541ad87314294269a633789e4/vision2web/evaluation/visual_scorer.py#L190-L208) skipped the comparison. The [analyzer](https://github.com/zai-org/Vision2Web/blob/d80a4a3d0ea7326541ad87314294269a633789e4/vision2web/analyze/analyzer.py#L126-L145) counted six designs. Harbor still requires the GUI action result and screenshot, checks the design inventory and requires scores for all supplied targets.
+
+The [audit](all-193.json) keeps the verifier hash used for the 193 startup checks. After changing `evaluate()`, we regenerated and loaded all 193 projects. Only `tests/verify.py` changed among 41,007 files. We repeated capture-only deployment on the two projects above. Both are outside the ten-project sample. These checks used no models and produced no scores.
+
+### Sample
+
 Three different selections are available.
 
 | Generator option | L1 / L2 / L3 | Purpose |
@@ -89,7 +99,9 @@ The gateway returned `model_not_found` for both released judge IDs on December 4
 
 The first Classic Clashes coding attempt on each side ended in a connection error after long image histories. Neither attempt produced an eligible score. We then tried `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE=25` for generation in both harnesses. Four sessions across Foerster Group and VoucherCodes stopped with `rapid_refill_breaker`. The token-count endpoint also returned HTTP 503 on these runs. We cannot isolate the effect of either factor from these observations.
 
-The current configuration removes that percentage override on both sides and keeps `API_TIMEOUT_MS=720000` for generation. It retains the upstream 200,000-token window, 64,000-token output budget, high effort and task deadline. The relay does not remove images or rewrite prompts. In the aligned pilot, both harnesses resolved `deepseek-v4.1-flash` to `deepseek-v4-1-flash-261017` on VoucherCodes, Blackbelt AC and Electric, and Scenario. The native Blackbelt and Scenario sessions both edited files after the first automatic compaction. These observations establish that generation resumed. Final rewards require separate verification. Keep the early-compaction trials separate.
+The current configuration removes that percentage override on both sides and keeps `API_TIMEOUT_MS=720000` for generation. It retains the upstream 200,000-token window, 64,000-token output budget, high effort and task deadline. The relay does not remove images or rewrite prompts. Both harnesses initially resolved `deepseek-v4.1-flash` to `deepseek-v4-1-flash-261017`. The native Blackbelt and Scenario sessions both edited files after the first automatic compaction. Final rewards require separate verification. Keep the early-compaction trials separate.
+
+On December 14, a native VoucherCodes build received both `deepseek-v4-1-flash-261017` and `deepseek-v4-1-flash-260910` under the same requested ID. We retained the attempt and its costs and excluded it from the comparison pending confirmation of the model version.
 
 ### Docker resource limits
 

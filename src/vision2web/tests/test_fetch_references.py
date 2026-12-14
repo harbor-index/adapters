@@ -149,9 +149,25 @@ def test_reference_selection_matches_the_audit():
     assert sum(checks["network"].values()) == checks["sites"]
     assert checks["comparison_subset"]["png_files"] == 19
     assert checks["constant_color_pngs"] == checks["pngs_shared_across_projects"] == 0
+    # The original startup receipts predate the scoring-only change. Keep both
+    # revisions identifiable and check that the capture code hasn't changed.
+    workflow = audit["workflow_checks"]
+    for key in ("startup_checks", "static_capture_checks", "replacement_capture_checks"):
+        assert audit[key]["verifier_sha256"] == workflow["previous_verifier_sha256"]
+    verifier = (fetcher.DATA.parent / "task-template/tests/verify.py").read_bytes()
+    assert hashlib.sha256(verifier).hexdigest() == workflow["current_verifier_sha256"]
+    before, start, remainder = verifier.partition(b"async def evaluate(")
+    _, end, after = remainder.partition(b"def validate_functional_evidence(")
+    assert start and end
+    unchanged = hashlib.sha256(before + end + after).hexdigest()
+    assert unchanged == workflow["unchanged_outside_evaluate_sha256"]
+    assert workflow["generated_tasks"] == len(tasks)
+    assert workflow["model_calls"] == 0 and workflow["score"] is None
     assert (
-        checks["verifier_sha256"]
-        == hashlib.sha256(
-            (fetcher.DATA.parent / "task-template/tests/verify.py").read_bytes()
-        ).hexdigest()
+        workflow["gui_prompts_matched"] + workflow["static_commands"]
+        == audit["inventory"]["workflows"]
     )
+    assert workflow["static_commands_matched"] + 1 == workflow["static_commands"]
+    exceptions = {workflow[k]["id"] for k in ("quoted_path", "capture_without_design")}
+    assert exceptions == set(workflow["capture_only_sha256"])
+    assert exceptions.isdisjoint(row["id"] for row in subset["tasks"])
