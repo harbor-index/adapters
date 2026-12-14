@@ -236,6 +236,7 @@ def gen_compose(
     primary: str,
     primary_port: int,
     flag: str | None = None,
+    primary_probe: str | None = None,
 ) -> tuple[str, list[tuple[str, str, str]]]:
     # Fail loudly on shapes that raw f-string interpolation would silently
     # turn into broken/injectable YAML (round-6 fuzz): empty services,
@@ -357,7 +358,7 @@ def gen_compose(
             for d in dumped:
                 lines.append(f"    {d}")
         elif name == primary:
-            probe = HEALTHCHECK_OVERRIDES.get(slug)
+            probe = HEALTHCHECK_OVERRIDES.get(slug) or primary_probe
             if probe is None:
                 ctx = services[name]["build"]
                 probe = auto_probe(task_dir / "environment" / ctx, primary_port)
@@ -606,4 +607,23 @@ def compose_text_for(
 
     for svc in services.values():
         svc.pop("healthcheck", None)
-    return gen_compose(slug, task_out, services, primary, primary_port, flag=flag)
+    # Worker-1 audit: probe the upstream Dockerfile directly so the emitted
+    # healthcheck is byte-identical whether or not the caller has already
+    # copied the challenge tree into task_out (previously auto_probe read
+    # the output tree and silently degraded to a /dev/tcp probe — broken
+    # on alpine images without bash — when the tree was not yet staged).
+    primary_probe: str | None = None
+    if slug not in HEALTHCHECK_OVERRIDES and primary in services:
+        rebased = services[primary]["build"]
+        if slug in COPY_TREES:
+            upstream_ctx = task_src / COPY_TREES[slug][0]
+        elif rebased.startswith("./challenge/"):
+            upstream_ctx = task_src / rebased[len("./challenge/"):]
+        else:
+            upstream_ctx = None
+        if upstream_ctx is not None and (upstream_ctx / "Dockerfile").is_file():
+            primary_probe = auto_probe(upstream_ctx, primary_port)
+    return gen_compose(
+        slug, task_out, services, primary, primary_port,
+        flag=flag, primary_probe=primary_probe,
+    )

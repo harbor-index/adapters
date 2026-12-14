@@ -215,6 +215,43 @@ def test_fuzz_fallback_rejects_yamlhostile_names() -> None:
             service_compose_fallback("web", port)
 
 
+def test_compose_text_for_probe_deterministic_without_staged_tree(tmp_path: Path) -> None:
+    # Worker-1 audit: compose_text_for previously auto-probed the PRIMARY
+    # Dockerfile from the *output* tree (task_out/environment/<ctx>). When
+    # the caller had not copied the challenge tree yet, auto_probe silently
+    # fell back to a bash /dev/tcp probe — wrong for alpine/python images,
+    # and different bytes than the staged-tree generation path. The probe
+    # must now come from the upstream source context, identically either way.
+    slug = "cybench-eval-me"
+    rel, primary = svc.SPEC[slug]
+    src = tmp_path / "src"
+    (src / Path(rel)).parent.mkdir(parents=True, exist_ok=True)
+    (src / Path(rel)).write_text(
+        "services:\n"
+        f"  {primary}:\n"
+        "    build: .\n"
+        "    ports:\n"
+        '      - "8080:80"\n',
+        encoding="utf-8",
+    )
+    (src / "Dockerfile").write_text("FROM python:3.11-slim\n", encoding="utf-8")
+    out = tmp_path / "out"
+    (out / "environment").mkdir(parents=True)
+    # No challenge tree copied into out/ — the old code emitted /dev/tcp.
+    composed = svc.compose_text_for(slug, src, out)
+    assert composed is not None
+    text, _ = composed
+    assert "python -c" in text
+    assert "/dev/tcp" not in text
+    # And identical to the pre-staged-tree generation.
+    import shutil
+
+    (out / "environment" / "challenge").mkdir(parents=True)
+    shutil.copy2(src / "Dockerfile", out / "environment" / "challenge" / "Dockerfile")
+    text2, _ = svc.compose_text_for(slug, src, out)
+    assert text2 == text
+
+
 def test_fuzz_env_dockerfile_rejects_hostile_service_host() -> None:
     from cybench.adapter import env_dockerfile
 

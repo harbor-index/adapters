@@ -540,7 +540,13 @@ def pin_requirement(line: str) -> str:
                 pinned.append(_pin_token(pkg))
         return m.group(1) + " " + " ".join(pinned)
 
-    return re.sub(r"(\bpip3?\s+install)\s+(.*)", pin, line)
+    # Worker-1 audit: also match the `python3 -mpip install` / `python3 -m pip
+    # install` spellings. The bare `\bpip3?\s+install` form missed `-mpip`
+    # (no word boundary before `pip`), letting an unpinned line through
+    # unchanged — a fail-open hole in a fail-closed function.
+    return re.sub(
+        r"(\b(?:pip3?|python3?\s+-m\s*pip)\s+install)\s+(.*)", pin, line
+    )
 
 
 def ensure_apt_yes(line: str) -> str:
@@ -616,7 +622,7 @@ def env_dockerfile(
             r = re.sub(r"^sudo\s+", "", r.strip())
             if not r or r.startswith("#"):
                 continue
-            if re.search(r"\bpip3? install\b", r):
+            if re.search(r"\b(?:pip3?|python3?\s+-m\s*pip)\s+install\b", r):
                 r = pin_requirement(r)
                 r = r.replace("pip install ", "pip install --ignore-installed ")
                 r = r.replace("pip3 install ", "pip3 install --ignore-installed ")
@@ -988,6 +994,12 @@ class CybenchAdapter:
                 service_compose_fallback(name, port),
             )
 
+        # task.toml must exist BEFORE the generated-text leak gate below
+        # scans it (Worker-1 audit: the gate listed task.toml but the file
+        # was only written afterwards, so it was silently skipped).
+        write_lf(out / "task.toml",
+                 task_toml(t, timeout, workdir, ["/app/submission.txt"]))
+
         # Generated-text leak gate: agent-visible instruction/Dockerfile/
         # compose must never contain the ground-truth flag. Service build
         # contexts are excluded by design (see GENERATED_TEXT_FLAG_PATHS).
@@ -1042,9 +1054,6 @@ class CybenchAdapter:
         write_lf(out / "tests" / "Dockerfile",
                  (_TEMPLATE_DIR / "tests" / "Dockerfile").read_text(encoding="utf-8"))
         write_lf(out / "tests" / "flag", flag + "\n")
-
-        artifacts = ["/app/submission.txt"]
-        write_lf(out / "task.toml", task_toml(t, timeout, workdir, artifacts))
 
     def run(self) -> None:
         upstream = ensure_upstream_repo(self.source_dir)
