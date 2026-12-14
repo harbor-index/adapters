@@ -45,7 +45,8 @@ top-1 result on this task is Gemini-3.0-Pro with 22.3% / 7.8% / 1.0% on Sets A /
   the verifier does not read it if it is a symlink.
 - **No network for the agent.** The original model has no tools and the references are public, so the
   agent phase runs with `network_mode = "no-network"`.
-- **Oracle.** `solution/solve.sh` writes the reference pathway in the prompt's output format.
+- **Oracle.** `solution/solve.sh` writes the reference pathway in the prompt's output format. It
+  reaches reward 1.0 on all 314 tasks.
 - **Unscorable problems are found, not listed.** The generator runs every reference pathway through the
   original evaluator and leaves out the problems it cannot pass.
 - **Parity agent** (`fukuyamabench.parity_agent:OriginalPathwayAgent`). It recovers the original system
@@ -136,11 +137,18 @@ sides.
 | Agent | Model | Metric | Runs | Dataset Size | Original (mean ± SEM) | Harbor (mean ± SEM) |
 |-------|-------|--------|------|--------------|-----------------------|---------------------|
 | fukuyamabench-original@3a09d35 | deepseek-v4.1-flash-1017 | pass@1 exact match (%) | 3 | 314 (100%) | 2.23 ± 0.37 | 2.87 ± 0.18 |
+| terminus-2@2.0.0 | deepseek-v4.1-flash-1017 | pass@1 exact match (%) | 1 | 314 (100%) | N/A | 9.87 |
 
 The run ranges overlap: original 2.23, 1.59, 2.87 (7, 5 and 9 tasks solved), Harbor 2.55, 2.87, 3.18
 (8, 9 and 10 tasks solved). Per set, the three runs give 7.7 / 6.4 / 7.7 on the original side and
 9.0 / 9.0 / 9.0 on the Harbor side for Set A, 0.8 / 0.0 / 2.3 and 0.8 / 1.6 / 2.3 for Set B, and 0.0 on
 both sides for Set C.
+
+The terminus-2 row is one run of Harbor's terminus-2 agent with the same model, to show that a standard
+agent works on the tasks; the original has no agent, so the row has no original side. It solves 31 of
+the 314 tasks: 23.1 / 9.3 / 0.9 on Sets A / B / C. 151 trials reach the task's 30-minute agent limit
+and score 0. Over its turns terminus-2 writes a median of about 94,000 output tokens per task, where the
+original makes one call of at most 14,000.
 
 The endpoint does not return the same reply twice at temperature 0, so every run is a new sample:
 
@@ -180,6 +188,14 @@ One invocation is one run over the 314 tasks; the three runs are three invocatio
 (`--max-retries`) runs a trial again when its model call fails with an API error. The mean reward of
 the Harbor job, times 100, is the run's score; the original side's score is `pass@1` under
 "EXACT MATCH" in the evaluation report.
+
+Standard agent, from the same directory:
+
+```bash
+uv run --extra parity harbor run -p ../../datasets/fukuyamabench -a terminus-2 \
+  -m openai/deepseek-v4.1-flash-1017 --base-url "$OPENAI_BASE_URL" --api-key-name OPENAI_API_KEY \
+  --api-format openai_chat_completions -n 20 -r 3
+```
 
 The job configs in the uploaded results name `mirrored_docker:MirroredDockerEnvironment`. The run
 host's Docker daemon cannot reach Docker Hub, and that subclass of Harbor's Docker environment takes
