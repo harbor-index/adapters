@@ -12,9 +12,10 @@ The generated Harbor task reproduces that contract one to one:
   data instructions, i.e. the exact prompt upstream hands to CLI agents;
 - ``environment/``    LatchBio's published agent image (pinned by digest) with the
   evaluation data staged at ``/workspace/data``;
-- ``tests/``          a verifier that applies the upstream graders (the pinned
-  latch-eval-tools release installed in the image) to
-  ``/workspace/eval_answer.json`` with the eval's own grader config;
+- ``tests/``          a verifier, run in its own container, that applies the
+  upstream graders (the pinned latch-eval-tools release installed in that
+  container's image) to ``/workspace/eval_answer.json`` with the eval's own
+  grader config;
 - ``solution/``       the reference answer implied by the grader's ground truth.
 """
 
@@ -51,8 +52,8 @@ from .sources import (
     LATCH_EVAL_TOOLS_COMMIT,
     LATCH_EVAL_TOOLS_REPO,
     LATCH_EVAL_TOOLS_VERSION,
-    LATCH_EVAL_TOOLS_WHEEL_SHA256,
     ORG,
+    VERIFIER_IMAGE,
     BenchmarkSource,
 )
 from .upstream import UpstreamEval, ensure_checkout, load_evals
@@ -428,8 +429,6 @@ class LatchBioAdapter:
             {
                 "agent_image": AGENT_IMAGE,
                 "data_stage": DOCKERFILE_DATA_STAGES[self.data_source],
-                "latch_eval_tools_version": LATCH_EVAL_TOOLS_VERSION,
-                "latch_eval_tools_wheel_sha256": LATCH_EVAL_TOOLS_WHEEL_SHA256,
             },
         )
         (environment_dir / "Dockerfile").write_text(dockerfile, encoding="utf-8")
@@ -465,11 +464,25 @@ class LatchBioAdapter:
                 encoding="utf-8",
             )
 
-        # tests/
+        # tests/: the build context of the verifier's own image.
         for name in ("test.sh", "grade.py"):
             shutil.copy2(TEMPLATE_DIR / "tests" / name, tests_dir / name)
             (tests_dir / name).chmod(0o755)
-        shutil.copy2(TEMPLATE_DIR / "tests" / "graders.lock.json", tests_dir / "graders.lock.json")
+        for name in ("graders.lock.json", "requirements.txt"):
+            shutil.copy2(TEMPLATE_DIR / "tests" / name, tests_dir / name)
+        (tests_dir / "Dockerfile").write_text(
+            _fill(
+                (TEMPLATE_DIR / "tests" / "Dockerfile").read_text(encoding="utf-8"),
+                {"verifier_image": VERIFIER_IMAGE},
+            ),
+            encoding="utf-8",
+        )
         (tests_dir / "eval_config.json").write_text(
             json.dumps(eval_config, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+        )
+        # The answer the oracle submits, as a control for the graders: the image
+        # build requires it to pass, and a grader that raises on an agent's answer
+        # is checked against it to tell a broken grader from a rejected answer.
+        (tests_dir / "reference_answer.json").write_text(
+            json.dumps(oracle_answer, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
         )

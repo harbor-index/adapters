@@ -12,7 +12,7 @@ import pytest
 
 from latchbio.adapter import LatchBioAdapter
 from latchbio.data import DataError, DataFile, DataManifest, DataNode
-from latchbio.sources import AGENT_IMAGE, BENCHMARKS
+from latchbio.sources import AGENT_IMAGE, BENCHMARKS, LATCH_EVAL_TOOLS_WHEEL_SHA256, VERIFIER_IMAGE
 from latchbio.upstream import UpstreamError, ensure_checkout, load_evals, sanitize_id
 
 from conftest import EVALS
@@ -68,15 +68,35 @@ def test_generated_task_layout(patch_sources, upstream_root, tmp_path):
             "tests/test.sh",
             "tests/grade.py",
             "tests/eval_config.json",
+            "tests/reference_answer.json",
             "tests/graders.lock.json",
+            "tests/Dockerfile",
+            "tests/requirements.txt",
         ):
             assert (task / rel).is_file(), f"{task_id}/{rel}"
         assert not list(task.rglob("__pycache__"))
-        # The graders are installed in the image, never copied into the task.
+        # The graders are installed in the verifier image, never copied into the task.
         assert not list(task.rglob("latch_eval_tools"))
+        verifier_dockerfile = (task / "tests" / "Dockerfile").read_text()
+        assert f"FROM {VERIFIER_IMAGE}\n" in verifier_dockerfile
+        assert "--no-deps --only-binary :all: --require-hashes" in verifier_dockerfile
+        assert "{" not in verifier_dockerfile  # every placeholder was filled
+        requirements = (task / "tests" / "requirements.txt").read_text()
+        assert f"latch-eval-tools==0.4.54 \\\n    --hash=sha256:{LATCH_EVAL_TOOLS_WHEEL_SHA256}" in requirements
+        # The verifier's control answer is the answer the oracle submits, and the
+        # image build requires the graders to pass it.
+        assert (task / "tests" / "reference_answer.json").read_bytes() == (
+            task / "solution" / "eval_answer.json"
+        ).read_bytes()
+        assert "reference_answer.json /tests/" in verifier_dockerfile
+        assert "--self-check" in verifier_dockerfile and "--reference /tests/reference_answer.json" in verifier_dockerfile
+        # Nothing used for grading is installed where the agent works.
         dockerfile = (task / "environment" / "Dockerfile").read_text()
-        assert "latch-eval-tools==0.4.54 --hash=sha256:" in dockerfile and "--require-hashes" in dockerfile
-        assert "{" not in dockerfile  # every placeholder was filled
+        assert "{" not in dockerfile
+        for word in ("latch_eval_tools", "/opt/latchbio-verifier", "pip install", "pydantic", "COPY tests"):
+            assert word not in dockerfile, word
+        # The one line of the base image that names the harness is removed.
+        assert "sed -i '/latch-eval-tools/d' /root/Dockerfile" in dockerfile
     # Nothing but finished task directories is left in the output directory.
     assert not [path for path in out.iterdir() if path.name.startswith(".")]
 
@@ -84,7 +104,14 @@ def test_generated_task_layout(patch_sources, upstream_root, tmp_path):
 def test_task_toml_is_valid_and_credits_upstream(patch_sources, upstream_root, tmp_path):
     make_adapter(tmp_path, upstream_root).run()
     config = tomllib.loads((tmp_path / "out" / "fakebench__qc01_cell_counts" / "task.toml").read_text())
-    assert config["schema_version"] == "1.0"
+    assert config["schema_version"] == "1.3"
+    # The verifier has its own container; only the answer files cross over.
+    assert config["verifier"]["environment_mode"] == "separate"
+    assert config["artifacts"] == ["/workspace/analysis_output.json", "/workspace/eval_answer.json"]
+    assert config["verifier"]["environment"]["memory_mb"] == 2048
+    assert "docker_image" not in config["verifier"]["environment"]  # built from tests/Dockerfile
+    (hook,) = config["verifier"]["collect"]
+    assert "/workspace/$f" in hook["command"] and "cp -L" in hook["command"]
     assert config["task"]["name"] == "latchbio/fakebench__qc01_cell_counts"
     assert config["task"]["authors"] == [
         {"name": "Ada Lovelace"},

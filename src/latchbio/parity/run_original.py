@@ -42,6 +42,13 @@ Evals with a top-level ``graders`` list are not graded by upstream's public
 ``EvalRunner`` (it only reads ``grader``); they are graded here with upstream's
 own ``grade_multiple_graders_single_answer`` and pass when every grader passes,
 which is the rule the Harbor verifier applies.
+
+A grader that raises on an answer scores it as failed, as upstream does, only
+when the same grader passes the eval's reference answer. Otherwise the grader is
+at fault: the attempt is recorded with ``harness_error`` and listed under
+``harness_errors`` in the run summary, like every other infrastructure failure,
+instead of being counted as an incorrect answer. The Harbor verifier applies the
+same rule (``tests/grade.py``).
 """
 
 from __future__ import annotations
@@ -206,6 +213,18 @@ def grade_multi(item: UpstreamEval, answer: Any) -> tuple[bool, list[Any]]:
     return passed, results
 
 
+def grader_fault(item: UpstreamEval) -> str | None:
+    """Why the eval's graders do not pass its reference answer, or ``None`` if they do."""
+    from latchbio.oracle import OracleError, synthesize_oracle_answer
+
+    eval_config = {key: item.raw[key] for key in ("id", "grader", "graders") if key in item.raw}
+    try:
+        synthesize_oracle_answer(eval_config)
+    except OracleError as exc:
+        return str(exc)
+    return None
+
+
 def run_eval(item: UpstreamEval, eval_path: Path, args: argparse.Namespace, run_dir: Path) -> dict:
     from latch_eval_tools import EvalRunner
     from latch_eval_tools.harness import run_claudecode_task
@@ -247,16 +266,33 @@ def run_eval(item: UpstreamEval, eval_path: Path, args: argparse.Namespace, run_
         answer = result.get("agent_answer")
         grader_result: Any = result.get("grader_result")
         upstream_passed = result.get("passed")
+        grader_raised = None
         if "graders" in item.raw and answer is not None:
             try:
                 passed, grader_result = grade_multi(item, answer)
-            except Exception as exc:  # noqa: BLE001 -- malformed answer: a failed eval
-                # Same rule as upstream's EvalRunner and the Harbor verifier: a
-                # grader that raises on the agent's answer scores it as failed.
-                passed, grader_result = False, {"grader_error": f"{type(exc).__name__}: {exc}"}
+            except Exception as exc:  # noqa: BLE001 -- attributed below
+                grader_raised = f"{type(exc).__name__}: {exc}"
+                passed, grader_result = False, {"grader_error": grader_raised}
         else:
             # Upstream counts an ungraded evaluation (passed is None) as not passed.
             passed = upstream_passed is True
+            # EvalRunner records a grader that raised as a failed result with this key.
+            metrics = (
+                grader_result.get("metrics")
+                if isinstance(grader_result, dict)
+                else getattr(grader_result, "metrics", None)
+            )
+            if isinstance(metrics, dict) and "grader_error" in metrics:
+                grader_raised = str(metrics["grader_error"])
+        if grader_raised is not None:
+            # Same rule as the Harbor verifier (tests/grade.py): a grader that raises
+            # scores the answer as failed, as upstream does, only if it passes the
+            # eval's reference answer. Otherwise the grader is at fault and the
+            # attempt is recorded as a harness error, not as an incorrect answer.
+            record["grader_raised"] = grader_raised
+            fault = grader_fault(item)
+            if fault is not None:
+                raise RuntimeError(f"grader raised ({grader_raised}) and is at fault: {fault}")
         record.update(
             {
                 "passed": bool(passed),

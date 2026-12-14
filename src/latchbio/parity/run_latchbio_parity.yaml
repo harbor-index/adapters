@@ -49,8 +49,10 @@ agents:
       BASH_MAX_TIMEOUT_MS: "21600000"
       NODE_DISABLE_COMPILE_CACHE: "1"
 
-# Upstream appends this note to the prompt for Claude Code only
-# (harness/claudecode.py: BACKGROUND_PROCESS_NOTE).
+# Upstream appends a note to the prompt for Claude Code only
+# (harness/claudecode.py: BACKGROUND_PROCESS_NOTE). The file is not kept in the
+# repository; write it from the installed latch-eval-tools release first:
+#   (cd src/latchbio && uv run python parity/write_claude_code_note.py)
 extra_instruction_paths:
   - src/latchbio/parity/claude_code_background_note.md
 

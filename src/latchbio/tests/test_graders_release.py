@@ -9,8 +9,11 @@ from pathlib import Path
 import pytest
 
 from latchbio.graders_release import (
+    CLAUDE_CODE_HARNESS,
     DATA_INSTRUCTIONS,
     LOCK_PATH,
+    REQUIREMENTS_PATH,
+    claude_code_background_note,
     data_instructions,
     load_lock,
     mismatches,
@@ -28,12 +31,52 @@ def test_lock_pins_the_release_declared_in_sources():
     assert lock["upstream_commit"] == LATCH_EVAL_TOOLS_COMMIT
 
 
-def test_wheel_hash_in_the_dockerfile_is_the_one_uv_locked():
+def test_wheel_hash_the_verifier_installs_is_the_one_uv_locked():
     from latchbio.sources import LATCH_EVAL_TOOLS_WHEEL_SHA256
 
     lock_text = (Path(__file__).resolve().parents[1] / "uv.lock").read_text()
     assert f"latch_eval_tools-{LATCH_EVAL_TOOLS_VERSION}-py3-none-any.whl" in lock_text
     assert f'hash = "sha256:{LATCH_EVAL_TOOLS_WHEEL_SHA256}"' in lock_text
+    requirements = REQUIREMENTS_PATH.read_text()
+    assert (
+        f"latch-eval-tools=={LATCH_EVAL_TOOLS_VERSION} \\\n    --hash=sha256:{LATCH_EVAL_TOOLS_WHEEL_SHA256}"
+        in requirements
+    )
+
+
+def test_every_verifier_requirement_is_pinned_with_hashes_from_uv_lock():
+    """requirements.txt lists each distribution once, pinned, with hashes that uv.lock also records."""
+    lock_text = (Path(__file__).resolve().parents[1] / "uv.lock").read_text()
+    pins: dict[str, list[str]] = {}
+    current = None
+    for line in REQUIREMENTS_PATH.read_text().splitlines():
+        stripped = line.strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        if stripped.startswith("--hash=sha256:"):
+            pins[current].append(stripped.removeprefix("--hash=sha256:").rstrip(" \\"))
+        else:
+            name, _, version = stripped.rstrip(" \\").partition("==")
+            assert version and ";" not in version.split()[0], line
+            assert name not in pins, f"{name} listed twice"
+            current = name
+            pins[current] = []
+    assert {"latch-eval-tools", "pydantic", "pydantic-core", "anthropic"} <= set(pins)
+    for name, hashes in pins.items():
+        assert hashes, f"{name} has no hash"
+        assert all(f"sha256:{digest}" in lock_text for digest in hashes), name
+
+
+def test_claude_code_note_comes_from_the_installed_release():
+    lock = load_lock()
+    assert set(lock["prompt_files"]) == {DATA_INSTRUCTIONS, CLAUDE_CODE_HARNESS}
+    note = claude_code_background_note()
+    assert note.startswith("\n\nNote: ") and note.endswith("before returning.")
+    assert "background process" in note
+    # No copy of the sentence is kept in the adapter's sources.
+    adapter_root = Path(__file__).resolve().parents[1]
+    for path in [*adapter_root.glob("src/**/*.py"), *adapter_root.glob("parity/*.py"), *adapter_root.glob("*.md")]:
+        assert note.strip() not in path.read_text(encoding="utf-8"), path
 
 
 def test_installed_release_matches_the_lock():
@@ -74,8 +117,8 @@ def test_verifier_refuses_graders_that_differ_from_the_lock(tmp_path):
         grade.verify_graders(tampered)
 
 
-def test_verifier_fails_closed_when_the_lock_does_not_match(tmp_path):
-    """Run the shipped test.sh logic end to end with a wrong lock: reward 0, non-zero exit."""
+def test_verifier_records_no_reward_when_the_lock_does_not_match(tmp_path):
+    """Graders that are not the pinned release judge nothing: non-zero exit, no reward."""
     import subprocess
     import sys
 
@@ -103,7 +146,7 @@ def test_verifier_fails_closed_when_the_lock_does_not_match(tmp_path):
     )
     assert proc.returncode != 0
     assert "not the pinned release" in proc.stderr
-    assert not (output / "reward.txt").exists()  # test.sh then records reward 0
+    assert not (output / "reward.txt").exists()  # test.sh then leaves no reward either
 
 
 def test_adapter_files_do_not_contain_benchmark_canaries():

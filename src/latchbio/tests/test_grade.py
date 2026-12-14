@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from latchbio.oracle import TEMPLATE_TESTS_DIR, load_grade_module
+from latchbio.oracle import TEMPLATE_TESTS_DIR, load_grade_module, synthesize_oracle_answer
 
 from conftest import EVALS
 
@@ -18,27 +18,41 @@ MULTI = EVALS["evals/multi/eval.json"]
 GOOD_QC = {"n_cells": 1500, "stats": {"median_genes": 68.5}}
 
 
-def run_verifier(tmp_path: Path, eval_config: dict, files: dict[str, str]) -> tuple[int, str, dict]:
-    """Run grade.py as the container would and return (exit code, reward, report)."""
+def run_verifier(
+    tmp_path: Path, eval_config: dict, files: dict[str, str], reference: object = "oracle"
+) -> tuple[int, str | None, dict]:
+    """Run grade.py as the container would and return (exit code, reward, report).
+
+    ``reward`` is ``None`` when no reward file was written. ``reference`` is the
+    reference answer shipped next to the config (by default the oracle answer
+    for ``eval_config``); ``None`` ships no reference file.
+    """
     workspace = tmp_path / "workspace"
     output = tmp_path / "logs"
-    workspace.mkdir(parents=True)
+    workspace.mkdir(parents=True, exist_ok=True)
     for name, content in files.items():
         (workspace / name).write_text(content)
     config = tmp_path / "eval_config.json"
     config.write_text(json.dumps(eval_config))
+    reference_file = tmp_path / "reference_answer.json"
+    if reference == "oracle":
+        reference = synthesize_oracle_answer(eval_config)
+    if reference is not None:
+        reference_file.write_text(json.dumps(reference))
     proc = subprocess.run(
         [
             sys.executable,
             str(TEMPLATE_TESTS_DIR / "grade.py"),
             "--config", str(config),
+            "--reference", str(reference_file),
             "--workspace", str(workspace),
             "--output-dir", str(output),
         ],
         capture_output=True,
         text=True,
     )
-    reward = (output / "reward.txt").read_text().strip()
+    reward_file = output / "reward.txt"
+    reward = reward_file.read_text().strip() if reward_file.exists() else None
     report = json.loads((output / "grading.json").read_text())
     return proc.returncode, reward, report
 
@@ -86,6 +100,81 @@ def test_missing_or_unparseable_answers_are_not_passed(tmp_path, files, expected
     assert expected_error in report["error"]
 
 
+def test_answer_must_be_a_regular_file(tmp_path):
+    """A link, directory or FIFO at the answer path is refused, never followed or read."""
+    import os
+
+    good = json.dumps(GOOD_QC)
+    for case, make in {
+        "link": lambda path: (path.with_name("real.json").write_text(good), path.symlink_to("real.json")),
+        "dangling-link": lambda path: path.symlink_to("missing.json"),
+        "directory": lambda path: path.mkdir(),
+        "fifo": lambda path: os.mkfifo(path),
+    }.items():
+        base = tmp_path / case
+        (base / "workspace").mkdir(parents=True)
+        make(base / "workspace" / "eval_answer.json")
+        code, reward, report = run_verifier(base, qc_config(), {})
+        assert (code, reward) == (0, "0"), case
+        assert report["graded"] is False and "cannot read eval_answer.json" in report["error"], case
+
+
+def test_first_existing_name_wins_even_when_it_cannot_be_read(tmp_path):
+    """Upstream takes analysis_output.json when it exists; an unreadable one is not skipped."""
+    (tmp_path / "workspace").mkdir()
+    (tmp_path / "workspace" / "analysis_output.json").mkdir()
+    code, reward, report = run_verifier(tmp_path, qc_config(), {"eval_answer.json": json.dumps(GOOD_QC)})
+    assert (code, reward) == (0, "0")
+    assert "cannot read analysis_output.json" in report["error"]
+
+
+def test_oversized_and_non_text_answers_are_refused(tmp_path, monkeypatch):
+    grade = load_grade_module()
+    workspace = tmp_path / "workspace"
+    workspace.mkdir()
+    monkeypatch.setattr(grade, "MAX_ANSWER_BYTES", 64)
+    (workspace / "eval_answer.json").write_text(json.dumps({"padding": "x" * 200}))
+    answer, info = grade.load_answer(workspace)
+    assert answer is None and "byte limit" in info["error"]
+    (workspace / "eval_answer.json").write_bytes(b"\xff\xfe{}")
+    answer, info = grade.load_answer(workspace)
+    assert answer is None and "not UTF-8" in info["error"]
+    (workspace / "eval_answer.json").write_text(json.dumps(GOOD_QC))
+    assert grade.load_answer(workspace)[0] == GOOD_QC
+
+
+def test_self_check_accepts_the_shipped_config_and_rejects_a_broken_one(tmp_path):
+    grade_py = str(TEMPLATE_TESTS_DIR / "grade.py")
+    good = tmp_path / "good.json"
+    good.write_text(json.dumps(qc_config()))
+    reference = tmp_path / "reference.json"
+    reference.write_text(json.dumps(GOOD_QC))
+
+    def self_check(config: Path, reference: Path) -> subprocess.CompletedProcess:
+        return subprocess.run(
+            [sys.executable, grade_py, "--self-check", "--config", str(config), "--reference", str(reference)],
+            capture_output=True,
+            text=True,
+        )
+
+    assert self_check(good, reference).returncode == 0
+    for name, config in {
+        "unknown-type": {"id": "x", "grader": {"type": "no_such_grader", "config": {}}},
+        "no-grader": {"id": "x"},
+    }.items():
+        bad = tmp_path / f"{name}.json"
+        bad.write_text(json.dumps(config))
+        assert self_check(bad, reference).returncode != 0, name
+    # The graders must pass the reference answer, or the image build stops.
+    wrong = tmp_path / "wrong_reference.json"
+    wrong.write_text(json.dumps({"n_cells": 1, "stats": {"median_genes": 1}}))
+    proc = self_check(good, wrong)
+    assert proc.returncode != 0 and "reference answer does not pass" in proc.stderr
+    assert self_check(good, tmp_path / "no_such_reference.json").returncode != 0
+    # The self-check grades nothing and writes no reward.
+    assert not list(tmp_path.glob("**/reward.txt"))
+
+
 @pytest.mark.parametrize("answer", ["[1, 2, 3]", '"1500"', "1500", "{}", '{"n_cells": "many"}'])
 def test_malformed_answers_fail_without_crashing_the_verifier(tmp_path, answer):
     code, reward, report = run_verifier(tmp_path, qc_config(), {"eval_answer.json": answer})
@@ -123,17 +212,177 @@ def test_graders_list_passes_only_when_every_grader_passes(tmp_path):
 
 def test_eval_config_must_define_exactly_one_grader_field():
     grade = load_grade_module()
-    with pytest.raises(ValueError):
+    with pytest.raises(grade.VerifierError):
         grade.grade_answer({"id": "x"}, {"a": 1})
-    with pytest.raises(ValueError):
+    with pytest.raises(grade.VerifierError):
         grade.grade_answer({"id": "x", "grader": QC["grader"], "graders": MULTI["graders"]}, {"a": 1})
 
 
 def test_unknown_grader_type_is_a_verifier_error_not_an_agent_failure():
     grade = load_grade_module()
-    with pytest.raises(ValueError, match="unknown grader type"):
+    with pytest.raises(grade.VerifierError, match="unknown grader type"):
         grade.grade_answer({"id": "x", "grader": {"type": "nope", "config": {}}}, {"a": 1})
+    # Not even a missing answer is scored against a config the verifier cannot run.
+    with pytest.raises(grade.VerifierError, match="unknown grader type"):
+        grade.grade_answer({"id": "x", "grader": {"type": "nope", "config": {}}}, None)
 
 
 def test_answer_file_lookup_matches_upstream_order():
     assert load_grade_module().ANSWER_FILENAMES == ("analysis_output.json", "eval_answer.json")
+
+
+# --- Whose failure: a grader that raises --------------------------------------
+#
+# Upstream records any grader exception as "malformed agent output". The verifier
+# scores it 0 only when the same grader passes the task's reference answer;
+# otherwise the grader is at fault and no reward may be recorded.
+
+PROBE_REFERENCE = {"value": 1}
+
+
+def _probe_graders(grade):
+    class AlwaysRaises:
+        """A defective grader: fails whatever it is given."""
+
+        def evaluate_answer(self, answer, config):
+            raise RuntimeError("trusted grader implementation defect")
+
+    class NeedsTrustedResource:
+        """A grader whose own resource is missing from the image."""
+
+        def evaluate_answer(self, answer, config):
+            raise FileNotFoundError("/opt/reference/markers.tsv")
+
+    class RaisesOnMalformedAnswer:
+        """A working grader that does not validate the answer's shape itself."""
+
+        def evaluate_answer(self, answer, config):
+            value = answer["value"]  # KeyError or TypeError on a malformed answer
+            passed = value == config["expected"]
+            return grade.GraderResult(
+                passed=passed, metrics={}, reasoning="", agent_answer=answer, score=float(passed)
+            )
+
+    return {
+        "probe_always_raises": AlwaysRaises,
+        "probe_missing_resource": NeedsTrustedResource,
+        "probe_raises_on_malformed": RaisesOnMalformedAnswer,
+    }
+
+
+@pytest.fixture
+def probes(monkeypatch):
+    grade = load_grade_module()
+    for name, grader in _probe_graders(grade).items():
+        monkeypatch.setitem(grade.GRADER_REGISTRY, name, grader)
+    return grade
+
+
+def _probe_config(grader_type: str, multiple: bool) -> dict:
+    spec = {"type": grader_type, "config": {"expected": 1}}
+    return {"id": "probe", "graders": [spec]} if multiple else {"id": "probe", "grader": spec}
+
+
+@pytest.mark.parametrize("multiple", [False, True], ids=["grader", "graders"])
+@pytest.mark.parametrize("grader_type", ["probe_always_raises", "probe_missing_resource"])
+def test_a_failing_grader_is_a_verifier_error_not_an_incorrect_answer(probes, grader_type, multiple):
+    config = _probe_config(grader_type, multiple)
+    with pytest.raises(probes.VerifierError, match="cannot be attributed to the answer"):
+        probes.grade_answer(config, {"valid": "answer"}, PROBE_REFERENCE)
+    # Without a reference answer there is nothing to attribute the failure with.
+    with pytest.raises(probes.VerifierError, match="no reference answer"):
+        probes.grade_answer(config, {"valid": "answer"})
+    # The reference check alone, which the image build runs, fails too.
+    with pytest.raises(probes.VerifierError, match="raised on the reference answer"):
+        probes.check_reference(config, PROBE_REFERENCE)
+
+
+@pytest.mark.parametrize("multiple", [False, True], ids=["grader", "graders"])
+@pytest.mark.parametrize("answer", [{"valid": "answer"}, [1, 2, 3], "1", 1])
+def test_a_grader_that_raises_only_on_the_answer_scores_it_zero(probes, answer, multiple):
+    config = _probe_config("probe_raises_on_malformed", multiple)
+    report = probes.grade_answer(config, answer, PROBE_REFERENCE)
+    assert (report["passed"], report["score"], report["outcome"]) == (False, 0.0, "answer_rejected")
+    assert "grader_error" in report["grader_results"][0]["metrics"]
+    # The same grader still judges well-formed answers normally.
+    assert probes.grade_answer(config, {"value": 1}, PROBE_REFERENCE)["outcome"] == "passed"
+    assert probes.grade_answer(config, {"value": 2}, PROBE_REFERENCE)["outcome"] == "failed"
+
+
+def test_a_raise_is_not_attributed_to_the_answer_when_the_reference_fails(probes):
+    config = _probe_config("probe_raises_on_malformed", multiple=False)
+    with pytest.raises(probes.VerifierError, match="reference answer does not pass"):
+        probes.grade_answer(config, {"valid": "answer"}, {"value": 2})
+
+
+def test_outcome_is_reported_for_every_judged_answer(tmp_path):
+    cases = {
+        "passed": ({"eval_answer.json": json.dumps(GOOD_QC)}, "1"),
+        "failed": ({"eval_answer.json": json.dumps({"n_cells": 1, "stats": {"median_genes": 1}})}, "0"),
+        "no_answer": ({}, "0"),
+    }
+    for outcome, (files, reward) in cases.items():
+        code, got, report = run_verifier(tmp_path / outcome, qc_config(), files)
+        assert (code, got, report["outcome"]) == (0, reward, outcome)
+
+
+def run_with_probe(tmp_path: Path, grader_type: str, answer: object) -> tuple[int, Path, str]:
+    """Run grade.py's command line with the probe graders registered."""
+    grade_py = TEMPLATE_TESTS_DIR / "grade.py"
+    wrapper = tmp_path / "grade_with_probes.py"
+    wrapper.write_text(
+        "import importlib.util, sys\n"
+        f"sys.path.insert(0, {str(Path(__file__).parent)!r})\n"
+        f"spec = importlib.util.spec_from_file_location('grade', {str(grade_py)!r})\n"
+        "grade = importlib.util.module_from_spec(spec)\n"
+        "spec.loader.exec_module(grade)\n"
+        "from test_grade import _probe_graders\n"
+        "grade.GRADER_REGISTRY.update(_probe_graders(grade))\n"
+        "sys.exit(grade.main())\n"
+    )
+    workspace = tmp_path / "workspace"
+    output = tmp_path / "logs"
+    workspace.mkdir()
+    output.mkdir()
+    (workspace / "eval_answer.json").write_text(json.dumps(answer))
+    (output / "reward.txt").write_text("1\n")  # a stale reward must not survive
+    config = tmp_path / "eval_config.json"
+    config.write_text(json.dumps(_probe_config(grader_type, multiple=False)))
+    reference = tmp_path / "reference_answer.json"
+    reference.write_text(json.dumps(PROBE_REFERENCE))
+    proc = subprocess.run(
+        [
+            sys.executable, str(wrapper),
+            "--config", str(config), "--reference", str(reference),
+            "--workspace", str(workspace), "--output-dir", str(output),
+        ],
+        capture_output=True,
+        text=True,
+    )
+    return proc.returncode, output, proc.stderr
+
+
+def test_raising_grader_leaves_no_reward_end_to_end(tmp_path):
+    grade = load_grade_module()
+    code, output, stderr = run_with_probe(tmp_path, "probe_always_raises", {"valid": "answer"})
+    assert code == grade.EXIT_VERIFIER_ERROR
+    assert not (output / "reward.txt").exists() and not (output / "reward.json").exists()
+    report = json.loads((output / "grading.json").read_text())
+    assert report["outcome"] == "verifier_error"
+    assert "trusted grader implementation defect" in report["error"]
+    assert "VERIFIER ERROR, no reward recorded" in stderr
+
+
+def test_answer_that_makes_a_working_grader_raise_is_scored_zero_end_to_end(tmp_path):
+    code, output, _ = run_with_probe(tmp_path, "probe_raises_on_malformed", {"valid": "answer"})
+    assert code == 0
+    assert (output / "reward.txt").read_text().strip() == "0"
+    assert json.loads((output / "grading.json").read_text())["outcome"] == "answer_rejected"
+
+
+def test_missing_reference_answer_is_a_verifier_error(tmp_path):
+    grade = load_grade_module()
+    code, reward, report = run_verifier(
+        tmp_path, qc_config(), {"eval_answer.json": json.dumps(GOOD_QC)}, reference=None
+    )
+    assert (code, reward, report["outcome"]) == (grade.EXIT_VERIFIER_ERROR, None, "verifier_error")

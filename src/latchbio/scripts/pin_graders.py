@@ -1,17 +1,24 @@
 #!/usr/bin/env python3
-"""Maintain ``graders.lock.json``, the hashes of the latch-eval-tools files the tasks rely on.
+"""Maintain the two files that pin what the task verifier runs.
 
-The adapter does not copy LatchBio's graders. It installs the PyPI release
-pinned in ``latchbio.sources`` and records the SHA-256 of the grader modules and
-of the prompt suffix; the task verifier refuses to grade with anything else.
+``graders.lock.json``: the adapter does not copy LatchBio's graders. It installs
+the PyPI release pinned in ``latchbio.sources`` and records the SHA-256 of the
+grader modules and of the prompt files; the task verifier refuses to grade with
+anything else.
+
+``requirements.txt``: what each task's verifier image installs, i.e. that release
+and everything its graders import, every distribution with its hashes. It is the
+export of this adapter's ``uv.lock`` (``uv export --frozen --no-dev
+--no-emit-project``), so the adapter and the verifier images use the same files.
 
     uv run python scripts/pin_graders.py --check
     uv run python scripts/pin_graders.py --check --source /path/to/latch-eval-tools
     uv run python scripts/pin_graders.py --write        # after changing the pinned release
 
-``--check`` compares the installed release with the lock file. With ``--source``
-(a git checkout of latch-eval-tools at the pinned commit) it also compares the
-checkout, which ties the PyPI release to the commit recorded in the lock file.
+``--check`` compares the installed release with the lock file and the committed
+requirements with ``uv.lock``. With ``--source`` (a git checkout of
+latch-eval-tools at the pinned commit) it also compares the checkout, which ties
+the PyPI release to the commit recorded in the lock file.
 """
 
 from __future__ import annotations
@@ -27,7 +34,15 @@ from pathlib import Path
 ADAPTER_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ADAPTER_ROOT / "src"))
 
-from latchbio.graders_release import DATA_INSTRUCTIONS, LOCK_PATH, load_lock, mismatches, package_dir  # noqa: E402
+from latchbio.graders_release import (  # noqa: E402
+    CLAUDE_CODE_HARNESS,
+    DATA_INSTRUCTIONS,
+    LOCK_PATH,
+    REQUIREMENTS_PATH,
+    load_lock,
+    mismatches,
+    package_dir,
+)
 from latchbio.sources import (  # noqa: E402
     LATCH_EVAL_TOOLS_COMMIT,
     LATCH_EVAL_TOOLS_REPO,
@@ -37,9 +52,28 @@ from latchbio.sources import (  # noqa: E402
 NOTE = (
     "SHA-256 of the latch-eval-tools files the Harbor tasks rely on. `files` are the "
     "modules the verifier imports (checked by tests/grade.py before grading); "
-    "`prompt_files` is the prompt suffix the adapter appends to every instruction. "
+    "`prompt_files` are the prompt suffix the adapter appends to every instruction and "
+    "the module that defines the note upstream adds for Claude Code (parity runs only). "
     "Regenerate with scripts/pin_graders.py."
 )
+
+REQUIREMENTS_HEADER = (
+    "# What the verifier image installs (tests/Dockerfile), with the SHA-256 of every\n"
+    "# distribution: latch-eval-tools and what its graders import. Export of the\n"
+    "# adapter's uv.lock; regenerate with scripts/pin_graders.py --write.\n"
+)
+
+
+def requirements() -> str:
+    """The verifier's requirements, exported from the adapter's ``uv.lock``."""
+    export = subprocess.run(
+        ["uv", "export", "--frozen", "--no-dev", "--no-emit-project", "--format", "requirements-txt"],
+        cwd=ADAPTER_ROOT,
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout
+    return REQUIREMENTS_HEADER + export
 
 
 def sha256(path: Path) -> str:
@@ -60,10 +94,12 @@ def write() -> None:
         "upstream_commit": LATCH_EVAL_TOOLS_COMMIT,
         "note": NOTE,
         "files": {path.relative_to(root).as_posix(): sha256(path) for path in modules},
-        "prompt_files": {DATA_INSTRUCTIONS: sha256(root / DATA_INSTRUCTIONS)},
+        "prompt_files": {rel: sha256(root / rel) for rel in (DATA_INSTRUCTIONS, CLAUDE_CODE_HARNESS)},
     }
     LOCK_PATH.write_text(json.dumps(lock, indent=2) + "\n", encoding="utf-8")
     print(f"wrote {LOCK_PATH} for latch-eval-tools {lock['version']} ({len(lock['files'])} modules)")
+    REQUIREMENTS_PATH.write_text(requirements(), encoding="utf-8")
+    print(f"wrote {REQUIREMENTS_PATH}")
 
 
 def check(source: Path | None) -> int:
@@ -77,6 +113,10 @@ def check(source: Path | None) -> int:
     problems += [f"installed file differs from the lock: {rel}" for rel in mismatches(files)]
     on_disk = {path.relative_to(package_dir()).as_posix() for path in (package_dir() / "graders").glob("*.py")}
     problems += [f"grader module not in the lock: {rel}" for rel in sorted(on_disk - set(lock["files"]))]
+    if not REQUIREMENTS_PATH.is_file() or REQUIREMENTS_PATH.read_text(encoding="utf-8") != requirements():
+        problems.append(f"{REQUIREMENTS_PATH.name} is not the export of uv.lock (run --write)")
+    elif f"latch-eval-tools=={lock['version']} " not in REQUIREMENTS_PATH.read_text(encoding="utf-8"):
+        problems.append(f"{REQUIREMENTS_PATH.name} does not pin latch-eval-tools {lock['version']}")
     if source is not None:
         head = subprocess.run(
             ["git", "rev-parse", "HEAD"], cwd=source, check=True, capture_output=True, text=True
@@ -90,6 +130,7 @@ def check(source: Path | None) -> int:
     if not problems:
         scope = "installed release and the upstream checkout" if source else "installed release"
         print(f"OK: {len(files)} files of latch-eval-tools {lock['version']} match the lock ({scope})")
+        print(f"OK: {REQUIREMENTS_PATH.name} is the export of uv.lock")
     return 1 if problems else 0
 
 
@@ -97,7 +138,9 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--check", action="store_true", help="Verify the installed release against the lock")
-    mode.add_argument("--write", action="store_true", help="Rewrite the lock from the installed release")
+    mode.add_argument(
+        "--write", action="store_true", help="Rewrite the lock and requirements.txt from the installed release"
+    )
     parser.add_argument("--source", type=Path, default=None, help="Also verify a checkout of latch-eval-tools")
     args = parser.parse_args()
     if args.write:

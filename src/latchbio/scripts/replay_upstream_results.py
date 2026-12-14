@@ -31,7 +31,7 @@ from typing import Any
 ADAPTER_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ADAPTER_ROOT / "src"))
 
-from latchbio.oracle import load_grade_module  # noqa: E402
+from latchbio.oracle import load_grade_module, synthesize_oracle_answer  # noqa: E402
 from latchbio.sources import BENCHMARKS_BY_KEY  # noqa: E402
 from latchbio.upstream import ensure_checkout, load_evals  # noqa: E402
 
@@ -83,7 +83,9 @@ def replay(upstream_root: Path) -> dict[str, Any]:
                 except json.JSONDecodeError:
                     answer = None
 
-            report = grade.grade_answer(eval_config, answer)
+            # The reference answer is the control that tells a grader which raises on
+            # this answer from a grader that does not work (see tests/grade.py).
+            report = grade.grade_answer(eval_config, answer, synthesize_oracle_answer(eval_config))
             # Upstream counts an ungraded evaluation (passed is None) as not passed.
             upstream_passed = result.get("passed") is True
 

@@ -17,12 +17,13 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 # Harness + grader implementation the adapter mirrors (graders, prompt suffix,
-# answer-file protocol). The adapter and every task image install this PyPI
-# release; see latchbio.graders_release.
+# answer-file protocol). The adapter and every task's verifier image install this
+# PyPI release; see latchbio.graders_release.
 LATCH_EVAL_TOOLS_REPO = "https://github.com/latchbio/latch-eval-tools"
 LATCH_EVAL_TOOLS_COMMIT = "0d7983126cbc6e298b9865de32b1f0d988aee1a5"
 LATCH_EVAL_TOOLS_VERSION = "0.4.54"
-# SHA-256 of latch_eval_tools-0.4.54-py3-none-any.whl on PyPI (also in uv.lock).
+# SHA-256 of latch_eval_tools-0.4.54-py3-none-any.whl on PyPI (also in uv.lock and
+# in task-template/tests/requirements.txt, which the verifier image installs).
 LATCH_EVAL_TOOLS_WHEEL_SHA256 = "41ac5b8c75b73a990b8672c07d528b2e9a2efe8e929e4c0de40a09340008587a"
 
 # Agent container published by LatchBio (latch-eval-tools/agent_env/Dockerfile).
@@ -34,6 +35,15 @@ AGENT_IMAGE_DIGEST = (
     "sha256:552728033c6c32d99094e848d8fb831cddc52c17ab6b10badaebe0aa301baf7c"
 )
 AGENT_IMAGE = f"{AGENT_IMAGE_REPOSITORY}@{AGENT_IMAGE_DIGEST}"
+
+# Base image of the verifier container (task-template/tests/Dockerfile): the
+# official Python image, pinned to the multi-platform index digest of
+# python:3.12-slim-bookworm (Python 3.12.16, 2026-11-24). The agent never runs in
+# this image; it holds only the graders.
+VERIFIER_IMAGE = (
+    "python:3.12-slim-bookworm"
+    "@sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64"
+)
 
 # Registry organisation and attribution fallback.
 ORG = "latchbio"

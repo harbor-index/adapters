@@ -122,7 +122,14 @@ def synthesize_oracle_answer(eval_config: dict[str, Any]) -> dict[str, Any]:
     for spec in specs:
         _apply_grader(answer, spec)
 
-    report = load_grade_module().grade_answer(eval_config, answer)
+    grade = load_grade_module()
+    try:
+        # The candidate is its own control: a grader that raises on it is an error.
+        report = grade.grade_answer(eval_config, answer, reference=answer)
+    except grade.VerifierError as exc:
+        raise OracleError(
+            f"Synthesised oracle answer for {eval_config.get('id')!r} cannot be graded: {exc}"
+        ) from exc
     if not report["passed"]:
         reasons = "\n".join(
             str(entry.get("reasoning", "")) for entry in report["grader_results"]

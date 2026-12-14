@@ -49,7 +49,7 @@
           "None"
         ],
         "parity_costs": "~$550",
-        "notes": "Parity ran on all 44 tasks (4 vCPU / 32 GB / 6 h), three runs per side: original 40.91 ± 2.27, Harbor 38.64 ± 1.31. parity_costs is what the 44-task experiment would cost at API list prices (as reported by Claude Code); the runs were billed to a Claude subscription. A reduced-resource replication on the 38 small-data tasks (6 GiB / 30 min) also matches and is described in the README (about $430 at list prices). Input data (37.8 GiB) is downloaded from a pinned Hugging Face mirror at image build time. The graders are the latch-eval-tools 0.4.54 release installed in each task image; no upstream grader code is copied into the adapter or the tasks."
+        "notes": "Parity ran on all 44 tasks (4 vCPU / 32 GB / 6 h), three runs per side: original 40.91 ± 2.27, Harbor 38.64 ± 1.31. parity_costs is what the 44-task experiment would cost at API list prices (as reported by Claude Code); the runs were billed to a Claude subscription. A reduced-resource replication on the 38 small-data tasks (6 GiB / 30 min) also matches and is described in the README (about $430 at list prices). Input data (37.8 GiB) is downloaded from a pinned Hugging Face mirror at image build time. The graders are the latch-eval-tools 0.4.54 release installed in each task's verifier image, which runs separately from the agent's container; no upstream grader code is copied into the adapter or the tasks."
       }
     ]
   }

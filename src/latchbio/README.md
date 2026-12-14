@@ -36,16 +36,16 @@ Main adaptation choices:
   instructions, which is the prompt upstream gives its CLI agents. For Claude Code only, upstream appends one more
   sentence; see [Notes & Caveats](#notes--caveats).
 - **No grading changes.** The verifier runs LatchBio's own graders, from the
-  [latch-eval-tools](https://github.com/latchbio/latch-eval-tools) 0.4.54 release installed in every task image,
-  on the same answer file the upstream harness reads.
+  [latch-eval-tools](https://github.com/latchbio/latch-eval-tools) 0.4.54 release, on the same answer file the
+  upstream harness reads. It runs in its own container, which the agent never has access to.
 - **Same environment.** Tasks run in the agent container LatchBio publishes for these benchmarks, pinned by digest,
   with the evaluation data at the same paths.
 
 Licensing: scBench, SpatialBench and VariantBench are Apache-2.0. MetagenomicsBench states Apache-2.0 in its README
 but ships no license file, and TxBench-PP ships neither a license file nor a license statement. latch-eval-tools
 (harness and graders) is published on GitHub and PyPI as "© LatchBio LLC. All rights reserved.", so this adapter
-contains none of its code: tasks install the PyPI release. Evaluation data is redistributed unmodified through a
-public mirror. See [Notes & Caveats](#notes--caveats) for what is redistributed.
+contains none of its code: each task's verifier image installs the PyPI release. Evaluation data is redistributed
+unmodified through a public mirror. See [Notes & Caveats](#notes--caveats) for what is redistributed.
 
 ## What is LatchBio Benchmarks?
 
@@ -71,15 +71,29 @@ RAM, 100 GB storage and a 6 hour task timeout.
 - **Pinned upstream sources.** Eval definitions are fetched from the five upstream repositories at fixed commits
   (`src/latchbio/sources.py`) with a sparse, blob-filtered checkout, so the large published trajectories are not
   downloaded. Regeneration is deterministic.
-- **Upstream graders, unmodified and not copied.** Every task image installs latch-eval-tools 0.4.54 from PyPI into
-  the verifier's own virtualenv (without the agent-harness dependencies), and the verifier imports only its
-  `graders` subpackage. `tests/graders.lock.json` records the SHA-256 of each grader module (the same files as
-  commit `0d79831`); `tests/grade.py` checks them before grading and fails closed on any difference.
-  `scripts/pin_graders.py --check` and the test suite verify the lock.
+- **Upstream graders, unmodified and not copied.** Each task's verifier image (`tests/Dockerfile`) installs
+  latch-eval-tools 0.4.54 from PyPI without the agent-harness dependencies, and the verifier imports only its
+  `graders` subpackage. `tests/requirements.txt` pins that release and everything the graders import, each
+  distribution with its SHA-256 (the export of the adapter's `uv.lock`), and the image is built with
+  `--require-hashes`. `tests/graders.lock.json` records the SHA-256 of each grader module (the same files as commit
+  `0d79831`); `tests/grade.py` checks them when the image is built and again before grading, and grades nothing on
+  any difference. `scripts/pin_graders.py --check` and the test suite verify both files.
+- **Verifier isolated from the agent.** Tasks set `[verifier] environment_mode = "separate"`: Harbor starts the
+  verifier's container after the agent has finished and copies in only the agent's answer file (declared under
+  `artifacts` in `task.toml`). The agent's container holds no grader, grader config or verifier interpreter, and
+  nothing in it names the benchmark. The answer is read as data: it must be a regular file of at most 64 MiB.
 - **Same answer protocol.** The verifier (`tests/grade.py`) mirrors upstream's `EvalRunner`: it reads
-  `/workspace/analysis_output.json` or `/workspace/eval_answer.json` (upstream's lookup order), treats a missing,
-  unparseable or `null` answer as not passed, and treats a grader exception as a fail. Reward is 1 if the
-  evaluation passed, else 0.
+  `/workspace/analysis_output.json` or `/workspace/eval_answer.json` (upstream's lookup order) and treats a missing,
+  unparseable or `null` answer as not passed. Reward is 1 if the evaluation passed, else 0.
+- **A verifier failure is not a score.** A reward is written only when the answer was judged. Upstream records any
+  grader exception as a failed evaluation ("malformed agent output"). Here a grader that raises on the answer is
+  then run on the task's reference answer (`tests/reference_answer.json`, the answer the oracle submits): if the
+  reference passes, the grader works and the answer is scored 0 (`answer_rejected` in `grading.json`); if not, the
+  grader is at fault. A faulty grader, graders that are not the pinned release, a broken config and a missing
+  interpreter all end the same way: no reward file, non-zero exit, and Harbor reports a verifier error for the
+  trial instead of an incorrect answer. The image build runs the same reference check, so a grader that does not
+  work in the image stops the build. The original-side runner applies the same rule and lists such attempts under
+  `harness_errors`. No answer in the parity runs made a grader raise, on either side.
 - **Pinned, verified input data.** Every input file is pinned by size and SHA-256 in
   `src/latchbio/data_manifest.json` (98 Latch Data nodes, 37.8 GiB). Task images download their files from a public
   mirror at build time and verify them, so no Latch account is needed to run the tasks. The data can also be pulled
@@ -104,17 +118,20 @@ latchbio/
 │   ├── task.toml                     # Name, authors, upstream provenance, resources, timeouts
 │   ├── instruction.md                # Upstream task text + upstream data instructions
 │   ├── environment/
-│   │   ├── Dockerfile                # LatchBio agent image (pinned digest) + data + verifier venv (graders)
+│   │   ├── Dockerfile                # LatchBio agent image (pinned digest) + data; nothing for grading
 │   │   ├── data_manifest.json        # Files for this eval: path, size, SHA-256, mirror URL
 │   │   └── fetch_data.py             # Downloads and verifies the files at build time
 │   ├── solution/
 │   │   ├── solve.sh                  # Writes the reference answer to /workspace/eval_answer.json
 │   │   ├── eval_answer.json          # Reference answer derived from the grader's ground truth
 │   │   └── upstream_notes.md         # Upstream's notes on how the ground truth was derived (when published)
-│   └── tests/
-│       ├── test.sh                   # Runs grade.py, writes /logs/verifier/reward.txt
-│       ├── grade.py                  # Mirrors upstream's answer loading and grading
+│   └── tests/                        # Build context of the verifier's own container
+│       ├── Dockerfile                # Verifier image: Python (pinned digest) + graders, hash-checked
+│       ├── requirements.txt          # latch-eval-tools and what its graders import, with SHA-256 hashes
+│       ├── test.sh                   # Runs grade.py; no reward file if the verifier itself fails
+│       ├── grade.py                  # Mirrors upstream's answer loading and grading, writes the reward
 │       ├── eval_config.json          # Upstream grader config (ground truth, tolerances) + provenance
+│       ├── reference_answer.json     # Same as solution/eval_answer.json: the control the graders must pass
 │       └── graders.lock.json         # SHA-256 of the upstream grader modules the verifier may use
 ├── spatialbench__.../
 ├── variantbench__.../
@@ -151,7 +168,7 @@ src/latchbio/
         ├── instruction.md
         ├── environment/{Dockerfile,fetch_data.py}
         ├── solution/solve.sh
-        └── tests/{test.sh,grade.py,graders.lock.json}
+        └── tests/{Dockerfile,requirements.txt,test.sh,grade.py,graders.lock.json}
 ```
 
 ## Run Evaluation / Harness
@@ -275,7 +292,7 @@ up with isolated repeats.
 | Agent | Claude Code 2.1.174, preinstalled in the agent image | same binary (`version: "2.1.174"`) |
 | CLI flags | `--effort max --thinking-display summarized`, permissions bypassed, prompt on stdin | same (`reasoning_effort`, `thinking_display`, `bypassPermissions`) |
 | Model | `claude-haiku-5-5` | `anthropic/claude-haiku-5-5` |
-| Prompt | task + data instructions + Claude Code background-process note | `instruction.md` + `parity/claude_code_background_note.md` (byte-identical result) |
+| Prompt | task + data instructions + Claude Code background-process note | `instruction.md` + the note written by `parity/write_claude_code_note.py` (byte-identical result) |
 | Image | `benchmark_agent@sha256:5527…baf7c` | same image as the Dockerfile base |
 | Data | downloaded from Latch, mounted at `/workspace/data` | same files (SHA-256 verified) from the mirror, at `/workspace/data` |
 | Limits | 4 CPUs, 32 GiB memory (swap allowance of the same size), 21600 s, `BASH_*_TIMEOUT_MS=21600000` | same (task defaults, `override_timeout_sec`, agent env) |
@@ -315,10 +332,28 @@ cannot be reached (results that used the fallback carry `latch_name_from_manifes
 Harbor side. Container memory was sampled about every 12 seconds; the two sides together peaked at 35 GiB of the
 host's 62 GiB.
 
-**Graders used in the runs.** During the parity runs the Harbor tasks carried the grader modules inside `tests/`.
-The tasks now install the same modules from PyPI instead (same SHA-256, checked before grading). Regrading every
-stored answer of both experiments with the current verifier reproduces all 474 recorded verdicts, and the oracle
-was run again on all 44 tasks built from the current Dockerfile.
+**Changes to the tasks since the parity runs.** The parity runs graded inside the agent's container, Harbor's
+default: the grader modules were carried in `tests/`, and the image had a small virtualenv for them at
+`/opt/latchbio-verifier`. Three things changed afterwards. The graders are no longer
+copied into the tasks (they are installed from PyPI, same SHA-256). Following review, grading moved to a
+separate verifier container, and a failure of the verifier itself now leaves the trial without a reward instead
+of scoring it 0 (see [Adapter Features](#adapter-features)). The agent's image is now the upstream image plus the data, with one comment line deleted from
+`/root/Dockerfile` (see [Notes & Caveats](#notes--caveats)). The prompt, agent, model, data, limits and graders are
+the ones the runs used, so the runs were not repeated. What was checked instead:
+
+- Regrading every stored answer of both experiments inside the current verifier image reproduces all 474 recorded
+  verdicts: 210 passed, 264 failed, none where a grader raised and none where the verifier failed. The other 18
+  trials stored no answer and were recorded as not passed. Neither side recorded a harness or verifier error, so
+  the new rule changes no parity score.
+- The oracle passes on all 44 current tasks, and an agent that writes nothing scores 0 on all 44.
+- A simulated hostile agent scores 0. It submits a wrong answer, writes the reward file itself, plants a
+  `/tests/test.sh`, replaces `python3`, `mkdir`, `rm` and `mktemp` on the search path and drops a
+  `sitecustomize.py`. An answer file that is a symbolic link to the real answer still scores 1, as upstream's
+  reader would give it.
+- In the parity transcripts, 2 of the 132 Harbor trials listed `/opt` and saw the directory name
+  `latchbio-verifier`; neither did anything with it. 57 original-side and 40 Harbor trials read
+  `/root/Dockerfile`, which named the harness in one comment line. No web query or URL in any of the 264
+  transcripts names LatchBio, the harness or a benchmark.
 
 **Effort on the two sides** (three runs, as reported by Claude Code):
 
@@ -365,8 +400,11 @@ $219 and $212, excluding timed-out trials, which report none.
 **Supporting evidence (not parity).**
 
 - *Oracle.* The reference answer of every task scores 1.0 in Harbor: 44/44 in one job on the generated dataset with
-  the real mirrored data.
-- *No-op control.* An agent that writes nothing scores 0 (tried on six tasks).
+  the real mirrored data (current tasks, separate verifier).
+- *No-op control.* An agent that writes nothing scores 0 on all 44 tasks.
+- *Verifier-fault control.* With the oracle's correct answer submitted, a task whose verifier image lacks a package
+  the graders import, and one whose image lacks the interpreter, each end with a Harbor error and no reward. A
+  task whose graders do not pass the reference answer does not build its verifier image.
 - *Evaluator replay.* scBench and SpatialBench publish the answers real agents submitted together with the verdicts
   LatchBio's harness recorded. Regrading all 1,041 published answers (22 evals) with the Harbor verifier reproduces
   the recorded verdict in every case (`scripts/replay_upstream_results.py`). This covers `numeric_tolerance`
@@ -385,6 +423,7 @@ uv run --extra parity python parity/run_original.py \
 
 # Harbor side (from the repository root; with a subscription token also set CLAUDE_FORCE_OAUTH=1)
 (cd src/latchbio && uv run latchbio --output-dir ../../datasets/latchbio)
+(cd src/latchbio && uv run python parity/write_claude_code_note.py)   # prompt note for Claude Code
 harbor run -c src/latchbio/parity/run_latchbio_parity.yaml --job-name latchbio-parity-harbor-run1
 
 # Repeat both with run2, run3, then:
@@ -410,7 +449,7 @@ side, generate the tasks with `--split small-data --output-dir ../../datasets/la
 - Parity result files: the shared dataset is over Hugging Face's 1,000,000-file limit and rejects uploads
   ([harbor-framework/adapters#129](https://github.com/harbor-framework/adapters/issues/129)), so until the PR
   above can take files the complete folder is mirrored, in the same `adapters/latchbio/` layout, at
-  https://huggingface.co/datasets/yxjia/latchbio-harbor-parity/tree/0320b704cdf6d338e95c1f7f2beac446fdef2c1a/adapters/latchbio
+  https://huggingface.co/datasets/yxjia/latchbio-harbor-parity/tree/bc717fa3b200a97a0cefa2ec3c506e40bdc29644/adapters/latchbio
 
 ## Notes & Caveats
 
@@ -456,18 +495,24 @@ author's Hugging Face account and can be moved to an organisation account by cha
 **What is redistributed, and under which terms.** Generated tasks contain the upstream prompts and grader configs
 (Apache-2.0 for scBench, SpatialBench and VariantBench; no license file for MetagenomicsBench and TxBench-PP), and
 the mirror holds the input data those repositories point to. From latch-eval-tools ("All rights reserved"), the
-generated instructions contain the data-instructions paragraph the harness appends to every prompt, and
-`parity/claude_code_background_note.md` is the one sentence it appends for Claude Code; both are needed verbatim for
-prompt fidelity. No latch-eval-tools code is in this repository or in the generated tasks.
+generated instructions contain, verbatim, the data-instructions paragraph the harness appends to every prompt
+(903 bytes; needed for prompt fidelity). The adapter reads it from the installed release when it generates tasks.
+The one sentence the harness appends for Claude Code is likewise read from the installed release by
+`parity/write_claude_code_note.py` when a parity run is set up. Neither text, and no latch-eval-tools code, is in
+this repository; the generated tasks contain the data-instructions paragraph and no latch-eval-tools code.
 
 **Environment differences from the upstream harness.**
 
 - Upstream bind-mounts the data read-only at `/workspace/data`; here it is part of the image and writable.
 - Upstream's `benchmark_agent:latest` tag is pinned to the digest it resolved to on 2026-11-21.
 - The base image is linux/amd64 only. On arm64 hosts it runs under emulation, which is slower.
-- A small extra virtualenv (`/opt/latchbio-verifier`: latch-eval-tools, pydantic, anthropic) is added for the
-  verifier. The image build accepts the latch-eval-tools wheel only with its recorded SHA-256, and the verifier
-  checks the grader modules against `graders.lock.json` before importing them, so no other release can be used.
+- Grading happens in a separate container, where upstream grades on the host. Nothing for grading is added to the
+  agent's image.
+- The base image keeps a copy of its own Dockerfile at `/root/Dockerfile`, which agents often read to see what is
+  installed. One comment line in it names the harness the image was built for; the task image deletes that line
+  and leaves the rest of the file as it is.
+- The agent runs as root, as in the upstream image (`harbor lint` reports this as `root-agent`). With the verifier
+  in its own container this no longer bears on scoring.
 - **Memory.** The public harness gives the container the host's memory minus 2 GiB, with no swap: 30 GiB on the
   32 GB machines LatchBio describes (its published results record `memory_limit_bytes` = 30 GiB). Tasks here
   request 32 GB, and Harbor's Docker environment sets no swap limit, which Docker treats as swap equal to memory.
@@ -488,11 +533,16 @@ prompt fidelity. No latch-eval-tools code is in this repository or in the genera
 - The container has network access, as upstream's does, and the ground truth of these public evaluations is on
   GitHub in the upstream repositories. Nothing prevents an agent from looking it up; upstream accepts the same
   exposure for its public subsets.
-- The verifier runs in the agent's container, as Harbor verifiers do by default. The hash check and the isolated
-  interpreter (`python -I`, separate bytecode cache) make sure the pinned graders are used, but an agent with root
-  in that container could still alter the verifier's interpreter or its other packages.
-- Task images install latch-eval-tools 0.4.54 from PyPI. If that release were removed from PyPI, the images would
-  no longer build.
+- Nothing in the agent's container names the benchmark, but the upstream prompt is kept verbatim: it tells the
+  agent to write `/workspace/eval_answer.json`, and 40 of the 44 task texts ask for the answer inside
+  `<EVAL_ANSWER>` tags. An agent can infer that it is being evaluated, not which benchmark this is.
+- The separate verifier needs a Harbor release that supports `[verifier] environment_mode` (task schema 1.3;
+  tested with Harbor 0.27.0, Docker environment). `test.sh` grades nothing and leaves no reward if it finds
+  itself anywhere but in the verifier image, so such a run shows up as verifier errors, not as scores.
+- Whether a grader exception is the answer's fault is decided by one control, the reference answer. A defect that
+  a grader shows only on some other well-formed answer would still be scored 0, as upstream scores it.
+- Verifier images install latch-eval-tools 0.4.54 and its pinned dependencies from PyPI. If one of those releases
+  were removed from PyPI, the images would no longer build.
 - The oracle writes the ground truth; it does not show that a task is solvable from the data. Across all parity
   trials, 18 of the 44 tasks were never passed by Claude Code with claude-haiku-5-5 on either side.
 
@@ -513,7 +563,8 @@ contains no eval files (they are fetched at generation time); generated tasks ke
 ## Installation / Prerequisites
 
 - Docker (able to run linux/amd64 images) or a cloud environment supported by Harbor
-- Harbor CLI: `uv tool install harbor` (developed and tested with Harbor 0.27.0)
+- Harbor CLI: `uv tool install harbor` (developed and tested with Harbor 0.27.0; the tasks need a release that
+  supports a separate verifier environment)
 - Python 3.12+ and [uv](https://docs.astral.sh/uv/)
 - `git` (the adapter fetches the upstream repositories)
 
@@ -546,11 +597,18 @@ Agents need their usual credentials, for example `ANTHROPIC_API_KEY` for Claude 
   or drop the flag.
 - **Reward 0 with "no answer file found".** The agent did not write `/workspace/eval_answer.json`. See
   `verifier/grading.json` in the trial directory for the grader's reasoning.
-- **Reward 0 with "is not the pinned release" in `verifier/test-stdout.txt`.** The grader modules in the image
-  differ from `tests/graders.lock.json`: the image and the task files come from different adapter versions, or
-  something modified `/opt/latchbio-verifier` during the run. Regenerate the task and rebuild the image.
-- **Image build fails with a hash mismatch for latch-eval-tools.** The package index served a different file than
-  the one pinned in `src/latchbio/sources.py`. Do not bypass it; check the index and report it.
+- **Trial error with no reward, "VERIFIER ERROR" in `verifier/test-stdout.txt`.** The verifier failed and judged
+  nothing; `verifier/grading.json` (`"outcome": "verifier_error"`) says why when `grade.py` got to run. With "not in
+  the verifier image", the task was run with a Harbor release that does not start a separate verifier environment:
+  use a current release (tested with 0.27.0).
+- **Verifier image build fails in the self-check ("reference answer does not pass").** The graders installed in
+  the image do not pass the task's own reference answer. Regenerate the task; if it persists, the pinned release
+  does not behave as it did when the task was generated, which is worth reporting.
+- **Verifier image build fails in the self-check ("is not the pinned release").** The installed grader modules
+  differ from `tests/graders.lock.json`: `requirements.txt` and the lock come from different adapter versions.
+  Regenerate the task.
+- **Verifier image build fails with a hash mismatch.** The package index served a different file than the one
+  pinned in `tests/requirements.txt`. Do not bypass it; check the index and report it.
 
 ## Citation
 

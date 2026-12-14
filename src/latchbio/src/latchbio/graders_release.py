@@ -3,17 +3,19 @@
 LatchBio publishes its graders and the data instructions it appends to every
 prompt in the ``latch-eval-tools`` package. The adapter does not copy either
 into this repository. It depends on the PyPI release pinned in
-``latchbio.sources`` and reads both from the installed package; every task image
-installs the same release for its verifier.
+``latchbio.sources`` and reads both from the installed package; every task's
+verifier image installs the same release (``task-template/tests/requirements.txt``,
+the hashed export of this adapter's ``uv.lock``).
 
 ``task-template/tests/graders.lock.json`` records the SHA-256 of each file the
 adapter relies on. The verifier checks the grader files against it before
-grading, and :func:`data_instructions` checks the prompt suffix, so a different
+grading, and :func:`data_instructions` checks the prompt files, so a different
 release can never be used silently.
 """
 
 from __future__ import annotations
 
+import ast
 import hashlib
 import importlib.util
 import json
@@ -23,7 +25,10 @@ from pathlib import Path
 from typing import Any
 
 LOCK_PATH = Path(__file__).parent / "task-template" / "tests" / "graders.lock.json"
+REQUIREMENTS_PATH = LOCK_PATH.parent / "requirements.txt"
 DATA_INSTRUCTIONS = "prompts/data_instructions.md"
+# Module that defines the sentence upstream appends to the prompt for Claude Code.
+CLAUDE_CODE_HARNESS = "harness/claudecode.py"
 
 
 class GradersReleaseError(RuntimeError):
@@ -77,3 +82,26 @@ def data_instructions() -> str:
             f"pinned release {lock['version']}."
         )
     return (package_dir() / DATA_INSTRUCTIONS).read_text(encoding="utf-8")
+
+
+def claude_code_background_note() -> str:
+    """The sentence upstream appends to the prompt for Claude Code only.
+
+    ``BACKGROUND_PROCESS_NOTE`` in ``latch_eval_tools.harness.claudecode``, read
+    from the installed release's source without importing the harness (which
+    needs the ``parity`` extra). Used only by the parity configuration.
+    """
+    lock = load_lock()
+    if mismatches({CLAUDE_CODE_HARNESS: lock["prompt_files"][CLAUDE_CODE_HARNESS]}):
+        raise GradersReleaseError(
+            f"{CLAUDE_CODE_HARNESS} of the installed latch-eval-tools differs from the "
+            f"pinned release {lock['version']}."
+        )
+    tree = ast.parse((package_dir() / CLAUDE_CODE_HARNESS).read_text(encoding="utf-8"))
+    for node in tree.body:
+        if isinstance(node, ast.Assign) and any(
+            isinstance(target, ast.Name) and target.id == "BACKGROUND_PROCESS_NOTE"
+            for target in node.targets
+        ):
+            return ast.literal_eval(node.value)
+    raise GradersReleaseError(f"BACKGROUND_PROCESS_NOTE not found in {CLAUDE_CODE_HARNESS}")
