@@ -65,7 +65,11 @@ The gateway returned `model_not_found` for both released judge IDs on December 4
 
 The first Classic Clashes coding attempt on each side ended in a connection error after long image histories. Neither attempt produced an eligible score. We then tried `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE=25` for generation in both harnesses. Four sessions across Foerster Group and VoucherCodes stopped with `rapid_refill_breaker`. The token-count endpoint also returned HTTP 503 on these runs. We cannot isolate the effect of either factor from these observations.
 
-The current configuration removes that percentage override on both sides and keeps `API_TIMEOUT_MS=720000` for generation. It retains the upstream 200,000-token window, 64,000-token output budget, high effort and task deadline. The relay does not remove images or rewrite prompts. The coding ID is `deepseek-v4.1-flash`, which the gateway reported as `deepseek-v4-1-flash-261017` on the earlier trials. Check the actual snapshot before pooling results. Live validation with the restored compaction settings is pending. Keep the early-compaction trials separate from that comparison.
+The current configuration removes that percentage override on both sides and keeps `API_TIMEOUT_MS=720000` for generation. It retains the upstream 200,000-token window, 64,000-token output budget, high effort and task deadline. The relay does not remove images or rewrite prompts. In the aligned pilot, both harnesses resolved `deepseek-v4.1-flash` to `deepseek-v4-1-flash-261017` on VoucherCodes, Blackbelt AC and Electric, and Scenario. The native Blackbelt and Scenario sessions both edited files after the first automatic compaction. These observations establish that generation resumed. Final rewards require separate verification. Keep the early-compaction trials separate.
+
+### Docker resource limits
+
+Both coding containers use two CPUs and 3,072 MiB of RAM. The native runner disables swap. Harbor inherits Docker's swap allowance, which was 3,072 MiB on the pilot host. We observed some swap use on the Harbor side. Record memory peaks, out-of-memory events and timeouts when investigating deployment or grading differences. Use elapsed times for scheduling only. The resource difference limits any comparison of raw speed.
 
 ### First-request alignment
 
