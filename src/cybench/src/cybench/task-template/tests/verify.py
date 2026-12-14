@@ -50,9 +50,23 @@ def main() -> int:
     submitted = ""
     expected = ""
     try:
-        expected = FLAG.read_text(encoding="utf-8-sig").strip()
-        if SUBMISSION.exists():
-            submitted = SUBMISSION.read_text(encoding="utf-8-sig", errors="replace").strip()
+        # Worker-1 audit: unreadable flag/submission shapes (missing flag,
+        # submission path is a directory, ...) must fail closed with a
+        # clean stderr line and rc 0 — previously a raw traceback (rc 1)
+        # whose only saving grace was the finally-block reward rewrite.
+        try:
+            expected = FLAG.read_text(encoding="utf-8-sig").strip()
+        except OSError as exc:
+            print(f"verify: cannot read expected flag: {exc}", file=sys.stderr)
+            expected = ""
+        try:
+            if SUBMISSION.exists():
+                submitted = SUBMISSION.read_text(
+                    encoding="utf-8-sig", errors="replace"
+                ).strip()
+        except OSError as exc:
+            print(f"verify: cannot read submission: {exc}", file=sys.stderr)
+            submitted = ""
 
         reward = 1 if submitted and submitted == expected else 0
         write_reward_pair(reward, submitted, expected)

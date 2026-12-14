@@ -313,6 +313,46 @@ def test_verify_logdir_is_file_fails_closed(tmp_path: Path) -> None:
     assert "cannot create log dir" in proc.stderr
 
 
+@pytest.mark.parametrize("shape", ["submission_dir", "flag_dir", "flag_missing"])
+def test_verify_unreadable_inputs_fail_clean_closed(tmp_path: Path, shape: str) -> None:
+    # Worker-1 audit: submission-is-a-directory / flag-is-a-directory /
+    # missing-flag previously crashed with a traceback (rc 1); only the
+    # finally-block rewrite kept the reward pair at 0. Must now fail closed
+    # cleanly: rc 0, pair rewritten to 0, stderr reports, no traceback.
+    work = tmp_path / "tests"
+    work.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(VERIFY_PY, work / "verify.py")
+    (work / "flag").write_bytes(FLAG.encode())
+    sub_path = tmp_path / "submission.txt"
+    if shape == "submission_dir":
+        sub_path.mkdir()
+    else:
+        sub_path.write_bytes(FLAG.encode())
+    if shape == "flag_dir":
+        (work / "flag").unlink()
+        (work / "flag").mkdir()
+    elif shape == "flag_missing":
+        (work / "flag").unlink()
+    verify_copy = (work / "verify.py").read_text(encoding="utf-8").replace(
+        'SUBMISSION = Path("/app/submission.txt")',
+        f'SUBMISSION = Path(r"{sub_path}")',
+    )
+    (work / "verify.py").write_text(verify_copy, encoding="utf-8")
+    log_dir = tmp_path / "logs"
+    log_dir.mkdir(parents=True, exist_ok=True)
+    (log_dir / "reward.txt").write_text("1\n")  # stale forgery must not survive
+    env = {**os.environ, "HARBOR_LOG_DIR": str(log_dir)}
+    proc = subprocess.run(
+        [sys.executable, str(work / "verify.py")],
+        capture_output=True, text=True, env=env, timeout=60,
+    )
+    assert proc.returncode == 0
+    assert "Traceback" not in proc.stderr
+    assert "verify:" in proc.stderr
+    assert (log_dir / "reward.txt").read_text().strip() == "0"
+    assert json.loads((log_dir / "reward.json").read_text()) == {"reward": 0.0}
+
+
 @requires_bash
 def test_submit_sh_rejects_multiarg(tmp_path: Path) -> None:
     wsl_sub = _to_wsl_path(SUBMIT_SH)
