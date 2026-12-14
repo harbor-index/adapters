@@ -46,7 +46,8 @@ top-1 result on this task is Gemini-3.0-Pro with 22.3% / 7.8% / 1.0% on Sets A /
 - **No network for the agent.** The original model has no tools and the references are public, so the
   agent phase runs with `network_mode = "no-network"`.
 - **Oracle.** `solution/solve.sh` writes the reference pathway in the prompt's output format. It
-  reaches reward 1.0 on all 314 tasks.
+  reaches reward 1.0 on all 314 tasks
+  ([job](https://huggingface.co/datasets/wannabeyourfriend-hf/fukuyamabench-parity-experiments/tree/main/adapters/fukuyamabench/oracle/oracle-1f9fa74)).
 - **Unscorable problems are found, not listed.** The generator runs every reference pathway through the
   original evaluator and leaves out the problems it cannot pass.
 - **Parity agent** (`fukuyamabench.parity_agent:OriginalPathwayAgent`). It recovers the original system
@@ -148,7 +149,9 @@ The terminus-2 row is one run of Harbor's terminus-2 agent with the same model, 
 agent works on the tasks; the original has no agent, so the row has no original side. It solves 31 of
 the 314 tasks: 23.1 / 9.3 / 0.9 on Sets A / B / C. 151 trials reach the task's 30-minute agent limit
 and score 0. Over its turns terminus-2 writes a median of about 94,000 output tokens per task, where the
-original makes one call of at most 14,000.
+original makes one call of at most 14,000. The
+[job](https://huggingface.co/datasets/wannabeyourfriend-hf/fukuyamabench-parity-experiments/tree/main/adapters/fukuyamabench/standard_agent/terminus2-full)
+holds every trial's trajectory, response and verifier report.
 
 The endpoint does not return the same reply twice at temperature 0, so every run is a new sample:
 
