@@ -2,9 +2,9 @@
 
 ## Overview
 
-**WIP / draft.** This adapter targets all **193 Vision2Web projects**: 100 static pages, 66 interactive frontends and 27 full-stack websites. One project becomes one Harbor task; its workflows are internal verification steps.
+**Draft.** Each Vision2Web project becomes one Harbor task. Its workflows are internal verification steps. Harbor 0.28.0 parsed [all 193 generated tasks](validation/all-193.json), covering 100 static pages, 66 interactive frontends and 27 full-stack websites.
 
-The generator, task templates, ARM browser environment and two-judge entrypoint are implemented. Three real projects have been generated locally. Deployment and screenshot checks use no models; **oracle scores, live judge validation and model parity are pending**.
+We replayed [three fixed websites](validation/paired-runs.md#reference-checks) on both harnesses with live judges. The separate [coding-agent pilot](#comparison-with-original-benchmark-parity) is in progress. Full oracle acceptance and the three-round parity comparison remain open.
 
 Sources: [benchmark](https://github.com/zai-org/Vision2Web/tree/d80a4a3d0ea7326541ad87314294269a633789e4), [task data](https://huggingface.co/datasets/zai-org/Vision2Web/tree/8f03299d92b9bd852e93852d0c21e8a4848ab661), [paper](https://arxiv.org/abs/2603.26648).
 
@@ -52,14 +52,14 @@ Within each level, upstream pools per-prototype visual scores and scored functio
 ## Adapter Features
 
 - Pinned 193-project catalog, dataset archive SHA-256 checks and upstream Python-file hashes.
-- Stable task names, full/level/pilot selections and required CLI selectors.
+- Stable task names and fixed selections for reference replays, the coding pilot and the parity comparison.
 - Byte-identical upstream coding instructions. Workflows and trusted prototypes stay in the separate verifier.
 - Original functional prompt generation, VLM comparison and result analysis are reused from the verified upstream snapshot.
 - ARM64 uses Playwright Chromium; amd64 retains the upstream Google Chrome installation.
 - Optional reference candidates are evaluated normally; there is no oracle reward shortcut.
 - Explicit model-grading opt-in. Capture-only mode writes diagnostics and **no reward**.
 
-The verifier adapts container-local execution and output paths. Websites run as an unprivileged user without judge credentials; GUI/VLM processes and evidence use protected verifier paths. These runtime changes must also be used on the original side of the proposed parity baseline.
+The website runs as an unprivileged user without judge credentials. The verifier keeps judge outputs separate from the submission. The [original runner](tools/run_original.py) uses the same site user and judge working directory for the coding comparison.
 
 ## Generated Task Structure
 
@@ -90,27 +90,28 @@ Missing reference candidates fail explicitly. A supplied candidate is not automa
 
 **Registry publication is pending.** After registration, the intended dataset name is `zai-org/vision2web`. Use local paths for this draft.
 
-From the repository root, build the runtime once:
+From `src/vision2web`, build the shared Docker image once. Use separate Python environments for the adapter, Harbor 0.28.0 and the upstream benchmark as described in [runtime setup](validation/paired-runs.md#running-the-comparison).
 
 ```bash
-docker build -t vision2web-sandbox:d80a4a3-arm64-browser -f src/vision2web/docker/Dockerfile src/vision2web/docker
-harbor run -c src/vision2web/run_vision2web.yaml
+docker build -t vision2web-sandbox:d80a4a3-arm64-browser -f docker/Dockerfile docker
 ```
 
-The reference YAML defaults to the oracle agent. Oracle runs still invoke the real judge pipeline and need reviewed references plus API access.
+The [reference YAML](run_vision2web.yaml) runs the oracle agent on `datasets/vision2web`. Generate that directory with `--reference-dir` first. Each selected project needs a runnable website. The oracle copies the candidate into the workspace and the verifier scores it with the real judges.
 
-Before an approved model run, set `VISION2WEB_ENABLE_MODEL_GRADING=1` and provide:
+Provide `VISION2WEB_VISUAL_API_KEY` and `VISION2WEB_VISUAL_BASE_URL` at every level. Use an OpenAI-compatible endpoint including `/v1`. For L2 and L3, provide `VISION2WEB_FUNCTIONAL_API_KEY` and an Anthropic-compatible `VISION2WEB_FUNCTIONAL_BASE_URL` on both harnesses. Keep credentials in runtime environment variables.
 
-- `VISION2WEB_FUNCTIONAL_API_KEY`, optionally `VISION2WEB_FUNCTIONAL_BASE_URL`; required for L2/L3.
-- `VISION2WEB_VISUAL_API_KEY` and `VISION2WEB_VISUAL_BASE_URL`; required for all levels.
-- Optional `VISION2WEB_FUNCTIONAL_MODEL` / `VISION2WEB_VISUAL_MODEL` overrides agreed with the team.
+To reproduce the recorded judge choices, explicitly override the released model IDs. After [staging the references](#usage-create-task-directories), run this command from the adapter directory. It makes paid judge calls for every task in the directory.
 
-A Gemini model name needs an appropriate OpenAI-compatible endpoint; the name alone does not configure one. Keep keys in runtime environment variables, never committed files.
+```bash
+export VISION2WEB_ENABLE_MODEL_GRADING=1
+export VISION2WEB_FUNCTIONAL_MODEL=claude-sonnet-4-6
+export VISION2WEB_VISUAL_MODEL=gemini-3.1-pro-preview
+harbor run -c run_vision2web.yaml
+```
 
 For a no-model deployment/capture diagnostic of a generated task with a candidate:
 
 ```bash
-cd src/vision2web
 uv run python tools/capture.py /path/to/generated/task --output-dir /tmp/vision2web-capture
 ```
 
@@ -118,60 +119,61 @@ This captures only initial visual nodes that do not require GUI actions. It does
 
 ## Usage: Create Task Directories
 
+Start at the repository root. Set `DATA`, `UPSTREAM` and `TASKS` to absolute paths for the dataset, pinned checkout and generated tasks. Use a case-sensitive filesystem for both the extracted data and the generated tasks. Home Instead includes two assets whose names differ only by case. The full download is about 4.11 GB compressed.
+
 ```bash
 cd src/vision2web
-uv sync --group dev
+uv sync --frozen --group dev
 uv run vision2web --list
-uv run vision2web --download --output-dir ../../datasets/vision2web
+uv run vision2web --download --dataset-dir "$DATA" --upstream-dir "$UPSTREAM" --output-dir "$TASKS"
 ```
 
-The full archives total about 4.11 GB compressed. Parquet previews alone are insufficient. To use an existing extracted dataset and checkout:
+The command generates all 193 tasks without reference solutions. With an existing checkout and dataset, omit `--download`. To stage the three public references for the oracle YAML, use fresh output directories in the adapter directory.
 
 ```bash
-uv run vision2web --dataset-dir /path/to/datasets --upstream-dir /path/to/Vision2Web --split pilot --output-dir /tmp/vision2web-pilot
+uv run python tools/fetch_references.py --split references --output-dir candidates
+uv run vision2web --split references --dataset-dir "$DATA" --upstream-dir "$UPSTREAM" \
+  --reference-dir candidates --memory-mb 3072 --output-dir datasets/vision2web
 ```
 
-Inputs must be arranged as `<dataset-dir>/<webpage|frontend|website>/<task>/`. `--reference-dir` accepts candidate exports using the same layout. Other flags: `--task-ids`, `--limit`, `--overwrite`, `--split full|webpage|frontend|website|pilot`, `--runtime-image` and `--memory-mb`.
+Inputs and reference exports use the layout `<root>/<webpage|frontend|website>/<task>/`. For all 193 candidates, change both `--split references` arguments to `--split full`. Use `--list` with any selection to inspect IDs without generating tasks.
 
-The pilot is RecipeCloud, Anomali and Film Movement, selected before judging. Full delivery remains 193 tasks. Generation has been exercised on these three real projects; complete archive download/full-generation validation is pending.
+| `--split` | L1 / L2 / L3 | Purpose |
+|---|---|---|
+| `full` (default) | 100 / 66 / 27 | All tasks. Use `webpage`, `frontend` or `website` for one level. |
+| `references` | 1 / 1 / 1 | Replay RecipeCloud, Anomali and Film Movement. |
+| `pilot` | 2 / 2 / 1 | Start the first coding round with five pairs. |
+| `parity` | 10 / 6 / 3 | Compare independent builds on the [same 19 projects](src/vision2web/data/parity_subset.json) each round. |
 
 ## Comparison with Original Benchmark (Parity)
 
-**No model parity has been run.** `parity_experiment.json` is intentionally absent until measured results exist.
+**Pilot in progress.** The table shows the planned scope. Scores and `parity_experiment.json` await three verified rounds. See the [adapter PR](https://github.com/harbor-index/adapters/pull/18) for the proposed comparison.
 
-| Agent | Model | Metric | Number of Runs | Dataset Size | Original Performance | Harbor Performance |
+| Agent | Model | Metric | Runs | Dataset Size | Original (mean ± SEM) | Harbor (mean ± SEM) |
 |---|---|---|---|---|---|---|
-| Pending team review | Pending team review | Visual / functional / Overall | 0 | 193 targeted; 0 parity tasks | Not run | Not run |
+| claude-code@2.1.221 | deepseek-v4.1-flash | Overall (0–1) | 3 planned per side | 19/193 (9.84%) | Pending | Pending |
 
-Local evidence is described in [validation/README.md](validation/README.md): three public candidate websites deployed on ARM and 16 direct page/viewport observations were captured. The first Film Movement candidate failed due to missing source modules; the alternative deployed successfully. These observations are not oracle passes.
+Each harness builds a fresh site from the same upstream instructions. The 19 projects have 89 prototypes and 111 scored GUI cases. The first five pairs count toward round one. Finish its remaining 14 pairs, then repeat all 19 projects twice for 57 pairs in total. Fixed website replays never enter these rounds.
 
-Proposed sequence, subject to team review:
+Follow the [paired launch and collection commands](validation/paired-runs.md#running-the-comparison) with the [upstream checkout](https://github.com/zai-org/Vision2Web/tree/d80a4a3d0ea7326541ad87314294269a633789e4), [original runner](tools/run_original.py) and [Harbor configuration](run_vision2web_parity.yaml). The coding agent needs `ANTHROPIC_BASE_URL` and `ANTHROPIC_AUTH_TOKEN` in addition to the judge settings. Omit `--candidate-dir` for coding runs. Both harnesses use Claude Sonnet 4.6 for GUI workflows and Gemini 3.1 Pro Preview for visual comparisons.
 
-1. Confirm reference/oracle acceptance and API access for both judges.
-2. Regrade the same frozen candidate on the pinned original harness and Harbor, using the same ARM runtime, judge models, prompts and settings.
-3. Run 5–10 matched coding-agent sanity tasks, then one complete run per side over the agreed range, then three runs per side.
-4. Preserve visual/functional numerators and denominators, failures, trajectories, screenshots and costs; report raw run arrays, mean ± sample SEM and the required range-overlap check.
-
-The proposed original-side commands are the pinned upstream `vision2web evaluate` / `vision2web analyze` commands with identical judge settings. Reproduction of our verifier UID/output-path isolation on that side is still to be completed and reviewed. Model selection, run count, budget and any parity subset are not yet approved.
-
-Current reproducible local checks, without models:
+Summarize the five pairs only after collecting both sides. If the inputs include a recovered native evaluation, also supply the [two pre-recorded hashes](validation/paired-runs.md#auditing-a-native-scoring-recovery) via `--native-recovery-sha256 AUTH:EVAL_RUN`.
 
 ```bash
-cd src/vision2web
-VISION2WEB_TEST_UPSTREAM=/path/to/Vision2Web VISION2WEB_TEST_DATA=/path/to/datasets uv run pytest -q
-uv run python tools/capture.py /path/to/generated/task --output-dir /tmp/vision2web-capture
+uv run python tools/parity_summary.py --split pilot --original jobs/native-1 --harbor jobs/harbor-1
 ```
 
-These commands validate generation and capture plumbing only; matched model-run reproduction commands will accompany the measured parity results.
+For all three rounds, the [summary tool](tools/parity_summary.py) reports the raw Overall scores, their mean and sample SEM, and whether the observed score ranges overlap. For MSE, average each project's rewards over the three rounds on each side, square the difference between those two means, then average over the 19 projects. Real deployment failures count as zero. Missing evidence and transport failures require investigation.
 
 ## Notes & Caveats
 
-- **Oracle acceptance is unresolved.** Public generated implementations are candidates, not gold solutions. Continuous VLM scoring does not guarantee reference reward 1. Request team guidance; no scoring bypass is implemented.
-- **Model costs remain pending.** L1 needs visual judging; L2/L3 need GUI and visual judging, including when validating a reference. All recorded local checks used zero model calls.
+- **Oracle coverage.** We [verified candidate packaging](validation/all-193.json) for all 193 projects and captured 300 images from 100 static references without model calls. We have no full-set oracle score. Public submissions carry no guaranteed reward.
+- **Reference scores.** [Three websites](validation/reference-checks.json) were graded once on each harness. The judges agreed on all 25 GUI verdicts, including two failures. Only 12 of 16 screenshot pairs were byte-identical. RecipeCloud received different visual scores on identical screenshots. The [replay notes](validation/paired-runs.md#reference-checks) record the difference in deployment users.
+- **Judge substitutions.** The gateway did not serve the released judge IDs. The [substitute models](validation/paired-runs.md#model-choices-and-recovery) support a comparison of the two harnesses under these settings. They cannot establish agreement with the paper's leaderboard. Actual API costs remain pending.
 - **Known candidate defects:** RecipeCloud adds CAPTCHA/cookie UI absent from its prototype. Anomali's scroll-reveal blocks are hidden in an initial full-page screenshot. A Film Movement submission omits `src/data` and fails seeding. Raw observations are retained rather than presented as quality scores.
 - **ARM evidence is limited.** A controlled fixed-site experiment matched 18 image pairs across native ARM and locally emulated amd64, and a separate Harbor plumbing fixture matched six image pairs. This is not live-model parity or a native x86 performance test.
-- **Runtime limits are provisional.** The generator defaults to an 8 GiB cap and 36,000-second agent/verifier limits. The upstream 64 GiB cap is not a measured minimum. Record and match resource limits before parity.
-- **Dependency pins need completion.** Upstream runtime installation still contains floating dependencies; record image digests and CLI/browser/font versions for formal runs. Node 20 also differs from the declared Node requirement of the pinned Claude package; version commands worked, but live inference is untested.
+- **Runtime limits.** The generator defaults to 8 GiB. The coding pilot sets 2 CPUs and 3,072 MiB per container on both sides, with 36,000 seconds each for generation and grading. [Swap allowances differ](validation/paired-runs.md#docker-resource-limits). Elapsed times serve only for scheduling. The [pilot exclusions](validation/paired-runs.md#pilot-memory-incident) identify infrastructure interruptions separately from website failures.
+- **Runtime reproducibility.** Some Docker build dependencies float. Record the shared image ID and CLI, browser and font versions. The local Node 20 runtime differs from the declared requirement of the pinned Claude package.
 - **Publication is pending.** Upstream license labels differ between its dataset header and README. No generated datasets, website implementations or prototype images are included in this adapter PR; clarify terms before redistribution/registration.
 
 ## Installation / Prerequisites
@@ -194,7 +196,7 @@ The second command enables real-input generation checks. The plain test suite sk
 - **No reference candidate:** `solve.sh` fails until `--reference-dir` supplies one.
 - **Model grading disabled / missing judge key:** expected in this draft; coordinate access before enabling it.
 - **No reward from capture-only:** intentional. Inspect `capture.json` and screenshots.
-- **Harbor local image removed between trials:** the reference YAML uses `delete: false` to preserve images with the locally tested Harbor runtime.
+- **Missing runtime image:** both Harbor configurations set `delete: true`. Verify that the shared base image is present before launching a new job.
 
 ## Citation
 
