@@ -15,7 +15,9 @@
     "dataset_pr": [
       "https://github.com/harbor-framework/harbor-datasets/pull/364"
     ],
-    "parity_pr": [],
+    "parity_pr": [
+      "https://huggingface.co/datasets/harborframework/parity-experiments/discussions/358"
+    ],
     "metrics": [
       {
         "benchmark_name": "AlgoWorlds",
@@ -51,7 +53,9 @@
     "dataset_pr": [
       "https://github.com/harbor-framework/harbor-datasets/pull/364"
     ],
-    "parity_pr": [],
+    "parity_pr": [
+      "https://huggingface.co/datasets/harborframework/parity-experiments/discussions/358"
+    ],
     "metrics": [
       {
         "benchmark_name": "AlgoWorlds",
