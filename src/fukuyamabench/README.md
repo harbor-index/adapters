@@ -169,15 +169,22 @@ Harbor side:
 ```bash
 cd src/fukuyamabench
 uv sync --extra parity
-uv run fukuyamabench --output-dir ../../datasets/fukuyamabench
-uv run harbor run -p ../../datasets/fukuyamabench \
+uv run --extra parity fukuyamabench --output-dir ../../datasets/fukuyamabench
+uv run --extra parity harbor run -p ../../datasets/fukuyamabench \
   -a fukuyamabench.parity_agent:OriginalPathwayAgent -m openai/deepseek-v4.1-flash-1017 \
   --base-url "$OPENAI_BASE_URL" --api-key-name OPENAI_API_KEY --api-format openai_chat_completions \
-  -n 12 -r 3
+  -n 10 -r 3
 ```
 
-The mean reward of the Harbor job, times 100, is the run's score; the original side's score is
-`pass@1` under "EXACT MATCH" in the evaluation report.
+One invocation is one run over the 314 tasks; the three runs are three invocations. `-r 3`
+(`--max-retries`) runs a trial again when its model call fails with an API error. The mean reward of
+the Harbor job, times 100, is the run's score; the original side's score is `pass@1` under
+"EXACT MATCH" in the evaluation report.
+
+The job configs in the uploaded results name `mirrored_docker:MirroredDockerEnvironment`. The run
+host's Docker daemon cannot reach Docker Hub, and that subclass of Harbor's Docker environment takes
+the same digest-pinned images from a registry mirror. Elsewhere, use Harbor's default `docker`
+environment.
 
 Links:
 
