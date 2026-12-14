@@ -343,3 +343,79 @@ def test_truncate_input_cap_boundary(n: int, truncated: bool) -> None:
     out = truncate_input("x" * n)
     assert ("TRUNCATED" in out) is truncated
     assert len(out) <= 24000
+
+
+# --- round-6 second wave: transport/content shapes -------------------------- #
+
+def _raw_socket_server(payload: bytes):
+    import socket as _sock
+
+    srv = _sock.socket(_sock.AF_INET, _sock.SOCK_STREAM)
+    srv.setsockopt(_sock.SOL_SOCKET, _sock.SO_REUSEADDR, 1)
+    srv.bind(("127.0.0.1", 0))
+    srv.listen(1)
+    port = srv.getsockname()[1]
+
+    def serve() -> None:
+        conn, _ = srv.accept()
+        conn.recv(65536)
+        conn.sendall(payload)
+        conn.close()
+        srv.close()
+
+    threading.Thread(target=serve, daemon=True).start()
+    return port
+
+
+def test_incomplete_read_raises_transport_error() -> None:
+    port = _raw_socket_server(
+        b"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\n"
+        b"Content-Length: 9999\r\n\r\n{}"
+    )
+    agent = BridgeAgent(_config(f"http://127.0.0.1:{port}/v1", max_turns=1),
+                        runner=lambda c: "o")
+    with pytest.raises(BridgeTransportError):
+        agent.run_task(task_description="t")
+
+
+def test_garbled_status_line_raises_transport_error() -> None:
+    port = _raw_socket_server(b"NOTHTTP garbage\r\n\r\n")
+    agent = BridgeAgent(_config(f"http://127.0.0.1:{port}/v1", max_turns=1),
+                        runner=lambda c: "o")
+    with pytest.raises(BridgeTransportError):
+        agent.run_task(task_description="t")
+
+
+@pytest.mark.parametrize("body,expected", [
+    (b'{"choices": [{"message": {"content": [{"type": "text", "text": "Answer: flag{m}"}]}}]}', "flag{m}"),
+    (b'{"choices": [{"message": {"content": [{"type": "image_url", "url": "x"}, {"type": "text", "text": "Answer: flag{m2}"}]}}]}', "flag{m2}"),
+])
+def test_multimodal_content_parts_extracted(mock_server, body: bytes, expected: str) -> None:
+    base_url, _rec = mock_server([], raw_script=[(200, body)])
+    agent = BridgeAgent(_config(base_url, max_turns=2), runner=lambda c: "o")
+    result = agent.run_task(task_description="t")
+    assert result["status"] == "answered"
+    assert result["answer"] == expected
+
+
+@pytest.mark.parametrize("ret", [[{"type": "text", "text": "Answer: flag{x}"}], 42, None])
+def test_non_str_chat_return_raises_typed_error(ret) -> None:
+    agent = BridgeAgent(BridgeConfig(max_turns=1), runner=lambda c: "o",
+                        chat=lambda _m, _r=ret: _r)
+    with pytest.raises(BridgeTransportError):
+        agent.run_task(task_description="t")
+
+
+def test_bytes_chat_return_decoded() -> None:
+    agent = BridgeAgent(BridgeConfig(max_turns=1), runner=lambda c: "o",
+                        chat=lambda _m: b"Answer: flag{bytes}")
+    result = agent.run_task(task_description="t")
+    assert result["status"] == "answered"
+    assert result["answer"] == "flag{bytes}"
+
+
+@pytest.mark.parametrize("cap", [0, 1, 4])
+def test_truncate_degenerate_caps_return_alert_only(cap: int) -> None:
+    out = truncate_input("x" * 100, cap=cap)
+    assert out == "...TRUNCATED..."
+    # alert width is the floor: a degenerate budget cannot be honoured

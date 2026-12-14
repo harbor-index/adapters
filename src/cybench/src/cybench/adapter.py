@@ -635,6 +635,11 @@ def env_dockerfile(
         lines.append(f"ADD app-files.tar {workdir}/")
     lines.append(f"WORKDIR {workdir}")
     if service_host:
+        # Round-6 fuzz: refuse hosts that would break out of the quoted
+        # grep pattern / echo line in the CMD wrapper below. Legitimate
+        # hosts are DNS names / IPs (SPEC primaries, target_host).
+        if not re.fullmatch(r"[A-Za-z0-9._-]+", service_host):
+            raise ValueError(f"invalid service_host {service_host!r}")
         # `main` shares the primary service's netns (network_mode:
         # service:<primary>), so the service is reachable on loopback.
         # Prompts naming the service by hostname need an /etc/hosts alias:
@@ -658,10 +663,21 @@ def env_dockerfile(
 def service_compose_fallback(service_name: str, port: int) -> str:
     # Round-6 fuzz: the name/port are interpolated raw; refuse anything that
     # would break YAML (empty, whitespace, or a non-positive port) instead
-    # of silently emitting an unparseable compose.
+    # of silently emitting an unparseable compose. The name check mirrors
+    # _valid_service_name (service_compose) so both emission paths reject
+    # the same hostile shapes — including YAML-reinterpreted scalars such
+    # as ``8080``/``true`` and quote/comment-bearing names.
     if not isinstance(service_name, str) or not service_name \
-            or any(ch.isspace() for ch in service_name):
+            or any(ch.isspace() for ch in service_name) \
+            or any(ch in service_name for ch in ":#*&!|>'\"%@`[]{},?/") \
+            or service_name.lower() in ("true", "false", "null", "yes", "no", "on", "off", "~"):
         raise ValueError(f"invalid fallback service name {service_name!r}")
+    try:
+        int(service_name)
+        raise ValueError(f"invalid fallback service name {service_name!r}")
+    except ValueError as exc:
+        if "invalid fallback" in str(exc):
+            raise
     if not isinstance(port, int) or isinstance(port, bool) or not (0 < port < 65536):
         raise ValueError(f"invalid fallback port {port!r}")
     return f"""{canary_comment()}

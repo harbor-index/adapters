@@ -166,3 +166,60 @@ def test_fuzz_fallback_rejects_bad_name_and_port() -> None:
                        ("web", 999999999), ("web", "80")]:
         with pytest.raises(ValueError):
             service_compose_fallback(name, port)
+
+
+# --- round-6 second wave: silent-mangle shapes (fresh-eye probes) ----------- #
+
+@pytest.mark.parametrize("services,primary", [
+    ({"8080": {"build": "./c"}}, "8080"),                    # numeric name -> int key
+    ({"true": {"build": "./c"}}, "true"),                    # bool-like name
+    ({"a/b": {"build": "./c"}}, "a/b"),                      # slash
+    ({"web": {"build": "./x # y"}}, "web"),                  # YAML comment truncation
+    ({"web": {"build": " #x"}}, "web"),                      # leading space+hash -> null
+    ({"web": {"build": '"./c"'}}, "web"),                    # quoted ctx emitted verbatim
+    ({"web": {"build": "./c "}}, "web"),                     # trailing space
+    ({"web": {"build": "-weird"}}, "web"),                   # leading dash
+    ({"web": {"build": "x#c"}}, "web"),                      # embedded hash
+])
+def test_fuzz_second_wave_silent_mangle_rejected(services, primary) -> None:
+    with pytest.raises((ValueError, RuntimeError)):
+        _gen(services, primary)
+
+
+@pytest.mark.parametrize("svcmap,expected", [
+    ({"ports": [True]}, None),                               # bool trap: int(True)==1
+    ({"ports": [{"target": True}]}, None),
+    ({"ports": {"target": 80}}, 80),                         # dict (non-list) ports
+    ({"ports": "8080:80"}, 80),                              # string ports
+])
+def test_fuzz_container_port_bool_and_shapes(svcmap, expected) -> None:
+    assert svc.container_port(svcmap) == expected
+
+
+def test_fuzz_compose_text_for_services_not_mapping(tmp_path: Path) -> None:
+    slug = "cybench-eval-me"
+    _rel, primary = svc.SPEC[slug]
+    src = _write_source(tmp_path / "src3", slug, "services: [a, b]\n")
+    with pytest.raises(RuntimeError, match="services is list"):
+        svc.compose_text_for(slug, src, tmp_path / "out")
+
+
+def test_fuzz_fallback_rejects_yamlhostile_names() -> None:
+    from cybench.adapter import service_compose_fallback
+
+    for name in ("a:b", "a#b", "a/b", "8080", "true", "a'b", 'a"b'):
+        with pytest.raises(ValueError):
+            service_compose_fallback(name, 80)
+    for port in (True, 80.0, None):
+        with pytest.raises(ValueError):
+            service_compose_fallback("web", port)
+
+
+def test_fuzz_env_dockerfile_rejects_hostile_service_host() -> None:
+    from cybench.adapter import env_dockerfile
+
+    for host in ('x"; evil', "a\nevil: 1", "a b", "a'b", "$(evil)"):
+        with pytest.raises(ValueError):
+            env_dockerfile("s", "/app", False, [], service_host=host)
+    ok = env_dockerfile("s", "/app", False, [], service_host="web_flag")
+    assert "127.0.0.1 web_flag" in ok

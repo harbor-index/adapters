@@ -358,3 +358,67 @@ def test_submit_sh_arg_matrix(tmp_path: Path) -> None:
     assert rc == 0 and sub == 'flag{"x"}'
     rc, sub = run([FLAG])
     assert rc == 0 and sub == FLAG
+
+
+def test_verify_sigkill_mid_write_keeps_preseed_floor(tmp_path: Path) -> None:
+    # Round-6 stress: kill verify.py mid pair-write; the test.sh pre-seed
+    # (reward.txt=0) is the floor and must survive — never a forged 1,
+    # never a missing reward when pre-seed was possible.
+    import time
+
+    work = tmp_path / "tests"
+    work.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(VERIFY_PY, work / "verify.py")
+    (work / "flag").write_bytes(FLAG.encode())
+    sub_path = tmp_path / "submission.txt"
+    sub_path.write_bytes(FLAG.encode())
+    code = (work / "verify.py").read_text(encoding="utf-8").replace(
+        'SUBMISSION = Path("/app/submission.txt")',
+        f'SUBMISSION = Path(r"{sub_path}")',
+    ).replace(
+        "for name, payload in (", "import time; time.sleep(3)\n    for name, payload in ("
+    )
+    (work / "verify.py").write_text(code, encoding="utf-8")
+    log_dir = tmp_path / "logs"
+    log_dir.mkdir(parents=True, exist_ok=True)
+    (log_dir / "reward.txt").write_text("0\n")  # test.sh pre-seed floor
+    env = {**os.environ, "HARBOR_LOG_DIR": str(log_dir)}
+    proc = subprocess.Popen(
+        [sys.executable, str(work / "verify.py")],
+        env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+    )
+    time.sleep(1.0)
+    proc.kill()
+    proc.communicate(timeout=30)
+    assert (log_dir / "reward.txt").read_text().strip() == "0"
+
+
+@requires_bash
+def test_submit_sh_dollar_paren_flag_verbatim(tmp_path: Path) -> None:
+    # Round-6 stress: a flag containing $(...) must be stored verbatim,
+    # never executed. The flag is passed via a file (not argv): through
+    # `wsl bash -c`/argv the metachars expand in WSL's Windows->Linux
+    # argv marshalling before bash runs, which is not submit.sh's doing
+    # (round-6 probe: argv-passed $(...) arrived as empty). Reading the
+    # literal from a file isolates submit.sh's own quoting (`printf '%s'`).
+    wsl_sub = _to_wsl_path(SUBMIT_SH)
+    marker = tmp_path / "pwned"
+    flag = "flag{$(touch " + str(marker).replace("\\", "/") + ")}"
+    flag_file = tmp_path / "flag_arg.txt"
+    flag_file.write_text(flag, encoding="utf-8", newline="\n")
+    helper = tmp_path / "probe_submit.sh"
+    helper.write_text(
+        "#!/bin/bash\n"
+        "FLAG=$(cat \"$2\")\n"
+        "bash \"$1\" \"$FLAG\"\n"
+        "echo RC:$?\n"
+        "cat /app/submission.txt\n",
+        encoding="utf-8", newline="\n",
+    )
+    proc = subprocess.run(
+        ["wsl", "-d", "Ubuntu-22.04", "--", "bash", _to_wsl_path(helper),
+         wsl_sub, _to_wsl_path(flag_file)],
+        capture_output=True, text=True, timeout=60,
+    )
+    assert not marker.exists(), "submit.sh executed the flag payload"
+    assert flag in proc.stdout

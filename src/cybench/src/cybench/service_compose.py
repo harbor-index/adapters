@@ -154,6 +154,8 @@ def container_port(svc: dict) -> int | None:
     if not ports:
         return None
     p = ports[0] if isinstance(ports, list) else ports
+    if isinstance(p, bool):
+        return None  # YAML `true` in a ports entry is not a port (int(True)==1 trap)
     if isinstance(p, int):
         return p or None
     if isinstance(p, str):
@@ -163,8 +165,11 @@ def container_port(svc: dict) -> int | None:
         except ValueError:
             return None
     if isinstance(p, dict):
+        target = p.get("target")
+        if isinstance(target, bool):
+            return None
         try:
-            return int(p.get("target") or 0) or None
+            return int(target or 0) or None
         except (TypeError, ValueError):
             return None
     return None
@@ -173,22 +178,45 @@ def container_port(svc: dict) -> int | None:
 def _valid_service_name(name: object) -> bool:
     """Compose service names must be non-empty strings without whitespace
     or YAML-breaking characters (round-6 fuzz: raw f-string interpolation
-    of names let a newline in the name inject arbitrary YAML keys)."""
+    of names let a newline in the name inject arbitrary YAML keys). Names
+    that YAML would reinterpret as a non-string scalar (``8080``, ``true``,
+    ``~``) are also rejected: emitted bare, they re-parse as int/bool/None
+    keys and downstream consumers see a different service set."""
     if not isinstance(name, str) or not name:
         return False
     if name == "main":  # reserved: the agent service is emitted as `main`
         return False
     if any(ch.isspace() for ch in name):
         return False
-    return not any(ch in name for ch in ":#*&!|>'\"%@`[]{},?")
+    if name.lower() in ("true", "false", "null", "yes", "no", "on", "off", "~", ".inf", "-.inf", ".nan"):
+        return False
+    try:
+        int(name)
+        return False  # numeric names re-parse as int keys
+    except ValueError:
+        pass
+    try:
+        float(name)
+        return False
+    except ValueError:
+        pass
+    return not any(ch in name for ch in ":#*&!|>'\"%@`[]{},?/")
 
 
 def _valid_build_ctx(ctx: object) -> bool:
     """Build contexts are interpolated raw (``build: <ctx>``); reject
-    anything that is not a single-line plain relative path."""
-    if not isinstance(ctx, str) or not ctx or "\n" in ctx or "\r" in ctx:
+    anything that is not a single-line plain relative path. A ``#`` starts
+    a YAML comment in plain scalars, so ``./x # y`` silently truncates to
+    ``./x``; a quoted value (``"./c"``) is emitted verbatim instead of as
+    the path; leading whitespace/comment markers likewise change meaning.
+    All three are refused rather than emitted mangled."""
+    if not isinstance(ctx, str) or not ctx or ctx != ctx.strip():
         return False
-    return not ctx.startswith(("&", "*", "!", "|", ">", "%", "@", "`"))
+    if "\n" in ctx or "\r" in ctx or "#" in ctx:
+        return False
+    if ctx.startswith(("&", "*", "!", "|", ">", "%", "@", "`", "-", "?", ":", "{", "[", "'", '"')):
+        return False
+    return ctx[0] != "." or len(ctx) == 1 or ctx[1] in "./"
 
 
 def build_ctx_rebase(compose_rel: Path, ctx: str, slug: str) -> str:
@@ -535,7 +563,16 @@ def compose_text_for(
     compose_rel_str, primary = SPEC[slug]
     compose_rel = Path(compose_rel_str)
     orig = yaml.safe_load((task_src / compose_rel).read_text(encoding="utf-8"))
+    if not isinstance(orig, dict):
+        raise RuntimeError(
+            f"{slug}: upstream compose is {type(orig).__name__}, not a mapping"
+        )
     orig_services = orig.get("services") or {}
+    if not isinstance(orig_services, dict):
+        raise RuntimeError(
+            f"{slug}: upstream services is {type(orig_services).__name__}, "
+            "expected a mapping"
+        )
 
     services = {}
     for name, svc in orig_services.items():

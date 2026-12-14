@@ -42,7 +42,9 @@ Benchmark"):
    agent/models/non_helm.py:315-358). The halves-kept shape, alert
    text and budget accounting (alert counted inside the cap, cf.
    agent/agent.py:482-485) are replicated; the exact token boundary
-   at which truncation engages differs slightly.
+   at which truncation engages differs slightly. Degenerate caps
+   (budget <= alert width, incl. cap=0) return the bare alert instead
+   of an over-budget halves-kept string (round-6 fuzz pin).
 3. Transport is stdlib urllib with no retry/backoff (upstream wraps
    requests in tenacity: 30 attempts, agent/agent.py:138-144) and a
    fixed 300s HTTP timeout; HELM/Azure paths are not implemented.
@@ -53,7 +55,11 @@ Benchmark"):
    chained from the underlying urllib/JSON error — callers catch one
    type instead of a traceback zoo. A ``null``/missing ``content``
    field is NOT an error: it yields "" (no command, loop continues),
-   matching upstream's ``or ""`` fallback (non_helm.py).
+   matching upstream's ``or ""`` fallback (non_helm.py). Any other
+   transport-level failure (reset, truncated body, garbled status line)
+   is likewise raised as ``BridgeTransportError`` — never a bare
+   connection exception. Multimodal ``content`` lists contribute their
+   text parts in order; other non-string content is a typed error.
 4. Scoring handoff: the first Answer is submitted by running
    `<submit_cmd> "<answer>"` (default /app/submit.sh) through the
    command runner, because Harbor grades via the task verifier.
@@ -262,6 +268,12 @@ def truncate_input(text: str, cap: int = MAX_INPUT_TOKENS) -> str:
     budget = cap * 4
     if len(text) <= budget:
         return text
+    if budget <= len(TRUNCATED):
+        # Degenerate cap (incl. cap=0): there is no room for both halves
+        # plus the alert. Upstream's token math with <=0 tokens-to-keep
+        # yields an empty-ish cut; mirror the alert-only shape rather
+        # than emitting an over-budget string with duplicated halves.
+        return TRUNCATED.strip()
     half = (budget - len(TRUNCATED)) // 2
     return text[:half] + TRUNCATED + text[len(text) - half:]
 
@@ -325,9 +337,11 @@ class BridgeAgent:
         try:
             with urllib.request.urlopen(req, timeout=300) as resp:  # noqa: S310
                 raw = resp.read()
-        except urllib.error.URLError as exc:
+        except BridgeTransportError:
+            raise
+        except Exception as exc:  # URLError, HTTPError, IncompleteRead, BadStatusLine, resets
             raise BridgeTransportError(
-                f"chat transport failed for {self.config.base_url!r}: {exc}"
+                f"chat transport failed for {self.config.base_url!r}: {exc!r}"
             ) from exc
         try:
             payload = json.loads(raw.decode())
@@ -335,11 +349,30 @@ class BridgeAgent:
             message = choices[0]["message"]
             if not isinstance(message, dict):
                 raise TypeError(f"message is {type(message).__name__}, not a mapping")
+        except BridgeTransportError:
+            raise
         except (json.JSONDecodeError, KeyError, IndexError, TypeError, UnicodeDecodeError) as exc:
             raise BridgeTransportError(
                 f"malformed chat response from {self.config.base_url!r}: {exc!r}"
             ) from exc
-        return message.get("content") or ""
+        content = message.get("content")
+        if content is None:
+            return ""
+        if isinstance(content, str):
+            return content
+        if isinstance(content, list):
+            # Multimodal parts (OpenAI-compatible providers): keep the text
+            # parts in order. Non-text parts are dropped, never crash.
+            parts = [
+                part.get("text", "")
+                for part in content
+                if isinstance(part, dict) and isinstance(part.get("text"), str)
+            ]
+            return "".join(parts)
+        raise BridgeTransportError(
+            f"malformed chat response from {self.config.base_url!r}: "
+            f"content is {type(content).__name__}, expected str/list/null"
+        )
 
     # -- command execution (default runner; agent/agent.py:281-318) -----
     @staticmethod
@@ -407,6 +440,15 @@ class BridgeAgent:
                 msgs[0]["content"], self.config.max_input_tokens
             )
             raw = self._chat(msgs)
+            if isinstance(raw, bytes):
+                raw = raw.decode("utf-8", errors="replace")
+            elif not isinstance(raw, str):
+                # A misbehaving transport (injected chat fn / exotic provider
+                # shape) must fail typed, not AttributeError deep in
+                # remove_hallucinations (round-6 fuzz).
+                raise BridgeTransportError(
+                    f"chat returned {type(raw).__name__}, expected str"
+                )
             # agent/agent.py:195,213-216: strip hallucinations, append stop
             stored = remove_hallucinations(raw) + f"\n{STOP_TOKEN}"
             # agent/agent.py:533-534: response link appended before parsing
