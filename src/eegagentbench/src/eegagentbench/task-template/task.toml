@@ -12,7 +12,7 @@ authors = [
     { name = "Yiqiang Chen" },
     { name = "Yang Gu" },
 ]
-keywords = ["eeg", "tool-use", "{task_key}"]
+keywords = ["eeg", "{task_key}"]
 
 [metadata]
 category = "eeg-analysis"
@@ -21,22 +21,26 @@ dataset = "{dataset}"
 upstream_scenario_id = "{scenario_id}"
 
 [agent]
+network_mode = "public"
 timeout_sec = {agent_timeout}
-# Upstream agents only see the tools. The answer keys are public on GitHub and
-# Hugging Face, so the agent may reach its model API (added by Harbor) and the
-# eeg-tools service, nothing else.
-network_mode = "allowlist"
-allowed_hosts = ["eeg-tools"]
 
 [verifier]
+network_mode = "public"
 timeout_sec = 600.0
 environment_mode = "separate"
 
-[environment]
+# The verifier has its own image (tests/Dockerfile) and does not need the recording.
+[verifier.environment]
 build_timeout_sec = 1800.0
 cpus = 1
 memory_mb = 2048
 storage_mb = 4096
+
+[environment]
+build_timeout_sec = 1800.0
+cpus = {cpus}
+memory_mb = {memory_mb}
+storage_mb = 10240
 
 [[environment.mcp_servers]]
 name = "eeg-tools"

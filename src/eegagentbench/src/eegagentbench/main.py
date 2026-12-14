@@ -24,12 +24,9 @@ def main() -> None:
     parser.add_argument("--task-ids", nargs="+", default=None,
                         help="Upstream scenario ids or Harbor task names")
     parser.add_argument("--tasks", nargs="+", default=list(TASKS), choices=list(TASKS),
-                        help="Benchmark tasks to include (default: all four)")
+                        help="Benchmark tasks to include (default: all five)")
     parser.add_argument("--split", choices=["full", "parity"], default="full",
-                        help="parity: the fixed 87-task subset used for parity runs")
-    parser.add_argument("--agent-network", choices=["allowlist", "public"], default="allowlist",
-                        help="public drops the agent network allowlist, for environments "
-                        "that cannot apply one (the agent can then reach the public answers)")
+                        help="parity: the fixed subset used for parity runs")
     parser.add_argument("--source-dir", type=Path, default=None,
                         help=f"Existing EEGAgentBench checkout at {UPSTREAM_COMMIT[:12]}")
     args = parser.parse_args()
@@ -40,7 +37,6 @@ def main() -> None:
     EegAgentBenchAdapter(
         args.output_dir, source, tasks=args.tasks, task_ids=args.task_ids,
         limit=args.limit, overwrite=args.overwrite, split=args.split,
-        agent_network=args.agent_network,
     ).run()
 
 

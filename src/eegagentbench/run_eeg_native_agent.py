@@ -6,8 +6,9 @@ them. Only the tools run somewhere else: each call goes to the task's eeg-tools 
 server, which runs the same upstream tool code on the recording. The final answer
 is then submitted through that server.
 
-This file runs inside the task's main container, where eeg_agent_bench and the
-public scenario are installed.
+This file runs inside the task's main container. eeg_native_agent.py installs
+eeg_agent_bench there and uploads the public scenario first. The model never sees
+those files: it only gets the prompt and the tool replies.
 """
 
 from __future__ import annotations
@@ -26,7 +27,7 @@ from eeg_agent_bench.agents.base import AgentAdapterFactory
 from eeg_agent_bench.config import AgentConfig, RolloutConfig
 from eeg_agent_bench.core.scenario import load_scenarios
 from eeg_agent_bench.envs.base import Environment
-from eeg_agent_bench.runners.run_scenario import run_scenario
+from eeg_agent_bench.runners.run_scenario import _TOOL_BUDGET_NUDGE, run_scenario
 from eeg_agent_bench.tasks.registry import display_task_id, get_task_bundle
 from eeg_agent_bench.tools.registry import ToolRegistry
 from eeg_agent_bench.types import AgentAction, Observation, Scenario
@@ -58,8 +59,14 @@ class McpToolEnvironment(Environment):
     def step(self, action: AgentAction) -> list[Observation]:
         observations = []
         for call in action.tool_calls or []:
+            if call.name == SUBMIT:
+                # Not a tool in the original runtime. The answer is submitted in main().
+                observations.append(Observation(status="tool_not_available", tool_call_id=call.tool_call_id,
+                                                error=f"Tool '{call.name}' is not allowed for this scenario."))
+                continue
             started = time.monotonic()
-            reply = self.call(call.name, call.arguments)
+            # The server adds the budget message to the last reply. Here the upstream loop adds it.
+            reply = self.call(call.name, call.arguments).removesuffix("\n\n" + _TOOL_BUDGET_NUDGE)
             # The server already turned the upstream observation into text the way
             # Observation.to_message does, so str(content) gives the same message.
             observations.append(Observation(status="ok", content=reply, tool_call_id=call.tool_call_id,
@@ -80,8 +87,8 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--agent-config", required=True, help="upstream agent YAML")
     parser.add_argument("--mcp-url", required=True)
-    parser.add_argument("--scenario", default="/opt/eeg/scenario.jsonl")
-    parser.add_argument("--tools-config", default="/opt/eeg/tools.yaml")
+    parser.add_argument("--scenario", required=True)
+    parser.add_argument("--tools-config", required=True)
     parser.add_argument("--out-dir", default="/logs/agent")
     args = parser.parse_args()
     out = Path(args.out_dir)
@@ -92,8 +99,8 @@ def main() -> int:
     task = get_task_bundle(scenario.task_id).task
     agent_config = AgentConfig.from_yaml(args.agent_config)
     agent = AgentAdapterFactory.create(agent_config)
-    # Same limits as `eeg-bench run`: the scenario's turn limit, 999 tool calls for
-    # T2-T6, 3 protocol retries.
+    # Same limits as `eeg-bench run`: the scenario's turn limit, 999 tool calls (none
+    # for T1), 3 protocol retries.
     rollout = RolloutConfig(max_turns=scenario.access.max_turns,
                             max_tool_calls=0 if display_task_id(scenario.task_id) == "T1" else 999,
                             max_protocol_retries=3)
@@ -110,6 +117,8 @@ def main() -> int:
             if submitted.startswith("Final answer recorded"):
                 break
 
+    accepted = submitted is None or submitted.startswith("Final answer recorded")
+
     run = {"scenario_id": result.scenario_id, "status": result.status, "invalid": result.invalid,
            "prediction": result.prediction, "usage": result.usage, "error": result.error,
            "submitted_reply": submitted, "agent": agent_config.to_log_dict()}
@@ -119,8 +128,8 @@ def main() -> int:
             f.write(json.dumps(asdict(entry), ensure_ascii=False, default=str) + "\n")
     print(json.dumps({k: run[k] for k in ("scenario_id", "status", "invalid", "error")}))
     # An infrastructure failure is not a model answer. Upstream marks it invalid
-    # and reruns it, so the trial fails here instead of being scored.
-    return 1 if result.invalid else 0
+    # and reruns it, so the trial fails here and metric.py leaves it out.
+    return 1 if result.invalid or not accepted else 0
 
 
 if __name__ == "__main__":

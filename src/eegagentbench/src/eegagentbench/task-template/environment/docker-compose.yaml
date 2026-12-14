@@ -4,7 +4,7 @@ services:
       eeg-tools:
         condition: service_healthy
 
-  # Holds the recording and serves the benchmark tools over MCP.
+  # Holds the recording and serves the analysis tools over MCP.
   eeg-tools:
     build:
       context: ./eeg-tools

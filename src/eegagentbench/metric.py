@@ -4,17 +4,21 @@ Each trial's verifier/result.json holds the scenario id and the prediction. This
 script turns them into the rows that eeg_agent_bench/reporting/official.py reads and
 scores them with that code:
 
-- a complete task (all 300 / 69 / 280 / 197 instances) goes through
+- a complete task (38 / 300 / 69 / 280 / 197 instances) goes through
   official.aggregate_task unchanged;
 - a subset (such as the parity split) uses the same official helpers without the
   completeness check. For T5 that check also requires 140 positive and 140 negative
   records, so the subset path calls the same per-record scoring and subject
   averaging directly.
 
-A trial that ended in an exception other than an agent timeout is an
-infrastructure failure: it is listed as missing and not scored, as upstream marks
-such runs invalid and reruns them. A timed-out agent left no answer, which is
-scored like an upstream run that used up its turns.
+A prediction that makes the upstream scorer raise counts as empty, on both sides.
+
+Trials without a verifier result are listed as left out. A trial of the parity agent
+is also left out if it ended with an error: the model API kept failing, the agent
+timed out, the connection to eeg-tools broke, or the server did not take the answer.
+Upstream reruns failed instances and has no time limit, so these trials have to be
+run again. With --parity the script stops unless exactly the parity split was
+scored.
 
     uv run python metric.py jobs/<job-dir>                 # Harbor side
     uv run python metric.py --upstream-runs <runs.jsonl>   # original side
@@ -33,12 +37,15 @@ from eeg_agent_bench.evaluators.event_based_f1 import (
     aggregate_event_based_metrics,
     score_event_based_record,
 )
+from eeg_agent_bench.evaluators import seizure_event
+from eeg_agent_bench.evaluators.hypnogram_metrics import HypnogramMacroF1Evaluator
 from eeg_agent_bench.reporting import official
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "src"))
-from eegagentbench.adapter import TASKS, check_commit, fetch_upstream  # noqa: E402
+from eegagentbench.adapter import TASKS, check_commit, fetch_upstream, parity_ids, read_jsonl  # noqa: E402
 
 DEFAULT_CACHE_DIR = Path.home() / ".cache" / "harbor-eegagentbench"
+PARITY_AGENT = "eeg-native-agent"
 
 
 def add(runs: dict[str, dict[str, dict]], task: str, sid: str, prediction) -> None:
@@ -47,18 +54,27 @@ def add(runs: dict[str, dict[str, dict]], task: str, sid: str, prediction) -> No
     runs[task][sid] = {"scenario_id": sid, "status": "completed", "prediction": prediction}
 
 
+def left_out(trial: Path) -> bool:
+    """True if this trial has no result that can be scored (see the module docstring)."""
+    if not (trial / "result.json").exists() or not (trial / "verifier" / "result.json").exists():
+        return True
+    info = json.loads((trial / "result.json").read_text(encoding="utf-8"))
+    if (info.get("agent_info") or {}).get("name") != PARITY_AGENT:
+        return False
+    run = trial / "agent" / "eeg-native-run.json"  # only written when the upstream loop has ended
+    return bool(info.get("exception_info")) or not run.exists() or json.loads(run.read_text(encoding="utf-8"))["invalid"]
+
+
 def collect(job_dirs: list[Path]) -> tuple[dict[str, dict[str, dict]], list[str]]:
     """Run rows from Harbor trials (verifier/result.json), and the trials left out."""
     runs: dict[str, dict[str, dict]] = {t: {} for t in TASKS}
     missing = []
     for job in job_dirs:
         for trial in sorted(p.parent for p in job.rglob("config.json") if (p.parent / "trial.log").exists()):
-            info = json.loads((trial / "result.json").read_text()).get("exception_info") if (trial / "result.json").exists() else {}
-            result = trial / "verifier" / "result.json"
-            if (info and info.get("exception_type") != "AgentTimeoutError") or not result.exists():
+            if left_out(trial):
                 missing.append(trial.name)
                 continue
-            row = json.loads(result.read_text(encoding="utf-8"))
+            row = json.loads((trial / "verifier" / "result.json").read_text(encoding="utf-8"))
             add(runs, row["task_id"], row["scenario_id"], row["prediction"])
     return runs, missing
 
@@ -81,7 +97,7 @@ def collect_upstream(paths: list[Path]) -> tuple[dict[str, dict[str, dict]], lis
 
 def task_of(scenario_id: str) -> str:
     prefix = scenario_id.split("_")[1].split(":")[0]
-    return {"artifact": "T2", "cohort": "T4", "seizure": "T5", "sleep": "T6"}[prefix]
+    return {"medmcqa": "T1", "artifact": "T2", "cohort": "T4", "seizure": "T5", "sleep": "T6"}[prefix]
 
 
 def subset_t5(scenarios, runs) -> dict:
@@ -101,10 +117,31 @@ def subset_t5(scenarios, runs) -> dict:
             "sensitivity": average["sensitivity"], "precision": average["precision"]}
 
 
+def readable(task: str, scenario, prediction) -> bool:
+    """False if the upstream scorer raises on this prediction."""
+    if not isinstance(prediction, dict):
+        return True  # the official code already treats this as empty
+    try:
+        if task == "T5":
+            score_event_based_record([], prediction.get("seizure_events", []),
+                                     float(scenario.records[0].metadata["duration_sec"]),
+                                     DEFAULT_EVENT_BASED_PARAMETERS)
+            seizure_event._parse_events(prediction.get("seizure_events", []))
+        elif task == "T6":
+            HypnogramMacroF1Evaluator().evaluate(scenario, prediction)
+        return True
+    except Exception:
+        return False
+
+
 def score_task(task: str, source: Path, runs: dict[str, dict]) -> dict:
     bench = source / "benchmark"
     scenarios = load_scenarios(bench / "scenarios" / f"{task}.jsonl",
                                answer_key_path=bench / "answer_keys" / f"{task}.jsonl")
+    for scenario in scenarios:
+        row = runs.get(scenario.scenario_id)
+        if row and not readable(task, scenario, row["prediction"]):
+            row["prediction"] = {}
     if len(runs) == official.EXPECTED_COUNTS[task]:
         summary = official.aggregate_task(scenarios, runs.values())
         metrics = summary["metrics"]
@@ -112,7 +149,10 @@ def score_task(task: str, source: Path, runs: dict[str, dict]) -> dict:
                 "primary_metric": summary["primary_metric"], "primary_score": summary["primary_score"],
                 "secondary": {k: metrics[k] for k in ("accuracy", "dice_s", "cohen_kappa") if k in metrics}}
     subset = [s for s in scenarios if s.scenario_id in runs]
-    if task in ("T2", "T4"):
+    if task == "T1":
+        metrics = official._aggregate_t1(subset, runs)
+        primary, secondary = metrics["accuracy"], {}
+    elif task in ("T2", "T4"):
         metrics = official._aggregate_classification(task, subset, runs)
         primary, secondary = metrics["macro_f1"], {"accuracy": metrics["accuracy"]}
     elif task == "T5":
@@ -126,11 +166,24 @@ def score_task(task: str, source: Path, runs: dict[str, dict]) -> dict:
             "secondary": secondary}
 
 
+def parity_gaps(source: Path, runs: dict[str, dict[str, dict]]) -> list[str]:
+    """Parity split ids without a scored run, and scored ids outside the split."""
+    gaps = []
+    for task in TASKS:
+        keys = read_jsonl(source / "benchmark" / "answer_keys" / f"{task}.jsonl")
+        wanted = set(parity_ids(task, {sid: json.loads(line)["gold"] for sid, line in keys.items()}))
+        gaps += [f"missing {sid}" for sid in sorted(wanted - set(runs[task]))]
+        gaps += [f"not in the split {sid}" for sid in sorted(set(runs[task]) - wanted)]
+    return gaps
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("job_dirs", nargs="*", type=Path, help="Harbor job directories")
     parser.add_argument("--upstream-runs", nargs="+", type=Path, default=None,
                         help="runs.jsonl files from `eeg-bench run` instead of Harbor jobs")
+    parser.add_argument("--parity", action="store_true",
+                        help="fail unless exactly the parity split was scored")
     parser.add_argument("--source-dir", type=Path, default=None)
     parser.add_argument("--json", type=Path, default=None, help="also write the summary here")
     args = parser.parse_args()
@@ -140,7 +193,10 @@ def main() -> None:
 
     runs, missing = collect_upstream(args.upstream_runs) if args.upstream_runs else collect(args.job_dirs)
     if missing:
-        print(f"left out (not scored): {len(missing)}: {', '.join(missing[:10])}")
+        print(f"left out (not scored): {len(missing)}", *missing, sep="\n  ")
+    if not missing and not any(runs.values()):
+        parser.error("no trials found in the given paths")
+    gaps = parity_gaps(source, runs) if args.parity else []
     summary = []
     for task, rows in runs.items():
         if not rows:
@@ -154,7 +210,11 @@ def main() -> None:
         print(f"{row['task']}  n={row['n']:<4} {'complete' if row['complete'] else 'subset  '}"
               f"  {row['primary_metric']} = {row['primary_score']:.4f}  {json.dumps(row['secondary'])}")
     if args.json:
-        args.json.write_text(json.dumps(summary, indent=2), encoding="utf-8")
+        args.json.write_text(json.dumps({"scores": summary, "left_out": missing, "parity_gaps": gaps}, indent=2),
+                             encoding="utf-8")
+    if gaps:
+        print(f"not the parity split: {len(gaps)}", *gaps, sep="\n  ")
+        sys.exit(1)
 
 
 if __name__ == "__main__":

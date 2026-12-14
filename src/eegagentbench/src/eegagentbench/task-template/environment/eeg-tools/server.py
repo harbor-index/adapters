@@ -1,12 +1,13 @@
 """MCP server for one EEGAgentBench scenario.
 
-It serves the benchmark's ten EEG tools and the `submit_final_answer` tool,
+It serves the ten EEG tools of the benchmark and the `submit_final_answer` tool,
 with the same names, descriptions and argument schemas the upstream runtime
-passes to models in its native tool-calling mode. Tool calls run through the
+passes to models in its native tool-calling mode. T1 has no recording and no
+tools, so there it only serves `submit_final_answer`. Tool calls run through the
 upstream ToolEnvironment, and the final answer goes through the upstream schema
 check, so the rules match eeg_agent_bench/runners/run_scenario.py:
 
-- at most 999 tool calls (the upstream default for T2-T6);
+- at most 999 tool calls, and none for T1 (the upstream defaults);
 - an empty submission gets the upstream "empty turn" message, at most twice;
 - a submission that fails the output schema gets the upstream repair message,
   and after three failures in a row the last submission is kept as the answer.
@@ -40,6 +41,7 @@ from eeg_agent_bench.runners.run_scenario import (
     _final_answer_errors,
     _repair_nudge,
 )
+from eeg_agent_bench.tasks.registry import display_task_id
 from eeg_agent_bench.tools.preflight import validate_tool_runtime
 from eeg_agent_bench.tools.registry import ToolRegistry
 from eeg_agent_bench.types import ActionType, AgentAction, ToolCallRequest
@@ -48,12 +50,12 @@ HERE = Path(__file__).resolve().parent
 STATE_DIR = Path(os.environ.get("EEG_STATE_DIR", "/state"))
 DATA_ROOT = os.environ.get("EEG_DATA_ROOT", "/data")
 SUBMIT = "submit_final_answer"
-MAX_TOOL_CALLS = 999
 MAX_PROTOCOL_RETRIES = 3
 
 scenario = load_scenarios(
     HERE / "scenario.jsonl", runtime_manifest_path=HERE / "runtime.jsonl", data_root=DATA_ROOT
 )[0]
+MAX_TOOL_CALLS = 0 if display_task_id(scenario.task_id) == "T1" else 999
 registry = ToolRegistry.from_config(HERE / "tools.yaml")
 validate_tool_runtime([scenario], registry)
 for record in scenario.records:
