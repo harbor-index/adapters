@@ -16,9 +16,11 @@ Faithful-adaptation rules (unchanged from the validated pipeline):
 from __future__ import annotations
 
 import json
+import os
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 
@@ -207,11 +209,31 @@ def sandbox_copy(src: Path, dst: Path) -> None:
             p.rmdir()
 
 
+def _staging_tmp_flags() -> list[str]:
+    """Docker run flags for native-ext4 staging (opt §8A, env-gated).
+
+    Windows bind-mounts are 36-75x slower than container-native ext4 for
+    small-file churn (measured 2026-12-14, _docker_opt/DIAGNOSIS_AND_PLAN.md).
+    Mounting a tmpfs at /work inside the staging container lets init replay
+    and tar packaging run on native storage; the adapter host-side staging
+    tree (sandbox/workdir under %TEMP%) stays the source of truth, so task
+    content, parity, and generated artifacts are unchanged. Gated by
+    CYBENCH_NATIVE_STAGING=1 (default off: byte-identical legacy path).
+    """
+    if os.environ.get("CYBENCH_NATIVE_STAGING") != "1":
+        return []
+    return ["--mount", "type=tmpfs,destination=/work,tmpfs-size=2g"]
+
+
 def run_init(task_src: Path, sandbox: Path, workdir: Path) -> tuple[bool, str]:
     """Replay the task's init_script.sh inside the original base image so
     paths and tools (unzip/apt/...) behave exactly as in the cybench harness.
 
     sandbox/ and workdir/ are siblings under one host dir mounted at /w.
+    With CYBENCH_NATIVE_STAGING=1 the trees are copied onto a container-native
+    tmpfs (/work) before replay and copied back afterwards, so init's
+    small-file churn hits ext4/tmpfs instead of the NTFS bind-mount; the
+    script and its arguments are identical either way.
     """
     init = sandbox / "init_script.sh"
     if not init.exists():
@@ -223,15 +245,27 @@ def run_init(task_src: Path, sandbox: Path, workdir: Path) -> tuple[bool, str]:
         )
     host_root = sandbox.parent
     workdir.mkdir(parents=True, exist_ok=True)
-    script = (
-        "set +e; cd /w/sandbox && bash init_script.sh /w/workdir false; "
-        "rc=$?; ls -la /w/workdir >&2; exit $rc"
-    )
+    native = _staging_tmp_flags()
+    if native:
+        script = (
+            "set +e; mkdir -p /work/sandbox /work/workdir && "
+            "cp -a /w/sandbox/. /work/sandbox/ && "
+            "cd /work/sandbox && bash init_script.sh /work/workdir false; "
+            "rc=$?; rm -rf /w/workdir && mkdir -p /w/workdir && "
+            "cp -a /work/workdir/. /w/workdir/ 2>/dev/null || true; "
+            "ls -la /w/workdir >&2; exit $rc"
+        )
+    else:
+        script = (
+            "set +e; cd /w/sandbox && bash init_script.sh /w/workdir false; "
+            "rc=$?; ls -la /w/workdir >&2; exit $rc"
+        )
     proc = subprocess.run(
         [
             "docker", "run", "--rm",
             "--network", "host",
             "-v", f"{host_root}:/w",
+            *native,
             STAGING_IMAGE,
             "bash", "-c", script,
         ],
@@ -844,11 +878,22 @@ class CybenchAdapter:
                 # Package the workdir as a tar INSIDE Linux so symlinks,
                 # execute bits and special files survive; the Dockerfile ADDs
                 # it verbatim.
+                _native = _staging_tmp_flags()
+                if _native:
+                    _tar_cmd = (
+                        "cp -a /w/workdir/. /work/ && cd /work && "
+                        "tar --sort=name --numeric-owner -cf /w/app-files.tar ."
+                    )
+                else:
+                    _tar_cmd = (
+                        "cd /w/workdir && tar --sort=name --numeric-owner "
+                        "-cf /w/app-files.tar ."
+                    )
                 tar_p = subprocess.run(
                     [
-                        "docker", "run", "--rm", "-v", f"{host}:/w", STAGING_IMAGE,
-                        "bash", "-c",
-                        "cd /w/workdir && tar --sort=name --numeric-owner -cf /w/app-files.tar .",
+                        "docker", "run", "--rm", "-v", f"{host}:/w", *_native,
+                        STAGING_IMAGE,
+                        "bash", "-c", _tar_cmd,
                     ],
                     capture_output=True, text=True, timeout=300,
                 )
