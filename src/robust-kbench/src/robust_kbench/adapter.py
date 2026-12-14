@@ -121,6 +121,7 @@ class RobustKBenchAdapter:
         tests_dir.mkdir(parents=True, exist_ok=True)
         _copy_lf(TEMPLATE_DIR / "tests" / "test.sh", tests_dir / "test.sh")
         _copy_lf(TEMPLATE_DIR / "tests" / "grade.py", tests_dir / "grade.py")
+        _copy_lf(TEMPLATE_DIR / "tests" / "compile_kernel.py", tests_dir / "compile_kernel.py")
 
         shutil.copytree(
             RAW_DATA_DIR / "robust_kbench",
