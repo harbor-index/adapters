@@ -120,6 +120,8 @@ The oracle writes the reference curve, in the canonical plane, to `/app/result.j
 
 ### Parity
 
+[Harbor-Index submission #105](https://github.com/harbor-index/adapters/pull/105) · [Initial submission #155](https://github.com/harbor-framework/adapters/pull/155) · [Original benchmark](https://github.com/FaroutYLq/AxionLimitBench/tree/08e634dacf9e98632b6faa1c21338fb77294b83f)
+
 Both runners used Claude Code 2.1.346 with DeepSeek 4.1 Flash 1017 on Modal. Each run evaluated the same [30 papers](src/axionlimitbench/parity_task_ids.txt), sampled in proportion to coupling type from sorted task names with seed `20261125`. Scores are percentages (mean ± sample SEM).
 
 | Agent | Model | Metric | Runs per side | Dataset size | Original | Harbor |
