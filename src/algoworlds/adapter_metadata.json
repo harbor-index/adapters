@@ -19,19 +19,20 @@
     "harbor_adapter": [
       {
         "split": "full",
-        "adapted_benchmark_size": 240,
+        "adapted_benchmark_size": 216,
         "parity_benchmark_size": 36,
-        "parity_sampling_rate": 0.15,
-        "registry_benchmark_size": 240,
+        "parity_sampling_rate": 0.1667,
+        "registry_benchmark_size": 216,
         "added_agents": [
           "algoworlds-llm-agent@1.0"
         ],
-        "parity_matching_agents": [],
-        "parity_unmatching_agents": [
-          "None"
+        "parity_matching_agents": [
+          "algoworlds-llm-agent@1.0+deepseek-ai/deepseek-v4.1-flash-1017",
+          "claude-code@2.1.340+deepseek-ai/deepseek-v4.1-flash-1017"
         ],
+        "parity_unmatching_agents": [],
         "parity_costs": null,
-        "notes": "Parity subset: 36 worlds (instance 1 of every family and level, interface alternating by level), excluding evidence_joined_routing, whose tools raise an uncaught ImportError in the public release at the pinned commit; all 240 tasks are still generated. Oracle: 240/240 decisions reconstructed offline by exact solvers (oracle/solvers) and accepted by upstream score_decision."
+        "notes": "216 of upstream's 240 worlds: the 24 evidence_joined_routing worlds are excluded because their information tools raise an uncaught ImportError in the public release at the pinned commit (api.py imports canonical_source_documents, which checker.py does not define), so no agent can play them; reported upstream at https://github.com/xzx34/AlgoWorlds/issues/20. Parity subset: 36 worlds (instance 1 of every remaining family and level, interface alternating by level). Oracle: decisions reconstructed offline by exact solvers (oracle/solvers) and accepted by upstream score_decision."
       }
     ]
   }

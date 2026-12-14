@@ -249,3 +249,19 @@ def test_parity_model_profile_is_identical_on_both_sides() -> None:
     assert "temperature" not in upstream and not re.search(r"^\s+temperature:", harbor, re.MULTILINE)
     host = upstream["base_url"].split("/")[2]
     assert re.search(rf"^\s+- {re.escape(host)}$", harbor, re.MULTILINE)
+
+
+@pytest.mark.skipif(not UPSTREAM, reason="set ALGOWORLDS_REPO to an AlgoWorlds checkout")
+def test_broken_family_is_not_generated(tmp_path: Path) -> None:
+    # evidence_joined_routing's tools raise ImportError in the public release
+    # (https://github.com/xzx34/AlgoWorlds/issues/20), so it is not in the dataset.
+    with pytest.raises(SystemExit, match="evidence_joined_routing"):
+        AlgoworldsAdapter(
+            tmp_path,
+            task_ids=["evidence-joined-routing-l1-instance-1-direct"],
+            algoworlds_repo=Path(UPSTREAM),
+        ).run()
+    AlgoworldsAdapter(tmp_path, algoworlds_repo=Path(UPSTREAM), limit=1000).run()
+    tasks = [p.name for p in tmp_path.iterdir() if p.is_dir()]
+    assert len(tasks) == 216
+    assert not any(t.startswith("evidence-joined-routing-") for t in tasks)

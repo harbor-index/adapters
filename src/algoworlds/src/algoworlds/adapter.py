@@ -1,7 +1,9 @@
 """Generate Harbor tasks from the AlgoWorlds release.
 
-One Harbor task per algorithmic world (240 = 10 task families x 4 workload
-levels x 3 hidden instances x {direct, mediated} tool interfaces).
+One Harbor task per playable algorithmic world: 216 of upstream's 240 (10 task
+families x 4 workload levels x 3 hidden instances x {direct, mediated} tool
+interfaces), without evidence_joined_routing, whose tools are broken in the
+public release (see ``EXCLUDED_FAMILIES``).
 
 Each task has two services. ``main`` is the agent's container and holds no
 benchmark data. ``world-runtime`` serves the world's upstream tools over MCP
@@ -48,25 +50,30 @@ DEFAULT_AGENT_ALLOWED_HOSTS = [
 
 DIFFICULTY_BY_LEVEL = {"L1": "easy", "L2": "medium", "L3": "hard", "L4": "hard"}
 
-# Parity subset: for every task family and workload level, hidden instance 1,
-# alternating the tool interface by level, so all families, all 4 levels and
-# both interfaces are covered evenly.
-#
-# evidence_joined_routing is excluded: at the pinned commit its information
-# tools raise ImportError (api.py imports ``canonical_source_documents``, which
-# the public release's checker.py does not define), so no model can play those
-# worlds on either side: nothing catches the error, so upstream's
-# `algoworlds evaluate` crashes with a traceback, and on Harbor the parity agent
-# reports an infrastructure error. The adapter still generates all 24 of them
-# (the oracle only submits and passes).
-# That leaves 36 of 240 worlds.
+# evidence_joined_routing is excluded from the dataset: at the pinned commit
+# (also upstream HEAD) its information tools raise an uncaught ImportError
+# (benchmark/cores/case_20_evidence_join/api.py imports
+# ``canonical_source_documents``, which the public release's checker.py does not
+# define), so no agent can play those 24 worlds; upstream's own
+# `algoworlds evaluate` crashes on them. Only submission and scoring work, which
+# is why the oracle still passes them. Reported upstream:
+# https://github.com/xzx34/AlgoWorlds/issues/20. Per the adapter guide, tasks
+# that cannot be reliably fixed are excluded, leaving 216 of 240 worlds.
+EXCLUDED_FAMILIES = frozenset({"evidence_joined_routing"})
+
+# Parity subset: for every remaining task family and workload level, hidden
+# instance 1, alternating the tool interface by level, so all families, all 4
+# levels and both interfaces are covered evenly: 36 worlds.
 PARITY_INTERFACE_BY_LEVEL = {"L1": "direct", "L2": "mediated", "L3": "direct", "L4": "mediated"}
-PARITY_EXCLUDED_FAMILIES = frozenset({"evidence_joined_routing"})
+
+
+def in_dataset(world: dict[str, Any]) -> bool:
+    return world["task_family_id"] not in EXCLUDED_FAMILIES
 
 
 def in_parity_subset(world: dict[str, Any]) -> bool:
     return (
-        world["task_family_id"] not in PARITY_EXCLUDED_FAMILIES
+        in_dataset(world)
         and world["instance_index"] == 1
         and PARITY_INTERFACE_BY_LEVEL[world["workload_level"]] == world["tool_interface"]
     )
@@ -272,13 +279,17 @@ class AlgoworldsAdapter:
         exported = self._export_worlds(repo)
         decisions = self._load_decisions()
         worlds = sorted(exported["worlds"], key=lambda w: task_id_for(w["algorithmic_world_id"]))
+        worlds = [w for w in worlds if in_dataset(w)]
         if self.split == "parity":
             worlds = [w for w in worlds if in_parity_subset(w)]
         if self.task_ids is not None:
             known = {task_id_for(w["algorithmic_world_id"]) for w in worlds}
             unknown = sorted(self.task_ids - known)
             if unknown:
-                raise SystemExit(f"unknown task ids: {', '.join(unknown)}")
+                raise SystemExit(
+                    f"unknown task ids: {', '.join(unknown)} "
+                    f"(the {', '.join(sorted(EXCLUDED_FAMILIES))} family is not part of the dataset)"
+                )
             worlds = [w for w in worlds if task_id_for(w["algorithmic_world_id"]) in self.task_ids]
         if self.limit is not None:
             worlds = worlds[: self.limit]

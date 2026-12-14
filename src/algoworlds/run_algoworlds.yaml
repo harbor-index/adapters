@@ -1,4 +1,4 @@
-# Reference config for the full AlgoWorlds dataset (240 worlds).
+# Reference config for the full AlgoWorlds dataset (216 playable worlds).
 #   harbor run -c src/algoworlds/run_algoworlds.yaml
 # Each task runs two containers: `main` (the agent; no benchmark data) and the
 # `world-runtime` MCP world server, so a compose-capable environment is

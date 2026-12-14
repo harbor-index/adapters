@@ -3,23 +3,61 @@
     "adapter_name": "algoworlds",
     "agent": "algoworlds-llm-agent@1.0",
     "model": "deepseek-ai/deepseek-v4.1-flash-1017",
-    "date": "TBD",
-    "adapted_benchmark_size": 240,
+    "date": "2026-12-13",
+    "adapted_benchmark_size": 216,
     "parity_benchmark_size": 36,
-    "number_of_runs": 0,
-    "notes": "IN PROGRESS - run arrays are filled once all runs on both sides are done. Model: DeepSeek V4.1 Flash via the aiand OpenAI-compatible gateway (https://api.aiand.com/v1), thinking mode, reasoning_effort=high, max_output_tokens=131072 on both sides (upstream's default 16384 cut the model's reasoning off mid-solve, finish_reason=length with no tool call, so almost no world got a submission; single solving turns were measured at up to ~62k output tokens); temperature unset; 128 turns and 1200 s per request on both sides. Subset: 36 worlds = hidden instance 1 of every task family and workload level, tool interface alternating by level (L1/L3 direct, L2/L4 mediated), excluding evidence_joined_routing, whose information tools raise an uncaught ImportError at the pinned commit (benchmark/cores/case_20_evidence_join/api.py:182 imports canonical_source_documents, which checker.py does not define), crashing upstream's algoworlds evaluate; the exclusion was decided on that defect, not on scores. Original side: upstream unmodified at 79ecea5c68842fc4f9716e82b94081f87d278aba (also upstream HEAD), run with this adapter's parity/run_original.sh and parity/model-config.json, scored with upstream score_decision; original_parity_repo is upstream itself because no fork is needed. Harbor side: Harbor 0.25.0, run_algoworlds_parity.yaml.",
+    "number_of_runs": 3,
+    "notes": "Model: DeepSeek V4.1 Flash via the aiand OpenAI-compatible gateway, thinking mode, reasoning_effort=high, temperature unset, 128 turns, 1200 s per request. max_output_tokens=131072 on both sides: upstream's default 16384 truncated the model's reasoning (finish_reason=length, no tool call), so almost no world got a submission. Dataset: 216 of 240 worlds; evidence_joined_routing is excluded because its information tools raise an uncaught ImportError at the pinned commit (reported: https://github.com/xzx34/AlgoWorlds/issues/20). Subset: instance 1 of every family and level, L1/L3 direct, L2/L4 mediated. All runs use the final adapter version. Pooled over 3 runs both sides solved 39/108. Per-world agreement (all run pairs): original vs Harbor 93.2%, between original runs 92.6%, between Harbor runs 94.4%. Fidelity checks: both sides send byte-identical model requests (checked with a scripted local model server), tool schemas and results match upstream, and Harbor rewards were re-checked with upstream score_decision. No infrastructure errors occurred. Original side: upstream unmodified at 79ecea5 via parity/run_original.sh. Harbor side: Harbor 0.25.0, run_algoworlds_parity.yaml.",
     "original_parity_repo": "https://github.com/xzx34/AlgoWorlds",
-    "adapter_pr": [],
+    "adapter_pr": [
+      "https://github.com/harbor-index/adapters/pull/65"
+    ],
     "dataset_pr": [],
     "parity_pr": [],
     "metrics": [
       {
         "benchmark_name": "AlgoWorlds",
         "metric": "exact_optimality_percent",
-        "original": "TBD",
-        "harbor": "TBD",
+        "original": "36.11 ± 1.61",
+        "harbor": "36.11 ± 1.61",
+        "original_runs": [
+          38.89,
+          36.11,
+          33.33
+        ],
+        "harbor_runs": [
+          36.11,
+          38.89,
+          33.33
+        ]
+      }
+    ]
+  },
+  {
+    "adapter_name": "algoworlds",
+    "agent": "claude-code@2.1.340",
+    "model": "deepseek-ai/deepseek-v4.1-flash-1017",
+    "date": "2026-12-13",
+    "adapted_benchmark_size": 216,
+    "parity_benchmark_size": 36,
+    "number_of_runs": 1,
+    "notes": "Standard CLI agent check (Scenario 3), not parity: upstream has no CLI-agent mode, and Claude Code can also run code in its container, so there is no original-side score. Harbor's claude-code agent on the same 36-world parity subset, model reached through the aiand gateway's Anthropic Messages endpoint (ANTHROPIC_BASE_URL=https://api.aiand.com), default 3600 s agent timeout; config run_algoworlds_claude_code.yaml, Harbor 0.25.0. 30/36 solved; unsolved: authorization-planning L2, migration-portfolio L2/L4, sequential-matching L4, series-portfolio L1, transit-routing L2. 16 trials failed during agent setup (package downloads broke when the host slept) before any model call; they were rerun and the failed attempts archived.",
+    "original_parity_repo": "https://github.com/xzx34/AlgoWorlds",
+    "adapter_pr": [
+      "https://github.com/harbor-index/adapters/pull/65"
+    ],
+    "dataset_pr": [],
+    "parity_pr": [],
+    "metrics": [
+      {
+        "benchmark_name": "AlgoWorlds",
+        "metric": "exact_optimality_percent",
+        "original": null,
+        "harbor": "83.33",
         "original_runs": [],
-        "harbor_runs": []
+        "harbor_runs": [
+          83.33
+        ]
       }
     ]
   }
