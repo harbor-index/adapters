@@ -11,6 +11,9 @@ terminal event even if Harbor recorded a valid reward and no exception.
 Formal native metrics carry the UUID of their source run. In round one, a
 single-task legacy pilot receipt can instead use an adjacent native-session.json
 with its Claude Code session UUID and SHA-256 hashes of the receipt and metrics.
+For an authorized scoring-only recovery, keep the unchanged per-task generation
+receipt, fresh evaluator metrics and recovery/ evidence together. Pin the SHA-256
+of the authorization and the evaluator's startup receipt before judging.
 """
 
 import argparse
@@ -25,6 +28,7 @@ from statistics import fmean, stdev
 from uuid import UUID
 
 from vision2web.adapter import slug
+from vision2web.evaluation_recovery import verify_evaluation_recovery
 from vision2web.metrics import LEVELS, aggregate, task_reward
 from vision2web.sources import PACKAGE_DIR
 
@@ -47,7 +51,7 @@ def read_json(path, *, sha256=None):
     try:
         raw = path.read_bytes()
         if sha256 is not None and hashlib.sha256(raw).hexdigest() != sha256:
-            raise ValueError("SHA-256 mismatch with native session evidence")
+            raise ValueError("SHA-256 mismatch with session or recovery evidence")
         data = json.loads(raw, object_pairs_hook=unique_keys)
         if not isinstance(data, dict):
             raise TypeError("Expected a JSON object")
@@ -423,6 +427,7 @@ def load_run(
     *,
     formal=False,
     round_number=None,
+    native_recovery_pins=(),
 ):
     if not root.is_dir():
         raise ValueError(f"Missing {side} run directory: {root}")
@@ -445,6 +450,12 @@ def load_run(
         raise ValueError(
             "Unexpected native session evidence outside first-round per-task pilot receipts"
         )
+    recoveries = set(root.glob(f"{pattern}/recovery"))
+    if root.joinpath("recovery").exists() or (
+        recoveries
+        and (side != "original" or native_root_receipt.exists() or not native_recovery_pins)
+    ):
+        raise ValueError("Unexpected native evaluation recovery without per-task authorization")
     root_receipt = None
     root_run_id = None
     if side == "original" and native_root_receipt.exists():
@@ -494,6 +505,24 @@ def load_run(
                     formal,
                     session_id=session.get("session_id"),
                 )
+            recovery = path.with_name("recovery")
+            if recovery in recoveries:
+                recoveries.remove(recovery)
+                if session or run_id is None or run_id.version != 4:
+                    raise ValueError("Recovery requires a complete original generation UUID")
+                details = verify_evaluation_recovery(
+                    recovery,
+                    expected[task_id],
+                    receipt,
+                    record,
+                    native_recovery_pins,
+                    round_number,
+                    lambda entry, **kw: evidence_json(entry, root, **kw),
+                )
+                run_id = register_uuid(details["evaluation_id"], "native evaluation ID", trial_ids)
+                if run_id.version != 4:
+                    raise ValueError("Recovery requires a fresh evaluation UUID")
+                generation.setdefault("native_evaluation_recoveries", []).append(details)
             if (run_id is not None or "run_id" in record) and (
                 parse_uuid(record.get("run_id"), f"native metric run ID: {path}") != run_id
             ):
@@ -522,6 +551,8 @@ def load_run(
             if termination is not None:
                 record["agent_termination"] = termination
         records[task_id] = record
+    if recoveries:
+        raise ValueError(f"Unexpected unpaired native evaluation recovery: {min(recoveries)}")
     if sessions:
         raise ValueError(f"Unexpected unpaired native session evidence: {min(sessions)}")
     missing = expected.keys() - records.keys()
@@ -667,7 +698,7 @@ def termination_diagnostics(runs, task_results):
     return stops, breakdown
 
 
-def summarize(split, original_dirs, harbor_dirs, manifest):
+def summarize(split, original_dirs, harbor_dirs, manifest, *, native_recovery_pins=()):
     if split not in ("pilot", "parity"):
         raise ValueError("Expected pilot or parity split")
     count = len(original_dirs)
@@ -679,7 +710,7 @@ def summarize(split, original_dirs, harbor_dirs, manifest):
     tasks = {task["id"]: task for task in manifest["tasks"]}
     expected = {key: tasks[key] for key in manifest["pilot_ids"]} if split == "pilot" else tasks
     generation = {}
-    ids_seen = {"original": set(), "harbor": set()}
+    ids_seen = set()
     runs = {
         side: [
             load_run(
@@ -688,14 +719,19 @@ def summarize(split, original_dirs, harbor_dirs, manifest):
                 expected,
                 manifest,
                 generation,
-                ids_seen[side],
+                ids_seen,
                 formal=split == "parity",
                 round_number=round_number,
+                native_recovery_pins=native_recovery_pins,
             )
             for round_number, root in enumerate(rounds, 1)
         ]
         for side, rounds in (("original", roots[:count]), ("harbor", roots[count:]))
     }
+
+    recoveries = generation.get("native_evaluation_recoveries", [])
+    if {r["authorization_sha256"] for r in recoveries} != set(native_recovery_pins):
+        raise ValueError("Unused or invalid native evaluation recovery authorization")
 
     pooled = {
         side: [aggregate(list(run.values())) for run in side_runs]
@@ -802,9 +838,30 @@ def main():
         required=True,
         help="Harbor job root containing trial directories. Repeat in run order.",
     )
+    parser.add_argument(
+        "--native-recovery-sha256",
+        action="append",
+        default=[],
+        metavar="AUTH_SHA256:EVALUATION_RUN_SHA256",
+        help="Allow one grading recovery, binding its authorization and pre-score evaluator receipt.",
+    )
     args = parser.parse_args()
     try:
-        report = summarize(args.split, args.original, args.harbor, read_json(MANIFEST))
+        pins = {}
+        for pair in args.native_recovery_sha256:
+            if not re.fullmatch(r"[0-9a-f]{64}:[0-9a-f]{64}", pair):
+                raise ValueError("Expected an authorization SHA-256 and evaluator receipt SHA-256")
+            authorization, evaluation = pair.split(":")
+            if authorization in pins:
+                raise ValueError("Duplicate native evaluation recovery authorization")
+            pins[authorization] = evaluation
+        report = summarize(
+            args.split,
+            args.original,
+            args.harbor,
+            read_json(MANIFEST),
+            native_recovery_pins=pins,
+        )
     except (OSError, ValueError, TypeError) as exc:
         parser.exit(1, f"{exc}\n")
     print(json.dumps(report, indent=2, allow_nan=False))

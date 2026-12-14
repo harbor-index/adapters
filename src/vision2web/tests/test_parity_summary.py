@@ -5,6 +5,7 @@ import importlib.util
 import json
 import subprocess
 import sys
+from datetime import UTC
 from pathlib import Path
 from uuid import uuid4
 
@@ -1068,3 +1069,252 @@ def test_harbor_model_aliases_are_explicit_for_formal_and_labeled_for_pilot(
             ]
             assert any("scores are diagnostic" in warning for warning in report["warnings"])
             assert "legacy-model-fixture" not in json.dumps(report)
+
+
+def recovery_fixture(tmp_path, manifest, *, change=None, deployment_failed=False):
+    """Separate the pre-authorized generation, source image of the files and fresh evaluation."""
+    from datetime import datetime
+
+    task_id = "website/shop"
+    original = write_run(tmp_path / "native", "original", manifest["tasks"], 0, per_task=True)
+    harbor = write_run(tmp_path / "harbor", "harbor", manifest["tasks"], 0.5)
+    folder = original / "metrics" / task_id
+    storage = folder / "recovery"
+    storage.mkdir()
+    gen = summary.read_json(folder / "run.json")
+    gen.update(
+        website_user="website (uid 1000)",
+        judge_working_directory="/workspace",
+        readiness={"deadline_sec": 600},
+        coding_env_overrides={},
+    )
+    new_id = str(uuid4())
+
+    def write(name, data, directory=storage):
+        if change and change[0] == name:
+            change[1](data)
+        raw = json.dumps(data).encode()
+        (directory / name).write_bytes(raw)
+        return hashlib.sha256(raw).hexdigest()
+
+    def stamp(n):
+        return datetime.fromtimestamp(n, UTC).replace(tzinfo=None).isoformat()
+
+    identity = {
+        "project": "shop",
+        "task_type": "website",
+        "framework": "claude_code",
+        "model": "coding-fixture",
+    }
+    base = 1_740_000_000
+    gen_sha = write("run.json", gen, folder)
+    source_sha = write(
+        "generation-result.json",
+        dict(
+            **identity,
+            name="shop",
+            status="success",
+            retry_count=0,
+            attempt_count=1,
+            start_time=stamp(base),
+            end_time=stamp(base + 10),
+            conversation=[{"type": "result", "subtype": "success", "is_error": False}],
+        ),
+    )
+    status = "error" if deployment_failed else "success"
+    new_result = dict(
+        **identity, status=status, start_time=stamp(base + 70), end_time=stamp(base + 80)
+    )
+    if deployment_failed:
+        new_result["error"] = "Service failed to start: port 3000 not available"
+    old_sha = write(
+        "prior-evaluation-result.json",
+        dict(
+            **identity,
+            status="success",
+            start_time=stamp(base + 12),
+            end_time=stamp(base + 40),
+        ),
+    )
+    eval_sha = write(
+        "evaluation-run.json",
+        {**gen, "run_id": new_id, "mode": "frozen_candidate", "coding_env_overrides": {}},
+    )
+    result_sha = write("evaluation-result.json", new_result)
+    tree = {
+        "entries": [
+            {"path": "results", "type": "dir", "mode": 493},
+            {"path": "results/shop.json", "type": "file", "mode": 420, "sha256": source_sha},
+            {"path": "start.sh", "type": "file", "mode": 493, "sha256": "1" * 64},
+        ]
+    }
+    tree_sha = write("source-tree.json", tree)
+    replay_sha = write("replay-tree.json", tree)
+    incident_sha = write(
+        "incident.json",
+        {
+            "time": base + 30,
+            "trials": {
+                "first": {
+                    "task": task_id,
+                    "side": "original",
+                    "phase": "grading",
+                    "metric_present_at_hold": False,
+                    "when": base + 20,
+                    "new_label": "second",
+                }
+            },
+        },
+    )
+    metrics = summary.read_json(folder / "metrics.json")
+    metrics.update(
+        run_id=new_id,
+        deployment="ready",
+        workflow_events=[
+            {"workflow": 0, "captured": ["page0"], "scored": ["page0"]},
+            {"workflow": 1, "captured": [], "scored": []},
+        ],
+        function={k: 0 for k in metrics["function"]},
+    )
+    if deployment_failed:
+        metrics.update(
+            status="deployment_failed",
+            success=False,
+            deployment="service_not_ready",
+            workflow_events=[],
+        )
+    metrics_sha = write("metrics.json", metrics, folder)
+    authorization = write(
+        "authorization.json",
+        {
+            "task_id": task_id,
+            "round": 1,
+            "source_label": "first",
+            "evaluation_label": "second",
+            "generation_id": gen["run_id"],
+            "incident_sha256": incident_sha,
+            "generation_run_sha256": gen_sha,
+            "generation_result_sha256": source_sha,
+            "prior_evaluation_result_sha256": old_sha,
+            "source_tree_sha256": tree_sha,
+            "runner_sha256": "2" * 64,
+            "authorized_at": base + 50,
+            "timezone": "UTC",
+        },
+    )
+    write(
+        "evaluation-link.json",
+        {
+            "evaluation_label": "second",
+            "evaluation_id": new_id,
+            "evaluation_run_sha256": eval_sha,
+            "metrics_sha256": metrics_sha,
+            "evaluation_result_sha256": result_sha,
+            "replay_tree_sha256": replay_sha,
+            "runner_sha256": "2" * 64,
+            "started_at": base + 60,
+            "finished_at": base + 90,
+        },
+    )
+    return original, harbor, storage, {authorization: eval_sha}
+
+
+@pytest.mark.parametrize("deployment_failed", [False, True])
+def test_recovered_full_evaluation_counts_one_generation_and_records_both_ids(
+    tmp_path, manifest, deployment_failed
+):
+    original, harbor, storage, pins = recovery_fixture(
+        tmp_path, manifest, deployment_failed=deployment_failed
+    )
+    before = {p: p.read_bytes() for p in storage.parent.rglob("*.json")}
+    report = summary.summarize("parity", [original], [harbor], manifest, native_recovery_pins=pins)
+    assert report["runs_per_side"] == 1
+    [event] = report["generation"]["native_evaluation_recoveries"]
+    assert event["generation_id"] == summary.read_json(storage.parent / "run.json")["run_id"]
+    assert event["evaluation_id"] == summary.read_json(storage.parent / "metrics.json")["run_id"]
+    assert event["evaluation_id"] != event["generation_id"]
+    assert report["tasks"]["website/shop"]["score"]["original"]["runs"] == [0]
+    assert report["deployment_failures"]["original"] == (
+        [["website/shop"]] if deployment_failed else [[]]
+    )
+    assert all(path.read_bytes() == raw for path, raw in before.items())
+
+
+def test_recovery_requires_both_independent_pre_score_pins(tmp_path, manifest):
+    original, harbor, storage, pins = recovery_fixture(tmp_path, manifest)
+    approval, startup = next(iter(pins.items()))
+    for incorrect in (
+        {},
+        {approval},
+        {"0" * 64: startup},
+        {approval: "0" * 64},
+        {**pins, "0" * 64: startup},
+    ):
+        with pytest.raises(ValueError, match="recovery|startup receipt"):
+            summary.summarize(
+                "parity", [original], [harbor], manifest, native_recovery_pins=incorrect
+            )
+    artifact = storage / "generation-result.json"
+    artifact.write_bytes(artifact.read_bytes() + b"\n")
+    with pytest.raises(ValueError, match="SHA-256 mismatch"):
+        summary.summarize("parity", [original], [harbor], manifest, native_recovery_pins=pins)
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        ("authorization.json", lambda d: d.update(round=2)),
+        ("authorization.json", lambda d: d.update(generation_id=str(uuid4()))),
+        ("authorization.json", lambda d: d.update(authorized_at=1_740_000_071)),
+        ("incident.json", lambda d: d["trials"]["first"].update(phase="building")),
+        ("incident.json", lambda d: d["trials"]["first"].update(metric_present_at_hold=True)),
+        ("incident.json", lambda d: d["trials"]["first"].update(new_label="third")),
+        ("generation-result.json", lambda d: d.update(status="failed")),
+        ("generation-result.json", lambda d: d.update(end_time="2027-01-01T00:00:00")),
+        ("generation-result.json", lambda d: d.update(attempt_count=2)),
+        ("generation-result.json", lambda d: d["conversation"][0].update(is_error=True)),
+        ("source-tree.json", lambda d: d["entries"][1].update(sha256="3" * 64)),
+        ("replay-tree.json", lambda d: d["entries"][-1].update(mode=420)),
+        ("evaluation-run.json", lambda d: d.update(mode="generation")),
+        ("evaluation-run.json", lambda d: d.update(memory_mb=2000)),
+        ("evaluation-run.json", lambda d: d.update(runtime_image_id="sha256:" + "4" * 64)),
+        ("evaluation-run.json", lambda d: d.update(coding_env_overrides={"API_TIMEOUT_MS": "1"})),
+        ("evaluation-result.json", lambda d: d.update(project="reference-solution")),
+        ("evaluation-link.json", lambda d: d.update(runner_sha256="5" * 64)),
+        ("evaluation-link.json", lambda d: d.update(evaluation_id=str(uuid4()))),
+        ("metrics.json", lambda d: d.update(workflow_events=[])),
+        ("metrics.json", lambda d: d.update(agent_termination="rapid_refill_breaker")),
+    ],
+)
+def test_recovery_rejects_invalid_evidence_even_when_hashes_match(tmp_path, manifest, change):
+    original, harbor, _, pins = recovery_fixture(tmp_path, manifest, change=change)
+    with pytest.raises(ValueError, match="recovery"):
+        summary.summarize("parity", [original], [harbor], manifest, native_recovery_pins=pins)
+
+
+def test_recovery_ids_must_be_globally_distinct_from_harbor_and_future_generations(
+    tmp_path, manifest
+):
+    original, harbor, storage, pins = recovery_fixture(tmp_path, manifest)
+    harbor_trial = harbor / "website-shop/result.json"
+    raw = harbor_trial.read_bytes()
+    both = [
+        summary.read_json(p)["run_id"]
+        for p in (storage.parent / "run.json", storage / "evaluation-run.json")
+    ]
+    for reused in both:
+        edit(harbor_trial, id=reused.upper())
+        with pytest.raises(ValueError, match="repeated Harbor trial ID"):
+            summary.summarize("parity", [original], [harbor], manifest, native_recovery_pins=pins)
+    harbor_trial.write_bytes(raw)
+    other_original = write_run(tmp_path / "o2", "original", manifest["tasks"], 0.8)
+    other_harbor = write_run(tmp_path / "h2", "harbor", manifest["tasks"], 0.1)
+    edit(other_original / "run.json", run_id=both[-1].upper())
+    with pytest.raises(ValueError, match="repeated native run ID"):
+        summary.summarize(
+            "parity",
+            [original, other_original],
+            [harbor, other_harbor],
+            manifest,
+            native_recovery_pins=pins,
+        )
