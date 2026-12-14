@@ -199,8 +199,9 @@ Links:
 ## Notes & Caveats
 
 - **Five problems are left out: B042, B127, C069, C081 and C093.** A checkpoint of each has only
-  candidate steps whose reference species RDKit cannot parse (transition-metal carbonyl complexes
-  written with five-valent carbon, and similar). The original evaluator returns `both_invalid` for such
+  candidate steps whose reference species RDKit cannot parse: transition-metal complexes whose carbonyl
+  ligands are written `C#O` or `[O-]#[C+]`, which gives oxygen a valence of 3 (B042, B127, C069, C093),
+  and a silicon atom with five bonds (C081). The original evaluator returns `both_invalid` for such
   a step whatever the answer is, so no pathway, the reference included, can pass. On the original side
   these five score 0 for every model. `--include-unscorable` generates them. Reported as
   [issue #7](https://github.com/HaCTang/ReactionMechanismReasoning/issues/7) of the original repository.
