@@ -25,8 +25,8 @@ RecipeCloud adds CAPTCHA/cookie UI absent from the prototype. Anomali initially 
 
 See [generated-captures.json](generated-captures.json).
 The generated verifier images deploy each reference as UID 1000 without judge credentials.
-The capture-only entrypoint captures L1's three viewports and L2/L3's initial homepage nodes.
-It checks no later GUI node, writes no reward and returns `benchmark_reward: null`.
+The capture-only entrypoint checks L1's three viewports and the initial L2/L3 checkpoints.
+Some projects require an interaction before the first screenshot. For these projects the check establishes startup only. Every successful diagnostic reports `benchmark_reward: null` and zero model calls.
 
 Reproduction from `src/vision2web/`:
 
@@ -41,3 +41,10 @@ uv run python tools/capture.py /tmp/v2w-pilot/vision2web-website-filmmovement --
 
 Build the runtime as documented in the main README first. The download step is the complete approximately 4.11 GB archive transfer; existing extracted inputs can be supplied with `--dataset-dir` instead.
 The reference fetcher uses the fixed leaderboard revision and does not infer oracle quality.
+
+Use a new or empty output directory for each capture. The helper checks the task ID, initial checkpoint list and PNGs before reporting success. To use the resource limits from the full-set startup checks, pass `--cpus 1 --memory-mb 1536`. Sites that install dependencies need `--network bridge` (the default). For a self-contained site such as USGS, generate the `parity` or `full` split with reference files and run
+
+```bash
+uv run python tools/capture.py /tmp/v2w-with-references/vision2web-webpage-usgs \
+  --network none --cpus 1 --memory-mb 1536 --output-dir /tmp/v2w-usgs
+```
