@@ -154,7 +154,7 @@ Every `instruction.md` also starts with a short note that tells the agent to use
 
 **Limits.** The agent gets 15 min for T1, 30 min for T2, 1 h for T4 and 3 h for T5 and T6. The original has no time limit, so the parity command multiplies these limits by 4. An answer submitted before the timeout counts. The original loop also allows at most three tool calls per model reply and 1,000 replies. Those two limits apply to the parity agent only.
 
-**Oracle results.** With Harbor 0.28.0 and Docker, the `oracle` agent scored 1.0 on all 846 T2, T4, T5 and T6 tasks, without exceptions. That run used commit `161188c`, before T1, the neutral record IDs, the verifier image and the no-answer rule were added. At commit `45fb48e` the `oracle` agent scored 1.0 on six sample tasks from all five types, and the `nop` agent, which submits nothing, scored 0 on four. A full run of the 884 tasks at `45fb48e` is in progress, and its result will be posted in PR 91.
+**Oracle results.** With Harbor 0.28.0 and Docker, the `oracle` agent scored 1.0 on all 884 tasks at commit `45fb48e`, without exceptions or retries. The task files have not changed since then. On the same job, `metric.py` gives 1.0 for T1, T2, T4 and T5 and 0.98 for T6, because of the nights without N3. The `nop` agent, which submits nothing, scored 0 on four sample tasks.
 
 **Not tested yet.** No agent has been run with a real model, and no task has been run on Daytona. The commands in this README were run with a fake model server: the original side on all 140 parity tasks, the parity agent on three tasks and Claude Code on two. On the slow connection used, Claude Code also needed `--agent-setup-timeout-multiplier 6` to install.
 
