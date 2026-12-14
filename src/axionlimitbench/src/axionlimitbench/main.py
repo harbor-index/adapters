@@ -12,7 +12,7 @@ CLI arguments:
 - --overwrite: replace existing task directories
 - --task-ids: generate only the specified tasks (accepts the generated task
   name like `2208-07293` or the arXiv id like `2208.07293`)
-- --split: `full` (default, every gradable paper) or `parity` (the parity
+- --split: `full` (default, all included papers) or `parity` (the parity
   subset listed in parity_task_ids.txt)
 - --repo-dir: path to an existing checkout of the benchmark at the pinned
   commit. Without it the adapter clones the benchmark once into

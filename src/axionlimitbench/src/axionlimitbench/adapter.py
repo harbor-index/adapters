@@ -1,4 +1,4 @@
-"""AxionLimitBench adapter: one Harbor task per gradable paper.
+"""AxionLimitBench adapter: one Harbor task per paper with reference coverage.
 
 Each task gives the agent one physics paper (PDF) and the benchmark's task
 card. The agent writes ``/app/result.json`` with the paper's exclusion limit
@@ -284,7 +284,17 @@ class AxionLimitBenchAdapter:
         return [line.strip() for line in lines if line.strip() and not line.startswith("#")]
 
     def _select(self, scorable: list[str]) -> list[str]:
-        ids = list(scorable)
+        ids = []
+        for arxiv_id in scorable:
+            entries = [e for e in self._entries_by_paper[arxiv_id] if not e.excluded]
+            references = {self._ev._authoritative_coupling(e) for e in entries}
+            aliases = {dst for src, dst in self._ev._PLANE_ALIASES if src in references}
+            published = {plane for e in entries for plane in e.also_published_types}
+            missing = published - references - aliases
+            if missing:
+                logger.info("Skipping %s: no reference for %s", arxiv_id, sorted(missing))
+                continue
+            ids.append(arxiv_id)
         if self.split == "parity":
             wanted = set(self._load_parity_names())
             unknown = wanted - {task_name(i) for i in ids}

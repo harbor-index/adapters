@@ -5,7 +5,7 @@
 AxionLimitBench asks an agent to read a particle-physics paper and extract the experimental exclusion limit it reports, as a curve of (mass, coupling) points in a fixed convention.
 
 - **Task type**: scientific data extraction from a PDF, with unit and convention handling
-- **Adapted size**: 289 tasks, one per paper. The original benchmark lists 292 scorable papers; three are excluded because its scorer cannot grade any answer for them (see Notes & Caveats)
+- **Adapted size**: 279 tasks, one per paper. Of 292 papers listed as scorable, three have no usable target and ten lack a reference for at least one documented coupling (see Notes & Caveats).
 - **Provenance**: [paper](https://doi.org/10.5281/zenodo.22880507) | [code and data](https://github.com/FaroutYLq/AxionLimitBench) | [mirror with transcripts](https://huggingface.co/datasets/FaroutYLq/AxionLimitBench)
 - **Pins**: benchmark at commit `08e634dacf9e98632b6faa1c21338fb77294b83f` (tag `v0.1.3`). Each paper's PDF is pinned to one arXiv version and one SHA256. All of these are recorded in every generated task
 - **License**: MIT for the benchmark. The reference curves come from the AxionLimits compilation (MIT). The papers are not redistributed
@@ -21,13 +21,13 @@ The reference agent is one headless Claude Code session per paper. On the benchm
 
 ## Adapter Features
 
-- One Harbor task per gradable paper. Task names come from the arXiv identifier: `2208-07293`, `hep-ph-0307284`
+- One Harbor task per included paper. Task names come from the arXiv identifier: `2208-07293`, `hep-ph-0307284`
 - Grades with the benchmark's own `scorer` package, copied unchanged into each task's verifier
 - Grades in a separate verifier container. The agent's container holds the paper and a Python environment, and nothing else from the benchmark
 - Fetches each paper at image build time from the public arXiv mirror, at a pinned version, and checks its SHA256. No PDF is stored in the task
 - Restricts the agent's network to `arxiv.org`, so it can fetch the paper's own e-print as the task card allows, and cannot reach the compilation that holds the reference curves. The verifier has no network access
 - Builds every oracle answer from the reference curve and checks it with the scorer while generating the task
-- `--split parity` generates the 30-task parity subset
+- `--split parity` generates the 29-task parity subset
 
 ## Generated Task Structure
 
@@ -61,7 +61,7 @@ After the dataset is published:
 ```bash
 harbor run -d FaroutYLq/axionlimitbench -a oracle
 harbor run -d FaroutYLq/axionlimitbench -a <agent> -m "<model>"
-harbor run -d FaroutYLq/axionlimitbench@parity -a <agent> -m "<model>"   # 30-task parity subset
+harbor run -d FaroutYLq/axionlimitbench@parity -a <agent> -m "<model>"
 ```
 
 ### Using Job Configurations
@@ -95,7 +95,7 @@ Flags:
 - `--limit`: generate only the first N tasks
 - `--overwrite`: replace existing task directories
 - `--task-ids`: generate only the listed tasks. Accepts the task name (`2208-07293`) or the arXiv identifier (`2208.07293`)
-- `--split`: `full` (default) or `parity` (30 tasks)
+- `--split`: `full` (default) or `parity` (29 tasks)
 - `--repo-dir`: a checkout of the benchmark at the pinned commit
 
 Without `--repo-dir` the adapter clones the benchmark at the pinned commit into `~/.cache/axionlimitbench-adapter`. Generation needs `git`, and it imports the benchmark's scorer, so `numpy` and `scipy` are dependencies of the adapter.
@@ -108,7 +108,7 @@ The oracle writes the reference curve, in the canonical plane, to `/app/result.j
 
 | Check | Tasks | Result |
 |-------|-------|--------|
-| Oracle, full dataset | 289 | 289 with reward 1, 0 exceptions |
+| Oracle, full dataset | 279 | 279 with reward 1, 0 exceptions |
 | No agent action (`nop`) | 4 | 4 with reward 0: the result file is missing |
 | Reference curve scaled by 1.05 (0.021 dex away) | 1 | reward 1 |
 | Reference curve scaled by 1.5 (0.176 dex away) | 1 | reward 0 |
@@ -116,26 +116,28 @@ The oracle writes the reference curve, in the canonical plane, to `/app/result.j
 | Wrong coupling type | 1 | reward 0: `no_comparable_gt` |
 | Abstention (`is_new_limit: false`, no points) | 1 | reward 0: `no_prediction` |
 
-[Per-paper oracle results](validation/oracle.csv) include the trial names and SHA-256 hashes of the verifier reports. The full run took 54 minutes for 288 tasks at four trials at a time, plus 22 minutes for `2503-14582`, whose reference has 224,124 vertices.
+[Per-paper oracle results](validation/oracle.csv) include the trial names and SHA-256 hashes of the verifier reports. The original run before filtering took 54 minutes for 288 tasks at four trials at a time, plus 22 minutes for `2503-14582`, whose reference has 224,124 vertices.
 
 ### Parity
 
 [Harbor-Index submission #105](https://github.com/harbor-index/adapters/pull/105) · [Initial submission #155](https://github.com/harbor-framework/adapters/pull/155) · [Original benchmark](https://github.com/FaroutYLq/AxionLimitBench/tree/08e634dacf9e98632b6faa1c21338fb77294b83f)
 
-Both runners used Claude Code 2.1.346 with DeepSeek 4.1 Flash 1017 on Modal. Each run evaluated the same [30 papers](src/axionlimitbench/parity_task_ids.txt), sampled in proportion to coupling type from sorted task names with seed `20261125`. Scores are percentages (mean ± sample SEM).
+Both runners used Claude Code 2.1.346 with DeepSeek 4.1 Flash 1017 on Modal. The [29 retained papers](src/axionlimitbench/parity_task_ids.txt) come from the initial sample of 30, stratified by coupling type from sorted task names with seed `20261125`. Scores are percentages (mean ± sample SEM).
 
 | Agent | Model | Metric | Runs per side | Dataset size | Original | Harbor |
 |---|---|---|---:|---:|---:|---:|
-| claude-code@2.1.346 | devin/deepseek-v4-1-flash-1017 | Success rate at 10% | 3 | 30/289 (10.4%) | 42.22 ± 1.11 | 37.78 ± 4.01 |
+| claude-code@2.1.346 | devin/deepseek-v4-1-flash-1017 | Success rate at 10% | 3 | 29/279 (10.4%) | 43.68 ± 1.15 | 39.08 ± 4.14 |
 
 | Runner | Run 1 | Run 2 | Run 3 | Range | Conditional median residual |
 |---|---:|---:|---:|---:|---:|
-| Original | 13/30 | 12/30 | 13/30 | 40.00–43.33% | 0.04087 dex |
-| Harbor | 9/30 | 12/30 | 13/30 | 30.00–43.33% | 0.04903 dex |
+| Original | 13/29 | 12/29 | 13/29 | 41.38–44.83% | 0.04087 dex |
+| Harbor | 9/29 | 12/29 | 13/29 | 31.03–44.83% | 0.04903 dex |
 
-The run-score ranges overlap from 40.00% to 43.33%, meeting the repository's matching criterion. The four additional successes on the original side all came from the first run. The last two runs had equal totals on the two sides. Individual papers could still differ. Rescoring all 90 Harbor predictions with the original scorer reproduced every binary reward.
+The run-score ranges overlap from 41.38% to 44.83%, meeting the repository's matching criterion. The four additional successes on the original side all came from the first run. The last two runs had equal totals on the two sides. Individual papers could still differ. Rescoring all 87 Harbor predictions with the original scorer reproduced every binary reward.
 
-[Dataset PR #368](https://github.com/harbor-framework/harbor-datasets/pull/368) covers all 289 tasks and the fixed 30-paper parity split. [HF #365](https://huggingface.co/datasets/harborframework/parity-experiments/discussions/365) links to a [pinned mirror of the oracle and parity records](https://huggingface.co/datasets/jianghao-zhang/axionlimitbench-parity-experiments/tree/2b6f0b2d944995eac239a63dabe6c222d3e55de1/adapters/axionlimitbench) because the shared repository exceeded its file limit. The mirror includes checksums and numeric predictions for all 180 scored trials.
+[Dataset PR #368](https://github.com/harbor-framework/harbor-datasets/pull/368) covers all 279 tasks and the fixed 29-paper parity split. [HF #365](https://huggingface.co/datasets/harborframework/parity-experiments/discussions/365) links to a [pinned mirror of the oracle and parity records](https://huggingface.co/datasets/jianghao-zhang/axionlimitbench-parity-experiments/tree/7092af6f1fe8f2f72f1a8f88a75f9cc43f1f68a9/adapters/axionlimitbench) because the shared repository exceeded its file limit. The mirror includes checksums and numeric predictions for all 174 scored trials.
+
+The upstream scorer accepts additional coupling types for classification even when it has no matching curve for the residual. We excluded all 10 affected papers after [dataset review](https://github.com/harbor-framework/harbor-datasets/pull/368#discussion_r4916252329), keeping the upstream task card and scoring logic intact. The only affected paper in the original stratified sample of 30 was `2002.01796`. All six of its trials returned `no_comparable_gt` and scored zero. We removed that paper from all three runs on both sides without resampling or rerunning the model. The [original 30-paper results](https://huggingface.co/datasets/jianghao-zhang/axionlimitbench-parity-experiments/tree/2b6f0b2d944995eac239a63dabe6c222d3e55de1/adapters/axionlimitbench) remain available for comparison.
 
 [Per-trial results](validation/parity.csv) include token counts and prediction hashes. An empty residual means there was no finite comparison. These trials count as misses. The conditional median pools finite residuals across the three runs, following the upstream leaderboard.
 
@@ -156,22 +158,23 @@ python3 baselines/agent_claude_code/run_agent.py --transport api --outdir "$RUN_
 python3 -m scorer.score --snapshots "$RUN_DIR"
 ```
 
-Compute the original success rate from the 30 selected entries in `metrics.json` under `per_paper`. Count entries with `comparison_status == "compared"` and a finite `median_residual_dex <= log10(1.1)` in `interp_metrics`. Divide by 30. The upstream CLI also reports papers outside the subset as missing.
+Compute the original success rate from the 29 selected entries in `metrics.json` under `per_paper`. Count entries with `comparison_status == "compared"` and a finite `median_residual_dex <= log10(1.1)` in `interp_metrics`. Divide by 29. The upstream CLI also reports papers outside the subset as missing.
 
 ## Notes & Caveats
 
 - **Execution.** On 2026-12-14 both sides used the generated task image, the pinned PDF, Claude Code 2.1.346 and a 1,800-second agent timeout. Each paper had a fresh sandbox. The original driver ran from the pinned checkout's `baselines/agent_claude_code/run_agent.py` in a separate environment with only the driver, task card and paper. Its scorer ran separately. Harbor 0.27.0 used its installed Claude Code agent and a separate offline verifier.
 - **Transport.** Both runners used the same personal gateway over private Modal process streams. The original driver's API environment retained `ANTHROPIC_BASE_URL`, set `IS_SANDBOX=1` and pinned the Claude Code model aliases to the same model ID. The Harbor wrapper initialized the relay and delegated execution to the stock agent. The commands above describe the equivalent direct-endpoint setup. The upstream scorer is unchanged.
-- **Run order and memory.** We started with three paired tasks, kept those results in run 1 and scheduled the remaining jobs in pairs. Consecutive rounds overlapped as workers became free. All trials requested 2 CPU cores and 4 GiB. The first 29 completed original trials in run 1 also had a 4 GiB hard limit. After two sandbox exits on `2504-07279`, the original side used Harbor's request-only memory policy for that paper and the next two rounds. The earlier Daytona probe and interrupted attempts without usable results are excluded. All completed answers count.
-- **Estimated inference cost.** The 180 trials used 14,786,611 uncached input, 305,412,608 cached input and 6,683,038 output tokens. At the gateway's rates of $0.15, $0.003 and $0.60 per million respectively, the estimate is $7.14. This excludes sandbox usage and unsuccessful infrastructure attempts.
+- **Run order and memory.** We started with three paired tasks, kept those results in run 1 and scheduled the remaining jobs in pairs. Consecutive rounds overlapped as workers became free. All trials requested 2 CPU cores and 4 GiB. Before filtering, the first 29 completed original trials in run 1 also had a 4 GiB hard limit. After two sandbox exits on `2504-07279`, the original side used Harbor's request-only memory policy for that paper and the next two rounds. The earlier Daytona probe and interrupted attempts without usable results are excluded. All completed answers on the retained papers count.
+- **Estimated inference cost.** The 174 trials used 14,319,596 uncached input, 298,609,792 cached input and 6,415,318 output tokens. At the gateway's rates of $0.15, $0.003 and $0.60 per million respectively, the estimate is $6.89. This excludes sandbox usage and unsuccessful infrastructure attempts.
 
-- **Three papers are not adapted.** `2312.11608`, `2402.00741` and `2504.16044` are in the benchmark's list of 292 scorable papers, but its scorer returns `excluded_gt` or `gt_unusable` for every answer to them. The benchmark's leaderboard removes papers with these statuses from its denominator. A Harbor task whose reward can never be 1 would be misleading, so the adapter leaves them out, and it stops with an error if this list ever disagrees with what the scorer reports
+- **No gradable answer (3 papers).** `2312.11608`, `2402.00741` and `2504.16044` are in the benchmark's list of 292 scorable papers, but its scorer returns `excluded_gt` or `gt_unusable` for every answer to them. The benchmark's leaderboard removes papers with these statuses from its denominator. A Harbor task whose reward can never be 1 would be misleading, so the adapter leaves them out, and it stops with an error if this list ever disagrees with what the scorer reports
+- **Incomplete reference coverage (10 papers).** The task asks for the paper's main result. For `1201.5902`, `1611.05852`, `2002.01796`, `2012.05427`, `2111.06883`, `2205.01637`, `2205.03617`, `2307.03878`, `hep-ph/0307284`, `quant-ph/0106045`, at least one coupling listed in `also_published_types` has no corresponding reference plane. For example, the scorer accepts `AxionPhoton` as a classification for `2002.01796` but only has a `DarkPhoton` curve. The adapter checks the scorer's authoritative planes and aliases across all non-excluded entries before selecting tasks. This retains `2303.00778`, where the scorer can compare `ScalarBaryon` with a `ScalarNucleon` reference. Generate into a fresh directory if you previously generated the 289-paper version.
 - **The reward is the benchmark's headline metric for one paper.** It is 1 when the scorer compares the answer and the median residual is at most log10(1.1) dex, and 0 otherwise. The verifier also writes the residual, the comparison status and the coupling-type check to `score.json` in its log directory
 - **The benchmark's name is hidden from the agent.** The task card's title line and the first line of the user prompt named the benchmark; both are reworded. The rest of the task card is verbatim. It still names the AxionLimits compilation, because the card defines the goal as the curve that compilation would hold. The network policy keeps the agent from reaching it
 - **The task card is part of the instruction.** The original driver appends it to Claude Code's system prompt and sends a short user prompt. Harbor gives every agent one instruction, so the user prompt and the card are joined there
 - **Network.** The original driver lets Claude Code use `WebFetch`, denies a list of domains and audits each transcript afterwards. The adapter enforces a narrower rule instead: only `arxiv.org` and `export.arxiv.org` are reachable while the agent runs. Harbor also disables an agent's built-in web tools under a restricted network, so the agent fetches the e-print with `curl` or Python
 - **Paper versions.** The original `fetch_pdfs.py` downloads whatever version arXiv serves that day. The adapter pins the latest version present in the public `arxiv-dataset` mirror on 2026-11-25 and records its SHA256. The benchmark notes that some reference curves were digitised from an earlier version of a paper
-- **Oracle answers.** The oracle is the reference curve converted to the canonical plane with the scorer's own conversion for reference files. For 284 papers it is the complete reference. For three references with more than 5,000 vertices it is thinned to at most 5,000 points. For `2105.13963`, whose reference is stored as a closed contour, it is the upper branch. For `2503.14582`, a noisy reference with 224,124 vertices, it keeps every vertex, because no reduced curve stays within the tolerance; grading a full-resolution answer for that paper takes about 21 minutes, so its verifier timeout is 3600 seconds, and generating that task takes about as long because the adapter checks the oracle
+- **Oracle answers.** The oracle is the reference curve converted to the canonical plane with the scorer's own conversion for reference files. For 274 papers it is the complete reference. For three references with more than 5,000 vertices it is thinned to at most 5,000 points. For `2105.13963`, whose reference is stored as a closed contour, it is the upper branch. For `2503.14582`, a noisy reference with 224,124 vertices, it keeps every vertex, because no reduced curve stays within the tolerance; grading a full-resolution answer for that paper takes about 21 minutes, so its verifier timeout is 3600 seconds, and generating that task takes about as long because the adapter checks the oracle
 - **Time limit.** The original driver defaults to 1,800 seconds per paper. Harbor uses the same limit
 - **Known limits of the benchmark.** Reference curves are single hand digitisations, so residuals below about 0.1 dex are not meaningful, and a correct extraction can miss the 10 percent tolerance. The reference files are public on GitHub
 

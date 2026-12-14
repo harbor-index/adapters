@@ -19,10 +19,10 @@
     "harbor_adapter": [
       {
         "split": "full",
-        "adapted_benchmark_size": 289,
-        "parity_benchmark_size": 30,
+        "adapted_benchmark_size": 279,
+        "parity_benchmark_size": 29,
         "parity_sampling_rate": 0.104,
-        "registry_benchmark_size": 289,
+        "registry_benchmark_size": 279,
         "added_agents": [
           "None"
         ],
@@ -32,8 +32,8 @@
         "parity_unmatching_agents": [
           "None"
         ],
-        "parity_costs": "$7.14",
-        "notes": "Estimated token cost for 180 completed trials at gateway rates, excluding infrastructure. The original runner and Harbor used the same 30 papers and DeepSeek 4.1 Flash 1017. The three exclusions are 2312.11608, 2402.00741 and 2504.16044."
+        "parity_costs": "$6.89",
+        "notes": "Token cost estimate for 174 retained trials, excluding infrastructure. Both runners used the same 29 papers and DeepSeek 4.1 Flash 1017. The README lists three ungradeable papers and ten with incomplete reference coverage. The same coverage filter removed 2002.01796 from both sides of the original sample of 30."
       }
     ]
   }
