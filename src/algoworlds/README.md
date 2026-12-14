@@ -181,6 +181,7 @@ To show that the tasks work with an off-the-shelf agent and not only with the pa
 - The model was reached through the aiand gateway's Anthropic Messages endpoint (`ANTHROPIC_BASE_URL=https://api.aiand.com`, host added with `extra_allowed_hosts`), with the default 3600 s agent timeout; the full configuration is [`run_algoworlds_claude_code.yaml`](run_algoworlds_claude_code.yaml).
 - Unsolved worlds: `authorization-planning` L2, `migration-portfolio` L2 and L4, `sequential-matching` L4, `series-portfolio` L1, `transit-routing` L2.
 - Sixteen trials failed during agent setup (package downloads broke when the host went to sleep) before any model call; they were rerun and the failed attempts archived.
+- Harbor 0.25.0. All 36 trials ran the same task build as the parity runs (matching task checksums). This one-sided result is kept out of `parity_experiment.json`, which holds only paired original/Harbor experiments. Raw trials: [`claude_code/`](https://huggingface.co/datasets/zren0825/algoworlds-parity-experiments/tree/c79a3bac4b5334b17396f689738c4ac5b58f75f6/adapters/algoworlds/claude_code) in the parity bundle.
 
 ```bash
 export ANTHROPIC_API_KEY=... ANTHROPIC_BASE_URL=https://api.aiand.com

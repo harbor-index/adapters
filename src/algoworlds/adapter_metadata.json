@@ -27,8 +27,7 @@
           "algoworlds-llm-agent@1.0"
         ],
         "parity_matching_agents": [
-          "algoworlds-llm-agent@1.0+deepseek-ai/deepseek-v4.1-flash-1017",
-          "claude-code@2.1.340+deepseek-ai/deepseek-v4.1-flash-1017"
+          "algoworlds-llm-agent@1.0+deepseek-ai/deepseek-v4.1-flash-1017"
         ],
         "parity_unmatching_agents": [
           "None"
