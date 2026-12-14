@@ -20,7 +20,7 @@ from pathlib import Path
 from typing import Any
 
 from harbor.agents.capabilities import AgentCapabilities
-from harbor.agents.installed.base import BaseInstalledAgent
+from harbor.agents.installed.base import ApiError, BaseInstalledAgent, NonZeroAgentExitCodeError
 from harbor.environments.base import BaseEnvironment
 from harbor.models.agent.context import AgentContext
 from harbor.models.task.config import MCPServerConfig
@@ -161,19 +161,38 @@ class AlgoWorldsLLMAgent(BaseInstalledAgent):
                 f"/logs/agent/{SUMMARY_FILENAME}",
             ]
         )
-        await self.exec_as_agent(
-            environment,
-            command=f"set -o pipefail; {command} 2>&1 | tee /logs/agent/algoworlds-llm-agent.txt",
-            env=env,
-        )
+        try:
+            await self.exec_as_agent(
+                environment,
+                command=f"set -o pipefail; {command} 2>&1 | tee /logs/agent/algoworlds-llm-agent.txt",
+                env=env,
+            )
+        except NonZeroAgentExitCodeError as exc:
+            # Like upstream, a provider or runtime failure is an infrastructure
+            # error, not the model's result. Harbor counts a plain non-zero exit
+            # as a valid reward, so report it as an API error, which Harbor
+            # treats as a trial without a valid reward.
+            # Read the summary in the container: not every environment mounts
+            # the agent log directory on the host while the trial runs.
+            result = await environment.exec(f"cat /logs/agent/{SUMMARY_FILENAME}")
+            summary = _parse_summary(result.stdout if result.return_code == 0 else None)
+            if summary is not None and summary.get("status") == "infrastructure_error":
+                raise ApiError(f"infrastructure error: {summary.get('error')}") from exc
+            raise
 
     def populate_context_post_run(self, context: AgentContext) -> None:
         summary_path = self.logs_dir / SUMMARY_FILENAME
-        if not summary_path.is_file():
-            return
-        try:
-            summary = json.loads(summary_path.read_text(encoding="utf-8"))
-        except json.JSONDecodeError:
-            return
-        if isinstance(summary, dict):
-            context.metadata = summary
+        if summary_path.is_file():
+            summary = _parse_summary(summary_path.read_text(encoding="utf-8"))
+            if summary is not None:
+                context.metadata = summary
+
+
+def _parse_summary(text: str | None) -> dict[str, Any] | None:
+    if not text:
+        return None
+    try:
+        summary = json.loads(text)
+    except json.JSONDecodeError:
+        return None
+    return summary if isinstance(summary, dict) else None
