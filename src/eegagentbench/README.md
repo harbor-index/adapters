@@ -2,59 +2,52 @@
 
 ## Overview
 
-EEGAgentBench tests whether an LLM agent can analyze EEG recordings using a fixed set of signal tools. The agent never gets the raw signal. It calls the tools for numbers such as the power in each frequency band, or for a list of short events like spikes, and then returns its answer as JSON in a fixed format.
+EEGAgentBench tests whether an LLM agent can analyze EEG recordings with a fixed set of signal tools. The agent never gets the raw signal. It calls tools that return numbers, such as the power in each frequency band, and submits its answer in a fixed format.
 
-This adapter covers five of the six task types, which give 884 Harbor tasks:
+The adapter turns five of the six task types into 884 Harbor tasks:
 
-| Task | What the agent has to do | Data | Harbor tasks | Reward |
+| Type | Question | Source data | Tasks | Reward |
 |---|---|---|---:|---|
-| T1 | Answer a multiple-choice question about EEG, without tools | MedMCQA | 38 | 1 if right, else 0 |
-| T2 | Say if a 2 s epoch is clean or has an eye or muscle artifact | EEGdenoiseNet | 300 | 1 if right, else 0 |
-| T4 | Label a resting EEG as Alzheimer's, frontotemporal dementia or control | OpenNeuro ds004504 | 69 | 1 if right, else 0 |
-| T5 | Find every seizure in a recording of 12 min to 4 h | CHB-MIT | 280 | Event-F1 of the record |
-| T6 | Stage each 30 s epoch of a 5.7 to 23 h sleep recording | Sleep-EDFx | 197 | Macro-F1 of the night |
+| T1 | Multiple-choice question about EEG, no recording and no tools | MedMCQA | 38 | 1 if correct, else 0 |
+| T2 | Is a 2 s segment clean, or does it have an eye or muscle artifact? | EEGdenoiseNet | 300 | 1 if correct, else 0 |
+| T4 | Alzheimer's disease, frontotemporal dementia or healthy? | OpenNeuro ds004504 | 69 | 1 if correct, else 0 |
+| T5 | When do the seizures start and end? | CHB-MIT | 280 | Event-F1 of the recording |
+| T6 | Which sleep stage is each 30 s epoch of the night? | Sleep-EDFx | 197 | Macro-F1 of the night |
 
-T3 (188 tasks) is not included. It uses the Bonn recordings, which are free for research and teaching only, with commercial use prohibited. Every build of a T3 task would download one of them, and anyone can run a public Harbor dataset for any purpose.
+T3 (188 tasks) is excluded because of the terms of its recordings (see Notes & Caveats).
 
 ## What is EEGAgentBench?
 
-EEGAgentBench comes from the Institute of Computing Technology, Chinese Academy of Sciences (paper: [arXiv 2609.31632](https://arxiv.org/abs/2609.31632), code: [528why/EEGAgentBenchmark](https://github.com/528why/EEGAgentBenchmark), data: [whhhy123/EEGAgentBenchmark](https://huggingface.co/datasets/whhhy123/EEGAgentBenchmark)). It has 1,072 instances built from six public datasets. On the five task types with recordings the agent gets ten deterministic tools: recording info, channel list, noise metrics, spectrum, band power, transient detection, temporal features, asymmetry, channel correlation and windowed features.
+EEGAgentBench comes from the Institute of Computing Technology, Chinese Academy of Sciences. It has 1,072 tasks from six public datasets and gives the agent ten signal tools.
 
-The paper gives one score per task type. T1 uses accuracy, T2 and T4 use Macro-F1 over all instances, and T6 uses the mean of each night's Macro-F1. T5 uses Event-F1, averaged over the 24 CHB-MIT subjects. A seizure counts as found if a predicted interval overlaps it, with 30 s of tolerance before it and 60 s after (these rules follow SzCORE, a standard for scoring seizure detection). The paper also averages the six scores into one Overall score. This adapter can't give that number because T3 is missing, so compare the scores per task type.
+- Paper: [arXiv 2609.31632](https://arxiv.org/abs/2609.31632)
+- Code: [528why/EEGAgentBenchmark](https://github.com/528why/EEGAgentBenchmark), used here at commit `279601a3`
+- Data: [whhhy123/EEGAgentBenchmark](https://huggingface.co/datasets/whhhy123/EEGAgentBenchmark), used here at revision `7df779ac`
+
+The paper reports one score per task type: accuracy for T1, Macro-F1 for T2, T3, T4 and T6, and Event-F1 averaged over subjects for T5. Its Overall score is the mean of all six, so this adapter cannot compute it without T3.
 
 ## Adapter Features
 
-Every task runs two containers. The agent works in `main`, which has Python and an MCP client (MCP is the protocol agents such as Claude Code use to call outside tools). The recording is in the other one, `eeg-tools`, which serves the tools of the original benchmark over MCP. In this README, upstream means the original EEGAgentBench code. Names, descriptions and argument schemas of the tools come from the upstream code, and so do the replies. On 14 calls, covering T2, T4, T5 and T6, the MCP replies were identical to what the upstream code returns.
-
-To answer, the agent calls `submit_final_answer` on the same server, with the fields of the task's output schema as arguments. The server follows the rules of the upstream loop (`runners/run_scenario.py`): at most 999 tool calls, two reminders when the answer is empty, three chances to repair an answer that doesn't fit the schema. After that the last answer is kept. Once an answer is recorded, the server refuses further calls.
-
-`instruction.md` has the upstream system and user prompt, with a short note in front that says to use the MCP tools. I changed two things in the prompts, the record ID and the dataset name in T6. Notes & Caveats says why.
-
-The verifier has its own image (`tests/Dockerfile`). Harbor copies the saved answer out of `eeg-tools` and `tests/evaluate.py` scores it with the upstream evaluators. The prediction is also kept in the trial's `verifier/result.json`, and `metric.py` uses that to compute the scores the paper reports.
-
-The recording is downloaded while the `eeg-tools` image is built, from a pinned revision on Hugging Face. If its size or sha256 is wrong, the build fails.
-
-`eeg_native_agent.py` is a Harbor agent for the parity runs. It runs the original agent (upstream prompt, model client, parser and turn loop) inside the `main` container and sends its tool calls to `eeg-tools`. I ran it and `eeg-bench run` against a fake model server that gives fixed replies, on one task of each type. The requests the server got from the two were identical.
+- **Two containers.** The agent works in `main`. A second container, `eeg-tools`, holds the recording and serves the original tools over MCP. Tool code, names and descriptions are the original ones.
+- **Submission.** The agent answers by calling `submit_final_answer` on the same server. The server applies the limits of the original agent loop: 999 tool calls, two reminders for an empty answer and three more tries if an answer does not fit the schema.
+- **Separate verifier.** Harbor copies the answer from `eeg-tools` to a third container, where `tests/evaluate.py` scores it with the original evaluation code.
+- **Checked downloads.** Each recording is downloaded when `eeg-tools` is built and compared with a stored sha256.
+- **Parity agent.** `eeg_native_agent.py` runs the original agent loop inside the `main` container and sends its tool calls to `eeg-tools`.
 
 ## Generated Task Structure
 
 ```
 datasets/eegagentbench/
-└── t5-1ee90ae1/
-    ├── task.toml                  # MCP server, artifact, resources, timeouts
-    ├── instruction.md
+└── t5-1ee90ae1/                   # type + first 8 characters of sha256(original task ID)
+    ├── task.toml
+    ├── instruction.md             # short note on the MCP tools, then the original prompt
     ├── environment/
     │   ├── Dockerfile             # agent container
-    │   ├── requirements.txt       # MCP client
+    │   ├── requirements.txt
     │   ├── docker-compose.yaml
-    │   └── eeg-tools/
-    │       ├── Dockerfile
-    │       ├── server.py          # MCP server around the upstream tools
-    │       ├── fetch_signal.py    # downloads and checks the recording
-    │       ├── signal.json        # file path, revision, size, sha256
-    │       └── scenario.jsonl, runtime.jsonl, tools.yaml, requirements.txt
+    │   └── eeg-tools/             # MCP server, recording download, task files
     ├── solution/
-    │   ├── solve.sh, oracle.py    # submits the gold answer over MCP
+    │   ├── solve.sh, oracle.py    # submits the correct answer over MCP
     │   └── oracle_answer.json
     └── tests/
         ├── Dockerfile, requirements.txt
@@ -62,134 +55,122 @@ datasets/eegagentbench/
         └── scenario.jsonl, answer_key.jsonl
 ```
 
-The task name is the task type and the first 8 characters of the sha256 of the upstream scenario ID. The scenario ID itself is in `task.toml` under `upstream_scenario_id`.
-
-The adapter code:
-
-```
-src/eegagentbench/
-├── README.md, pyproject.toml, uv.lock
-├── adapter_metadata.json, parity_experiment.json
-├── run_eegagentbench.yaml
-├── metric.py                  # official scores from Harbor jobs or upstream runs
-├── parity_subset.py           # writes the parity split in upstream format
-├── parity_agent.yaml          # agent settings for both sides of parity
-├── eeg_native_agent.py        # Harbor agent that runs the original agent
-├── run_eeg_native_agent.py    # its runner inside the task container
-└── src/eegagentbench/
-    ├── adapter.py, main.py, signal_files.json
-    └── task-template/
-```
+The original task ID is in `task.toml` as `upstream_scenario_id`.
 
 ## Run Evaluation / Harness
 
-The dataset is not in the Harbor registry yet, so create the tasks first (next section). Then run these from the repository root.
+The dataset is not in the Harbor registry yet. Create the tasks first (next section), then run from the repository root:
 
 ```bash
-# oracle: submits the right answers, so every reward should be 1
+# all tasks with the oracle agent, which submits the correct answers
 harbor run -c src/eegagentbench/run_eegagentbench.yaml
 
-# any agent with MCP support
+# one task
+harbor run -p datasets/eegagentbench/t2-033796b4 -a oracle
+
+# another agent; it has to support MCP
 harbor run -p datasets/eegagentbench -a claude-code -m <model>
 
-# one task
-harbor run -p datasets/eegagentbench/t2-033796b4 -a claude-code -m <model>
-
-# official scores for a finished job
-cd src/eegagentbench && uv run python metric.py ../../jobs/<job-dir>
+# the per-type scores of the paper
+(cd src/eegagentbench && uv run python metric.py ../../jobs/<job-dir>)
 ```
 
-Use `metric.py` for numbers to compare with the paper. Harbor prints one mean reward over all tasks of the job, whatever their type. `metric.py` needs at least one task of every class to score T1, T2 and T4, so for a single task look at its reward.
+Harbor's own mean reward mixes all task types, so use `metric.py` to compare with the paper. It can score T2 and T4 only if the job has at least one task of every class, and T1 only if A, B, C and D each occur as a correct answer.
 
 ## Usage: Create Task Directories
 
 ```bash
 cd src/eegagentbench
-uv sync
-uv run eegagentbench --output-dir ../../datasets/eegagentbench                  # all 884
-uv run eegagentbench --output-dir ../../datasets/eegagentbench-parity --split parity
-uv run eegagentbench --output-dir ../../datasets/eegagentbench-long --tasks T5 T6
-uv run eegagentbench --output-dir ../../datasets/eegagentbench-some --task-ids c1_seizure_chb01_03 t6-c96cb51f
+uv run eegagentbench --output-dir ../../datasets/eegagentbench                          # all 884
+uv run eegagentbench --output-dir ../../datasets/eegagentbench-parity --split parity    # 140
+uv run eegagentbench --output-dir ../../datasets/eegagentbench-t5 --tasks T5 --limit 3
+uv run eegagentbench --output-dir ../../datasets/eegagentbench-one --task-ids t6-c96cb51f
 ```
 
-The first run clones EEGAgentBench at commit `279601a3` into `~/.cache/harbor-eegagentbench`. With `--source-dir` it uses a checkout you already have, as long as it is at that commit. `--task-ids` takes upstream scenario IDs or Harbor task names, and `--limit N` writes only the first N tasks. Directories that already exist are kept unless you add `--overwrite`. This step downloads no recordings.
+`--task-ids` also takes original task IDs. Existing task directories are kept unless `--overwrite` is given. The first run clones the original repository into `~/.cache/harbor-eegagentbench`; `--source-dir` uses an existing checkout at the same commit instead.
 
 ## Comparison with Original Benchmark (Parity)
 
-Parity has not been run yet. This is my plan, and I'd like the Harbor team to confirm it in [the PR](https://github.com/harbor-index/adapters/pull/91) first.
+Parity has not been run. The plan below still needs the Harbor team's approval in [PR 91](https://github.com/harbor-index/adapters/pull/91).
 
-The parity split has 140 of the 884 tasks (15.8%): all 38 of T1, 30 of T2 (10 per class), 24 of T4 (8 per class), 28 of T5 (14 with seizures, 14 without) and 20 of T6. Within a class I take the scenario IDs with the smallest sha256, so the split never changes. T6 has no classes, so it is the 20 smallest overall.
+| Agent | Model | Metric | Number of Runs | Dataset Size | Original Benchmark Performance | Harbor Adapter Performance |
+|-------|-------|--------|----------------|--------------|--------------------------------|----------------------------|
+| eeg-native-agent@279601a3 | deepseek-v4.1-flash | T1 Accuracy | 0 | 38 (100%) | TBD | TBD |
+| eeg-native-agent@279601a3 | deepseek-v4.1-flash | T2 Macro-F1 | 0 | 30 (10.0%) | TBD | TBD |
+| eeg-native-agent@279601a3 | deepseek-v4.1-flash | T4 Macro-F1 | 0 | 24 (34.8%) | TBD | TBD |
+| eeg-native-agent@279601a3 | deepseek-v4.1-flash | T5 Event-F1 (subject average) | 0 | 28 (10.0%) | TBD | TBD |
+| eeg-native-agent@279601a3 | deepseek-v4.1-flash | T6 Macro-F1 | 0 | 20 (10.2%) | TBD | TBD |
 
-Both sides run the original agent with `parity_agent.yaml`: deepseek-v4.1-flash, temperature 0, at most 8192 output tokens, and the upstream text protocol, where the model writes its tool calls as JSON in its reply. The original side is `eeg-bench run` from [the upstream repository](https://github.com/528why/EEGAgentBenchmark/tree/279601a3b689437f2484f50b025ea0fefcbb83ef) on the files `parity_subset.py` writes. The Harbor side is `eeg_native_agent.py`. First both sides run the same 5 tasks, one per type, and I compare the answers. Then each side does one full run, and then two more. I'll report mean and sample SEM per task type, and count a task type as matched if the ranges of the two sides overlap.
+**Tasks.** The parity split has 140 of the 884 tasks (15.8%): all 38 of T1, 30 of T2 (10 per class), 24 of T4 (8 per class), 28 of T5 (14 with seizures, 14 without) and 20 of T6. It takes the tasks whose original IDs have the smallest sha256, separately for each class in T2, T4 and T5.
 
-The parity agent builds its prompt with the upstream code and doesn't read `instruction.md`. To cover that part I'll run Claude Code or Codex once on the same split afterwards.
+**Agent.** Both sides run the original agent loop with the settings in `parity_agent.yaml`. The original side uses `eeg-bench run` from the [original repository](https://github.com/528why/EEGAgentBenchmark/tree/279601a3b689437f2484f50b025ea0fefcbb83ef), the Harbor side uses `eeg_native_agent.py`. `OPENAI_API_KEY` has to be a key for the `base_url` in `parity_agent.yaml`, not an OpenAI key.
 
-Original side, from `src/eegagentbench`. `<data>` is any empty folder, and the recordings take 2.8 GB:
+**Runs.** Five tasks on both sides first, then one full run per side, then two more per side. Results will be reported as mean ± sample SEM, and the ranges of the run scores on the two sides have to overlap. A run with a standard CLI agent will follow.
+
+Original side (the recordings take 3.0 GB). These commands do the first full run. For the next two, replace `run1` with `run2` and `run3`:
 
 ```bash
+cd src/eegagentbench
 export OPENAI_API_KEY=<key>
 uv run python parity_subset.py --out parity-upstream
 uvx --from huggingface_hub hf download whhhy123/EEGAgentBenchmark $(cat parity-upstream/files.txt) \
-    --repo-type dataset --revision 7df779ac14573a61be9eb29c6ba2f84bc890c0d0 --local-dir <data>
+    --repo-type dataset --revision 7df779ac14573a61be9eb29c6ba2f84bc890c0d0 --local-dir parity-data
 for t in T1 T2 T4 T5 T6; do
   uv run eeg-bench run --scenario parity-upstream/scenarios/$t.jsonl --agent parity_agent.yaml \
-      --tools parity-upstream/tools.yaml --data-root <data> --output parity-upstream/run1 --non-official
+      --tools parity-upstream/tools.yaml --data-root parity-data --output parity-upstream/run1 --non-official
 done
 uv run python metric.py --parity --upstream-runs parity-upstream/run1/*/runs.jsonl
 ```
 
-Harbor side, from the repository root:
+Harbor side, from the repository root after creating the parity tasks:
 
 ```bash
 export OPENAI_API_KEY=<key>
-(cd src/eegagentbench && uv run eegagentbench --output-dir ../../datasets/eegagentbench-parity --split parity)
 PYTHONPATH=src/eegagentbench harbor run -p datasets/eegagentbench-parity \
     -a eeg_native_agent:EegNativeAgent --agent-kwarg agent_config=src/eegagentbench/parity_agent.yaml \
     --agent-timeout-multiplier 4
 (cd src/eegagentbench && uv run python metric.py --parity ../../jobs/<job-dir>)
 ```
 
-To run only the failed tasks again, add `--resume-dir parity-upstream/run1/<run-dir>` to the same `eeg-bench run` command. On the Harbor side it is `PYTHONPATH=src/eegagentbench harbor job resume -p jobs/<job-dir> -f <error type>`, with the error type Harbor printed.
-
-| Agent | Model | Metric | Number of Runs | Dataset Size | Original Benchmark Performance | Harbor Adapter Performance |
-|-------|-------|--------|----------------|--------------|--------------------------------|----------------------------|
-| eeg-native-agent@279601a3 | deepseek-v4.1-flash | T1 accuracy, T2/T4/T6 Macro-F1, T5 Event-F1 | TBD | 140 | TBD | TBD |
+`metric.py` leaves out trials of the parity agent that ended with an error, and `--parity` fails until all 140 tasks have a result. To repeat failed tasks on the original side, run `eeg-bench run` for that task type only and add `--resume-dir parity-upstream/run1/<run-dir>`. The type of a run directory is in its `run_config.yaml`. On the Harbor side, use `harbor job resume -p jobs/<job-dir> -f <error type>` with the same `PYTHONPATH`.
 
 ## Notes & Caveats
 
-Changes to the prompts. Upstream numbers the records in order, and the prompt shows that number. In T2 records 1 to 100 are all clean, 101 to 200 all have eye artifacts and 201 to 300 all have muscle artifacts. In T4 the number is the subject number in ds004504, where the groups also come one after another. So someone who knows the order can answer without looking at the signal. Here every task has the same record ID (`EPOCH_00001` in T2, `EEG_0001` in the others). The T6 prompts also named Sleep-EDFx and the part of it the night comes from, and I took that out. Everything else is the upstream prompt. `parity_subset.py` makes the same two changes for the original side.
+**Excluded tasks.** T3 uses the Bonn recordings. Their terms prohibit commercial use, and a public Harbor dataset cannot enforce that.
 
-Public answers. The answer keys are on GitHub and Hugging Face, and the agent has internet access. An allowlist would be safer, but Harbor's Daytona environment doesn't support one for tasks with a compose file, and I couldn't test it on my machine either. What I did is keep hints out of the agent's container: there is no benchmark name, upstream package, scenario ID or dataset link in it. The T5 and T6 recordings are still public, so an agent that really wants to could try to find out which one it has. If that matters for your run, read the agent's log.
+**Changes to the prompts.** The original record IDs follow the correct answers: in T2, records 1 to 100 are clean, 101 to 200 have eye artifacts and 201 to 300 have muscle artifacts. In T4 they are the subject numbers of the public dataset, which are grouped by diagnosis. The adapter gives every record the same ID (`EPOCH_00001` in T2, `EEG_0001` in T4, T5 and T6). It also removes the dataset name and source from the T6 prompts. `parity_subset.py` makes the same changes for the original side.
 
-T6 reward. Upstream averages the F1 of all five sleep stages for every night. 19 of the 197 nights have no N3, and there even the gold answer only gets 0.8. The reward here averages over the stages that appear in the gold labels or in the prediction, as scikit-learn does by default, so the oracle gets 1.0 on every night. The upstream value is in `verifier/result.json` as `macro_f1_5_stages`, and `metric.py` uses that definition.
+Every `instruction.md` also starts with a short note that tells the agent to use the MCP tools instead of the original JSON blocks. The parity agent does not read `instruction.md`, so the prompts in the parity runs are the same on both sides.
 
-T5 reward. Half of the T5 records have no seizure. If the agent submits an empty list there, upstream has no Event-F1 for the record, and I score it 1. The official score is computed from event counts per subject, so it doesn't depend on this.
+**Public answers.** The answer keys are public on GitHub and Hugging Face, and the agent has public network access. The tasks do not restrict it, because Harbor's Daytona environment does not support a network allowlist for tasks with a compose file. The task image and the prompt contain no benchmark name, original task ID or dataset link, but this does not stop an agent from searching the web. In T4, the age, sex and recording length in the prompt are enough to find the subject in the public dataset. Check the agent's log if this matters. The parity agent copies the original package and the scenario file into the container, but its model only sees the prompt and the tool replies.
 
-No answer. A trial without a usable answer gets reward 0 on every task type. That is the case when nothing was submitted, when the field the task asks for is missing or empty (an empty seizure list is a valid answer), or when the upstream scorer can't read what was submitted. `metric.py` handles these cases the way upstream does, as an empty prediction. For T6 that means a night of only Wake, which is about 0.1.
+**No answer.** The reward is 0 if the agent submits nothing, leaves out the required field, or submits something the original evaluation code cannot read. An empty list is a valid T5 answer. `metric.py` follows the original rules instead: a missing T5 answer counts as no seizure, and a missing T6 answer as a night of only Wake, which scores about 0.1. If the original code stops with an error on an answer, `metric.py` counts that answer as missing.
 
-Timeouts. Upstream has no time limit. Here the agent gets 15 min for T1, 30 min for T2, 1 h for T4 and 3 h for T5 and T6. An answer that was submitted before the timeout still counts. For parity I raise the limits with `--agent-timeout-multiplier`, and `metric.py` leaves out every parity trial that ended with an error, such as a timeout or a model API that kept failing. Those have to be run again. With `--parity` it fails until all 140 are there.
+**T1 questions without their image.** Four T1 questions refer to an EEG image that the original benchmark does not include: `t1-0921cd89`, `t1-2f367ed2`, `t1-8c50a940` and `t1-f7831b7d`. They are kept unchanged.
 
-Turn limits. The original agent loop runs at most three tool calls from one model reply and stops after 1,000 replies. Other agents don't have these two limits here, only the 999 tool calls.
+**T5 reward.** Event-F1 counts a predicted seizure as correct if it overlaps a real one, with a tolerance of 30 s before and 60 s after the real one. Half of the T5 recordings have no seizure. If the agent submits an empty list for one, the original code has no Event-F1 for that recording and the reward is 1. The official score counts events per subject and is not affected.
 
-Resources. `eeg-tools` loads the whole recording into memory. T5 and T6 tasks ask for 8 GB and T2 and T4 for 4 GB, which on some providers is for both containers together. The recordings add up to 24.2 GB: 16.9 GB for T5, 5.1 GB for T6, 2.2 GB for T4 and under 1 MB for T2. The largest is a T5 recording of 177 MB.
+**T6 reward.** The original Macro-F1 averages five sleep stages. 19 of the 197 nights have no N3 sleep, so even the correct answer scores 0.8 there. The reward averages only the stages found in the correct answer or the prediction, so the correct answer scores 1. `metric.py` uses the original definition, and `verifier/result.json` has both values.
 
-What I tested. With Harbor 0.28.0 and Docker I ran the `oracle` agent on six tasks covering all five types, including the 177 MB recording and a night without N3, and all scored 1. The `nop` agent, which submits nothing, scored 0 on a T1, a T2, a seizure-free T5 and a T6 task. Outside Docker I scored the gold answer, no answer and several malformed ones for all 884 tasks with `evaluate.py`. An earlier version of the adapter, without T1, scored 1.0 on all 846 tasks with the `oracle` agent. I'm running all 884 tasks of the current version now and will post the result in the PR.
+**Limits.** The agent gets 15 min for T1, 30 min for T2, 1 h for T4 and 3 h for T5 and T6. The original has no time limit, so the parity command multiplies these limits by 4. An answer submitted before the timeout counts. The original loop also allows at most three tool calls per model reply and 1,000 replies. Those two limits apply to the parity agent only.
+
+**Oracle results.** With Harbor 0.28.0 and Docker, the `oracle` agent scored 1.0 on all 846 T2, T4, T5 and T6 tasks, without exceptions. That run used commit `161188c`, before T1, the neutral record IDs, the verifier image and the no-answer rule were added. At commit `45fb48e` the `oracle` agent scored 1.0 on six sample tasks from all five types, and the `nop` agent, which submits nothing, scored 0 on four. A full run of the 884 tasks at `45fb48e` is in progress, and its result will be posted in PR 91.
+
+**Not tested yet.** No agent has been run with a real model, and no task has been run on Daytona. The commands in this README were run with a fake model server: the original side on all 140 parity tasks, the parity agent on three tasks and Claude Code on two. On the slow connection used, Claude Code also needed `--agent-setup-timeout-multiplier 6` to install.
 
 ## Installation / Prerequisites
 
 - Docker with Compose
 - Python 3.12 or newer and `uv`
-- Harbor (`uv tool install harbor`). I used 0.28.0.
+- Harbor (`uv tool install harbor`); tested with 0.28.0
 
-The images are about 180 MB for `main`, 530 MB for `eeg-tools` plus the recording, and 500 MB for the verifier. Tasks share most of the layers. To build them, Docker has to reach huggingface.co, github.com and PyPI.
+T5 and T6 tasks request 8 GB of memory, T2 and T4 request 4 GB and T1 requests 2 GB. All recordings together are 24.2 GB, and the largest is 177 MB. Building the images needs access to Docker Hub, the Debian package servers, PyPI, GitHub and Hugging Face.
 
 ## Troubleshooting
 
-The `eeg-tools` build stops with "could not download ...": Hugging Face didn't deliver the right file in five attempts. The lines above it say why. Build again.
-
-The verifier says "/state/final_answer.json from the eeg-tools service was not found": `eeg-tools` had stopped before Harbor collected the answer. Its log is in the trial directory.
-
-`harbor lint` calls every `docker-compose.yaml` invalid: it needs a Docker Compose that knows `--no-env-resolution`. It failed for me with Compose 2.24 and worked with 5.8.1.
+- `could not download ...` while building `eeg-tools`: the recording could not be downloaded. The lines above it give the reason. Build again.
+- `/state/final_answer.json from the eeg-tools service was not found`: Harbor could not copy the answer out of `eeg-tools`. The error is in `trial.log` in the trial directory.
+- `harbor lint` reports every `docker-compose.yaml` as invalid: it needs a newer Docker Compose. 2.24 fails, 5.8.1 works.
 
 ## Citation
 
@@ -203,8 +184,8 @@ The verifier says "/state/final_answer.json from the eeg-tools service was not f
 }
 ```
 
-Please also cite the source datasets: MedMCQA (MIT), EEGdenoiseNet (CC0 1.0), OpenNeuro ds004504 (CC0 1.0), CHB-MIT (ODC Attribution 1.0) and Sleep-EDFx (ODC Attribution 1.0). `LICENSES/README.md` in the Hugging Face release has the terms for the recordings.
+Please also cite the source datasets: MedMCQA (MIT), EEGdenoiseNet (CC0 1.0), OpenNeuro ds004504 (CC0 1.0), CHB-MIT (ODC-By 1.0) and Sleep-EDFx (ODC-By 1.0).
 
 ## Authors & Contributions
 
-Adapter by Yupeng Tang ([@yupengtang](https://github.com/yupengtang)). EEGAgentBench is by Huyu Wu, Weining Weng, Yuchen Liu, Yiqiang Chen and Yang Gu.
+Adapter author: Yupeng Tang ([@yupengtang](https://github.com/yupengtang)). EEGAgentBench is by Huyu Wu, Weining Weng, Yuchen Liu, Yiqiang Chen and Yang Gu.

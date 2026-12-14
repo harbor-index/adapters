@@ -4,7 +4,7 @@ agent:
   name: openai_compatible
   provider: openai_compatible
   model: deepseek-v4.1-flash
-  base_url: https://app-us.ppapi.ai/v1
+  base_url: https://app.ppapi.ai/v1
   api_key_env: OPENAI_API_KEY
   temperature: 0
   max_tokens: 8192
