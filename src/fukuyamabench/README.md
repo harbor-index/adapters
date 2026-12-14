@@ -41,7 +41,8 @@ top-1 result on this task is Gemini-3.0-Pro with 22.3% / 7.8% / 1.0% on Sets A /
   and `eval/matching.py` unmodified, the problem's `mechanism.json` and `ckpt.txt`, and a short
   `score.py` that passes the response to the original `evaluate_results`.
 - **Separate verifier.** Grading runs in its own container, built from `tests/Dockerfile` with RDKit
-  pinned to 2026.9.3. Only `/app/response.md` moves from the agent's container to the verifier's.
+  pinned to 2026.9.3. Only `/app/response.md` moves from the agent's container to the verifier's, and
+  the verifier does not read it if it is a symlink.
 - **No network for the agent.** The original model has no tools and the references are public, so the
   agent phase runs with `network_mode = "no-network"`.
 - **Oracle.** `solution/solve.sh` writes the reference pathway in the prompt's output format.

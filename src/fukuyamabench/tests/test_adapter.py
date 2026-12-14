@@ -162,9 +162,13 @@ def test_reference_inside_a_full_reply_passes(full_dataset, samples):
 
 def run_scorer(task_dir: Path, response_text: str, work_dir: Path) -> None:
     """Run the task's score.py as test.sh does, with outputs in work_dir."""
-    scorer = load_scorer(task_dir)
     response = work_dir / "response.md"
     response.write_text(response_text, encoding="utf-8")
+    score_file(task_dir, response, work_dir)
+
+
+def score_file(task_dir: Path, response: Path, work_dir: Path) -> None:
+    scorer = load_scorer(task_dir)
     argv = sys.argv
     sys.argv = [
         "score.py",
@@ -240,6 +244,25 @@ def test_verifier_faults_write_no_reward(
         )
     assert not (work_dir / "reward.txt").exists()
     assert not (work_dir / "report.json").exists()
+
+
+def test_symlinked_response_is_not_read(full_dataset, tmp_path):
+    """The verifier's reference.json passes as an answer, so a response symlinked to it must not be read."""
+    output_dir, _ = full_dataset
+    reference = output_dir / "a001" / "tests" / "reference.json"
+    copied = tmp_path / "copied"
+    copied.mkdir()
+    run_scorer(output_dir / "a001", reference.read_text(encoding="utf-8"), copied)
+    assert float((copied / "reward.txt").read_text()) == 1.0
+
+    linked = tmp_path / "linked"
+    linked.mkdir()
+    (linked / "response.md").symlink_to(reference)
+    score_file(output_dir / "a001", linked / "response.md", linked)
+    assert float((linked / "reward.txt").read_text()) == 0.0
+    report = json.loads((linked / "report.json").read_text())
+    assert report["response_is_symlink"] is True
+    assert report["error"] == "extraction_error"
 
 
 @pytest.mark.parametrize("model", RELEASED_OUTPUTS)
