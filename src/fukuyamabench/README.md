@@ -49,8 +49,8 @@ top-1 result on this task is Gemini-3.0-Pro with 22.3% / 7.8% / 1.0% on Sets A /
 - **Unscorable problems are found, not listed.** The generator runs every reference pathway through the
   original evaluator and leaves out the problems it cannot pass.
 - **Parity agent** (`fukuyamabench.parity_agent:OriginalPathwayAgent`). It recovers the original system
-  and user prompt from `instruction.md`, sends them through the original's `call_model` on its
-  OpenAI-compatible route (temperature 0 and `max_tokens` 14000, as the original's first sample), and
+  and user prompt from `instruction.md`, sends them through `call_vllm_api`, the OpenAI-compatible route
+  of the original's `call_model` (temperature 0 and `max_tokens` 14000, as the original's first sample), and
   writes the reply to `/app/response.md`. The request equals the original's. It takes the endpoint and
   key from Harbor's `--base-url` and `--api-key-name`; `--ak temperature=0.7` gives the setting of the
   original's later samples.

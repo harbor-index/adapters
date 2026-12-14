@@ -18,8 +18,9 @@ class OriginalPathwayAgent(BaseAgent):
 
     The original harness sends one system prompt and one user prompt to a chat-completions endpoint
     and scores the reply. This agent recovers both prompts from the task instruction, sends them
-    through the original's `call_model` (the "vllm" route, which works with any OpenAI-compatible
-    endpoint), and writes the reply to the response file. The request equals the original's.
+    through the original's `call_vllm_api` (the "vllm" route of its `call_model`, which works with
+    any OpenAI-compatible endpoint), and writes the reply to the response file. The request equals
+    the original's.
 
     The endpoint and key come from Harbor's `--base-url` and `--api-key-name`, or from
     OPENAI_BASE_URL and OPENAI_API_KEY.
@@ -72,21 +73,25 @@ class OriginalPathwayAgent(BaseAgent):
         runner = original.runner
         user_prompt = split_instruction(instruction, original.system_prompt)
 
-        runner.VLLM_CONFIG.update(
-            base_url=base_url,
-            model=connection.model_id,
-            api_key=connection.api_key,
-            max_tokens=self._max_tokens,
-        )
-        text, error, usage = await asyncio.to_thread(
-            runner.call_model,
-            "vllm",
-            original.system_prompt,
-            user_prompt,
-            self._temperature,
-        )
-        if error:
-            raise RuntimeError(f"Model call failed: {error}")
+        # The original's call_model passes its module-level VLLM_CONFIG to call_vllm_api. A config per
+        # call keeps concurrent agents with different endpoints or models apart.
+        config = {
+            "base_url": base_url,
+            "model": connection.model_id,
+            "api_key": connection.api_key,
+            "max_tokens": self._max_tokens,
+        }
+        try:
+            text, usage = await asyncio.to_thread(
+                runner.call_vllm_api,
+                original.system_prompt,
+                user_prompt,
+                config,
+                self._temperature,
+            )
+        except Exception as error:
+            # call_model turns every API error into a failed call; Harbor retries the trial.
+            raise RuntimeError(f"Model call failed: {error}") from error
 
         self.logs_dir.mkdir(parents=True, exist_ok=True)
         (self.logs_dir / "request.json").write_text(
