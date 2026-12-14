@@ -135,6 +135,8 @@ Both runners used Claude Code 2.1.346 with DeepSeek 4.1 Flash 1017 on Modal. Eac
 
 The run-score ranges overlap from 40.00% to 43.33%, meeting the repository's matching criterion. The four additional successes on the original side all came from the first run. The last two runs had equal totals on the two sides. Individual papers could still differ. Rescoring all 90 Harbor predictions with the original scorer reproduced every binary reward.
 
+[Dataset PR #368](https://github.com/harbor-framework/harbor-datasets/pull/368) covers all 289 tasks and the fixed 30-paper parity split. [HF #365](https://huggingface.co/datasets/harborframework/parity-experiments/discussions/365) links to a [pinned mirror of the oracle and parity records](https://huggingface.co/datasets/jianghao-zhang/axionlimitbench-parity-experiments/tree/2b6f0b2d944995eac239a63dabe6c222d3e55de1/adapters/axionlimitbench) because the shared repository exceeded its file limit. The mirror includes checksums and numeric predictions for all 180 scored trials.
+
 [Per-trial results](validation/parity.csv) include token counts and prediction hashes. An empty residual means there was no finite comparison. These trials count as misses. The conditional median pools finite residuals across the three runs, following the upstream leaderboard.
 
 To generate the same subset, run the following from the adapter directory:

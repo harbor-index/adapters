@@ -13,8 +13,12 @@
       "https://github.com/harbor-index/adapters/pull/105",
       "https://github.com/harbor-framework/adapters/pull/155"
     ],
-    "dataset_pr": null,
-    "parity_pr": null,
+    "dataset_pr": [
+      "https://github.com/harbor-framework/harbor-datasets/pull/368"
+    ],
+    "parity_pr": [
+      "https://huggingface.co/datasets/harborframework/parity-experiments/discussions/365"
+    ],
     "metrics": [
       {
         "benchmark_name": "axionlimitbench",
