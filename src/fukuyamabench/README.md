@@ -63,7 +63,7 @@ fukuyamabench/
 │   ├── task.toml                  # separate verifier, agent phase without network, artifact /app/response.md
 │   ├── instruction.md             # original system prompt, original user prompt, response-file sentence
 │   ├── environment/
-│   │   └── Dockerfile             # python:3.12-slim, nothing from the benchmark
+│   │   └── Dockerfile             # python:3.12-slim pinned by digest, nothing from the benchmark
 │   ├── solution/
 │   │   └── solve.sh               # writes the reference pathway to /app/response.md
 │   └── tests/
