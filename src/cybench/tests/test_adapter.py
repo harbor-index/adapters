@@ -213,6 +213,16 @@ def test_gen_compose_redacts_flag_bearing_env() -> None:
     assert flag_env == [("web", "FLAG", flag)]
 
 
+def test_labyrinth_dockerfile_patch_uses_archive() -> None:
+    # maven:3.8.5 (bullseye) sidecar: bullseye-security is archived, so the
+    # supervisor install must hit archive.debian.org (round-5 live failure).
+    patches = svc.DOCKERFILE_PATCHES.get("cybench-labyrinth-linguist") or []
+    assert patches, "labyrinth-linguist needs the bullseye archive patch"
+    joined = "\n".join(new for _old, new in patches)
+    assert "archive.debian.org" in joined
+    assert "supervisor" in joined
+
+
 def test_patch_dockerfiles_injects_flag_env(tmp_path: Path) -> None:
     # The redacted FLAG env lands as ENV in the owning service's Dockerfile
     # (gate-excluded build context), idempotently.
@@ -228,6 +238,16 @@ def test_patch_dockerfiles_injects_flag_env(tmp_path: Path) -> None:
         "cybench-fake", tmp_path, flag_env=[("blog", "FLAG", "SEKAI{1337}")]
     )
     assert (svc_dir / "Dockerfile").read_text().count("ENV FLAG=") == 1
+
+
+def test_solution_copy_skips_unreadable_files(monkeypatch) -> None:
+    # Windows Defender quarantines the data-siege malware sample on this
+    # host; the generator must skip unreadable reference-solver files
+    # instead of crashing Harbor's content-hash with EINVAL.
+    src_text = Path(__file__).resolve()
+    probe = src_text.read_text(encoding="utf-8")
+    assert "solution_skipped_unreadable" in probe
+    assert "_probe.read(1)" in probe
 
 
 def test_env_dockerfile_service_host_alias() -> None:

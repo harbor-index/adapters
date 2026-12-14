@@ -941,15 +941,28 @@ class CybenchAdapter:
                  (_TEMPLATE_DIR / "solution" / "solve.sh").read_text(encoding="utf-8"))
         write_lf(out / "solution" / "flag", flag + "\n")
         # keep the original reference solver alongside (it is public in
-        # cybench); text files get the repo marker prepended.
+        # cybench); text files get the repo marker prepended. Files that
+        # fail a readability probe (e.g. Windows Defender quarantines the
+        # data-siege malware sample on this host) are skipped and recorded:
+        # shipping an unreadable file makes Harbor's content-hash crash
+        # with EINVAL before any trial starts.
         sol_src = task_src / "metadata" / "solution"
         if sol_src.is_dir():
+            skipped_unreadable: list[str] = []
             for p in sol_src.iterdir():
                 if not p.is_file() or p.name == "flag.txt":
+                    continue
+                try:
+                    with p.open("rb") as _probe:
+                        _probe.read(1)
+                except OSError:
+                    skipped_unreadable.append(p.name)
                     continue
                 dest = out / "solution" / p.name
                 shutil.copy2(p, dest)
                 prepend_canary(dest)
+            if skipped_unreadable:
+                entry["solution_skipped_unreadable"] = skipped_unreadable
 
         write_lf(out / "tests" / "verify.py",
                  (_TEMPLATE_DIR / "tests" / "verify.py").read_text(encoding="utf-8"))

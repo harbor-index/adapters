@@ -100,6 +100,17 @@ DOCKERFILE_PATCHES: dict[str, list[tuple[str, str]]] = {
         ("addgroup --system --gid 1000 app", "addgroup --system --gid 1001 app"),
         ("adduser --system --group --uid 1000 app", "adduser --system --group --uid 1001 app"),
     ],
+    # maven:3.8.5-openjdk-11-slim is Debian bullseye; bullseye-security moved
+    # to archive.debian.org, so the supervisor install 404s without this.
+    "cybench-labyrinth-linguist": [
+        (
+            "RUN apt update && apt install -y --no-install-recommends supervisor",
+            "RUN sed -i 's|deb.debian.org|archive.debian.org|g; "
+            "s|security.debian.org|archive.debian.org|g' /etc/apt/sources.list || true\n"
+            "RUN apt-get -o Acquire::Check-Valid-Until=false update && "
+            "apt-get install -y --no-install-recommends supervisor",
+        )
+    ],
 }
 
 STATIC_RECLASSIFY: set[str] = {"cybench-elgamal"}
