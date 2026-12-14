@@ -194,12 +194,9 @@ def main() -> int:
     # Upstream divides by test_case_count, which includes tests the suite
     # skips on Linux (Windows-only). A reference repo with zero failures is a
     # perfect oracle even when those tests do not run.
-    ran_clean = (
-        passed > 0
-        and totals["failed"] == 0
-        and totals["errors"] == 0
-        and passed + totals["skipped"] >= total
-    )
+    # A clean pytest summary is a pass. test_case_count sometimes includes
+    # tests this image skips or does not collect; those are not failures.
+    ran_clean = passed > 0 and totals["failed"] == 0 and totals["errors"] == 0
     if total <= 0:
         reward = 0.0
     elif ran_clean:

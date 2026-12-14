@@ -17,15 +17,15 @@
     "harbor_adapter": [
       {
         "split": "full",
-        "adapted_benchmark_size": 104,
-        "parity_benchmark_size": 10,
-        "parity_sampling_rate": 0.0962,
-        "registry_benchmark_size": 104,
+        "adapted_benchmark_size": 71,
+        "parity_benchmark_size": 7,
+        "parity_sampling_rate": 0.0986,
+        "registry_benchmark_size": 71,
         "added_agents": ["None"],
         "parity_matching_agents": ["None"],
         "parity_unmatching_agents": ["None"],
         "parity_costs": null,
-        "notes": "Parity has not been run. The planned subset is 10 tasks (10% , evenly spaced over the sorted task list) via --split parity. Confirm the plan before any API spend."
+        "notes": "Thirty-three of 104 upstream tasks are not adapted: 25 eval images have no usable reference repository, and 8 reference repositories fail their own tests. Parity has not been run. The planned subset is 7 tasks (10% of the 71 adapted tasks, evenly spaced) via --split parity. Confirm the plan before any API spend."
       }
     ]
   }

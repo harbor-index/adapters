@@ -5,9 +5,9 @@
     "model": "deepseek-v4.1-flash",
     "date": "2026-12-13",
     "number_of_runs": 0,
-    "adapted_benchmark_size": 104,
-    "parity_benchmark_size": 10,
-    "adapter_pr": null,
+    "adapted_benchmark_size": 71,
+    "parity_benchmark_size": 7,
+    "adapter_pr": "https://github.com/harbor-index/adapters/pull/97",
     "dataset_pr": null,
     "parity_pr": null,
     "metrics": [
@@ -19,6 +19,6 @@
         "notes": "No runs yet. Nulls are not scores."
       }
     ],
-    "notes": "Proposed parity plan only. Do not read this file as an experimental result. Agent OpenHands 0.56, model DeepSeek 4.1 Flash, 10-task subset, 3 runs per side, after the plan is confirmed."
+    "notes": "Proposed parity plan only. Do not read this file as an experimental result. Agent OpenHands 0.56, model DeepSeek 4.1 Flash, 7 of the 71 adapted tasks, 3 runs per side, after the plan is confirmed."
   }
 ]

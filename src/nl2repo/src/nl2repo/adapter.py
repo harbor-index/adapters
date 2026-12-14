@@ -105,6 +105,46 @@ TASK_AUTHORS = """authors = [
 """
 
 
+# Not generated. Either the eval image has no reference repository, or that
+# repository's own tests do not pass (live services, or an unpinned dependency
+# that has since removed an API the tests call).
+EXCLUDED_TASKS = {
+    "autorccar",
+    "boto",
+    "coverage-shield",
+    "decouple",
+    "flasky",
+    "freezegun",
+    "ftfy",
+    "gitingest",
+    "google-images-download",
+    "graphneuralnetwork",
+    "icecream",
+    "markdownify",
+    "mechanicalsoup",
+    "more-itertools",
+    "mootdx",
+    "pandarallel",
+    "pyautogui",
+    "python-fsutil",
+    "pytz",
+    "pylama",
+    "pytestify",
+    "python-pytest-cases",
+    "pytorch-grad-cam",
+    "sklearn",
+    "structlog",
+    "synthetic",
+    "tablib",
+    "tinydb",
+    "tqdm",
+    "typing-extensions",
+    "unittest-parametrize",
+    "xlrd",
+    "ydata-profiling",
+}
+
+
 def parity_task_ids(names: list[str]) -> list[str]:
     """Evenly spaced 10% sample. Stable for a fixed upstream name list."""
     ordered = sorted(names)
@@ -121,6 +161,38 @@ def parity_task_ids(names: list[str]) -> list[str]:
         seen.add(index)
         chosen.append(ordered[index])
     return chosen
+
+
+def _file_is_null_padding(path: Path) -> bool:
+    data = path.read_bytes()
+    return bool(data) and data.count(0) == len(data)
+
+
+def _borrow_missing_tests(hidden: Path, gold: Path, test_files: list[str]) -> None:
+    """Copy reference tests into the hidden tree when the image workspace lacks them.
+
+    Some eval images keep the suite only inside the reference repo. The grader
+    deletes that path and restores tests/hidden, so the suite has to be there.
+    All-null files are a bad layer extract and are never copied over a real file.
+    """
+    for relative in test_files:
+        src = gold / relative
+        dest = hidden / relative
+        if not src.exists() or dest.exists():
+            continue
+        if src.is_dir():
+            def _ignore(directory: str, names: list[str]) -> set[str]:
+                skipped = set()
+                for name in names:
+                    candidate = Path(directory) / name
+                    if candidate.is_file() and _file_is_null_padding(candidate):
+                        skipped.add(name)
+                return skipped
+
+            shutil.copytree(src, dest, ignore=_ignore)
+        elif src.is_file() and not _file_is_null_padding(src):
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(src, dest)
 
 
 def _snapshot_package_files(gold: Path, dest: Path) -> None:
@@ -164,7 +236,11 @@ class NL2RepoAdapter:
         limit: int | None = None,
         split: str = "full",
     ) -> int:
-        names = self.list_task_names()
+        names = [
+            name
+            for name in self.list_task_names()
+            if _registry_slug(name) not in EXCLUDED_TASKS
+        ]
         if split == "parity":
             allowed = set(parity_task_ids(names))
             names = [name for name in names if name in allowed]
@@ -216,6 +292,7 @@ class NL2RepoAdapter:
         hidden, gold, gold_prefixes = self._extract_image_payload(slug)
         if not gold.is_dir() or not any(gold.iterdir()):
             raise RuntimeError(f"No gold source in eval image for {slug}")
+        _borrow_missing_tests(hidden, gold, test_files)
 
         env_dir = task_root / "environment"
         sol_dir = task_root / "solution"

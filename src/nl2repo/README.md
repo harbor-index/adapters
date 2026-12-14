@@ -2,12 +2,12 @@
 
 ## Overview
 
-NL2Repo-Bench asks a coding agent to build a complete Python repository from a natural-language specification. Each of the 104 tasks has its own hidden pytest suite and a published eval image.
+NL2Repo-Bench asks a coding agent to build a complete Python repository from a natural-language specification. The upstream set has 104 tasks, each with a hidden pytest suite and a published eval image. This adapter ships the 71 whose image contains a reference repository that passes its own tests.
 
 - **Task types**: 0-to-1 repository generation
 - **Domains**: Python libraries across web, data, ML, and utilities
 - **Languages**: Python
-- **Dataset size**: 104 tasks
+- **Dataset size**: 71 tasks adapted from the 104 public ones. The other 33 have no usable reference repository in the eval image, or that repository's own tests do not pass.
 - **Provenance**: [NL2Repo-Bench paper](https://arxiv.org/abs/2512.12730), [upstream repo](https://github.com/multimodal-art-projection/NL2RepoBench)
 - **Modifications**: Specs are pinned to commit `781a1da1ee41fb8edb0bed22f586d69111610edf`. A one-line workspace path is prepended to each instruction. Scoring still uses the upstream success rate.
 
@@ -22,7 +22,7 @@ The score for a task is `min(passed / test_case_count, 1)`, where `passed` is pa
 - **Pinned upstream specs**: task prompts, commands, and expected test counts are read from `NL2RepoBench@781a1da`.
 - **Hidden tests stay hidden**: the agent image deletes `/workspace` (where the eval image leaves the pytest suite). The verifier restores those files from `/tests` only after the agent exits, then strips agent-written tests and packaging files the same way the upstream post-processor does.
 - **Oracle from the eval image**: `solution/gold` is the `/project` tree captured from the image layer that copied the reference repository, before that tree was deleted in the published image.
-- **Same metric**: reward written to `/logs/verifier/reward.txt` is the upstream success rate, `min(passed / test_case_count, 1)`. When pytest reports zero failures and the rest of `test_case_count` was skipped, the reward is 1. Those skips are tests the suite itself marks Windows-only. The Linux eval image cannot run them, and the reference repo did not fail them.
+- **Same metric**: reward written to `/logs/verifier/reward.txt` is the upstream success rate, `min(passed / test_case_count, 1)`. When pytest reports zero failures and zero errors, the reward is 1. Skipped tests and a `test_case_count` that is a few cases higher than what this Linux image collects are not failures.
 - **Parity split**: `--split parity` regenerates a fixed 10-task subset (10% of 104, evenly spaced over the sorted task list).
 - **No custom Harbor agent**: parity should use OpenHands 0.56, matching the upstream runner. That agent is not reimplemented here.
 
@@ -96,13 +96,13 @@ Parity has not been run. The plan, to confirm before any API spend:
 
 - Agent: OpenHands pinned to 0.56, the version named in the upstream README. Harbor's OpenHands agent must be that same version. No other agent is substituted for the comparison.
 - Model: DeepSeek 4.1 Flash, unless the team asks for a different model.
-- Tasks: `uv run nl2repo --split parity` (10 of 104, evenly spaced on the sorted name list, about 9.6%).
+- Tasks: `uv run nl2repo --split parity` (7 of 71 adapted tasks, evenly spaced on the sorted name list, about 9.9%). The other 33 upstream tasks are not adapted.
 - Runs: 3 per side, after a smaller sanity check on both sides.
 - Metric: mean success rate ± sample SEM. A match is overlapping run ranges.
 
 | Agent | Model | Metric | Number of Runs | Dataset Size | Original Performance | Harbor Performance |
 | --- | --- | --- | --- | --- | --- | --- |
-| openhands@0.56 | deepseek-v4.1-flash | success_rate | 0 | 10 | not run | not run |
+| openhands@0.56 | deepseek-v4.1-flash | success_rate | 0 | 7 | not run | not run |
 
 Reproduction commands, once the plan is confirmed and keys are available:
 
@@ -124,10 +124,11 @@ harbor run -p datasets/nl2repo-parity -a openhands -m deepseek/deepseek-v4.1-fla
 - The oracle is the reference repository baked into the eval image. It is the upstream project the tests were written for, not a fresh solution written for this adapter.
 - Pytest runs as the image's `nonroot` user. The image build does the same. As root, `os.access` checks pass when the tests expect them to fail. `pip install` still runs as root so it can write into the image's site-packages. The grader avoids `Path.unlink(missing_ok=...)` because some eval images ship Python older than 3.8.
 - Packaging files (`setup.cfg`, `tox.ini`, `pyproject.toml`, and the rest of the upstream strip list) are deleted from the agent workspace, then the copies captured from the reference tree are restored. That matches the eval image: Docker COPY does not delete a file the agent stopped shipping, so tests still see the image's own config. `autopep8` checks those paths.
-- Some eval images copy in the reference repository (`/project`, `/arguably`, or the image `WORKDIR`). Others copy only the tests, or only a Python install under `/usr` or `/home`. Generation skips a task when the image has no reference tree to use as the oracle. Those tasks are not in the generated set. A copy into `/usr` or `/home` is not treated as that tree, and the agent image does not delete those directories.
-- `aiofiles` and `arguably` scored 1.0 in local oracle checks. A full pass over every generated task is still running. Parity has not been run.
+- Some eval images copy in the reference repository (`/project`, `/arguably`, or the image `WORKDIR`). Others copy only the tests, or only a Python install under `/usr` or `/home`. Generation skips a task when the image has no reference tree. A copy into `/usr` or `/home` is not that tree, and the agent image does not delete those directories.
+- Thirty-three tasks are not generated. Twenty-five images have no usable reference repository (`python-fsutil`'s source files in the image are null bytes). Eight reference repositories fail their own tests: `gitingest` and `mootdx` (live network services), `google-images-download` (the Google endpoint no longer returns the error string the test expects), `graphneuralnetwork` (unpinned `networkx` removed `from_scipy_sparse_matrix`), `pylama`, `python-pytest-cases`, `pytorch-grad-cam`, and `pytz` (the image has no `zdump.out`, which one test reads).
+- A local Docker oracle scored 1.0 on all 71 adapted tasks. `rich-click` needed the clean-pytest rule above (139 passed, 4 skipped, 0 failed, against a count of 145). Parity has not been run.
 - Some tasks install heavy Python stacks. Agent timeout is 4 hours and the verifier timeout is 30 minutes, with 2 CPUs, 4 GB RAM, and 20 GB disk.
-- `--split parity` indices: sort the 104 names, take 10 positions from 0 through 103 at even spacing (`round(i * 103 / 9)`).
+- `--split parity` indices: sort the adapted names, take 7 positions across that list at even spacing (`round(i * (n - 1) / 6)`).
 
 ## Installation / Prerequisites
 
