@@ -30,6 +30,10 @@ def test_coding_overrides_preserve_upstream_settings_and_match_harbor():
     assert 'CLAUDE_CODE_AUTO_COMPACT_WINDOW: "200000"' in yaml
     for key, value in runner.CODING_ENV.items():
         assert f'      {key}: "{value}"' in yaml.splitlines()
+    agent_env = yaml.split("    env:\n", 1)[1].splitlines()
+    for alias in ("ANTHROPIC_DEFAULT_FABLE_MODEL", "CLAUDE_CODE_SUBAGENT_MODEL"):
+        assert agent_env.count(f'      {alias}: ""') == 1
+        assert alias not in adapter.build_claude_code_env(model="coder")
 
 
 def test_native_bad_data_is_rejected_before_import_or_generation(tmp_path, monkeypatch):

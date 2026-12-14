@@ -67,6 +67,14 @@ The first Classic Clashes coding attempt on each side ended in a connection erro
 
 The current configuration removes that percentage override on both sides and keeps `API_TIMEOUT_MS=720000` for generation. It retains the upstream 200,000-token window, 64,000-token output budget, high effort and task deadline. The relay does not remove images or rewrite prompts. The coding ID is `deepseek-v4.1-flash`, which the gateway reported as `deepseek-v4-1-flash-261017` on the earlier trials. Check the actual snapshot before pooling results. Live validation with the restored compaction settings is pending. Keep the early-compaction trials separate from that comparison.
 
+### First-request alignment
+
+The upstream coding agent maps Haiku, Sonnet and Opus to the selected model. Harbor 0.28.0 also sets Fable and subagent aliases for custom endpoints. With the coding model assigned to Fable, Claude Code 2.1.221 changed its system instructions and Bash tool description. On Blackbelt AC and Electric and Scenario this added 706 bytes. The session directory path accounted for another seven bytes. Both live Harbor requests used 155 more input tokens than the corresponding original.
+
+Before grading, we recorded both affected Harbor attempts as diagnostics and stopped them. We retained the two native runs and started one corrected Harbor attempt per project. The parity YAML sets `ANTHROPIC_DEFAULT_FABLE_MODEL` and `CLAUDE_CODE_SUBAGENT_MODEL` to empty strings. The formal comparison rejects Harbor receipts that omit these overrides.
+
+We replayed the initial requests for both projects against a local stub. We removed the per-session `metadata` field and normalized Harbor's `/logs/agent/sessions` path to the native `/root/.claude` for comparison only. The resulting JSON hashes matched, including all 24 tool definitions. We also checked the real Harbor launcher against the stub. The live relay forwarded each request unchanged and retained size and usage counters. The remaining difference was seven bytes and one input token on each project. These checks concern the initial request only. Subsequent steps depend on each agent's own outputs.
+
 ## Running the comparison
 
 Both entry points verify the selected projects against the same pinned file inventories, including the workflow, before launching an agent. The native evaluation wrapper starts the GUI judge and Playwright in `/logs/verifier/qa`, matching the separate Harbor verifier. This keeps project-local instructions in the submitted website out of the judge's working directory. It preserves the upstream prompt, absolute result paths and copy-back command. The earlier reference checks used the original native working directory, `/workspace`. Keep those receipts separate from runs with the new setting.

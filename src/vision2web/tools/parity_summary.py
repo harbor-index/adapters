@@ -30,6 +30,7 @@ from vision2web.sources import PACKAGE_DIR
 
 MANIFEST = PACKAGE_DIR / "data/parity_subset.json"
 CODING_ENV_KEYS = ("CLAUDE_AUTOCOMPACT_PCT_OVERRIDE", "API_TIMEOUT_MS")
+HARBOR_MODEL_ALIASES = ("ANTHROPIC_DEFAULT_FABLE_MODEL", "CLAUDE_CODE_SUBAGENT_MODEL")
 REFILL_BREAKER = "rapid_refill_breaker"
 
 
@@ -387,7 +388,16 @@ def check_harbor(trial, path, task, record, generation, trial_ids, *, formal=Fal
     if config.get("resume_trajectory") or config.get("load_trajectory"):
         raise ValueError(f"Harbor trial reused a trajectory: {path}")
     consistent(generation, "coding_model", required_text(config, "model_name"))
-    check_coding_env(config.get("env", {}), generation)
+    env = config.get("env", {})
+    check_coding_env(env, generation)
+    # Harbor 0.28.0 auto-fills absent aliases. Explicit empty strings retain
+    # native Claude Code behavior; the original launcher does not set these keys.
+    if any(env.get(key) != "" for key in HARBOR_MODEL_ALIASES):
+        if formal:
+            raise ValueError(
+                f"{task['id']}: Harbor agent.env must explicitly clear both model aliases"
+            )
+        generation.setdefault("harbor_tasks_without_cleared_model_aliases", []).append(task["id"])
     check_harbor_resources(trial, path, task, generation, formal)
     if agent.get("model_info") is not None:
         reported = required_object(agent, "model_info")
@@ -728,6 +738,13 @@ def summarize(split, original_dirs, harbor_dirs, manifest):
     mse = fmean(task["score"]["harbor_minus_original"] ** 2 for task in task_results.values())
     stops, breakdown = termination_diagnostics(runs, task_results)
     coverage, warnings = grading_coverage(runs)
+    generation["harbor_model_aliases_explicitly_cleared"] = not generation.get(
+        "harbor_tasks_without_cleared_model_aliases"
+    )
+    if not generation["harbor_model_aliases_explicitly_cleared"]:
+        warnings.append(
+            "Pilot includes Harbor trials whose Fable or subagent model alias was not explicitly cleared. Their scores are diagnostic."
+        )
     if generation.get("harbor_tasks_without_resource_evidence"):
         warnings.append(
             "Some pilot trials lack task.toml. Their Harbor resource limits are unverified."

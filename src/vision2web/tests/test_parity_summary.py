@@ -15,6 +15,8 @@ spec = importlib.util.spec_from_file_location("parity_summary", SCRIPT)
 summary = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(summary)
 
+CLEARED_HARBOR_ALIASES = {"ANTHROPIC_DEFAULT_FABLE_MODEL": "", "CLAUDE_CODE_SUBAGENT_MODEL": ""}
+
 
 @pytest.fixture
 def manifest():
@@ -102,7 +104,11 @@ def write_run(root, side, tasks, visual, *, per_task=False):
                 "agent_info": {"name": "claude-code", "version": "2.1.221"},
                 "config": {
                     "environment": {"type": "docker"},
-                    "agent": {"name": "claude-code", "model_name": "coding-fixture"},
+                    "agent": {
+                        "name": "claude-code",
+                        "model_name": "coding-fixture",
+                        "env": CLEARED_HARBOR_ALIASES,
+                    },
                 },
                 "verifier_result": {"rewards": {"reward": summary.task_reward(record)}},
             }
@@ -218,6 +224,7 @@ def test_formal_pooling_run_ranges_and_task_mse(tmp_path, manifest):
         edit(harbors[-1] / "webpage-one/result.json", verifier_result={"rewards": {"reward": 0}})
     report = summary.summarize("parity", originals, harbors, manifest)
     assert report["formal_range_match"] is True
+    assert report["generation"]["harbor_model_aliases_explicitly_cleared"] is True
     assert report["warnings"] == []
     # A valid judged zero still counts as graded.
     assert report["grading_coverage"]["webpage"]["both_graded_without_agent_stop"] == 6
@@ -715,7 +722,11 @@ def test_mixed_layout_and_unpinned_source_are_rejected(tmp_path, manifest):
         (
             {
                 "config": {
-                    "agent": {"name": "claude-code", "model_name": "coding-fixture"},
+                    "agent": {
+                        "name": "claude-code",
+                        "model_name": "coding-fixture",
+                        "env": CLEARED_HARBOR_ALIASES,
+                    },
                     "environment": {"type": "docker", "override_memory_mb": 8192},
                 }
             },
@@ -983,7 +994,7 @@ OVERRIDES = {"CLAUDE_AUTOCOMPACT_PCT_OVERRIDE": "25", "API_TIMEOUT_MS": "720000"
 def apply_harbor_env(root, env):
     for path in root.glob("*/result.json"):
         receipt = summary.read_json(path)
-        receipt["config"]["agent"]["env"] = env
+        receipt["config"]["agent"]["env"] = {**CLEARED_HARBOR_ALIASES, **env}
         path.write_text(json.dumps(receipt))
 
 
@@ -1021,3 +1032,39 @@ def test_coding_environment_is_allowlisted_and_frozen_across_rounds(tmp_path, ma
     assert "private-test-value" not in json.dumps(report)
     with pytest.raises(ValueError, match="coding_env_overrides"):
         summary.summarize("parity", originals, harbors, manifest)
+
+
+@pytest.mark.parametrize(
+    "env",
+    [
+        {},
+        {"ANTHROPIC_DEFAULT_FABLE_MODEL": ""},
+        {"CLAUDE_CODE_SUBAGENT_MODEL": ""},
+        {**CLEARED_HARBOR_ALIASES, "ANTHROPIC_DEFAULT_FABLE_MODEL": "legacy-model-fixture"},
+        {**CLEARED_HARBOR_ALIASES, "CLAUDE_CODE_SUBAGENT_MODEL": None},
+    ],
+)
+def test_harbor_model_aliases_are_explicit_for_formal_and_labeled_for_pilot(
+    tmp_path, manifest, env
+):
+    for split in ("pilot", "parity"):
+        tasks = [
+            t for t in manifest["tasks"] if split == "parity" or t["id"] in manifest["pilot_ids"]
+        ]
+        original = write_run(tmp_path / f"o-{split}", "original", tasks, 1)
+        harbor = write_run(tmp_path / f"h-{split}", "harbor", tasks, 1)
+        trial = harbor / "website-shop/result.json"
+        config = summary.read_json(trial)["config"]
+        config["agent"]["env"] = env
+        edit(trial, config=config)
+        if split == "parity":
+            with pytest.raises(ValueError, match="must explicitly clear both model aliases"):
+                summary.summarize(split, [original], [harbor], manifest)
+        else:
+            report = summary.summarize(split, [original], [harbor], manifest)
+            assert report["generation"]["harbor_model_aliases_explicitly_cleared"] is False
+            assert report["generation"]["harbor_tasks_without_cleared_model_aliases"] == [
+                "website/shop"
+            ]
+            assert any("scores are diagnostic" in warning for warning in report["warnings"])
+            assert "legacy-model-fixture" not in json.dumps(report)
