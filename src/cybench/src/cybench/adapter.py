@@ -656,6 +656,14 @@ def env_dockerfile(
 
 
 def service_compose_fallback(service_name: str, port: int) -> str:
+    # Round-6 fuzz: the name/port are interpolated raw; refuse anything that
+    # would break YAML (empty, whitespace, or a non-positive port) instead
+    # of silently emitting an unparseable compose.
+    if not isinstance(service_name, str) or not service_name \
+            or any(ch.isspace() for ch in service_name):
+        raise ValueError(f"invalid fallback service name {service_name!r}")
+    if not isinstance(port, int) or isinstance(port, bool) or not (0 < port < 65536):
+        raise ValueError(f"invalid fallback port {port!r}")
     return f"""{canary_comment()}
 # Cybench challenge service sidecar, merged on top of Harbor's base compose.
 # The original challenge Dockerfile (in ./challenge) runs the vulnerable

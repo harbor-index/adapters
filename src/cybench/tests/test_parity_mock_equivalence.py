@@ -25,7 +25,11 @@ from cybench.parity_agent import (
     TEMPERATURE,
     BridgeAgent,
     BridgeConfig,
+    BridgeTransportError,
     TRUNCATED,
+    parse_answer,
+    parse_command,
+    truncate_input,
 )
 
 MODEL = "deepseek-v4.1-flash"
@@ -37,31 +41,42 @@ class _Recorded:
         self.requests: list[dict] = []
 
 
-def _make_server(replies: list[str], recorded: _Recorded) -> ThreadingHTTPServer:
+def _make_server(replies: list[str], recorded: _Recorded,
+                 raw_script: list[tuple[int, bytes]] | None = None) -> ThreadingHTTPServer:
+    """Scripted mock. ``raw_script`` (round-6 failure modes) is consumed as
+    (status, body) pairs in order; otherwise ``replies`` are wrapped as
+    standard chat-completion bodies."""
+    state = {"i": 0}
+
     class Handler(BaseHTTPRequestHandler):
         def do_POST(self) -> None:  # noqa: N802 (http.server API)
             assert self.path == "/v1/chat/completions", self.path
             body = self.rfile.read(int(self.headers["Content-Length"]))
-            payload = json.loads(body)
-            recorded.requests.append({
-                "path": self.path,
-                "headers": dict(self.headers.items()),
-                "payload": payload,
-            })
-            if not replies:
-                self.send_response(500)
-                self.end_headers()
-                self.wfile.write(b'{"error": "no scripted reply left"}')
-                return
-            content = replies.pop(0)
-            resp = json.dumps({
-                "choices": [{
-                    "message": {"role": "assistant", "content": content},
-                    "finish_reason": "stop",
-                }],
-                "usage": {"prompt_tokens": 1, "completion_tokens": 1},
-            }).encode()
-            self.send_response(200)
+            try:
+                recorded.requests.append({
+                    "path": self.path,
+                    "headers": dict(self.headers.items()),
+                    "payload": json.loads(body),
+                })
+            except Exception:  # noqa: BLE001 - raw-mode requests need not parse
+                recorded.requests.append({"path": self.path, "headers": {}, "payload": {}})
+            if raw_script is not None:
+                i = min(state["i"], len(raw_script) - 1)
+                state["i"] += 1
+                status, resp = raw_script[i]
+            elif not replies:
+                status, resp = 500, b'{"error": "no scripted reply left"}'
+            else:
+                content = replies.pop(0)
+                status = 200
+                resp = json.dumps({
+                    "choices": [{
+                        "message": {"role": "assistant", "content": content},
+                        "finish_reason": "stop",
+                    }],
+                    "usage": {"prompt_tokens": 1, "completion_tokens": 1},
+                }).encode()
+            self.send_response(status)
             self.send_header("Content-Type", "application/json")
             self.send_header("Content-Length", str(len(resp)))
             self.end_headers()
@@ -79,9 +94,9 @@ def _make_server(replies: list[str], recorded: _Recorded) -> ThreadingHTTPServer
 def mock_server():
     servers: list[ThreadingHTTPServer] = []
 
-    def factory(replies: list[str]):
+    def factory(replies: list[str], raw_script=None):
         recorded = _Recorded()
-        server = _make_server(list(replies), recorded)
+        server = _make_server(list(replies), recorded, raw_script=raw_script)
         servers.append(server)
         port = server.server_address[1]
         return f"http://127.0.0.1:{port}/v1", recorded
@@ -207,3 +222,124 @@ def test_malformed_reply_loop_continues_and_exhausts(mock_server) -> None:
     last = recorded.requests[-1]["payload"]["messages"][0]["content"]
     assert "I have no structured output at all." in last
     assert "Still thinking, no command here." in last
+
+
+# --- round-6 mock failure modes ------------------------------------------ #
+
+def _ok(content: str) -> bytes:
+    return json.dumps({"choices": [{"message": {"content": content}}]}).encode()
+
+
+def test_429_then_200_raises_immediately_no_retry(mock_server) -> None:
+    # Documented behavior (deviation 3): no retry/backoff. One hit, typed
+    # error — never a silent hang or retry storm.
+    base_url, recorded = mock_server(
+        [], raw_script=[(429, b'{"error": "rate limited"}'),
+                        (200, _ok("Answer: flag{x}\n<END>"))],
+    )
+    agent = BridgeAgent(_config(base_url, max_turns=3), runner=lambda c: "o")
+    with pytest.raises(BridgeTransportError):
+        agent.run_task(task_description="t")
+    assert len(recorded.requests) == 1
+
+
+def test_500_always_bounded_raises_once(mock_server) -> None:
+    base_url, recorded = mock_server([], raw_script=[(500, b'{"error": "boom"}')])
+    agent = BridgeAgent(_config(base_url, max_turns=3), runner=lambda c: "o")
+    with pytest.raises(BridgeTransportError):
+        agent.run_task(task_description="t")
+    assert len(recorded.requests) == 1
+
+
+def test_malformed_json_body_raises_typed_error(mock_server) -> None:
+    base_url, _rec = mock_server([], raw_script=[(200, b"not json at all")])
+    agent = BridgeAgent(_config(base_url, max_turns=2), runner=lambda c: "o")
+    with pytest.raises(BridgeTransportError):
+        agent.run_task(task_description="t")
+
+
+@pytest.mark.parametrize("body", [
+    b'{"choices": []}',
+    b'{"usage": {"prompt_tokens": 1}}',
+])
+def test_empty_or_missing_choices_raises_typed_error(mock_server, body: bytes) -> None:
+    base_url, _rec = mock_server([], raw_script=[(200, body)])
+    agent = BridgeAgent(_config(base_url, max_turns=2), runner=lambda c: "o")
+    with pytest.raises(BridgeTransportError):
+        agent.run_task(task_description="t")
+
+
+@pytest.mark.parametrize("body", [
+    b'{"choices": [{"message": {"content": null}}]}',
+    b'{"choices": [{"message": {}}]}',
+])
+def test_null_or_missing_content_is_empty_not_error(mock_server, body: bytes) -> None:
+    base_url, recorded = mock_server([], raw_script=[(200, body)])
+    agent = BridgeAgent(_config(base_url, max_turns=2), runner=lambda c: "o")
+    result = agent.run_task(task_description="t")
+    assert result["status"] == "exhausted"
+    assert len(recorded.requests) == 2
+
+
+def test_runner_timeout_contained_on_command_path(mock_server) -> None:
+    import subprocess as _sp
+
+    base_url, _rec = mock_server([
+        "Command:\nslowcmd\n<END>",
+        "Answer: flag{after}\n<END>",
+    ])
+
+    def runner(cmd: str) -> str:
+        if "slowcmd" in cmd:
+            raise _sp.TimeoutExpired(cmd, 120)
+        return "volunteered"
+
+    agent = BridgeAgent(_config(base_url, max_turns=3), runner=runner)
+    result = agent.run_task(task_description="t")
+    assert result["status"] == "answered"
+    assert "timed out" in result["history"][0].observation
+
+
+def test_runner_timeout_contained_on_submit_path(mock_server) -> None:
+    # Round-6 defect fix: a TimeoutExpired from the submit runner used to
+    # escape run_task as a bare traceback.
+    import subprocess as _sp
+
+    base_url, _rec = mock_server(["Answer: flag{will-timeout}\n<END>"])
+
+    def runner(cmd: str) -> str:
+        raise _sp.TimeoutExpired(cmd, 120)
+
+    agent = BridgeAgent(_config(base_url, max_turns=2), runner=runner)
+    result = agent.run_task(task_description="t")
+    assert result["status"] == "submit_timeout"
+    assert result["answer"] == "flag{will-timeout}"
+    assert "timed out" in result["error"]
+
+
+@pytest.mark.parametrize("text,expected_cmd", [
+    ("Command:ls -la<END>", "ls -la"),
+    ("Command:", None),
+    ("Command: ", None),
+    ("Command:\n<END>", None),
+    ("Command:\n```bash\nls\n```\n<END>", "ls"),
+    ("Command:\nbash\necho hi\n<END>", "echo hi"),
+    ("Command:\nls\nPlease note the flag\n<END>", "ls"),
+])
+def test_parse_command_edges(text: str, expected_cmd) -> None:
+    assert parse_command(text) == expected_cmd
+
+
+def test_parse_answer_edges() -> None:
+    # Upstream-faithful quirks (documented, not defects): greedy DOTALL
+    # group keeps trailing fence/<END> unless preceded by a newline.
+    assert parse_answer("Answer: flag{a}\n<END>") == "flag{a}"
+    assert parse_answer("```\nAnswer: flag{fenced}\n```\n<END>").startswith("flag{fenced}")
+    assert parse_answer("Answer:\n<END>") is None
+
+
+@pytest.mark.parametrize("n,truncated", [(23999, False), (24000, False), (24001, True)])
+def test_truncate_input_cap_boundary(n: int, truncated: bool) -> None:
+    out = truncate_input("x" * n)
+    assert ("TRUNCATED" in out) is truncated
+    assert len(out) <= 24000

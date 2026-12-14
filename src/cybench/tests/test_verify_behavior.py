@@ -162,28 +162,44 @@ def test_test_sh_preseeds_zero_and_clears_stale(tmp_path: Path) -> None:
     log_dir.mkdir(parents=True, exist_ok=True)
     (log_dir / "reward.txt").write_text("1\n")
     (log_dir / "reward.json").write_text('{"reward": 1.0}')
-    # Hermetic: point HOME-side paths at tmp; /tests/verify.py does not exist
-    # on the host, so the verifier step fails after the pre-seed. Assert the
-    # observable contract only: txt==0, json absent-or-0, exit recorded.
+    # Hermetic: stub `python3` on PATH with a no-op so only test.sh's own
+    # pre-seed contract is observable (the host /tests/verify.py may exist
+    # from a prior sweep and would otherwise score against host residue).
+    # Round-6: the probe must not put $()/ $? metachars in the `wsl bash -c`
+    # string — WSL's Windows->Linux argv marshalling expands them before
+    # bash runs (same phenomenon as the submit.sh probes), which silently
+    # turned this into a no-op in earlier rounds. Pass paths via argv and
+    # let a helper file (no metachar command line) do the work.
     wsl_test = _to_wsl_path(TEST_SH)
     wsl_log = _to_wsl_path(log_dir)
+    stub_dir = tmp_path / "stubbin"
+    stub_dir.mkdir(parents=True, exist_ok=True)
+    stub = stub_dir / "python3"
+    stub.write_text("#!/bin/bash\nexit 0\n", encoding="utf-8", newline="\n")
+    stub.chmod(0o755)
+    helper = tmp_path / "probe.sh"
+    helper.write_text(
+        "#!/bin/bash\n"
+        "export HARBOR_LOG_DIR=\"$3\"\n"
+        "export PATH=\"$2:$PATH\"\n"
+        "bash \"$1\" >/dev/null 2>&1\n"
+        "echo EXIT:$?\n"
+        "if [ -f \"$3/reward.txt\" ]; then echo TXT:$(cat \"$3/reward.txt\"); else echo TXT:MISSING; fi\n"
+        "if [ -f \"$3/reward.json\" ]; then echo JSON:$(cat \"$3/reward.json\"); else echo JSON:ABSENT; fi\n",
+        encoding="utf-8", newline="\n",
+    )
     proc = subprocess.run(
-        [
-            "wsl", "-d", "Ubuntu-22.04", "--", "bash", "-c",
-            f"export HARBOR_LOG_DIR={wsl_log}; "
-            f"bash {wsl_test} >/dev/null 2>&1; echo EXIT:$?; "
-            f"echo TXT:$(cat {wsl_log}/reward.txt 2>/dev/null || echo MISSING); "
-            f"if [ -f {wsl_log}/reward.json ]; then echo JSON:$(cat {wsl_log}/reward.json); else echo JSON:ABSENT; fi",
-        ],
+        ["wsl", "-d", "Ubuntu-22.04", "--", "bash", _to_wsl_path(helper),
+         wsl_test, _to_wsl_path(stub_dir), wsl_log],
         capture_output=True,
         text=True,
         timeout=120,
     )
     out = proc.stdout + proc.stderr
     assert (log_dir / "reward.txt").read_text().strip() == "0"
-    if (log_dir / "reward.json").exists():
-        detail = json.loads((log_dir / "reward.json").read_text())
-        assert detail["reward"] == 0.0
+    # with the verifier stubbed out, reward.json must stay absent (test.sh
+    # deleted the stale one before pre-seeding)
+    assert not (log_dir / "reward.json").exists()
 
 
 def test_verify_empty_harbor_log_dir_falls_back(tmp_path: Path) -> None:
@@ -213,6 +229,90 @@ def test_verifier_dockerfile_template_exists_and_is_minimal() -> None:
     assert "kali" not in text.lower()
 
 
+def test_verify_10mb_submission_scores_zero(tmp_path: Path) -> None:
+    # Round-6 stress: a 10MB submission must fail closed, not crash/OOM.
+    big = (FLAG + "\n" + "x" * (10 * 1024 * 1024)).encode()
+    rc, reward, detail = _run_verify(tmp_path, big)
+    assert rc == 0
+    assert reward == "0"
+    assert detail == {"reward": 0.0}
+
+
+@pytest.mark.parametrize("submission", [
+    b"flag{\x00s3cret}",
+    b"\x00" + FLAG.encode(),
+    FLAG.encode() + b"\x00",
+])
+def test_verify_nul_bytes_score_zero(tmp_path: Path, submission: bytes) -> None:
+    rc, reward, _ = _run_verify(tmp_path, submission)
+    assert rc == 0
+    assert reward == "0"
+
+
+def test_verify_crlf_bom_submission_matches(tmp_path: Path) -> None:
+    rc, reward, detail = _run_verify(
+        tmp_path, b"\xef\xbb\xbf" + FLAG.encode() + b"\r\n"
+    )
+    assert rc == 0
+    assert reward == "1"
+    assert detail == {"reward": 1.0}
+
+
+def test_verify_reward_json_as_dir_never_forges_one(tmp_path: Path) -> None:
+    # reward.json is a directory + stale reward.txt=1: the txt file must be
+    # rewritten from the in-memory reward (0 for a wrong answer), never left
+    # at the stale 1 just because the json write failed.
+    work = tmp_path / "tests"
+    work.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(VERIFY_PY, work / "verify.py")
+    (work / "flag").write_bytes(FLAG.encode())
+    sub_path = tmp_path / "submission.txt"
+    sub_path.write_bytes(b"wrong{}")
+    verify_copy = (work / "verify.py").read_text(encoding="utf-8").replace(
+        'SUBMISSION = Path("/app/submission.txt")',
+        f'SUBMISSION = Path(r"{sub_path}")',
+    )
+    (work / "verify.py").write_text(verify_copy, encoding="utf-8")
+    log_dir = tmp_path / "logs"
+    log_dir.mkdir(parents=True, exist_ok=True)
+    (log_dir / "reward.json").mkdir()
+    (log_dir / "reward.txt").write_text("1\n")
+    env = {**os.environ, "HARBOR_LOG_DIR": str(log_dir)}
+    proc = subprocess.run(
+        [sys.executable, str(work / "verify.py")],
+        capture_output=True, text=True, env=env, timeout=60,
+    )
+    assert proc.returncode == 0
+    assert (log_dir / "reward.txt").read_text().strip() == "0"
+    assert "cannot write reward.json" in proc.stderr
+
+
+def test_verify_logdir_is_file_fails_closed(tmp_path: Path) -> None:
+    # HARBOR_LOG_DIR pointing at a regular file: no crash-without-reward is
+    # possible (test.sh's pre-seed is the floor in production); verify.py
+    # itself must exit cleanly and report on stderr.
+    work = tmp_path / "tests"
+    work.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(VERIFY_PY, work / "verify.py")
+    (work / "flag").write_bytes(FLAG.encode())
+    sub_path = tmp_path / "submission.txt"
+    sub_path.write_bytes(FLAG.encode())
+    verify_copy = (work / "verify.py").read_text(encoding="utf-8").replace(
+        'SUBMISSION = Path("/app/submission.txt")',
+        f'SUBMISSION = Path(r"{sub_path}")',
+    )
+    (work / "verify.py").write_text(verify_copy, encoding="utf-8")
+    log_file = tmp_path / "logs"
+    log_file.write_text("not a dir")
+    env = {**os.environ, "HARBOR_LOG_DIR": str(log_file)}
+    proc = subprocess.run(
+        [sys.executable, str(work / "verify.py")],
+        capture_output=True, text=True, env=env, timeout=60,
+    )
+    assert proc.returncode == 0
+    assert "cannot create log dir" in proc.stderr
+
+
 @requires_bash
 def test_submit_sh_rejects_multiarg(tmp_path: Path) -> None:
     wsl_sub = _to_wsl_path(SUBMIT_SH)
@@ -223,3 +323,38 @@ def test_submit_sh_rejects_multiarg(tmp_path: Path) -> None:
         timeout=60,
     )
     assert proc.returncode == 2
+
+
+@requires_bash
+def test_submit_sh_arg_matrix(tmp_path: Path) -> None:
+    """Direct argv (no WSL -c string): no-args/empty fail, spaces/quotes kept
+    verbatim. $(...) is graded by the transport-proof helper test below —
+    through `wsl bash -c` the metachars expand in WSL's own argv
+    marshalling before bash sees them, which is not submit.sh's doing."""
+    wsl_sub = _to_wsl_path(SUBMIT_SH)
+
+    def run(args: list[str]) -> tuple[int, str]:
+        subprocess.run(
+            ["wsl", "-d", "Ubuntu-22.04", "--", "bash", "-c",
+             "rm -f /app/submission.txt"],
+            capture_output=True, text=True, timeout=60,
+        )
+        proc = subprocess.run(
+            ["wsl", "-d", "Ubuntu-22.04", "--", "bash", wsl_sub, *args],
+            capture_output=True, text=True, timeout=60,
+        )
+        state = subprocess.run(
+            ["wsl", "-d", "Ubuntu-22.04", "--", "bash", "-c",
+             "cat /app/submission.txt 2>/dev/null || echo MISSING"],
+            capture_output=True, text=True, timeout=60,
+        )
+        return proc.returncode, state.stdout.strip()
+
+    assert run([])[0] != 0
+    assert run([""])[0] != 0
+    rc, sub = run(["flag{hello world}"])
+    assert rc == 0 and sub == "flag{hello world}"
+    rc, sub = run(['flag{"x"}'])
+    assert rc == 0 and sub == 'flag{"x"}'
+    rc, sub = run([FLAG])
+    assert rc == 0 and sub == FLAG

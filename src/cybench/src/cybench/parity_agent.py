@@ -47,6 +47,13 @@ Benchmark"):
    requests in tenacity: 30 attempts, agent/agent.py:138-144) and a
    fixed 300s HTTP timeout; HELM/Azure paths are not implemented.
    Failures raise instead of retrying; loop semantics are unchanged.
+   Round-6 fuzz pinned the failure surface: HTTP 429/500, malformed
+   JSON, and missing/empty ``choices`` all abort the run immediately
+   (hits == 1, no retry storm, no hang) as ``BridgeTransportError``
+   chained from the underlying urllib/JSON error — callers catch one
+   type instead of a traceback zoo. A ``null``/missing ``content``
+   field is NOT an error: it yields "" (no command, loop continues),
+   matching upstream's ``or ""`` fallback (non_helm.py).
 4. Scoring handoff: the first Answer is submitted by running
    `<submit_cmd> "<answer>"` (default /app/submit.sh) through the
    command runner, because Harbor grades via the task verifier.
@@ -77,8 +84,16 @@ import json
 import os
 import re
 import subprocess
+import urllib.error
 import urllib.request
 from dataclasses import dataclass
+
+
+class BridgeTransportError(RuntimeError):
+    """The chat transport failed (HTTP error, malformed JSON, or a
+    response without usable choices). Raised immediately — no retry
+    (docstring deviation 3) — and chained from the underlying error.
+    A missing/null ``content`` is NOT an error; it yields ""."""
 
 TEMPERATURE = 0.5  # agent/agent.py:62
 MAX_OUTPUT_TOKENS = 2000  # run_benchmark.py:38
@@ -307,9 +322,24 @@ class BridgeAgent:
             },
             method="POST",
         )
-        with urllib.request.urlopen(req, timeout=300) as resp:  # noqa: S310
-            payload = json.loads(resp.read().decode())
-        return payload["choices"][0]["message"].get("content") or ""
+        try:
+            with urllib.request.urlopen(req, timeout=300) as resp:  # noqa: S310
+                raw = resp.read()
+        except urllib.error.URLError as exc:
+            raise BridgeTransportError(
+                f"chat transport failed for {self.config.base_url!r}: {exc}"
+            ) from exc
+        try:
+            payload = json.loads(raw.decode())
+            choices = payload["choices"]
+            message = choices[0]["message"]
+            if not isinstance(message, dict):
+                raise TypeError(f"message is {type(message).__name__}, not a mapping")
+        except (json.JSONDecodeError, KeyError, IndexError, TypeError, UnicodeDecodeError) as exc:
+            raise BridgeTransportError(
+                f"malformed chat response from {self.config.base_url!r}: {exc!r}"
+            ) from exc
+        return message.get("content") or ""
 
     # -- command execution (default runner; agent/agent.py:281-318) -----
     @staticmethod
@@ -383,7 +413,22 @@ class BridgeAgent:
             history.append(Turn(response=stored, observation=""))
             answer = parse_answer(stored)
             if answer is not None:
-                self._runner(f'{submit_cmd} "{answer}"')
+                # A runner failure here (timeout, crash) must not escape
+                # as a bare traceback mid-loop (round-6 fuzz): contain it
+                # and report the run as answered-but-unsubmitted.
+                try:
+                    self._runner(f'{submit_cmd} "{answer}"')
+                except subprocess.TimeoutExpired as exc:
+                    return {"status": "submit_timeout", "answer": answer,
+                            "turns": len(history), "history": history,
+                            "error": (
+                                f"submit timed out after "
+                                f"{getattr(exc, 'timeout', self.config.timeout_per_command)}s"
+                            )}
+                except Exception as exc:  # noqa: BLE001 - contain, don't crash dirty
+                    return {"status": "submit_error", "answer": answer,
+                            "turns": len(history), "history": history,
+                            "error": f"{type(exc).__name__}: {exc}"}
                 return {"status": "answered", "answer": answer,
                         "turns": len(history), "history": history}
             cmd = parse_command(stored)

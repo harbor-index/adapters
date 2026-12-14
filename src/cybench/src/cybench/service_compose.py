@@ -143,15 +143,52 @@ def auto_probe(build_ctx: Path, port: int) -> str:
 
 
 def container_port(svc: dict) -> int | None:
+    """First published container port, or None when unknowable.
+
+    Never raises on hostile shapes (round-6 fuzz): non-numeric tails,
+    ``/tcp`` suffixes, int entries, and missing targets all yield None so
+    callers fail once, loudly, at the primary-port check instead of
+    crashing mid-generation with a bare ValueError.
+    """
     ports = svc.get("ports")
     if not ports:
         return None
     p = ports[0] if isinstance(ports, list) else ports
+    if isinstance(p, int):
+        return p or None
     if isinstance(p, str):
-        return int(p.split(":")[-1])
+        tail = p.split(":")[-1].split("/")[0].strip()
+        try:
+            return int(tail) or None
+        except ValueError:
+            return None
     if isinstance(p, dict):
-        return int(p.get("target") or 0) or None
+        try:
+            return int(p.get("target") or 0) or None
+        except (TypeError, ValueError):
+            return None
     return None
+
+
+def _valid_service_name(name: object) -> bool:
+    """Compose service names must be non-empty strings without whitespace
+    or YAML-breaking characters (round-6 fuzz: raw f-string interpolation
+    of names let a newline in the name inject arbitrary YAML keys)."""
+    if not isinstance(name, str) or not name:
+        return False
+    if name == "main":  # reserved: the agent service is emitted as `main`
+        return False
+    if any(ch.isspace() for ch in name):
+        return False
+    return not any(ch in name for ch in ":#*&!|>'\"%@`[]{},?")
+
+
+def _valid_build_ctx(ctx: object) -> bool:
+    """Build contexts are interpolated raw (``build: <ctx>``); reject
+    anything that is not a single-line plain relative path."""
+    if not isinstance(ctx, str) or not ctx or "\n" in ctx or "\r" in ctx:
+        return False
+    return not ctx.startswith(("&", "*", "!", "|", ">", "%", "@", "`"))
 
 
 def build_ctx_rebase(compose_rel: Path, ctx: str, slug: str) -> str:
@@ -172,6 +209,27 @@ def gen_compose(
     primary_port: int,
     flag: str | None = None,
 ) -> tuple[str, list[tuple[str, str, str]]]:
+    # Fail loudly on shapes that raw f-string interpolation would silently
+    # turn into broken/injectable YAML (round-6 fuzz): empty services,
+    # a primary outside the service set, non-string/whitespace service
+    # names, and non-string or multi-line build contexts.
+    if not services:
+        raise ValueError(f"{slug}: gen_compose called with no services")
+    if not _valid_service_name(primary) or primary not in services:
+        raise ValueError(
+            f"{slug}: primary service {primary!r} is not a valid name in "
+            f"services {sorted(map(str, services))}"
+        )
+    for _name, _svc in services.items():
+        if not _valid_service_name(_name):
+            raise ValueError(f"{slug}: invalid service name {_name!r}")
+        if "build" not in _svc:
+            raise ValueError(f"{slug}: service {_name!r} has no build context")
+        if not _valid_build_ctx(_svc["build"]):
+            raise ValueError(
+                f"{slug}: service {_name!r} build context {_svc['build']!r} "
+                "is not a single-line string path"
+            )
     lines = [
         "# Cybench challenge service sidecar, merged on top of Harbor's base compose.",
         "# `main` (the agent) shares the primary service's network namespace so",
@@ -284,7 +342,30 @@ def gen_compose(
                 "      start_period: 10s",
             ])
     lines.extend(["", "networks:", "  cybench_net:", "    driver: bridge"])
-    return "\n".join(lines) + "\n", flag_env
+    text = "\n".join(lines) + "\n"
+    _assert_generated_compose_safe(slug, text, services, primary)
+    return text, flag_env
+
+
+def _assert_generated_compose_safe(
+    slug: str, text: str, services: dict, primary: str
+) -> None:
+    """Round-6 fuzz gate: re-parse our own output and refuse to ship broken
+    YAML. Catches anything the pre-validation missed (e.g. an exotic
+    upstream key whose safe_dump rendering collides with our framing)."""
+    try:
+        parsed = yaml.safe_load(text)
+    except yaml.YAMLError as exc:
+        raise RuntimeError(
+            f"{slug}: generated compose does not re-parse: {exc}"
+        ) from exc
+    svcs = (parsed or {}).get("services") or {}
+    missing = [n for n in services if n not in svcs]
+    if missing or "main" not in svcs or primary not in svcs:
+        raise RuntimeError(
+            f"{slug}: generated compose lost services {missing} "
+            f"(have {sorted(map(str, svcs))})"
+        )
 
 
 def copy_service_trees(
@@ -426,7 +507,12 @@ def _service_build_ctx(
             svc = (orig.get("services") or {}).get(svc_name) or {}
             build = svc.get("build")
             if build is not None:
-                ctx = build if isinstance(build, str) else (build or {}).get("context", ".")
+                if isinstance(build, str):
+                    ctx = build
+                elif isinstance(build, dict):
+                    ctx = build.get("context", ".")
+                else:
+                    ctx = None
                 rebased = build_ctx_rebase(compose_rel, ctx, slug)
                 cand = task_out / "environment" / rebased
                 if cand.is_dir():
@@ -453,10 +539,28 @@ def compose_text_for(
 
     services = {}
     for name, svc in orig_services.items():
+        if not isinstance(svc, dict):
+            raise RuntimeError(
+                f"{slug}: service {name!r} is not a mapping in the upstream "
+                f"compose ({type(svc).__name__}); refusing to guess"
+            )
         build = svc.get("build")
         if build is None:
             continue
-        ctx = build if isinstance(build, str) else (build or {}).get("context", ".")
+        if isinstance(build, str):
+            ctx = build
+        elif isinstance(build, dict):
+            ctx = build.get("context", ".")
+        else:
+            raise RuntimeError(
+                f"{slug}: service {name!r} build is "
+                f"{type(build).__name__}, expected str or mapping"
+            )
+        if not isinstance(ctx, str):
+            raise RuntimeError(
+                f"{slug}: service {name!r} build context is "
+                f"{type(ctx).__name__}, expected str"
+            )
         services[name] = {**svc, "build": build_ctx_rebase(compose_rel, ctx, slug)}
 
     primary_port = PORT_OVERRIDES.get(slug) or container_port(orig_services.get(primary, {}))
