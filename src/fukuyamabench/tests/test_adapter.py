@@ -1,5 +1,6 @@
 import importlib.util
 import json
+import shutil
 import sys
 from pathlib import Path
 
@@ -159,31 +160,86 @@ def test_reference_inside_a_full_reply_passes(full_dataset, samples):
     assert reward(output_dir / "a001", truncated) == 0.0
 
 
-def test_malformed_steps_score_zero_through_the_task_scorer(full_dataset, tmp_path):
-    """An entry the original evaluator raises on gives reward 0 from score.py, not a crash."""
-    output_dir, _ = full_dataset
-    task_dir = output_dir / "a001"
+def run_scorer(task_dir: Path, response_text: str, work_dir: Path) -> None:
+    """Run the task's score.py as test.sh does, with outputs in work_dir."""
     scorer = load_scorer(task_dir)
-    response = tmp_path / "response.md"
-    response.write_text(
-        '```json\n[{"step_id": 1, "product_smiles": "C"}, 7]\n```\n', encoding="utf-8"
-    )
+    response = work_dir / "response.md"
+    response.write_text(response_text, encoding="utf-8")
     argv = sys.argv
     sys.argv = [
         "score.py",
         "--response",
         str(response),
         "--reward-file",
-        str(tmp_path / "reward.txt"),
+        str(work_dir / "reward.txt"),
         "--report-file",
-        str(tmp_path / "report.json"),
+        str(work_dir / "report.json"),
     ]
     try:
         scorer.main()
     finally:
         sys.argv = argv
+
+
+@pytest.mark.parametrize(
+    ("response", "reader"),
+    [
+        (
+            '```json\n[{"step_id": 1, "product_smiles": "C"}, 7]\n```\n',
+            "get_product_smiles_from_step",
+        ),
+        (
+            "```json\n" + "[" * 100000 + "]" * 100000 + "\n```\n",
+            "extract_pathway_from_response",
+        ),
+        ("```json\n[" + "1" * 5000 + "]\n```\n", "extract_pathway_from_response"),
+    ],
+    ids=["mixed-step-list", "deep-nesting", "huge-integer"],
+)
+def test_malformed_responses_score_zero_through_the_task_scorer(
+    full_dataset, tmp_path, response, reader
+):
+    """A response the original evaluator raises on gives reward 0 from score.py, not a crash."""
+    output_dir, _ = full_dataset
+    run_scorer(output_dir / "a001", response, tmp_path)
     assert float((tmp_path / "reward.txt").read_text()) == 0.0
-    assert "scorer_exception" in json.loads((tmp_path / "report.json").read_text())
+    report = json.loads((tmp_path / "report.json").read_text())
+    assert report["error"] == "malformed_response"
+    assert reader in report["exception"]
+
+
+@pytest.mark.parametrize(
+    ("damage", "error"),
+    [
+        (lambda case_dir: (case_dir / "ckpt.txt").unlink(), FileNotFoundError),
+        (lambda case_dir: (case_dir / "mechanism.json").unlink(), FileNotFoundError),
+        (
+            lambda case_dir: (case_dir / "ckpt.txt").write_text(
+                "1\nx\n", encoding="utf-8"
+            ),
+            ValueError,
+        ),
+    ],
+    ids=["missing-ckpt", "missing-mechanism", "corrupt-ckpt"],
+)
+def test_verifier_faults_write_no_reward(
+    full_dataset, samples, tmp_path, damage, error
+):
+    """A broken reference file is a verifier error: score.py raises and writes no reward."""
+    output_dir, _ = full_dataset
+    task_dir = tmp_path / "a001"
+    shutil.copytree(output_dir / "a001", task_dir)
+    damage(task_dir / "tests" / "mechanisms" / "A001")
+    work_dir = tmp_path / "work"
+    work_dir.mkdir()
+    with pytest.raises(error):
+        run_scorer(
+            task_dir,
+            reference_response(samples["A001"]["ground_truth_pathway"]),
+            work_dir,
+        )
+    assert not (work_dir / "reward.txt").exists()
+    assert not (work_dir / "report.json").exists()
 
 
 @pytest.mark.parametrize("model", RELEASED_OUTPUTS)

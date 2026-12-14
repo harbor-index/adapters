@@ -207,8 +207,10 @@ Links:
   others at 0.7) and reports pass@1/3/5/8. With one sample per problem, pass@1 is the exact-match rate
   and equals Harbor's mean reward. Over several samples the two can differ: the original's estimator
   drops a problem's unparseable replies from that problem's sample count, Harbor's mean counts them as 0.
-- **Malformed step lists.** The original evaluator raises on a step list that mixes step objects with
-  other JSON values. `score.py` gives such a response reward 0.
+- **Malformed responses.** The original evaluator raises on some responses, such as a step list that
+  mixes step objects with other JSON values or JSON nested too deeply to parse. `score.py` gives such a
+  response reward 0. Any other exception in the verifier, such as a missing or corrupt reference file,
+  writes no reward, and Harbor reports the trial as a verifier error.
 - **Scorer revision.** The pinned commit matches steps with label-aware rules that are stricter than the
   evaluator behind the paper's tables; the original's `results/README.md` gives both (base
   Qwen3-30B-A3B, Set A top-1: 6.9% then, 5.8% now).
