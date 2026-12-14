@@ -632,7 +632,7 @@ def test_reference_and_oracle_are_excluded_from_parity(tmp_path, manifest):
         summary.summarize("parity", [original], [harbor], manifest)
 
 
-@pytest.mark.parametrize(("split", "count"), [("pilot", 5), ("parity", 19)])
+@pytest.mark.parametrize(("split", "count"), [("pilot", 5), ("parity", 10)])
 def test_cli_uses_packaged_manifest(tmp_path, split, count):
     manifest = json.loads(summary.MANIFEST.read_text())
     tasks = manifest["tasks"]
@@ -651,8 +651,8 @@ def test_cli_uses_packaged_manifest(tmp_path, split, count):
     assert report["overall"]["original"]["runs"] == report["overall"]["harbor"]["runs"] == [1]
     assert report["formal_range_match"] is None
     if split == "parity":
-        assert sum(row["prototypes"] for row in report["levels"].values()) == 89
-        assert sum(row["functional_cases"] for row in report["levels"].values()) == 111
+        assert sum(row["prototypes"] for row in report["levels"].values()) == 47
+        assert sum(row["functional_cases"] for row in report["levels"].values()) == 56
 
 
 @pytest.mark.parametrize("missing", ["native_batch", "native_task", "harbor_task"])
@@ -1318,3 +1318,228 @@ def test_recovery_ids_must_be_globally_distinct_from_harbor_and_future_generatio
             manifest,
             native_recovery_pins=pins,
         )
+
+
+def timeout_pair(tmp_path, manifest):
+    original = write_run(tmp_path / "baseline", "original", manifest["tasks"], 0.5)
+    harbor = write_run(tmp_path / "harbor", "harbor", manifest["tasks"], 0.5)
+    trial = harbor / "frontend-input"
+    trace = "AgentTimeoutError: Agent execution timed out after 1000.0 seconds\n"
+    error = "Claude Code timed out after 1000s"
+    edit(
+        original / "metrics/frontend/input/metrics.json",
+        agent_termination="agent_timeout",
+        native_deadline={
+            "error": error,
+            "status": "timeout",
+            "conversation": [],
+            "attempt_count": 1,
+            "retry_count": 0,
+            "attempts_history": [{"attempt": 1, "error": error, "status": "timeout"}],
+            "duration": 1003.0,
+            "start_time": "2026-12-12T19:00:00",
+            "end_time": "2026-12-12T19:16:43",
+        },
+    )
+    edit(
+        trial / "result.json",
+        exception_info={
+            **SCORED_EXIT,
+            "exception_type": "AgentTimeoutError",
+            "exception_message": "Agent execution timed out after 1000.0 seconds",
+            "exception_traceback": trace,
+        },
+        agent_execution={
+            "started_at": "2026-12-13T04:00:00Z",
+            "finished_at": "2026-12-13T04:16:40Z",
+        },
+    )
+    write_transcript(trial, [{"type": "assistant", "message": {"role": "assistant"}}])
+    (trial / "exception.txt").write_text(trace)
+    return original, harbor
+
+
+def test_confirmed_timeout_retains_graded_rewards_but_flags_pair(tmp_path, manifest):
+    original, harbor = timeout_pair(tmp_path, manifest)
+    report = summary.summarize("parity", [original], [harbor], manifest)
+    assert report["agent_terminations"] == {
+        s: [{"frontend/input": "agent_timeout"}] for s in ("original", "harbor")
+    }
+    for side in ("original", "harbor"):
+        assert report["tasks"]["frontend/input"]["score"][side]["runs"] == [0.75]
+    coverage = report["grading_coverage"]["frontend"]
+    assert coverage["both_graded"] == coverage["pairs_with_agent_stop"] == 1
+    assert coverage["both_graded_without_agent_stop"] == 0
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        "terminal",
+        "api",
+        "empty",
+        "marker",
+        "retry",
+        "stamp",
+        "limit",
+        "wrong_error",
+        "zero",
+        "no_proof",
+        "inconsistent",
+    ],
+)
+def test_deadline_does_not_hide_incomplete_or_mismatched_evidence(tmp_path, manifest, change):
+    original, harbor = timeout_pair(tmp_path, manifest)
+    trial = harbor / "frontend-input"
+    native = original / "metrics/frontend/input/metrics.json"
+    result = trial / "result.json"
+    record = summary.read_json(result)
+    if change == "terminal":
+        write_transcript(
+            trial,
+            [{"type": "assistant"}, {"type": "result", "subtype": "success", "is_error": False}],
+        )
+    if change == "api":
+        write_transcript(trial, [{"type": "assistant", "api_error_status": 429}])
+    if change == "empty":
+        write_transcript(trial, [])
+    if change == "marker":
+        (trial / "exception.txt").unlink()
+    if change == "retry":
+        edit(
+            result,
+            exception_info={
+                **record["exception_info"],
+                "policy": {**SCORED_EXIT["policy"], "should_retry": True},
+            },
+        )
+    if change == "stamp":
+        edit(
+            result,
+            agent_execution={**record["agent_execution"], "finished_at": "2026-12-13T04:00:01Z"},
+        )
+    if change == "limit":
+        edit(
+            result,
+            exception_info={
+                **record["exception_info"],
+                "exception_message": "Agent execution timed out after 998 seconds",
+            },
+        )
+    if change == "wrong_error":
+        edit(
+            result,
+            exception_info={**record["exception_info"], "exception_type": "VerifierTimeoutError"},
+        )
+    if change == "zero":
+        edit(
+            native, native_deadline={**summary.read_json(native)["native_deadline"], "duration": 0}
+        )
+    if change == "no_proof":
+        edit(native, native_deadline=None)
+    if change == "inconsistent":
+        edit(native, agent_termination=None)
+    with pytest.raises(ValueError):
+        summary.summarize("parity", [original], [harbor], manifest)
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        None,
+        "nonzero_count",
+        "missing_transfer",
+        "prior_score",
+        "different_failure",
+        "too_short",
+        "live_generation",
+        "bad_attempt",
+        "timing",
+        "mode",
+        "prior_evaluation",
+    ],
+)
+def test_first_evaluation_after_confirmed_generation_timeout(tmp_path, manifest, change):
+    from datetime import UTC, datetime
+
+    original, harbor, storage, _ = recovery_fixture(tmp_path, manifest)
+
+    def save(name, value):
+        path = storage / name
+        path.write_text(json.dumps(value))
+        return hashlib.sha256(path.read_bytes()).hexdigest()
+
+    def stamp(value):
+        return datetime.fromtimestamp(value, UTC).replace(tzinfo=None).isoformat()
+
+    cutoff = 1_740_000_000
+    source = summary.read_json(storage / "generation-result.json")
+    error = "Claude Code timed out after 1000s"
+    duration = 900 if change == "too_short" else 1002
+    source.update(
+        start_time=stamp(cutoff - duration),
+        end_time=stamp(cutoff),
+        duration=duration,
+        status="success" if change == "live_generation" else "timeout",
+        error=error,
+        conversation=[],
+        attempt_count=2 if change == "bad_attempt" else 1,
+        attempts_history=[{"status": "timeout", "error": error, "attempt": 1}],
+    )
+    source_sha = save("generation-result.json", source)
+    tree = summary.read_json(storage / "source-tree.json")
+    tree["entries"][1]["sha256"] = source_sha
+    tree_sha = save("source-tree.json", tree)
+    save("replay-tree.json", tree)
+    link = summary.read_json(storage / "evaluation-link.json")
+    save("evaluation-link.json", {**link, "replay_tree_sha256": tree_sha})
+    failure_sha = save(
+        "generation-failure.json",
+        {
+            "id": "website/shop",
+            "status": "infrastructure_error",
+            "category": "workspace_transfer"
+            if change == "different_failure"
+            else "workflow_runner",
+            "reason": "Native generation did not complete",
+        },
+    )
+    incident = summary.read_json(storage / "incident.json")
+    incident["trials"]["first"].update(
+        phase="before_grading",
+        confirmed_export=change != "missing_transfer",
+        when=cutoff - 1 if change == "timing" else cutoff + 2,
+        prior_judge_requests=int(change == "nonzero_count"),
+        metric_present_at_hold=change == "prior_score",
+    )
+    authority = summary.read_json(storage / "authorization.json")
+    authority.pop("prior_evaluation_result_sha256")
+    if change != "prior_evaluation":
+        (storage / "prior-evaluation-result.json").unlink()
+    approval = save(
+        "authorization.json",
+        dict(
+            authority,
+            kind="arbitrary" if change == "mode" else "first_grade_after_timeout",
+            generation_result_sha256=source_sha,
+            source_tree_sha256=tree_sha,
+            incident_sha256=save("incident.json", incident),
+            generation_failure_sha256=failure_sha,
+        ),
+    )
+    pins = {approval: link["evaluation_run_sha256"]}
+
+    def report():
+        return summary.summarize(
+            "parity", [original], [harbor], manifest, native_recovery_pins=pins
+        )
+
+    if change:
+        with pytest.raises(ValueError):
+            report()
+    else:
+        result = report()
+        assert result["agent_terminations"]["original"] == [{"website/shop": "agent_timeout"}]
+        assert result["tasks"]["website/shop"]["score"]["original"]["runs"] == [0]
+        [detail] = result["generation"]["native_evaluation_recoveries"]
+        assert detail["kind"] == "first_grade_after_timeout"

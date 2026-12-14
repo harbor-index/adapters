@@ -216,11 +216,35 @@ def test_trace_scrubbing_before_both_native_writers():
     )
 
 
+DEADLINE = {
+    "status": "timeout",
+    "conversation": [],
+    "attempt_count": 1,
+    "retry_count": 0,
+    "start_time": "2026-12-13T12:00:00",
+    "end_time": "2026-12-13T12:00:34",
+    "duration": 34,
+    "error": "Claude Code timed out after 30s",
+    "attempts_history": [
+        {"attempt": 1, "status": "timeout", "error": "Claude Code timed out after 30s"}
+    ],
+}
+
+
 @pytest.mark.parametrize(
     "generation,has_script,evaluation,expected",
     [
         ({"status": "failed", "error": runner.NO_START}, False, None, "missing_start_script"),
         (CONTEXT_STOP, False, None, "missing_start_script"),
+        (DEADLINE, False, None, "missing_start_script"),
+        (DEADLINE, True, {"status": "error", "error": runner.DEPLOY_TIMEOUT}, "service_not_ready"),
+        (DEADLINE | {"status": "failed"}, False, None, "failure"),
+        (DEADLINE | {"error": "connection timeout"}, False, None, "failure"),
+        (DEADLINE | {"attempts_history": []}, False, None, "failure"),
+        (DEADLINE | {"duration": 1}, False, None, "failure"),
+        (DEADLINE | {"attempt_count": 2}, False, None, "failure"),
+        (DEADLINE | {"retry_count": 1}, False, None, "failure"),
+        (DEADLINE | {"conversation": [{"type": "error"}]}, True, None, "failure"),
         (
             CONTEXT_STOP,
             True,
@@ -307,7 +331,10 @@ def test_native_failure_classification(tmp_path, generation, has_script, evaluat
         )
         assert row["prototypes"] == {"desktop": 0}
         assert evaluator.evaluate_single_project.await_count == int(has_script)
-        if generation == CONTEXT_STOP:
+        if generation == DEADLINE:
+            assert row["agent_termination"] == "agent_timeout"
+            assert row["native_deadline"] == DEADLINE
+        elif generation == CONTEXT_STOP:
             assert row["agent_termination"] == "rapid_refill_breaker"
         else:
             assert "agent_termination" not in row

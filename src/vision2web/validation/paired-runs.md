@@ -12,13 +12,21 @@ Three different selections are available.
 | --- | --- | --- |
 | `--split references` | 1 / 1 / 1 | Replay public candidates with the oracle agent. This replaces the initial draft's three-site pilot selector. |
 | `--split pilot` | 2 / 2 / 1 | The first five pairs of round one. Inspect cost, transport and scoring before continuing. |
-| `--split parity` | 10 / 6 / 3 | Three paired rounds of 19 projects. Complete round one with the remaining 14, then run two fresh rounds of 19. |
+| `--split parity` | 5 / 4 / 1 | Complete round one with the remaining five pairs. Run all ten projects twice more on both sides. |
 
-The [frozen selection](../src/vision2web/data/parity_subset.json) precedes model evaluation. L1 takes the ten lowest SHA-256 ranks across the level. L2 and L3 sort by number of scored cases, workflow count, prototype count and ID, then divide into three equal groups. Each group contributes its two lowest ranks for L2 and its lowest rank for L3. The rank hashes the UTF-8 string `vision2web-parity-v1|20261120|<level>/<task>`. The 19 projects contain 89 prototypes and 111 validated cases.
+The original 19-project pool was frozen before evaluation. L1 supplied the ten lowest hash ranks. L2 and L3 were each sorted by scored case count, workflow count, prototype count and task ID, then divided into three equal groups. The two lowest ranks per group entered for L2, and the lowest entered for L3. The rank is the SHA-256 of the UTF-8 string `vision2web-parity-v1|20261120|<level>/<task>`.
+
+During the incomplete five-project pilot, we reduced the [comparison to ten projects](../src/vision2web/data/parity_subset.json) to fit a USD 200 budget. Allocating ten places proportionally to the full benchmark's 100/66/27 projects by largest remainder gives 5/4/1. We retained all five pilot IDs. Within each level we filled the remaining places using the shortest public coding times among the original pool, breaking ties by task ID and preserving the original manifest order. This added USGS, BackupAssist and Makeshift at L1, and Caplugs and Forum Vectorworks at L2. Scenario is the sole L3 project. Each round covers 47 prototypes and 56 scored GUI cases.
+
+The [timing inputs](parity-build-times.json) identify the pinned leaderboard submission and individual source hashes. Each duration measures generation with `deepseek-v4-flash-vision-exp` in Claude Code. Our parity runs use `deepseek-v4.1-flash` and also include grading. No local scores, live timings or deployment outcomes entered the task ranking. The additions favor shorter public builds, so these ten projects do not estimate runtime or quality for all 193. To reproduce the selection offline from the adapter directory, run:
+
+```bash
+python3 tools/select_parity.py | diff - src/vision2web/data/parity_subset.json
+```
 
 ### Counting trials
 
-Before the first paired coding score, we designated the five preselected pilot tasks as the start of round one. The three rounds together contain 57 pairs (114 independent coding trials). The five-task report is an interim view of round one and adds no observations to the final statistics. Each round uses exactly one original and one Harbor result for each of the same 19 IDs.
+Before the first paired coding score, we designated the five preselected pilot tasks as the start of round one. The three rounds together contain 30 pairs (60 independent coding trials). The five-task report is an interim view of round one and adds no observations to the final statistics. Each round uses exactly one original and one Harbor result for each of the same ten IDs.
 
 Include all complete trials under the agreed configuration, including genuine deployment failures and low or zero scores. Keep incomplete runs and transport failures outside the score table and record why. A change affecting generation, execution or grading requires new trials for the affected comparison. Keep both sides on the same protocol. The fixed-candidate replays and blank-page control never enter these rounds.
 
@@ -79,7 +87,7 @@ Both coding containers use two CPUs and 3,072 MiB of RAM. The native runner disa
 
 On December 13, 2026, the Docker VM exhausted its shared memory while six trials were active. The kernel killed Chrome during Scenario's original GUI evaluation and a helper process during the Harbor build of VoucherCodes. We marked both attempts ineligible before either had a final score. The Scenario evaluator still returned a score, so a successful exit alone cannot establish a valid trial.
 
-Retain each unaffected counterpart and all attempt costs. The VoucherCodes incident affected generation, so the affected side needs a fresh build. Scenario's original agent completed successfully before the incident. Its exported website matches a fingerprint recorded before the first score became available. We therefore revised the recovery plan before starting a replacement. Keep that single generation and run all workflows again from the beginning in a fresh container. A valid zero or a score difference never triggers a replacement. Check Docker events and container memory counters before admitting scores. For subsequent launches on this host, run at most one pair at a time.
+Retain each unaffected counterpart and all attempt costs. The VoucherCodes incident affected generation, so the affected side needs a fresh build. Scenario's original agent completed successfully before the incident. Its exported website matches a fingerprint recorded before the first score became available. We retained the observed score for inspection and put the proposed scoring recovery on hold. A valid zero or a score difference never triggers a replacement. Check Docker events and container memory counters before admitting scores. Limit concurrency according to available VM memory, host pressure and actual grading peaks.
 
 ### Auditing a native scoring recovery
 
@@ -182,7 +190,9 @@ uv run python tools/parity_summary.py --split pilot \
   --original jobs/native-1 --harbor jobs/harbor-1
 ```
 
-After validating the pilot, generate `--split parity` into a fresh directory. Adjust the generated task path in the example, use `--split parity` on the native side and replace the Python loop's selector with `[key for key in rows if key not in plan["pilot_ids"]]`. Add those 14 pairs to the same round-one output directories. Do not run the five pilot IDs again in round one. For rounds two and three, launch each full split afresh with unique job names. Finish both sides of one round before proceeding to the next. Supply one pair of paths per round, in order.
+Follow the [required order](https://github.com/harbor-index/adapters/blob/14a4abbc33abcbb2eb39609e03a99eeff6565a9c/docs/adapters.mdx#L391-L408). After checking the five pilot pairs, generate `--split parity` in a fresh directory. Update the task path in the example and use `--split parity` on the native side. For round one, select only `[key for key in rows if key not in plan["pilot_ids"]]` and add these five results to the pilot results on each side.
+
+Complete round one on both sides before expanding to rounds two and three. Select all ten IDs in `rows` for each of those rounds. Different projects may run concurrently. Finish both sides of a project before starting its next round. Give each job and configuration a fresh name and collect the results under `jobs/native-2`, `jobs/harbor-2`, `jobs/native-3` and `jobs/harbor-3`. Supply the three pairs of paths in round order.
 
 ```bash
 uv run python tools/parity_summary.py --split parity \
@@ -200,5 +210,7 @@ Before aggregating, inspect each agent's terminal event, transport and artifact 
 ### Interpreting early stops
 
 If Claude Code reports `rapid_refill_breaker`, inspect the completed model requests and the exported workspace. A confirmed stop can leave a deployable site. The native runner sends that site through the same evaluator as other submissions. A confirmed export without `start.sh` receives the upstream deployment-failure score. A missing export or an unavailable judge remains an error. Preserve the original private agent log and the Harbor exception and reward policy with the trial.
+
+At the 36,000-second generation deadline, keep the exported site and do not restart the agent. The [native engine](https://github.com/zai-org/Vision2Web/blob/d80a4a3d0ea7326541ad87314294269a633789e4/vision2web/inference/engine.py#L214-L236) stops after the timed-out attempt. Its [evaluator](https://github.com/zai-org/Vision2Web/blob/d80a4a3d0ea7326541ad87314294269a633789e4/vision2web/evaluation/engine.py#L48-L97) discovers exported sites by their files. Harbor 0.28.0 also permits grading after an `AgentTimeoutError`. Record `agent_timeout` separately, verify the elapsed time, and require the same deployment and grading evidence as for other submissions. A transport error or verifier timeout never establishes a coding deadline.
 
 Read `grading_coverage` alongside the scores. For each level it counts how many paired trials reached grading in both harnesses, one side only or neither side, and how many involved an early agent stop. All valid zeros remain in MSE and `overall.ranges_overlap`. As a local reporting precaution, `formal_range_match` stays null until all three rounds are complete and each level has at least one pair graded on both sides without an early stop. That minimum alone cannot establish parity. The diagnostic breakdown of MSE uses the same full task denominator for both groups.

@@ -22,6 +22,7 @@ import json
 import math
 import re
 import tomllib
+from datetime import datetime
 from operator import itemgetter
 from pathlib import Path
 from statistics import fmean, stdev
@@ -29,6 +30,7 @@ from uuid import UUID
 
 from vision2web.adapter import slug
 from vision2web.evaluation_recovery import verify_evaluation_recovery
+from vision2web.generation_timeout import native_deadline
 from vision2web.metrics import LEVELS, aggregate, task_reward
 from vision2web.sources import PACKAGE_DIR
 
@@ -36,6 +38,7 @@ MANIFEST = PACKAGE_DIR / "data/parity_subset.json"
 CODING_ENV_KEYS = ("CLAUDE_AUTOCOMPACT_PCT_OVERRIDE", "API_TIMEOUT_MS")
 HARBOR_MODEL_ALIASES = ("ANTHROPIC_DEFAULT_FABLE_MODEL", "CLAUDE_CODE_SUBAGENT_MODEL")
 REFILL_BREAKER = "rapid_refill_breaker"
+AGENT_TIMEOUT = "agent_timeout"
 
 
 def unique_keys(pairs):
@@ -71,7 +74,7 @@ def validate_record(record, expected):
     success = status == "graded"
     if status not in ("graded", "deployment_failed") or record.get("success") is not success:
         raise ValueError(f"{task_id}: unavailable or inconsistent grading status")
-    if record.get("agent_termination") not in (None, REFILL_BREAKER):
+    if record.get("agent_termination") not in (None, REFILL_BREAKER, AGENT_TIMEOUT):
         raise ValueError(f"{task_id}: unknown agent termination")
     prototypes, cases = record.get("prototypes"), record.get("function")
     prototype_names = {Path(filename).stem for filename in task["prototypes"]}
@@ -217,9 +220,10 @@ def check_native(
     return None
 
 
-def transcript_termination(path):
+def transcript_termination(path, *, timed_out=False):
     check_evidence_file(path, path.parent.parent)
     terminal = None
+    assistant_seen = False
     with path.open("rb") as stream:
         for line in stream:
             if not line.strip():
@@ -230,6 +234,10 @@ def transcript_termination(path):
                 raise ValueError(f"Unreadable Harbor agent stream: {path}") from None
             if not isinstance(event, dict) or event.get("type") == "error":
                 raise ValueError(f"Invalid Harbor agent stream: {path}")
+            if event.get("type") == "assistant":
+                if timed_out and (event.get("error") or event.get("api_error_status") is not None):
+                    raise ValueError(f"Agent timeout with a model error: {path}")
+                assistant_seen = True
             if event.get("type") == "result":
                 if terminal is not None:
                     raise ValueError(f"Multiple Harbor agent results: {path}")
@@ -238,6 +246,10 @@ def transcript_termination(path):
                     for k in ("subtype", "is_error", "terminal_reason", "api_error_status")
                     if k in event
                 }
+    if timed_out:
+        if terminal is not None or not assistant_seen:
+            raise ValueError(f"Unexpected Claude Code stream for an agent timeout: {path}")
+        return AGENT_TIMEOUT
     if (
         terminal is None
         or terminal.get("subtype") != "success"
@@ -268,7 +280,8 @@ def harbor_termination(trial, path):
             not isinstance(policy, dict)
             or policy.keys() != expected.keys()
             or any(policy[k] is not v for k, v in expected.items())
-            or exception.get("exception_type") != "NonZeroAgentExitCodeError"
+            or exception.get("exception_type")
+            not in ("NonZeroAgentExitCodeError", "AgentTimeoutError")
             or exception.get("policy_override") is not None
         ):
             raise ValueError(
@@ -288,12 +301,38 @@ def harbor_termination(trial, path):
     # A trial can have a reward even when the coding session stopped early.
     if not transcript.is_file():
         raise ValueError(f"Missing Harbor agent transcript: {transcript}")
+    if exception and exception["exception_type"] == "AgentTimeoutError":
+        if not marker.is_file() or trial.get("reward_valid") is not True:
+            raise ValueError(f"Missing evidence for a graded Harbor timeout: {path}")
+        harbor_deadline(trial)
+        return transcript_termination(transcript, timed_out=True)
     reason = transcript_termination(transcript)
     if exception is not None and reason != REFILL_BREAKER:
         raise ValueError(f"Harbor exception lacks matching agent termination: {path}")
     if reason is not None and trial.get("reward_valid") is not True:
         raise ValueError(f"Harbor termination lacks a valid verifier reward: {path}")
     return reason
+
+
+def harbor_deadline(trial):
+    info = required_object(trial, "exception_info")
+    match = re.fullmatch(
+        r"Agent execution timed out after (\d+(?:\.\d+)?) seconds",
+        required_text(info, "exception_message"),
+    )
+    if not match:
+        raise ValueError("Unexpected Harbor agent timeout message")
+    seconds = positive(float(match[1]), "timeout_sec")
+    timing = required_object(trial, "agent_execution")
+    try:
+        start = datetime.fromisoformat(required_text(timing, "started_at"))
+        end = datetime.fromisoformat(required_text(timing, "finished_at"))
+        elapsed = (end - start).total_seconds()
+    except (ValueError, TypeError) as exc:
+        raise ValueError("Invalid Harbor agent timeout timestamps") from exc
+    if elapsed + 0.01 < seconds:
+        raise ValueError("Harbor agent ended before its declared timeout")
+    return seconds
 
 
 def positive(value, field):
@@ -403,6 +442,10 @@ def check_harbor(trial, path, task, record, generation, trial_ids, *, formal=Fal
             )
         generation.setdefault("harbor_tasks_without_cleared_model_aliases", []).append(task["id"])
     check_harbor_resources(trial, path, task, generation, formal)
+    if termination == AGENT_TIMEOUT:
+        # The raw Harbor job can be inspected before attaching its task.toml.
+        # Formal reports always require the latter and check both limits above.
+        consistent(generation, "timeout_sec", harbor_deadline(trial))
     if agent.get("model_info") is not None:
         reported = required_object(agent, "model_info")
         consistent(generation, "coding_model", required_text(reported, "name"))
@@ -505,6 +548,12 @@ def load_run(
                     formal,
                     session_id=session.get("session_id"),
                 )
+            if record.get("agent_termination") == AGENT_TIMEOUT:
+                witness = record.get("native_deadline")
+                if native_deadline(witness, receipt["timeout_sec"]) != witness:
+                    raise ValueError("Unexpected native timeout fields")
+            elif "native_deadline" in record:
+                raise ValueError("Unexpected native timeout evidence")
             recovery = path.with_name("recovery")
             if recovery in recoveries:
                 recoveries.remove(recovery)
@@ -522,6 +571,8 @@ def load_run(
                 run_id = register_uuid(details["evaluation_id"], "native evaluation ID", trial_ids)
                 if run_id.version != 4:
                     raise ValueError("Recovery requires a fresh evaluation UUID")
+                if details["kind"] == "first_grade_after_timeout":
+                    record["agent_termination"] = AGENT_TIMEOUT
                 generation.setdefault("native_evaluation_recoveries", []).append(details)
             if (run_id is not None or "run_id" in record) and (
                 parse_uuid(record.get("run_id"), f"native metric run ID: {path}") != run_id
@@ -538,6 +589,8 @@ def load_run(
                         f"Native receipt and metric judge IDs differ: {task_id} ({role})"
                     )
         else:
+            if "native_deadline" in record:
+                raise ValueError("Native deadline evidence on the Harbor side")
             result = path.parent.parent / "result.json"
             termination = check_harbor(
                 evidence_json(result, root),

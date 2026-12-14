@@ -1,4 +1,4 @@
-"""Verify a preauthorized repeat of grading on a completed native generation.
+"""Verify separate grading of a previously exported native generation.
 
 The caller separately pins the authorization and the evaluator's startup receipt before grading.
 The collector archives both input tree manifests before deployment and binds the
@@ -12,6 +12,8 @@ import re
 from datetime import datetime
 from pathlib import PurePosixPath
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+
+from .generation_timeout import native_deadline
 
 
 def require(condition, description):
@@ -100,6 +102,9 @@ def verify_evaluation_recovery(folder, task, original, metrics, pins, round_numb
         isinstance(pins, dict) and pin in pins, "authorization SHA-256 was not explicitly pinned"
     )
     plan = read(plan_path, sha256=pin)
+    kind = plan.get("kind", "grading_interruption")
+    require(kind in ("grading_interruption", "first_grade_after_timeout"), "evaluation type")
+    deferred = kind == "first_grade_after_timeout"
 
     def bound(filename, evidence, key):
         return read(folder / filename, sha256=sha(evidence.get(key)))
@@ -133,13 +138,33 @@ def verify_evaluation_recovery(folder, task, original, metrics, pins, round_numb
     require(
         affected.get("task") == task_id
         and affected.get("side") == "original"
-        and affected.get("phase") == "grading"
+        and affected.get("phase") == ("before_grading" if deferred else "grading")
         and affected.get("metric_present_at_hold") is False
         and affected.get("new_label") == new_label,
         "incident or replacement identity",
     )
     source = bound("generation-result.json", plan, "generation_result_sha256")
-    prior = bound("prior-evaluation-result.json", plan, "prior_evaluation_result_sha256")
+    if deferred:
+        failure = bound("generation-failure.json", plan, "generation_failure_sha256")
+        require(
+            failure
+            == {
+                "id": task_id,
+                "status": "infrastructure_error",
+                "category": "workflow_runner",
+                "reason": "Native generation did not complete",
+            }
+            and affected.get("confirmed_export") is True
+            and type(affected.get("prior_judge_requests")) is int
+            and affected["prior_judge_requests"] == 0
+            and "prior_evaluation_result_sha256" not in plan
+            and not (folder / "prior-evaluation-result.json").exists(),
+            "expected an ungraded export",
+        )
+        require(source.get("name") == name, "generation project")
+        native_deadline(source, original["timeout_sec"])
+    else:
+        prior = bound("prior-evaluation-result.json", plan, "prior_evaluation_result_sha256")
     source_tree = bound("source-tree.json", plan, "source_tree_sha256")
     verify_tree(source_tree, name, plan["generation_result_sha256"])
 
@@ -194,7 +219,7 @@ def verify_evaluation_recovery(folder, task, original, metrics, pins, round_numb
             and r.get("task_type") == level
             and r.get("framework") == "claude_code"
             and r.get("model") == original["coding_model"]
-            for r in (source, prior, completed)
+            for r in ((source, completed) if deferred else (source, prior, completed))
         ),
         "upstream task, model or framework",
     )
@@ -202,18 +227,21 @@ def verify_evaluation_recovery(folder, task, original, metrics, pins, round_numb
     require(isinstance(stream, list), "missing generation transcript")
     ends = [e for e in stream if isinstance(e, dict) and e.get("type") == "result"]
     require(
-        source.get("status") == "success"
-        and source.get("name") == name
-        and source.get("error") is None
-        and type(source.get("attempt_count")) is int
-        and source["attempt_count"] == 1
-        and type(source.get("retry_count")) is int
-        and source["retry_count"] == 0
-        and len(ends) == 1
-        and ends[0].get("subtype") == "success"
-        and ends[0].get("is_error") is False
-        and ends[0].get("api_error_status") is None
-        and ends[0].get("terminal_reason") != "rapid_refill_breaker",
+        deferred
+        or (
+            source.get("status") == "success"
+            and source.get("name") == name
+            and source.get("error") is None
+            and type(source.get("attempt_count")) is int
+            and source["attempt_count"] == 1
+            and type(source.get("retry_count")) is int
+            and source["retry_count"] == 0
+            and len(ends) == 1
+            and ends[0].get("subtype") == "success"
+            and ends[0].get("is_error") is False
+            and ends[0].get("api_error_status") is None
+            and ends[0].get("terminal_reason") != "rapid_refill_breaker"
+        ),
         "generation did not complete successfully in one attempt",
     )
     require(metrics.get("agent_termination") is None, "evaluation cannot supply an agent outcome")
@@ -257,15 +285,20 @@ def verify_evaluation_recovery(folder, task, original, metrics, pins, round_numb
     except (TypeError, ValueError, ZoneInfoNotFoundError) as exc:
         raise ValueError("Invalid native evaluation recovery timezone") from exc
     _, built = interval(source, timezone)
-    old_start, old_finish = interval(prior, timezone)
     new_start, new_finish = interval(completed, timezone)
+    detected, filed = epoch(affected.get("when")), epoch(incident.get("time"))
+    approved = epoch(plan.get("authorized_at"))
+    if not deferred:
+        old_start, old_finish = interval(prior, timezone)
+        require(
+            built <= old_start <= detected <= filed <= old_finish <= approved,
+            "initial evaluation chronology",
+        )
     require(
         built
-        <= old_start
-        <= epoch(affected.get("when"))
-        <= epoch(incident.get("time"))
-        <= old_finish
-        <= epoch(plan.get("authorized_at"))
+        <= detected
+        <= filed
+        <= approved
         <= epoch(link.get("started_at"))
         <= new_start
         < new_finish
@@ -273,6 +306,7 @@ def verify_evaluation_recovery(folder, task, original, metrics, pins, round_numb
         "execution chronology",
     )
     return {
+        "kind": kind,
         "task_id": task_id,
         "round": round_number,
         "side": "original",

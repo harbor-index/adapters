@@ -1,35 +1,42 @@
 {
-  "status": "Frozen task selection for paired experiments",
-  "selection_basis": "Pinned metadata only, before model evaluation",
+  "status": "Revised during the incomplete five-project pilot for a USD 200 budget",
+  "selection_basis": "Retain all five pilots and fill level quotas by shortest public build duration. No local outcomes or reward scores were used to rank projects.",
   "catalog_sha256": "d9395762962932c705c67e9efb4022e65d47ae8fca27532c0969941139653a9d",
   "dataset_revision": "8f03299d92b9bd852e93852d0c21e8a4848ab661",
   "upstream_revision": "d80a4a3d0ea7326541ad87314294269a633789e4",
   "seed": 20261120,
-  "ranking": "sha256(utf8('vision2web-parity-v1|20261120|' + task_id)), ascending",
-  "stratification": "L1 level-wide; L2/L3 equal rank thirds by (case count, workflow count, prototype count, id)",
+  "ranking": "Original pool: SHA-256 of UTF-8 vision2web-parity-v1|20261120|<task_id>, ascending. Revisions preserve the original order.",
+  "stratification": "Original pool: 10 L1; 2 L2 and 1 L3 per complexity third. Revised quotas: 5 L1, 4 L2, 1 L3; rank eligible additions by (public duration in seconds, task ID).",
+  "timing_source": {
+    "file": "validation/parity-build-times.json",
+    "sha256": "f5883a86d1a0cff0f1e1e17c5c75fa66ed35ffb61ca4390c7c61533294cb9333",
+    "model": "deepseek-v4-flash-vision-exp",
+    "framework": "claude_code",
+    "scope": "Generation only, measured with a different model from the parity runs."
+  },
   "coverage": {
-    "selected": 19,
+    "selected": 10,
     "full": 193,
-    "fraction": 0.09844559585492228
+    "fraction": 0.05181347150259067
   },
   "summary": {
     "webpage": {
-      "tasks": 10,
-      "prototypes": 30,
-      "workflow_steps": 30,
+      "tasks": 5,
+      "prototypes": 15,
+      "workflow_steps": 15,
       "scored_functional_cases": 0
     },
     "frontend": {
-      "tasks": 6,
-      "prototypes": 36,
-      "workflow_steps": 36,
-      "scored_functional_cases": 43
+      "tasks": 4,
+      "prototypes": 24,
+      "workflow_steps": 24,
+      "scored_functional_cases": 32
     },
     "website": {
-      "tasks": 3,
-      "prototypes": 23,
-      "workflow_steps": 24,
-      "scored_functional_cases": 68
+      "tasks": 1,
+      "prototypes": 8,
+      "workflow_steps": 8,
+      "scored_functional_cases": 24
     }
   },
   "pilot_ids": [
@@ -74,20 +81,6 @@
       "sampling_stratum": "level-wide"
     },
     {
-      "task_name": "saskatoon",
-      "workflow_steps": 3,
-      "num_test_cases": 0,
-      "resources_count": 4,
-      "prototypes": [
-        "desktop.jpg",
-        "mobile.jpg",
-        "tablet.jpg"
-      ],
-      "level": "webpage",
-      "id": "webpage/saskatoon",
-      "sampling_stratum": "level-wide"
-    },
-    {
       "task_name": "makeshift",
       "workflow_steps": 3,
       "num_test_cases": 0,
@@ -99,20 +92,6 @@
       ],
       "level": "webpage",
       "id": "webpage/makeshift",
-      "sampling_stratum": "level-wide"
-    },
-    {
-      "task_name": "hachette",
-      "workflow_steps": 3,
-      "num_test_cases": 0,
-      "resources_count": 12,
-      "prototypes": [
-        "desktop.jpg",
-        "mobile.jpg",
-        "tablet.jpg"
-      ],
-      "level": "webpage",
-      "id": "webpage/hachette",
       "sampling_stratum": "level-wide"
     },
     {
@@ -130,34 +109,6 @@
       "sampling_stratum": "level-wide"
     },
     {
-      "task_name": "general_assembly",
-      "workflow_steps": 3,
-      "num_test_cases": 0,
-      "resources_count": 8,
-      "prototypes": [
-        "desktop.jpg",
-        "mobile.jpg",
-        "tablet.jpg"
-      ],
-      "level": "webpage",
-      "id": "webpage/general_assembly",
-      "sampling_stratum": "level-wide"
-    },
-    {
-      "task_name": "teenink",
-      "workflow_steps": 3,
-      "num_test_cases": 0,
-      "resources_count": 9,
-      "prototypes": [
-        "desktop.jpg",
-        "mobile.jpg",
-        "tablet.jpg"
-      ],
-      "level": "webpage",
-      "id": "webpage/teenink",
-      "sampling_stratum": "level-wide"
-    },
-    {
       "task_name": "backupassist",
       "workflow_steps": 3,
       "num_test_cases": 0,
@@ -169,20 +120,6 @@
       ],
       "level": "webpage",
       "id": "webpage/backupassist",
-      "sampling_stratum": "level-wide"
-    },
-    {
-      "task_name": "cesium",
-      "workflow_steps": 3,
-      "num_test_cases": 0,
-      "resources_count": 15,
-      "prototypes": [
-        "desktop.jpg",
-        "mobile.jpg",
-        "tablet.jpg"
-      ],
-      "level": "webpage",
-      "id": "webpage/cesium",
       "sampling_stratum": "level-wide"
     },
     {
@@ -201,40 +138,6 @@
       "level": "frontend",
       "id": "frontend/foerstergroup",
       "sampling_stratum": "lower-case-count"
-    },
-    {
-      "task_name": "anomali",
-      "workflow_steps": 6,
-      "num_test_cases": 5,
-      "resources_count": 397,
-      "prototypes": [
-        "Agentic AI Capabilities.jpg",
-        "Agentic SOC Platform.jpg",
-        "Homepage.jpg",
-        "Resources Library.jpg",
-        "ThreatStream Intelligence.jpg",
-        "Unified Security Data Lake.jpg"
-      ],
-      "level": "frontend",
-      "id": "frontend/anomali",
-      "sampling_stratum": "lower-case-count"
-    },
-    {
-      "task_name": "yeacamp",
-      "workflow_steps": 6,
-      "num_test_cases": 6,
-      "resources_count": 196,
-      "prototypes": [
-        "About Us.jpg",
-        "Blog.jpg",
-        "Contact.jpg",
-        "Homepage.jpg",
-        "Testimonials.jpg",
-        "What You Can Do.jpg"
-      ],
-      "level": "frontend",
-      "id": "frontend/yeacamp",
-      "sampling_stratum": "middle-case-count"
     },
     {
       "task_name": "forum_vectorworks",
@@ -288,22 +191,6 @@
       "sampling_stratum": "higher-case-count"
     },
     {
-      "task_name": "stjohnsschool",
-      "workflow_steps": 5,
-      "num_test_cases": 7,
-      "resources_count": 69,
-      "prototypes": [
-        "about.jpg",
-        "approach.jpg",
-        "auxiliary_programs.jpg",
-        "home.jpg",
-        "school_life.jpg"
-      ],
-      "level": "website",
-      "id": "website/stjohnsschool",
-      "sampling_stratum": "lower-case-count"
-    },
-    {
       "task_name": "scenario",
       "workflow_steps": 8,
       "num_test_cases": 24,
@@ -321,27 +208,6 @@
       "level": "website",
       "id": "website/scenario",
       "sampling_stratum": "middle-case-count"
-    },
-    {
-      "task_name": "biblio",
-      "workflow_steps": 11,
-      "num_test_cases": 37,
-      "resources_count": 165,
-      "prototypes": [
-        "basket.jpg",
-        "book.jpg",
-        "browse.jpg",
-        "checkout.jpg",
-        "editions.jpg",
-        "home.jpg",
-        "search.jpg",
-        "sell.jpg",
-        "sign.jpg",
-        "subject.jpg"
-      ],
-      "level": "website",
-      "id": "website/biblio",
-      "sampling_stratum": "higher-case-count"
     }
   ]
 }

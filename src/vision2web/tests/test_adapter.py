@@ -5,6 +5,8 @@ import importlib.util
 import io
 import json
 import os
+import subprocess
+import sys
 import tarfile
 import tomllib
 from pathlib import Path
@@ -254,12 +256,25 @@ def test_frozen_comparison_splits(tmp_path):
     ] == [2, 2, 1]
     assert [
         sum(t["level"] == level for t in parity) for level in ["webpage", "frontend", "website"]
-    ] == [10, 6, 3]
+    ] == [5, 4, 1]
     assert all(t in parity for t in pilot)
-    assert sum(len(t["prototypes"]) for t in parity) == 89
-    assert sum(t["num_test_cases"] for t in parity) == 111
+    assert [t["id"] for t in parity if t not in pilot] == [
+        "webpage/makeshift",
+        "webpage/usgs",
+        "webpage/backupassist",
+        "frontend/forum_vectorworks",
+        "frontend/caplugs",
+    ]
+    assert sum(len(t["prototypes"]) for t in parity) == 47
+    assert sum(t["num_test_cases"] for t in parity) == 56
     with pytest.raises(ValueError, match="Unknown split"):
         adapter(tmp_path, split="typo").selected()
+
+
+def test_rebuild_parity_manifest_offline():
+    script = Path(__file__).parents[1] / "tools/select_parity.py"
+    rebuilt = subprocess.check_output([sys.executable, script])
+    assert rebuilt == (PACKAGE_DIR / "data/parity_subset.json").read_bytes()
 
 
 def test_asset_content_changes_rejected_before_writing(tmp_path, real_sources):

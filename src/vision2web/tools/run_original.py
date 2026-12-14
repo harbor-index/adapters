@@ -446,6 +446,7 @@ async def run_task(
     level, name = task_id.split("/")
     observed.clear()
     workspace = inference._get_project_workspace(project)
+    deadline = None
     stopped = False
     if args.candidate_dir:
         inference._copy_project_files(project, workspace)
@@ -453,7 +454,15 @@ async def run_task(
     else:
         result = await generate_project(inference, project)
         stopped = stopped_on_context_refill(result)
-        if not stopped and (
+        if result.get("status") == "timeout":
+            # The native evaluation CLI discovers projects by their exported files.
+            # Its coding deadline is terminal and does not discard the workspace.
+            check = runpy.run_path(str(PACKAGE / "generation_timeout.py"))["native_deadline"]
+            try:
+                deadline = check(result, args.timeout)
+            except ValueError as exc:
+                raise TrialFailure("Invalid generation timeout", "workflow_runner") from exc
+        elif not stopped and (
             not completed_session(result.get("conversation", []))
             or (
                 result.get("status") != "success"
@@ -510,7 +519,10 @@ async def run_task(
             "FUNCTIONAL_MODEL": config.evaluation.functional_model,
         },
     }
-    if stopped:
+    if deadline is not None:
+        record["agent_termination"] = "agent_timeout"
+        record["native_deadline"] = deadline
+    elif stopped:
         # Upstream evaluates the final project even after a coding-agent stop.
         # In particular, an existing start.sh must go through normal deployment.
         record["agent_termination"] = "rapid_refill_breaker"

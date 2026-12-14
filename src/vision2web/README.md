@@ -143,17 +143,17 @@ Inputs and reference exports use the layout `<root>/<webpage|frontend|website>/<
 | `full` (default) | 100 / 66 / 27 | All tasks. Use `webpage`, `frontend` or `website` for one level. |
 | `references` | 1 / 1 / 1 | Replay RecipeCloud, Anomali and Film Movement. |
 | `pilot` | 2 / 2 / 1 | Start the first coding round with five pairs. |
-| `parity` | 10 / 6 / 3 | Compare independent builds on the [same 19 projects](src/vision2web/data/parity_subset.json) each round. |
+| `parity` | 5 / 4 / 1 | Compare independent builds on the [same ten projects](src/vision2web/data/parity_subset.json) each round. |
 
 ## Comparison with Original Benchmark (Parity)
 
-**Pilot in progress.** The table shows the planned scope. Scores and `parity_experiment.json` await three verified rounds. See the [adapter PR](https://github.com/harbor-index/adapters/pull/18) for the proposed comparison.
+**Pilot in progress.** The table shows the revised local plan. The [adapter PR](https://github.com/harbor-index/adapters/pull/18) originally proposed 19 projects. Scores and `parity_experiment.json` await three verified rounds.
 
 | Agent | Model | Metric | Runs | Dataset Size | Original (mean ± SEM) | Harbor (mean ± SEM) |
 |---|---|---|---|---|---|---|
-| claude-code@2.1.221 | deepseek-v4.1-flash | Overall (0–1) | 3 planned per side | 19/193 (9.84%) | Pending | Pending |
+| claude-code@2.1.221 | deepseek-v4.1-flash | Overall (0–1) | 3 planned per side | 10/193 (5.18%) | Pending | Pending |
 
-Each harness builds a fresh site from the same upstream instructions. The 19 projects have 89 prototypes and 111 scored GUI cases. The first five pairs count toward round one. Finish its remaining 14 pairs, then repeat all 19 projects twice for 57 pairs in total. Fixed website replays never enter these rounds.
+Each harness builds a fresh site from the same upstream instructions. The ten projects have 47 prototypes and 56 scored GUI cases per round. Start with five pilot pairs and complete round one with the remaining five pairs. Then run all ten projects twice more on both sides. That gives 30 pairs in total. Fixed website replays never enter these rounds.
 
 Follow the [paired launch and collection commands](validation/paired-runs.md#running-the-comparison) with the [upstream checkout](https://github.com/zai-org/Vision2Web/tree/d80a4a3d0ea7326541ad87314294269a633789e4), [original runner](tools/run_original.py) and [Harbor configuration](run_vision2web_parity.yaml). The coding agent needs `ANTHROPIC_BASE_URL` and `ANTHROPIC_AUTH_TOKEN` in addition to the judge settings. Omit `--candidate-dir` for coding runs. Both harnesses use Claude Sonnet 4.6 for GUI workflows and Gemini 3.1 Pro Preview for visual comparisons.
 
@@ -163,7 +163,7 @@ Summarize the five pairs only after collecting both sides. If the inputs include
 uv run python tools/parity_summary.py --split pilot --original jobs/native-1 --harbor jobs/harbor-1
 ```
 
-For all three rounds, the [summary tool](tools/parity_summary.py) reports the raw Overall scores, their mean and sample SEM, and whether the observed score ranges overlap. For MSE, average each project's rewards over the three rounds on each side, square the difference between those two means, then average over the 19 projects. Real deployment failures count as zero. Missing evidence and transport failures require investigation.
+For all three rounds, the [summary tool](tools/parity_summary.py) reports the raw Overall scores, their mean and sample SEM, and whether the observed score ranges overlap. For MSE, average each project's rewards over the three rounds on each side, square the difference between those two means, then average over the ten projects. Real deployment failures count as zero. Missing evidence and transport failures require investigation.
 
 ## Notes & Caveats
 
