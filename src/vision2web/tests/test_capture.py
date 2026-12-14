@@ -46,7 +46,14 @@ def test_only_later_checkpoints(sample):
 
 @pytest.mark.parametrize(
     "change",
-    [{"deployed": False}, {"task": "frontend/other"}, {"model_calls": 1}, {"benchmark_reward": 0}],
+    [
+        {"deployed": False},
+        {"deployed": 1},
+        {"task": "frontend/other"},
+        {"model_calls": 1},
+        {"model_calls": False},
+        {"benchmark_reward": 0},
+    ],
 )
 def test_reject_other_receipts(sample, change):
     task, out, receipt = sample
@@ -55,7 +62,7 @@ def test_reject_other_receipts(sample, change):
         capture.check_capture(task, out)
 
 
-def test_requires_exact_initial_images(sample):
+def test_requires_exact_initial_images(sample, capsys):
     task, out, receipt = sample
     workflow = task / "tests/data/frontend/demo/workflow.json"
     steps = json.loads(workflow.read_text())
@@ -69,9 +76,33 @@ def test_requires_exact_initial_images(sample):
     images.mkdir(parents=True)
     Image.new("RGB", (2, 2)).save(images / "home_actual.png")
     assert capture.check_capture(task, out) == receipt
+    assert "frontend/demo/home_actual.png is a single color" in capsys.readouterr().err
+    image = Image.new("RGB", (2, 2))
+    image.putpixel((1, 1), (255, 0, 0))
+    image.save(images / "home_actual.png")
+    assert capture.check_capture(task, out) == receipt
+    assert not capsys.readouterr().err
     (images / "home_actual.png").write_bytes(b"truncated")
     with pytest.raises(OSError):
         capture.check_capture(task, out)
+
+
+def test_recheck_saved_wrapper_receipt_without_docker(sample, monkeypatch, capsys):
+    task, out, receipt = sample
+    receipt.update(wall_seconds=7.1, container_image="demo", network="none", cpus=1, memory_mb=1536)
+    path = out / "capture.json"
+    path.write_text(json.dumps(receipt))
+    before = path.read_bytes()
+    monkeypatch.setattr(
+        sys, "argv", ["capture", str(task), "--output-dir", str(out), "--check-only"]
+    )
+    monkeypatch.setattr(capture.subprocess, "run", lambda *a, **k: pytest.fail("unexpected Docker"))
+    capture.main()
+    assert path.read_bytes() == before
+    assert json.loads(capsys.readouterr().out) == receipt
+    (out / "metrics.json").write_text("{}")
+    with pytest.raises(ValueError, match="ungraded"):
+        capture.main()
 
 
 def test_prevent_stale_capture_before_docker(sample, monkeypatch):

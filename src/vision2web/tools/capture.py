@@ -8,6 +8,7 @@ import argparse
 import json
 import os
 import subprocess
+import sys
 import time
 from pathlib import Path
 
@@ -28,22 +29,37 @@ def check_capture(task, out):
         if names:
             expected.append({"workflow": index, "names": names, "exit_code": 0})
     receipt = json.loads((out / "capture.json").read_text())
-    if receipt != {
+    expected_receipt = {
         "mode": "capture-only",
         "task": task_id,
         "deployed": True,
         "captures": expected,
         "benchmark_reward": None,
         "model_calls": 0,
-    } or any((out / f).exists() for f in ("reward.txt", "reward.json", "failure.json")):
+    }
+    # The local Docker wrapper adds timing and resource information to the raw receipt.
+    runtime = {"wall_seconds", "container_image", "network", "cpus", "memory_mb"}
+    if not isinstance(receipt, dict):
+        raise TypeError("Expected an ungraded capture object")
+    core = {k: v for k, v in receipt.items() if k not in runtime}
+    if json.dumps(core, sort_keys=True) != json.dumps(expected_receipt, sort_keys=True) or any(
+        (out / f).exists() for f in ("reward.txt", "reward.json", "failure.json", "metrics.json")
+    ):
         raise ValueError("Expected a successful ungraded capture of this task")
     images = out / "evaluation/test_results/prototypes"
     names = {f"{name}_actual.png" for step in expected for name in step["names"]}
     if {p.name for p in images.glob("*_actual.png")} != names:
         raise ValueError("Captured images differ from the initial checkpoints")
-    for name in names:
+    for name in sorted(names):
         with Image.open(images / name, formats=["PNG"]) as image:
             image.verify()
+        # Verification checks the file structure. A client crash can still leave a valid PNG.
+        with Image.open(images / name, formats=["PNG"]) as image:
+            if image.getcolors(maxcolors=1) is not None:
+                print(
+                    f"Warning — {task_id}/{name} is a single color. Check the browser console.",
+                    file=sys.stderr,
+                )
     return receipt
 
 
@@ -51,6 +67,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("task", type=Path)
     parser.add_argument("--output-dir", type=Path, required=True)
+    parser.add_argument(
+        "--check-only",
+        action="store_true",
+        help="Inspect a saved capture without Docker or model calls",
+    )
     parser.add_argument("--network", choices=("none", "bridge"), default="bridge")
     parser.add_argument("--cpus", type=int, default=2)
     parser.add_argument("--memory-mb", type=int, default=2048)
@@ -58,9 +79,12 @@ def main():
     if args.cpus <= 0 or args.memory_mb <= 0:
         parser.error("CPU and memory limits must be positive")
     task = args.task.resolve()
+    out = args.output_dir.resolve()
+    if args.check_only:
+        print(json.dumps(check_capture(task, out), indent=2))
+        return
     if not (task / "solution/reference/start.sh").is_file():
         parser.error("Generate this task with an explicit --reference-dir first")
-    out = args.output_dir.resolve()
     out.mkdir(parents=True, exist_ok=True)
     if any(out.iterdir()):
         parser.error("Choose a new or empty capture directory")

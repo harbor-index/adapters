@@ -48,3 +48,5 @@ Use a new or empty output directory for each capture. The helper checks the task
 uv run python tools/capture.py /tmp/v2w-with-references/vision2web-webpage-usgs \
   --network none --cpus 1 --memory-mb 1536 --output-dir /tmp/v2w-usgs
 ```
+
+To recheck saved results without Docker, add `--check-only` to the same command. The tool reads the receipt and PNGs without modifying them. A single-color image triggers a warning on stderr. Check the browser console for a rendering error, as in the [AFL example](paired-runs.md#obtaining-reference-implementations). This diagnostic never assigns a score.
