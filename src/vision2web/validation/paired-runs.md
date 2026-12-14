@@ -32,7 +32,11 @@ Include all complete trials under the agreed configuration, including genuine de
 | Anomali | 0.8243 | 0.8023 | 3/6 | Both passed 5/5 |
 | Film Movement | 0.6952 | 0.7328 | 6/7 | Both passed 18/20 |
 
-All 25 scored verdicts agree, including two failed trailer checks on Film Movement. RecipeCloud received different visual scores on identical images. Its first native replay used the upstream deployment user. Later runs use UID 1000 on both sides. A blank page that deployed on Harbor scored zero on all three viewports. These results cover three of 193 tasks and do not estimate judge variance. All fixed candidates and negative controls are excluded from coding-agent parity.
+The two harnesses agreed on all 25 scored GUI verdicts. Each passed 23 and failed the same two trailer checks on Film Movement. A blank page that deployed on Harbor scored zero on all three viewports.
+
+All 16 design images matched their pinned SHA-256 digests. Of the 12 pairs with identical screenshot bytes, 10 received different visual scores (2/3 on RecipeCloud, 3/3 on Anomali and 5/6 on Film Movement). For example, the same RecipeCloud tablet screenshot scored 0.65 and 0.70. We exclude the four pairs with different screenshots from this diagnostic. All 16 pairs contribute to the reference scores above.
+
+RecipeCloud's first native replay used the upstream deployment user. Later runs use UID 1000 on both sides. One replay per harness on three of 193 projects cannot establish a tolerance for visual scoring or full oracle coverage. All fixed candidates and negative controls are excluded from coding-agent parity.
 
 ### Obtaining reference implementations
 

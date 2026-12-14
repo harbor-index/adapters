@@ -68,6 +68,25 @@ def image_comparison(left, right):
     }
 
 
+def check_designs(provenance, native, trusted, names):
+    """Bind the saved reference images to the same dataset pin as the coding runs."""
+    task = provenance["task"]
+    inventory = provenance["source_files"]
+    pins = load(ADAPTER / "src/vision2web/data/input-sha256.json")
+    digest = hashlib.sha256(json.dumps(inventory, sort_keys=True).encode()).hexdigest()
+    require(digest == pins.get(task), f"Unpinned design inventory: {task}")
+    result = {}
+    for name in names:
+        path = f"prototypes/{name}.jpg"
+        expected = inventory.get(path)
+        require(
+            expected and sha(native / path) == sha(trusted / path) == expected,
+            f"Design differs: {task}/{name}",
+        )
+        result[name] = expected
+    return result
+
+
 def check_source(task_id, receipt, generated, native, harbor):
     source = load(generated / "provenance.json")
     files = {f["path"]: f["sha256"] for f in receipt["candidate_files"]}
@@ -224,6 +243,7 @@ def report(evidence, receipts):
         workflows = load(workflow_path)
         n, nc, nr, native = trial(evidence, original, task_id, workflows)
         h, hc, hr, _ = trial(evidence, harbor, task_id, workflows)
+        designs = check_designs(provenance, native, workflow_path.parent, n["png_sha256"])
         source = check_source(
             task_id,
             sources[task_id]
@@ -262,8 +282,13 @@ def report(evidence, receipts):
             "original": n,
             "harbor": h,
             "case_verdicts": cases,
+            "design_sha256": designs,
             "screenshots": images,
             "identical_png_pairs": sum(x["identical_png"] for x in images.values()),
+            "identical_png_pairs_with_different_scores": sum(
+                image["identical_png"] and n["prototype_scores"][key] != h["prototype_scores"][key]
+                for key, image in images.items()
+            ),
         }
         if task_id == "webpage/recipecloud":
             blank = trial(evidence, "h-blank1", task_id, workflows)[0]
@@ -318,6 +343,9 @@ def report(evidence, receipts):
             "paired_reference_sites": len(cases_by_task),
             "png_pairs": sum(len(t["screenshots"]) for t in cases_by_task.values()),
             "identical_png_pairs": sum(t["identical_png_pairs"] for t in cases_by_task.values()),
+            "identical_png_pairs_with_different_scores": sum(
+                t["identical_png_pairs_with_different_scores"] for t in cases_by_task.values()
+            ),
             "scored_cases": sum(t["case_counts"]["scored"] for t in cases_by_task.values()),
             "matching_scored_verdicts": sum(
                 t["case_counts"]["scored_verdicts_matching"] for t in cases_by_task.values()

@@ -59,9 +59,45 @@ def test_rgb_changes_count_pixels_and_not_channels(tmp_path):
     assert audit.image_comparison(left, right)["changed_rgb_pixels"] == 0
 
 
+def test_design_pin_rejects_mismatched_or_jointly_replaced_inputs(tmp_path, monkeypatch):
+    monkeypatch.setattr(audit, "ADAPTER", tmp_path)
+    pins = tmp_path / "src/vision2web/data/input-sha256.json"
+    pins.parent.mkdir(parents=True)
+    name = "prototypes/home.jpg"
+    digest = hashlib.sha256(b"design").hexdigest()
+    inventory = {name: digest}
+    task = "webpage/example"
+    info = {"task": task, "source_files": inventory}
+    pin = hashlib.sha256(json.dumps(inventory, sort_keys=True).encode()).hexdigest()
+    pins.write_text(json.dumps({task: pin}))
+    a, b = tmp_path / "native", tmp_path / "verifier"
+    for root in (a, b):
+        (root / name).parent.mkdir(parents=True)
+        (root / name).write_bytes(b"design")
+    assert audit.check_designs(info, a, b, ["home"]) == {"home": digest}
+    (b / name).write_bytes(b"replacement")
+    with pytest.raises(ValueError, match="Design differs"):
+        audit.check_designs(info, a, b, ["home"])
+    (a / name).write_bytes(b"replacement")
+    inventory[name] = audit.sha(a / name)
+    with pytest.raises(ValueError, match="Unpinned design inventory"):
+        audit.check_designs(info, a, b, ["home"])
+
+
 def test_committed_reference_summary_agrees_with_its_details():
     summary = audit.load(audit.ADAPTER / "validation/reference-checks.json")
+    same_png = different_scores = 0
     for task in summary["tasks"].values():
+        original, harbor = task["original"], task["harbor"]
+        assert set(task["design_sha256"]) == set(task["screenshots"])
+        matched = {k for k, v in original["png_sha256"].items() if v == harbor["png_sha256"][k]}
+        assert matched == {k for k, v in task["screenshots"].items() if v["identical_png"]}
+        changed = sum(
+            original["prototype_scores"][k] != harbor["prototype_scores"][k] for k in matched
+        )
+        assert task["identical_png_pairs_with_different_scores"] == changed
+        same_png += len(matched)
+        different_scores += changed
         assert task["identical_png_pairs"] == sum(
             x["identical_png"] for x in task["screenshots"].values()
         )
@@ -79,3 +115,5 @@ def test_committed_reference_summary_agrees_with_its_details():
                 assert row["reward"] == pytest.approx((row["visual"] + row["functional"]) / 2)
             else:
                 assert row["functional"] is None and row["reward"] == row["visual"]
+    assert summary["totals"]["identical_png_pairs"] == same_png
+    assert summary["totals"]["identical_png_pairs_with_different_scores"] == different_scores

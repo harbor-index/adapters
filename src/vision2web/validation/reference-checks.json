@@ -26,6 +26,7 @@
     "paired_reference_sites": 3,
     "png_pairs": 16,
     "identical_png_pairs": 12,
+    "identical_png_pairs_with_different_scores": 10,
     "scored_cases": 25,
     "matching_scored_verdicts": 25
   },
@@ -79,6 +80,11 @@
         }
       },
       "case_verdicts": {},
+      "design_sha256": {
+        "desktop": "1cf6983a801ae36cf578a782b7260763239bf7701b5ec352153256b669f38821",
+        "mobile": "385851426c346bc0568243b70abe7cb19fb79ba3a2613b772901c696cab707af",
+        "tablet": "f0fe23719703eca5e34935b4843497a4e28e334a96ec7413818453dff7f11af7"
+      },
       "screenshots": {
         "desktop": {
           "identical_png": true,
@@ -112,6 +118,7 @@
         }
       },
       "identical_png_pairs": 3,
+      "identical_png_pairs_with_different_scores": 2,
       "harbor_blank_page": {
         "run": "h-blank1",
         "visual": 0.0,
@@ -243,6 +250,14 @@
           "harbor": "Pass"
         }
       },
+      "design_sha256": {
+        "Agentic AI Capabilities": "4ccd69434c6c1eafec74aa6c5ac45e635502b1f1aab184baabb0b632aab2003c",
+        "Agentic SOC Platform": "5738033fd6aa06365a5d60a48cc212d21a224f7e5bf0b363fcd1b917a0184271",
+        "Homepage": "605b0e34ae59821b2ee6f09c9edc85f74f448babd36c0cb4705f3344c0a33e72",
+        "Resources Library": "3779c5475bb7729b9455055bc9b8d10526fb685a9589efccdff3893c30be8d4f",
+        "ThreatStream Intelligence": "14e2f14b16652b0cb3d10b03ae749da14a097d8fb9df14cfcf293d4781e3a31b",
+        "Unified Security Data Lake": "2fc58ce7ff234cbb51b68c4b55eb52caa66f78854fbcb7bb858af00d0417bc84"
+      },
       "screenshots": {
         "Agentic AI Capabilities": {
           "identical_png": true,
@@ -320,7 +335,8 @@
           ]
         }
       },
-      "identical_png_pairs": 3
+      "identical_png_pairs": 3,
+      "identical_png_pairs_with_different_scores": 3
     },
     "website/filmmovement": {
       "case_counts": {
@@ -518,6 +534,15 @@
           "harbor": "Pass"
         }
       },
+      "design_sha256": {
+        "at_home": "836d22298f2ff0ca150270fa1c754a89e096e31574a4ca70296dca4869e627c0",
+        "coming_soon": "7f294cd66a41b9f8bdc14c781dd52d77be79a37d898ff1dfd95e52a6292ecb48",
+        "dvd": "f1ba8095f251ab243fe5cdbce037efb394153133c483074d5726629efaa20625",
+        "dvd_type": "e8b87131fe64075d6e4c93c025b4f12f5829e07287f1e364c636eb3cc976a498",
+        "film": "32a3e81bf2421e6438b5f0727ae707b6f5cebd51436a9e45db1d618f144840e2",
+        "home": "e59148d9bdf858acceee1ddfaf8fcac3e8a875bfc30e3b892c09f509a9b6321b",
+        "in_theatres": "7e5aadeb16ac08490c37447680b3d975b5d5bd49940f9d331b42a5758087bd72"
+      },
       "screenshots": {
         "at_home": {
           "identical_png": true,
@@ -596,6 +621,7 @@
         }
       },
       "identical_png_pairs": 6,
+      "identical_png_pairs_with_different_scores": 5,
       "failed_checks": {
         "workflow_2:test_case_3": "Play the trailer on the film detail page.",
         "workflow_4:test_case_1": "Play the trailer on the DVD detail page."
