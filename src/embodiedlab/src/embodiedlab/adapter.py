@@ -32,6 +32,7 @@ ORACLE_INDEX = PACKAGE / "oracle.json"
 
 SOURCE_REPO = "https://github.com/HexaFuture/EmbodiedLab.git"
 SOURCE_REF = "v0.2.1"
+SOURCE_COMMIT = "953201ade6f10f439b36daa269de2f82df085906"   # the commit of tag v0.2.1
 WORKSPACE = "/home/agent/workspace"
 EXPOSURE = "T0"
 # [task].authors: the first authors of the EmbodiedLab paper.
@@ -133,6 +134,11 @@ class EmbodiedLabAdapter:
             target.parent.mkdir(parents=True, exist_ok=True)
             subprocess.run(["git", "clone", "--depth", "1", "--branch", self.source_ref, SOURCE_REPO, str(target)],
                            check=True)
+        if self.source_ref == SOURCE_REF:
+            head = subprocess.run(["git", "-C", str(target), "rev-parse", "HEAD"], check=True, capture_output=True,
+                                  text=True).stdout.strip()
+            if head != SOURCE_COMMIT:
+                raise ValueError(f"{SOURCE_REPO} {SOURCE_REF} is commit {head}, expected {SOURCE_COMMIT}")
         return target
 
     def _oracle_files(self) -> Path | None:

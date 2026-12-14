@@ -1,5 +1,5 @@
 # The image shared by every EmbodiedLab Harbor task (one container per trial, the GPU in that container):
-#   - the lab image: Isaac Sim with the EmbodiedLab environment runtime and benches (root only at run time)
+#   - the lab image: Isaac Sim with the EmbodiedLab environment runtime, benches and scenes (readable by root only)
 #   - an unprivileged user `agent` with its own Python (numpy, scipy, pillow, opencv); the agent runs as this user
 #   - /opt/el-harbor: the start script, the public-tool gateway, the workspace renderer and the agent client, plus the
 #     instance record and settings of every generated task under tasks/ (readable by root only)
@@ -19,7 +19,10 @@ RUN if [ -n "$APT_MIRROR" ]; then \
         numpy==1.26.4 scipy==1.15.3 pillow==12.3.0 opencv-python-headless==4.10.0.84 \
  && useradd -m -u 1001 -s /bin/bash agent
 COPY el-harbor/ /opt/el-harbor/
+# The lab image keeps the benches, the environment SDK, the scenes and the scene assets world-readable, because in the
+# original benchmark the agent runs in a separate container; here the agent shares the container, so they are root only.
 RUN chmod -R go-rwx /opt/el-harbor/tasks \
+ && chmod 700 /opt/embodiedlab /opt/embodiedlab-sdk /isaac-sim/documents /workspace \
  && chmod 755 /opt/el-harbor/up.sh \
  && chmod 700 /var/lib/embodiedlab \
  && install -d -o agent -g agent /home/agent/workspace

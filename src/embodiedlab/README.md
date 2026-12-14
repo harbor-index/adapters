@@ -35,8 +35,8 @@ used.
   and benches, and a small tool gateway. The agent runs as an unprivileged user (`[agent].user = "agent"`).
 - **The agent sees only the public interface.** The environment daemon listens on a Unix socket only root can open;
   the gateway forwards exactly the three public routes of the EmbodiedLab API (list tools, call a tool, poll an
-  operation) on `127.0.0.1:18731`. The instance record, the task settings and the evidence directory are readable by
-  root only. The agent's workspace is rendered by the gateway at start, as the original trial runner renders it:
+  operation) on `127.0.0.1:18731`. The instance record, the task settings, the evidence directory, and the benches,
+  scenes and environment SDK of the lab image are readable by root only. The agent's workspace is rendered by the gateway at start, as the original trial runner renders it:
   `README.md`, `task_card.md`, `task_spec.json`, `tools.json` and the standard-library client `embodiedlab_api`.
 - **Starts without an entrypoint.** Cloud sandboxes do not run image entrypoints, so the environment healthcheck
   (`/opt/el-harbor/up.sh`, run as root before the agent is set up) starts the daemon and the gateway on its first call
@@ -127,7 +127,7 @@ harbor run -p datasets/embodiedlab -e daytona -a <agent> -m <model>
 
 Each trial uses one GPU; on a local Docker host run one trial per GPU.
 
-## Oracle Results
+### Oracle Results
 
 With the oracle bundle, the oracle passes all 35 tasks (Harbor 0.26.0, local Docker on RTX 4090):
 
@@ -176,7 +176,11 @@ the four tasks, on the same dev instance, with the experiment's own wall-clock l
 over the four tasks. Claude Code got the same command-line flags on both sides: `--permission-mode=bypassPermissions`,
 `--disallowedTools WebSearch,WebFetch,AskUserQuestion,EnterPlanMode,ExitPlanMode`, `--output-format=stream-json`,
 `--verbose` and `--print`. Both sides requested the model as `deepseek-v4-flash`, the model id under which the
-endpoint serves DeepSeek-V4.1-Flash-1017.
+endpoint serves DeepSeek-V4.1-Flash-1017. Both had Python with NumPy, SciPy, Pillow and OpenCV, at different versions:
+NumPy 2.2.6, SciPy 1.18.1, OpenCV 5.0.0 on the original side (`parity/Dockerfile.agent`), NumPy 1.26.4, SciPy 1.15.3,
+OpenCV 4.10.0 in the Harbor task image. On the Harbor side Claude Code 2.1.296 was installed in the task image, and
+each trial ran with a compose override that assigned its GPU and network subnet, so that several trials could run on
+one host.
 
 Network access differed: on the original side the agent container used the host network, while Harbor allowed only
 the model endpoint. The tasks need no outside network (the EmbodiedLab API is on localhost), and none of the 3,166
@@ -225,7 +229,8 @@ harbor run -p datasets/embodiedlab-parity -e docker -n 1 -a claude-code -m anthr
 ## Notes & Caveats
 
 - **One instance per experiment.** The original benchmark draws a new instance per seed. Each task uses the dev seed
-  of its oracle run (`[metadata].seed`); the hidden values of that instance are in the verifier only.
+  of its oracle run (`[metadata].seed`). Its instance record is in the verifier, and in the agent's container
+  readable by root only, for the simulator.
 - **Oracle provenance.** Each oracle replays a successful T0 run of the same instance: for 29 experiments a run an
   agent produced in our T0 evaluation, for `active_filter`, `fiber_coupling`, `vibration_absorber`, `truss_bridge` and
   `lens_focal` a run of the experiment's reference controller through the same T0 interface, and for `optical_relay` a
@@ -242,10 +247,12 @@ harbor run -p datasets/embodiedlab-parity -e docker -n 1 -a claude-code -m anthr
 - **Agent CLI in the image.** The image has Python 3 with NumPy, SciPy, Pillow and OpenCV for the agent (in
   `/opt/agent-python`, first on `PATH`). Harbor installs the agent's own CLI at setup.
 - **Process score.** The verifier writes the six-level process score to `/logs/verifier/details.json`; it is not
-  part of the reward. `details.json` also records `sealed`: `false` means the evidence could not be sealed (an
-  infrastructure failure, not an agent failure), though the reward is 0 in both cases.
+  part of the reward. `details.json` also records how the episode ended, with the rules of the original trial
+  runner: `status` is `submitted`, `not_submitted` (including an agent timeout), `budget_exhausted`,
+  `agent_terminated` or `not_scored` (the simulation host failed), with the Bench's `end_reason`. `sealed` is `true`
+  only for a submitted answer.
 - **The benchmark is not hidden.** The agent's workspace names EmbodiedLab, as in the original trial runner. The
-  hidden values of the instance are only in the verifier.
+  hidden values of the instance are readable by root only.
 - **Hidden tools stay hidden.** The gateway forwards tool calls without its own list; the environment daemon checks
   every call against the T0 exposure and refuses the others, as in the original.
 
@@ -267,8 +274,8 @@ harbor run -p datasets/embodiedlab-parity -e docker -n 1 -a claude-code -m anthr
   (root only).
 - **`no such task`** from the healthcheck: the image was built from a different adapter run than the tasks. Rebuild
   it from the `<output-dir>-image/` of the run that generated the tasks.
-- **Reward 0 with `sealed: false`** in `details.json`: the collect step could not seal the evidence (the simulator had
-  stopped); see `envd.log`.
+- **Reward 0 with `status: not_scored`** in `details.json`: the simulation host failed during the episode; see
+  `envd.log`.
 - **Verifier image build is slow:** it installs NumPy and SciPy from PyPI; set `PIP_INDEX_URL` to a mirror.
 
 ## Citation

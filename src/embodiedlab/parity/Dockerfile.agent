@@ -1,6 +1,7 @@
-# The agent container of the original side of the parity runs: Claude Code with the same scientific Python stack the
-# Harbor task image gives the agent. The trial's workspace is mounted into it (run_original.sh).
-FROM python:3.12-slim
+# The agent container of the original side of the parity runs: Claude Code 2.1.296 with Python 3.12.15 and NumPy,
+# SciPy, Pillow and OpenCV (the versions below). The Harbor task image gives the agent the same packages at other
+# versions (image/Dockerfile). The trial's workspace is mounted into it (run_original.sh).
+FROM python:3.12.15-slim-bookworm
 ARG CLAUDE_CODE_VERSION=2.1.296
 RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certificates xz-utils \
  && curl -fsSL https://nodejs.org/dist/v22.22.0/node-v22.22.0-linux-x64.tar.xz | tar -xJ -C /opt \

@@ -1,7 +1,7 @@
 """Render the agent workspace the way scripts/trial.py start does (texts in templates.json, taken from trial.py).
 
-The helpers below are copies of scripts/trial.py (_tool_table, _task_card, gripper_note, manipulation_note); the
-dataset generator checks that a rendered workspace matches trial.py's own rendering byte for byte.
+The helpers below are copies of scripts/trial.py (_tool_table, _task_card, gripper_note, manipulation_note,
+_write_wrapper); the texts come from trial.py through templates.json.
 """
 from __future__ import annotations
 
@@ -83,10 +83,12 @@ def write_workspace(root: str, task_spec: dict, tools: list[dict], *, exp_id: st
         wall_min=int(round(wall_s / 60)), manipulation_note=manipulation_note(exposure, task_spec)))
     shutil.copytree(HERE / "embodiedlab_api", workspace / "embodiedlab_api", dirs_exist_ok=True,
                     ignore=shutil.ignore_patterns("__pycache__"))
-    wrapper = workspace / "py"
-    wrapper.write_text('#!/bin/sh\n# Python bound to this workspace.\n'
-                       'export PYTHONPATH=' + str(workspace) + '${PYTHONPATH:+:$PYTHONPATH}\nexec python3 "$@"\n')
+    wrapper = workspace / "py"   # as scripts/trial.py _write_wrapper writes it
+    wrapper.write_text("#!/bin/bash\n# Python bound to this trial's workspace (env.json names the environment and the Controller).\n"
+                       'HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"\n'
+                       'export PYTHONPATH="$HERE${PYTHONPATH:+:$PYTHONPATH}"\n'
+                       'export EMBODIEDLAB_WORKSPACE="$HERE"\n'
+                       'cd "$HERE"\n'
+                       'exec python3 "$@"\n')
     wrapper.chmod(0o755)
-    (workspace / "NOTES.md").write_text("# Notes\n")
-    for path in [workspace, *workspace.rglob("*")]:   # the agent may run under any uid
-        path.chmod(0o777 if path.is_dir() or path == wrapper else 0o666)
+    (workspace / "NOTES.md").write_text("# Notes\n")   # the gateway then gives the workspace to the agent user
