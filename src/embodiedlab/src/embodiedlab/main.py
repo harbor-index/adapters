@@ -27,8 +27,8 @@ def main() -> None:
                              "are generated without their oracle replay")
     parser.add_argument("--oracle-dir", type=Path,
                         help="directory with the recorded oracle runs (<experiment>.jsonl.xz), instead of the bundle")
-    parser.add_argument("--image", help="the shared task image (default: embodiedlab/harbor:<benchmark version>); "
-                                        "use a registry reference for cloud sandboxes")
+    parser.add_argument("--image", help="the shared task image (default: the published image, pinned by digest); "
+                                        "give your own tag after changing the image or the adapter")
     parser.add_argument("--image-context", type=Path,
                         help="where the image's build context is written (default: <output-dir>-image)")
     parser.add_argument("--cache-dir", type=Path,

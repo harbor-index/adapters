@@ -79,8 +79,9 @@ embodiedlab/
 └── ...
 ```
 
-The adapter also writes the build context of the shared image to `<output-dir>-image/`. It contains the instance
-record and settings of every task, so build the image from the same adapter run that generated the tasks.
+The tasks use the published shared image `ghcr.io/hexafuture/embodiedlab-harbor:0.2.1`, pinned by digest. The adapter also writes
+the image's build context to `<output-dir>-image/`, with the instance record and settings of every task, for building
+the image yourself (`--image <tag>`, then `scripts/build_image.sh`).
 
 Adapter code:
 
@@ -108,8 +109,7 @@ From the registry (after publication):
 harbor run -d embodiedlab/embodiedlab -a <agent> -m <model>
 ```
 
-From locally generated tasks (generate the tasks and build the image first, see Usage), from the adapters repository
-root:
+From locally generated tasks (see Usage), from the adapters repository root:
 
 ```bash
 # oracle (default in the config)
@@ -121,7 +121,7 @@ harbor run -p datasets/embodiedlab -e docker -n 1 -a <agent> -m <model>
 # one task
 harbor run -p datasets/embodiedlab -e docker -n 1 -a oracle -t embodiedlab/hooke-k
 
-# Daytona (GPU sandboxes): push the image to a registry the sandboxes can pull and generate with --image <ref>
+# Daytona (GPU sandboxes)
 harbor run -p datasets/embodiedlab -e daytona -a <agent> -m <model>
 ```
 
@@ -157,13 +157,14 @@ uv run embodiedlab --split parity --output-dir ../../datasets/embodiedlab-parity
 uv run embodiedlab --output-dir ../../datasets/embodiedlab --task-ids hooke-k pendulum-g \
   --source-dir /path/to/EmbodiedLab --oracle-dir /path/to/oracle --overwrite
 
-# the shared image (needs the lab image embodiedlab/lab:0.2.1 built from the EmbodiedLab checkout)
-scripts/build_image.sh ../../datasets/embodiedlab-image
+# your own build of the shared image, if you change the image or the adapter (needs the lab image
+# embodiedlab/lab:0.2.1 built from the EmbodiedLab checkout); generate the tasks with --image <tag> first
+scripts/build_image.sh ../../datasets/embodiedlab-image <tag>
 ```
 
 Options: `--limit N`, `--overwrite`, `--task-ids` (task names or experiment ids), `--split full|parity`,
-`--source-dir`, `--oracle-bundle`, `--oracle-dir`, `--image` (the image reference written into the tasks; use a
-registry reference for cloud sandboxes), `--image-context`, `--cache-dir`.
+`--source-dir`, `--oracle-bundle`, `--oracle-dir`, `--image` (the image reference written into the tasks; default
+the published image), `--image-context`, `--cache-dir`.
 
 ## Comparison with Original Benchmark (Parity)
 
@@ -242,8 +243,7 @@ harbor run -p datasets/embodiedlab-parity -e docker -n 1 -a claude-code -m anthr
   motion, is restored into the recording, recomputed with the agent's own deterministic trajectory code from the state
   the previous call returned.
 - **T1 not adapted.** T1 adds SAM3 segmentation and cuRobo motion planning, which run as separate GPU services.
-- **The image is large** (about 35 GB, Isaac Sim). Cloud sandboxes need it in a registry they can pull and enough
-  disk for it.
+- **The image is large** (about 35 GB, Isaac Sim). Cloud sandboxes need enough disk for it.
 - **Agent CLI in the image.** The image has Python 3 with NumPy, SciPy, Pillow and OpenCV for the agent (in
   `/opt/agent-python`, first on `PATH`). Harbor installs the agent's own CLI at setup.
 - **Process score.** The verifier writes the six-level process score to `/logs/verifier/details.json`; it is not
@@ -260,20 +260,20 @@ harbor run -p datasets/embodiedlab-parity -e docker -n 1 -a claude-code -m anthr
 
 - Linux x86_64 with an NVIDIA RTX GPU with 24 GB (tested on RTX 4090), the NVIDIA driver, Docker with the NVIDIA
   Container Toolkit, and about 40 GB of disk for the images.
-- The EmbodiedLab lab image `embodiedlab/lab:0.2.1`, built as the EmbodiedLab README describes (it needs the Isaac
-  Sim base image `nvcr.io/nvidia/isaac-sim:6.0.1` from NGC).
+- Only to build the shared image yourself: the EmbodiedLab lab image `embodiedlab/lab:0.2.1`, built as the EmbodiedLab
+  README describes (it needs the Isaac Sim base image `nvcr.io/nvidia/isaac-sim:6.0.1` from NGC).
 - Harbor 0.26.0 or later (`uv tool install harbor`; the tasks use the environment healthcheck, `[agent].user` and
   `[[verifier.collect]]`) and `uv` for this adapter.
-- For Daytona: GPU sandboxes with an RTX-class GPU (`rtx-4090`, `rtx-5090` or `rtx-pro-6000`) and the task image in a
-  registry the sandboxes can pull.
+- For Daytona: GPU sandboxes with an RTX-class GPU (`rtx-4090`, `rtx-5090` or `rtx-pro-6000`).
 
 ## Troubleshooting
 
 - **The healthcheck never passes.** Isaac Sim compiles its shaders on the first start, which can take several
   minutes; the start period is 30 minutes. Read `/var/log/el/envd.log` and `/var/log/el/gateway.log` in the container
   (root only).
-- **`no such task`** from the healthcheck: the image was built from a different adapter run than the tasks. Rebuild
-  it from the `<output-dir>-image/` of the run that generated the tasks.
+- **`no such task`** from the healthcheck: the tasks and the image come from different adapter versions. Use the
+  published image with this adapter, or rebuild the image from the `<output-dir>-image/` of the run that generated
+  the tasks.
 - **Reward 0 with `status: not_scored`** in `details.json`: the simulation host failed during the episode; see
   `envd.log`.
 - **Verifier image build is slow:** it installs NumPy and SciPy from PyPI; set `PIP_INDEX_URL` to a mirror.

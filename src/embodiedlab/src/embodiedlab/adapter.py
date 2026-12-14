@@ -33,6 +33,8 @@ ORACLE_INDEX = PACKAGE / "oracle.json"
 SOURCE_REPO = "https://github.com/HexaFuture/EmbodiedLab.git"
 SOURCE_REF = "v0.2.1"
 SOURCE_COMMIT = "953201ade6f10f439b36daa269de2f82df085906"   # the commit of tag v0.2.1
+# The shared image built from this adapter for EmbodiedLab 0.2.1 (scripts/build_image.sh), pinned by digest.
+PUBLISHED_IMAGE = "ghcr.io/hexafuture/embodiedlab-harbor:0.2.1@sha256:412852296a50f39729d0a3ad5c72af040f9478b4944a6fa4efcf8acc1847cb8f"
 WORKSPACE = "/home/agent/workspace"
 EXPOSURE = "T0"
 # [task].authors: the first authors of the EmbodiedLab paper.
@@ -214,7 +216,7 @@ class EmbodiedLabAdapter:
         if version != self.index["benchmark_version"]:
             raise ValueError(f"the source tree is EmbodiedLab {version}, but the oracle replays were validated on "
                              f"{self.index['benchmark_version']}")
-        image = self.image or f"embodiedlab/harbor:{version}"
+        image = self.image or PUBLISHED_IMAGE
         trial = self._load_trial_module(src)
         table = readme_table(src)
         adapted = self._adapted(table)
