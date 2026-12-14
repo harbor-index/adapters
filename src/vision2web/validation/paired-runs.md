@@ -97,6 +97,31 @@ The [upstream procedure](https://github.com/zai-org/Vision2Web/blob/d80a4a3d0ea7
 2. Before relaunch, bind the incident, immutable generation and reserved replacement label to `recovery/authorization.json`. Save its SHA-256. Run the same native command for that one project with `--candidate-dir` pointing to the retained submission and a new output directory. Capture the SHA-256 of the new evaluator's `run.json` before any judge requests. Verify that the evaluated tree matches the original export.
 3. Keep the original generation's `run.json` and the fresh `metrics.json` unmodified beside the private `recovery/` records. The [evidence checks](../src/vision2web/evaluation_recovery.py) verify both UUIDs, task and round, workflow coverage, tree hashes, times and settings. Supply `--native-recovery-sha256 "$AUTH_SHA256:$EVAL_RUN_SHA256"` to the summary command only for cohorts containing this recovery. The report lists it under `generation.native_evaluation_recoveries`. Count the generation once. Never average the invalid and fresh scores.
 
+### Auditing a Harbor verifier retry
+
+On December 14, the Harbor agent completed Scenario. The visual judge rejected the first request for insufficient quota. The verifier recorded an infrastructure failure and no reward. We used a separate capture-only copy to check that Harbor could restore the website. All 7,242 files matched their original contents, including 21 package executable links that Harbor materialized as files. The site served a nonempty HTTP response. All eight designs need a GUI action before capture, so this check provides no screenshots or benchmark scores.
+
+For a completed build with this failure, preserve the source trial directory and its entire exported website. Reserve a single new verifier trial before scoring. Use the same generated task, environment and two judges. Harbor 0.28 can run just the verifier with the original agent artifacts.
+
+```bash
+harbor trials regrade "$SOURCE_TRIAL" -p "$SAME_TASK" --env docker \
+  --trial-name "$RESERVED_NAME" --trials-dir "$REGRADES" \
+  --verifier-env VISION2WEB_FUNCTIONAL_MODEL=claude-sonnet-4-6 \
+  --verifier-env VISION2WEB_VISUAL_MODEL=gemini-3.1-pro-preview
+```
+
+Keep this trial separate from the failed run. Discard partial verdicts from scoring, retain both attempts in the cost record and use the entire new evaluation. A completed low score or a deployment failure never qualifies. The summary rejects regrades by default.
+
+To audit a recovery, retain the following evidence privately.
+
+1. Record the task, round, both trial identities, original result and lock hashes, transcript hash, website fingerprint, judge IDs and incident hash in `authorization.json`. Pin its SHA-256 and the expected Harbor regrade `lock.json` SHA-256 before grading. The lock must match the source lock plus Harbor's local `source_trial` link.
+2. Keep the regrade trial's `result.json`, `lock.json`, `task.toml`, agent transcript and verifier metrics together. Under `<trial>/grading-recovery/`, keep `authorization.json`, `incident.json`, `source-result.json`, `source-lock.json`, `source-failure.json`, `source-files.json` and `restored-files.json`. Use a separate analysis directory so the original files remain untouched.
+3. Pass `--harbor-recovery-sha256 AUTH:REGRADE_LOCK` to the summary. The [validator](../src/vision2web/harbor_recovery.py) checks the failed verification, source UUID, build transcript, file hashes and renewed judge configuration. The [test fixture](../tests/test_parity_summary.py) shows the manifest format. Report the recovery alongside the result. Never count the verifier retry as an additional generation.
+
+### Local request cap
+
+An early local request cap interrupted the native VoucherCodes and Blackbelt builds before verification. Keep their logs and costs outside the score table. Replace only interrupted builds on their original task and round. The project budget guard applies to subsequent launches. The 36,000-second benchmark deadline is unchanged.
+
 ### First-request alignment
 
 The upstream coding agent maps Haiku, Sonnet and Opus to the selected model. Harbor 0.28.0 also sets Fable and subagent aliases for custom endpoints. With the coding model assigned to Fable, Claude Code 2.1.221 changed its system instructions and Bash tool description. On Blackbelt AC and Electric and Scenario this added 706 bytes. The session directory path accounted for another seven bytes. Both live Harbor requests used 155 more input tokens than the corresponding original.

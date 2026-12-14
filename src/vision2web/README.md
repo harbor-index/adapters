@@ -157,7 +157,7 @@ Each harness builds a fresh site from the same upstream instructions. The ten pr
 
 Follow the [paired launch and collection commands](validation/paired-runs.md#running-the-comparison) with the [upstream checkout](https://github.com/zai-org/Vision2Web/tree/d80a4a3d0ea7326541ad87314294269a633789e4), [original runner](tools/run_original.py) and [Harbor configuration](run_vision2web_parity.yaml). The coding agent needs `ANTHROPIC_BASE_URL` and `ANTHROPIC_AUTH_TOKEN` in addition to the judge settings. Omit `--candidate-dir` for coding runs. Both harnesses use Claude Sonnet 4.6 for GUI workflows and Gemini 3.1 Pro Preview for visual comparisons.
 
-Summarize the five pairs only after collecting both sides. If the inputs include a recovered native evaluation, also supply the [two pre-recorded hashes](validation/paired-runs.md#auditing-a-native-scoring-recovery) via `--native-recovery-sha256 AUTH:EVAL_RUN`.
+Summarize the five pairs after collecting both sides. For interrupted grading, supply the [native evidence](validation/paired-runs.md#auditing-a-native-scoring-recovery) or [Harbor evidence](validation/paired-runs.md#auditing-a-harbor-verifier-retry) when applicable. Each build counts once.
 
 ```bash
 uv run python tools/parity_summary.py --split pilot --original jobs/native-1 --harbor jobs/harbor-1

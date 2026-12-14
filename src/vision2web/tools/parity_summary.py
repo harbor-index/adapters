@@ -31,6 +31,7 @@ from uuid import UUID
 from vision2web.adapter import slug
 from vision2web.evaluation_recovery import verify_evaluation_recovery
 from vision2web.generation_timeout import native_deadline
+from vision2web.harbor_recovery import verify_harbor_recovery
 from vision2web.metrics import LEVELS, aggregate, task_reward
 from vision2web.sources import PACKAGE_DIR
 
@@ -400,7 +401,18 @@ def check_harbor_resources(trial, path, task, generation, formal):
         consistent(generation, "timeout_sec", limit * positive(multiplier, "timeout_multiplier"))
 
 
-def check_harbor(trial, path, task, record, generation, trial_ids, *, formal=False):
+def check_harbor(
+    trial,
+    path,
+    task,
+    record,
+    generation,
+    trial_ids,
+    *,
+    formal=False,
+    harbor_recovery_pins=(),
+    round_number=None,
+):
     if (
         "exception_info" not in trial
         or not isinstance(trial.get("finished_at"), str)
@@ -423,8 +435,28 @@ def check_harbor(trial, path, task, record, generation, trial_ids, *, formal=Fal
         raise ValueError(f"Expected a Claude Code generation trial: {path}")
     consistent(generation, "harbor_agent_version", required_text(agent, "version"))
     trial_config = required_object(trial, "config")
+    bundle = path.parent / "grading-recovery"
     if trial_config.get("source_trial") is not None:
-        raise ValueError(f"A regraded Harbor trial is not a new generation: {path}")
+        if not harbor_recovery_pins:
+            raise ValueError(f"A regraded Harbor trial is not a new generation: {path}")
+        if termination is not None:
+            raise ValueError("Harbor grading recovery requires uninterrupted generation")
+        try:
+            details = verify_harbor_recovery(
+                bundle,
+                trial,
+                task["id"],
+                record,
+                harbor_recovery_pins,
+                round_number,
+                lambda entry, **kw: evidence_json(entry, path.parent, **kw),
+            )
+        except (KeyError, AttributeError, TypeError, IndexError) as exc:
+            raise ValueError("Incomplete Harbor grading recovery") from exc
+        register_uuid(details["source_trial"], "Harbor source trial ID", trial_ids)
+        generation.setdefault("harbor_evaluation_recoveries", []).append(details)
+    elif bundle.exists() or bundle.is_symlink():
+        raise ValueError("Unexpected Harbor grading recovery on a generation trial")
     config = required_object(trial_config, "agent")
     if config.get("name") != "claude-code":
         raise ValueError(f"Missing Harbor Claude Code generation configuration: {path}")
@@ -471,6 +503,7 @@ def load_run(
     formal=False,
     round_number=None,
     native_recovery_pins=(),
+    harbor_recovery_pins=(),
 ):
     if not root.is_dir():
         raise ValueError(f"Missing {side} run directory: {root}")
@@ -507,6 +540,9 @@ def load_run(
         root_receipt = evidence_json(native_root_receipt, root)
         root_run_id = check_native(root_receipt, expected, manifest, generation, trial_ids, formal)
     if side == "harbor":
+        for bundle in root.glob("*/grading-recovery"):
+            if not bundle.with_name("result.json").is_file():
+                raise ValueError(f"Unmatched Harbor grading recovery: {bundle}")
         for marker in root.glob("*/exception.txt"):
             if not marker.with_name("result.json").is_file():
                 raise ValueError(f"Unmatched Harbor trial exception file: {marker}")
@@ -600,6 +636,8 @@ def load_run(
                 generation,
                 trial_ids,
                 formal=formal,
+                harbor_recovery_pins=harbor_recovery_pins,
+                round_number=round_number,
             )
             if termination is not None:
                 record["agent_termination"] = termination
@@ -751,7 +789,9 @@ def termination_diagnostics(runs, task_results):
     return stops, breakdown
 
 
-def summarize(split, original_dirs, harbor_dirs, manifest, *, native_recovery_pins=()):
+def summarize(
+    split, original_dirs, harbor_dirs, manifest, *, native_recovery_pins=(), harbor_recovery_pins=()
+):
     if split not in ("pilot", "parity"):
         raise ValueError("Expected pilot or parity split")
     count = len(original_dirs)
@@ -776,6 +816,7 @@ def summarize(split, original_dirs, harbor_dirs, manifest, *, native_recovery_pi
                 formal=split == "parity",
                 round_number=round_number,
                 native_recovery_pins=native_recovery_pins,
+                harbor_recovery_pins=harbor_recovery_pins,
             )
             for round_number, root in enumerate(rounds, 1)
         ]
@@ -785,6 +826,9 @@ def summarize(split, original_dirs, harbor_dirs, manifest, *, native_recovery_pi
     recoveries = generation.get("native_evaluation_recoveries", [])
     if {r["authorization_sha256"] for r in recoveries} != set(native_recovery_pins):
         raise ValueError("Unused or invalid native evaluation recovery authorization")
+    resumed = generation.get("harbor_evaluation_recoveries", [])
+    if {r["authorization_sha256"] for r in resumed} != set(harbor_recovery_pins):
+        raise ValueError("Unused or invalid Harbor grading recovery authorization")
 
     pooled = {
         side: [aggregate(list(run.values())) for run in side_runs]
@@ -827,6 +871,11 @@ def summarize(split, original_dirs, harbor_dirs, manifest, *, native_recovery_pi
     mse = fmean(task["score"]["harbor_minus_original"] ** 2 for task in task_results.values())
     stops, breakdown = termination_diagnostics(runs, task_results)
     coverage, warnings = grading_coverage(runs)
+    if resumed:
+        warnings.append(
+            "Harbor used a separate verifier trial for an unscored build. "
+            "Review the linked generation and verification receipts."
+        )
     generation["harbor_model_aliases_explicitly_cleared"] = not generation.get(
         "harbor_tasks_without_cleared_model_aliases"
     )
@@ -898,6 +947,13 @@ def main():
         metavar="AUTH_SHA256:EVALUATION_RUN_SHA256",
         help="Allow one grading recovery, binding its authorization and pre-score evaluator receipt.",
     )
+    parser.add_argument(
+        "--harbor-recovery-sha256",
+        action="append",
+        default=[],
+        metavar="AUTH_SHA256:REGRADE_LOCK_SHA256",
+        help="Bind a failed Harbor verification to its original coding trial and a fresh verifier lock.",
+    )
     args = parser.parse_args()
     try:
         pins = {}
@@ -908,12 +964,21 @@ def main():
             if authorization in pins:
                 raise ValueError("Duplicate native evaluation recovery authorization")
             pins[authorization] = evaluation
+        harbor_pins = {}
+        for pair in args.harbor_recovery_sha256:
+            if not re.fullmatch(r"[0-9a-f]{64}:[0-9a-f]{64}", pair):
+                raise ValueError("Expected an authorization SHA-256 and regrade lock SHA-256")
+            authorization, lock = pair.split(":")
+            if authorization in harbor_pins:
+                raise ValueError("Duplicate Harbor grading recovery authorization")
+            harbor_pins[authorization] = lock
         report = summarize(
             args.split,
             args.original,
             args.harbor,
             read_json(MANIFEST),
             native_recovery_pins=pins,
+            harbor_recovery_pins=harbor_pins,
         )
     except (OSError, ValueError, TypeError) as exc:
         parser.exit(1, f"{exc}\n")

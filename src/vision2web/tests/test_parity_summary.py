@@ -5,7 +5,7 @@ import importlib.util
 import json
 import subprocess
 import sys
-from datetime import UTC
+from datetime import UTC, datetime
 from pathlib import Path
 from uuid import uuid4
 
@@ -121,6 +121,195 @@ def edit(path, **fields):
     record = json.loads(path.read_text())
     record.update(fields)
     path.write_text(json.dumps(record))
+
+
+def harbor_recovery_fixture(tmp_path, manifest, change=""):
+    """One completed generation, an interrupted verifier and a fresh verifier lock."""
+    native = write_run(tmp_path / "native", "original", manifest["tasks"], 1)
+    harbor = write_run(tmp_path / "harbor", "harbor", manifest["tasks"], 1)
+    trial = harbor / "website-shop"
+    folder = trial / "grading-recovery"
+    folder.mkdir()
+    result = summary.read_json(trial / "result.json")
+    model_env = {
+        "VISION2WEB_VISUAL_MODEL": "visual-fixture",
+        "VISION2WEB_FUNCTIONAL_MODEL": "gui-fixture",
+    }
+    config = result["config"]
+    config["verifier"] = {"env": model_env, "disable": False}
+    task = {"digest": "sha256:" + "d" * 64, "name": "vision2web-website-shop"}
+    lock = {"task": task, "verifier": config["verifier"]}
+    original_id = str(uuid4())
+    ref = {
+        "action": "regrade",
+        "type": "local",
+        "path": "/evidence/source",
+        "trial_id": original_id,
+    }
+
+    def at(second):
+        return f"2026-12-13T07:00:{second:02d}Z"
+
+    def write(path, value):
+        text = json.dumps(value, sort_keys=True, separators=(",", ":"))
+        path.write_text(text)
+        return hashlib.sha256(text.encode()).hexdigest()
+
+    original = {
+        **result,
+        "trial_name": "source",
+        "id": original_id,
+        "agent_execution": {"started_at": at(0), "finished_at": at(10)},
+        "verifier_environment_mode": "separate",
+        "verifier": {"started_at": at(12), "finished_at": at(14)},
+        "reward_valid": False,
+        "verifier_result": None,
+        "finished_at": at(16),
+        "exception_info": {"exception_type": "RewardFileNotFoundError", "occurred_at": at(15)},
+    }
+    result["config"] = {**config, "source_trial": ref}
+    result["started_at"] = at(20)
+    result["agent_execution"] = None
+    result["verifier"] = {"started_at": at(21), "finished_at": at(23)}
+    tree = {
+        "start.sh": [0o100755, 24, "a" * 64],
+        "node_modules": [0o40755, "dir"],
+        "node_modules/.bin": [0o40755, "dir"],
+        "node_modules/.bin/tool": [0o120777, "link", "../tool"],
+        "node_modules/tool": [0o100755, 32, "b" * 64],
+    }
+    replay = {**tree, "node_modules/.bin/tool": tree["node_modules/tool"]}
+    if change == "old score":
+        original["verifier_result"] = {"rewards": {"reward": 0}}
+    if change == "agent error":
+        original["exception_info"]["occurred_at"] = at(8)
+    if change == "more coding":
+        result["agent_execution"] = original["agent_execution"]
+    if change == "chain":
+        original["config"]["source_trial"] = ref
+    if change == "different model":
+        result["agent_info"] = {**result["agent_info"], "version": "other"}
+    if change == "different input":
+        replay["start.sh"] = [0o100755, 24, "c" * 64]
+    if change == "timing":
+        result["started_at"] = at(17)
+    if change == "different trial":
+        ref["trial_id"] = str(uuid4())
+    if change == "escape":
+        tree["node_modules/.bin/tool"] = [0o120777, "link", "../../../tool"]
+    if change == "cycle":
+        tree["node_modules/.bin/tool"] = [0o120777, "link", "tool"]
+    if change == "missing path":
+        del replay["node_modules/tool"]
+    if change == "duplicate id":
+        result["id"] = original_id
+    if change == "unrelated task":
+        result["config"]["task"] = {"path": "/wrong"}
+    if change == "different lock":
+        lock["agent"] = {"mode": "before"}
+    site = {"entries": len(tree), "sha256": write(folder / "source-files.json", tree)}
+    write(folder / "restored-files.json", replay)
+    transcript = hashlib.sha256((trial / "agent/claude-code.txt").read_bytes()).hexdigest()
+    failure = write(
+        folder / "source-failure.json",
+        {"status": "infrastructure_error", "category": "visual_evidence", "id": "website/shop"},
+    )
+    previous = {
+        "source_result_sha256": write(folder / "source-result.json", original),
+        "source_lock_sha256": write(folder / "source-lock.json", lock),
+        "task": "website/shop",
+        "phase": "grading",
+        "side": "harbor",
+        "source_name": "source",
+        "source_trial": original_id,
+        "observed_agent_stop": "success",
+        "metric_present_at_hold": False,
+        "new_label": "recheck",
+        "source_failure_sha256": failure,
+        "task_digest": task["digest"],
+        "transcript_sha256": transcript,
+        "source_artifacts": site,
+    }
+    if change == "reported metric":
+        previous["metric_present_at_hold"] = True
+    incident = write(
+        folder / "incident.json",
+        {"time": datetime.fromisoformat(at(17)).timestamp(), "trials": {"first": previous}},
+    )
+    pin = write(
+        folder / "authorization.json",
+        {
+            "project": "website/shop",
+            "method": "harbor trials regrade",
+            "round": 2 if change == "round" else 1,
+            "source_label": "first",
+            "source_trial": original_id,
+            "source_lock": previous["source_lock_sha256"],
+            "source_result": previous["source_result_sha256"],
+            "source_artifacts": site,
+            "source_web_agent": transcript,
+            "source_task": task["digest"],
+            "judges": model_env,
+            "time": datetime.fromisoformat(at(18)).timestamp(),
+            "incident_sha256": incident,
+            "evaluation_trial_name": result["trial_name"],
+            "evaluation_label": "recheck",
+        },
+    )
+    now = {**lock, "source_trial": {**ref, "task": task}}
+    if change == "different lock":
+        now["agent"] = {"mode": "after"}
+    lock_hash = write(trial / "lock.json", now)
+    write(trial / "result.json", result)
+    if change == "transcript":
+        (trial / "agent/claude-code.txt").open("a").write("\n")
+    return native, harbor, {pin: lock_hash}
+
+
+def test_recovered_harbor_verification_preserves_one_generation(tmp_path, manifest):
+    n, h, pins = harbor_recovery_fixture(tmp_path, manifest)
+    report = summary.summarize("parity", [n], [h], manifest, harbor_recovery_pins=pins)
+    assert report["tasks_per_run"] == 4 and report["runs_per_side"] == 1
+    [proof] = report["generation"]["harbor_evaluation_recoveries"]
+    assert proof["task"] == "website/shop" and proof["source_trial"] != proof["evaluation_trial"]
+    assert proof["authorization_sha256"] in pins
+    assert report["task_mean_mse"] == 0
+    for incorrect in (
+        {},
+        {next(iter(pins)): "0" * 64},
+        {"1" * 64: next(iter(pins.values()))},
+        {**pins, "2" * 64: "3" * 64},
+    ):
+        with pytest.raises(ValueError):
+            summary.summarize("parity", [n], [h], manifest, harbor_recovery_pins=incorrect)
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        "old score",
+        "agent error",
+        "more coding",
+        "chain",
+        "different model",
+        "different input",
+        "timing",
+        "different trial",
+        "escape",
+        "cycle",
+        "missing path",
+        "duplicate id",
+        "unrelated task",
+        "different lock",
+        "reported metric",
+        "round",
+        "transcript",
+    ],
+)
+def test_inconsistent_harbor_recovery_rejected_even_with_pins(tmp_path, manifest, change):
+    n, h, pins = harbor_recovery_fixture(tmp_path, manifest, change)
+    with pytest.raises(ValueError):
+        summary.summarize("parity", [n], [h], manifest, harbor_recovery_pins=pins)
 
 
 def test_resource_evidence_is_required_for_formal_and_disclosed_for_pilot(tmp_path, manifest):
