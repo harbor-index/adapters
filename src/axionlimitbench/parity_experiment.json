@@ -1,0 +1,36 @@
+[
+  {
+    "adapter_name": "axionlimitbench",
+    "agent": "claude-code@2.1.346",
+    "model": "devin/deepseek-v4-1-flash-1017",
+    "date": "2026-12-14",
+    "adapted_benchmark_size": 289,
+    "parity_benchmark_size": 30,
+    "number_of_runs": 3,
+    "notes": "Scores in percent on 30 fixed papers stratified by coupling type (seed 20261125). Three runs per side on Modal with Harbor 0.27.0 and a personal gateway. The score ranges overlap at 40.00–43.33%. All 90 Harbor rewards agree with upstream rescoring. See README for the network, transport, ramp-up and memory settings.",
+    "original_parity_repo": "https://github.com/FaroutYLq/AxionLimitBench/tree/08e634dacf9e98632b6faa1c21338fb77294b83f",
+    "adapter_pr": [
+      "https://github.com/harbor-framework/adapters/pull/155"
+    ],
+    "dataset_pr": null,
+    "parity_pr": null,
+    "metrics": [
+      {
+        "benchmark_name": "axionlimitbench",
+        "metric": "success rate at 10%",
+        "original": "42.22 ± 1.11",
+        "harbor": "37.78 ± 4.01",
+        "original_runs": [
+          43.33333333,
+          40.0,
+          43.33333333
+        ],
+        "harbor_runs": [
+          30.0,
+          40.0,
+          43.33333333
+        ]
+      }
+    ]
+  }
+]
