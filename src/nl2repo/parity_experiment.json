@@ -7,7 +7,7 @@
     "number_of_runs": 0,
     "adapted_benchmark_size": 71,
     "parity_benchmark_size": 7,
-    "adapter_pr": "https://github.com/harbor-index/adapters/pull/97",
+    "adapter_pr": ["https://github.com/harbor-index/adapters/pull/97"],
     "dataset_pr": null,
     "parity_pr": null,
     "metrics": [
