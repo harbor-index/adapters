@@ -12,7 +12,9 @@
     "adapter_pr": [
       "https://github.com/harbor-index/adapters/pull/65"
     ],
-    "dataset_pr": [],
+    "dataset_pr": [
+      "https://github.com/harbor-framework/harbor-datasets/pull/364"
+    ],
     "parity_pr": [],
     "metrics": [
       {
@@ -46,7 +48,9 @@
     "adapter_pr": [
       "https://github.com/harbor-index/adapters/pull/65"
     ],
-    "dataset_pr": [],
+    "dataset_pr": [
+      "https://github.com/harbor-framework/harbor-datasets/pull/364"
+    ],
     "parity_pr": [],
     "metrics": [
       {
