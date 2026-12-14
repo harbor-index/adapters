@@ -71,6 +71,12 @@ The current configuration removes that percentage override on both sides and kee
 
 Both coding containers use two CPUs and 3,072 MiB of RAM. The native runner disables swap. Harbor inherits Docker's swap allowance, which was 3,072 MiB on the pilot host. We observed some swap use on the Harbor side. Record memory peaks, out-of-memory events and timeouts when investigating deployment or grading differences. Use elapsed times for scheduling only. The resource difference limits any comparison of raw speed.
 
+### Pilot memory incident
+
+On December 13, 2026, the Docker VM exhausted its shared memory while six trials were active. The kernel killed Chrome during Scenario's original GUI evaluation and a helper process during the Harbor build of VoucherCodes. We marked both attempts ineligible before either had a final score. The Scenario evaluator still returned a score, so a successful exit alone cannot establish a valid trial.
+
+Retain the unaffected counterpart for each project. Replace each affected attempt once, starting from a fresh build with the same inputs, model aliases, timeouts and image. Keep the interrupted attempts and their costs in the audit trail. For this host, limit concurrency to four trials and check Docker memory events and per-container counters before accepting scores. A valid zero or a difference between the two scores never triggers a replacement.
+
 ### First-request alignment
 
 The upstream coding agent maps Haiku, Sonnet and Opus to the selected model. Harbor 0.28.0 also sets Fable and subagent aliases for custom endpoints. With the coding model assigned to Fable, Claude Code 2.1.221 changed its system instructions and Bash tool description. On Blackbelt AC and Electric and Scenario this added 706 bytes. The session directory path accounted for another seven bytes. Both live Harbor requests used 155 more input tokens than the corresponding original.
