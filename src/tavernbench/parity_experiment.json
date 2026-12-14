@@ -3,11 +3,11 @@
     "adapter_name": "tavernbench",
     "agent": "claude-code@2.1.330",
     "model": "deepseek-v4.1-flash",
-    "date": "2026-12-13",
+    "date": "2026-12-14",
     "adapted_benchmark_size": 368,
     "parity_benchmark_size": 30,
     "number_of_runs": 3,
-    "notes": "Parity on a 30-task subset of the 368-task eval split (--split parity), at the Harbor team's request for about 30 tasks with deepseek-v4.1-flash; stratified by category in proportion to eval, including the 10 pilot tasks. Original side: tavernbench/run_agent.py on the harbor-parity branch of a fork of AutoTavern, which runs Claude Code as Harbor's claude-code agent does (same image definition plus Claude Code, instruction text, setup and launch scripts, environment, CLI flags, 600 s / 1 CPU / 2 GB limits) and scores /app/answer.json with the unchanged tavernbench.score; a pre-run check with Harbor's own code confirmed identical scripts, environment, flags and instructions. Both sides: Claude Code 2.1.330, disable_web_search=true, default reasoning settings, deepseek-v4.1-flash (served as deepseek-v4-1-flash-261017) through the parity API's Anthropic-compatible endpoint https://app.ppapi.ai, Harbor 0.27.0 with Docker on GitHub-hosted Ubuntu runners, both sides of each run at the same time. Order: 10-task pilot (original 5/10, Harbor 7/10), run 1, runs 2 and 3. Agent runs that reached the 600 s limit score 0 on both sides: 13 of 90 original, 9 of 90 Harbor; no API or other errors. Results and logs: https://github.com/mingyin1/adapters/tree/parity-results/runs/parity. Artifacts: harborframework/parity-experiments refused the files (it is over Hugging Face's 1,000,000-file limit), so the PR links to https://huggingface.co/datasets/Kevin355/tavernbench-parity-experiments, which holds them in the step 7 layout (adapters/tavernbench/) to be copied over when there is room.",
+    "notes": "Parity on a 30-task subset of the 368-task eval split (--split parity), at the Harbor team's request for about 30 tasks with deepseek-v4.1-flash; stratified by category in proportion to eval, including the 10 pilot tasks. Original side: tavernbench/run_agent.py on the harbor-parity branch of a fork of AutoTavern, which runs Claude Code as Harbor's claude-code agent does (same image definition plus Claude Code, instruction text, setup and launch scripts, environment, CLI flags, 600 s / 1 CPU / 2 GB limits) and scores /app/answer.json with the unchanged tavernbench.score; a pre-run check with Harbor's own code confirmed identical scripts, environment, flags, instructions and agent-phase network allowlist. Isolation on both sides: the agent could reach only the model API (Harbor: the tasks' [agent] allowlist; original: Harbor's Docker egress-control sidecar, built from Harbor's build context, with the same host), checked from inside a task container before each job; Harbor graded in a separate verifier container. Agents tried the network in 14 of 90 original and 11 of 90 Harbor runs; every attempt was refused. Both sides: Claude Code 2.1.330, disable_web_search=true, default reasoning settings, deepseek-v4.1-flash (served as deepseek-v4-1-flash-261017) through the parity API's Anthropic-compatible endpoint https://app.ppapi.ai, Harbor 0.27.0 with Docker on GitHub-hosted Ubuntu runners, both sides of each run at the same time. Order: 10-task pilot (original 6/10, Harbor 7/10), run 1, runs 2 and 3. Agent runs that reached the 600 s limit are graded on the answer left: 12 of 90 original, 18 of 90 Harbor (Fisher p = 0.32); no API or other errors. Earlier runs made with an open network (original 67.78 +/- 2.94, Harbor 72.22 +/- 4.84) are withdrawn: in one of them an agent copied its task's label from the upstream repository. Results and logs: https://github.com/mingyin1/adapters/tree/parity-results/runs/parity-isolated. Artifacts: harborframework/parity-experiments refused the files (it is over Hugging Face's 1,000,000-file limit), so the PR links to https://huggingface.co/datasets/Kevin355/tavernbench-parity-experiments, which holds them in the step 7 layout (adapters/tavernbench/).",
     "original_parity_repo": "https://github.com/mingyin1/AutoTavern/tree/harbor-parity",
     "adapter_pr": [
       "https://github.com/harbor-index/adapters/pull/34"
@@ -22,17 +22,17 @@
       {
         "benchmark_name": "TavernBench",
         "metric": "accuracy (%)",
-        "original": "67.78 ± 2.94",
-        "harbor": "72.22 ± 4.84",
+        "original": "68.89 ± 4.84",
+        "harbor": "64.44 ± 1.11",
         "original_runs": [
-          66.67,
-          63.33,
-          73.33
+          60.0,
+          76.67,
+          70.0
         ],
         "harbor_runs": [
+          66.67,
           63.33,
-          80.0,
-          73.33
+          63.33
         ]
       }
     ]

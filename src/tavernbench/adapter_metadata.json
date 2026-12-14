@@ -43,7 +43,7 @@
           "None"
         ],
         "parity_costs": null,
-        "notes": "Parity on the 30-task --split parity subset of eval, three runs per side; the run ranges overlap (original 67.78 ± 2.94, Harbor 72.22 ± 4.84). Cost: the parity API's bill is not known to the author; Claude Code's own estimate at Claude prices, which does not apply to deepseek-v4.1-flash, was $171 for the three runs."
+        "notes": "Parity on the 30-task --split parity subset of eval, three runs per side, with the agent limited to the model API on both sides and a separate verifier; the run ranges overlap (original 68.89 ± 4.84, Harbor 64.44 ± 1.11). Cost: the parity API's bill is not known to the author; Claude Code's own estimate at Claude prices, which does not apply to deepseek-v4.1-flash, was $142 for the three runs."
       }
     ]
   }

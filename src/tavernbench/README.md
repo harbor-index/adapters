@@ -122,9 +122,13 @@ uv run tavernbench --output-dir ../../datasets/tavernbench-smoke --limit 5
 
 | Agent | Model | Metric | Runs | Dataset Size | Original (mean ± SEM) | Harbor (mean ± SEM) |
 |-------|-------|--------|------|--------------|-----------------------|---------------------|
-| claude-code@2.1.330 | deepseek-v4.1-flash | accuracy (%) | 3 | 30 (8.2% of the 368 `eval` tasks) | 67.78 ± 2.94 | 72.22 ± 4.84 |
+| claude-code@2.1.330 | deepseek-v4.1-flash | accuracy (%) | 3 | 30 (8.2% of the 368 `eval` tasks) | 68.89 ± 4.84 | 64.44 ± 1.11 |
 
-Per run: original 66.67, 63.33 and 73.33; Harbor 63.33, 80.00 and 73.33. The ranges, 63.33 to 73.33 and 63.33 to 80.00, overlap. Per task over the three runs, 9 tasks did better on Harbor, 6 on the original side and 15 equally well (sign test p = 0.61); no task was right in all three runs on one side and wrong in all three on the other. Results, logs and a summary: [`parity-results`](https://github.com/mingyin1/adapters/tree/parity-results/runs/parity) on the adapter author's fork.
+Per run: original 60.00, 76.67 and 70.00; Harbor 66.67, 63.33 and 63.33. The ranges, 60.00 to 76.67 and 63.33 to 66.67, overlap. Per task over the three runs, 5 tasks did better on Harbor, 7 on the original side and 18 equally well (sign test p = 0.77). One task, E3-000, was right in all three runs on the original side and wrong in all three on Harbor, where all three agents hit the 600 s limit before writing an answer; in the pilot it was right on both sides. Results, logs and a summary: [`parity-results`](https://github.com/mingyin1/adapters/tree/parity-results/runs/parity-isolated) on the adapter author's fork.
+
+**Isolation, both sides.** While the agent ran, it could reach only the model API. On Harbor this is the tasks' `[agent]` allowlist, enforced by Harbor's Docker egress-control sidecar. On the original side, `run_agent.py` starts each container behind the same sidecar, built from Harbor's own build context, with the same host (`app.ppapi.ai`). Before its agents started, each of the 12 jobs checked from inside a task container that only that host answered and that `/tests` did not exist. Harbor graded every trial in a separate verifier container. Agents still tried the network in 14 of 90 runs on the original side and 11 of 90 on Harbor (game wikis, card databases, search engines, GitHub); every attempt was refused ([list](https://github.com/mingyin1/adapters/blob/parity-results/runs/parity-isolated/network_use.md)).
+
+**Earlier runs, withdrawn.** The first parity runs (label `parity` on the results branch) were made before this, with an open network, while the labels and released model answers are public upstream. 18 of their 180 agent runs used the internet. In one, B6-001 in Harbor run 2, the agent cloned the upstream repository and copied its task's label from `tavernbench/data/eval/labels.jsonl`; in another, T4-007 in Harbor run 1, a code search returned the task's label line (its answer was still wrong). Those runs (original 67.78 ± 2.94, Harbor 72.22 ± 4.84) are not used and stay on the results branch only for the record. The adapter now grades in a separate container and limits the agent's network (see Adapter Features), and every run in this section was made after that change.
 
 **Subset.** The Harbor team asked for parity on about 30 tasks, with `deepseek-v4.1-flash`. `--split parity` generates the 30 tasks used, a subset of `eval`. They are stratified by category in proportion to `eval` (largest remainder: combat 4, selection 4, economy 3, strategy 5, ordering 3, positioning 3, rules 5, targets 3). They contain the 10 pilot tasks, which cover all 8 categories and all 8 scoring rules. The other 20 come from scenarios the pilot does not use, one per scenario while unused ones remain, drawn with seed 2026 ([`make_parity_ids.py`](https://github.com/mingyin1/adapters/blob/parity-ci/parity/make_parity_ids.py)). The 30 tasks span 27 of the 40 scenarios.
 
@@ -132,9 +136,10 @@ Per run: original 66.67, 63.33 and 73.33; Harbor 63.33, 80.00 and 73.33. The ran
 
 - **Container and instruction:** a container from the task's image definition plus Claude Code, given the text of the Harbor task's `instruction.md`.
 - **Commands and limits:** the same setup and launch scripts, environment and CLI flags, the same 600 s, 1 CPU and 2 GB limits.
+- **Network:** only the model API host, through Harbor's egress-control sidecar (`--egress-image`).
 - **Scoring:** it reads `/app/answer.json` and scores it with the unchanged `tavernbench.score`.
 
-Before every run, a check that uses Harbor's own code confirms two things: both sides send identical scripts, environment and flags, and give the agent identical instructions for all 368 tasks. A run that ends in a model-API error counts as 0 on both sides; the original side applies Harbor's error policy with Harbor's own classifier. A timeout is graded on the answer left, as Harbor does. No API errors occurred.
+Before every run, a check that uses Harbor's own code confirms that both sides send identical scripts, environment and flags; that both give the agent identical instructions for all 368 tasks; and that the agent-phase network policy Harbor computes for every task is an allowlist of exactly the host the original side allows. A run that ends in a model-API error counts as 0 on both sides; the original side applies Harbor's error policy with Harbor's own classifier. A timeout is graded on the answer left, as Harbor does. No API errors occurred.
 
 **Settings, both sides:**
 
@@ -144,13 +149,13 @@ Before every run, a check that uses Harbor's own code confirms two things: both 
 
 Order:
 
-1. Pilot on 10 tasks, both sides: original 5/10, Harbor 7/10.
+1. Pilot on 10 tasks, both sides: original 6/10, Harbor 7/10.
 2. Run 1, both sides.
 3. Runs 2 and 3, both sides.
 
-**Errors.** Some agent runs hit the 600 s limit, 13 of 90 on the original side and 9 of 90 on Harbor (Fisher's exact test p = 0.50). They left no answer and score 0 on both sides. There were no other errors.
+**Errors.** Some agent runs hit the 600 s limit, 12 of 90 on the original side and 18 of 90 on Harbor (Fisher's exact test p = 0.32). They are graded on the answer left, and most left none. There were no other errors.
 
-**Reproduce.** Harbor side, from the repository root:
+**Reproduce.** Harbor side, from the repository root (the tasks carry the network allowlist; Harbor adds the host of `ANTHROPIC_BASE_URL`):
 
 ```bash
 cd src/tavernbench && uv run tavernbench --split parity --output-dir ../../datasets/tavernbench-parity && cd ../..
@@ -164,8 +169,11 @@ Original side, in the fork, from `tavernbench/` (the eval tasks generated as abo
 ```bash
 docker build -f harbor_parity/Dockerfile.agent --build-arg CLAUDE_CODE_VERSION=2.1.330 \
   -t tavernbench-agent:2.1.330 harbor_parity
+docker build -t tavernbench-egress:harbor-0.27.0 "$("$(uv tool dir)/harbor/bin/python" -c \
+  'from harbor.environments.docker import EGRESS_CONTROL_SIDECAR_CONTEXT_PATH as p; print(p)')"
 python -m tavernbench.run_agent --set data/eval --harbor-tasks /path/to/datasets/tavernbench \
-  --image tavernbench-agent:2.1.330 --model deepseek-v4.1-flash --jobs 4 --keep-logs \
+  --image tavernbench-agent:2.1.330 --egress-image tavernbench-egress:harbor-0.27.0 \
+  --model deepseek-v4.1-flash --jobs 4 --keep-logs \
   --ids "$(paste -sd, /path/to/parity_ids.txt)" --out answers/run1/answers.jsonl
 ```
 
@@ -175,7 +183,9 @@ Links: [original benchmark](https://github.com/MCG-NJU/AutoTavern) · [fork used
 
 Other checks:
 
-- **Oracle with Harbor:** with Harbor 0.27.0 and Docker on a GitHub-hosted Ubuntu runner, `harbor run -a oracle` gives reward 1 on all 368 `eval` tasks and on all 960 `full` tasks (mean 1.000, no exceptions).
+- **Grading controls with Harbor** ([summary](https://github.com/mingyin1/adapters/blob/parity-results/controls/summary.md)): with Harbor 0.27.0 and Docker on GitHub-hosted Ubuntu runners, after the change to a separate verifier, the oracle gives reward 1 on all 368 `eval` and all 960 `full` tasks. Harbor's `nop` agent gives 0 on all 368 `eval` tasks. A well-formed wrong answer for every task gives 0 on all 368 `eval` and all 960 `full` tasks: for the `value_*` rules the label's lowest-valued option, otherwise another task's reference answer from the same scenario that the scorer marks wrong. No exceptions.
+- **Network canary:** Harbor's oracle, running a probe in the agent phase of a task, reached only `app.ppapi.ai` with `--allow-agent-host app.ppapi.ai` and no host without it. GitHub, Hugging Face, PyPI, Google and others were refused, `/tests` did not exist in the agent's container, and the trial graded in a separate verifier with reward 1.
+- **`harbor lint`:** no findings with the default rules on all tasks of every split (before the change: 368 `shared-verifier` findings on `eval`).
 - **Verifier flow outside Docker:** for all 368 `eval` tasks and all 960 `full` tasks, running `solution/solve.sh` and then `tests/test.sh` gives reward 1. A missing answer file, a file without a JSON object and a deliberately wrong answer each give reward 0, and the reference answer inside a Markdown code fence gives reward 1.
 - **Oracle on the original side:** the unchanged upstream scorer (`python -m tavernbench.score`) gives accuracy 1.000 on the oracle answers of all 368 `eval` tasks and all 960 `full` tasks.
 - **Task format:** the task models of Harbor 0.26.0 and 0.27.0 load all generated tasks of both splits; their names are unique.
@@ -192,7 +202,7 @@ Other checks:
 - **Not included.** The paper's tool-use protocol (`run_tools`, which lets a model try plays in the simulator from a saved state) and the saved states (`states.jsonl.gz`) are not part of this adapter.
 - **`eval` and `full`.** The registered dataset is planned to be the 368-task `eval` split, which is what the paper's results use. The 960-task `full` split is available with `--split full`.
 - **`parity`.** `--split parity` generates the 30-task subset of `eval` used for the parity experiments; see the parity section for how it was chosen. Please publish it under the `parity` tag.
-- **Timeouts.** The agent timeout is 600 s. With `deepseek-v4.1-flash`, about one agent run in eight reached it in the parity runs and scored 0; slower models or agents may need a larger `--timeout-multiplier`.
+- **Timeouts.** The agent timeout is 600 s. With `deepseek-v4.1-flash`, about one agent run in six reached it in the parity runs; slower models or agents may need a larger `--timeout-multiplier`.
 - **Game content.** Card names, card texts and other game data in the prompts are the property of Blizzard Entertainment. The upstream project describes itself as independent, non-commercial research; see its NOTICE.
 
 ## Installation / Prerequisites
