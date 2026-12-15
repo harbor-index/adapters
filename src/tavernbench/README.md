@@ -37,6 +37,7 @@ Each label names one scoring rule:
 - Limits the agent's network to its model's API. The labels and released model answers are public upstream, so the agent phase uses `[agent] network_mode = "allowlist"` with an empty list: Harbor adds the agent's inference host (for Claude Code, the host of `ANTHROPIC_BASE_URL`, else `api.anthropic.com`), and `--allow-agent-host` adds any other host an agent needs. Agent installation runs before the agent phase and keeps public network. With Docker, Harbor enforces the list with its egress-control sidecar; an environment that cannot enforce it rejects the trial instead of running it unrestricted.
 - Verifies with the benchmark's own scoring rules. `tests/score.py` holds `parse` and `score_item` from `tavernbench/tavernbench/score.py` with the same behaviour.
 - Records the graded score (0 to 1) and the parsed answer in `/logs/verifier/score.json` next to the reward.
+- Keeps grader failures out of the score. An answer that is missing, has no JSON object or makes the scoring fail scores 0, as upstream. When the grader itself fails (an unreadable or malformed label, or a score record that cannot be written), `score.py` exits with 2 and `test.sh` writes no reward, so Harbor records the trial as an error (`RewardFileNotFoundError`) and leaves it out of the mean.
 - Includes an oracle that writes an answer built from the label. For the `value_*` rules it picks the option with the highest value.
 - Has no dependencies outside the Python standard library, in the adapter and in the verifier. The task image is `python:3.13-slim` plus the packages command-line agents need for their own installation (curl, git, Node.js, npm, procps), so agent setup does not run `apt` in every trial.
 
@@ -52,7 +53,7 @@ datasets/tavernbench/
 │   ├── solution/
 │   │   └── solve.sh          # writes the reference answer to /app/answer.json
 │   └── tests/
-│       ├── test.sh           # runs score.py and writes /logs/verifier/reward.txt
+│       ├── test.sh           # runs score.py and writes /logs/verifier/reward.txt (none if the grader fails)
 │       ├── score.py          # the benchmark's scoring rules
 │       └── label.json        # the task's label
 ├── r1-001/
@@ -197,6 +198,7 @@ Other checks:
 - **Per-call checks are not applied.** The original scorer zeroes a reply when the API call ended early (`finish_reason` of `length`, `timeout` and similar) or spent more than 4,096 output tokens, reasoning included. These checks belong to a single model call and have no counterpart for a file written by an agent. They matter for the published numbers: in the released answer files they turn 102 otherwise correct answers of one system into failures, and 39 of another. Harbor scores of tool-using agents are therefore not comparable with the paper's table of direct model calls.
 - **Agents can use tools.** The benchmark was designed as one model call with a small output budget. In Harbor an agent may write and run code before answering. The task image has Python and no game simulator.
 - **Public labels.** The labels and the released model answers are public in the upstream repository, and a task's prompt is enough to find its label there. That is why the agent may reach only its model's API during the agent phase (see Adapter Features). Do not widen the allowlist to code hosts or the general web, and keep web tools off where an agent has its own (for Claude Code, `--ak disable_web_search=true`), since a provider-side web search would not pass through the sandbox.
+- **Answer matching inherited from upstream.** The scorer keeps the original's quirks, which matter more for an agent that computes its answer in code than for a single model reply. `value_json` looks the answer's JSON text up among the label's keys, so a position must be a JSON integer: `2.0` is wrong where `2` is right (0 of 48 `eval` tasks accept it). `exact` compares with `==`, so `3.0` matches `3` and `true` matches `1`. `set` iterates over the answer, so the string `"BDF"` counts as `["B", "D", "F"]`. Write positions and indices as JSON integers.
 - **Tolerances.** Labels of simulation-based tasks carry a tolerance for sampling noise, so several options can be correct in a `value_*` task. The verifier applies the label's tolerance as the original scorer does.
 - **Frozen at patch 36.6.3.** The upstream simulator has since moved to 37.0.2. The benchmark's tasks and labels were not recomputed, and this adapter uses them as released.
 - **Not included.** The paper's tool-use protocol (`run_tools`, which lets a model try plays in the simulator from a saved state) and the saved states (`states.jsonl.gz`) are not part of this adapter.
@@ -218,7 +220,7 @@ Other checks:
 - **`Could not download ...`** — clone `https://github.com/MCG-NJU/AutoTavern`, check out `fb61201a557ddd36a411cf44aac51ce4d9b606ce` and pass the checkout with `--source-dir`.
 - **`does not match the pinned TavernBench release`** — the source files differ from the pinned commit. Use that commit; the task set is fixed to it.
 - **`wrote 0 task(s), skipped N existing`** — the output directory already has these tasks. Add `--overwrite` to regenerate them.
-- **Reward 0 for an answer that looks right** — open the trial's `verifier/score.json`. `status` says whether the file was missing or held no JSON object, and `answer` shows what was parsed. Types matter: a position must be a number, not a string.
+- **Reward 0 for an answer that looks right** — open the trial's `verifier/score.json`. `status` says whether the file was missing or held no JSON object, and `answer` shows what was parsed. Types matter: a position must be a JSON integer, not a string or a float such as `2.0` (see Notes & Caveats). A trial with no reward and `RewardFileNotFoundError` means the grader failed; `verifier/test-stdout.txt` has its error.
 
 ## Citation
 

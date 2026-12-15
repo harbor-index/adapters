@@ -7,6 +7,8 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import subprocess
+import sys
 import tempfile
 import tomllib
 import unittest
@@ -105,6 +107,72 @@ class ScoringTests(unittest.TestCase):
         self.assertIsNone(score.parse("I think B."))
         self.assertIsNone(score.parse("{not json}"))
         self.assertEqual(score.score_item(LABELS[0], None), (0, 0.0))
+
+    def test_quirks_inherited_from_upstream(self):
+        """Documented in the README's Notes & Caveats; kept as upstream scores them."""
+        by_id = {label["id"]: label for label in LABELS}
+        # value_json looks up json.dumps(answer): 3.0 is not the key "3".
+        self.assertEqual(score.score_item(by_id["X8-000"], {"answer": 3.0})[0], 0)
+        # exact compares with ==, so 1.0 equals 1 and true equals 1.
+        exact_number = {"id": "X9-000", "scoring": "exact", "answer": 1}
+        self.assertEqual(score.score_item(exact_number, {"answer": 1.0})[0], 1)
+        self.assertEqual(score.score_item(exact_number, {"answer": True})[0], 1)
+        # set iterates over its answer, so the string "BDF" is {"B", "D", "F"}.
+        self.assertEqual(score.score_item(by_id["X2-000"], {"answer": "BDF"})[0], 1)
+
+
+class ExitStatusTests(unittest.TestCase):
+    """score.py exits 0 (correct), 1 (wrong, whatever the answer) or 2 (grader failed);
+    test.sh writes a reward only for 0 and 1."""
+
+    def run_score(self, label_text: str, answer_text: str | None) -> int:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            (tmp / "label.json").write_text(label_text)
+            if answer_text is not None:
+                (tmp / "answer.json").write_text(answer_text)
+            return subprocess.run(
+                [sys.executable, str(TEMPLATE_DIR / "tests" / "score.py"),
+                 "--answer", str(tmp / "answer.json"), "--label", str(tmp / "label.json"),
+                 "--details", str(tmp / "score.json")],
+                capture_output=True, text=True,
+            ).returncode
+
+    def test_answers_exit_0_or_1(self):
+        label = json.dumps(LABELS[4])  # numeric_rel
+        self.assertEqual(self.run_score(label, json.dumps(oracle_answer(LABELS[4]))), 0)
+        self.assertEqual(self.run_score(label, json.dumps(WRONG["X4-000"])), 1)
+        self.assertEqual(self.run_score(label, None), 1)  # no answer file
+        self.assertEqual(self.run_score(label, "no json here"), 1)
+        # An answer that makes the scoring fail is still the answer's fault.
+        self.assertEqual(self.run_score(label, '{"answer": ' + "9" * 5000 + "}"), 1)
+        self.assertEqual(self.run_score(label, '{"answer": 1e999}'), 1)
+
+    def test_grader_failures_exit_2(self):
+        label = json.dumps(LABELS[0])
+        answer = json.dumps(oracle_answer(LABELS[0]))
+        self.assertEqual(self.run_score(label[:-1], answer), 2)  # truncated by one byte
+        self.assertEqual(self.run_score("[]", answer), 2)
+        self.assertEqual(self.run_score(json.dumps({"scoring": "bogus", "answer": 1}), answer), 2)
+        self.assertEqual(self.run_score(json.dumps({"scoring": "value_json", "answer": 1}), answer), 2)
+
+    def test_test_sh_writes_a_reward_only_for_a_score(self):
+        script = (TEMPLATE_DIR / "tests" / "test.sh").read_text()
+        for exit_status, reward in ((0, "1"), (1, "0"), (2, None), (127, None)):
+            with self.subTest(exit_status=exit_status), tempfile.TemporaryDirectory() as tmp:
+                tmp = Path(tmp)
+                fake = tmp / "fake_score.py"
+                fake.write_text(f"import sys\nsys.exit({exit_status})\n")
+                body = script.replace("/logs/verifier", str(tmp / "verifier"))
+                body = body.replace("python3 /tests/score.py", f"{sys.executable} {fake}")
+                run = subprocess.run(["bash", "-c", body], capture_output=True, text=True)
+                reward_file = tmp / "verifier" / "reward.txt"
+                if reward is None:
+                    self.assertFalse(reward_file.exists())
+                    self.assertNotEqual(run.returncode, 0)
+                else:
+                    self.assertEqual(reward_file.read_text().strip(), reward)
+                    self.assertEqual(run.returncode, 0)
 
 
 class AdapterTests(unittest.TestCase):
