@@ -14,6 +14,8 @@ with its Claude Code session UUID and SHA-256 hashes of the receipt and metrics.
 For an authorized scoring-only recovery, keep the unchanged per-task generation
 receipt, fresh evaluator metrics and recovery/ evidence together. Pin the SHA-256
 of the authorization and the evaluator's startup receipt before judging.
+Both splits accept up to three paired rounds. Repeated pilots require the same
+identity and resource evidence as parity, but remain diagnostic.
 """
 
 import argparse
@@ -795,8 +797,8 @@ def summarize(
     if split not in ("pilot", "parity"):
         raise ValueError("Expected pilot or parity split")
     count = len(original_dirs)
-    if count != len(harbor_dirs) or not 1 <= count <= (1 if split == "pilot" else 3):
-        raise ValueError("Expected paired runs: one per side for pilot, one to three for parity")
+    if count != len(harbor_dirs) or not 1 <= count <= 3:
+        raise ValueError("Expected paired runs: one to three rounds on both sides")
     roots = [path.resolve() for path in (*original_dirs, *harbor_dirs)]
     if len(set(roots)) != len(roots):
         raise ValueError("A run directory cannot be reused")
@@ -813,7 +815,8 @@ def summarize(
                 manifest,
                 generation,
                 ids_seen,
-                formal=split == "parity",
+                # A repeated pilot needs verifiable trial identities across all rounds.
+                formal=split == "parity" or count > 1,
                 round_number=round_number,
                 native_recovery_pins=native_recovery_pins,
                 harbor_recovery_pins=harbor_recovery_pins,
@@ -871,6 +874,8 @@ def summarize(
     mse = fmean(task["score"]["harbor_minus_original"] ** 2 for task in task_results.values())
     stops, breakdown = termination_diagnostics(runs, task_results)
     coverage, warnings = grading_coverage(runs)
+    if split == "pilot" and count > 1:
+        warnings.append("Repeated pilot results are diagnostic. Formal parity remains unverified.")
     if resumed:
         warnings.append(
             "Harbor used a separate verifier trial for an unscored build. "

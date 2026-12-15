@@ -21,7 +21,7 @@ Three different selections are available.
 | Generator option | L1 / L2 / L3 | Purpose |
 | --- | --- | --- |
 | `--split references` | 1 / 1 / 1 | Replay public candidates with the oracle agent. This replaces the initial draft's three-site pilot selector. |
-| `--split pilot` | 2 / 2 / 1 | The first five pairs of round one. Inspect cost, transport and scoring before continuing. |
+| `--split pilot` | 2 / 2 / 1 | The same five paired projects in each pilot round. Inspect cost, transport and scoring before continuing. |
 | `--split parity` | 5 / 4 / 1 | Complete round one with the remaining five pairs. Run all ten projects twice more on both sides. |
 
 The original 19-project pool was frozen before evaluation. L1 supplied the ten lowest hash ranks. L2 and L3 were each sorted by scored case count, workflow count, prototype count and task ID, then divided into three equal groups. The two lowest ranks per group entered for L2, and the lowest entered for L3. The rank is the SHA-256 of the UTF-8 string `vision2web-parity-v1|20261120|<level>/<task>`.
@@ -269,6 +269,23 @@ done < jobs/pilot-tasks.txt
 uv run python tools/parity_summary.py --split pilot \
   --original jobs/native-1 --harbor jobs/harbor-1
 ```
+
+### Repeated pilot
+
+The local pilot uses the first five project IDs for all three rounds. Each side covers 26 prototypes and 41 scored GUI cases per round. This gives 15 pairs across five distinct projects. Keep a separate directory for each side and round. Preserve the original attempts, including genuine timeouts and deployment failures. Record technical interruptions separately and keep missing scores out of the summary. A restored diagnostic session with an added continuation message cannot fill an independent trial slot.
+
+Once both sides have completed the same rounds, supply their directories in order. For two rounds, omit the final pair of arguments.
+
+```bash
+uv run python tools/parity_summary.py --split pilot \
+  --original jobs/pilot/native-1 --harbor jobs/pilot/harbor-1 \
+  --original jobs/pilot/native-2 --harbor jobs/pilot/harbor-2 \
+  --original jobs/pilot/native-3 --harbor jobs/pilot/harbor-3
+```
+
+Repeated pilots require the same run identity and resource evidence as the larger comparison. Inspect the returned model revision for every response before admitting a run. A shared request alias alone cannot establish version alignment. The summary reports per-round scores, sample SEM and range overlap. It always leaves `formal_range_match` unset for the pilot.
+
+### Ten-project comparison
 
 Follow the [required order](https://github.com/harbor-index/adapters/blob/14a4abbc33abcbb2eb39609e03a99eeff6565a9c/docs/adapters.mdx#L391-L408). After checking the five pilot pairs, generate `--split parity` in a fresh directory. Update the task path in the example and use `--split parity` on the native side. For round one, select only `[key for key in rows if key not in plan["pilot_ids"]]` and add these five results to the pilot results on each side.
 

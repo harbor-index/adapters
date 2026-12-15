@@ -446,6 +446,59 @@ def test_formal_pooling_run_ranges_and_task_mse(tmp_path, manifest):
     }
 
 
+def test_three_pilot_rounds_pool_only_the_selected_ids_and_remain_diagnostic(tmp_path, manifest):
+    tasks = [t for t in manifest["tasks"] if t["id"] in manifest["pilot_ids"]]
+    originals = [
+        write_run(tmp_path / f"o{i}", "original", tasks, score, per_task=True)
+        for i, score in enumerate((0.25, 0.5, 0.75))
+    ]
+    harbors = [write_run(tmp_path / f"h{i}", "harbor", tasks, 0.25) for i in range(3)]
+    report = summary.summarize("pilot", originals, harbors, manifest)
+    assert report["runs_per_side"] == 3
+    assert report["tasks_per_run"] == len(tasks)
+    assert set(report["tasks"]) == set(manifest["pilot_ids"])
+    assert report["overall"]["original"]["runs"] == pytest.approx([0.5, 2 / 3, 5 / 6])
+    assert report["overall"]["original"]["sem"] == pytest.approx(1 / (6 * 3**0.5))
+    assert report["overall"]["harbor"]["sem"] == 0
+    assert report["overall"]["ranges_overlap"] is True
+    assert report["formal_range_match"] is None
+    assert any("diagnostic" in msg for msg in report["warnings"])
+    for n, m in [(0, 0), (2, 1), (3, 2), (4, 4)]:
+        with pytest.raises(ValueError, match="Expected paired runs"):
+            summary.summarize("pilot", (originals * 2)[:n], (harbors * 2)[:m], manifest)
+
+
+@pytest.mark.parametrize("defect", ["native_id", "harbor_id", "missing_task", "legacy", "limits"])
+def test_repeated_pilot_requires_independent_complete_rounds(tmp_path, manifest, defect):
+    tasks = [t for t in manifest["tasks"] if t["id"] in manifest["pilot_ids"]]
+    originals = [
+        write_run(tmp_path / f"o{i}", "original", tasks, 0.5, per_task=True) for i in range(2)
+    ]
+    harbors = [write_run(tmp_path / f"h{i}", "harbor", tasks, 0.5) for i in range(2)]
+    valid = summary.summarize("pilot", originals, harbors, manifest)
+    assert valid["formal_range_match"] is None
+    with pytest.raises(ValueError, match="cannot be reused"):
+        summary.summarize("pilot", originals, harbors[:1] * 2, manifest)
+    task_id = "webpage/one"
+    metrics = Path("metrics") / task_id
+    trial = Path("webpage-one")
+    if defect == "native_id":
+        prior = summary.read_json(originals[0] / metrics / "run.json")["run_id"]
+        for name in ("run.json", "metrics.json"):
+            edit(originals[1] / metrics / name, run_id=prior)
+    elif defect == "harbor_id":
+        prior = summary.read_json(harbors[0] / trial / "result.json")["id"]
+        edit(harbors[1] / trial / "result.json", id=prior.upper())
+    elif defect == "missing_task":
+        (originals[1] / metrics / "metrics.json").unlink()
+    elif defect == "legacy":
+        write_session(legacy_task(originals[1], task_id), task_id)
+    else:
+        (harbors[0] / trial / "task.toml").unlink()
+    with pytest.raises(ValueError):
+        summary.summarize("pilot", originals, harbors, manifest)
+
+
 def test_pilot_has_no_formal_match_and_keeps_real_deployment_failure(tmp_path, manifest):
     tasks = [t for t in manifest["tasks"] if t["id"] in manifest["pilot_ids"]]
     original = write_run(tmp_path / "o", "original", tasks, 1)
@@ -854,27 +907,32 @@ def test_reference_and_oracle_are_excluded_from_parity(tmp_path, manifest):
         summary.summarize("parity", [original], [harbor], manifest)
 
 
-@pytest.mark.parametrize(("split", "count"), [("pilot", 5), ("parity", 10)])
-def test_cli_uses_packaged_manifest(tmp_path, split, count):
+@pytest.mark.parametrize(
+    ("split", "count", "rounds"), [("pilot", 5, 1), ("pilot", 5, 3), ("parity", 10, 1)]
+)
+def test_cli_uses_packaged_manifest(tmp_path, split, count, rounds):
     manifest = json.loads(summary.MANIFEST.read_text())
     tasks = manifest["tasks"]
     if split == "pilot":
         tasks = [row for row in tasks if row["id"] in manifest["pilot_ids"]]
-    original = write_run(tmp_path / "native", "original", tasks, 1)
-    harbor = write_run(tmp_path / "harbor", "harbor", tasks, 1)
-    result = subprocess.run(
-        [sys.executable, SCRIPT, "--split", split, "--original", original, "--harbor", harbor],
-        check=True,
-        capture_output=True,
-        text=True,
-    )
+    args = [sys.executable, SCRIPT, "--split", split]
+    for i in range(rounds):
+        original = write_run(tmp_path / f"native-{i}", "original", tasks, 1)
+        harbor = write_run(tmp_path / f"harbor-{i}", "harbor", tasks, 1)
+        args.extend(["--original", original, "--harbor", harbor])
+    result = subprocess.run(args, check=True, capture_output=True, text=True)
     report = json.loads(result.stdout)
     assert len(report["tasks"]) == count
-    assert report["overall"]["original"]["runs"] == report["overall"]["harbor"]["runs"] == [1]
+    assert report["runs_per_side"] == rounds
+    for side in ("original", "harbor"):
+        assert report["overall"][side]["runs"] == [1] * rounds
     assert report["formal_range_match"] is None
     if split == "parity":
         assert sum(row["prototypes"] for row in report["levels"].values()) == 47
         assert sum(row["functional_cases"] for row in report["levels"].values()) == 56
+    else:
+        assert sum(row["prototypes"] for row in report["levels"].values()) == 26
+        assert sum(row["functional_cases"] for row in report["levels"].values()) == 41
 
 
 @pytest.mark.parametrize("missing", ["native_batch", "native_task", "harbor_task"])

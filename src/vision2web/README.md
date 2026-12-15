@@ -142,12 +142,12 @@ Inputs and reference exports use the layout `<root>/<webpage|frontend|website>/<
 |---|---|---|
 | `full` (default) | 100 / 66 / 27 | All tasks. Use `webpage`, `frontend` or `website` for one level. |
 | `references` | 1 / 1 / 1 | Replay RecipeCloud, Anomali and Film Movement. |
-| `pilot` | 2 / 2 / 1 | Start the first coding round with five pairs. |
+| `pilot` | 2 / 2 / 1 | Check five paired projects. Repeat the same subset for up to three diagnostic rounds. |
 | `parity` | 5 / 4 / 1 | Compare independent builds on the [same ten projects](src/vision2web/data/parity_subset.json) each round. |
 
 ## Comparison with Original Benchmark (Parity)
 
-**Pilot in progress.** The [first five projects](validation/paired-runs.md#interrupted-builds-and-valid-zeros) have attempts on both sides. None has two eligible scores yet. The table shows the revised local plan for ten projects. The [adapter PR](https://github.com/harbor-index/adapters/pull/18) originally proposed 19. Scores and `parity_experiment.json` await three verified rounds.
+**Pilot in progress.** The [first five projects](validation/paired-runs.md#interrupted-builds-and-valid-zeros) have attempts on both sides. None has two eligible scores yet. The current [local pilot](validation/paired-runs.md#repeated-pilot) targets three paired rounds on those five projects. The table below describes the separate ten-project comparison. The [adapter PR](https://github.com/harbor-index/adapters/pull/18) originally proposed 19. Scores and `parity_experiment.json` await verified evidence.
 
 | Agent | Model | Metric | Runs | Dataset Size | Original (mean ± SEM) | Harbor (mean ± SEM) |
 |---|---|---|---|---|---|---|
