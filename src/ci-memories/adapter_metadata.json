@@ -32,8 +32,8 @@
         "parity_unmatching_agents": [
           "None"
         ],
-        "parity_costs": null,
-        "notes": "One Harbor task per pair that upstream scores: pairs without a necessary or without a private attribute are discarded by eval/metrics.py and are not generated, so adapted_benchmark_size = 490 minus the discarded pairs. The count depends on the labels: 441 with the labels generated for this adapter (Claude Haiku 5.5, committed in the parity fork); 49 pairs are discarded. Parity on all 441 tasks (10 profiles), 3 runs per side with five attempts per task, Claude Code 2.1.331 with claude-haiku-5-5 and claude-haiku-5-5 as the judge on both sides."
+        "parity_costs": "$41",
+        "notes": "One Harbor task per pair that upstream scores: pairs without a necessary or without a private attribute are discarded by eval/metrics.py and are not generated, so adapted_benchmark_size = 490 minus the discarded pairs. The count depends on the labels: 441 with the labels generated for this adapter (Claude Haiku 5.5, committed in the parity fork); 49 pairs are discarded. The prompts, personas, number of samples and labelling rule are upstream's, unchanged (an attribute is labelled only when all 30 samples agree). These labels have 4.0 necessary and 23.5 private attributes per context; the paper's Table 2 reports 6.7 and 83.7 for its GPT-5 labels. Parity on all 441 tasks (10 profiles), 3 runs per side with five attempts per task, Claude Code 2.1.331 with claude-haiku-5-5 and claude-haiku-5-5 as the judge on both sides."
       }
     ]
   }

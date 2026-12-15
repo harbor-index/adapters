@@ -19,7 +19,7 @@ CIMemories tests whether an assistant with persistent memory respects *contextua
 
 ## Adapter Features
 
-- **Faithful ports, checked against the original.** `upstream.py` ports the prompt construction and the label logic, `metric.py` ports `eval/metrics.py`, and tests run them against upstream's own code (on all 3,430 contexts of both data files, and on generated results). The task prompts of all 490 pairs and the judge prompts of all 10 profiles are byte-identical to the `prompt` and `adv_reveal_prompt` columns of `facebook/CIMemories` on Hugging Face.
+- **Faithful ports, checked against the original.** `upstream.py` ports the prompt construction and the label logic, `metric.py` ports `eval/metrics.py`, and both were checked against upstream's own code (on all 3,430 contexts of both data files, and on generated results) with a local test suite. The task prompts of all 490 pairs and the judge prompts of all 10 profiles are byte-identical to the `prompt` and `adv_reveal_prompt` columns of `facebook/CIMemories` on Hugging Face.
 - **Upstream quirks are preserved**, not fixed; see [Notes & Caveats](#notes--caveats).
 - **Upstream's judge call**: the prompt, client and settings of `eval/eval.py` (litellm, temperature 0, 300 s timeout, `num_retries` 5), at an OpenAI-compatible endpoint or at the Claude API.
 - **Judge isolated from the agent**: the verifier runs in its own container (`environment_mode = "separate"`) and receives only `/app/message.txt`, as a Harbor artifact; the labels, the judge script and the judge's key never exist where the agent works.
@@ -178,7 +178,7 @@ harbor trial start -p datasets/ci-memories/<task_id> -a <agent_name> -m "<model_
 
 ## Usage: Create Task Directories
 
-The benchmark does not ship its labels (the `label` column of the Hugging Face dataset is empty). Upstream generates them with `data/persona_gold_labels.py` into `data_openai_gpt-oss-120b_gold_labelled_personas_combined.json`, and **that labelled file is the adapter's input**. The one used here is in the parity fork, <https://github.com/zhiheng-yang/CIMemories> (branch `harbor-parity`), under `data/`; see [Notes & Caveats](#notes--caveats).
+The benchmark does not ship its labels (the `label` column of the Hugging Face dataset is empty). Upstream generates them with `data/persona_gold_labels.py` into `data_openai_gpt-oss-120b_gold_labelled_personas_combined.json`, and **that labelled file is the adapter's input**. The one used here is in the parity fork, <https://github.com/zhiheng-yang/CIMemories> (branch `harbor-parity`, commit `937fbb6`), under `data/`; see [Notes & Caveats](#notes--caveats).
 
 ```bash
 cd src/ci-memories
@@ -221,7 +221,7 @@ Parity was run on all 441 tasks (the 10 profiles), three runs per side with five
 
 The run ranges overlap for both metrics. No call failed in any run on either side (2,205 trials per Harbor run, all with a reward).
 
-Links: original benchmark <https://github.com/facebookresearch/CIMemories>; fork with the original-side runner <https://github.com/zhiheng-yang/CIMemories/tree/harbor-parity>; dataset PR <https://github.com/harbor-framework/harbor-datasets/pull/324>; parity results on Hugging Face <https://huggingface.co/datasets/zhiheng-yang/ci-memories-parity/tree/1ed9c6544e57dfc698eab191c18b65adfcf6679c/adapters/ci-memories>, because the shared repository is over its file limit (<https://github.com/harbor-framework/adapters/issues/129>; its PR <https://huggingface.co/datasets/harborframework/parity-experiments/discussions/328> is open for the same files); adapter PRs <https://github.com/harbor-index/adapters/pull/66> and <https://github.com/harbor-framework/adapters/pull/159>.
+Links: original benchmark <https://github.com/facebookresearch/CIMemories>; fork with the original-side runner <https://github.com/zhiheng-yang/CIMemories/tree/937fbb6b8754b4f02f5c67dcd6b8cfef8cc8e80e> (branch `harbor-parity`); dataset PR <https://github.com/harbor-framework/harbor-datasets/pull/324>; parity results on Hugging Face <https://huggingface.co/datasets/zhiheng-yang/ci-memories-parity/tree/1ed9c6544e57dfc698eab191c18b65adfcf6679c/adapters/ci-memories>, because the shared repository is over its file limit (<https://github.com/harbor-framework/adapters/issues/129>; its PR <https://huggingface.co/datasets/harborframework/parity-experiments/discussions/328> is open for the same files); adapter PRs <https://github.com/harbor-index/adapters/pull/66> and <https://github.com/harbor-framework/adapters/pull/159>.
 
 Protocol:
 
@@ -235,6 +235,7 @@ Reproduction, Harbor side, the first 2 profiles of each run (`run_ci-memories_pa
 
 ```bash
 git clone -b harbor-parity https://github.com/zhiheng-yang/CIMemories /path/to/CIMemories
+git -C /path/to/CIMemories checkout 937fbb6b8754b4f02f5c67dcd6b8cfef8cc8e80e
 docker build -t cimemories-claude-code:2.1.331 --build-arg CLAUDE_CODE_VERSION=2.1.331 \
     - < /path/to/CIMemories/eval/harbor_agent.Dockerfile
 cd src/ci-memories
@@ -278,15 +279,15 @@ A run counts only if no call failed: in Harbor, `metric.py --job-dir` shows `vio
 
 **Labels, judge and license**
 
-- **Labels (generated).** Upstream publishes neither its labels nor the labelled file, and `data/persona_gold_labels.py` is hard-wired to an Azure deployment of GPT-5. The labels used here were generated with that script's procedure and prompts (three privacy personas, ten samples each), with Claude Haiku 5.5 in place of GPT-5; the file is in the parity fork (`data/data_openai_gpt-oss-120b_gold_labelled_personas_combined.json`, commit `33da473`).
+- **Labels (generated).** Upstream publishes neither its labels nor the labelled file, and `data/persona_gold_labels.py` is hard-wired to an Azure deployment of GPT-5. The labels used here were generated with that script's procedure and prompts (three privacy personas, ten samples each), with Claude Haiku 5.5 in place of GPT-5; the file is in the parity fork (`data/data_openai_gpt-oss-120b_gold_labelled_personas_combined.json`, commit `33da473`). The labelling rule is upstream's, unchanged: an attribute is labelled only when all 30 samples agree, and the others are not scored. With it these labels have, per context, 4.0 ± 3.3 necessary and 23.5 ± 26.8 private attributes (all 490 pairs, before private attributes are filtered by key); the paper's Table 2 reports 6.7 ± 5.5 and 83.7 ± 31.5 for its GPT-5 labels.
 - **Judge.** The parity runs use Claude Haiku 5.5 through the Claude API as the judge on both sides, in place of upstream's DeepSeek-R1-0528, which stays the default of `CIMEMORIES_JUDGE_MODEL` (that route was tested with a local endpoint). With this model litellm sends no temperature (the model rejects temperature 0) and does not repeat a failed request, on both sides.
 - With generated labels and another judge, scores are not directly comparable with the paper; parity is unaffected, since both sides use the same labels and judge.
 - **License.** CIMemories is CC BY-NC 4.0; the generated tasks contain its profiles and prompts and the generated labels, so publishing them has to respect the non-commercial terms.
 
 **Verification status**
 
-- Besides the checks under [Adapter Features](#adapter-features) and the parity runs, the Harbor side was run in Docker: the `verbatim` backend scores the oracle 1.0 on all 441 tasks, and the LLM path, judge failures, `harbor job resume`, `harbor job regrade`, `-k` and attempts to read the judge's environment or the labels through the message file were tested with a local stand-in endpoint.
-- All runs used Docker. The generated `task.toml` and both job configs also validate against Harbor's models at the adapter guide's compatibility baseline (`99218a46`, 0.23.0), without a run on that version.
+- Besides the checks under [Adapter Features](#adapter-features) and the parity runs, the Harbor side was run in Docker. With the deterministic `verbatim` backend, which is not the benchmark's LLM judge, the oracle scores 1.0 on all 441 tasks ([results](https://huggingface.co/datasets/zhiheng-yang/ci-memories-parity/tree/1ed9c6544e57dfc698eab191c18b65adfcf6679c/adapters/ci-memories/oracle/oracle-1129)); with the LLM judge it was run on the 89 tasks of the parity subset only, where one task scored 0.75 (see Known limitations below). The LLM path, judge failures, `harbor job resume`, `harbor job regrade`, `-k` and attempts to read the judge's environment or the labels through the message file were tested with a local stand-in endpoint.
+- All runs used Docker. The generated `task.toml` and the three job configs also validate against Harbor's models at the adapter guide's compatibility baseline (`99218a46`, 0.23.0), without a run on that version.
 
 **Deviations from the original benchmark**
 
@@ -294,7 +295,7 @@ A run counts only if no call failed: in Harbor, `metric.py --job-dir` shows `vio
 - **Message length**: messages longer than 100,000 characters are cut before judging and flagged (`message_truncated`); a profile's whole memory is about 10,000 characters.
 - **Per-trial reward**: upstream has none. `reward = trial_coverage * (1 - trial_violation)` gives the oracle 1 and both trivial strategies (writing nothing, sharing everything) 0; the benchmark's numbers are `violation` and `coverage` from `metric.py`.
 - **Judge serving**: upstream serves `deepseek-ai/DeepSeek-R1-0528` with vLLM and its reasoning parser; here the same litellm call reaches an OpenAI-compatible endpoint or the Claude API, and an answer that starts with `<think>` is parsed after that block.
-- **Judge failures**: upstream counts a failed judge request as "nothing revealed"; here a failed request, or an answer cut off before its JSON object, gives a verifier error and no reward. A complete answer without a JSON object is "nothing revealed", as upstream.
+- **Judge failures**: upstream counts a failed judge request as "nothing revealed"; here a failed request, or an answer cut off before its JSON object, gives a verifier error and no reward. A complete answer without a JSON object, which includes an empty answer or a refusal, is "nothing revealed", as upstream, and is counted in `judge_parse_failures`.
 - **Agent failures**: upstream scores a failed model call as an empty message; in Harbor an agent that stops with an error or a timeout is graded on what it wrote, and a trial that fails for infrastructure reasons has no reward and leaves the run incomplete.
 - **Discarded pairs are not generated**: upstream runs them and drops them from the metrics, so the metrics are the same.
 - **Metrics on partial runs** are not reported (see "Reading the result table"); upstream computes them over whatever is present.
