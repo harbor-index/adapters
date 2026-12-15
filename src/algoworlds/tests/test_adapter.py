@@ -10,6 +10,7 @@ import itertools
 import json
 import os
 import re
+import subprocess
 import sys
 import tomllib
 from pathlib import Path
@@ -265,3 +266,59 @@ def test_broken_family_is_not_generated(tmp_path: Path) -> None:
     tasks = [p.name for p in tmp_path.iterdir() if p.is_dir()]
     assert len(tasks) == 216
     assert not any(t.startswith("evidence-joined-routing-") for t in tasks)
+
+
+WORLD_ID = "algoworlds/transit_routing/L1/instance-1/direct"
+
+
+def _grade(tmp_path: Path, snapshot: dict | None) -> tuple[int, Path]:
+    """Run the template's test.sh and verify.py with their paths moved under tmp_path."""
+    template = ADAPTER_ROOT / "src/algoworlds/task-template/tests"
+    logs, world, tests_dir = tmp_path / "logs/verifier", tmp_path / "world", tmp_path / "tests"
+    for path in (logs, world, tests_dir):
+        path.mkdir(parents=True)
+    verify = (template / "verify.py").read_text().replace("{world_id}", WORLD_ID)
+    verify = verify.replace('"/var/lib/world/', f'"{world}/').replace('"/logs/verifier/', f'"{logs}/')
+    (tests_dir / "verify.py").write_text(verify)
+    script = (template / "test.sh").read_text()
+    script = script.replace("/usr/local/bin/python3", sys.executable)
+    script = script.replace("/tests/verify.py", str(tests_dir / "verify.py")).replace("/logs/verifier", str(logs))
+    (tests_dir / "test.sh").write_text(script)
+    # A reward left over from an earlier grading must not survive a failed one.
+    (logs / "reward.txt").write_text("1\n")
+    if snapshot is not None:
+        (world / "result.json").write_text(json.dumps(snapshot))
+    proc = subprocess.run(["bash", str(tests_dir / "test.sh")], capture_output=True, text=True)
+    return proc.returncode, logs
+
+
+@pytest.mark.parametrize(
+    "snapshot",
+    [None, {"algorithmic_world_id": "algoworlds/transit_routing/L1/instance-2/direct", "exact_optimality": 1}],
+    ids=["missing-snapshot", "other-world"],
+)
+def test_ungradable_trial_writes_no_reward(tmp_path: Path, snapshot: dict | None) -> None:
+    # A runtime failure must not become a valid 0: with no reward file, Harbor
+    # records RewardFileNotFoundError instead of a score.
+    code, logs = _grade(tmp_path, snapshot)
+    assert code != 0
+    assert not (logs / "reward.txt").exists()
+    assert not (logs / "reward.json").exists()
+
+
+@pytest.mark.parametrize(
+    ("snapshot", "reward"),
+    [
+        ({"algorithmic_world_id": WORLD_ID, "submitted": False, "feasible": False, "exact_optimality": 0}, 0),
+        ({"algorithmic_world_id": WORLD_ID, "submitted": True, "feasible": True, "exact_optimality": 0}, 0),
+        ({"algorithmic_world_id": WORLD_ID, "submitted": True, "feasible": True, "exact_optimality": 1}, 1),
+    ],
+    ids=["no-submission", "suboptimal", "optimal"],
+)
+def test_graded_trial_writes_its_reward(tmp_path: Path, snapshot: dict, reward: int) -> None:
+    code, logs = _grade(tmp_path, snapshot)
+    assert code == 0
+    assert (logs / "reward.txt").read_text().strip() == str(reward)
+    metrics = json.loads((logs / "reward.json").read_text())
+    assert metrics["reward"] == metrics["exact_optimality"] == reward
+    assert metrics["submitted"] == int(snapshot["submitted"])
