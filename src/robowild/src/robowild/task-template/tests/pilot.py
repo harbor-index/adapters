@@ -1,0 +1,255 @@
+"""Single-host trusted manual session and data-only RoboWild replay."""
+
+import argparse
+import json
+import math
+import os
+import re
+from pathlib import Path
+import subprocess
+import sys
+import time
+
+DEFAULT_SPEC = dict(task="01-01", robot="Dexmate", mode="joint_position", seed=0, version=1)
+DEFAULT_LIMIT = 100
+ROBOT_LAYOUTS = {
+    "Dexmate": ("joint_position", 25),
+    "Aloha": ("joint_position", 17),
+    "franka_mobile": ("joint_position", 12),
+    # Default harness hand_control is synergy+fingers: 99 body keyframe values
+    # plus a closure and seven offsets for each Dex3 hand.
+    "G1Dex3": ("bfm", 115),
+}
+SETUP_PATH = Path(__file__).with_name("setup.json")
+
+
+def load_setup(path=SETUP_PATH):
+    """Load task identity and API budget from the trusted adjacent setup file."""
+    if not path.is_file():
+        return DEFAULT_SPEC.copy(), DEFAULT_LIMIT
+    setup = json.loads(path.read_text())
+    if not isinstance(setup, dict):
+        raise ValueError("Expected setup.json to contain an object")
+    task = setup.get("task")
+    robot_type = setup.get("robot")
+    limit = setup.get("limit")
+    if not isinstance(task, str) or not re.fullmatch(r"\d{2}-\d{2}", task):
+        raise ValueError("setup.json task must be a RoboWild task ID such as 27-05")
+    if robot_type not in ROBOT_LAYOUTS:
+        raise ValueError(f"Unsupported RoboWild robot type {robot_type!r}")
+    if type(limit) is not int or limit < 1:
+        raise ValueError("setup.json limit must be a positive integer")
+    mode, _ = ROBOT_LAYOUTS[robot_type]
+    return ({**DEFAULT_SPEC, "task": task, "robot": robot_type, "mode": mode}, limit)
+
+
+SPEC, LIMIT = load_setup()
+
+
+def save(path, data):
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(data, allow_nan=False, indent=2))
+    tmp.replace(path)
+
+
+def validate(data, spec=SPEC, limit=LIMIT):
+    if not isinstance(data, dict) or data.get("spec") != spec:
+        raise ValueError("Wrong trajectory identity or seed")
+    batches = data.get("batches")
+    if not isinstance(batches, list) or not 1 <= len(batches) <= limit:
+        raise ValueError(f"Expected 1–{limit} step batches")
+    robot_type = spec.get("robot")
+    if robot_type not in ROBOT_LAYOUTS:
+        raise ValueError(f"Unsupported RoboWild robot type {robot_type!r}")
+    mode, width = ROBOT_LAYOUTS[robot_type]
+    if spec.get("mode") != mode:
+        raise ValueError(f"{robot_type} trajectories require {mode} control mode")
+    for batch in batches:
+        if not isinstance(batch, list) or not batch:
+            raise ValueError("Missing actions")
+        for row in batch:
+            if not isinstance(row, list) or len(row) != width:
+                raise ValueError(f"Expected {width} columns for {robot_type} {mode}")
+            if not all(type(x) in (int, float) and math.isfinite(x) for x in row):
+                raise ValueError("Expected finite numeric actions")
+    return batches
+
+
+def execute(robot, batch):
+    result = robot.step(actions=batch)
+    if result["execution_status"] != "completed" or result["executed_steps"] != len(
+        batch
+    ):
+        raise RuntimeError(
+            f"Incomplete motion. Executed {result['executed_steps']}/{len(batch)} "
+            f"actions ({result['execution_status']}). Discard this attempt and reset."
+        )
+    return result
+
+
+def record(robot, root):
+    # Only the human recording mode consumes requests. Replay never reads these.
+    data = {"spec": SPEC, "batches": []}
+    (root / "workspace.txt").write_text(str(Path.cwd()))
+    save(root / "scene.json", robot.get_scene_state())
+    request = root / "next.json"
+    while True:
+        while not request.exists():
+            time.sleep(0.2)
+        command = json.loads(request.read_text())
+        request.unlink()
+        tool = command["tool"]
+        if tool == "done":
+            validate(data)
+            break
+        if tool == "step":
+            batch = command["actions"]
+            validate({"spec": SPEC, "batches": [*data["batches"], batch]})
+            result = execute(robot, batch)
+            data["batches"].append(batch)
+            save(root / "trajectory.json", data)
+        elif tool in ("get_scene_state", "plan_motion", "solve_ik"):
+            result = getattr(robot, tool)(**command.get("args", {}))
+        else:
+            raise ValueError("Unsupported recording command")
+        save(root / "response.json", result)
+
+
+def worker(robot, root, mode):
+    if mode == "smoke":
+        from PIL import Image
+
+        scene = robot.get_scene_state()
+        for phase in ("before", "after"):
+            if phase == "after":
+                scene = execute(robot, [scene["hold_action"]])["scene_state"]
+            if not scene["images"]:
+                raise RuntimeError("No RGB frames")
+            for index, frame in enumerate(scene["images"]):
+                with Image.open(frame["path"]) as im:
+                    im = im.convert("RGB")
+                    if im.size != (frame["width"], frame["height"]) or not any(
+                        hi > lo for lo, hi in im.getextrema()
+                    ):
+                        raise RuntimeError(f"Invalid camera frame: {frame['name']}")
+                    im.save(root / f"{phase}-{index}.png")
+                    print(phase, frame["name"], im.size, flush=True)
+    elif mode == "record":
+        record(robot, root)
+    else:
+        for batch in validate(json.loads((root / "trajectory.json").read_text())):
+            execute(robot, batch)
+    # The command backend may close its connection as it processes done().
+    # Record only that all motion was acknowledged. The caller separately
+    # requires a completed, evaluated job in the native report.
+    (root / "finished").touch()
+    robot.done()
+
+
+def score(report, task_id=SPEC["task"]):
+    counts = report["job_counts"]
+    rates = report["task_success_rates"]
+    if (
+        report["environment"] != "robowild"
+        or report["ledger_status"] != "completed"
+        or counts["total"] != 1
+        or counts["by_status"]["completed"] != 1
+        or counts["evaluated"] != 1
+        or set(rates) != {task_id}
+    ):
+        raise ValueError(f"No completed, evaluated {task_id} trial")
+    row = rates[task_id]
+    result = row["successful"]
+    if (
+        row["jobs"] != 1
+        or row["evaluated"] != 1
+        or type(result) is not int
+        or result not in (0, 1)
+        or counts["successful"] != result
+    ):
+        raise ValueError("Inconsistent RoboWild report")
+    return result
+
+
+def launch(mode, root, trajectory):
+    checkout = Path(os.environ["ROBOWILD_CHECKOUT"]).resolve()
+    assets = Path(os.environ["ASSETS_DIR"]).resolve()
+    curobo = Path(os.environ["CUROBO_SOURCE"]).resolve()
+    for path in (
+        checkout / "robowild-harness",
+        assets / f"scenes/scene{SPEC['task'][:2]}/scene_split.yaml",
+        curobo,
+    ):
+        if not path.exists():
+            raise FileNotFoundError(path)
+    root.mkdir(mode=0o700, parents=True, exist_ok=False)
+    if mode == "replay":
+        data = json.loads(trajectory.read_text())
+        save(root / "trajectory.json", {"spec": SPEC, "batches": validate(data)})
+    command = [sys.executable, str(Path(__file__).resolve()), "worker", str(root), mode]
+    save(root / "agent.json", {"backend": "command", "command": command})
+    opts = dict(
+        robot_type=SPEC["robot"],
+        control_mode=SPEC["mode"],
+        assets_dir=str(assets),
+        curobo_source=str(curobo),
+        call_limit=LIMIT,
+    )
+    output = root / "evaluation"
+    subprocess.run(
+        [
+            "robowild-harness",
+            "eval",
+            "--environment",
+            "robowild",
+            "--environment-checkout",
+            str(checkout),
+            "--tasks",
+            SPEC["task"],
+            "--assignment-options",
+            json.dumps(opts),
+            "--agent",
+            str(root / "agent.json"),
+            "--worker-python",
+            os.environ.get("WORKER_PYTHON", sys.executable),
+            "--tool-profile",
+            "full",
+            "--seed",
+            str(SPEC["seed"]),
+            "--rounds",
+            "1",
+            "--gpus",
+            "1",
+            "--envs-per-gpu",
+            "1",
+            "--output",
+            str(output),
+            "--agent-timeout",
+            "3300",
+        ],
+        cwd=checkout,
+        check=True,
+    )
+    if not (root / "finished").is_file():
+        raise RuntimeError("Robot motion did not finish")
+    result = score(json.loads((output / "report.json").read_text()), SPEC["task"])
+    (root / "score.txt").write_text(f"{result}\n")
+    print(f"RoboWild {SPEC['task']} ({SPEC['robot']}) reward = {result}")
+
+
+if __name__ == "__main__":
+    if sys.argv[1:2] == ["worker"]:
+        sys.stdin.read()  # Command backend delivers the prompt on stdin.
+        sys.path.insert(0, str(Path.cwd()))
+        from robot import robot
+
+        worker(robot, Path(sys.argv[2]), sys.argv[3])
+    else:
+        parser = argparse.ArgumentParser()
+        parser.add_argument("mode", choices=["record", "replay", "smoke"])
+        parser.add_argument("directory", type=Path)
+        parser.add_argument("--trajectory", type=Path)
+        args = parser.parse_args()
+        if (args.mode == "replay") != bool(args.trajectory):
+            parser.error("Only replay requires --trajectory")
+        launch(args.mode, args.directory.resolve(), args.trajectory)

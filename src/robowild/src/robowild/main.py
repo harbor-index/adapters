@@ -1,0 +1,73 @@
+"""Generate RoboWild oracle replay tasks."""
+
+import argparse
+from pathlib import Path
+
+from .adapter import NATIVE, SETUPS, RoboWildAdapter, parity_ids
+
+# Default output dir: <repo>/datasets/<adapter_id>
+DEFAULT_OUTPUT_DIR = Path(__file__).resolve().parents[4] / "datasets" / "robowild"
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--output-dir",
+        type=Path,
+        default=DEFAULT_OUTPUT_DIR,
+        help="Directory to write generated tasks",
+    )
+    parser.add_argument(
+        "--limit",
+        type=int,
+        default=None,
+        help="Generate only the first N tasks",
+    )
+    parser.add_argument(
+        "--overwrite",
+        action="store_true",
+        help="Overwrite existing tasks",
+    )
+    selection = parser.add_mutually_exclusive_group()
+    selection.add_argument("--split", choices=["full", "parity", "native"])
+    selection.add_argument(
+        "--task-ids",
+        nargs="+",
+        default=None,
+        help="Only generate these task IDs",
+    )
+    parser.add_argument(
+        "--trajectory",
+        type=Path,
+        help="Single trajectory file or directory of setup-name.json recordings",
+    )
+    args = parser.parse_args()
+
+    if args.split and args.limit is not None:
+        parser.error("Use --task-ids instead of truncating a benchmark split")
+    if args.split:
+        if args.split == "native":
+            if args.trajectory or args.overwrite:
+                parser.error(
+                    "Generate the native split in a clean directory without overrides"
+                )
+            args.task_ids = sorted(NATIVE)
+        else:
+            args.task_ids = parity_ids() if args.split == "parity" else sorted(SETUPS)
+
+    adapter = RoboWildAdapter(
+        args.output_dir,
+        trajectory=args.trajectory,
+        overwrite=args.overwrite,
+        limit=args.limit,
+        task_ids=args.task_ids,
+    )
+
+    try:
+        adapter.run()
+    except (OSError, ValueError) as error:
+        parser.error(str(error))
+
+
+if __name__ == "__main__":
+    main()
