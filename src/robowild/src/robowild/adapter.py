@@ -49,7 +49,9 @@ class RoboWildAdapter:
         overwrite=False,
         task_ids=None,
         trajectory=None,
+        modal_verifier=False,
     ):
+        self.modal_verifier = modal_verifier
         self.output_dir = output_dir
         self.limit = limit
         self.overwrite = overwrite
@@ -134,4 +136,14 @@ class RoboWildAdapter:
                     f"robot_api_call_limit = {info['limit']}",
                 )
             )
+            if self.modal_verifier:
+                # Harbor still transfers artifacts into a separate clean container.
+                # The custom verifier runs the trusted simulation remotely.
+                config.write_text(
+                    config.read_text().split("[verifier.environment]")[0]
+                    + "[verifier.environment]\ncpus = 1\nmemory_mb = 1024\n"
+                )
+                shutil.copyfile(
+                    TEMPLATE / "environment/Dockerfile", dest / "tests/Dockerfile"
+                )
             print(dest)

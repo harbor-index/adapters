@@ -88,7 +88,7 @@ def execute(robot, batch):
 
 
 def record(robot, root):
-    # Only the human recording mode consumes requests. Replay never reads these.
+    # Only recording mode consumes public robot requests. Replay never reads these.
     data = {"spec": SPEC, "batches": []}
     (root / "workspace.txt").write_text(str(Path.cwd()))
     save(root / "scene.json", robot.get_scene_state())
@@ -108,7 +108,10 @@ def record(robot, root):
             result = execute(robot, batch)
             data["batches"].append(batch)
             save(root / "trajectory.json", data)
-        elif tool in ("get_scene_state", "plan_motion", "solve_ik"):
+        elif tool in (
+            "get_scene_state", "get_robot_state", "plan_motion", "solve_ik",
+            "get_camera_point_3d", "sensors_to_collision_world",
+        ):
             result = getattr(robot, tool)(**command.get("args", {}))
         else:
             raise ValueError("Unsupported recording command")

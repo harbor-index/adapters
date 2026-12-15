@@ -1,6 +1,6 @@
 ## Overview
 
-**Early development draft.** Six setups have passed independent replay in the original RoboWild harness. Harbor end-to-end oracle verification, live agent support and parity experiments are pending.
+**Early development draft.** Six setups have passed independent replay in the original RoboWild harness. Full Harbor oracle coverage, model trials and parity experiments are pending.
 
 The catalog covers 239 instructions across 38 scenes. All 239 have a Dexmate setup. Another 34 instructions each support Aloha, mobile Franka and G1Dex3, for 341 setups in total. The default pilot is `01-01-dexmate`. Use `--split full` to export all 341 setups without supplying trajectories. The six bundled recordings passed independent native replay.
 
@@ -24,7 +24,7 @@ The optional [offline planner](offline/README.md) uses simulator poses from a se
 
 ### Modal
 
-From `adapters/src/robowild`, use the Modal CLI installed with Harbor's Modal extra. These commands incur cloud charges. The first populates the shared asset volume on CPU. Skip it once the pinned upload has completed. The second runs a bounded, one-step L40S check and saves RGB frames and the native report locally. A hold command should usually score zero.
+From `adapters/src/robowild`, use the Modal CLI installed with Harbor's Modal extra. These commands incur cloud charges. The first populates the shared asset volume on CPU. Skip it once the pinned upload has completed. The second runs a bounded, one-step L4 check and saves RGB frames and the native report locally. A hold command should usually score zero.
 
 ```bash
 modal run modal_assets.py
@@ -48,6 +48,44 @@ modal run modal_pilot.py::record --out /tmp/keychain-manual-001
 ```
 
 Inspect the local camera files, API.md and initial `scene` in the Python console. Use `call("get_scene_state")` to refresh it, `call("plan_motion", goals=goals)` with goals from the API specification, and `call("step", actions=proposal["actions"])` to execute a reviewed plan. The console saves the latest trajectory after each completed movement. Finish with `call("done")` and exit the console. Check reward.txt before treating a recording as a candidate solution. This runs the native harness outside Harbor.
+
+### Harbor with Docker and a Modal L4
+
+This development route requires local Docker, Harbor 0.25.0 with Modal installed in the same Python environment, a configured Modal account and the asset volume below. Run from the adapter directory. Set `OMNI_KIT_ACCEPT_EULA=YES` on the host only after accepting NVIDIA's license. Each live session and independent replay uses a separate paid GPU allocation. A normal model trial uses both.
+
+```bash
+export PYTHONPATH="$PWD:$PWD/src"
+out=$(mktemp -d)
+uv run --locked --no-editable robowild --modal-verifier --task-ids 01-01-dexmate --output-dir "$out"
+task="$out/01-01-dexmate"
+harbor lint "$task" --select ALL
+# Run the supplied trajectory with Harbor's oracle and a fresh native replay.
+harbor run -p "$task" -n 1 -a oracle --verifier live_agent:ModalReplay
+# Test observation, one hold action, updated cameras and artifact transfer.
+# This diagnostic skips grading and makes no model requests.
+harbor run -p "$task" -n 1 -a live_agent:LiveHold --disable-verification
+```
+
+The `--modal-verifier` option replaces the GPU Docker verifier image with a clean CPU container for artifact transfer. Always pair that export with `--verifier live_agent:ModalReplay` when grading. Harbor transfers the action file to the separate container. The host validates the task, seed, mode, shape and batch count, starts the pinned simulator on Modal, and checks the resulting assignment, step count and score. The ordinary export keeps its own GPU Docker verifier.
+
+For a model trial, configure the chosen installed Harbor agent's credentials on the host, then run **one** of these commands with a provider-qualified model name. Keep Modal credentials on the host.
+
+```bash
+harbor run -p "$task" -n 1 -a live_agent:LiveCodex -m "$CODEX_MODEL" --verifier live_agent:ModalReplay
+harbor run -p "$task" -n 1 -a live_agent:LiveClaudeCode -m "$CLAUDE_MODEL" --verifier live_agent:ModalReplay
+```
+
+A scripted Docker fixture exercised the client with saved observations. Fresh GPU trials stopped before completion, so neither a live model result nor a Harbor oracle pass has been established.
+
+The wrapper starts an isolated session for the selected setup. It gives the coding agent a Python client, the public API guide, an initial observation and local camera files. The initial observation consumes a native call. The client supports scene and robot state, camera deprojection, collision-world construction, IK, motion planning, stepping and completion through the public robot interface. Camera filenames are reused. Read the latest returned scene after stepping. The local upstream SDK, meshes and editable workspace are unavailable in this client. The wrapper adds usage instructions to the prompt. These differences need evaluation before formal parity.
+
+The agent must execute at least one complete action batch and call `robot.done()`. A partial motion or a session without completion fails the trial. The recorder waits up to five minutes between commands. Only acknowledged numeric action batches and the setup identity go to `/logs/artifacts/trajectory.json`. The independent verifier determines the reward. A passing replay leaves evidence under the trial's `verifier/native/` directory. Review the trajectory before importing it with `offline/import_native.py`. Model runs never update the bundled solutions automatically.
+
+To run the offline integration tests, use the Python environment with Harbor installed. The tests use a simulated worker and require no Modal credentials.
+
+```bash
+PYTHONPATH="$PWD:$PWD/src" LITELLM_LOCAL_MODEL_COST_MAP=True "$(uv tool dir)/harbor/bin/python" -m unittest discover -s tests
+```
 
 ### Native Linux
 
@@ -126,7 +164,7 @@ Refreshing an individual task without a new trajectory preserves any existing re
 | Agent | Model | Metric | Runs | Dataset Size | Original (mean ± SEM) | Harbor (mean ± SEM) |
 |---|---|---|---|---|---|---|
 
-No parity experiments have run. The live coding-agent integration is pending. The oracle pilot cannot be used to compare model performance.
+No parity experiments have run. The live wrappers are experimental. The oracle pilot cannot be used to compare model performance.
 
 Use Modal for development only. The planned parity environment is Daytona with the same team-provided 2077ai endpoint and exact model on both sides. Before spending on model runs, verify GPU allocation, Vulkan rendering, asset access, sandbox isolation, and transfer of artifacts to the separate verifier on Daytona. Supply credentials through the runner's secret store and exclude them from images, agent workspaces, logs and result bundles.
 
@@ -142,9 +180,9 @@ Retain the exact task and embodiment manifest. Limit conclusions to that subset.
 
 ## Notes & Caveats
 
-Local parser and lint checks used Harbor 0.25.0. The separate verifier requires support for artifact transfer. Pilot results and static validation alone do not establish parity. A missing recording prevents oracle execution. The current oracle-only task does not expose the live simulator to a model. Before publication, confirm the destination repository and replace the empty parity array with measured results.
+Local parser and lint checks used Harbor 0.25.0. The separate verifier requires support for artifact transfer. Pilot results and static validation alone do not establish parity. A missing recording prevents oracle execution. Live simulation requires the host wrappers above. Before publication, confirm the destination repository and replace the empty parity array with measured results.
 
-The native harness completed a Modal L40S hold test on 2026-12-13. It returned three RGB views before and after one hold action and an expected zero reward. The planner subsequently produced a successful native replay of 95 actions and 10 settling steps. The ring stayed on the hook after release. The Harbor Docker verifier remains untested. The image uses the upstream installer which downloads the full asset repository even for one task. Use matching asset revisions for recording and verification. The native command backend is intended for trusted local sessions. The verifier only consumes numeric action data. A missing trajectory, interrupted motion or incomplete evaluation is an error.
+The native harness completed a Modal L40S hold test on 2026-12-13. It returned three RGB views before and after one hold action and an expected zero reward. The planner subsequently produced a successful native replay of 95 actions and 10 settling steps. The ring stayed on the hook after release. The default all-Docker GPU verifier remains untested. The image uses the upstream installer which downloads the full asset repository even for one task. Use matching asset revisions for recording and verification. The native command backend is intended for trusted local sessions. The verifier only consumes numeric action data. A missing trajectory, interrupted motion or incomplete evaluation is an error.
 
 ## Installation / Prerequisites
 
@@ -159,7 +197,7 @@ export ROBOWILD_CHECKOUT="$PWD/robowild"
 python robowild/test.py --enable_cameras
 ```
 
-Harbor additionally needs Docker with NVIDIA GPU support. The verifier build downloads the simulator dependencies separately.
+The default local verifier additionally needs Docker with NVIDIA GPU support. The verifier build downloads the simulator dependencies separately.
 
 ## Troubleshooting
 

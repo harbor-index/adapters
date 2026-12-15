@@ -50,3 +50,53 @@ if __name__ == "__main__":
         banner="Use s.scene, s.workspace and s.call(tool, **args). Finish with s.call('done').",
         local={"s": session},
     )
+
+
+def serve(root, call):
+    """Expose one ordered stream of public tools to the host-side Harbor agent."""
+    request = root / "request.json"
+    (root / "ready").touch()
+    while True:
+        while not request.exists():
+            time.sleep(0.1)
+        item = json.loads(request.read_text())
+        request.unlink()
+        tool, args = item["tool"], item["args"]
+        result = call(tool, **args)
+        if tool == "done":
+            # Keep the native result private until after the agent exits.
+            return
+        tmp = root / "reply.tmp"
+        tmp.write_text(json.dumps(result, allow_nan=False))
+        tmp.replace(root / "reply.json")
+
+
+def send_packet(channel, value, files=None):
+    """Split RGB-D observations and long action sequences below the 1 MiB item limit."""
+    header = json.dumps(value, allow_nan=False).encode()
+    files = files or {}
+    payload = header + b"".join(files.values())
+    size = 512 * 1024
+    channel.put((len(header), [(k, len(v)) for k, v in files.items()], len(payload)))
+    for offset in range(0, len(payload), size):
+        channel.put(payload[offset : offset + size])
+
+
+def receive_packet(channel, timeout):
+    import queue
+
+    header, names, total = channel.get(timeout=timeout)
+    buf = bytearray()
+    try:
+        while len(buf) < total:
+            buf.extend(channel.get(timeout=60))
+    except queue.Empty as exc:
+        raise TimeoutError("Incomplete robot message") from exc
+    files = {}
+    pos = header
+    for name, n in names:
+        files[name] = bytes(buf[pos : pos + n])
+        pos += n
+    if pos != total or len(buf) != total:
+        raise ValueError("Inconsistent robot message")
+    return json.loads(buf[:header]), files

@@ -1,4 +1,4 @@
-"""Run pinned 01-01 smoke, replay and recording sessions on one L40S. No deployed services."""
+"""Run pinned 01-01 smoke, replay and recording sessions on one L4. No deployed services."""
 
 from pathlib import Path
 import modal
@@ -82,7 +82,7 @@ image = image.add_local_file(
 @app.function(
     image=image.add_local_file(root / "src/robowild/tasks.json", "/opt/rw/tasks.json"),
     volumes={"/data": assets},
-    gpu="L40S",
+    gpu="L4",
     cpu=6,
     memory=32768,
     timeout=3650,
@@ -214,7 +214,7 @@ def main(
 @app.function(
     image=image.add_local_file(root / "manual.py", "/opt/rw/manual.py"),
     volumes={"/data": assets},
-    gpu="L40S",
+    gpu="L4",
     cpu=6,
     memory=32768,
     timeout=3600,
@@ -222,14 +222,18 @@ def main(
     retries=0,
     max_containers=1,
 )
-def session(requests, replies):
+def session(requests, replies, setup=None):
+    import json
     import subprocess
     import time
     import runpy
 
-    Session = runpy.run_path("/opt/rw/manual.py")["Session"]
+    transport = runpy.run_path("/opt/rw/manual.py")
+    Session = transport["Session"]
     os.environ["OMNI_KIT_ACCEPT_EULA"] = "YES"
     os.environ["PATH"] = "/opt/rw/.venv/bin:" + os.environ["PATH"]
+    if setup is not None:
+        Path("/opt/rw/setup.json").write_text(json.dumps(setup))
     run = Path("/tmp/session")
     proc = subprocess.Popen(
         ["/opt/rw/.venv/bin/python", "pilot.py", "record", str(run)], cwd="/opt/rw"
@@ -243,25 +247,28 @@ def session(requests, replies):
 
         def send(result):
             frames = {}
-            for i, frame in enumerate(
-                (s.scene or {}).get("images", [])
-                if not (run / "finished").exists()
-                else []
-            ):
-                path = (s.workspace / frame["path"]).resolve()
-                if not path.is_relative_to(s.workspace.resolve()):
-                    raise ValueError("Camera path outside robot workspace")
-                frames[f"camera-{i}{path.suffix}"] = path.read_bytes()
+            if not (run / "finished").exists() and s.scene:
+                for key, prefix in (("images", "camera"), ("depth_frames", "depth")):
+                    for i, frame in enumerate(s.scene.get(key, [])):
+                        path = (s.workspace / frame["path"]).resolve()
+                        if not path.is_relative_to(s.workspace.resolve()):
+                            raise ValueError("Camera path outside robot workspace")
+                        frames[f"{prefix}-{i}{path.suffix}"] = path.read_bytes()
+                if "api" in result:
+                    for filename in ("robot/description.json", "TASK.md"):
+                        source = s.workspace / filename
+                        if source.is_file():
+                            frames[source.name] = source.read_bytes()
             if (run / "trajectory.json").exists():
                 frames["trajectory.json"] = (run / "trajectory.json").read_bytes()
             if isinstance(result, dict) and "reward" in result:
                 for name in ("manifest.json", "batch.json", "report.json"):
                     frames[name] = (run / "evaluation" / name).read_bytes()
-            replies.put((result, frames))
+            transport["send_packet"](replies, result, frames)
 
         send({"scene": s.scene, "api": (s.workspace / "API.md").read_text()})
         while True:
-            tool, kwargs = requests.get(timeout=300)
+            (tool, kwargs), _ = transport["receive_packet"](requests, 300)
             result = s.call(tool, **kwargs)
             if tool == "done":
                 if proc.wait(timeout=180):
@@ -275,22 +282,40 @@ def session(requests, replies):
 
 
 @app.local_entrypoint()
-def record(out: str, check: bool = False):
+def record(
+    out: str,
+    check: bool = False,
+    setup_name: str = "01-01-dexmate",
+    bridge: bool = False,
+):
     """Explicitly launch one live manual session with a five-minute idle timeout."""
     import code
     import queue
+    from manual import receive_packet, send_packet
 
     if os.environ.get("OMNI_KIT_ACCEPT_EULA") != "YES":
         raise SystemExit("Confirm the NVIDIA license before running")
     dest = Path(out)
     dest.mkdir(parents=True, exist_ok=False)
     with modal.Queue.ephemeral() as requests, modal.Queue.ephemeral() as replies:
-        job = session.spawn(requests, replies)
+        import json
+
+        catalog = json.loads(
+            (Path(__file__).parent / "src/robowild/tasks.json").read_text()
+        )
+        setups = {
+            task + "-" + robot.lower().replace("_", "-"): dict(
+                task=task, robot=robot, limit=item["limit"]
+            )
+            for task, item in catalog.items()
+            for robot in item["robots"]
+        }
+        job = session.spawn(requests, replies, setups[setup_name])
 
         def receive():
             while True:
                 try:
-                    result, files = replies.get(timeout=5)
+                    result, files = receive_packet(replies, 5)
                     for name, data in files.items():
                         (dest / Path(name).name).write_bytes(data)
                     return result
@@ -307,7 +332,7 @@ def record(out: str, check: bool = False):
             nonlocal finished
             if finished:
                 raise RuntimeError("Session ended")
-            requests.put((tool, kwargs))
+            send_packet(requests, (tool, kwargs))
             result = receive()
             if tool == "done":
                 finished = True
@@ -317,11 +342,14 @@ def record(out: str, check: bool = False):
         try:
             first = receive()
             (dest / "API.md").write_text(first["api"])
-            import json
-
             (dest / "initial-scene.json").write_text(
                 json.dumps(first["scene"], indent=2)
             )
+            if bridge:
+                from manual import serve
+
+                serve(dest, call)
+                return
             if check:
                 hold = first["scene"]["hold_action"]
                 result = call("step", actions=[hold])

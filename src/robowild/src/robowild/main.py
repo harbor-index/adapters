@@ -45,6 +45,11 @@ def main() -> None:
         type=Path,
         help="Single trajectory file or directory of setup-name.json recordings",
     )
+    parser.add_argument(
+        "--modal-verifier",
+        action="store_true",
+        help="Use a CPU handoff container with the host-side live_agent:ModalReplay verifier",
+    )
     args = parser.parse_args()
 
     if args.split and args.limit is not None:
@@ -62,6 +67,7 @@ def main() -> None:
     adapter = RoboWildAdapter(
         args.output_dir,
         trajectory=args.trajectory,
+        modal_verifier=args.modal_verifier,
         overwrite=args.overwrite,
         limit=args.limit,
         task_ids=args.task_ids,
