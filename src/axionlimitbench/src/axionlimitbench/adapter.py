@@ -11,6 +11,7 @@ adapter clones it into a cache directory unless ``repo_dir`` is given.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import logging
 import math
@@ -438,9 +439,14 @@ class AxionLimitBenchAdapter:
             json.dumps({**{k: v for k, v in papers_json.items() if k != "papers"}, "papers": entries}, indent=1),
             encoding="utf-8",
         )
+        curve_hashes = {}
         for entry in entries:
             name = entry.get("ground_truth_data_file")
             source = repo / "data" / "ground_truth" / name if name else None
+            if not entry.get("excluded") and not entry["is_projection"]:
+                if source is None or not source.is_file():
+                    raise FileNotFoundError(f"Missing reference curve for {task.arxiv_id}: {name}")
+                curve_hashes[name] = hashlib.sha256(source.read_bytes()).hexdigest()
             if source is not None and source.is_file():
                 shutil.copy2(source, tests / "data" / "ground_truth" / name)
         (tests / "task.json").write_text(
@@ -450,6 +456,7 @@ class AxionLimitBenchAdapter:
                     "reference_coupling_type": task.coupling_type,
                     "reference_points": task.reference_points,
                     "oracle_curve": task.oracle_how,
+                    "curve_sha256": curve_hashes,
                 },
                 indent=1,
             ),
