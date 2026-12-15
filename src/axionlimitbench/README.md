@@ -25,7 +25,7 @@ The reference agent is one headless Claude Code session per paper. On the benchm
 - Grades with the benchmark's own `scorer` package, copied unchanged into each task's verifier
 - Grades in a separate verifier container. The agent's container holds the paper and a Python environment, and nothing else from the benchmark
 - Fetches each paper at image build time from the public arXiv mirror, at a pinned version, and checks its SHA256. No PDF is stored in the task
-- Restricts the agent's network to `arxiv.org`, so it can fetch the paper's own e-print as the task card allows, and cannot reach the compilation that holds the reference curves. The verifier has no network access
+- Restricts the agent's network to `arxiv.org` and `export.arxiv.org`, so it can fetch the paper's own e-print as the task card allows, and cannot reach the compilation that holds the reference curves. The verifier has no network access
 - Builds every oracle answer from the reference curve and checks it with the scorer while generating the task
 - `--split parity` generates the 29-task parity subset
 
@@ -104,7 +104,7 @@ Without `--repo-dir` the adapter clones the benchmark at the pinned commit into 
 
 ### Oracle
 
-The oracle writes the reference curve, in the canonical plane, to `/app/result.json`. Every result below is from Harbor 0.27.0 with the separate verifier, on local Docker (arm64).
+The oracle writes the reference curve, in the canonical plane, to `/app/result.json`. The live oracle and control runs below predate the curve checksum checks. Each was run with Harbor 0.27.0 with the separate verifier, on local Docker (arm64).
 
 | Check | Tasks | Result |
 |-------|-------|--------|
@@ -115,6 +115,8 @@ The oracle writes the reference curve, in the canonical plane, to `/app/result.j
 | Right curve declared as `chi^2`, with squared values | 1 | reward 1: the scorer converts it |
 | Wrong coupling type | 1 | reward 0: `no_comparable_gt` |
 | Abstention (`is_new_limit: false`, no points) | 1 | reward 0: `no_prediction` |
+
+**Verifier recheck at `7fc2c0c`.** All 279 freshly generated task packages matched [the dataset revision](https://github.com/jianghao-zhang/harbor-datasets/tree/4d2fe49f7b0870692f3ef3ab28e651b92df66e2e/datasets/axionlimitbench). I ran the updated scorer locally on all 279 reference answers, including `2503-14582` and the multi-curve `0807-2926`, and on all 174 saved parity predictions. All 453 local reports matched the previous local reports byte for byte. The macOS and archived Linux reports differ in the last digit of the tolerance constant, with no outcome changes. I also ran the shell entry point on `0807-2926`. A valid answer scored 1 and missing, malformed and symlinked answers scored 0. Removing or truncating either reference curve produced no reward. These were local replays and entry-point checks. I did not rerun the Docker oracle or no-op jobs after the change.
 
 [Per-paper oracle results](validation/oracle.csv) include the trial names and SHA-256 hashes of the verifier reports. The original run before filtering took 54 minutes for 288 tasks at four trials at a time, plus 22 minutes for `2503-14582`, whose reference has 224,124 vertices.
 
@@ -173,7 +175,7 @@ The original driver removes `ANTHROPIC_BASE_URL` during environment cleanup. [Th
 
 ## Notes & Caveats
 
-- **Execution.** On 2026-12-14 both sides used the generated task image, the pinned PDF, Claude Code 2.1.346 and a 1,800-second agent timeout. Each paper had a fresh sandbox. The original driver ran from the pinned checkout's `baselines/agent_claude_code/run_agent.py` in a separate environment with only the driver, task card and paper. Its scorer ran separately. Harbor 0.27.0 used its installed Claude Code agent and a separate offline verifier.
+- **Execution.** The experiment date in `parity_experiment.json` is the UTC date of the retained model trials, 2026-12-14. November 26 was the initial adapter submission. Both sides used the generated task image, the pinned PDF, Claude Code 2.1.346 and a 1,800-second agent timeout. Each paper had a fresh sandbox. The original driver ran from the pinned checkout's `baselines/agent_claude_code/run_agent.py` in a separate environment with only the driver, task card and paper. Its scorer ran separately. Harbor 0.27.0 used its installed Claude Code agent and a separate offline verifier.
 - **Transport.** Both runners used the same personal gateway over private Modal process streams. The original driver's API environment retained `ANTHROPIC_BASE_URL`, set `IS_SANDBOX=1` and pinned the Claude Code model aliases to the same model ID. The Harbor wrapper initialized the relay and delegated execution to the stock agent. The upstream scorer is unchanged.
 - **Available tools differed.** Upstream specified `Read,Write,Edit,Bash,Glob,Grep,WebFetch`, a deny list, `--setting-sources ""` and `--strict-mcp-config`. Harbor used Claude Code's default tools minus WebSearch and WebFetch. Across 87 trials per side the CLI initialization records list seven tools upstream and twenty in Harbor. All 3,090 original and 3,218 Harbor calls used only tools in the upstream set. Neither side used WebFetch. The tool descriptions and prompt context still differed.
 - **Verifier errors.** Missing, symlinked or malformed predictions score zero. The verifier checks each required reference curve against its packaged SHA-256 before reading the prediction. A missing or corrupted curve, an unusable reference status, or an unexpected scorer failure stops verification without writing a reward. The [original experiment dataset](https://github.com/jianghao-zhang/harbor-datasets/tree/cf6308a473d6b97f18771718eba22f2e1092c931/datasets/axionlimitbench) retains the earlier error handling. The task digests in the archived runs refer to that version.
