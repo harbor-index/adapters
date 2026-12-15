@@ -9,7 +9,7 @@ AxionLimitBench asks an agent to read a particle-physics paper and extract the e
 - **Provenance**: [paper](https://doi.org/10.5281/zenodo.22880507) | [code and data](https://github.com/FaroutYLq/AxionLimitBench) | [mirror with transcripts](https://huggingface.co/datasets/FaroutYLq/AxionLimitBench)
 - **Pins**: benchmark at commit `08e634dacf9e98632b6faa1c21338fb77294b83f` (tag `v0.1.3`). Each paper's PDF is pinned to one arXiv version and one SHA256. All of these are recorded in every generated task
 - **License**: MIT for the benchmark. The reference curves come from the AxionLimits compilation (MIT). The papers are not redistributed
-- **Modifications**: the scoring code is unchanged. The benchmark's own name is removed from the text the agent sees. Notes & Caveats lists every adaptation
+- **Modifications**: the upstream scorer and reward threshold are unchanged. The benchmark's own name is removed from the text the agent sees. Notes & Caveats lists every adaptation
 
 ## What is AxionLimitBench?
 
@@ -141,29 +141,42 @@ The upstream scorer accepts additional coupling types for classification even wh
 
 [Per-trial results](validation/parity.csv) include token counts and prediction hashes. An empty residual means there was no finite comparison. These trials count as misses. The conditional median pools finite residuals across the three runs, following the upstream leaderboard.
 
-To generate the same subset, run the following from the adapter directory:
+### Reproducing both sides
+
+The [pinned runner](https://github.com/jianghao-zhang/harbor-index-adapters/tree/5c646c7f390e9353b98e9e42bb364ae1c69c07c0/src/axionlimitbench/parity) reconstructs the evaluated original driver from [upstream v0.1.3](https://github.com/FaroutYLq/AxionLimitBench/tree/08e634dacf9e98632b6faa1c21338fb77294b83f). It also includes the Modal launcher, relay, Harbor agent wrapper and [setup instructions](parity/README.md). Use a clean upstream checkout. Set `UPSTREAM` to its absolute path and `AXION_GATEWAY_URL` to the origin of a local Anthropic Messages gateway serving `devin/deepseek-v4-1-flash-1017`. Credentials stay with that gateway. Do not use the rolling model alias.
+
+Prepare the data and check the driver from the adapter directory. Neither step starts inference.
 
 ```bash
-uv run axionlimitbench --split parity --output-dir ../../datasets/axionlimitbench-parity
+export PARITY_TASKS="$PWD/../../datasets/axionlimitbench-parity"
+export PARITY_OUTPUT="$(mktemp -d)"
+uv run axionlimitbench --split parity --repo-dir "$UPSTREAM" --output-dir "$PARITY_TASKS"
+python3 parity/settings.py
 ```
 
-For each run, use a fresh output directory and the same endpoint on both sides. The following commands assume a sandbox-accessible Anthropic-compatible gateway, its credentials configured for Claude Code, and the pinned [original checkout](https://github.com/FaroutYLq/AxionLimitBench/tree/08e634dacf9e98632b6faa1c21338fb77294b83f). Set `UPSTREAM`, `PDF_CACHE` and `RUN_DIR` to absolute paths. Populate the cache with the [pinned PDFs](src/axionlimitbench/pdf_pins.json) verified by SHA-256 and named by unversioned arXiv ID, e.g. `0807.2926.pdf`. The upstream driver must retain the gateway URL in API mode as described below.
+Activate the Python 3.12 environment described in [parity/README.md](parity/README.md), including NumPy and SciPy for the upstream scorer. The following commands use Modal and inference quota. The loop runs paired tasks with both sides finishing each round before starting the next. The scheduling of the archived trials is described below.
 
 ```bash
-MODEL=devin/deepseek-v4-1-flash-1017
-IDS=$(tr '-' '.' < src/axionlimitbench/parity_task_ids.txt | paste -sd, -)
-harbor run -p ../../datasets/axionlimitbench-parity -e modal -a claude-code --ak version=2.1.346 --sm -m "$MODEL" --base-url "$ANTHROPIC_BASE_URL"
-cd "$UPSTREAM"
-python3 baselines/agent_claude_code/run_agent.py --transport api --outdir "$RUN_DIR" --model "$MODEL" --workers 1 --ids "$IDS" --pdf-cache "$PDF_CACHE"
-python3 -m scorer.score --snapshots "$RUN_DIR"
+set -e
+cd parity
+export MODAL_SANDBOX_V2=1
+for run in 1 2 3; do
+    while IFS= read -r key; do
+        modal run launch.py --key "$key" --side original --run "$run" </dev/null
+        modal run launch.py --key "$key" --side harbor --run "$run" </dev/null
+    done < ../src/axionlimitbench/parity_task_ids.txt
+done
+python summarize.py
 ```
 
-Compute the original success rate from the 29 selected entries in `metrics.json` under `per_paper`. Count entries with `comparison_status == "compared"` and a finite `median_residual_dex <= log10(1.1)` in `interp_metrics`. Divide by 29. The upstream CLI also reports papers outside the subset as missing.
+The original driver removes `ANTHROPIC_BASE_URL` during environment cleanup. [The patch](parity/settings.py) restores the sandbox relay URL immediately afterwards, sets `IS_SANDBOX=1`, and sets the four `ANTHROPIC_DEFAULT_{HAIKU,SONNET,OPUS,FABLE}_MODEL` aliases to the dated model. The reconstructed file matches the SHA-256 of every archived original driver. The original rate counts predictions with `comparison_status == "compared"` and a finite median residual at most `log10(1.1)`, divided by 29.
 
 ## Notes & Caveats
 
 - **Execution.** On 2026-12-14 both sides used the generated task image, the pinned PDF, Claude Code 2.1.346 and a 1,800-second agent timeout. Each paper had a fresh sandbox. The original driver ran from the pinned checkout's `baselines/agent_claude_code/run_agent.py` in a separate environment with only the driver, task card and paper. Its scorer ran separately. Harbor 0.27.0 used its installed Claude Code agent and a separate offline verifier.
-- **Transport.** Both runners used the same personal gateway over private Modal process streams. The original driver's API environment retained `ANTHROPIC_BASE_URL`, set `IS_SANDBOX=1` and pinned the Claude Code model aliases to the same model ID. The Harbor wrapper initialized the relay and delegated execution to the stock agent. The commands above describe the equivalent direct-endpoint setup. The upstream scorer is unchanged.
+- **Transport.** Both runners used the same personal gateway over private Modal process streams. The original driver's API environment retained `ANTHROPIC_BASE_URL`, set `IS_SANDBOX=1` and pinned the Claude Code model aliases to the same model ID. The Harbor wrapper initialized the relay and delegated execution to the stock agent. The upstream scorer is unchanged.
+- **Available tools differed.** Upstream specified `Read,Write,Edit,Bash,Glob,Grep,WebFetch`, a deny list, `--setting-sources ""` and `--strict-mcp-config`. Harbor used Claude Code's default tools minus WebSearch and WebFetch. Across 87 trials per side the CLI initialization records list seven tools upstream and twenty in Harbor. All 3,090 original and 3,218 Harbor calls used only tools in the upstream set. Neither side used WebFetch. The tool descriptions and prompt context still differed.
+- **Verifier errors.** Missing, symlinked or malformed predictions score zero. A broken reference or unexpected scorer failure stops verification without writing a reward. The [original experiment dataset](https://github.com/jianghao-zhang/harbor-datasets/tree/cf6308a473d6b97f18771718eba22f2e1092c931/datasets/axionlimitbench) retains the earlier error handling. The task digests in the archived runs refer to that version.
 - **Run order and memory.** We started with three paired tasks, kept those results in run 1 and scheduled the remaining jobs in pairs. Consecutive rounds overlapped as workers became free. All trials requested 2 CPU cores and 4 GiB. Before filtering, the first 29 completed original trials in run 1 also had a 4 GiB hard limit. After two sandbox exits on `2504-07279`, the original side used Harbor's request-only memory policy for that paper and the next two rounds. The earlier Daytona probe and interrupted attempts without usable results are excluded. All completed answers on the retained papers count.
 - **Estimated inference cost.** The 174 trials used 14,319,596 uncached input, 298,609,792 cached input and 6,415,318 output tokens. At the gateway's rates of $0.15, $0.003 and $0.60 per million respectively, the estimate is $6.89. This excludes sandbox usage and unsuccessful infrastructure attempts.
 
