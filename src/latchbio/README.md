@@ -86,14 +86,15 @@ RAM, 100 GB storage and a 6 hour task timeout.
   `/workspace/analysis_output.json` or `/workspace/eval_answer.json` (upstream's lookup order) and treats a missing,
   unparseable or `null` answer as not passed. Reward is 1 if the evaluation passed, else 0.
 - **A verifier failure is not a score.** A reward is written only when the answer was judged. Upstream records any
-  grader exception as a failed evaluation ("malformed agent output"). Here a grader that raises on the answer is
-  then run on the task's reference answer (`tests/reference_answer.json`, the answer the oracle submits): if the
-  reference passes, the grader works and the answer is scored 0 (`answer_rejected` in `grading.json`); if not, the
-  grader is at fault. A faulty grader, graders that are not the pinned release, a broken config and a missing
-  interpreter all end the same way: no reward file, non-zero exit, and Harbor reports a verifier error for the
-  trial instead of an incorrect answer. The image build runs the same reference check, so a grader that does not
-  work in the image stops the build. The original-side runner applies the same rule and lists such attempts under
-  `harness_errors`. No answer in the parity runs made a grader raise, on either side.
+  grader exception as a failed evaluation ("malformed agent output"). Here a grader that raises on the answer is then
+  run on the task's reference answer (`tests/reference_answer.json`, the answer the oracle submits): if the reference
+  passes, the grader works and the answer is scored 0 (`answer_rejected` in `grading.json`, which lists one result per
+  grader and records the raise against the grader that raised); if not, the grader is at fault. A faulty grader,
+  graders that are not the pinned release, a broken config and a missing interpreter all end the same way: no reward
+  file, non-zero exit, and Harbor reports a verifier error for the trial instead of an incorrect answer. The image
+  build runs the same reference check, so a grader that does not work in the image stops the build. The original-side
+  runner applies the same rule and lists such attempts under `harness_errors`. No answer in the parity runs made a
+  grader raise, on either side.
 - **Pinned, verified input data.** Every input file is pinned by size and SHA-256 in
   `src/latchbio/data_manifest.json` (98 Latch Data nodes, 37.8 GiB). Task images download their files from a public
   mirror at build time and verify them, so no Latch account is needed to run the tasks. The data can also be pulled
@@ -400,11 +401,12 @@ $219 and $212, excluding timed-out trials, which report none.
 **Supporting evidence (not parity).**
 
 - *Oracle.* The reference answer of every task scores 1.0 in Harbor: 44/44 in one job on the generated dataset with
-  the real mirrored data (current tasks, separate verifier).
-- *No-op control.* An agent that writes nothing scores 0 on all 44 tasks.
+  the real mirrored data (current tasks, separate verifier), with Harbor 0.27.0 and again with Harbor 0.28.0.
+- *No-op control.* An agent that writes nothing scores 0 on all 44 tasks (both releases).
 - *Verifier-fault control.* With the oracle's correct answer submitted, a task whose verifier image lacks a package
   the graders import, and one whose image lacks the interpreter, each end with a Harbor error and no reward. A
-  task whose graders do not pass the reference answer does not build its verifier image.
+  task whose graders do not pass the reference answer does not build its verifier image. Harbor 0.27.0 and 0.28.0
+  behave the same.
 - *Evaluator replay.* scBench and SpatialBench publish the answers real agents submitted together with the verdicts
   LatchBio's harness recorded. Regrading all 1,041 published answers (22 evals) with the Harbor verifier reproduces
   the recorded verdict in every case (`scripts/replay_upstream_results.py`). This covers `numeric_tolerance`
@@ -449,7 +451,7 @@ side, generate the tasks with `--split small-data --output-dir ../../datasets/la
 - Parity result files: the shared dataset is over Hugging Face's 1,000,000-file limit and rejects uploads
   ([harbor-framework/adapters#129](https://github.com/harbor-framework/adapters/issues/129)), so until the PR
   above can take files the complete folder is mirrored, in the same `adapters/latchbio/` layout, at
-  https://huggingface.co/datasets/yxjia/latchbio-harbor-parity/tree/bc717fa3b200a97a0cefa2ec3c506e40bdc29644/adapters/latchbio
+  https://huggingface.co/datasets/yxjia/latchbio-harbor-parity/tree/ef246e6f27071afd10f8388e1ad3a34c6894b642/adapters/latchbio
 
 ## Notes & Caveats
 
@@ -499,7 +501,10 @@ generated instructions contain, verbatim, the data-instructions paragraph the ha
 (903 bytes; needed for prompt fidelity). The adapter reads it from the installed release when it generates tasks.
 The one sentence the harness appends for Claude Code is likewise read from the installed release by
 `parity/write_claude_code_note.py` when a parity run is set up. Neither text, and no latch-eval-tools code, is in
-this repository; the generated tasks contain the data-instructions paragraph and no latch-eval-tools code.
+this repository; the generated tasks contain the data-instructions paragraph and no latch-eval-tools code. Both
+licensing gaps have been raised with LatchBio by others ([latchbio/txbench-pp#9](https://github.com/latchbio/txbench-pp/issues/9)
+on the missing license file, [latchbio/latch-eval-tools#128](https://github.com/latchbio/latch-eval-tools/issues/128)
+on the harness license; both opened 2026-08-22, no reply as of 2026-12-15).
 
 **Environment differences from the upstream harness.**
 
@@ -537,7 +542,7 @@ this repository; the generated tasks contain the data-instructions paragraph and
   agent to write `/workspace/eval_answer.json`, and 40 of the 44 task texts ask for the answer inside
   `<EVAL_ANSWER>` tags. An agent can infer that it is being evaluated, not which benchmark this is.
 - The separate verifier needs a Harbor release that supports `[verifier] environment_mode` (task schema 1.3;
-  tested with Harbor 0.27.0, Docker environment). `test.sh` grades nothing and leaves no reward if it finds
+  tested with Harbor 0.27.0 and 0.28.0, Docker environment). `test.sh` grades nothing and leaves no reward if it finds
   itself anywhere but in the verifier image, so such a run shows up as verifier errors, not as scores.
 - Whether a grader exception is the answer's fault is decided by one control, the reference answer. A defect that
   a grader shows only on some other well-formed answer would still be scored 0, as upstream scores it.
@@ -563,7 +568,7 @@ contains no eval files (they are fetched at generation time); generated tasks ke
 ## Installation / Prerequisites
 
 - Docker (able to run linux/amd64 images) or a cloud environment supported by Harbor
-- Harbor CLI: `uv tool install harbor` (developed and tested with Harbor 0.27.0; the tasks need a release that
+- Harbor CLI: `uv tool install harbor` (developed with Harbor 0.27.0, also tested with 0.28.0; the tasks need a release that
   supports a separate verifier environment)
 - Python 3.12+ and [uv](https://docs.astral.sh/uv/)
 - `git` (the adapter fetches the upstream repositories)
@@ -600,7 +605,7 @@ Agents need their usual credentials, for example `ANTHROPIC_API_KEY` for Claude 
 - **Trial error with no reward, "VERIFIER ERROR" in `verifier/test-stdout.txt`.** The verifier failed and judged
   nothing; `verifier/grading.json` (`"outcome": "verifier_error"`) says why when `grade.py` got to run. With "not in
   the verifier image", the task was run with a Harbor release that does not start a separate verifier environment:
-  use a current release (tested with 0.27.0).
+  use a current release (tested with 0.27.0 and 0.28.0).
 - **Verifier image build fails in the self-check ("reference answer does not pass").** The graders installed in
   the image do not pass the task's own reference answer. Regenerate the task; if it persists, the pinned release
   does not behave as it did when the task was generated, which is worth reporting.

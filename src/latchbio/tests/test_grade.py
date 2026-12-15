@@ -218,6 +218,22 @@ def test_eval_config_must_define_exactly_one_grader_field():
         grade.grade_answer({"id": "x", "grader": QC["grader"], "graders": MULTI["graders"]}, {"a": 1})
 
 
+@pytest.mark.parametrize(
+    ("fields", "message"),
+    [
+        ({"grader": "numeric_tolerance"}, "'grader' is not a grader spec"),
+        ({"grader": [QC["grader"]]}, "'grader' is not a grader spec"),
+        ({"graders": []}, "malformed entry in 'graders'"),
+        ({"graders": MULTI["graders"][0]}, "malformed entry in 'graders'"),
+        ({"graders": [MULTI["graders"][0], "numeric_tolerance"]}, "malformed entry in 'graders'"),
+    ],
+)
+def test_a_malformed_grader_field_is_a_verifier_error_that_names_the_field(fields, message):
+    grade = load_grade_module()
+    with pytest.raises(grade.VerifierError, match=message):
+        grade.grade_answer({"id": "x", **fields}, {"a": 1}, {"a": 1})
+
+
 def test_unknown_grader_type_is_a_verifier_error_not_an_agent_failure():
     grade = load_grade_module()
     with pytest.raises(grade.VerifierError, match="unknown grader type"):
@@ -263,10 +279,24 @@ def _probe_graders(grade):
                 passed=passed, metrics={}, reasoning="", agent_answer=answer, score=float(passed)
             )
 
+    class ReadsAnotherField:
+        """A working grader over a different answer field; it never raises."""
+
+        def evaluate_answer(self, answer, config):
+            passed = isinstance(answer, dict) and answer.get("other") == config["expected"]
+            return grade.GraderResult(
+                passed=passed,
+                metrics={},
+                reasoning="judged the field 'other'",
+                agent_answer=answer if isinstance(answer, dict) else None,
+                score=float(passed),
+            )
+
     return {
         "probe_always_raises": AlwaysRaises,
         "probe_missing_resource": NeedsTrustedResource,
         "probe_raises_on_malformed": RaisesOnMalformedAnswer,
+        "probe_reads_another_field": ReadsAnotherField,
     }
 
 
@@ -309,6 +339,80 @@ def test_a_grader_that_raises_only_on_the_answer_scores_it_zero(probes, answer, 
     assert probes.grade_answer(config, {"value": 2}, PROBE_REFERENCE)["outcome"] == "failed"
 
 
+# A ``graders`` list: upstream's helper stops at the first grader that raises and
+# does not say which one it was. The report has one entry per spec all the same,
+# and the raise is recorded against the grader that raised.
+
+PROBE_PAIR_REFERENCE = {"value": 1, "other": 1}
+
+
+def _probe_pair_config(*grader_types: str) -> dict:
+    return {
+        "id": "probe",
+        "graders": [{"type": name, "config": {"expected": 1}} for name in grader_types],
+    }
+
+
+def _raised_in(report: dict) -> list[bool]:
+    return ["grader_error" in entry.get("metrics", {}) for entry in report["grader_results"]]
+
+
+@pytest.mark.parametrize(
+    ("grader_types", "raised"),
+    [
+        (("probe_reads_another_field", "probe_raises_on_malformed"), [False, True]),
+        (("probe_raises_on_malformed", "probe_reads_another_field"), [True, False]),
+        (("probe_raises_on_malformed", "probe_raises_on_malformed"), [True, True]),
+        (
+            ("probe_reads_another_field", "probe_reads_another_field", "probe_raises_on_malformed"),
+            [False, False, True],
+        ),
+    ],
+)
+def test_a_raise_in_a_graders_list_is_reported_against_the_grader_that_raised(
+    probes, grader_types, raised
+):
+    config = _probe_pair_config(*grader_types)
+    # No "value": the grader that reads it raises KeyError; the other one passes.
+    report = probes.grade_answer(config, {"other": 1}, PROBE_PAIR_REFERENCE)
+    assert (report["passed"], report["score"], report["outcome"]) == (False, 0.0, "answer_rejected")
+    assert "KeyError" in report["grader_error"]
+    entries = report["grader_results"]
+    assert [entry["type"] for entry in entries] == list(grader_types)
+    assert _raised_in(report) == raised
+    for entry, did_raise in zip(entries, raised):
+        if did_raise:
+            assert entry["passed"] is False and "KeyError" in entry["metrics"]["grader_error"]
+            assert "Grader raised on the submitted answer" in entry["reasoning"]
+        else:
+            # The grader that returned keeps its own result.
+            assert entry["passed"] is True and entry["reasoning"] == "judged the field 'other'"
+    json.dumps(report)  # the report is written as JSON
+
+
+def test_a_graders_list_that_does_not_raise_is_reported_as_before(probes):
+    config = _probe_pair_config("probe_reads_another_field", "probe_raises_on_malformed")
+    report = probes.grade_answer(config, {"value": 1, "other": 2}, PROBE_PAIR_REFERENCE)
+    assert (report["passed"], report["score"], report["outcome"]) == (False, 0.5, "failed")
+    assert "grader_error" not in report
+    assert [entry["type"] for entry in report["grader_results"]] == [
+        "probe_reads_another_field",
+        "probe_raises_on_malformed",
+    ]
+    assert [entry["passed"] for entry in report["grader_results"]] == [False, True]
+    assert probes.grade_answer(config, PROBE_PAIR_REFERENCE, PROBE_PAIR_REFERENCE)["outcome"] == "passed"
+
+
+def test_a_defective_grader_in_a_graders_list_is_still_a_verifier_error(probes):
+    # Where the defective grader sits in the list makes no difference.
+    for grader_types in (
+        ("probe_reads_another_field", "probe_always_raises"),
+        ("probe_always_raises", "probe_reads_another_field"),
+    ):
+        with pytest.raises(probes.VerifierError, match="cannot be attributed to the answer"):
+            probes.grade_answer(_probe_pair_config(*grader_types), {"other": 1}, PROBE_PAIR_REFERENCE)
+
+
 def test_a_raise_is_not_attributed_to_the_answer_when_the_reference_fails(probes):
     config = _probe_config("probe_raises_on_malformed", multiple=False)
     with pytest.raises(probes.VerifierError, match="reference answer does not pass"):
@@ -326,8 +430,17 @@ def test_outcome_is_reported_for_every_judged_answer(tmp_path):
         assert (code, got, report["outcome"]) == (0, reward, outcome)
 
 
-def run_with_probe(tmp_path: Path, grader_type: str, answer: object) -> tuple[int, Path, str]:
-    """Run grade.py's command line with the probe graders registered."""
+def run_with_probe(
+    tmp_path: Path,
+    grader_type: str,
+    answer: object,
+    config: dict | None = None,
+    reference: object = PROBE_REFERENCE,
+) -> tuple[int, Path, str]:
+    """Run grade.py's command line with the probe graders registered.
+
+    Grades with the single grader ``grader_type`` unless ``config`` is given.
+    """
     grade_py = TEMPLATE_TESTS_DIR / "grade.py"
     wrapper = tmp_path / "grade_with_probes.py"
     wrapper.write_text(
@@ -346,14 +459,14 @@ def run_with_probe(tmp_path: Path, grader_type: str, answer: object) -> tuple[in
     output.mkdir()
     (workspace / "eval_answer.json").write_text(json.dumps(answer))
     (output / "reward.txt").write_text("1\n")  # a stale reward must not survive
-    config = tmp_path / "eval_config.json"
-    config.write_text(json.dumps(_probe_config(grader_type, multiple=False)))
-    reference = tmp_path / "reference_answer.json"
-    reference.write_text(json.dumps(PROBE_REFERENCE))
+    config_file = tmp_path / "eval_config.json"
+    config_file.write_text(json.dumps(config or _probe_config(grader_type, multiple=False)))
+    reference_file = tmp_path / "reference_answer.json"
+    reference_file.write_text(json.dumps(reference))
     proc = subprocess.run(
         [
             sys.executable, str(wrapper),
-            "--config", str(config), "--reference", str(reference),
+            "--config", str(config_file), "--reference", str(reference_file),
             "--workspace", str(workspace), "--output-dir", str(output),
         ],
         capture_output=True,
@@ -378,6 +491,22 @@ def test_answer_that_makes_a_working_grader_raise_is_scored_zero_end_to_end(tmp_
     assert code == 0
     assert (output / "reward.txt").read_text().strip() == "0"
     assert json.loads((output / "grading.json").read_text())["outcome"] == "answer_rejected"
+
+
+def test_raise_in_a_graders_list_is_scored_zero_and_attributed_end_to_end(tmp_path):
+    config = _probe_pair_config("probe_reads_another_field", "probe_raises_on_malformed")
+    code, output, _ = run_with_probe(
+        tmp_path, "", {"other": 1}, config=config, reference=PROBE_PAIR_REFERENCE
+    )
+    assert code == 0
+    assert (output / "reward.txt").read_text().strip() == "0"
+    report = json.loads((output / "grading.json").read_text())
+    assert report["outcome"] == "answer_rejected" and "KeyError" in report["grader_error"]
+    assert [(entry["type"], entry["passed"]) for entry in report["grader_results"]] == [
+        ("probe_reads_another_field", True),
+        ("probe_raises_on_malformed", False),
+    ]
+    assert _raised_in(report) == [False, True]
 
 
 def test_missing_reference_answer_is_a_verifier_error(tmp_path):
