@@ -154,7 +154,7 @@ Order:
 2. Run 1, both sides.
 3. Runs 2 and 3, both sides.
 
-**Errors.** Some agent runs hit the 600 s limit, 12 of 90 on the original side and 18 of 90 on Harbor (Fisher's exact test p = 0.32). They are graded on the answer left, and most left none. There were no other errors.
+**Errors.** Some agent runs hit the 600 s limit, 12 of 90 on the original side and 18 of 90 on Harbor (Fisher's exact test p = 0.32). They are graded on the answer left, and most left none. There were no other errors. After the parity runs, `score.py` changed only in how it exits when the grader itself fails (see Adapter Features); rescoring all 90 Harbor trials with the current `score.py` gives the same 90 rewards.
 
 **Reproduce.** Harbor side, from the repository root (the tasks carry the network allowlist; Harbor adds the host of `ANTHROPIC_BASE_URL`):
 
@@ -184,7 +184,7 @@ Links: [original benchmark](https://github.com/MCG-NJU/AutoTavern) · [fork used
 
 Other checks:
 
-- **Grading controls with Harbor** ([summary](https://github.com/mingyin1/adapters/blob/parity-results/controls/summary.md)): with Harbor 0.27.0 and Docker on GitHub-hosted Ubuntu runners, after the change to a separate verifier, the oracle gives reward 1 on all 368 `eval` and all 960 `full` tasks. Harbor's `nop` agent gives 0 on all 368 `eval` tasks. A well-formed wrong answer for every task gives 0 on all 368 `eval` and all 960 `full` tasks: for the `value_*` rules the label's lowest-valued option, otherwise another task's reference answer from the same scenario that the scorer marks wrong. No exceptions.
+- **Grading controls with Harbor** ([summary](https://github.com/mingyin1/adapters/blob/parity-results/controls/summary.md)): with Harbor 0.27.0 and Docker on GitHub-hosted Ubuntu runners, on the current tasks, the oracle gives reward 1 on all 368 `eval` and all 960 `full` tasks. Harbor's `nop` agent gives 0 on all 368 `eval` tasks. A well-formed wrong answer for every task gives 0 on all 368 `eval` and all 960 `full` tasks: for the `value_*` rules the label's lowest-valued option, otherwise another task's reference answer from the same scenario that the scorer marks wrong. No exceptions. With each `eval` label cut before its closing brace, the oracle's answer gets no reward on any of the 368 tasks: every trial ends in `RewardFileNotFoundError` and none enters the mean.
 - **Network canary:** Harbor's oracle, running a probe in the agent phase of a task, reached only `app.ppapi.ai` with `--allow-agent-host app.ppapi.ai` and no host without it. GitHub, Hugging Face, PyPI, Google and others were refused, `/tests` did not exist in the agent's container, and the trial graded in a separate verifier with reward 1.
 - **`harbor lint`:** no findings with the default rules on all tasks of every split (before the change: 368 `shared-verifier` findings on `eval`).
 - **Verifier flow outside Docker:** for all 368 `eval` tasks and all 960 `full` tasks, running `solution/solve.sh` and then `tests/test.sh` gives reward 1. A missing answer file, a file without a JSON object and a deliberately wrong answer each give reward 0, and the reference answer inside a Markdown code fence gives reward 1.
