@@ -18,13 +18,14 @@ Existing CUDA kernel generation benchmarks evaluate kernels on a single fixed in
   - The timing stage reuses the correctness stage's directory, so the extension built during correctness is not rebuilt.
   - `test.sh` makes `/tests`, `/logs` and `/logs/verifier` non-writable by that UID, and `grade.py` refuses to run if they are still writable.
   - The PyTorch baseline does not load candidate code. It runs as root on a root-only copy of the task files with private caches.
+- **No Open Web During the Agent Phase**: `[agent] network_mode = "allowlist"` with `allowed_hosts = []`. Harbor adds the agent's inference host automatically, and agent installation runs before the agent phase. Upstream publishes the reference kernels at `highlighted/<task>/<pass>/kernel.cu`, and those kernels are the oracles for 12 of the 13 tasks, so with open web access an agent could download the oracle instead of writing a kernel.
 - **No Silent Zeros on Infrastructure Failure**: No reward is pre-seeded. If CUDA is unusable by the sandbox UID, permissions are insecure, the baseline fails, or the grader itself crashes, `grade.py` writes only `details.json` and exits non-zero (`test.sh` uses `set -o pipefail` and propagates the exit status), so Harbor reports a verifier error instead of `reward = 0`.
 - **Time Budget Aligned with `verifier.timeout_sec`**: Stage caps (compile 300 s, correctness 600 s, baseline 600 s, timing 600 s) are additionally clipped to a global budget of `900 − 60 = 840 s`. The grader therefore always finishes before Harbor's 900 s verifier timeout. A correctness timeout scores 0, and a timing timeout keeps `reward = 1` with `speedup = 0`.
 - **Pinned Reproducible Environment**: Pinned PyTorch CUDA devel image (`pytorch/pytorch:2.9.1-cuda12.8-cudnn9-devel@sha256:39236c0ad9c66baecf01bb2e4f5562543c5b336c0c785887798775d6d6fdbf9a`), `TORCH_CUDA_ARCH_LIST="9.0+PTX"`, `NVIDIA_TF32_OVERRIDE=0`, and `TORCH_ALLOW_TF32_CUBLAS_OVERRIDE=0`.
 
 ## Generated Task Structure
 Each generated Harbor task directory (`robust-kbench__<operator>__<pass>/`) contains:
-- `task.toml`: Task metadata, the 6 paper authors, hardware limits (1x H100 GPU, 4 CPUs, 16 GB RAM), `artifacts = ["/app/kernel.cu"]`, and `[verifier] environment_mode = "separate"`, `network_mode = "no-network"`, `timeout_sec = 900`.
+- `task.toml`: Task metadata, the 6 paper authors, hardware limits (1x H100 GPU, 4 CPUs, 16 GB RAM), `artifacts = ["/app/kernel.cu"]`, and `[verifier] environment_mode = "separate"`, `network_mode = "no-network"`, `timeout_sec = 900`, and `[agent] network_mode = "allowlist"` with `allowed_hosts = []`.
 - `instruction.md`: Prompt specifying `/app/kernel.cu`, the required PyBind11 export (`forward` or `backward`), signature rules, H100 target, and grading policy.
 - `environment/Dockerfile` & `environment/docker-compose.yaml`: Pinned PyTorch 2.9.1 / CUDA 12.8 environment reserving 1 NVIDIA GPU per trial. `func.py` and `config.json` are copied to `/app`.
 - `tests/test.sh`: Verifier entry point. It locks down permissions, runs `grade.py`, and propagates its exit status.
@@ -135,6 +136,7 @@ harbor run -p datasets/robust-kbench -a codex -m openai/gpt-5-mini --ak version=
   - **Timing can be evaded with a non-default stream.** `sandbox/eval_forward_fn.py` records CUDA events on the default stream and only then calls `torch.cuda.synchronize()`, and the timing stage does not set `CUDA_LAUNCH_BLOCKING=1`. Work launched on a non-default stream can therefore escape the timed window.
   - **Multi-line kernel declarations break timing.** Upstream `forward/cuda_eval.py` extracts the kernel name with `line.split("void")[1]` on every line containing `__global__`. A multi-line `__global__` declaration, or a comment mentioning `__global__` without `void`, raises `IndexError`. A kernel that is otherwise correct then keeps `reward = 1` with `speedup = 0.0` and a `timing.error` entry in `details.json`.
   - **In-sandbox process boundary.** Upstream `cuda_correct` and `cuda_eval` load the candidate kernel and write intermediate stage results inside the same UID `65534` subprocess, while `/logs/verifier`, `/tests`, the baseline, and the network remain isolated outside the sandbox.
+- **Agent Network During Parity**: The parity trials ran with `[agent] network_mode = "public"`; the agent-phase allowlist was added afterwards. None of the 65 Harbor `codex.txt` logs or 65 original-side `agent_stdout.log` files in the parity artifacts fetch anything other than agent installation (nvm) and the OpenAI API. In particular, no run fetches `SakanaAI/robust-kbench` or `highlighted/`, so the recorded scores are unaffected.
 - **Model Snapshot**: `openai/gpt-5-mini` is a floating alias, and the parity logs do not record a dated snapshot ID.
 
 ## Installation / Prerequisites
@@ -145,6 +147,7 @@ harbor run -p datasets/robust-kbench -a codex -m openai/gpt-5-mini --ak version=
 
 ## Troubleshooting
 - **Image Build Timeout**: `pytorch/pytorch:2.9.1-cuda12.8-cudnn9-devel` builds `pycuda==2026.1` from source during `docker build`. Pre-pull or build once before running `harbor run` if network bandwidth is limited (`build_timeout_sec` is set to `1800.0`).
+- **Agent Cannot Reach Its Model API**: The agent phase only allows the inference host Harbor infers for the agent. If Harbor logs that it could not determine the inference endpoint (for example with a custom base URL), pass `--allow-agent-host <hostname>` to `harbor run`.
 - **GPU Memory / Timing Noise**: Keep `n_concurrent_trials = 1` per GPU (`docker-compose.yaml` reserves 1 GPU per trial) so timing measurements do not contend on the same device.
 - **Verifier Error Instead of a Score**: This is intentional for infrastructure problems. `/logs/verifier/details.json` contains `infra_error` or `grader_error`. Common causes:
   - The GPU device nodes are not accessible to UID 65534. NVIDIA Container Toolkit normally creates `/dev/nvidia*` with mode `0666`.
