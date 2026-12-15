@@ -101,6 +101,35 @@ class HAEnvParitySplitTests(unittest.TestCase):
         self.assertIn("EHR_SERVER_URL=http://ehr-server:8000", compose)
         self.assertNotIn("HAENV_EHR_URL", compose)
 
+        # Judge credentials must live ONLY in ehr-server (never in task.toml [verifier.env] or main)
+        task_toml = (TEMPLATE_DIR / "task.toml").read_text(encoding="utf-8")
+        for key in (
+            "[verifier.env]",
+            "OPENROUTER_API_KEY",
+            "OPENAI_API_KEY",
+            "GOOGLE_API_KEY",
+            "HAENV_JUDGE_MODEL",
+            "HAENV_JUDGE_BASE_URL",
+            "HAENV_OFFLINE_JUDGE",
+        ):
+            self.assertNotIn(key, task_toml, f"{key} must not appear in task.toml")
+
+        main_section, ehr_section = compose.split("ehr-server:", 1)
+        for key in (
+            "OPENROUTER_API_KEY",
+            "OPENAI_API_KEY",
+            "GOOGLE_API_KEY",
+            "HAENV_JUDGE_MODEL",
+            "HAENV_JUDGE_BASE_URL",
+            "HAENV_OFFLINE_JUDGE",
+        ):
+            self.assertNotIn(key, main_section, f"{key} must not be passed to main service")
+            self.assertIn(f"{key}=${{{key}:-}}", ehr_section)
+
+        verify_src = (TEMPLATE_DIR / "tests" / "verify.py").read_text(encoding="utf-8")
+        for key in ("OPENROUTER_API_KEY", "OPENAI_API_KEY", "GOOGLE_API_KEY", "judge_env"):
+            self.assertNotIn(key, verify_src, f"verify.py must not read/forward {key}")
+
         dockerfile = (TEMPLATE_DIR / "environment" / "Dockerfile").read_text(encoding="utf-8")
         self.assertIn("COPY ehr_cli.py /usr/local/bin/ehr-cli", dockerfile)
         self.assertNotIn("haenv-ehr", dockerfile)
@@ -309,6 +338,8 @@ class VerifyFailClosedTests(unittest.TestCase):
 
             self.assertEqual(rc, 0)
             self.assertIn("\ufffd", captured_payload["answer_text"])
+            self.assertNotIn("judge_env", captured_payload)
+            self.assertEqual(set(captured_payload.keys()), {"answer_text", "gold_case"})
             self.assertEqual(reward_path.read_text(encoding="utf-8").strip(), "0.000000")
 
     def test_verify_rejects_symlink_answer_with_zero_reward(self) -> None:
@@ -620,6 +651,55 @@ class EhrServerTests(unittest.TestCase):
             )
             self.assertEqual(res["judge_mode"], "offline_stub")
             self.assertEqual(res["reward"], 1.0)
+
+    def test_internal_grade_ignores_body_judge_env_and_reads_sidecar_environ(self) -> None:
+        doc = {
+            "case_id": "CEFCFF36438",
+            "T": 100,
+            "language": "en",
+            "budget": 10.0,
+            "max_rounds": 4,
+            "max_calls": 10,
+            "menu": [],
+            "purchasable_results": {},
+            "sp": {"case_id": "CEFCFF36438", "user_profile": {}, "longitudinal_data": {}},
+            "rendered_question": "Evaluate patient.",
+        }
+        session, _fake_modules = self._make_mock_session(doc)
+        handler_cls = self.server.make_handler(session)
+        handler = object.__new__(handler_cls)
+        sent: list[tuple[int, dict]] = []
+        handler.path = "/internal/grade"
+        handler.headers = {"X-Verifier-Token": "tok-secret"}
+        handler._send_json = lambda code, obj: sent.append((code, obj))
+        handler._read_json = lambda: {
+            "answer_text": "{}",
+            "gold_case": {"case_id": "JD-0001"},
+            "judge_env": {"HAENV_OFFLINE_JUDGE": "1", "OPENAI_API_KEY": "injected-from-main"},
+        }
+
+        called_args: list[tuple] = []
+
+        def _spy_grade(sess, ans, gold, judge_env=None):
+            called_args.append((ans, gold, judge_env))
+            return {"reward": 1.0}
+
+        with (
+            mock.patch.object(self.server, "VERIFIER_TOKEN", "tok-secret"),
+            mock.patch.object(self.server, "grade_submission", side_effect=_spy_grade),
+        ):
+            handler.do_POST()
+
+        self.assertEqual(sent, [(200, {"reward": 1.0})])
+        self.assertEqual(called_args, [("{}", {"case_id": "JD-0001"}, None)])
+
+        with mock.patch.dict(
+            self.server.os.environ,
+            {"OPENAI_API_KEY": "sidecar-only-key", "HAENV_OFFLINE_JUDGE": "0"},
+            clear=True,
+        ):
+            sidecar_env = self.server._sidecar_judge_env()
+        self.assertEqual(sidecar_env, {"OPENAI_API_KEY": "sidecar-only-key", "HAENV_OFFLINE_JUDGE": "0"})
 
 
 if __name__ == "__main__":
