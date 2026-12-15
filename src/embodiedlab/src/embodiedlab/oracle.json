@@ -2,6 +2,7 @@
   "benchmark_version": "0.2.1",
   "bundle": {
     "name": "embodiedlab-oracle-0.2.1.tar",
+    "url": "https://github.com/HexaFuture/EmbodiedLab/releases/download/v0.2.1/embodiedlab-oracle-0.2.1.tar",
     "sha256": "9f82e3ec15553ae586fff5fb927518cadf937ef5a9cf6480cfd2c31afd196867"
   },
   "experiments": {

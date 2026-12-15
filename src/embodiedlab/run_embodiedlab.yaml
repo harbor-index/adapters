@@ -1,5 +1,5 @@
-# Run from the adapters repository root after generating datasets/embodiedlab and building the task image
-# (scripts/build_image.sh). Each trial needs one RTX-class GPU (Isaac Sim).
+# Run from the adapters repository root after generating datasets/embodiedlab; the tasks use the published task
+# image. Each trial needs one RTX-class GPU (Isaac Sim).
 jobs_dir: jobs
 n_attempts: 1
 datasets:

@@ -1,8 +1,9 @@
 """Generate Harbor tasks from an EmbodiedLab source tree.
 
 One task per experiment: the T0 interface level and one public dev instance (the instance the oracle replay was
-recorded on). The oracle replays are not public: they are passed in with --oracle-bundle or --oracle-dir, and without
-them the tasks are generated with a solution that only says so. The tasks share one prebuilt image (Isaac Sim, the EmbodiedLab environment runtime and benches, the
+recorded on). The oracle replays come from the published bundle named in oracle.json (a release asset of
+EmbodiedLab v0.2.1), from --oracle-bundle or from --oracle-dir; with --no-oracle the tasks are generated with a solution
+that only says so. The tasks share one prebuilt image (Isaac Sim, the EmbodiedLab environment runtime and benches, the
 tool gateway); this module also writes that image's build context, which holds every task's instance record and
 settings, readable by root only inside the image.
 
@@ -109,7 +110,7 @@ class EmbodiedLabAdapter:
                  task_ids: list[str] | None = None, split: str = "full", source_dir: Path | None = None,
                  source_ref: str = SOURCE_REF, oracle_dir: Path | None = None, image: str | None = None,
                  image_context: Path | None = None, cache_dir: Path | None = None,
-                 oracle_bundle: str | None = None):
+                 oracle_bundle: str | None = None, no_oracle: bool = False):
         self.output_dir = Path(output_dir).resolve()
         self.limit = limit
         self.overwrite = overwrite
@@ -118,12 +119,13 @@ class EmbodiedLabAdapter:
         self.source_dir = Path(source_dir).resolve() if source_dir else None
         self.source_ref = source_ref
         self.oracle_dir = Path(oracle_dir).resolve() if oracle_dir else None
-        self.oracle_bundle = oracle_bundle or os.environ.get("EMBODIEDLAB_ORACLE_BUNDLE") or None
         self.image = image
         self.image_context = (Path(image_context) if image_context
                               else self.output_dir.parent / f"{self.output_dir.name}-image").resolve()
         self.cache_dir = Path(cache_dir or Path.home() / ".cache" / "harbor-embodiedlab").resolve()
         self.index = json.loads(ORACLE_INDEX.read_text())
+        self.oracle_bundle = None if no_oracle else (oracle_bundle or os.environ.get("EMBODIEDLAB_ORACLE_BUNDLE")
+                                                     or self.index["bundle"]["url"])
 
     # -- inputs --------------------------------------------------------------------------------------------------
 
@@ -146,9 +148,8 @@ class EmbodiedLabAdapter:
     def _oracle_files(self) -> Path | None:
         """The directory holding <experiment>.jsonl.xz, the recorded runs the oracle replays, or None.
 
-        The recorded runs are not public (they end in the submitted answer of the task's instance). They come from
-        --oracle-dir, or from the bundle file named in oracle.json given with --oracle-bundle (a local path or a
-        private https link), whose checksum must match oracle.json.
+        They come from --oracle-dir, or from the bundle file named in oracle.json: by default its published release
+        asset, or a local path or https link given with --oracle-bundle; its checksum must match oracle.json.
         """
         if self.oracle_dir:
             return self.oracle_dir
@@ -334,7 +335,7 @@ class EmbodiedLabAdapter:
                 raise ValueError(f"checksum mismatch for the oracle replay {calls}")
             shutil.copy(calls, task / "solution" / "calls.jsonl.xz")
         else:
-            why = ("The oracle replay of this task is not public; regenerate the task with --oracle-bundle."
+            why = ("This task was generated with --no-oracle; regenerate it without that flag for its oracle replay."
                    if entry else "No oracle replay exists for this experiment.")
             (task / "solution" / "solve.sh").write_text(f"#!/bin/bash\necho '{why}' >&2\nexit 1\n")
             (task / "solution" / "replay.py").unlink()

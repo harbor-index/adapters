@@ -22,9 +22,10 @@ def main() -> None:
                         help=f"an EmbodiedLab checkout (default: clone the {SOURCE_REF} release from GitHub)")
     parser.add_argument("--source-ref", default=SOURCE_REF, help="the release tag to clone without --source-dir")
     parser.add_argument("--oracle-bundle",
-                        help="the private oracle bundle (the file named in oracle.json): a local path or an https "
-                             "link; also read from EMBODIEDLAB_ORACLE_BUNDLE. Without it (or --oracle-dir) the tasks "
-                             "are generated without their oracle replay")
+                        help="the oracle bundle (the file named in oracle.json) as a local path or an https link, "
+                             "instead of its published release asset; also read from EMBODIEDLAB_ORACLE_BUNDLE")
+    parser.add_argument("--no-oracle", action="store_true",
+                        help="generate the tasks without their oracle replay (no bundle download)")
     parser.add_argument("--oracle-dir", type=Path,
                         help="directory with the recorded oracle runs (<experiment>.jsonl.xz), instead of the bundle")
     parser.add_argument("--image", help="the shared task image (default: the published image, pinned by digest); "
@@ -39,8 +40,8 @@ def main() -> None:
     except (ValueError, OSError, subprocess.CalledProcessError) as exc:
         parser.error(str(exc))
     print(f"Generated {len(tasks)} EmbodiedLab tasks in {args.output_dir}")
-    if not (args.oracle_bundle or args.oracle_dir or os.environ.get("EMBODIEDLAB_ORACLE_BUNDLE")):
-        print("No oracle bundle given: the tasks carry no oracle replay (solution/solve.sh exits with an error).")
+    if args.no_oracle:
+        print("--no-oracle: the tasks carry no oracle replay (solution/solve.sh exits with an error).")
 
 
 if __name__ == "__main__":

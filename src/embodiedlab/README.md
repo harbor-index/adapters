@@ -20,8 +20,8 @@ submits a value with the evidence it recorded.
 EmbodiedLab ([paper](https://arxiv.org/abs/2610.35385)) benchmarks embodied agents that *act to know*: the agent
 gets an objective and the apparatus, with no method, changes the state of a physical system, observes the feedback
 and keeps exploring until it knows what the objective asks. It has 35 quantitative science experiments in mechanics,
-circuits, optics, thermal physics and chemistry. The hidden parameters of every instance are drawn anew, so the answer
-cannot be known in advance, yet it can be scored exactly.
+circuits, optics, thermal physics and chemistry. The hidden parameters are drawn per instance, so the agent has to
+measure them, and the result can be scored exactly.
 
 A run succeeds only if all of the following hold: the result is within the tolerance the instruments allow (0.2% to 5%
 for most quantities), it is grounded in readings recorded during the episode, and the bench is left in the state the
@@ -33,11 +33,12 @@ used.
 
 - **One container per trial, with the GPU in it.** The task image holds Isaac Sim, the EmbodiedLab environment daemon
   and benches, and a small tool gateway. The agent runs as an unprivileged user (`[agent].user = "agent"`).
-- **The agent sees only the public interface.** The environment daemon listens on a Unix socket only root can open;
-  the gateway forwards exactly the three public routes of the EmbodiedLab API (list tools, call a tool, poll an
+- **The agent works through the public interface.** The environment daemon listens on a Unix socket only root can
+  open; the gateway forwards the three public routes of the EmbodiedLab API (list tools, call a tool, poll an
   operation) on `127.0.0.1:18731`. The instance record, the task settings, the evidence directory, and the benches,
-  scenes and environment SDK of the lab image are readable by root only. The agent's workspace is rendered by the gateway at start, as the original trial runner renders it:
-  `README.md`, `task_card.md`, `task_spec.json`, `tools.json` and the standard-library client `embodiedlab_api`.
+  scenes and environment SDK of the lab image are readable by root only. The agent's workspace is rendered by the
+  gateway at start, as the original trial runner renders it: `README.md`, `task_card.md`, `task_spec.json`,
+  `tools.json` and the standard-library client `embodiedlab_api`.
 - **Starts without an entrypoint.** Cloud sandboxes do not run image entrypoints, so the environment healthcheck
   (`/opt/el-harbor/up.sh`, run as root before the agent is set up) starts the daemon and the gateway on its first call
   and passes once the workspace is ready.
@@ -48,10 +49,10 @@ used.
   is generated and shipped with the verifier.
 - **Oracle from recorded runs.** `solution/` replays a recorded successful T0 run of the same instance through the
   public API, call for call; only the episode id inside state and evidence ids is rewritten. The 35 recorded runs
-  (`embodiedlab-oracle-0.2.1.tar`) are not public, because each ends in the submitted answer of its task's
-  instance; we provide the bundle to the Harbor team privately. `--oracle-bundle` takes it (a local path or a private
-  https link) and checks its SHA-256 against `oracle.json`; without it the tasks are generated without their replay.
-  Tasks published to the registry carry no replay; to run the oracle, generate the tasks with the bundle.
+  are published as `embodiedlab-oracle-0.2.1.tar`, a release asset of
+  [EmbodiedLab v0.2.1](https://github.com/HexaFuture/EmbodiedLab/releases/tag/v0.2.1). The adapter downloads it and
+  checks its SHA-256 against `oracle.json` (`--oracle-bundle` takes a local copy or another link, `--no-oracle`
+  skips it); `solution/` is not copied into the agent's environment.
 - **Timeouts from the benchmark.** The agent timeout is the experiment's wall-clock limit (2 to 8 hours for the
   determination experiments, 11.5 to 63.5 hours for the five optimization experiments); the simulated-time budget is
   enforced inside the simulator, as in the original.
@@ -79,9 +80,9 @@ embodiedlab/
 └── ...
 ```
 
-The tasks use the published shared image `ghcr.io/hexafuture/embodiedlab-harbor:0.2.1`, pinned by digest. The adapter also writes
-the image's build context to `<output-dir>-image/`, with the instance record and settings of every task, for building
-the image yourself (`--image <tag>`, then `scripts/build_image.sh`).
+The tasks use the published shared image `ghcr.io/hexafuture/embodiedlab-harbor:0.2.1`, pinned by digest. The
+adapter also writes the image's build context to `<output-dir>-image/`, with the instance record and settings of every
+task, for building the image yourself (`--image <tag>`, then `scripts/build_image.sh`).
 
 Adapter code:
 
@@ -129,7 +130,7 @@ Each trial uses one GPU; on a local Docker host run one trial per GPU.
 
 ### Oracle Results
 
-With the oracle bundle, the oracle passes all 35 tasks (Harbor 0.26.0, local Docker on RTX 4090):
+The oracle passes all 35 tasks (Harbor 0.26.0, local Docker on RTX 4090):
 
 | Agent | Tasks | Mean reward |
 |-------|-------|-------------|
@@ -144,11 +145,12 @@ The oracle trial of each task (config, result, log, verifier output) and `summar
 cd src/embodiedlab
 uv sync
 
-# all 35 tasks, without the oracle replays (clones EmbodiedLab v0.2.1)
+# all 35 tasks with their oracle replays (clones EmbodiedLab v0.2.1, downloads the oracle bundle)
 uv run embodiedlab --output-dir ../../datasets/embodiedlab
 
-# all 35 tasks with the oracle replays, from the privately provided bundle
+# the same from a local copy of the bundle, or without the oracle replays
 uv run embodiedlab --output-dir ../../datasets/embodiedlab --oracle-bundle /path/to/embodiedlab-oracle-0.2.1.tar
+uv run embodiedlab --output-dir ../../datasets/embodiedlab --no-oracle
 
 # the parity subset
 uv run embodiedlab --split parity --output-dir ../../datasets/embodiedlab-parity
@@ -163,8 +165,8 @@ scripts/build_image.sh ../../datasets/embodiedlab-image <tag>
 ```
 
 Options: `--limit N`, `--overwrite`, `--task-ids` (task names or experiment ids), `--split full|parity`,
-`--source-dir`, `--oracle-bundle`, `--oracle-dir`, `--image` (the image reference written into the tasks; default
-the published image), `--image-context`, `--cache-dir`.
+`--source-dir`, `--oracle-bundle`, `--oracle-dir`, `--no-oracle`, `--image` (the image reference written into the
+tasks; default the published image), `--image-context`, `--cache-dir`.
 
 ## Comparison with Original Benchmark (Parity)
 
@@ -179,7 +181,8 @@ over the four tasks. Claude Code got the same command-line flags on both sides: 
 `--verbose` and `--print`. Both sides requested the model as `deepseek-v4-flash`, the model id under which the
 endpoint serves DeepSeek-V4.1-Flash-1017. Both had Python with NumPy, SciPy, Pillow and OpenCV, at different versions:
 NumPy 2.2.6, SciPy 1.18.1, OpenCV 5.0.0 on the original side (`parity/Dockerfile.agent`), NumPy 1.26.4, SciPy 1.15.3,
-OpenCV 4.10.0 in the Harbor task image. On the Harbor side Claude Code 2.1.296 was installed in the task image, and
+OpenCV 4.10.0 in the Harbor task image. The agent uses them for its own analysis only; the simulator, the evaluator
+and the scoring do not depend on them. On the Harbor side Claude Code 2.1.296 was installed in the task image, and
 each trial ran with a compose override that assigned its GPU and network subnet, so that several trials could run on
 one host.
 
@@ -201,8 +204,9 @@ Per-run scores: original 75, 100, 25; Harbor 75, 50, 50. Per task (successful tr
 | `airtrack_collision` | 2/3 | 2/3 |
 
 Every Harbor run scores within the range of the original runs, and per task the two sides differ by at most one of
-three trials: on these four tasks the adapter matches the original benchmark. The subset was chosen for its success
-rates, so it does not cover the optimization experiments. Both sides ran on an 8 × RTX 4090 server with local Docker. Trajectories, verifier outputs and per-run results:
+three trials: on these four tasks the Harbor results are consistent with the original benchmark. The subset was
+chosen for its success rates, so it does not cover the optimization experiments. Both sides ran on an 8 × RTX 4090
+server with local Docker. Trajectories, verifier outputs and per-run results:
 [harborframework/parity-experiments#340](https://huggingface.co/datasets/harborframework/parity-experiments/discussions/340),
 files at [Leo-Zheng/embodiedlab-parity-experiments@43f60aa](https://huggingface.co/datasets/Leo-Zheng/embodiedlab-parity-experiments/tree/43f60aae176eaf9384485c393b76002494d2286f/adapters/embodiedlab).
 
@@ -229,9 +233,16 @@ harbor run -p datasets/embodiedlab-parity -e docker -n 1 -a claude-code -m anthr
 
 ## Notes & Caveats
 
-- **One instance per experiment.** The original benchmark draws a new instance per seed. Each task uses the dev seed
-  of its oracle run (`[metadata].seed`). Its instance record is in the verifier, and in the agent's container
-  readable by root only, for the simulator.
+- **One instance per experiment.** The original benchmark draws a new instance per seed. Each task is the instance of
+  its oracle run: for every experiment we took the successful T0 runs of our evaluation in the order of its export,
+  not by seed, and used the first one whose replay validates on 0.2.1. This gives seed 0 for 19 experiments and seed
+  1 to 4 for the other 16 (`[metadata].seed`). Our evaluation covered several seeds per experiment, and the seeds do
+  not differ in difficulty. The instance record is in the verifier, and in the agent's container readable by root
+  only, for the simulator.
+- **Public dev instances.** The dev instances, hidden values included, follow from the public EmbodiedLab code
+  (`benchmark/instances/service.py`). The answers do not leak to the agent: during the agent phase it reaches only
+  its model API, the benchmark code in its container is readable by root only, and the evaluator accepts only
+  results grounded in the measurements the Bench recorded during the episode.
 - **Oracle provenance.** Each oracle replays a successful T0 run of the same instance: for 29 experiments a run an
   agent produced in our T0 evaluation, for `active_filter`, `fiber_coupling`, `vibration_absorber`, `truss_bridge` and
   `lens_focal` a run of the experiment's reference controller through the same T0 interface, and for `optical_relay` a
@@ -250,9 +261,16 @@ harbor run -p datasets/embodiedlab-parity -e docker -n 1 -a claude-code -m anthr
   part of the reward. `details.json` also records how the episode ended, with the rules of the original trial
   runner: `status` is `submitted`, `not_submitted` (including an agent timeout), `budget_exhausted`,
   `agent_terminated` or `not_scored` (the simulation host failed), with the Bench's `end_reason`. `sealed` is `true`
-  only for a submitted answer.
+  only for a submitted answer. For `not_scored`, and when the evaluator raises, the verifier writes no reward and
+  exits non-zero, so Harbor records the trial as an exception; every other ending is scored.
 - **The benchmark is not hidden.** The agent's workspace names EmbodiedLab, as in the original trial runner. The
   hidden values of the instance are readable by root only.
+- **Shared loopback.** The agent shares the container's network with the simulator. The Bench's device server
+  (`benchmark/core/server.py`), which the environment daemon starts on an ephemeral `127.0.0.1` port, answers tool
+  calls without credentials, as in the original benchmark, where it runs in the lab container's own network. Called
+  directly, its `get_observation` returns the raw frames, which also carry depth images and the camera calibration
+  that T0 does not give. The instance's hidden values, the evaluation and the evidence routes need the Bench's admin
+  key, which is readable by root only. None of the 12 Harbor parity trials called the device server.
 - **Hidden tools stay hidden.** The gateway forwards tool calls without its own list; the environment daemon checks
   every call against the T0 exposure and refuses the others, as in the original.
 
@@ -274,8 +292,8 @@ harbor run -p datasets/embodiedlab-parity -e docker -n 1 -a claude-code -m anthr
 - **`no such task`** from the healthcheck: the tasks and the image come from different adapter versions. Use the
   published image with this adapter, or rebuild the image from the `<output-dir>-image/` of the run that generated
   the tasks.
-- **Reward 0 with `status: not_scored`** in `details.json`: the simulation host failed during the episode; see
-  `envd.log`.
+- **No reward (a verifier exception) with `status: not_scored`** in `details.json`: the simulation host failed
+  during the episode; see `envd.log`. With `evaluation_error`, see `/logs/verifier/evaluation_traceback.txt`.
 - **Verifier image build is slow:** it installs NumPy and SciPy from PyPI; set `PIP_INDEX_URL` to a mirror.
 
 ## Citation
