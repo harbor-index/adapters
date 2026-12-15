@@ -153,6 +153,8 @@ Inputs and reference exports use the layout `<root>/<webpage|frontend|website>/<
 |---|---|---|---|---|---|---|
 | claude-code@2.1.221 | deepseek-v4.1-flash | Overall (0–1) | 3 planned per side | 10/193 (5.18%) | Pending | Pending |
 
+The model column records the requested ID. Both [VoucherCodes sessions](validation/paired-runs.md#vouchercodes-model-versions) received replies from two different model versions. We have excluded this pair pending review.
+
 Each harness builds a fresh site from the same upstream instructions. The ten projects have 47 prototypes and 56 scored GUI cases per round. Start with five pilot pairs and complete round one with the remaining five pairs. Then run all ten projects twice more on both sides. That gives 30 pairs in total. Fixed website replays never enter these rounds.
 
 Follow the [paired launch and collection commands](validation/paired-runs.md#running-the-comparison) with the [upstream checkout](https://github.com/zai-org/Vision2Web/tree/d80a4a3d0ea7326541ad87314294269a633789e4), [original runner](tools/run_original.py) and [Harbor configuration](run_vision2web_parity.yaml). The coding agent needs `ANTHROPIC_BASE_URL` and `ANTHROPIC_AUTH_TOKEN` in addition to the judge settings. Omit `--candidate-dir` for coding runs. Both harnesses use Claude Sonnet 4.6 for GUI workflows and Gemini 3.1 Pro Preview for visual comparisons.

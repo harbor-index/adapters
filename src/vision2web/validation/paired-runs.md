@@ -101,7 +101,18 @@ The first Classic Clashes coding attempt on each side ended in a connection erro
 
 The current configuration removes that percentage override on both sides and keeps `API_TIMEOUT_MS=720000` for generation. It retains the upstream 200,000-token window, 64,000-token output budget, high effort and task deadline. The relay does not remove images or rewrite prompts. Both harnesses initially resolved `deepseek-v4.1-flash` to `deepseek-v4-1-flash-261017`. The native Blackbelt and Scenario sessions both edited files after the first automatic compaction. Final rewards require separate verification. Keep the early-compaction trials separate.
 
-On December 14, a native VoucherCodes build received both `deepseek-v4-1-flash-261017` and `deepseek-v4-1-flash-260910` under the same requested ID. We retained the attempt and its costs and excluded it from the comparison pending confirmation of the model version.
+### VoucherCodes model versions
+
+Both builders requested `deepseek-v4.1-flash`. Each session received two model versions. The table counts completed streams, including automatic context summaries. The UTC windows extend from the first matched request to the final reply.
+
+| Harness | UTC window (2026) | `deepseek-v4-1-flash-261017` | `deepseek-v4-1-flash-260910` | Automatic summaries |
+|---|---|---:|---:|---:|
+| Original | Dec 14 16:09:45 to Dec 15 01:50:14 | 1,109 | 2 | 5 |
+| Harbor | Dec 14 16:09:48 to Dec 15 01:36:01 | 791 | 1 | 4 |
+
+All three replies from `260910` appear in the coding conversations. Both sessions ended normally. We retained both websites and their costs and held the pair out of the fixed-version comparison pending review.
+
+We also started each submission separately under both launch procedures. For a given submission the desktop, tablet and mobile screenshots were byte-identical across harnesses. This test checked capture consistency only. VoucherCodes has no functional cases and its visual scores are pending.
 
 ### Docker resource limits
 
