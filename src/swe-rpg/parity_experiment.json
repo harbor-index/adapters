@@ -8,12 +8,17 @@
     "parity_benchmark_size": 16,
     "number_of_runs": 3,
     "notes": "Percentages, mean ± sample SEM. Fixed 8 Java and 8 Python tasks, seed 20261125. Three paired runs on Modal with Harbor 0.27.0 and the upstream evaluation driver on a local fork. Both agents ran offline with web tools disabled. The 5-task connectivity check with public network access is excluded. Its 5 isolated replacements count in run 1. Both graders reproduced all 96 decisions from the test logs. The first Harbor attempt for pylint-10424 in round 3 was interrupted by a blocked off-model request. Both the partial patch and the one replacement on 1017 scored zero. See README for network settings and driver provenance.",
-    "original_parity_repo": null,
+    "original_parity_repo": "https://github.com/jianghao-zhang/harbor-index-adapters/tree/57390a44b2a0597d4947c89a3fee7ccbdf6290e8/src/swe-rpg/parity",
     "adapter_pr": [
+      "https://github.com/harbor-index/adapters/pull/108",
       "https://github.com/harbor-framework/adapters/pull/156"
     ],
-    "dataset_pr": null,
-    "parity_pr": null,
+    "dataset_pr": [
+      "https://github.com/harbor-framework/harbor-datasets/pull/369"
+    ],
+    "parity_pr": [
+      "https://huggingface.co/datasets/harborframework/parity-experiments/discussions/366"
+    ],
     "metrics": [
       {
         "benchmark_name": "swe-rpg",

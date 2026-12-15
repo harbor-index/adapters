@@ -123,7 +123,7 @@ The oracle applies the developers' patch in the agent's container. Every result 
 
 ### Parity
 
-[Initial PR #156](https://github.com/harbor-framework/adapters/pull/156) · [Upstream](https://github.com/Xin-Zhou-smu/SWE-RPG-Bench/tree/688ed7918cbcabe6c9d9b9f393fad1053b286dd9)
+[Harbor Index PR](https://github.com/harbor-index/adapters/pull/108) · [Initial PR #156](https://github.com/harbor-framework/adapters/pull/156) · [Upstream](https://github.com/Xin-Zhou-smu/SWE-RPG-Bench/tree/688ed7918cbcabe6c9d9b9f393fad1053b286dd9) · [Pinned paired runner](https://github.com/jianghao-zhang/harbor-index-adapters/tree/57390a44b2a0597d4947c89a3fee7ccbdf6290e8/src/swe-rpg/parity) · [Dataset PR](https://github.com/harbor-framework/harbor-datasets/pull/369) · [HF parity PR](https://huggingface.co/datasets/harborframework/parity-experiments/discussions/366) · [Pinned evidence](https://huggingface.co/datasets/jianghao-zhang/swe-rpg-parity-experiments/tree/b122065ea951c38c4a3e898f0ce2a4ad348c347f/adapters/swe-rpg)
 
 | Agent | Model | Metric | Runs | Dataset Size | Original (mean ± SEM) | Harbor (mean ± SEM) |
 |---|---|---|---:|---:|---:|---:|
