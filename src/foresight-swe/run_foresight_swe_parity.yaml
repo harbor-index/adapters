@@ -1,18 +1,22 @@
-# Reference Harbor config for the frozen 24-task stratified parity subset.
-# Symmetric with `scripts/foresight_codex_parity.yaml` & `scripts/run_original_parity.sh`.
+# Reference Harbor config for the frozen 12-task stratified parity subset (`--split parity`).
+# Symmetric with `scripts/run_original_parity.sh` & `scripts/run_harbor_parity.sh`.
 # Generate the subset first:
-#   uv run foresight-swe --split parity --output-dir datasets/foresight-swe-parity
+#   uv run foresight-swe --split parity --output-dir datasets/foresight-swe-parity12
 datasets:
-  - path: datasets/foresight-swe-parity
+  - path: datasets/foresight-swe-parity12
 
 agents:
-  - name: codex
-    model_name: openai/gpt-5-mini
+  - name: mini-swe-agent
+    model_name: openai/deepseek-flash
     kwargs:
-      version: "0.114.0"
+      version: "2.4.6"
       reasoning_effort: "high"
+      cost_limit: 1.0
+      model_api_format: "openai_chat_completions"
+      config_file: "scripts/harbor_mswea_override.yaml"
+      litellm_model_registry_file: "scripts/deepseek_flash_registry.json"
 
-n_attempts: 3
+n_attempts: 5
 timeout_multiplier: 1.0
 
 environment:
@@ -21,4 +25,4 @@ environment:
 
 orchestrator:
   type: local
-  n_concurrent_trials: 4
+  n_concurrent_trials: 2

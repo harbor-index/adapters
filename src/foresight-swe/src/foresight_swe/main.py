@@ -33,9 +33,13 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--split",
-        choices=("full", "parity"),
+        choices=("full", "parity", "verified125", "raw212"),
         default="full",
-        help="Dataset split to generate: 'full' (all 212 tasks) or 'parity' (frozen 24-task parity subset).",
+        help=(
+            "Dataset split to generate: 'full' (121 verified offline Oracle=100% / No-op=0% tasks, default), "
+            "'parity' (frozen 12-task parity subset), 'verified125' (121 offline + 4 online-only Oracle=100% tasks), "
+            "or 'raw212' (all 212 unmodified upstream instances including upstream-unsatisfiable/drifted cases)."
+        ),
     )
     parser.add_argument(
         "--limit",

@@ -23,6 +23,7 @@ from foresight_swe.constants import (
     VERIFIED_JSONL_SHA256,
 )
 from foresight_swe.parity_subset import PARITY_INSTANCE_IDS
+from foresight_swe.verified_subset import VERIFIED_125_INSTANCE_IDS, VERIFIED_OFFLINE_INSTANCE_IDS
 
 TEMPLATE_DIR = Path(__file__).resolve().parent / "task-template"
 HELPERS_DIR = Path(__file__).resolve().parent / "helpers"
@@ -125,11 +126,19 @@ class ForesightSweAdapter:
         # Deterministic ordering by upstream instance_id
         instances.sort(key=lambda r: r["instance_id"])
 
-        if self.split == "parity":
+        if self.split == "full":
+            verified_set = set(VERIFIED_OFFLINE_INSTANCE_IDS)
+            instances = [r for r in instances if r["instance_id"] in verified_set]
+        elif self.split == "parity":
             parity_set = set(PARITY_INSTANCE_IDS)
             instances = [r for r in instances if r["instance_id"] in parity_set]
-        elif self.split != "full":
-            raise ValueError(f"Unsupported split {self.split!r}; expected 'full' or 'parity'.")
+        elif self.split == "verified125":
+            verified_set = set(VERIFIED_125_INSTANCE_IDS)
+            instances = [r for r in instances if r["instance_id"] in verified_set]
+        elif self.split != "raw212":
+            raise ValueError(
+                f"Unsupported split {self.split!r}; expected 'full', 'parity', 'verified125', or 'raw212'."
+            )
 
         if self.task_ids:
             wanted = list(self.task_ids)
