@@ -272,6 +272,14 @@ class SweRpgAdapter:
             verifier_image += "RUN install -d -m 700 -o 61543 -g 61543 /tmp/poifiles\n"
         if inst.repo.lower() == "pylint-dev/pylint":
             verifier_image += "RUN rm -f -- /tmp/CONFIG\n"
+        if inst.name == "keycloak__keycloak-39361":
+            verifier_image += (
+                "RUN mkdir -p /home/swebuild/.local/share"
+                " && mv /root/.local/share/pnpm /home/swebuild/.local/share/"
+                " && chown -Rh 61543:61543 /home/swebuild/.local"
+                " && sed -i 's|/root/.local/share/pnpm|/home/swebuild/.local/share/pnpm|g'"
+                " /testbed2/js/node_modules/.modules.yaml\n"
+            )
         (tests / "Dockerfile").write_text(verifier_image, encoding="utf-8")
         test_sh = tests / "test.sh"
         test_sh.write_text(render("tests/test.sh"), encoding="utf-8")
