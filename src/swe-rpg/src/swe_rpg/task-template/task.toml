@@ -39,7 +39,7 @@ timeout_sec = 7200.0
 
 # After the agent stops, record its changes against the starting state as one patch.
 [[verifier.collect]]
-command = "mkdir -p /tmp/submission && cd {working_dir} && git add -A && git diff --cached --binary refs/task/start > /tmp/submission/model.patch"
+command = "rm -rf -- /tmp/submission && mkdir -m 700 /tmp/submission && cd {working_dir} && git add -A && git diff --cached --binary refs/task/start > /tmp/submission/model.patch"
 timeout_sec = 600
 
 [agent]

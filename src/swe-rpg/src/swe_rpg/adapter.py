@@ -257,14 +257,22 @@ class SweRpgAdapter:
         # The issue text goes in last, so braces inside it are never treated as placeholders.
         instruction = render("instruction.md").replace("{issue_text}", issue_text(inst.issues))
         (task_dir / "instruction.md").write_text(instruction.rstrip() + "\n", encoding="utf-8")
-        (task_dir / "environment" / "Dockerfile").write_text(render("environment/Dockerfile"), encoding="utf-8")
+        agent_image = render("environment/Dockerfile")
+        (task_dir / "environment" / "Dockerfile").write_text(agent_image, encoding="utf-8")
 
         solve = task_dir / "solution" / "solve.sh"
         solve.write_text(render("solution/solve.sh"), encoding="utf-8")
         solve.chmod(0o755)
         (task_dir / "solution" / "gold.patch").write_text(inst.patch, encoding="utf-8")
 
-        (tests / "Dockerfile").write_text(render("tests/Dockerfile"), encoding="utf-8")
+        verifier_image = agent_image + "\n" + render("tests/Dockerfile")
+        if inst.name == "langchain4j__langchain4j-2192":
+            verifier_image += "RUN git update-ref refs/remotes/origin/main HEAD\n"
+        if inst.repo.lower() == "openrefine/openrefine":
+            verifier_image += "RUN install -d -m 700 -o 61543 -g 61543 /tmp/poifiles\n"
+        if inst.repo.lower() == "pylint-dev/pylint":
+            verifier_image += "RUN rm -f -- /tmp/CONFIG\n"
+        (tests / "Dockerfile").write_text(verifier_image, encoding="utf-8")
         test_sh = tests / "test.sh"
         test_sh.write_text(render("tests/test.sh"), encoding="utf-8")
         test_sh.chmod(0o755)
