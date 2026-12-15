@@ -729,6 +729,39 @@ def test_clean_harbor_receipt_does_not_mask_recorded_stream_errors(tmp_path, man
         summary.load_run("harbor", harbor, expected, manifest)
 
 
+def test_network_error_with_missing_start_script_cannot_count_as_zero(tmp_path, manifest):
+    harbor = write_run(tmp_path / "h", "harbor", manifest["tasks"], 0)
+    expected = {t["id"]: t for t in manifest["tasks"]}
+    trial = harbor / "frontend-input"
+    edit(
+        trial / "verifier/metrics.json",
+        success=False,
+        status="deployment_failed",
+        deployment="missing_start_script",
+        function={"workflow_0:test_case_0": 0},
+    )
+    result = trial / "result.json"
+    edit(result, verifier_result={"rewards": {"reward": 0.0}})
+    records = summary.load_run("harbor", harbor, expected, manifest)
+    assert records["frontend/input"]["status"] == "deployment_failed"
+
+    # A completed verifier can write the same zero after a connection failure.
+    write_transcript(trial, [{**REFILL, "terminal_reason": "api_error"}])
+    error = {
+        "exception_type": "NetworkConnectionError",
+        "policy": {"should_retry": True, "should_grade": True, "has_valid_reward": False},
+    }
+    edit(result, reward_valid=False, exception_info=error)
+    with pytest.raises(ValueError, match="invalid reward"):
+        summary.load_run("harbor", harbor, expected, manifest)
+    edit(result, reward_valid=True)
+    with pytest.raises(ValueError, match="trial reported an exception"):
+        summary.load_run("harbor", harbor, expected, manifest)
+    edit(result, exception_info=None)
+    with pytest.raises(ValueError, match="Unrecognized Harbor agent termination"):
+        summary.load_run("harbor", harbor, expected, manifest)
+
+
 def test_harbor_breaker_cannot_bypass_marker_or_verifier(tmp_path, manifest):
     harbor = write_run(tmp_path / "h", "harbor", manifest["tasks"], 0.5)
     expected = {t["id"]: t for t in manifest["tasks"]}

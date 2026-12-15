@@ -159,7 +159,16 @@ To audit a recovery, retain the following evidence privately.
 
 An early local request cap interrupted the native VoucherCodes and Blackbelt builds before verification. Keep their logs and costs outside the score table. Replace only interrupted builds on their original task and round. The project budget guard applies to subsequent launches. The 36,000-second benchmark deadline is unchanged.
 
-Blackbelt's Harbor build reached the benchmark deadline. The exported site lacked `start.sh`, so the verifier returned `missing_start_script` and a reward of zero. We retain that result for round one. The pair remains incomplete until the native side has an eligible score.
+### Interrupted builds and valid zeros
+
+Two Harbor trials returned zero for missing `start.sh`. We checked the agent log and Harbor's `result.json` before counting either reward.
+
+| Pilot project | Agent outcome | `reward_valid` | Treatment |
+| --- | --- | --- | --- |
+| Blackbelt | `AgentTimeoutError` at the 36,000-second deadline | `true` | Keep the Harbor zero in round one. |
+| Foerster Group | `NetworkConnectionError` after 66 complete coding responses | `false` | Exclude the verifier's fallback zero. The agent reported `api_error`. |
+
+The native attempts on both projects also ended with `api_error` before grading. Neither pair has two eligible scores. We keep the interrupted runs in the cost ledger. Only the interrupted sides need fresh builds, with the same tasks and settings.
 
 ### First-request alignment
 
