@@ -24,7 +24,7 @@ class TestPilot(unittest.TestCase):
         with self.assertRaises(FileExistsError):
             adapter.run()
         with self.assertRaises(ValueError):
-            RoboWildAdapter(self.root, task_ids=["02-01"]).run()
+            RoboWildAdapter(self.root, task_ids=["unknown-task"]).run()
         self.assertTrue((self.root / TASK / "solution/trajectory.json").is_file())
 
     def test_oracle_isolation(self):

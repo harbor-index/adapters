@@ -1,6 +1,8 @@
 import hashlib
 import json
 from pathlib import Path
+import subprocess
+import tomllib
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -40,9 +42,33 @@ class NativeLibraryTest(unittest.TestCase):
                 RoboWildAdapter(Path(tmp)).run()
             self.assertFalse(list(Path(tmp).iterdir()))
 
-    def test_requested_missing_solution_aborts_entire_batch(self):
+    def test_mixed_export_marks_unavailable_and_fails_oracle(self):
+        missing = next(k for k in SETUPS if k not in NATIVE)
+        ready = next(iter(NATIVE))
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            RoboWildAdapter(root, task_ids=[ready, missing]).run()
+            for name in (ready, missing):
+                config = tomllib.loads((root / name / "task.toml").read_text())
+                self.assertEqual(
+                    config["metadata"]["oracle_trajectory_available"], name == ready
+                )
+            solution = root / missing / "solution"
+            self.assertFalse((solution / "trajectory.json").exists())
+            result = subprocess.run(
+                ["sh", solution / "solve.sh"], capture_output=True, text=True
+            )
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("Oracle unavailable", result.stderr)
+
+    def test_explicit_incomplete_recording_directory_aborts_batch(self):
         missing = next(k for k in SETUPS if k not in NATIVE)
         with tempfile.TemporaryDirectory() as tmp:
-            with self.assertRaisesRegex(ValueError, "Supply a trajectory"):
-                RoboWildAdapter(Path(tmp), task_ids=[next(iter(NATIVE)), missing]).run()
-            self.assertFalse(list(Path(tmp).iterdir()))
+            output = Path(tmp) / "out"
+            with self.assertRaises(FileNotFoundError):
+                RoboWildAdapter(
+                    output,
+                    task_ids=[next(iter(NATIVE)), missing],
+                    trajectory=RECORDINGS,
+                ).run()
+            self.assertFalse(output.exists())

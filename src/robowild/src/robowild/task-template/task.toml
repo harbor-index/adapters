@@ -10,6 +10,7 @@ task_id = "01-01"
 robot = "Dexmate"
 robot_api_call_limit = 100
 evaluation = "oracle-replay-pilot"
+oracle_trajectory_available = false
 robowild_commit = "46ecbc348ae44e5399480493577f460fafdc24a8"
 harness_commit = "aaf3ec0594c9ebcb7f3e07d078e8b63b3938080a"
 

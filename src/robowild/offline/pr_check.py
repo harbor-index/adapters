@@ -64,14 +64,14 @@ def main():
     dirs = {d.name: d for d in args.dataset.iterdir() if d.is_dir()}
     if dirs.keys() - SETUPS.keys() or not dirs:
         parser.error("Empty dataset or unknown task directories")
+    recorded = set()
     checksums = {}
     for name, directory in sorted(dirs.items()):
         task = Task(directory)
-        if (
-            task.name != f"robowild/{name}"
-            or not (directory / "solution/trajectory.json").is_file()
-        ):
-            parser.error(f"Missing recording or wrong task identity in {name}")
+        if task.name != f"robowild/{name}":
+            parser.error(f"Wrong task identity in {name}")
+        if (directory / "solution/trajectory.json").is_file():
+            recorded.add(name)
         with warnings.catch_warnings():
             warnings.simplefilter("ignore", DeprecationWarning)
             checksums[name] = task.checksum
@@ -87,7 +87,7 @@ def main():
     for run in args.native:
         key, info = audit(run, index)
         name = names[key]
-        if name in seen or name not in dirs:
+        if name in seen or name not in recorded:
             parser.error(f"Unexpected or repeated native result for {name}")
         seen.add(name)
         recording = dirs[name] / "solution/trajectory.json"
@@ -96,6 +96,8 @@ def main():
         if info["status"] == "verified":
             native.add(name)
     passed = collect(args.jobs, checksums)
+    if passed - recorded:
+        parser.error("Harbor pass reported for a setup without a trajectory")
     lint = subprocess.run(
         [
             str(Path(sys.executable).with_name("harbor")),
@@ -129,6 +131,7 @@ def main():
         f"harbor lint --select ALL   {len(dirs)}/{len(SETUPS)} checked   "
         + ("0 findings" if clean else "FAILED")
     )
+    print(f"Packaged oracle trajectories   {len(recorded)}/{len(dirs)} generated tasks")
     ok = clean and passed == SETUPS.keys() and (not args.native or native == passed)
     if not args.native:
         print("No native replays supplied")

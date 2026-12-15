@@ -1,4 +1,4 @@
-"""Generate RoboWild oracle replay tasks."""
+"""Generate RoboWild tasks with optional oracle recordings."""
 
 import argparse
 from pathlib import Path
@@ -29,7 +29,11 @@ def main() -> None:
         help="Overwrite existing tasks",
     )
     selection = parser.add_mutually_exclusive_group()
-    selection.add_argument("--split", choices=["full", "parity", "native"])
+    selection.add_argument(
+        "--split",
+        choices=["full", "parity", "native"],
+        help="Export all setups, the proposed parity sample, or only bundled native replays",
+    )
     selection.add_argument(
         "--task-ids",
         nargs="+",

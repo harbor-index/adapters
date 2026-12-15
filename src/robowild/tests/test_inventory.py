@@ -42,6 +42,7 @@ class InventoryTest(unittest.TestCase):
                 d = root / "out" / name
                 config = tomllib.loads((d / "task.toml").read_text())
                 self.assertEqual(config["task"]["name"], f"robowild/{name}")
+                self.assertTrue(config["metadata"]["oracle_trajectory_available"])
                 self.assertEqual(config["metadata"]["robot"], robot)
                 self.assertEqual(config["metadata"]["task_id"], task)
                 self.assertEqual(

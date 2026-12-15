@@ -104,8 +104,6 @@ class RoboWildAdapter:
                     raise ValueError(
                         "Only identity and numeric batches may be packaged"
                     )
-            else:
-                raise ValueError(f"Supply a trajectory for {name}")
             jobs.append((task, robot, name, dest, src))
         for task, robot, name, dest, src in jobs:
             shutil.copytree(
@@ -118,10 +116,17 @@ class RoboWildAdapter:
             setup = dict(task=task, robot=robot, limit=info["limit"])
             (dest / "tests/setup.json").write_text(json.dumps(setup) + "\n")
             (dest / "instruction.md").write_text(info["instruction"] + "\n")
+            if src:
+                shutil.copyfile(src, dest / "solution/trajectory.json")
+            available = (dest / "solution/trajectory.json").is_file()
             config = dest / "task.toml"
             config.write_text(
                 config.read_text()
                 .replace("01-01-dexmate", name)
+                .replace(
+                    "oracle_trajectory_available = false",
+                    f"oracle_trajectory_available = {str(available).lower()}",
+                )
                 .replace('task_id = "01-01"', f'task_id = "{task}"')
                 .replace('robot = "Dexmate"', f'robot = "{robot}"')
                 .replace(
@@ -129,6 +134,4 @@ class RoboWildAdapter:
                     f"robot_api_call_limit = {info['limit']}",
                 )
             )
-            if src:
-                shutil.copyfile(src, dest / "solution/trajectory.json")
             print(dest)

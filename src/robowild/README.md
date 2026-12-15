@@ -2,7 +2,7 @@
 
 **Early development draft.** Six setups have passed independent replay in the original RoboWild harness. Harbor end-to-end oracle verification, live agent support and parity experiments are pending.
 
-The catalog covers 239 instructions across 38 scenes. All 239 have a Dexmate setup. Another 34 instructions each support Aloha, mobile Franka and G1Dex3, for 341 setups in total. The default pilot is `01-01-dexmate`. Generating a task requires a matching trajectory. The package includes recordings with a passing independent native replay. Catalog entries and successful replays are tracked separately.
+The catalog covers 239 instructions across 38 scenes. All 239 have a Dexmate setup. Another 34 instructions each support Aloha, mobile Franka and G1Dex3, for 341 setups in total. The default pilot is `01-01-dexmate`. Use `--split full` to export all 341 setups without supplying trajectories. The six bundled recordings passed independent native replay.
 
 ## What is RoboWild?
 
@@ -102,7 +102,9 @@ uv run --locked python -m unittest discover -s tests
 uv run --locked robowild --output-dir ../../datasets/robowild --overwrite --trajectory "$RUN/trajectory.json"
 ```
 
-For multiple tasks, use a directory containing one `<task>-<robot>.json` trajectory per setup. The supported suffixes are `dexmate`, `aloha`, `franka-mobile` and `g1dex3`. Bare task IDs select Dexmate. The public row widths are 25, 17, 12 and 115 respectively. G1 uses BFM with the default synergy and finger controls. The included native passes cover Dexmate and mobile Franka. Aloha and G1Dex3 have no verified recordings in this package.
+For a clean full export, omit `--trajectory`. The generator sets `metadata.oracle_trajectory_available` in each `task.toml` according to whether the package includes a recording. This flag indicates presence only. For the 335 setups without recordings, `solution/solve.sh` exits with an explicit error before writing artifacts. Use `--split native` for replay testing while coverage is incomplete.
+
+If you explicitly supply `--trajectory` for multiple tasks, provide a directory containing one `<task>-<robot>.json` trajectory per selected setup. Missing or invalid overrides abort generation before any tasks are written. The supported suffixes are `dexmate`, `aloha`, `franka-mobile` and `g1dex3`. Bare task IDs select Dexmate. The public row widths are 25, 17, 12 and 115 respectively. G1 uses BFM with the default synergy and finger controls. The included native passes cover Dexmate and mobile Franka. Aloha and G1Dex3 have no verified recordings in this package.
 
 ```bash
 uv run --locked robowild --task-ids 01-01-dexmate 27-05-dexmate --trajectory /tmp/recordings --output-dir /tmp/robowild
@@ -131,8 +133,8 @@ Use Modal for development only. The planned parity environment is Daytona with t
 The proposed parity manifest ranks setups within each scene by the SHA-256 digest of the UTF-8 string `robowild:0:<setup-name>` (seed 0). Take the first two distinct instruction IDs in ascending digest order, retaining the selected robot for each. This selects 76 setups without consulting oracle success or model outcomes. Confirm the manifest before launching parity.
 
 ```bash
-uv run --locked robowild --split full --trajectory "$RECORDINGS" --output-dir /tmp/robowild-full
-uv run --locked robowild --split parity --trajectory "$RECORDINGS" --output-dir /tmp/robowild-parity
+uv run --locked --no-editable robowild --split full --output-dir /tmp/robowild-full
+uv run --locked --no-editable robowild --split parity --output-dir /tmp/robowild-parity
 harbor lint /tmp/robowild-parity/* --select ALL
 ```
 
@@ -140,7 +142,7 @@ Retain the exact task and embodiment manifest. Limit conclusions to that subset.
 
 ## Notes & Caveats
 
-Local parser and lint checks used Harbor 0.25.0. The separate verifier requires support for artifact transfer. Pilot results and static validation alone do not establish parity. A missing recording is a setup failure. The current oracle-only task does not expose the live simulator to a model. Before publication, confirm the destination repository and replace the empty parity array with measured results.
+Local parser and lint checks used Harbor 0.25.0. The separate verifier requires support for artifact transfer. Pilot results and static validation alone do not establish parity. A missing recording prevents oracle execution. The current oracle-only task does not expose the live simulator to a model. Before publication, confirm the destination repository and replace the empty parity array with measured results.
 
 The native harness completed a Modal L40S hold test on 2026-12-13. It returned three RGB views before and after one hold action and an expected zero reward. The planner subsequently produced a successful native replay of 95 actions and 10 settling steps. The ring stayed on the hook after release. The Harbor Docker verifier remains untested. The image uses the upstream installer which downloads the full asset repository even for one task. Use matching asset revisions for recording and verification. The native command backend is intended for trusted local sessions. The verifier only consumes numeric action data. A missing trajectory, interrupted motion or incomplete evaluation is an error.
 
@@ -188,6 +190,6 @@ Run the report from the adapter directory using the Python environment that ran 
 "$(uv tool dir)/harbor/bin/python" offline/pr_check.py ../../datasets/robowild jobs/robowild-* --native /tmp/native-replays/*
 ```
 
-The report checks trial completion, oracle identity, current task checksum and reward. It runs `harbor lint --select ALL` on the generated directories. It rejects repeated trials and incomplete jobs. With native evidence supplied, the replay scores and trajectory hashes must also match for every setup. Running without job directories gives a progress report and exits nonzero.
+The report counts generated tasks and packaged recordings separately. It checks trial completion, oracle identity, current task checksum and reward. It runs `harbor lint --select ALL` on the generated directories. It rejects repeated trials and incomplete jobs. With native evidence supplied, the replay scores and trajectory hashes must also match for every setup. Running without job directories gives a progress report and exits nonzero.
 
 For the PR, save a screenshot of the terminal command and complete PASS summary for all 341 setups. Retain the underlying job directories. Run lint separately on the exact parity subset and save that output too. The smaller parity experiment cannot establish full oracle coverage.
