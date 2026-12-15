@@ -147,7 +147,7 @@ Inputs and reference exports use the layout `<root>/<webpage|frontend|website>/<
 
 ## Comparison with Original Benchmark (Parity)
 
-**Pilot in progress.** The table shows the revised local plan. The [adapter PR](https://github.com/harbor-index/adapters/pull/18) originally proposed 19 projects. Scores and `parity_experiment.json` await three verified rounds.
+**Pilot in progress.** The [first five projects](validation/paired-runs.md#interrupted-builds-and-valid-zeros) have attempts on both sides. None has two eligible scores yet. The table shows the revised local plan for ten projects. The [adapter PR](https://github.com/harbor-index/adapters/pull/18) originally proposed 19. Scores and `parity_experiment.json` await three verified rounds.
 
 | Agent | Model | Metric | Runs | Dataset Size | Original (mean ± SEM) | Harbor (mean ± SEM) |
 |---|---|---|---|---|---|---|

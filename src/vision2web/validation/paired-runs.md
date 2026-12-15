@@ -161,14 +161,19 @@ An early local request cap interrupted the native VoucherCodes and Blackbelt bui
 
 ### Interrupted builds and valid zeros
 
-Two Harbor trials returned zero for missing `start.sh`. We checked the agent log and Harbor's `result.json` before counting either reward.
+The first five-project pilot under the restored context settings produced four sites that started, five interrupted builds and one valid deployment failure. No project has two eligible scores yet.
 
-| Pilot project | Agent outcome | `reward_valid` | Treatment |
+| Project | Original | Harbor | Treatment |
 | --- | --- | --- | --- |
-| Blackbelt | `AgentTimeoutError` at the 36,000-second deadline | `true` | Keep the Harbor zero in round one. |
-| Foerster Group | `NetworkConnectionError` after 66 complete coding responses | `false` | Exclude the verifier's fallback zero. The agent reported `api_error`. |
+| Classic Clashes | API error after 25 replies | API error after 17 replies | Retry both builds. |
+| VoucherCodes | Site started | Site started | Hold both for [model version review](#vouchercodes-model-versions). Visual scores are pending. |
+| Foerster Group | API error | API error after 66 replies | Retry both builds. |
+| Blackbelt | API error | No `start.sh` at the 36,000-second deadline | Retain the Harbor zero. Retry only the original. |
+| Scenario | Site started. Score held after a [browser incident](#pilot-memory-incident). | Site started. The GUI judge completed 2 of 24 checks. | Retain both sites. Exclude the partial evaluation. |
 
-The native attempts on both projects also ended with `api_error` before grading. Neither pair has two eligible scores. We keep the interrupted runs in the cost ledger. Only the interrupted sides need fresh builds, with the same tasks and settings.
+Three Harbor verifiers returned zero for a missing `start.sh`. In Blackbelt, `result.json` recorded `AgentTimeoutError` and `reward_valid=true`. In Classic Clashes and Foerster Group, it recorded `NetworkConnectionError` and `reward_valid=false`. The agent transcripts ended with `api_error` in both cases. We excluded both fallback zeros and kept every attempt in the cost ledger.
+
+For Classic Clashes, each agent made 11 attempts at its final step without a complete reply. The original waited about 58 minutes and Harbor about 57 minutes at this step. Both failures occurred during generation, before either judge ran. Retry interrupted builds on the same projects with the same settings once the service recovers.
 
 ### First-request alignment
 
