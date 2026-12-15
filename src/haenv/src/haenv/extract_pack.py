@@ -553,8 +553,12 @@ def main(argv: list[str] | None = None) -> int:
             frame = str(((adj.get("m2_frame") or {}).get("frame")) or "F0")
             join_gold = str(((adj.get("ddx") or {}).get("join_gold")) or "unified")
 
+            public_case_id = str((captured["sp"] or {}).get("case_id") or "")
+            if not public_case_id or public_case_id == cid:
+                public_case_id = hashlib.sha256(f"haenv-public|{cid}".encode("utf-8")).hexdigest()[:12].upper()
+
             case_public = {
-                "case_id": cid,
+                "case_id": public_case_id,
                 "T": T,
                 "language": lang,
                 "sp": captured["sp"],

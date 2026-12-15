@@ -18,16 +18,15 @@ This adapter converts Pack 1 (**M2 Differential Diagnosis**, `N = 100`, English 
 Health Agent Environment (HAEnv) generates synthetic patients with coherent longitudinal records (labs, home and wearable streams, prescriptions, symptom diaries, and clinical notes) up to an index time `T`, derives ground truth deterministically from the underlying world state, and evaluates clinical agents on decision accuracy, safety boundaries, budgeted investigation ordering, and management-plan quality.
 
 - **Repository**: <https://github.com/thetahealth/mirobody-env>
-- **Live Demo**: <https://thetahealth.github.io/mirobody-env/>
 
 ## Adapter Features
 
 - Deterministically generates and extracts the audited `N = 100` HAEnv M2 diagnosis pack (`--gen deterministic`, zero LLM calls) with English records (`--lang en`, optional `--lang zh`) pinned to full upstream SHA `94761fbf793a034fd3a2430e128f6fca6c07dd5b`.
 - Uses a **Docker Compose sidecar architecture** (`main` + `ehr-server`) to enforce strict anti-leakage and budgeted workup isolation:
-  - `main` (agent container) contains **no gold data, no raw case files, and no upstream `haenv` benchmark inputs** — only the `haenv-ehr` CLI client.
+  - `main` (agent container) contains **no gold data, no raw case files, and no upstream `haenv` benchmark inputs** — only the `ehr-cli` client.
   - `ehr-server` (isolated sidecar) serves gold-stripped records up to `T` and enforces M2 menu pricing, purchase budget refusals, `ResultGuard`, and query/purchase trace logging.
 - Runs upstream `haenv`'s exact grading pipeline (`evaluate._base_row_gated`, `board_score.G`, `m2_raw_correct.raw_correct`, and `management-rubric-v7`) via an authenticated verifier-only sidecar endpoint (`/internal/grade`) whose token and hidden `gold_case.json` are mounted only under `/tests/` at verification time.
-- Generates real clinical oracle solutions (`solution/solve.sh`) that query profile/notes, order required key signals within budget via `haenv-ehr`, and emit gold diagnoses plus `management-rubric-v7` gold management plans grounded in obtained findings (`100/100` offline `S = 1.0`, `100/100` live `G = 1, D = 1`, `mean_S = 0.9217` with `deepseek-ai/deepseek-v4.1-flash-1017` judge).
+- Generates real clinical oracle solutions (`solution/solve.sh`) that query profile/notes, order required key signals within budget via `ehr-cli`, and emit gold diagnoses plus `management-rubric-v7` gold management plans grounded in obtained findings (`100/100` offline `S = 1.0`, `100/100` live `G = 1, D = 1`, `mean_S = 0.9217` with `deepseek-ai/deepseek-v4.1-flash-1017` judge).
 - Includes `src/haenv/parity_agent.py` (`HAEnvParityAgent`, `haenv-parity-agent@1.0.0`), a thin Harbor `BaseAgent` mirroring upstream HAEnv's OpenAI-compatible `query` + budgeted-workup tool loop (`GET /specs` + `POST /tool`) with identical `max_rounds=32`, `max_calls=256`, `max_points=400`, batched `order_test` purchase rounds, and transient HTTP retry logic.
 - Supports deterministic stratified parity subsampling (`--split parity`, `N = 30`) balanced across `(frame, join_gold)` strata via Hamilton / Largest Remainder apportionment with SHA-256 tie-breaking (`seed = "haenv-parity-v1"`).
 - Supports `--output-dir`, `--limit`, `--overwrite`, `--task-ids`, `--split`, `--n`, `--seed`, `--lang`, `--pack-dir`, and `--upstream-repo`.
@@ -40,9 +39,9 @@ datasets/haenv/
     ├── task.toml
     ├── instruction.md
     ├── environment/
-    │   ├── Dockerfile                 # Agent container (haenv-ehr CLI only)
+    │   ├── Dockerfile                 # Agent container (ehr-cli only)
     │   ├── docker-compose.yaml        # Wires main + ehr-server sidecar
-    │   ├── haenv_ehr.py               # Stdlib EHR query & order CLI
+    │   ├── ehr_cli.py                 # Stdlib EHR query & order CLI
     │   └── ehr/
     │       ├── Dockerfile             # Isolated ehr-server with pinned haenv
     │       ├── ehr_server.py          # Gold-stripped ToolSession + /internal/grade
@@ -130,9 +129,11 @@ Symmetric `k = 3` parity experiments were conducted on the deterministic stratif
 - **Stratified `N = 30` subset selection (`--split parity`)**: Selected deterministically from the audited `N = 100` batch using Hamilton / Largest Remainder apportionment across all `(frame, join_gold)` strata with SHA-256 hash ordering (`seed = "haenv-parity-v1"`), preserving exact proportional balance across frames (`F0: 1/4, F1: 11/39, F2: 12/38, F3: 6/19`) and join types (`unified: 18/58, comorbidity: 7/22, independent: 5/20`). The exact 30 case IDs are listed in `src/haenv/parity_case_ids.txt`.
 - **Links**:
   - Original benchmark repo: <https://github.com/thetahealth/mirobody-env>
+  - Patched original-side parity runner (applies upstream v1.6.0 lookup fix & reason-first judge schema): [run_original_parity.py](./run_original_parity.py)
   - Adapter PR: <https://github.com/harbor-index/adapters/pull/42>
   - Dataset PR: <https://github.com/harbor-framework/harbor-datasets/pull/312>
-  - HuggingFace parity PR: <https://huggingface.co/datasets/harborframework/parity-experiments/discussions/316> (full verbatim `adapters/haenv/` mirror hosted at <https://huggingface.co/datasets/jessica23huang/haenv-parity-experiments> @ `1b25b07` while `harborframework/parity-experiments` is blocked by the Hugging Face 1,000,000-file repository limit, see <https://github.com/harbor-framework/adapters/issues/129>)
+  - HuggingFace parity PR: <https://huggingface.co/datasets/harborframework/parity-experiments/discussions/316> (full verbatim `adapters/haenv/` mirror hosted at <https://huggingface.co/datasets/jessica23huang/haenv-parity-experiments> @ `44ba478` while `harborframework/parity-experiments` is blocked by the Hugging Face 1,000,000-file repository limit, see <https://github.com/harbor-framework/adapters/issues/129>)
+- **Standard CLI agent generalization check (Scenario 3, supplementary)**: To verify the agent-facing `instruction.md` and `ehr-cli` work end-to-end with a standard Harbor CLI agent (not only `HAEnvParityAgent`), we ran Harbor's built-in `opencode` agent with `deepseek-ai/deepseek-v4.1-flash-1017` (`--api-format openai_chat_completions`, `HAENV_OFFLINE_JUDGE=0`) on the first 5 tasks of `datasets/haenv-parity` (`haenv-m2-jd-02v5`, `haenv-m2-jd-07`, `haenv-m2-jd-08v9`, `haenv-m2-jd-108v13`, `haenv-m2-jd-111v5`): **mean `S = 0.7000`** (`[1.0, 1.0, 0.5, 1.0, 0.0]`; `11–38` `ehr-cli` sidecar calls per task across `0–3` budgeted purchase rounds; `4/4` Stage-2 judged trials used `judge_mode = live_llm`, `0` `offline_stub`). Note: `opencode` exited with status 1 after emitting `"reason":"stop"` on 3 of the 4 completed tasks and aborted before writing `/workspace/answer.json` on `haenv-m2-jd-111v5`, which Harbor graded cleanly. Logs are archived under `adapters/haenv/cli_generalization/opencode_5task/` at <https://huggingface.co/datasets/jessica23huang/haenv-parity-experiments> @ `44ba478`.
 
 Reproduction commands (both sides share the exact same `--pack-dir` audited batch and env vars `OPENAI_API_KEY`, `OPENAI_BASE_URL`, `HAENV_JUDGE_BASE_URL`, `HAENV_JUDGE_MODEL`, `HAENV_OFFLINE_JUDGE=0`):
 
@@ -155,14 +156,15 @@ PYTHONPATH="$PWD/src/haenv/src" harbor run \
   -n 1 -y --skip-credential-checks \
   --job-name harbor-parity-trial1
 
-# 4. Original HAEnv side — parity run (N=30, repeat for trial 1..3)
+# 4. Original HAEnv side — parity run (N=30, repeat for trial 1..3; run from adapters repo root with --workers 2)
+ADAPTERS_ROOT="$PWD"
 uv run --directory /path/to/mirobody-env python \
-  src/haenv/run_original_parity.py \
+  "$ADAPTERS_ROOT/src/haenv/run_original_parity.py" \
   --pack-dir /path/to/haenv-m2-pack-100 \
   --split parity \
   --model deepseek-ai/deepseek-v4.1-flash-1017 \
   --workers 2 \
-  --output-dir jobs/original-parity-trial1
+  --output-dir "$ADAPTERS_ROOT/jobs/original-parity-trial1"
 ```
 
 ## Notes & Caveats
@@ -171,7 +173,7 @@ uv run --directory /path/to/mirobody-env python \
 - **Upstream clinical review status**: Per upstream `thetahealth/mirobody-env`, parts of the clinical registries and `management-rubric-v7` remain provisional (`review: pending`).
 - **Upstream `94761fb` bug discovered and handled**: In pinned upstream `thetahealth/mirobody-env@94761fb`, `run_gated` removes purchased menu items from `gated_context["menu"]` before round `r + 1`, which caused `solve_gated_round`'s `_purchase_result` -> `canonical_target(target, gc)` to fail resolving hashed `test-*` IDs for non-ASCII test names and silently return `"No result"` (upstream subsequently fixed this in release `1.6.0`, commit `8dca0a7`). Harbor's `ehr_server.py` already resolved targets against the full round-1 menu (`self.all_menu`), and `src/haenv/run_original_parity.py` applies the equivalent canonical-target lookup against the round-1 menu on the original side so both sides return identical purchased lab results.
 - **Upstream pin-drift & memory safety in `adapter.py`**: `UPSTREAM_PIN` is pinned to the full 40-character SHA `94761fbf793a034fd3a2430e128f6fca6c07dd5b` (with `check=True`) so shallow clones never drift if upstream advances `main`, and `make_pack.py` is invoked with `--gen-workers 2 --jobs 2` because upstream's default `invariants_step(jobs=32)` can exhaust memory on 8 GB hosts.
-- **LLM-as-a-Judge (`Q`) & oracle results**: Stage 2 (`Q`) runs only when `G * D == 1` (upstream Spec §9 short-circuit). When `HAENV_OFFLINE_JUDGE=1` or no judge API key is supplied, the verifier runs upstream's deterministic offline rubric plumbing (`stub_reply`, achieving `100/100 S = 1.0000`). For live judging (`HAENV_OFFLINE_JUDGE=0`) on non-OpenRouter OpenAI-compatible endpoints where strict `json_schema` disables hidden reasoning tokens, both `ehr_server.py` and `run_original_parity.py` set `temperature = 0.0` and order verdict schema keys `reason -> evidence -> label` (semantically identical JSON parsed by upstream `parse_reply`) to prevent negative-polarity `safety` label flips. Across the full `N = 100` live-judge oracle (`deepseek-ai/deepseek-v4.1-flash-1017`), all `100/100` trials completed with 0 exceptions, `100/100` `judge_mode = live_llm`, `100/100` `G = 1`, `100/100` `D = 1`, `0/100` safety hits, and `mean_S = 0.9217` (`68/100` `Q = 1.0`, `min_S = 0.5000`; sub-1.0 `Q` cases reflect flash-judge strictness on `v6_controls` background citations not explicitly queried via `get_labs`/`get_meds` and occasional 1-char quote-verification demotions).
+- **LLM-as-a-Judge (`Q`) & oracle / parity judge mode**: Stage 2 (`Q`) runs only when `G * D == 1` (upstream Spec §9 short-circuit). Live judging is the default: when `HAENV_OFFLINE_JUDGE` is unset/false and no judge API key (`OPENROUTER_API_KEY`, `OPENAI_API_KEY`, or `GOOGLE_API_KEY`) is exported, `/internal/grade` raises an error (HTTP 500) rather than silently falling back to `stub_reply`, and `verify.py` leaves `/logs/verifier/reward.txt` unwritten with a non-zero exit so Harbor records a verifier error instead of scoring an outage or missing key as `0.0`. Set `HAENV_OFFLINE_JUDGE=1` explicitly to run upstream's deterministic offline rubric plumbing (`stub_reply`, achieving `100/100 S = 1.0000` on oracle). For live judging (`HAENV_OFFLINE_JUDGE=0`) on non-OpenRouter OpenAI-compatible endpoints where strict `json_schema` disables hidden reasoning tokens, both `ehr_server.py` and `run_original_parity.py` set `temperature = 0.0` and order verdict schema keys `reason -> evidence -> label` (semantically identical JSON parsed by upstream `parse_reply`) to prevent negative-polarity `safety` label flips. Across the full `N = 100` live-judge oracle (`deepseek-ai/deepseek-v4.1-flash-1017`), all `100/100` trials completed with 0 exceptions, `100/100` `judge_mode = live_llm`, `100/100` `G = 1`, `100/100` `D = 1`, `0/100` safety hits, and `mean_S = 0.9217` (`68/100` `Q = 1.0`, `min_S = 0.5000`; sub-1.0 `Q` cases reflect flash-judge strictness on `v6_controls` background citations not explicitly queried via `get_labs`/`get_meds` and occasional 1-char quote-verification demotions). Across the `k = 3` parity experiments (`90` trials per side), `100%` of Stage-2 judged trials used `judge_mode = live_llm` (`65/65` Harbor + `65/65` Original, `0` `offline_stub`; the remaining `25/90` per side short-circuited with `skipped_gd_zero` where `G * D = 0`).
 - **Upstream pin**: Pinned to `thetahealth/mirobody-env@94761fb` (v1.4.1.dev0, English default). Scores on v1.4 English packs are not directly comparable to the historical v1.3.1 Chinese leaderboard.
 - **Anti-leakage boundary**: Upstream `haenv` wheels bundle `benchmarks/inputs/*.job.yaml`; therefore `haenv` is never installed in the `main` agent container, and `benchmarks/inputs/` is deleted from the isolated `ehr-server` image during build.
 

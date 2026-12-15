@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""CLI client for querying the isolated HAEnv EHR sidecar service."""
+"""CLI client for querying the isolated patient EHR sidecar service."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ import urllib.error
 import urllib.request
 
 
-EHR_URL = os.environ.get("HAENV_EHR_URL", "http://ehr-server:8000").rstrip("/")
+EHR_URL = os.environ.get("EHR_SERVER_URL", "http://ehr-server:8000").rstrip("/")
 
 
 def _post(path: str, payload: dict) -> dict:
@@ -42,7 +42,7 @@ def _add_window_args(parser: argparse.ArgumentParser) -> None:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="haenv-ehr", description="Query synthetic patient EHR records")
+    parser = argparse.ArgumentParser(prog="ehr-cli", description="Query patient EHR records")
     sub = parser.add_subparsers(dest="cmd", required=True)
 
     sub.add_parser("list-sources")
@@ -68,7 +68,9 @@ def main(argv: list[str] | None = None) -> int:
     _add_window_args(p_rec)
 
     p_proto = sub.add_parser("get-protocol")
-    p_proto.add_argument("--id", dest="protocol_id", default=None)
+    p_proto.add_argument("--name", default=None)
+    p_proto.add_argument("--topic", default=None)
+    p_proto.add_argument("--keyword", default=None)
 
     sub.add_parser("get-menu")
 
@@ -100,8 +102,11 @@ def main(argv: list[str] | None = None) -> int:
         arguments["kind"] = args.kind
     elif args.cmd == "get-record":
         arguments["section"] = args.section
-    elif args.cmd == "get-protocol" and args.protocol_id is not None:
-        arguments["id"] = args.protocol_id
+    elif args.cmd == "get-protocol":
+        for proto_key in ("name", "topic", "keyword"):
+            val = getattr(args, proto_key, None)
+            if val is not None:
+                arguments[proto_key] = val
     elif args.cmd == "order-test":
         if len(args.targets) == 1:
             arguments["target"] = args.targets[0]

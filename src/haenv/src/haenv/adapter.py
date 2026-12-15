@@ -2,7 +2,7 @@
 
 Generates Harbor task directories from an audited deterministic HAEnv M2 pack.
 Each generated task runs:
-  - `main`: isolated agent container with only the `haenv-ehr` CLI client (no gold/data).
+  - `main`: isolated agent container with only the `ehr-cli` client (no gold/data).
   - `ehr-server`: Docker Compose sidecar serving gold-stripped records and budgeted workup
     plus an authenticated verifier grading endpoint running upstream HAEnv's exact
     S = G * D * (1 + Q) / 2 pipeline.
@@ -219,7 +219,7 @@ class HealthAgentEnvironmentAdapter:
                 self.lang,
             ]
         )
-        if self.limit is not None and self.split != "parity":
+        if self.limit is not None and (self.split != "parity" or bool(self.task_ids)):
             cmd.extend(["--limit", str(self.limit)])
         if self.task_ids:
             cmd.append("--task-ids")
@@ -278,10 +278,10 @@ class HealthAgentEnvironmentAdapter:
             task_dir / "environment" / "Dockerfile",
         )
         shutil.copy2(
-            self.template_dir / "environment" / "haenv_ehr.py",
-            task_dir / "environment" / "haenv_ehr.py",
+            self.template_dir / "environment" / "ehr_cli.py",
+            task_dir / "environment" / "ehr_cli.py",
         )
-        (task_dir / "environment" / "haenv_ehr.py").chmod(0o755)
+        (task_dir / "environment" / "ehr_cli.py").chmod(0o755)
 
         compose_tpl = (self.template_dir / "environment" / "docker-compose.yaml").read_text(encoding="utf-8")
         (task_dir / "environment" / "docker-compose.yaml").write_text(
@@ -305,12 +305,12 @@ class HealthAgentEnvironmentAdapter:
         # 4. solution/solve.sh (real deterministic oracle)
         orders = row.get("oracle_orders") or []
         cmds = [
-            "haenv-ehr get-profile > /dev/null",
-            "haenv-ehr get-notes > /dev/null",
+            "ehr-cli get-profile > /dev/null",
+            "ehr-cli get-notes > /dev/null",
         ]
         if orders:
             quoted = " ".join(shlex.quote(str(t)) for t in orders)
-            cmds.append(f"haenv-ehr order-test {quoted} > /dev/null")
+            cmds.append(f"ehr-cli order-test {quoted} > /dev/null")
         order_commands = "\n".join(cmds)
 
         oracle_json = json.dumps(row["oracle_answer"], ensure_ascii=False, indent=2)
@@ -348,10 +348,13 @@ class HealthAgentEnvironmentAdapter:
             rows = self._extract_cases(batch_dir, repo_dir, extracted_jsonl)
             if self.split == "parity" and not self.task_ids:
                 rows = select_parity_subset(rows, target_n=PARITY_SUBSET_SIZE)
-                if self.limit is not None:
-                    rows = rows[: self.limit]
+            if self.limit is not None:
+                rows = rows[: self.limit]
 
             for row in rows:
                 self._render_task(row)
 
         print(f"Generated {len(rows)} HAEnv M2 {self.split} tasks in {self.output_dir}")
+
+
+HaenvAdapter = HealthAgentEnvironmentAdapter

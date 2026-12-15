@@ -7,13 +7,13 @@ Runs upstream `haenv` directly (`haenv.interaction.query.gated.solve_gated_round
 stratified parity subset (`N=30`) used by the Harbor adapter.
 
 Usage (inside upstream haenv environment):
-  uv run --directory ~/Documents/haenv-upstream-94761fb python \\
-    ~/Documents/adapters/src/haenv/run_original_parity.py \\
-    --pack-dir ~/Documents/haenv-m2-pack-100 \\
+  uv run --directory /path/to/mirobody-env python \\
+    /path/to/adapters/src/haenv/run_original_parity.py \\
+    --pack-dir /path/to/haenv-m2-pack-100 \\
     --split parity \\
     --model deepseek-ai/deepseek-v4.1-flash-1017 \\
-    --output-dir ~/Documents/adapters/jobs/original-parity-trial1 \\
-    --workers 4
+    --output-dir /path/to/adapters/jobs/original-parity-trial1 \\
+    --workers 2
 """
 
 from __future__ import annotations

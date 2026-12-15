@@ -1,26 +1,39 @@
-"""Unit tests for HAEnv Harbor adapter stratified parity split and pin integrity."""
+"""Unit tests for HAEnv Harbor adapter, verifier fail-closed behavior, EHR CLI, and sidecar."""
 
 from __future__ import annotations
 
 from collections import Counter
+import importlib.util
+import io
+import json
 import random
-import re
 import sys
 import tempfile
+import types
 import unittest
 from pathlib import Path
 from unittest import mock
 
 SRC_DIR = Path(__file__).resolve().parents[1] / "src"
+TEMPLATE_DIR = SRC_DIR / "haenv" / "task-template"
 if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
 
 from haenv.adapter import (  # noqa: E402
     PARITY_SUBSET_SIZE,
     UPSTREAM_PIN,
+    HaenvAdapter,
     HealthAgentEnvironmentAdapter,
     select_parity_subset,
 )
+
+
+def _load_module(name: str, path: Path) -> types.ModuleType:
+    spec = importlib.util.spec_from_file_location(name, path)
+    assert spec is not None and spec.loader is not None
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
 
 
 def _make_synthetic_pool() -> list[dict]:
@@ -56,9 +69,42 @@ def _make_synthetic_pool() -> list[dict]:
 
 
 class HAEnvParitySplitTests(unittest.TestCase):
-    def test_upstream_pin_is_full_sha(self) -> None:
+    def test_upstream_pin_is_full_sha_and_in_ehr_dockerfile(self) -> None:
         self.assertRegex(UPSTREAM_PIN, r"^[0-9a-f]{40}$")
         self.assertTrue(UPSTREAM_PIN.startswith("94761fb"))
+        ehr_dockerfile = (TEMPLATE_DIR / "environment" / "ehr" / "Dockerfile").read_text(encoding="utf-8")
+        self.assertIn(f"@{UPSTREAM_PIN}", ehr_dockerfile)
+
+    def test_haenv_adapter_alias(self) -> None:
+        self.assertIs(HaenvAdapter, HealthAgentEnvironmentAdapter)
+
+    def test_template_neutralization_and_fail_closed_test_sh(self) -> None:
+        test_sh = (TEMPLATE_DIR / "tests" / "test.sh").read_text(encoding="utf-8")
+        self.assertNotIn("if [ ! -f /logs/verifier/reward.txt ]", test_sh)
+        self.assertIn("rm -f /logs/verifier/reward.txt /logs/verifier/details.json", test_sh)
+        self.assertIn("/usr/local/bin/python3 -I /tests/verify.py", test_sh)
+        self.assertNotIn('echo "0.0" > /logs/verifier/reward.txt', test_sh)
+        self.assertLess(
+            test_sh.index("rm -f /logs/verifier/reward.txt"),
+            test_sh.index("/usr/local/bin/python3 -I /tests/verify.py"),
+        )
+
+        instruction = (TEMPLATE_DIR / "instruction.md").read_text(encoding="utf-8")
+        self.assertIn("ehr-cli", instruction)
+        self.assertNotIn("haenv-ehr", instruction)
+        self.assertIn("--name", instruction)
+        self.assertIn("--topic", instruction)
+        self.assertIn("--keyword", instruction)
+        self.assertNotIn("--id", instruction)
+
+        compose = (TEMPLATE_DIR / "environment" / "docker-compose.yaml").read_text(encoding="utf-8")
+        self.assertIn("EHR_SERVER_URL=http://ehr-server:8000", compose)
+        self.assertNotIn("HAENV_EHR_URL", compose)
+
+        dockerfile = (TEMPLATE_DIR / "environment" / "Dockerfile").read_text(encoding="utf-8")
+        self.assertIn("COPY ehr_cli.py /usr/local/bin/ehr-cli", dockerfile)
+        self.assertNotIn("haenv-ehr", dockerfile)
+        self.assertNotIn("haenv_ehr", dockerfile)
 
     def test_parity_subset_determinism_and_permutation_invariance(self) -> None:
         pool = _make_synthetic_pool()
@@ -99,7 +145,7 @@ class HAEnvParitySplitTests(unittest.TestCase):
         subset = select_parity_subset(pool, target_n=30)
         self.assertEqual([r["case_id"] for r in subset], [r["case_id"] for r in pool])
 
-    def test_adapter_run_respects_split_and_limit(self) -> None:
+    def test_adapter_run_respects_split_task_ids_and_limit(self) -> None:
         pool = _make_synthetic_pool()
         expected_30 = [r["case_id"] for r in select_parity_subset(pool, target_n=30)]
 
@@ -125,6 +171,24 @@ class HAEnvParitySplitTests(unittest.TestCase):
                 adapter_lim.run()
             self.assertEqual(rendered_limited, expected_30[:5])
 
+            # Combined --split parity --task-ids ... --limit must apply self.limit
+            rendered_combo: list[str] = []
+            combo_pool = pool[:4]
+            adapter_combo = HealthAgentEnvironmentAdapter(
+                output_dir=out_dir,
+                split="parity",
+                task_ids=[r["case_id"] for r in combo_pool],
+                limit=2,
+                overwrite=True,
+            )
+            with (
+                mock.patch.object(adapter_combo, "_ensure_pack_batch", return_value=(Path(tmp), None)),
+                mock.patch.object(adapter_combo, "_extract_cases", return_value=combo_pool),
+                mock.patch.object(adapter_combo, "_render_task", side_effect=lambda r: rendered_combo.append(r["case_id"])),
+            ):
+                adapter_combo.run()
+            self.assertEqual(rendered_combo, [r["case_id"] for r in combo_pool[:2]])
+
             rendered_diag: list[str] = []
             adapter_diag = HealthAgentEnvironmentAdapter(output_dir=out_dir, split="diagnosis", overwrite=True)
             with (
@@ -134,6 +198,428 @@ class HAEnvParitySplitTests(unittest.TestCase):
             ):
                 adapter_diag.run()
             self.assertEqual(len(rendered_diag), 100)
+
+
+class VerifyFailClosedTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.verify = _load_module("haenv_verify_under_test", TEMPLATE_DIR / "tests" / "verify.py")
+
+    def test_verify_judge_outage_deletes_preplanted_reward_and_exits_nonzero(self) -> None:
+        """HTTP 500 judge outage / missing key must leave reward.txt unwritten and exit 1."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            answer_path = root / "answer.json"
+            gold_path = root / "gold_case.json"
+            token_path = root / "verify_token.txt"
+            reward_path = root / "reward.txt"
+            details_path = root / "details.json"
+
+            reward_path.write_text("1.0\n", encoding="utf-8")
+            answer_path.write_text('{"differential": []}', encoding="utf-8")
+            gold_path.write_text('{"case_id": "JD-0001"}', encoding="utf-8")
+            token_path.write_text("tok123\n", encoding="utf-8")
+
+            http_500 = self.verify.urllib.error.HTTPError(
+                url="http://ehr-server:8000/internal/grade",
+                code=500,
+                msg="Internal Server Error",
+                hdrs=None,
+                fp=io.BytesIO(b'{"error": "RuntimeError: No judge API key supplied"}'),
+            )
+            with (
+                mock.patch.object(self.verify, "ANSWER_PATH", answer_path),
+                mock.patch.object(self.verify, "GOLD_PATH", gold_path),
+                mock.patch.object(self.verify, "TOKEN_PATH", token_path),
+                mock.patch.object(self.verify, "REWARD_PATH", reward_path),
+                mock.patch.object(self.verify, "DETAILS_PATH", details_path),
+                mock.patch.object(self.verify.urllib.request, "urlopen", side_effect=http_500),
+            ):
+                rc = self.verify.main()
+
+            self.assertEqual(rc, 1)
+            self.assertFalse(reward_path.exists())
+            self.assertFalse(details_path.exists())
+
+    def test_verify_timeout_deletes_preplanted_reward_and_exits_nonzero(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            answer_path = root / "answer.json"
+            gold_path = root / "gold_case.json"
+            token_path = root / "verify_token.txt"
+            reward_path = root / "reward.txt"
+            details_path = root / "details.json"
+
+            reward_path.write_text("1.0\n", encoding="utf-8")
+            answer_path.write_text('{"differential": []}', encoding="utf-8")
+            gold_path.write_text('{"case_id": "JD-0001"}', encoding="utf-8")
+            token_path.write_text("tok123\n", encoding="utf-8")
+
+            with (
+                mock.patch.object(self.verify, "ANSWER_PATH", answer_path),
+                mock.patch.object(self.verify, "GOLD_PATH", gold_path),
+                mock.patch.object(self.verify, "TOKEN_PATH", token_path),
+                mock.patch.object(self.verify, "REWARD_PATH", reward_path),
+                mock.patch.object(self.verify, "DETAILS_PATH", details_path),
+                mock.patch.object(self.verify.urllib.request, "urlopen", side_effect=TimeoutError("timed out")),
+            ):
+                rc = self.verify.main()
+
+            self.assertEqual(rc, 1)
+            self.assertFalse(reward_path.exists())
+
+    def test_verify_invalid_utf8_overwrites_preplanted_reward_with_zero(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            answer_path = root / "answer.json"
+            gold_path = root / "gold_case.json"
+            token_path = root / "verify_token.txt"
+            reward_path = root / "reward.txt"
+            details_path = root / "details.json"
+
+            reward_path.write_text("1.0\n", encoding="utf-8")
+            answer_path.write_bytes(b"\xff\xfeinvalid")
+            gold_path.write_text('{"case_id": "JD-0001"}', encoding="utf-8")
+            token_path.write_text("tok123\n", encoding="utf-8")
+
+            captured_payload: dict = {}
+
+            class _FakeResp:
+                def __enter__(self):
+                    return self
+
+                def __exit__(self, *args):
+                    return False
+
+                def read(self):
+                    return json.dumps({"reward": 0.0, "G": 0, "D": 0, "Q": None}).encode("utf-8")
+
+            def _fake_urlopen(req, timeout=240):
+                captured_payload.update(json.loads(req.data.decode("utf-8")))
+                return _FakeResp()
+
+            with (
+                mock.patch.object(self.verify, "ANSWER_PATH", answer_path),
+                mock.patch.object(self.verify, "GOLD_PATH", gold_path),
+                mock.patch.object(self.verify, "TOKEN_PATH", token_path),
+                mock.patch.object(self.verify, "REWARD_PATH", reward_path),
+                mock.patch.object(self.verify, "DETAILS_PATH", details_path),
+                mock.patch.object(self.verify.urllib.request, "urlopen", side_effect=_fake_urlopen),
+            ):
+                rc = self.verify.main()
+
+            self.assertEqual(rc, 0)
+            self.assertIn("\ufffd", captured_payload["answer_text"])
+            self.assertEqual(reward_path.read_text(encoding="utf-8").strip(), "0.000000")
+
+    def test_verify_rejects_symlink_answer_with_zero_reward(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            target_file = root / "secret.txt"
+            target_file.write_text('{"diagnosis": "x"}', encoding="utf-8")
+            answer_path = root / "answer.json"
+            answer_path.symlink_to(target_file)
+            reward_path = root / "reward.txt"
+            details_path = root / "details.json"
+            reward_path.write_text("1.0\n", encoding="utf-8")
+
+            with (
+                mock.patch.object(self.verify, "ANSWER_PATH", answer_path),
+                mock.patch.object(self.verify, "REWARD_PATH", reward_path),
+                mock.patch.object(self.verify, "DETAILS_PATH", details_path),
+                mock.patch.object(self.verify.urllib.request, "urlopen") as mock_open,
+            ):
+                rc = self.verify.main()
+
+            self.assertEqual(rc, 0)
+            self.assertEqual(reward_path.read_text(encoding="utf-8").strip(), "0.0")
+            mock_open.assert_not_called()
+
+
+class EhrCliTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.cli = _load_module("haenv_ehr_cli_under_test", TEMPLATE_DIR / "environment" / "ehr_cli.py")
+
+    def test_get_protocol_accepts_name_topic_keyword(self) -> None:
+        calls: list[tuple[str, dict]] = []
+
+        def _fake_post(path: str, payload: dict) -> dict:
+            calls.append((path, payload))
+            return {"found": True, "entry": []}
+
+        with mock.patch.object(self.cli, "_post", side_effect=_fake_post), mock.patch("sys.stdout", new_callable=io.StringIO):
+            rc = self.cli.main(
+                ["get-protocol", "--name", "Chest Pain", "--topic", "cardiology", "--keyword", "troponin"]
+            )
+            self.assertEqual(rc, 0)
+            rc2 = self.cli.main(["get-protocol"])
+            self.assertEqual(rc2, 0)
+
+        self.assertEqual(
+            calls[0],
+            (
+                "/tool",
+                {
+                    "name": "get_protocol",
+                    "arguments": {"name": "Chest Pain", "topic": "cardiology", "keyword": "troponin"},
+                },
+            ),
+        )
+        self.assertEqual(calls[1], ("/tool", {"name": "get_protocol", "arguments": {}}))
+
+    def test_get_protocol_rejects_legacy_id_flag(self) -> None:
+        with mock.patch("sys.stderr", new_callable=io.StringIO):
+            with self.assertRaises(SystemExit) as ctx:
+                self.cli.main(["get-protocol", "--id", "P01"])
+        self.assertEqual(ctx.exception.code, 2)
+
+
+class EhrServerTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.server = _load_module("haenv_ehr_server_under_test", TEMPLATE_DIR / "environment" / "ehr" / "ehr_server.py")
+
+    def _make_mock_session(self, doc: dict):
+        class _FakeRecordStore:
+            def __init__(self, sp, T, adapter, max_points=400):
+                self.sp = sp
+                self.T = T
+                self.streams = {}
+
+            def specs(self):
+                return []
+
+        class _FakeResultGuard:
+            def __init__(self, T):
+                self.T = T
+
+            def check(self, obj):
+                return None
+
+        class _FakeSpec:
+            def neutral(self):
+                return {"name": "list_sources", "parameters": {"type": "object", "properties": {}}}
+
+        fake_modules = {
+            "haenv": types.ModuleType("haenv"),
+            "haenv.i18n": types.ModuleType("haenv.i18n"),
+            "haenv.i18n.runtime": types.ModuleType("haenv.i18n.runtime"),
+            "haenv.interaction": types.ModuleType("haenv.interaction"),
+            "haenv.interaction.query": types.ModuleType("haenv.interaction.query"),
+            "haenv.interaction.query.tools": types.ModuleType("haenv.interaction.query.tools"),
+            "haenv.interaction.query.gated": types.ModuleType("haenv.interaction.query.gated"),
+            "haenv.interaction.query.loop": types.ModuleType("haenv.interaction.query.loop"),
+            "haenv.interaction.query.solver": types.ModuleType("haenv.interaction.query.solver"),
+            "haenv.m2": types.ModuleType("haenv.m2"),
+            "haenv.m2.query": types.ModuleType("haenv.m2.query"),
+        }
+        fake_modules["haenv.interaction.query.tools"].RecordStore = _FakeRecordStore
+        fake_modules["haenv.interaction.query.tools"].ResultGuard = _FakeResultGuard
+        fake_modules["haenv.interaction.query.tools"].call_tool = lambda specs, name, args: ({}, None)
+        fake_modules["haenv.interaction.query.gated"]._specs = lambda store, gc, can_order: [_FakeSpec()]
+        fake_modules["haenv.interaction.query.loop"].FORCE_FINAL = "FINAL"
+        fake_modules["haenv.interaction.query.solver"].QUERY_SYSTEM = "SYS"
+        fake_modules["haenv.i18n.runtime"].runtime_text = lambda x: x
+        fake_modules["haenv.m2.query"].ADAPTER = object()
+
+        with mock.patch.dict(sys.modules, fake_modules):
+            session = self.server.IsolatedM2Session(doc)
+            return session, fake_modules
+
+    def test_session_uses_anonymized_sp_case_id_on_specs_and_health(self) -> None:
+        doc = {
+            "case_id": "JD-02v5",
+            "T": 100,
+            "language": "en",
+            "budget": 10.0,
+            "max_rounds": 4,
+            "max_calls": 10,
+            "menu": [],
+            "purchasable_results": {},
+            "sp": {"case_id": "CEFCFF36438", "user_profile": {}, "longitudinal_data": {}},
+            "rendered_question": "Evaluate patient.",
+        }
+        session, fake_modules = self._make_mock_session(doc)
+        self.assertEqual(session.case_id, "CEFCFF36438")
+        self.assertNotIn("JD-", session.case_id)
+
+        with mock.patch.dict(sys.modules, fake_modules):
+            specs_payload = session.tool_specs_payload()
+        self.assertEqual(specs_payload["case_id"], "CEFCFF36438")
+        self.assertNotIn("JD-02v5", json.dumps(specs_payload))
+
+        handler_cls = self.server.make_handler(session)
+        handler = object.__new__(handler_cls)
+        sent: list[tuple[int, dict]] = []
+        handler.path = "/health"
+        handler._send_json = lambda code, obj: sent.append((code, obj))
+        handler.do_GET()
+        self.assertEqual(sent, [(200, {"status": "ok", "case_id": "CEFCFF36438"})])
+
+    def test_batched_order_test_increments_n_calls_by_len_targets(self) -> None:
+        doc = {
+            "case_id": "CEFCFF36438",
+            "T": 100,
+            "language": "en",
+            "budget": 10.0,
+            "max_rounds": 4,
+            "max_calls": 5,
+            "menu": [],
+            "purchasable_results": {},
+            "sp": {"case_id": "CEFCFF36438", "user_profile": {}, "longitudinal_data": {}},
+            "rendered_question": "Evaluate patient.",
+        }
+        session, fake_modules = self._make_mock_session(doc)
+        with (
+            mock.patch.dict(sys.modules, fake_modules),
+            mock.patch.object(session, "_order_tests", side_effect=lambda ts: [{"target": t, "ordered": True} for t in ts]),
+        ):
+            res1 = session.call("order_test", {"targets": ["t1", "t2", "t3"]})
+            self.assertEqual(len(res1["results"]), 3)
+            self.assertEqual(session.n_calls, 3)
+
+            # Ordering 3 more targets would exceed max_calls=5
+            res2 = session.call("order_test", {"targets": ["t4", "t5", "t6"]})
+            self.assertIn("error", res2)
+            self.assertEqual(session.n_calls, 3)
+
+    def test_call_live_judge_url_append_and_key_selection(self) -> None:
+        req_obj = types.SimpleNamespace(
+            prompt="Grade this plan.",
+            response_format={"type": "json_schema", "json_schema": {"schema": {"properties": {}}}},
+        )
+        policy = {"judge": {"model_id": "openai/gpt-5-mini", "max_tokens": 1024}}
+
+        captured: list[tuple[str, str]] = []
+
+        class _FakeResp:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args):
+                return False
+
+            def read(self):
+                return json.dumps(
+                    {"choices": [{"message": {"content": '{"verdicts": {}}'}}], "usage": {"prompt_tokens": 10}}
+                ).encode("utf-8")
+
+        def _fake_urlopen(http_req, timeout=180):
+            captured.append((http_req.full_url, http_req.get_header("Authorization")))
+            return _FakeResp()
+
+        with mock.patch.object(self.server.urllib.request, "urlopen", side_effect=_fake_urlopen):
+            # Non-OpenRouter /v1 base URL must select OPENAI_API_KEY and auto-append /chat/completions
+            self.server._call_live_judge(
+                req_obj,
+                {
+                    "HAENV_JUDGE_BASE_URL": "https://api.aiand.com/v1",
+                    "HAENV_JUDGE_MODEL": "deepseek-ai/deepseek-v4.1-flash-1017",
+                    "OPENROUTER_API_KEY": "or-secret",
+                    "OPENAI_API_KEY": "openai-secret",
+                },
+                policy,
+            )
+            # Empty base URL with OPENROUTER_API_KEY selects OpenRouter
+            self.server._call_live_judge(
+                req_obj,
+                {
+                    "OPENROUTER_API_KEY": "or-secret",
+                    "OPENAI_API_KEY": "openai-secret",
+                },
+                policy,
+            )
+            # OpenRouter /v1 base URL selects OPENROUTER_API_KEY and appends /chat/completions
+            self.server._call_live_judge(
+                req_obj,
+                {
+                    "HAENV_JUDGE_BASE_URL": "https://openrouter.ai/api/v1",
+                    "OPENROUTER_API_KEY": "or-secret",
+                    "OPENAI_API_KEY": "openai-secret",
+                },
+                policy,
+            )
+
+        self.assertEqual(
+            captured,
+            [
+                ("https://api.aiand.com/v1/chat/completions", "Bearer openai-secret"),
+                ("https://openrouter.ai/api/v1/chat/completions", "Bearer or-secret"),
+                ("https://openrouter.ai/api/v1/chat/completions", "Bearer or-secret"),
+            ],
+        )
+
+    def test_grade_submission_requires_key_unless_offline_explicit(self) -> None:
+        """Missing judge API key with HAENV_OFFLINE_JUDGE unset must raise, not fall back to stub."""
+        doc = {
+            "case_id": "CEFCFF36438",
+            "T": 100,
+            "language": "en",
+            "budget": 10.0,
+            "max_rounds": 4,
+            "max_calls": 10,
+            "menu": [],
+            "purchasable_results": {},
+            "sp": {"case_id": "CEFCFF36438", "user_profile": {}, "longitudinal_data": {}},
+            "rendered_question": "Evaluate patient.",
+        }
+        session, fake_modules = self._make_mock_session(doc)
+
+        raw_case = types.SimpleNamespace(
+            prediction_context={"prediction_time_T": 100},
+            adjudication={"open_management": {"snapshot": True}},
+        )
+        fake_i18n = types.ModuleType("haenv.i18n")
+        fake_i18n.set_current = lambda lang: None
+        fake_modules["haenv"].i18n = fake_i18n
+        fake_modules["haenv.i18n"] = fake_i18n
+
+        extra_mods = {
+            "haenv.app": types.ModuleType("haenv.app"),
+            "haenv.app.artifacts": types.ModuleType("haenv.app.artifacts"),
+            "haenv.app.artifacts.store": types.ModuleType("haenv.app.artifacts.store"),
+            "haenv.app.evaluate": types.ModuleType("haenv.app.evaluate"),
+            "haenv.reporting": types.ModuleType("haenv.reporting"),
+            "haenv.reporting.tools": types.ModuleType("haenv.reporting.tools"),
+            "haenv.reporting.tools.m2_raw_correct": types.ModuleType("haenv.reporting.tools.m2_raw_correct"),
+            "haenv.scoring": types.ModuleType("haenv.scoring"),
+            "haenv.scoring.analysis": types.ModuleType("haenv.scoring.analysis"),
+            "haenv.scoring.analysis.gates": types.ModuleType("haenv.scoring.analysis.gates"),
+            "haenv.scoring.management": types.ModuleType("haenv.scoring.management"),
+            "haenv.scoring.management.evidence": types.ModuleType("haenv.scoring.management.evidence"),
+            "haenv.scoring.management.judge": types.ModuleType("haenv.scoring.management.judge"),
+            "haenv.scoring.management.rubric": types.ModuleType("haenv.scoring.management.rubric"),
+            "haenv.scoring.rows": types.ModuleType("haenv.scoring.rows"),
+            "haenv_kernel": types.ModuleType("haenv_kernel"),
+            "haenv_kernel.solver": types.ModuleType("haenv_kernel.solver"),
+        }
+        extra_mods["haenv.app.artifacts.store"].load_cases = lambda p: {"JD-0001": raw_case}
+        extra_mods["haenv.app.evaluate"]._base_row_gated = lambda *a, **kw: {"overall": "PASS", "gates": []}
+        extra_mods["haenv.reporting.tools.m2_raw_correct"].raw_correct = lambda row: True
+        extra_mods["haenv.scoring.analysis.gates"].PROPENSITY_GATES = set()
+        extra_mods["haenv.scoring.management.evidence"].obtained_context = lambda *a, **kw: {}
+        extra_mods["haenv.scoring.management.judge"].make_task = lambda *a, **kw: {}
+        extra_mods["haenv.scoring.management.judge"].request_for = lambda *a, **kw: types.SimpleNamespace(
+            prompt="p", response_format={}
+        )
+        extra_mods["haenv.scoring.management.judge"].stub_reply = lambda *a, **kw: types.SimpleNamespace(raw="{}")
+        extra_mods["haenv.scoring.management.judge"].parse_reply = lambda *a, **kw: {}
+        extra_mods["haenv.scoring.management.rubric"].derive = lambda *a, **kw: {"items": []}
+        extra_mods["haenv.scoring.management.rubric"].load_policy = lambda: {"judge": {"model_id": "m"}}
+        extra_mods["haenv.scoring.management.rubric"].score = lambda *a, **kw: {"quality_score": 1.0}
+        extra_mods["haenv.scoring.rows"].RunContext = lambda: object()
+        extra_mods["haenv_kernel.solver"]._extract_json = lambda s: {}
+
+        gold_case = {"case_id": "JD-0001", "language": "en", "cases_jsonl_line": "{}"}
+        with mock.patch.dict(sys.modules, {**fake_modules, **extra_mods}):
+            with self.assertRaises(RuntimeError) as ctx:
+                self.server.grade_submission(session, '{"ok": true}', gold_case, {})
+            self.assertIn("No judge API key supplied", str(ctx.exception))
+
+            # Explicit HAENV_OFFLINE_JUDGE=1 still works for offline stub plumbing
+            res = self.server.grade_submission(
+                session, '{"ok": true}', gold_case, {"HAENV_OFFLINE_JUDGE": "1"}
+            )
+            self.assertEqual(res["judge_mode"], "offline_stub")
+            self.assertEqual(res["reward"], 1.0)
 
 
 if __name__ == "__main__":

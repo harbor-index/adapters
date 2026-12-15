@@ -172,7 +172,7 @@ class HAEnvParityAgent(BaseAgent):
             "python3 -c "
             + shlex.quote(
                 "import os, urllib.request; "
-                f"u=os.environ.get('HAENV_EHR_URL','http://ehr-server:8000').rstrip('/')+{path!r}; "
+                f"u=(os.environ.get('EHR_SERVER_URL') or os.environ.get('HAENV_EHR_URL') or 'http://ehr-server:8000').rstrip('/')+{path!r}; "
                 "print(urllib.request.urlopen(u, timeout=60).read().decode('utf-8'))"
             )
         )
@@ -190,7 +190,7 @@ class HAEnvParityAgent(BaseAgent):
         script = (
             "import base64, os, urllib.request; "
             f"data=base64.b64decode({payload_b64!r}); "
-            "u=os.environ.get('HAENV_EHR_URL','http://ehr-server:8000').rstrip('/')+'/tool'; "
+            "u=(os.environ.get('EHR_SERVER_URL') or os.environ.get('HAENV_EHR_URL') or 'http://ehr-server:8000').rstrip('/')+'/tool'; "
             "req=urllib.request.Request(u, data=data, headers={'Content-Type':'application/json'}, method='POST'); "
             "print(urllib.request.urlopen(req, timeout=60).read().decode('utf-8'))"
         )
