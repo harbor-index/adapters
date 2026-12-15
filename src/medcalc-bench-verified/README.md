@@ -73,7 +73,12 @@ uv run harbor run -p datasets/medcalc-bench-verified -a nop -n 2 --max-retries 0
 Compatibility/runtime pin: Harbor `99218a4611e3bd76e49ce3b5f977e8c8134ad3ac` (0.23.0).
 Container base: `python:3.12.12-slim-bookworm`; the first workflow records actual
 build logs. The parity plan pins the evaluation image digest. Docker with Compose
-is required.
+is required. Agent setup can install tools. During the trial, the agent uses an
+empty network allowlist so it cannot retrieve the public answer data. For a CLI
+that calls a model from inside the container, pass only the inference hostname
+with `--allow-agent-host` (for example, `--allow-agent-host api.openai.com`).
+Use a backend that supports switching the agent network policy after setup.
+The separate verifier starts and stays offline.
 
 To verify the current native bridge without a model key, run the same smoke
 test used in CI on a Docker host:

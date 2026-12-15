@@ -12,6 +12,10 @@ def request_from_instruction(instruction, source):
     if not instruction.endswith(SUFFIX):
         prefix, fields = instruction_template().split("{patient_note}")
         separator, suffix = fields.split("{question}")
+        # Earlier generated CLI tasks predate the missing-attribute instruction.
+        guidance, _, prior_prefix = prefix.partition("\n\n")
+        if instruction.startswith(prior_prefix):
+            instruction = guidance + "\n\n" + instruction
         if not instruction.startswith(prefix) or not instruction.endswith(suffix):
             raise ValueError("Unexpected CLI instruction format")
         note, question = instruction[len(prefix):-len(suffix)].rsplit(separator, 1)

@@ -44,6 +44,25 @@ class AdapterTests(unittest.TestCase):
             with self.subTest(text=text), self.assertRaises((ValueError, SyntaxError)):
                 numeric_eval(text)
 
+    def test_phase_network_policy(self):
+        from harbor.models.task.config import TaskConfig
+        from harbor.models.trial.config import AgentConfig, EnvironmentConfig
+        from harbor.trial.network_policy import resolve_trial_network_plan
+
+        with tempfile.TemporaryDirectory() as folder:
+            task, = MedCalcBenchVerifiedAdapter(folder, limit=1).run()
+            config = TaskConfig.model_validate_toml((task / "task.toml").read_text())
+        for hosts in ([], ["inference.example"]):
+            plan = resolve_trial_network_plan(
+                config, AgentConfig(name="codex", extra_allowed_hosts=hosts),
+                EnvironmentConfig(), None, verifier_mode=config.verifier.environment_mode,
+            )
+            self.assertEqual(plan.agent_env_baseline.network_mode.value, "public")
+            self.assertEqual(plan.agent_phase.network_mode.value, "allowlist")
+            self.assertEqual(plan.agent_phase.allowed_hosts, hosts)
+            self.assertEqual(plan.verifier_env_baseline.network_mode.value, "no-network")
+            self.assertEqual(plan.verifier_phase, plan.verifier_env_baseline)
+
     def test_full_generation_and_schema(self):
         from harbor.models.task.config import TaskConfig
         with tempfile.TemporaryDirectory() as folder:

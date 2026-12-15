@@ -38,6 +38,11 @@ class NativeTests(unittest.TestCase):
     def test_all_cli_instructions_preserve_native_request(self):
         for row in self.rows:
             instruction = cli_instruction(row)
+            guidance, _, previous_instruction = instruction.partition("\n\n")
+            self.assertIn("assume the patient does not have it", guidance)
+            self.assertIn(guidance, self.controller_source)
+            self.assertEqual(request_from_instruction(previous_instruction, self.controller_source),
+                             {"question": row["Question"], "patient_note": row["Patient Note"]})
             self.assertNotIn("<answer>", instruction)
             self.assertEqual(request_from_instruction(instruction, self.controller_source),
                              {"question": row["Question"], "patient_note": row["Patient Note"]})
