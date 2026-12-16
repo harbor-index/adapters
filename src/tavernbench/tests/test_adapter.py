@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -125,18 +126,30 @@ class ExitStatusTests(unittest.TestCase):
     """score.py exits 0 (correct), 1 (wrong, whatever the answer) or 2 (grader failed);
     test.sh writes a reward only for 0 and 1."""
 
-    def run_score(self, label_text: str, answer_text: str | None) -> int:
+    @staticmethod
+    def score_dir(tmp: Path, details: Path | None = None) -> tuple[int, dict | None]:
+        """Run score.py on tmp/answer.json and tmp/label.json; return the exit
+        status and the score record, if one was written."""
+        details = details or tmp / "score.json"
+        run = subprocess.run(
+            [sys.executable, str(TEMPLATE_DIR / "tests" / "score.py"),
+             "--answer", str(tmp / "answer.json"), "--label", str(tmp / "label.json"),
+             "--details", str(details)],
+            capture_output=True, text=True, timeout=60,
+        )
+        record = json.loads(details.read_text()) if details.is_file() else None
+        return run.returncode, record
+
+    def run_score_record(self, label_text: str, answer_text: str | None) -> tuple[int, dict | None]:
         with tempfile.TemporaryDirectory() as tmp:
             tmp = Path(tmp)
             (tmp / "label.json").write_text(label_text)
             if answer_text is not None:
                 (tmp / "answer.json").write_text(answer_text)
-            return subprocess.run(
-                [sys.executable, str(TEMPLATE_DIR / "tests" / "score.py"),
-                 "--answer", str(tmp / "answer.json"), "--label", str(tmp / "label.json"),
-                 "--details", str(tmp / "score.json")],
-                capture_output=True, text=True,
-            ).returncode
+            return self.score_dir(tmp)
+
+    def run_score(self, label_text: str, answer_text: str | None) -> int:
+        return self.run_score_record(label_text, answer_text)[0]
 
     def test_answers_exit_0_or_1(self):
         label = json.dumps(LABELS[4])  # numeric_rel
@@ -148,6 +161,57 @@ class ExitStatusTests(unittest.TestCase):
         self.assertEqual(self.run_score(label, '{"answer": ' + "9" * 5000 + "}"), 1)
         self.assertEqual(self.run_score(label, '{"answer": 1e999}'), 1)
 
+    def test_answer_text_never_withholds_the_score(self):
+        """Whatever the answer holds, the record is written and the score stands."""
+        label = json.dumps(LABELS[2])  # set: B, D, F
+        # A lone surrogate escape parses to a string that UTF-8 cannot encode.
+        code, record = self.run_score_record(label, '{"answer": ["\\ud800"]}')
+        self.assertEqual((code, record["correct"]), (1, 0))
+        self.assertEqual(record["answer"], {"answer": ["\ud800"]})
+        code, record = self.run_score_record(
+            label, '{"answer": ["B", "D", "F"], "note": "\\ud800"}'
+        )
+        self.assertEqual((code, record["correct"]), (0, 1))
+        # Nested deeper than the parser allows, in a field the rule ignores.
+        deep = "[" * 30000 + "]" * 30000
+        code, record = self.run_score_record(
+            label, '{"answer": ["B", "D", "F"], "note": ' + deep + "}"
+        )
+        self.assertIn(code, (0, 1))
+        self.assertEqual(code, 1 - record["correct"])
+
+    def test_record_leaves_out_an_answer_it_cannot_serialize(self):
+        deep: list = []
+        for _ in range(200_000):
+            deep = [deep]
+        line = score.record_json({"id": "X2-000", "correct": 1, "answer": deep})
+        self.assertTrue(line.isascii())
+        record = json.loads(line)
+        self.assertEqual(record["correct"], 1)
+        self.assertIsNone(record["answer"])
+        self.assertIn("RecursionError", record["answer_not_recorded"])
+
+    def test_oversized_answer_scores_0_unparsed(self):
+        label = json.dumps(LABELS[2])
+
+        def padded(size: int) -> str:  # a correct answer, padded to size bytes
+            head = '{"answer": ["B", "D", "F"], "note": "'
+            return head + "x" * (size - len(head) - 2) + '"}'
+
+        self.assertEqual(self.run_score(label, padded(score.MAX_ANSWER_BYTES)), 0)
+        code, record = self.run_score_record(label, padded(score.MAX_ANSWER_BYTES + 1))
+        self.assertEqual((code, record["correct"]), (1, 0))
+        self.assertIn("larger than", record["status"])
+
+    def test_answer_path_that_is_not_a_file_scores_0(self):
+        for make in (os.mkfifo, os.mkdir):  # a pipe would otherwise block the read
+            with self.subTest(make.__name__), tempfile.TemporaryDirectory() as tmp:
+                tmp = Path(tmp)
+                (tmp / "label.json").write_text(json.dumps(LABELS[2]))
+                make(tmp / "answer.json")
+                code, record = self.score_dir(tmp)
+                self.assertEqual((code, record["correct"]), (1, 0))
+
     def test_grader_failures_exit_2(self):
         label = json.dumps(LABELS[0])
         answer = json.dumps(oracle_answer(LABELS[0]))
@@ -155,6 +219,13 @@ class ExitStatusTests(unittest.TestCase):
         self.assertEqual(self.run_score("[]", answer), 2)
         self.assertEqual(self.run_score(json.dumps({"scoring": "bogus", "answer": 1}), answer), 2)
         self.assertEqual(self.run_score(json.dumps({"scoring": "value_json", "answer": 1}), answer), 2)
+        # The record cannot be saved: a file stands where its directory should be.
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            (tmp / "label.json").write_text(label)
+            (tmp / "answer.json").write_text(answer)
+            (tmp / "logs").write_text("")
+            self.assertEqual(self.score_dir(tmp, details=tmp / "logs" / "score.json")[0], 2)
 
     def test_test_sh_writes_a_reward_only_for_a_score(self):
         script = (TEMPLATE_DIR / "tests" / "test.sh").read_text()
