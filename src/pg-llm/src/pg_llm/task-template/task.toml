@@ -29,16 +29,16 @@ multi_mutant = {multi_mutant}
 [verifier]
 timeout_sec = 120.0
 environment_mode = "separate"
-network_mode = "{network_mode}"
+network_mode = "{verifier_network_mode}"
 
 [agent]
 timeout_sec = 900.0
-network_mode = "{network_mode}"
+{agent_network_config}
 user = "agent"
 
 [environment]
 build_timeout_sec = 600.0
-network_mode = "{network_mode}"
+network_mode = "{environment_network_mode}"
 cpus = 1
 memory_mb = 2048
 storage_mb = 2048

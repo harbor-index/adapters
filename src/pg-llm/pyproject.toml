@@ -7,6 +7,9 @@ license-files = ["THIRD_PARTY_LICENSES.md"]
 requires-python = ">=3.11"
 dependencies = []
 
+[project.optional-dependencies]
+parity = ["openai>=1.0.0"]
+
 [project.scripts]
 pg-llm = "pg_llm.main:main"
 pg-llm-score = "pg_llm.score:main"

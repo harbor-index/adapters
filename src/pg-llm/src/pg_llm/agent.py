@@ -21,6 +21,7 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit, urlunsplit
 
 from harbor.agents.base import AgentCapabilities, BaseAgent
 from harbor.environments.base import BaseEnvironment
@@ -266,13 +267,40 @@ def _parse_ranking_preview(text: str, ids: list[str]) -> list[str] | None:
 
 
 def _is_truncated(result: dict[str, Any]) -> bool:
-    stop_reason = str(result.get("stop_reason") or "").strip().lower()
-    incomplete_reason = str(result.get("incomplete_reason") or "").strip().lower()
-    return stop_reason in {"length", "max_tokens", "max_output_tokens"} or incomplete_reason in {
-        "length",
+    """Match upstream ``src/run.py:is_truncated`` output-limit termination checks."""
+    values = (
+        str(result.get("stop_reason") or "").lower(),
+        str(result.get("incomplete_reason") or "").lower(),
+    )
+    markers = (
         "max_tokens",
         "max_output_tokens",
-    }
+        "max_completion_tokens",
+        "length",
+    )
+    return any(marker in value for value in values for marker in markers)
+
+
+_REDACT_SECRET_RE = re.compile(
+    r"(?:Bearer\s+\S+|sk-[A-Za-z0-9._-]{8,}|(?:api[_-]?key|token|secret|password)\s*[:=]\s*[^\s,;\"']+)",
+    re.IGNORECASE,
+)
+
+
+def _sanitize_base_url(url: str) -> str:
+    """Strip any userinfo, query string, or fragment before recording base_url in trace logs."""
+    parsed = urlsplit(url)
+    host = parsed.hostname or ""
+    if ":" in host and not host.startswith("["):
+        host = f"[{host}]"
+    netloc = f"{host}:{parsed.port}" if parsed.port is not None else host
+    return urlunsplit((parsed.scheme, netloc, parsed.path, "", ""))
+
+
+def _redact_text(text: str | None) -> str | None:
+    if text is None:
+        return None
+    return _REDACT_SECRET_RE.sub("[REDACTED]", text)
 
 
 def _terminal_failure_reason(result: dict[str, Any]) -> str | None:
@@ -802,11 +830,11 @@ class PgLlmDirectAgent(BaseAgent):
                     "stop_reason": result.get("stop_reason"),
                     "incomplete_reason": result.get("incomplete_reason"),
                     "truncated": truncated,
-                    "eval_error": eval_error,
+                    "eval_error": _redact_text(eval_error),
                     "accepted": accepted,
                     "response_retry": response_retry,
                     "transport_retry": transport_retry,
-                    "error": result.get("error"),
+                    "error": _redact_text(result.get("error")),
                     "retryable": result.get("retryable"),
                     "response_id": result.get("response_id"),
                     "response_model_id": result.get("response_model_id"),
@@ -835,7 +863,7 @@ class PgLlmDirectAgent(BaseAgent):
             "accepted_response_model_ids": accepted_model_ids,
             "api_key_env": self._api_key_env,
             "base_url_env": self._base_url_env,
-            "base_url": base_url,
+            "base_url": _sanitize_base_url(base_url),
             "reasoning_effort": self._reasoning_effort if self._send_reasoning_effort else None,
             "max_tokens": self._max_tokens,
             "chat_output_token_field": self._chat_output_token_field,
@@ -861,7 +889,7 @@ class PgLlmDirectAgent(BaseAgent):
             assert latest_error is not None
             raise RuntimeError(
                 f"PgLlmDirectAgent failed on final attempt ({len(attempts_log)} total): "
-                f"{type(latest_error).__name__}: {latest_error}"
+                f"{type(latest_error).__name__}: {_redact_text(str(latest_error))}"
             ) from latest_error
 
         truncated, eval_error, accepted, _retry_once = latest_eval
@@ -877,7 +905,7 @@ class PgLlmDirectAgent(BaseAgent):
             "response_id": latest_result.get("response_id"),
             "stop_reason": latest_result.get("stop_reason"),
             "truncated": truncated,
-            "eval_error": eval_error,
+            "eval_error": _redact_text(eval_error),
             "accepted": accepted,
             "reasoning_effort": self._reasoning_effort if self._send_reasoning_effort else None,
             "max_tokens": self._max_tokens,

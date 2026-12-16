@@ -45,7 +45,7 @@ EVAL_BUNDLE_SCHEMA_VERSION = 2
 
 EVAL_SIZES = (10, 50, 100)
 EVAL_SEEDS = (1, 2, 3)
-NETWORK_MODES = ("public", "no-network")
+NETWORK_MODES = ("allowlist", "no-network", "public")
 SELECTION_TYPES = ("Activity", "Binding", "Expression", "OrganismalFitness", "Stability")
 PARITY_PER_CATEGORY = 10
 PARITY_RANDOM_SEED = 42
@@ -2230,7 +2230,7 @@ class PgLlmAdapter:
         size: int = 50,
         seeds: Iterable[int] = (1,),
         split: str = "all",
-        network_mode: str = "public",
+        network_mode: str = "allowlist",
         limit: int | None = None,
         overwrite: bool = False,
         task_ids: Iterable[str] | None = None,
@@ -2518,6 +2518,19 @@ class PgLlmAdapter:
                     ],
                 }
 
+                if self.network_mode == "allowlist":
+                    verifier_network_mode = "no-network"
+                    agent_network_config = 'network_mode = "allowlist"\nallowed_hosts = []'
+                    environment_network_mode = "public"
+                elif self.network_mode == "no-network":
+                    verifier_network_mode = "no-network"
+                    agent_network_config = 'network_mode = "no-network"'
+                    environment_network_mode = "no-network"
+                else:
+                    verifier_network_mode = "public"
+                    agent_network_config = 'network_mode = "public"'
+                    environment_network_mode = "public"
+
                 task_toml = _render_template(
                     task_toml_tpl,
                     {
@@ -2531,7 +2544,9 @@ class PgLlmAdapter:
                         "n_variants": str(len(ids)),
                         "seed": str(seed),
                         "multi_mutant": "true" if info["multi"] else "false",
-                        "network_mode": self.network_mode,
+                        "verifier_network_mode": verifier_network_mode,
+                        "agent_network_config": agent_network_config,
+                        "environment_network_mode": environment_network_mode,
                     },
                 )
                 instruction_md = _render_template(

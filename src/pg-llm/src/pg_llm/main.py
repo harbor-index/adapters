@@ -67,13 +67,16 @@ def _parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--network-mode",
         type=str,
-        default="public",
+        default="allowlist",
         choices=list(NETWORK_MODES),
         help=(
-            "Task [environment]/[agent]/[verifier] network_mode (default: 'public' "
-            "for local Docker compatibility including macOS Docker Desktop; use "
-            "'no-network' for strict egress isolation on Daytona, Modal, or Linux "
-            "Docker with CONFIG_NFT_FIB_INET)."
+            "Task network isolation mode (default: 'allowlist', which keeps "
+            "[environment] public for agent installation while restricting [agent] "
+            "to network_mode='allowlist' with allowed_hosts=[] and [verifier] to "
+            "'no-network' so agents cannot fetch public upstream labels; use "
+            "'no-network' for strict cleanroom isolation across all phases, or "
+            "'public' as an explicit opt-in for macOS Docker Desktop hosts lacking "
+            "CONFIG_NFT_FIB_INET)."
         ),
     )
     parser.add_argument(
