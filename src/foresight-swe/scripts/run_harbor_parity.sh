@@ -73,11 +73,15 @@ if [ "$AGENT" = "codex" ]; then
   AGENT_ENVS+=(--ae "METHOD=script")
   TIMEOUT_FLAGS+=(--agent-timeout-multiplier "$AGENT_TIMEOUT_MULTIPLIER")
   if [ -n "$PROXY_URL" ]; then
+    PROXY_HOST="$(python3 -c 'import sys; from urllib.parse import urlsplit; print(urlsplit(sys.argv[1]).hostname or "")' "$PROXY_URL")"
     AGENT_ENVS+=(
       --ae "http_proxy=${PROXY_URL}"
       --ae "https_proxy=${PROXY_URL}"
       --ae "no_proxy=172.17.0.1,127.0.0.1,localhost"
     )
+    if [ -n "$PROXY_HOST" ]; then
+      AGENT_ENVS+=(--allow-agent-host "${PROXY_HOST}")
+    fi
   fi
   if [ -n "$NPM_REGISTRY" ]; then
     AGENT_ENVS+=(--ae "NPM_CONFIG_REGISTRY=${NPM_REGISTRY}")
