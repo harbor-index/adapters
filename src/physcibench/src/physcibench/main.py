@@ -7,13 +7,12 @@ from .adapter import PhySciBenchAdapter
 
 PROJECT_DIR = Path(__file__).resolve().parents[2]
 DEFAULT_OUTPUT_DIR = PROJECT_DIR / "datasets" / "physcibench"
-DEFAULT_UPSTREAM_DIR = PROJECT_DIR.parents[2] / "physci-deepresearch"
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-dir", type=Path, default=DEFAULT_OUTPUT_DIR)
-    parser.add_argument("--upstream-dir", type=Path, default=DEFAULT_UPSTREAM_DIR,
+    parser.add_argument("--upstream-dir", type=Path, required=True,
                         help="PhySciBench repository checkout containing eval/")
     parser.add_argument("--data-dir", type=Path,
                         help="Directory containing physcibench.json and files/")

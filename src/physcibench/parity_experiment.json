@@ -1,1 +1,26 @@
-[]
+[
+  {
+    "adapter_name": "physcibench",
+    "agent": "codex@0.167.0",
+    "model": "gpt-6-sol",
+    "date": "2026-12-03",
+    "adapted_benchmark_size": 162,
+    "parity_benchmark_size": 15,
+    "number_of_runs": 3,
+    "notes": "Parity on a fixed stratified 15-task subset of the 162-task filtered adaptation (3 tasks per type; seed 20261201). Each side has 3 independent runs. Average Score uses raw per-task scores; Accuracy (%) uses upstream correct flags. Uncertainty is sample SEM across run-level metrics. Predictor: gpt-6-sol; reasoning effort: medium; web search: disabled. Date is from Harbor job records. Historical judge model, endpoint, original-side run date and experiment revisions remain to be documented; stored Harbor configuration retains judge environment-variable placeholders. Dataset registration PR: https://github.com/harbor-framework/harbor-datasets/pull/374. Parity artifacts are temporarily hosted at https://huggingface.co/datasets/pluSstar/physcibench-parity-experiments (snapshot 4e2dff2cca44df4cde8ddc4b5e79efd7fe795e86) and linked from https://huggingface.co/datasets/harborframework/parity-experiments/discussions/367 because the shared dataset exceeds its file-count limit.",
+    "original_parity_repo": "https://github.com/125jx/physci-deepresearch",
+    "adapter_pr": ["https://github.com/harbor-index/adapters/pull/29"],
+    "dataset_pr": ["https://github.com/harbor-framework/harbor-datasets/pull/374"],
+    "parity_pr": ["https://huggingface.co/datasets/harborframework/parity-experiments/discussions/367"],
+    "metrics": [
+      {
+        "benchmark_name": "PhySciBench",
+        "metric": "Average Score",
+        "original": "0.422507 ± 0.014593",
+        "harbor": "0.449469 ± 0.004489",
+        "original_runs": [0.421873,0.397553,0.448093],
+        "harbor_runs": [0.440760,0.455713,0.451933]
+      }
+    ]
+  }
+]
