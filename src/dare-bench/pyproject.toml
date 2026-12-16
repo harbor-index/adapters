@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "Harbor adapter for DARE-Bench (Snowflake-Labs/dare-bench) public evaluation release"
 readme = "README.md"
 authors = [
-    { name = "macbadul9", email = "abdulwaheed1513@gmail.com" }
+    { name = "Abdul Waheed", email = "abdulw@cs.cmu.edu" }
 ]
 requires-python = ">=3.11"
 dependencies = []
