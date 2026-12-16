@@ -94,6 +94,7 @@ src/embodiedlab/
 ├── pyproject.toml
 ├── run_embodiedlab.yaml
 ├── scripts/build_image.sh
+├── scripts/test_verifier.sh   # regression test of the verifier's episode-end handling
 └── src/embodiedlab/
     ├── adapter.py
     ├── main.py
@@ -158,6 +159,9 @@ uv run embodiedlab --split parity --output-dir ../../datasets/embodiedlab-parity
 # selected tasks, from a local checkout and a local copy of the oracle runs
 uv run embodiedlab --output-dir ../../datasets/embodiedlab --task-ids hooke-k pendulum-g \
   --source-dir /path/to/EmbodiedLab --oracle-dir /path/to/oracle --overwrite
+
+# regression test of the verifier on synthetic captures (builds one task's verifier image; no GPU)
+scripts/test_verifier.sh ../../datasets/embodiedlab/pendulum-g
 
 # your own build of the shared image, if you change the image or the adapter (needs the lab image
 # embodiedlab/lab:0.2.1 built from the EmbodiedLab checkout); generate the tasks with --image <tag> first
@@ -260,9 +264,10 @@ harbor run -p datasets/embodiedlab-parity -e docker -n 1 -a claude-code -m anthr
 - **Process score.** The verifier writes the six-level process score to `/logs/verifier/details.json`; it is not
   part of the reward. `details.json` also records how the episode ended, with the rules of the original trial
   runner: `status` is `submitted`, `not_submitted` (including an agent timeout), `budget_exhausted`,
-  `agent_terminated` or `not_scored` (the simulation host failed), with the Bench's `end_reason`. `sealed` is `true`
-  only for a submitted answer. For `not_scored`, and when the evaluator raises, the verifier writes no reward and
-  exits non-zero, so Harbor records the trial as an exception; every other ending is scored.
+  `agent_terminated` or `not_scored` (the simulation host failed, or its process record is missing or unreadable),
+  with the Bench's `end_reason`. `sealed` is `true` only for a submitted answer. For `not_scored`, and when the
+  evaluator raises, the verifier writes no reward and exits non-zero, so Harbor records the trial as an exception;
+  every other ending is scored.
 - **The benchmark is not hidden.** The agent's workspace names EmbodiedLab, as in the original trial runner. The
   hidden values of the instance are readable by root only.
 - **Shared loopback.** The agent shares the container's network with the simulator. The Bench's device server
@@ -293,7 +298,8 @@ harbor run -p datasets/embodiedlab-parity -e docker -n 1 -a claude-code -m anthr
   published image with this adapter, or rebuild the image from the `<output-dir>-image/` of the run that generated
   the tasks.
 - **No reward (a verifier exception) with `status: not_scored`** in `details.json`: the simulation host failed
-  during the episode; see `envd.log`. With `evaluation_error`, see `/logs/verifier/evaluation_traceback.txt`.
+  during the episode, or its process record is missing or unreadable (`status_error`); see `envd.log`. With
+  `evaluation_error`, see `/logs/verifier/evaluation_traceback.txt`.
 - **Verifier image build is slow:** it installs NumPy and SciPy from PyPI; set `PIP_INDEX_URL` to a mirror.
 
 ## Citation
