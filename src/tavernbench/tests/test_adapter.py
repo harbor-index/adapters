@@ -79,6 +79,15 @@ WRONG = {
 }
 
 
+def strict_json(text: str):
+    """Parse as strict JSON: Python's parser alone also accepts NaN and Infinity."""
+
+    def reject(constant: str):
+        raise ValueError(f"not JSON: {constant}")
+
+    return json.loads(text, parse_constant=reject)
+
+
 class ScoringTests(unittest.TestCase):
     def test_oracle_answer_is_correct_for_every_rule(self):
         for label in LABELS:
@@ -137,7 +146,7 @@ class ExitStatusTests(unittest.TestCase):
              "--details", str(details)],
             capture_output=True, text=True, timeout=60,
         )
-        record = json.loads(details.read_text()) if details.is_file() else None
+        record = strict_json(details.read_text()) if details.is_file() else None
         return run.returncode, record
 
     def run_score_record(self, label_text: str, answer_text: str | None) -> tuple[int, dict | None]:
@@ -186,10 +195,25 @@ class ExitStatusTests(unittest.TestCase):
             deep = [deep]
         line = score.record_json({"id": "X2-000", "correct": 1, "answer": deep})
         self.assertTrue(line.isascii())
-        record = json.loads(line)
+        record = strict_json(line)
         self.assertEqual(record["correct"], 1)
         self.assertIsNone(record["answer"])
         self.assertIn("RecursionError", record["answer_not_recorded"])
+
+    def test_record_is_strict_json_with_non_finite_numbers(self):
+        """1e999, NaN and Infinity parse in Python but are not JSON: the record
+        leaves such an answer out, and the score stands."""
+        label = json.dumps(LABELS[0])  # exact: "win"
+        for extra in ("1e999", "-1e999", "NaN", "Infinity", "-Infinity"):
+            with self.subTest(extra):
+                code, record = self.run_score_record(
+                    label, '{"answer": "win", "extra": ' + extra + "}"
+                )
+                self.assertEqual((code, record["correct"]), (0, 1))
+                self.assertIsNone(record["answer"])
+                self.assertIn("ValueError", record["answer_not_recorded"])
+        code, record = self.run_score_record(json.dumps(LABELS[4]), '{"answer": 1e999}')
+        self.assertEqual((code, record["correct"], record["score"]), (1, 0, 0.0))
 
     def test_oversized_answer_scores_0_unparsed(self):
         label = json.dumps(LABELS[2])
