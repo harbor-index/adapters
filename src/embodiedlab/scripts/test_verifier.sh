@@ -4,6 +4,7 @@
 # Builds the task's verifier image and checks that
 #   - a stopped episode without a submission is scored 0 (exit 0, reward.txt "0", status not_submitted);
 #   - a truncated process record gives no reward (exit 1, no reward.txt, status not_scored, status_error recorded);
+#   - so does a process record without an end reason, such as an empty object;
 #   - a capture without a process record gives no reward (exit 1, no reward.txt, status not_scored).
 # Set PIP_INDEX_URL to build the image from a PyPI mirror, BUILD_NETWORK=host if the build needs the host network.
 set -euo pipefail
@@ -40,6 +41,9 @@ check "stopped without a submission" \
   "mkdir -p /opt/embodiedlab/capture/process; python3 -c '$record'" 0 0 not_submitted
 check "truncated process record" \
   "mkdir -p /opt/embodiedlab/capture/process; echo '{' > /opt/embodiedlab/capture/process/episode.json" \
+  1 none not_scored status_error
+check "empty process record" \
+  "mkdir -p /opt/embodiedlab/capture/process; echo '{}' > /opt/embodiedlab/capture/process/episode.json" \
   1 none not_scored status_error
 check "no process record" \
   "mkdir -p /opt/embodiedlab/capture/video" 1 none not_scored
