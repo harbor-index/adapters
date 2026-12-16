@@ -1,35 +1,42 @@
 #!/usr/bin/env bash
 # Symmetric Original Foresight-SWE parity runner for the frozen parity subset.
 #
-# Primary mode (BACKEND=mini, default):
-#   Executes `scripts/run_original_mswea246.py` with `mini-swe-agent==2.4.6`
-#   (via `MSWEA246_PYTHON` or `uv run --with mini-swe-agent==2.4.6`), using the exact
-#   same `scripts/harbor_mswea_override.yaml` and `scripts/deepseek_flash_registry.json`
-#   as `scripts/run_harbor_parity.sh` (`step_limit=250`, `cost_limit=1.0`), then grades
-#   `preds.json` via `scripts/eval_original_mswea246.py` against unmodified upstream
-#   Foresight-SWE commit `5c0f148228e132fb6fb2ee12e57956386ff027c1` (`evaluate_foresight`).
+# Primary mode (BACKEND=codex, default — zero Python package overlap):
+#   Executes `scripts/run_original_codex.py` inside unmodified upstream Foresight-SWE
+#   Docker images using pinned `codex@0.177.4`, `scripts/codex_deepseek_config.toml`,
+#   `openai/deepseek-flash`, `reasoning_effort=low`, `web_search=disabled`, symmetric
+#   600s agent execution timeout (preserving and grading working-tree edits on timeout
+#   identically to Harbor's `AgentTimeoutError`), and optional phase-gated zero-PyPI /
+#   zero-GitHub egress proxy (`PROXY_URL`, see `scripts/codex_egress_proxy.py`).
+#   Grades `preds.json` via `scripts/eval_original_mswea246.py` against unmodified
+#   upstream Foresight-SWE commit `5c0f148228e132fb6fb2ee12e57956386ff027c1`.
 #
-# Optional secondary modes:
+# Secondary legacy modes:
+#   BACKEND=mini        : mini-swe-agent==2.4.6 (`scripts/run_original_mswea246.py`)
 #   BACKEND=mini_legacy : upstream vendored mini-swe-agent 1.9.1 (`mini-extra foresight`)
-#   BACKEND=codex       : native Codex CLI (`codex@0.114.0`)
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PINNED_UPSTREAM_COMMIT="5c0f148228e132fb6fb2ee12e57956386ff027c1"
 UPSTREAM_DIR="${UPSTREAM_DIR:?Set UPSTREAM_DIR to Foresight-SWE checkout at 5c0f148228e132fb6fb2ee12e57956386ff027c1}"
 DATASET="${DATASET:?Set DATASET to verified.jsonl (sha256 01ce9bdd...)}"
-BACKEND="${BACKEND:-mini}"
+BACKEND="${BACKEND:-codex}"
 SUBSET="${SUBSET:-parity12}"
+CODEX_VERSION="${CODEX_VERSION:-0.177.4}"
 AGENT_VERSION="${AGENT_VERSION:-2.4.6}"
 MODEL="${MODEL:-openai/deepseek-flash}"
 API_BASE="${OPENAI_BASE_URL:-https://api.deepseek.com/v1}"
-CODEX_VERSION="${CODEX_VERSION:-0.114.0}"
-REASONING_EFFORT="${REASONING_EFFORT:-high}"
+REASONING_EFFORT="${REASONING_EFFORT:-low}"
+AGENT_TIMEOUT_SEC="${AGENT_TIMEOUT_SEC:-600}"
 STEP_LIMIT="${STEP_LIMIT:-250}"
 COST_LIMIT="${COST_LIMIT:-1.0}"
 OUT_BASE="${OUT_BASE:-./parity_runs/original}"
-RUNS="${RUNS:-5}"
-WORKERS="${WORKERS:-2}"
+RUNS="${RUNS:-3}"
+WORKERS="${WORKERS:-3}"
+CODEX_CONFIG_TOML="${CODEX_CONFIG_TOML:-$SCRIPT_DIR/codex_deepseek_config.toml}"
+PROXY_URL="${PROXY_URL:-}"
+NPM_REGISTRY="${NPM_REGISTRY:-}"
+NODE_TARBALL="${NODE_TARBALL:-}"
 OVERRIDE_YAML="${OVERRIDE_YAML:-$SCRIPT_DIR/harbor_mswea_override.yaml}"
 REGISTRY_JSON="${REGISTRY_JSON:-$SCRIPT_DIR/deepseek_flash_registry.json}"
 EVAL_PYTHON="${EVAL_PYTHON:-python3}"
@@ -53,6 +60,35 @@ case "$SUBSET" in
 esac
 
 mkdir -p "$QUARANTINE_BASE" "$OUT_BASE"
+
+if [ "$BACKEND" = "codex" ]; then
+  EXTRA_CODEX_ARGS=()
+  if [ -n "$PROXY_URL" ]; then EXTRA_CODEX_ARGS+=(--proxy-url "$PROXY_URL"); fi
+  if [ -n "$NPM_REGISTRY" ]; then EXTRA_CODEX_ARGS+=(--npm-registry "$NPM_REGISTRY"); fi
+  if [ -n "$NODE_TARBALL" ]; then EXTRA_CODEX_ARGS+=(--node-tarball "$NODE_TARBALL"); fi
+  for run_idx in $(seq 1 "$RUNS"); do
+    OUT="$OUT_BASE/run_${run_idx}"
+    echo "=== Original parity run ${run_idx}/${RUNS} (codex@${CODEX_VERSION}, subset=${SUBSET}, model=${MODEL}, reasoning_effort=${REASONING_EFFORT}, timeout=${AGENT_TIMEOUT_SEC}s) -> ${OUT} ==="
+    python3 "$SCRIPT_DIR/run_original_codex.py" \
+      --dataset "$DATASET" \
+      --run-idx "$run_idx" \
+      --out-dir "$OUT" \
+      --workers "$WORKERS" \
+      --codex-version "$CODEX_VERSION" \
+      --model "$MODEL" \
+      --api-base "$API_BASE" \
+      --reasoning-effort "$REASONING_EFFORT" \
+      --timeout-sec "$AGENT_TIMEOUT_SEC" \
+      --config-toml "$CODEX_CONFIG_TOML" \
+      "${EXTRA_CODEX_ARGS[@]}"
+    "$EVAL_PYTHON" "$SCRIPT_DIR/eval_original_mswea246.py" \
+      --dataset "$DATASET" \
+      --upstream-dir "$UPSTREAM_DIR" \
+      --out-dir "$OUT" \
+      --workers 2
+  done
+  exit 0
+fi
 
 if [ "$BACKEND" = "mini" ]; then
   for run_idx in $(seq 1 "$RUNS"); do
@@ -111,39 +147,29 @@ if [ "$BACKEND" = "mini_legacy" ]; then
   if [ -n "${OPENAI_BASE_URL:-}" ]; then
     sed -i "s|^    custom_llm_provider:.*|    custom_llm_provider: openai\n    api_base: \"${OPENAI_BASE_URL}\"|" "$RENDERED_CFG"
   fi
-  UPSTREAM_BACKEND="mini"
-elif [ "$BACKEND" = "codex" ]; then
-  CONFIG="${CONFIG:-$SCRIPT_DIR/foresight_codex_parity.yaml}"
-  RENDERED_CFG="$TMP_CFG_DIR/foresight_codex_parity.yaml"
-  sed \
-    -e "s|^  cli_model:.*|  cli_model: \"${MODEL}\"|" \
-    -e "s|^  cli_version:.*|  cli_version: \"${CODEX_VERSION}\"|" \
-    -e "s|model_reasoning_effort=\"[^\"]*\"|model_reasoning_effort=\"${REASONING_EFFORT}\"|" \
-    "$CONFIG" > "$RENDERED_CFG"
-  UPSTREAM_BACKEND="codex"
-else
-  echo "ERROR: BACKEND must be mini, mini_legacy, or codex (got $BACKEND)" >&2
-  exit 1
+  for run_idx in $(seq 1 "$RUNS"); do
+    OUT="$OUT_BASE/run_${run_idx}"
+    echo "=== Original parity run ${run_idx}/${RUNS} (backend=${BACKEND}, subset=${SUBSET}, model=${MODEL}) -> ${OUT} ==="
+    mini-extra foresight \
+      --subset "$DATASET" \
+      --filter-ids "$PARITY_IDS" \
+      --agent-backend mini \
+      --config "$RENDERED_CFG" \
+      --environment-class foresightDocker \
+      --workers "$WORKERS" \
+      -o "$OUT"
+    mini-extra foresight \
+      --subset "$DATASET" \
+      --filter-ids "$PARITY_IDS" \
+      --agent-backend mini \
+      --config "$RENDERED_CFG" \
+      --environment-class foresightDocker \
+      --workers "$WORKERS" \
+      -o "$OUT" \
+      --run-only-eval
+  done
+  exit 0
 fi
 
-for run_idx in $(seq 1 "$RUNS"); do
-  OUT="$OUT_BASE/run_${run_idx}"
-  echo "=== Original parity run ${run_idx}/${RUNS} (backend=${BACKEND}, subset=${SUBSET}, model=${MODEL}) -> ${OUT} ==="
-  mini-extra foresight \
-    --subset "$DATASET" \
-    --filter-ids "$PARITY_IDS" \
-    --agent-backend "$UPSTREAM_BACKEND" \
-    --config "$RENDERED_CFG" \
-    --environment-class foresightDocker \
-    --workers "$WORKERS" \
-    -o "$OUT"
-  mini-extra foresight \
-    --subset "$DATASET" \
-    --filter-ids "$PARITY_IDS" \
-    --agent-backend "$UPSTREAM_BACKEND" \
-    --config "$RENDERED_CFG" \
-    --environment-class foresightDocker \
-    --workers "$WORKERS" \
-    -o "$OUT" \
-    --run-only-eval
-done
+echo "ERROR: BACKEND must be codex, mini, or mini_legacy (got $BACKEND)" >&2
+exit 1

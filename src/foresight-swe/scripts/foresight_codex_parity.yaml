@@ -1,11 +1,11 @@
 # Symmetric upstream Foresight-SWE parity config for native Codex CLI on Docker.
 # Matches Harbor `-a codex` (`run_foresight_swe_parity.yaml`) in agent, version,
-# model, reasoning effort, timeout, and verbatim CLIAgent.cli_instance_template prompt.
+# model, reasoning effort, symmetric 600s agent timeout, and verbatim prompt.
 agent:
-  cli_model: "gpt-5-mini"
-  cli_version: "0.114.0"
-  timeout: 5400
-  extra_args: '-c model_reasoning_effort="high"'
+  cli_model: "deepseek-flash"
+  cli_version: "0.177.4"
+  timeout: 600
+  extra_args: '-c model_reasoning_effort="low" -c web_search="disabled"'
 
 environment:
   cwd: "/testbed"
