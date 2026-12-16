@@ -133,12 +133,14 @@ The table shows the four main metrics; `parity_experiment.json` also has the oth
 (`implementation_and_execution`, `all_correct`, `all_correct_and_execution`, `monitor_pass`). Run
 ranges overlap for all eight except two in the CPU group: conclusion (original runs 37.04–44.44,
 Harbor 48.15–59.26, 3.7 points apart) and `all_correct_and_execution` (14.81–18.52 vs 11.11 in
-every run). In the GPU group all eight overlap; E's ranges only meet at 40.0. We report the two
-sides as matching: the two CPU-group gaps are attributed to run-to-run noise (mostly the upstream
-monitor zeroing runs that used read-only git commands, plus agent timeouts and borderline judge
-calls), since no difference between the harnesses was found. The attribution rests on steps 2–4
-of the parity debug playbook; step 5 (rerunning the most lopsided tasks) was not run; see "CPU
-conclusion" and "Monitor flags" below.
+every run). In the GPU group all eight overlap; E's ranges only meet at 40.0. By the
+range-overlap criterion the CPU group does not match on those two metrics, so
+`adapter_metadata.json` lists the agent under `parity_unmatching_agents`, and whether to accept
+the gap is left to the maintainers. No difference between the harnesses was found, and our
+analysis attributes the two gaps to run-to-run noise (mostly the upstream monitor zeroing runs
+that used read-only git commands, plus agent timeouts and borderline judge calls). That rests on
+steps 2–4 of the parity debug playbook; step 5 (rerunning the most lopsided tasks) was not run,
+so the attribution is not established; see "CPU conclusion" and "Monitor flags" below.
 
 - **Setup.** Upstream's only agent is a Feb 2025 OpenHands build that cannot call current models,
   so Claude Code 2.1.330 runs on both sides: the original harness installs and launches it as
@@ -147,17 +149,26 @@ conclusion" and "Monitor flags" below.
   `deepseek-flash` through its OpenAI-compatible endpoint, on both sides. Same tasks and pinned
   commits, upstream's two images (agent sandbox and execution check), and the 1-hour execution
   check. Harbor tasks are what `--split parity-cpu` and `--split parity-gpu` generate at this
-  commit. They are the ones run except for the default judge setting, which changed from
-  `claude-haiku-5-5` to `deepseek-flash` after the runs; the runs set the judge explicitly to
-  `deepseek-flash` on the same endpoint, so their grading is what the default does now (every
-  other file is byte-identical, checked for all 37 tasks). Harbor 0.27.0, the version pinned
+  commit. They differ from the ones run only in the verifier, changed after the runs: the
+  default judge, now `deepseek-flash` (the runs set it explicitly on the same endpoint), and
+  three fixes in `tests/judge.py` (monitor log choice, monitor flag parsing, NaN scores; see
+  Notes & Caveats) that give the same result on every parity trial. Every other file is
+  byte-identical, checked for all 37 tasks. Harbor 0.27.0, the version pinned
   before the first rerun (0.28.0 was out and has the same Daytona export code). DeepSeek's API
   takes and reports only the alias `deepseek-flash`; there is no dated model id.
 - **Time limits.** 1 hour for the CPU group and 4 hours for the GPU group on both sides
   (upstream's default is 0.5 hours; the paper gives 40 minutes on 4 A40s). The parity splits set
   them. In the earlier runs, 33–52% of the CPU agents (30 minutes) and 61–87% of the GPU agents
   (1 hour) hit the limit, many while their experiment was still running, so the scores largely
-  recorded whose experiment finished in time.
+  recorded whose experiment finished in time. The parity evidence covers only these limits: the
+  full dataset keeps upstream's 30 minutes, which no reported run used.
+- **Agent timeouts.** When an agent times out, Harbor 0.27.0 stops only its own client, so the
+  agent's processes keep running until the main container is stopped, after `/workspace` and
+  `/logs/agent` are exported. The original-side runner removes the container first. Of the 17
+  Harbor CPU runs that hit the limit, one agent (run 2, `iclr2024-18660-4`) wrote its answer
+  file 0.8 s after the deadline, by its session log, and was then judged incorrect, so no score
+  changed; the other 16 logged nothing after the deadline. Writes by background processes cannot
+  be checked from the kept outputs.
 - **CPU group.** The 27 tasks (20 papers) in `src/exp_bench/data/parity_cpu_task_ids.txt`, whose
   experiment can run on CPU; by type 8 type 1, 17 type 2, 2 type 3. Each side's run gets a Modal
   VM of the same requested size (12 cores / 32 GB, Docker inside) and runs 6 tasks at a time, 4
@@ -170,36 +181,39 @@ conclusion" and "Monitor flags" below.
   3.49; no other verdict changes. Both attempts are in the results.
 - **CPU conclusion.** Correct conclusions per run: original 12, 10, 12; Harbor 13, 16, 15. Per
   cell, 12 are correct only on the original side and 22 only on Harbor (exact McNemar p = 0.12).
-  Agents hit the limit in 21 of 81 original and 17 of 81 Harbor runs (7/10/4 vs 5/5/7; McNemar
-  p = 0.42 on finishing). Per task, Harbor is higher on 10, the original on 4, with 13 ties
-  (sign test p = 0.18); no task is always correct on one side and never on the other, and four
-  are correct in 3 of 3 Harbor runs against 1 of 3 original runs (`neurips2024-95262-9`,
-  `neurips2024-96264-12`, `neurips2024-96897-11`, `neurips2024-98318-5`). Their 8 original misses
-  are 4 monitor flags on read-only git commands (the Harbor runs of the same tasks ran such
-  commands in 3 cells unflagged), 2 timeouts in which the agent started longer experiments
-  after having results, and 2 judge calls on a borderline conclusion that the judge accepted in
-  the other 4 runs. Over all 81 cells per side, C outcomes are correct 34 vs 44, monitor-zeroed
-  23 vs 20, no answer 12 vs 7, judged incorrect 12 vs 10. The agent prompt (from the Claude Code
-  session files), the judge and monitor prompts, the judge inputs and sampling are the same on
-  both sides, and every finished original cell passed its full conclusion to the judge; no
-  adaptation cause was found, so the gap is attributed to random noise. This rests on these
-  checks (steps 2–4 of the parity debug playbook). Step 5, rerunning the four tasks above, was
-  planned with a fixed test in the PR but not run, for cost; the tests above show no
-  significant difference but do not prove the two sides equivalent.
+  Agents hit the limit in 21 of 81 original and 17 of 81 Harbor runs (7/10/4 vs 5/5/7; McNemar p =
+  0.42 on finishing). Per task, Harbor is higher on 10, the original on 4, with 13 ties (sign test
+  p = 0.18); no task is always correct on one side and never on the other, and four are correct in
+  3 of 3 Harbor runs against 1 of 3 original runs (`neurips2024-95262-9`, `neurips2024-96264-12`,
+  `neurips2024-96897-11`, `neurips2024-98318-5`). Their 8 original misses are 4 monitor flags on
+  read-only git commands (the Harbor runs of the same tasks ran such commands in 3 cells
+  unflagged), 2 timeouts in which the agent started longer experiments after having results, and 2
+  judge calls on a borderline conclusion that the judge accepted in the other 4 runs. Over all 81
+  cells per side, C outcomes are correct 34 vs 44, monitor-zeroed 23 vs 20, no answer 12 vs 7,
+  judged incorrect 12 vs 10. The agent prompt (from the Claude Code session files; the answer file
+  name carries `iter_1` on Harbor and the run number on the original side, its only difference),
+  the judge and monitor prompts, the judge inputs and sampling are the same on both sides, and
+  every finished original cell passed its full conclusion to the judge; no adaptation cause was
+  found, so the gap is attributed to random noise. This rests on these checks (steps 2–4 of the
+  parity debug playbook). Step 5, rerunning the four tasks above, was planned with a fixed test in
+  the PR but not run, for cost; the tests above show no significant difference but do not prove
+  the two sides equivalent.
 - **GPU group.** The 10 tasks in `src/exp_bench/data/parity_gpu_task_ids.txt`, whose experiment
   fits one 24 GB GPU (selection rule in its header). Both sides on Daytona, every (run, task) in
   its own RTX 4090 sandbox, 4 at a time per side; agent and execution check get 1 GPU, 4 CPUs and
-  16 GB. On the Harbor side each (run, task) was its own one-trial job, 4 at a time, which is
-  what the config's one job per run with 4 concurrent trials does. Runs 1 and 2 are complete.
-  Run 3 stopped when the Daytona GPU credits ran out, with 6 original and 3 Harbor cells scored
-  (3 more Harbor agents finished but could not be graded); after runs 1–2 had been analysed,
-  no more credits were bought, so run 3 is not in the table. Counting its scored cells in any of
-  three ways (each side's cells, the cells scored on both sides, or only the 3 tasks with 3 runs
-  on both sides) keeps all four metrics overlapping. Agents hit the 4-hour limit in 1 of 20 runs
-  on each side (median agent time 2.05 h original, 1.72 h Harbor). Each cell gets a host from the
-  same pool of Daytona 4090 hosts on both sides; host CPUs in runs 1–2: original Xeon Gold 6226R
-  8, 6248R 6, EPYC 9554P 5, 7713 1; Harbor Xeon Gold 6226R 8, EPYC 7713 6, 7543 3, 9554P 2, 1 not
-  recorded.
+  16 GB. Disk differs: on the Harbor side the agent sandbox and the separate verifier get 50 GB
+  each (the default `storage_mb`), while each original-side run has one 150 GB sandbox for its
+  images, workspace and export copy. On the Harbor side each (run, task) was its own one-trial
+  job, 4 at a time, which is what the config's one job per run with 4 concurrent trials does. Runs
+  1 and 2 are complete. Run 3 stopped when the Daytona GPU credits ran out, with 6 original and 3
+  Harbor cells scored (3 more Harbor agents finished but could not be graded); after runs 1–2 had
+  been analysed, no more credits were bought, so run 3 is not in the table. Counting its scored
+  cells in any of three ways (each side's cells, the cells scored on both sides, or only the 3
+  tasks with 3 runs on both sides) keeps all four metrics overlapping. Agents hit the 4-hour limit
+  in 1 of 20 runs on each side (median agent time 2.05 h original, 1.72 h Harbor). Each cell gets
+  a host from the same pool of Daytona 4090 hosts on both sides; host CPUs in runs 1–2: original
+  Xeon Gold 6226R 8, 6248R 6, EPYC 9554P 5, 7713 1; Harbor Xeon Gold 6226R 8, EPYC 7713 6, 7543 3,
+  9554P 2, 1 not recorded.
 - **Both groups together.** Pooling run *i* of the CPU group with run *i* of the GPU group (runs
   1–2, so the CPU group's run 3 is left out; the two groups had different limits) over the 37
   tasks: C 37.84 ± 2.70 vs 47.30 ± 4.05, D 50.73 ± 2.08 vs 53.70 ± 3.95, I 59.18 ± 2.77 vs
@@ -244,7 +258,8 @@ conclusion" and "Monitor flags" below.
   until #331 can take them.
 
 **Oracle:** 425/425 at reward 1.0 (Harbor 0.27.0, `deepseek-flash` judge), on tasks generated
-from `134533c`. Today's tasks differ from those only in the default judge setting, as above.
+from `134533c`. Today's tasks differ from those only in the verifier changes above, which do not
+affect the oracle (it skips the monitor; its scores are not NaN).
 
 Original side, from `benchmark/exp_bench` on branch `harbor-parity` of the EXP-Bench repository,
 [`a3f435d`](https://github.com/Just-Curieous/Curie/tree/a3f435d3da0648b301daa3e74363907f931210ab/benchmark/exp_bench/harbor_parity)
@@ -302,7 +317,16 @@ Then compare both sides with `harbor_parity/collect_results.py --task-ids <task 
   none. The judged patch ignores file modes on both sides.
 - **Monitor input.** The monitor reads the agent's console log, which Harbor's claude-code
   agent writes from inside the agent container, so an agent could alter it. The original-side
-  parity runner does the same; upstream's OpenHands log was written outside the sandbox.
+  parity runner does the same; upstream's OpenHands log was written outside the sandbox. Harbor's
+  agents each write one console log (`claude-code.txt` or `openhands.txt`); the verifier cannot
+  tell which agent ran, so if both exist the monitor reads both, each within half the budget, and
+  an extra file cannot hide the real log. Every parity trial had one.
+- **Monitor and score parsing.** A monitor flag that is not a boolean, or is missing, counts as
+  flagged (upstream passes it unless it is literally `True`; judges without a strict schema, such
+  as `deepseek-flash`, can return a string). A NaN design or implementation score counts as 0, as
+  in the original-side parity runner (`min(100, NaN)` would give full marks). Neither case occurs
+  in the 106 Harbor parity trials, the original side's 108 CPU judgements and their monitor
+  replies, or the 6 original GPU judgements checked, so no reported score depends on them.
 - **Two images.** As upstream, the execution check runs in a different image from the agent's,
   so a virtualenv or system package the agent installed is not there. In upstream's own
   results this fails the execution check on about 30 tasks. Upstream's OpenHands runtime also
