@@ -150,7 +150,7 @@ class DAREBenchParityAgent(BaseAgent):
         return "dare-bench-parity-agent"
 
     def version(self) -> str | None:
-        return "1.3.0"
+        return "1.4.0"
 
     async def setup(self, environment: BaseEnvironment) -> None:
         # The original runs model code in a separate SandboxFusion container that holds only the
@@ -281,11 +281,8 @@ class DAREBenchParityAgent(BaseAgent):
                 usage["input"] += response.usage.prompt_tokens or 0
                 usage["output"] += response.usage.completion_tokens or 0
             message = response.choices[0].message
-            dumped = message.model_dump()
-            # Newer openai clients add a null "annotations" field the original harness's client omits.
-            if dumped.get("annotations") is None:
-                dumped.pop("annotations", None)
-            messages.append(dumped)
+            # Echoed exactly as the original harness's client (openai 1.109.1) dumps it.
+            messages.append(message.model_dump())
             if not message.tool_calls:
                 return "finished", turn
             for call in message.tool_calls:

@@ -64,6 +64,22 @@ Scores are reported per category as a percentage; a missing prediction counts as
 - **Verbatim upstream scorer.** `tests/dare_evaluation.py` is a byte-identical copy of
   upstream `scripts/evaluation.py`, with the same row alignment (`row_id` or composite keys for
   CF), metrics and multi-target averaging. A malformed or missing `prediction.csv` scores 0.
+- **One scoring fix: duplicate keys.** Upstream's evaluator joins the prediction to the ground
+  truth on the identifier columns and only checks that the row count matches, so a prediction
+  that repeats one key can stand in for a key it never predicted (ground truth rows 1 and 2,
+  prediction row 1 twice, scores 1.0). `verify.py` rejects predictions with duplicate keys
+  (score 0, `duplicate_prediction_keys`) before calling the unchanged evaluator. With unique keys,
+  upstream's row-count check then guarantees every ground-truth key is predicted. Extra keys that
+  aren't in the ground truth are still ignored, as upstream does. The same check is in the
+  original-side runner of the parity fork; run on the same correct, duplicate, missing, extra
+  and composite-key fixtures as `tests/test_verifier.py`, both sides give identical scores. None
+  of the 324 oracle or 89 codex predictions has duplicate keys; the parity runs predate saving
+  predictions, so they could not be regraded (see Parity).
+- **Fixture errors are not scored.** `verify.py` loads and checks the trusted inputs first
+  (reference-code label, label file, metadata, supported task type and variant, target and
+  identifier columns). If any of that fails, it exits 1 without writing a reward, so the trial
+  shows up as an exception and not a 0. Anything that goes wrong after that comes from the
+  prediction and scores 0, as upstream counts it.
 - **Pinned runtime.** Python 3.10 with SandboxFusion's pins (scikit-learn 1.4.0, pandas 2.2.0,
   numpy 1.26.3, scipy 1.11.4, statsmodels, xgboost, lightgbm, catboost, pmdarima, torch CPU, …)
   plus pyarrow for the Parquet entries. BLAS threads are fixed to 1.
@@ -98,7 +114,8 @@ Adapter code:
 ```
 src/dare-bench/
 ├── README.md, adapter_metadata.json, parity_experiment.json, pyproject.toml, run_dare-bench.yaml
-├── tests/test_adapter.py
+├── tests/test_adapter.py         # generation; needs DARE_SOURCE_DIR, else skipped
+├── tests/test_verifier.py        # verify.py on small fixtures; runs anywhere
 └── src/dare_bench/
     ├── adapter.py, main.py
     ├── dare_parity_agent.py       # port of the original agent loop (parity)
@@ -150,6 +167,11 @@ Flags: `--output-dir`, `--limit`, `--overwrite`, `--task-ids <file_path>-v1 ...`
 (required), `--split full|parity`, `--variant all|v1|v2`. Task ids are the upstream `file_path`
 (lowercased, unsafe characters replaced by `-`) plus `-v1`/`-v2`. The parity split is a fixed,
 seeded sample of 5 tasks from each of the six categories (30 tasks), drawn before any model run.
+All six samples are drawn before any `--variant` filter, so generating v1 and v2 separately gives
+the same tasks. The 30 tasks come from 29 distinct upstream entries; only the monthly retail
+sales entry appears in both variants. So v1 and v2 are effectively two separate samples, and a
+v1-vs-v2 difference would partly reflect which entries were drawn. The parity comparison is per
+category, and each category is a single variant.
 
 ## Oracle
 
@@ -199,8 +221,12 @@ Setup (identical on both sides):
     Responses API client. A small patch to `models.py`, `remote_llm.py` and `python_executor.py`
     (5 lines changed) routes `gpt-6*` names down the same path; the gpt-5 branch's rename of the model to `gpt-5`
     is dropped so the requested model is the one called. Nothing else in the agent changes.
-- **Harbor:** `dare_bench.dare_parity_agent:DAREBenchParityAgent` (v1.3.0), a port of the same
-  loop. It implements both upstream API paths: chat completions (`max_tokens=16384,
+  - **DeepSeek patch:** upstream rejects DeepSeek names ("Unsupported remote model"). Three
+    one-line patches (`models.py`, `python_executor.py`, `agentic_reason/utils.py`) add `deepseek`
+    to the existing generic chat-completions branches that `gpt-4*`-style and Qwen names take.
+- **Harbor:** `dare_bench.dare_parity_agent:DAREBenchParityAgent`, a port of the same loop
+  (v1.4.0 for both models; it differs from v1.3.0, used in the earlier gpt-6.1-sol set, only in how the chat path
+  echoes the assistant message, so it matches upstream's openai 1.109.1 client field for field). It implements both upstream API paths: chat completions (`max_tokens=16384,
   temperature=0.7, top_p=0.8`) and the Responses API used for reasoning models
   (`max_output_tokens=16384`, `reasoning={"effort": "high", "summary": "auto"}`,
   `text={"verbosity": "medium"}`, no sampling parameters). The verbatim question is the only user
@@ -213,41 +239,88 @@ Setup (identical on both sides):
     reach `/workspace` only through `files_to_save`. SandboxFusion runs code as root, so `/mnt` is
     left world-writable (sticky): models that write to `/mnt/data` succeed on both sides.
 - **Checked offline:** with a scripted mock endpoint, the two sides send JSON-identical requests
-  (including tool results) on both API paths, and score the same.
+  (including tool results) on both API paths, and score the same. Rechecked on the chat path with
+  the DeepSeek model name before the DeepSeek runs.
 
 Results: fixed seeded split of 30 tasks (5 per category, `parity_task_ids.txt`), 3 runs per side,
-mean ± sample SEM over run means. Model served through an OpenAI-compatible LiteLLM gateway.
-0 exceptions and 0 harness crashes across 180 runs.
+mean ± sample SEM over run means, with two models. gpt-6.1-sol was served through an
+OpenAI-compatible LiteLLM gateway, DeepSeek V4.1 Flash through the SAIL API.
 
 | Agent | Model | Metric | Number of Runs | Dataset Size | Original Benchmark Performance | Harbor Adapter Performance |
 |-------|-------|--------|------------------|--------------|------------------------------|----------------------------|
-| dare-bench-parity-agent@1.3.0 | gpt-6.1-sol | mean reward | 3 | 30 of 324 | 0.791 ± 0.017 | 0.801 ± 0.005 |
+| dare-bench-parity-agent@1.4.0 | gpt-6.1-sol | mean reward | 3 | 30 of 324 | 0.764 ± 0.008 | 0.770 ± 0.027 |
+| dare-bench-parity-agent@1.4.0 | deepseek-ai/DeepSeek-V4.1-Flash-1017 | mean reward | 3 | 30 of 324 | 0.289 ± 0.022 | 0.300 ± 0.019 |
 
-Per run: original 0.809 / 0.808 / 0.756; Harbor 0.792 / 0.803 / 0.809. The run ranges overlap
-overall and in every category.
+### gpt-6.1-sol
+
+Final runs (2026-12-16), scored with the duplicate-key check on both sides; no exceptions or
+harness crashes. Per run: original 0.748 / 0.775 / 0.770; Harbor 0.791 / 0.717 / 0.804. The run
+ranges overlap overall and in every category.
 
 | Category (5 tasks each) | Original | Harbor |
 | --- | ---: | ---: |
 | classification IF | 1.000 ± 0.000 | 1.000 ± 0.000 |
-| classification MM | 0.539 ± 0.040 | 0.486 ± 0.009 |
-| regression IF | 1.000 ± 0.000 | 1.000 ± 0.000 |
-| regression MM | 0.745 ± 0.001 | 0.689 ± 0.037 |
-| time series XF | 0.795 ± 0.046 | 0.863 ± 0.024 |
-| time series CF | 0.665 ± 0.059 | 0.769 ± 0.032 |
+| classification MM | 0.507 ± 0.003 | 0.506 ± 0.006 |
+| regression IF | 1.000 ± 0.000 | 0.933 ± 0.067 |
+| regression MM | 0.676 ± 0.066 | 0.727 ± 0.019 |
+| time series XF | 0.764 ± 0.105 | 0.817 ± 0.056 |
+| time series CF | 0.639 ± 0.058 | 0.639 ± 0.112 |
 
-An earlier Harbor run with agent v1.2.0, before `/mnt` was made writable, scored
-0.787 ± 0.012 (0.773 / 0.778 / 0.812), also overlapping; the table reports the final v1.3.0 runs.
+With 5 tasks per category the per-category numbers are noisy: a single task moves a category
+mean by 0.2, and a run with no prediction scores 0. The one Harbor regression IF miss, for
+example, is a run that ended without saving a prediction. The differences go both ways.
 
-With 5 tasks per category the per-category numbers are noisy (a single task moves a category
-mean by 0.2, and a run with no prediction scores 0); the differences go both ways. Per task,
-the two sides' scores are close; category gaps come mostly from single runs that produced no
-prediction.
+MSE between the two sides (per-task means over 3 runs, 30 tasks): 0.0180 (RMSE 0.134, MAE
+0.066). Comparing individual runs task by task gives 0.065 between the sides, against 0.065
+between runs of the original harness and 0.075 between Harbor runs. 86 of 90 Harbor runs saved a
+prediction, and none has duplicate keys.
 
-MSE between the two sides (per-task means over 3 runs, 30 tasks): 0.0124 (RMSE 0.112, MAE
-0.053). For scale, comparing individual runs task by task gives an MSE of 0.039 between the two
-sides, against 0.063 between runs of the original harness itself and 0.018 between Harbor runs.
-The largest per-task gaps come from single runs that wrote no prediction and scored 0, on both
-sides.
+**Shared `/mnt` on the original side.** The original runner uses one sandbox container per run,
+as upstream's single SandboxFusion service does. Each call gets a fresh working directory, and
+`files_to_save` is fetched only from it, but `/mnt` used to be shared by every task in the run.
+Models often write a copy of their prediction to `/mnt/data`, and in a first attempt at this
+rerun two original-side tasks printed a `prediction.csv` another task had left there (neither used it,
+but each spent a turn on it). The runner's sandbox (`dare-parity-sandbox:2`) now gives each call
+its own empty `/mnt`, and the original side was rerun with it; in those runs no task sees another
+task's files. Across all original-side trajectories, no task reads back a `/mnt` file from one of
+its own earlier calls, so per-call isolation behaves like the Harbor side, where each task has
+its own container. The Harbor side wasn't affected, so its runs from the same day are used. The
+Harbor runs finished at 18:46 UTC and the original reruns ran 18:49–19:47 UTC.
+
+**Earlier set.** The first gpt-6.1-sol parity (2026-11-20, agent v1.3.0) gave original
+0.791 ± 0.017 (0.809 / 0.808 / 0.756) and Harbor 0.801 ± 0.005 (0.792 / 0.803 / 0.809), also
+overlapping in every category. It was scored before the duplicate-key check, with the shared
+`/mnt`, and its predictions weren't kept (upstream doesn't save them, and those Harbor runs
+predate the artifact copy). In its run 3, 7 original-side tasks saw another task's file in
+`/mnt/data` while listing directories; none read it, and their scores are in line with runs 1–2.
+
+### DeepSeek V4.1 Flash
+
+`deepseek-ai/DeepSeek-V4.1-Flash-1017` on the chat-completions path (temperature 0.7, top_p 0.8,
+max_tokens 16384), scored with the duplicate-key check on both sides. Per run: original
+0.267 / 0.333 / 0.267; Harbor 0.333 / 0.300 / 0.267. The run ranges overlap overall and in every
+category.
+
+| Category (5 tasks each) | Original | Harbor |
+| --- | ---: | ---: |
+| classification IF | 0.733 ± 0.067 | 0.733 ± 0.067 |
+| classification MM | 0.000 ± 0.000 | 0.000 ± 0.000 |
+| regression IF | 0.933 ± 0.067 | 1.000 ± 0.000 |
+| regression MM | 0.000 ± 0.000 | 0.000 ± 0.000 |
+| time series XF | 0.067 ± 0.067 | 0.067 ± 0.067 |
+| time series CF | 0.000 ± 0.000 | 0.000 ± 0.000 |
+
+Scores are low because, within upstream's 5-turn budget, DeepSeek usually keeps exploring the data
+and never saves a prediction. On each side, 66 of 90 runs ended at the turn limit and 61 of 90
+wrote no prediction. Both sides also hit the same failure: a run that
+prints a very large table overflows the model's 1M-token context and the API rejects the request
+(2 Harbor runs, 1 original run), which scores 0 on both sides. No Harbor trial raised an
+exception, and none of the 29 saved Harbor predictions has duplicate keys. These original-side runs
+used the shared-`/mnt` sandbox, but no DeepSeek run wrote anything to `/mnt`.
+
+MSE between the two sides (per-task means over 3 runs): 0.0185 (RMSE 0.136, MAE 0.056).
+Comparing individual runs task by task gives 0.063 between the sides, against 0.067 between
+runs of the original harness and 0.067 between Harbor runs.
 
 **Standard CLI agent (Harbor only).** To show the tasks work outside the custom loop, codex was run
 on the same split: `codex@0.171.0` + gpt-6.1-sol scores **0.806 ± 0.009** (0.817 / 0.815 / 0.788;
@@ -263,11 +336,12 @@ Reproduce:
 # Original side (https://github.com/macabdul9/dare-bench, branch harbor-parity)
 DARE_DATA=/path/to/dare-bench OPENAI_API_KEY=... OPENAI_BASE_URL=... \
   harbor_parity/run_original.sh parity_task_ids.txt gpt-6.1-sol run1 out/original-run1
+#   (DeepSeek: model deepseek-ai/DeepSeek-V4.1-Flash-1017, OPENAI_BASE_URL=https://api.sailresearch.com/v1)
 
 # Harbor side
 PYTHONPATH=src/dare-bench/src OPENAI_API_KEY=... OPENAI_BASE_URL=... \
   harbor run -p datasets/dare-bench-parity -a dare_bench.dare_parity_agent:DAREBenchParityAgent \
-  -m openai/gpt-6.1-sol -n 8
+  -m openai/gpt-6.1-sol -n 8          # or -m openai/deepseek-ai/DeepSeek-V4.1-Flash-1017
 ```
 
 Links:

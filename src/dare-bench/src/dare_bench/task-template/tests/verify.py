@@ -7,7 +7,13 @@ against the released ground-truth file.
 
 Exit 0 means a reward was written, even when the agent's output is missing or malformed (that
 scores 0, matching upstream, where such runs count as 0 in the reported average). Exit 1 means
-the benchmark fixture itself failed, which is an infrastructure error.
+the benchmark fixture itself failed (reference code, label or metadata), which is an
+infrastructure error.
+
+One check is added in front of upstream's evaluator: the prediction's identifier keys must be
+unique. Upstream only compares row counts after an inner merge, so a prediction that repeats
+one key can stand in for a key it never predicted. The same check is applied on the original
+side of the parity fork.
 """
 
 import argparse
@@ -18,6 +24,9 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+
+
+SUPPORTED_PROBLEM_TYPES = ("classification", "regression", "time_series_analysis")
 
 
 def sha256(path: Path) -> str:
@@ -40,6 +49,26 @@ def build_reference_label(tests: Path, spec: dict, logs: Path) -> Path:
     return label
 
 
+def duplicate_key_error(prediction_path: Path, id_columns: list[str]) -> str | None:
+    """Return an error if the prediction repeats an identifier key, else None.
+
+    With unique prediction keys, each ground-truth row matches at most one prediction row, so
+    upstream's row-count check after the inner merge then guarantees every ground-truth key was
+    predicted. Unreadable files and missing identifier columns are left to upstream's evaluator.
+    """
+    import pandas as pd
+
+    try:
+        prediction = pd.read_csv(prediction_path)
+    except Exception:
+        return None
+    if not all(c in prediction.columns for c in id_columns):
+        return None
+    if prediction.duplicated(id_columns).any():
+        return "duplicate_prediction_keys"
+    return None
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--workspace", type=Path, required=True)
@@ -48,7 +77,8 @@ def main() -> int:
     args = parser.parse_args()
 
     sys.path.insert(0, str(args.tests))
-    from dare_evaluation import evaluate_prediction  # verbatim copy of upstream scripts/evaluation.py
+    # verbatim copy of upstream scripts/evaluation.py
+    from dare_evaluation import _datasci_alignment_id_columns, evaluate_prediction
 
     spec = json.loads((args.tests / "spec.json").read_text())
     metadata_path = args.tests / "metadata.json"
@@ -60,6 +90,21 @@ def main() -> int:
         else:
             label = args.tests / "labels" / spec["label"]
         details["label_sha256"] = sha256(label)
+        # Load and check the trusted inputs here, so a broken label or metadata file is reported
+        # as an infrastructure error rather than scored as a malformed prediction below.
+        metadata = json.loads(metadata_path.read_text())
+        targets = metadata["question"]["target"]
+        targets = [targets] if isinstance(targets, str) else targets
+        problem_type = metadata["question"]["problem_type"]
+        if problem_type not in SUPPORTED_PROBLEM_TYPES or spec["variant"] not in ("v1", "v2"):
+            raise ValueError(f"unsupported task: {problem_type} {spec['variant']}")
+        import pandas as pd
+
+        ground_truth = pd.read_csv(label)
+        missing_targets = [t for t in targets if t not in ground_truth.columns]
+        id_columns = _datasci_alignment_id_columns(ground_truth, targets, problem_type, spec["variant"])
+        if missing_targets or not id_columns:
+            raise ValueError(f"label has missing targets {missing_targets} or no id columns")
     except Exception as exc:  # the fixture is broken, not the agent's output
         details["infrastructure_error"] = repr(exc)
         (args.logs / "verifier_result.json").write_text(json.dumps(details, indent=1))
@@ -67,12 +112,17 @@ def main() -> int:
         return 1
 
     prediction = args.workspace / "prediction.csv"
+    result = None
     if prediction.is_file():
         details["prediction_sha256"] = sha256(prediction)
-    try:
-        result = evaluate_prediction(str(prediction), str(label), str(metadata_path), spec["variant"])
-    except Exception as exc:  # unreadable or malformed prediction
-        result = {"prediction_exist": 1.0, "final_score": 0.0, "error": f"evaluation_exception: {exc!r}"}
+        key_error = duplicate_key_error(prediction, id_columns)
+        if key_error:
+            result = {"prediction_exist": 1.0, "final_score": 0.0, "error": key_error}
+    if result is None:
+        try:
+            result = evaluate_prediction(str(prediction), str(label), str(metadata_path), spec["variant"])
+        except Exception as exc:  # trusted inputs loaded above, so this comes from the prediction
+            result = {"prediction_exist": 1.0, "final_score": 0.0, "error": f"evaluation_exception: {exc!r}"}
 
     score = float(result["final_score"])
     details.update(result)

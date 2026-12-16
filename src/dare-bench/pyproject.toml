@@ -20,4 +20,4 @@ build-backend = "uv_build"
 module-name = "dare_bench"
 
 [dependency-groups]
-dev = ["pytest>=8"]
+dev = ["pytest>=8", "numpy>=1.26", "pandas>=2.2", "scikit-learn>=1.4"]
