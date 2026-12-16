@@ -213,7 +213,9 @@ def native_score(predictions, labels, metadata, training_labels):
     y_true = cleaner.transform(pd.Series(labels))
     if problem == "regression":
         y_pred = cleaner.transform(pd.Series(predictions[:, 0]))
-        error = scorer.error(y_true=y_true, y_pred=y_pred)
+        # Finite predictions can overflow when RMSE squares the residuals.
+        with np.errstate(over="ignore"):
+            error = scorer.error(y_true=y_true, y_pred=y_pred)
         gold = scorer.error(y_true=y_true, y_pred=y_true.copy())
     else:
         columns = metadata["classes"]
@@ -232,6 +234,8 @@ def native_score(predictions, labels, metadata, training_labels):
         error = scorer.error(y_true=y_true, y_pred=probabilities)
         gold = scorer.error(y_true=y_true, y_pred=ideal)
     error, gold = float(error), float(gold)
+    if problem == "regression" and np.isfinite(gold) and np.isposinf(error):
+        raise InvalidSubmission("Predictions overflowed the native RMSE calculation")
     if not np.isfinite(error) or not np.isfinite(gold):
         raise RuntimeError("Native scorer produced a nonfinite result")
     return {

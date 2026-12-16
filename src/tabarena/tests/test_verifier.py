@@ -188,6 +188,42 @@ def test_valid_predictor_receives_reward(evaluation):
     assert float((evaluation[2] / "reward.txt").read_text()) == 1
 
 
+def test_finite_predictions_overflowing_rmse_score_zero(evaluation, monkeypatch):
+    def predict(bundle, query, scratch):
+        path = scratch / "predictions.json"
+        path.write_text(json.dumps(output([[1e200], [1e200]], [])))
+        return path
+
+    monkeypatch.setattr(verifier, "run_predictor", predict)
+    result = verifier.evaluate(*evaluation)
+    assert result["status"] == "invalid_submission"
+    assert "RMSE" in result["error"]
+    assert float((evaluation[2] / "reward.txt").read_text()) == 0
+    assert "native_error" not in result
+
+
+def test_large_finite_rmse_is_scored():
+    score = verifier.native_score(
+        np.array([[1e140], [1e140]]), [1, 2], metadata("regression"), [3, 4]
+    )
+    assert score["native_error"] == pytest.approx(1e140)
+
+
+@pytest.mark.parametrize(
+    "error, gold", [(np.inf, np.nan), (0.0, np.inf), (np.nan, 0.0)]
+)
+def test_unexpected_nonfinite_scores_leave_trial_unscored(
+    evaluation, monkeypatch, error, gold
+):
+    scorer = Mock()
+    scorer.error.side_effect = [error, gold]
+    monkeypatch.setattr(verifier, "get_metric", Mock(return_value=scorer))
+    with pytest.raises(RuntimeError, match="nonfinite"):
+        verifier.evaluate(*evaluation)
+    assert not (evaluation[2] / "reward.txt").exists()
+    assert not (evaluation[2] / "reward.json").exists()
+
+
 def test_malformed_predictor_output_still_scores_zero(evaluation, monkeypatch):
     def broken_output(bundle, query, scratch):
         path = scratch / "predictions.json"

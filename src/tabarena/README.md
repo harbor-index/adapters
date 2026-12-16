@@ -57,7 +57,7 @@ Both sides used Harbor 0.26.0 on Modal with the same agent, model, instruction, 
 | claude-code@2.1.333 | claude-haiku-5-5 | Mean reward ↑ | 9 | 12 (23.5%) | 0.9627 ± 0.0037 | 0.9636 ± 0.0039 |
 | claude-code@2.1.333 | claude-haiku-5-5 | Mean improvability (%) ↓ | 9 | 12 (23.5%) | 3.7298 ± 0.3679 | 3.6397 ± 0.3884 |
 
-[Adapter PR](https://github.com/harbor-index/adapters/pull/9) · [Dataset PR](https://huggingface.co/datasets/harborframework/harbor-datasets/discussions/74) · [Parity discussion](https://huggingface.co/datasets/harborframework/parity-experiments/discussions/345) · [Result files](https://huggingface.co/datasets/joebaumann/tabarena-parity-experiments/tree/main/adapters/tabarena)
+[Adapter PR](https://github.com/harbor-index/adapters/pull/9) · [Dataset PR](https://huggingface.co/datasets/harborframework/harbor-datasets/discussions/74) · [Parity discussion](https://huggingface.co/datasets/harborframework/parity-experiments/discussions/345) · [Result files](https://huggingface.co/datasets/joebaumann/tabarena-parity-experiments/tree/dacc18332d4f52ed1740f0a87cb6d83bc9f5d295/adapters/tabarena)
 
 To reproduce the table without model calls, download the result files and run from `src/tabarena` with `RESULTS` pointing to the downloaded `adapters/tabarena` directory.
 
@@ -78,11 +78,17 @@ python scripts/parity_aggregate.py --native parity-runs/run* \
   --harbor jobs/tabarena-parity-run* --output parity_summary.json
 ```
 
-Native oracle cross-validation instructions are in [scripts/NATIVE.md](scripts/NATIVE.md). To reproduce Harbor oracle validation, run `harbor run -c run_tabarena.yaml`.
+Native oracle cross-validation instructions are in [scripts/NATIVE.md](scripts/NATIVE.md). Harbor 0.28.0 on Modal scored all 51 oracle tasks at 1.0 and counted a separate RMSE overflow submission as 0.0. To reproduce the oracle with that version while keeping the parity installation unchanged, run
+
+```bash
+uvx --python 3.12 --from 'harbor[modal]==0.28.0' --with 'modal==1.6.4' harbor run -c run_tabarena.yaml -p datasets/tabarena
+```
 
 ## Notes & Caveats
 
 The reward adapts [TabArena improvability](https://arxiv.org/html/2506.16791v1) to a fixed comparison set of eight published v0.1 default configurations on fold 0. For valid submissions, reward equals `1 − improvability (%) / 100`. It gives full credit for matching or beating the reference, so use native errors to distinguish stronger predictions. Only the secondary improvability calculation substitutes the default RandomForest error for invalid submissions. All reported trials were scored without imputation.
+
+On `hiva_agnostic`, predicting the training class frequencies alone earns approximately 1.0 reward because the best of the eight defaults is the Dummy classifier.
 
 The oracle uses privileged reference outputs through ordinary prediction and scoring; it does not demonstrate learned generalization. The adapter adds a CLI-agent fitting interface, not the paper's prescribed model/HPO experiments.
 
