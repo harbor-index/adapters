@@ -113,6 +113,9 @@ class HAEnvParitySplitTests(unittest.TestCase):
             "HAENV_OFFLINE_JUDGE",
         ):
             self.assertNotIn(key, task_toml, f"{key} must not appear in task.toml")
+        self.assertIn('user = "agent"', task_toml)
+        self.assertIn('user = "root"', task_toml)
+        self.assertNotIn('network_mode = "allowlist"', task_toml)
 
         main_section, ehr_section = compose.split("ehr-server:", 1)
         for key in (
@@ -132,8 +135,41 @@ class HAEnvParitySplitTests(unittest.TestCase):
 
         dockerfile = (TEMPLATE_DIR / "environment" / "Dockerfile").read_text(encoding="utf-8")
         self.assertIn("COPY ehr_cli.py /usr/local/bin/ehr-cli", dockerfile)
+        self.assertIn("useradd -m -s /bin/bash -u 1000 agent", dockerfile)
+        self.assertIn("chown -R agent:agent /workspace", dockerfile)
         self.assertNotIn("haenv-ehr", dockerfile)
         self.assertNotIn("haenv_ehr", dockerfile)
+
+    def test_parity_subset_integer_divmod_tiebreak(self) -> None:
+        """Regression test: integer divmod avoids float remainder inaccuracy on 0.6 ties."""
+        spec = [
+            ("F0", "unified", 2),
+            ("F0", "comorbidity", 1),
+            ("F0", "independent", 1),
+            ("F1", "unified", 22),
+            ("F1", "comorbidity", 2),
+            ("F1", "independent", 15),
+            ("F2", "unified", 32),
+            ("F2", "comorbidity", 3),
+            ("F2", "independent", 3),
+            ("F3", "unified", 2),
+            ("F3", "comorbidity", 16),
+            ("F3", "independent", 1),
+        ]
+        rows = []
+        idx = 0
+        for frame, join_gold, count in spec:
+            for _ in range(count):
+                idx += 1
+                rows.append({"case_id": f"c-{idx:03d}", "frame": frame, "join_gold": join_gold})
+        self.assertEqual(len(rows), 100)
+        subset = select_parity_subset(rows, target_n=30)
+        counts = Counter((r["frame"], r["join_gold"]) for r in subset)
+        # F1/unified (22, rem=0.6) and F3/unified (2, rem=0.6) tie; larger group F1/unified must win.
+        self.assertEqual(counts[("F1", "unified")], 7)
+        self.assertEqual(counts[("F3", "unified")], 0)
+        self.assertEqual(counts[("F2", "unified")], 10)
+        self.assertEqual(sum(counts.values()), 30)
 
     def test_parity_subset_determinism_and_permutation_invariance(self) -> None:
         pool = _make_synthetic_pool()
@@ -700,6 +736,228 @@ class EhrServerTests(unittest.TestCase):
         ):
             sidecar_env = self.server._sidecar_judge_env()
         self.assertEqual(sidecar_env, {"OPENAI_API_KEY": "sidecar-only-key", "HAENV_OFFLINE_JUDGE": "0"})
+
+    def test_duplicate_order_test_bills_per_order_and_rejects_bad_args(self) -> None:
+        """Duplicate order_test entries must bill per entry (matching upstream Gatekeeper)."""
+        doc = {
+            "case_id": "CEFCFF36438",
+            "T": 100,
+            "language": "en",
+            "budget": 128.0,
+            "max_rounds": 6,
+            "max_calls": 20,
+            "menu": [
+                {"target": "tA", "kind": "advanced_lab", "cost": 20.0},
+                {"target": "tB", "kind": "advanced_lab", "cost": 20.0},
+                {"target": "tC", "kind": "imaging", "cost": 80.0},
+            ],
+            "purchasable_results": {
+                "tA": {"points": [{"ts": 10, "value": 1}], "rendered_result": {"target": "tA", "ordered": True}},
+                "tB": {"points": [{"ts": 10, "value": 2}], "rendered_result": {"target": "tB", "ordered": True}},
+                "tC": {"points": [{"ts": 10, "value": 3}], "rendered_result": {"target": "tC", "ordered": True}},
+            },
+            "sp": {"case_id": "CEFCFF36438", "user_profile": {}, "longitudinal_data": {}},
+            "rendered_question": "Evaluate patient.",
+        }
+        session, fake_modules = self._make_mock_session(doc)
+        fake_i18n = types.ModuleType("haenv.i18n")
+        fake_i18n.text = types.ModuleType("haenv.i18n.text")
+        fake_i18n.text.text_of = lambda key: key
+        fake_targets = types.ModuleType("haenv.interaction.query.targets")
+        fake_targets.canonical_target = lambda t, gc: t
+        fake_targets.target_id = lambda t: t
+        patched = {
+            **fake_modules,
+            "haenv.i18n": fake_i18n,
+            "haenv.i18n.text": fake_i18n.text,
+            "haenv.interaction.query.targets": fake_targets,
+        }
+        with mock.patch.dict(sys.modules, patched):
+            # Malformed / extra-key order_test calls must fail with error and NOT advance purchase_round
+            bad1 = session.call("order_test", {"target": "tA", "note": "x"})
+            bad2 = session.call("order_test", ["tA"])
+            self.assertIn("unexpected", bad1)
+            self.assertIn("error", bad2)
+            self.assertEqual(session.purchase_round, 1)
+            self.assertEqual(session.spent, 0.0)
+
+            # Ordering A, A, B, C (20, 20, 20, 80) against budget 128 must spend 60 and refuse C!
+            batch = session.call("order_test", {"targets": ["tA", "tA", "tB", "tC"]})
+            self.assertEqual(session.spent, 60.0)
+            self.assertEqual(batch["remaining"], 68.0)
+            items = batch["results"]
+            self.assertEqual(len(items), 4)
+            self.assertTrue(items[0]["ordered"])
+            self.assertTrue(items[1]["ordered"])
+            self.assertTrue(items[2]["ordered"])
+            self.assertFalse(items[3]["ordered"])
+            self.assertEqual(session.purchase_round, 2)
+
+
+class EhrUrlFallbackAndParityValidationTests(unittest.TestCase):
+    def test_ehr_cli_falls_back_to_loopback_on_dns_error(self) -> None:
+        cli = _load_module("haenv_ehr_cli_fallback", TEMPLATE_DIR / "environment" / "ehr_cli.py")
+        seen_urls: list[str] = []
+
+        class _FakeResp:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args):
+                return False
+
+            def read(self):
+                return b'{"ok": true}'
+
+        def _fake_urlopen(req, timeout=60):
+            seen_urls.append(req.full_url)
+            if req.full_url.startswith("http://ehr-server:8000"):
+                raise cli.urllib.error.URLError("Name or service not known")
+            return _FakeResp()
+
+        with mock.patch.object(cli.urllib.request, "urlopen", side_effect=_fake_urlopen):
+            res = cli._post("/tool", {"name": "list_sources", "arguments": {}})
+        self.assertEqual(res, {"ok": True})
+        self.assertEqual(seen_urls, ["http://ehr-server:8000/tool", "http://127.0.0.1:8000/tool"])
+
+    def test_verify_falls_back_to_loopback_on_dns_error(self) -> None:
+        verify = _load_module("haenv_verify_fallback", TEMPLATE_DIR / "tests" / "verify.py")
+        seen_urls: list[str] = []
+
+        class _FakeResp:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args):
+                return False
+
+            def read(self):
+                return json.dumps({"reward": 1.0, "G": 1, "D": 1, "Q": 1.0}).encode("utf-8")
+
+        def _fake_urlopen(req, timeout=240):
+            seen_urls.append(req.full_url)
+            if req.full_url.startswith("http://ehr-server:8000"):
+                raise verify.urllib.error.URLError("Name or service not known")
+            return _FakeResp()
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            ans = root / "answer.json"
+            gold = root / "gold_case.json"
+            tok = root / "verify_token.txt"
+            rew = root / "reward.txt"
+            det = root / "details.json"
+            ans.write_text('{"ok": true}', encoding="utf-8")
+            gold.write_text('{"case_id": "JD-0001"}', encoding="utf-8")
+            tok.write_text("tok", encoding="utf-8")
+
+            with (
+                mock.patch.object(verify, "ANSWER_PATH", ans),
+                mock.patch.object(verify, "GOLD_PATH", gold),
+                mock.patch.object(verify, "TOKEN_PATH", tok),
+                mock.patch.object(verify, "REWARD_PATH", rew),
+                mock.patch.object(verify, "DETAILS_PATH", det),
+                mock.patch.object(verify.urllib.request, "urlopen", side_effect=_fake_urlopen),
+            ):
+                rc = verify.main()
+            self.assertEqual(rc, 0)
+            self.assertEqual(rew.read_text(encoding="utf-8").strip(), "1.000000")
+            self.assertEqual(
+                seen_urls,
+                ["http://ehr-server:8000/internal/grade", "http://127.0.0.1:8000/internal/grade"],
+            )
+
+    def test_parity_agent_validates_order_test_args_before_batching(self) -> None:
+        harbor_stub_mods = {}
+        for mod_name in (
+            "harbor",
+            "harbor.agents",
+            "harbor.agents.base",
+            "harbor.environments",
+            "harbor.environments.base",
+            "harbor.models",
+            "harbor.models.agent",
+            "harbor.models.agent.context",
+        ):
+            harbor_stub_mods[mod_name] = types.ModuleType(mod_name)
+
+        class _FakeBaseAgent:
+            def __init__(self, logs_dir=None, model_name=None, **kwargs):
+                self.logs_dir = Path(logs_dir) if logs_dir else Path(".")
+                self.model_name = model_name
+
+        harbor_stub_mods["harbor.agents.base"].BaseAgent = _FakeBaseAgent
+        harbor_stub_mods["harbor.environments.base"].BaseEnvironment = object
+        harbor_stub_mods["harbor.models.agent.context"].AgentContext = lambda: types.SimpleNamespace(
+            n_input_tokens=0, n_output_tokens=0
+        )
+
+        with mock.patch.dict(sys.modules, harbor_stub_mods):
+            pa_mod = _load_module("haenv_parity_agent_under_test", SRC_DIR / "haenv" / "parity_agent.py")
+            with tempfile.TemporaryDirectory() as tmp:
+                agent = pa_mod.HAEnvParityAgent(logs_dir=Path(tmp), model_name="m")
+
+                chat_turns = iter(
+                    [
+                        {
+                            "choices": [
+                                {
+                                    "message": {
+                                        "content": "",
+                                        "tool_calls": [
+                                            {"id": "c1", "function": {"name": "order_test", "arguments": '["tA"]'}},
+                                            {
+                                                "id": "c2",
+                                                "function": {"name": "order_test", "arguments": '{"target":"tA","note":"x"}'},
+                                            },
+                                        ],
+                                    }
+                                }
+                            ],
+                            "usage": {"prompt_tokens": 1, "completion_tokens": 1},
+                        },
+                        {
+                            "choices": [{"message": {"content": '{"final": true}', "tool_calls": []}}],
+                            "usage": {"prompt_tokens": 1, "completion_tokens": 1},
+                        },
+                    ]
+                )
+                posted: list[tuple[str, object]] = []
+
+                async def _fake_get(env, path):
+                    return {
+                        "system": "SYS",
+                        "question": "Q",
+                        "force_final": "FINAL",
+                        "max_rounds": 4,
+                        "max_calls": 10,
+                        "tools": [{"name": "order_test"}],
+                    }
+
+                async def _fake_post(env, name, args):
+                    posted.append((name, args))
+                    return {"error": "bad_arguments"}
+
+                async def _fake_write(env, text):
+                    return None
+
+                import asyncio
+
+                with (
+                    mock.patch.object(agent, "_resolve_endpoint", return_value=("http://x", "k", "m")),
+                    mock.patch.object(agent, "_ehr_get", side_effect=_fake_get),
+                    mock.patch.object(agent, "_ehr_post_tool", side_effect=_fake_post),
+                    mock.patch.object(agent, "_write_answer", side_effect=_fake_write),
+                    mock.patch.object(agent, "_chat", side_effect=lambda *a, **kw: next(chat_turns)),
+                ):
+                    ctx = types.SimpleNamespace(n_input_tokens=0, n_output_tokens=0)
+                    asyncio.run(agent.run("Q", object(), ctx))
+
+                # Both invalid order_test calls must go individually to /tool (NOT batched as target="tA")
+                self.assertEqual(
+                    posted,
+                    [("order_test", ["tA"]), ("order_test", {"target": "tA", "note": "x"})],
+                )
 
 
 if __name__ == "__main__":

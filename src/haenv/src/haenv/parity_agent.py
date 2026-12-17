@@ -171,9 +171,16 @@ class HAEnvParityAgent(BaseAgent):
         cmd = (
             "python3 -c "
             + shlex.quote(
-                "import os, urllib.request; "
-                f"u=(os.environ.get('EHR_SERVER_URL') or os.environ.get('HAENV_EHR_URL') or 'http://ehr-server:8000').rstrip('/')+{path!r}; "
-                "print(urllib.request.urlopen(u, timeout=60).read().decode('utf-8'))"
+                "import os, urllib.error, urllib.request; "
+                "base=(os.environ.get('EHR_SERVER_URL') or os.environ.get('HAENV_EHR_URL') or 'http://ehr-server:8000').rstrip('/'); "
+                "urls=[base]+(['http://127.0.0.1:8000'] if base=='http://ehr-server:8000' else []); "
+                "err=None\n"
+                "for u in urls:\n"
+                " try:\n"
+                f"  print(urllib.request.urlopen(u+{path!r}, timeout=60).read().decode('utf-8')); err=None; break\n"
+                " except urllib.error.HTTPError: raise\n"
+                " except urllib.error.URLError as e: err=e\n"
+                "if err is not None: raise err"
             )
         )
         res = await environment.exec(cmd)
@@ -182,17 +189,24 @@ class HAEnvParityAgent(BaseAgent):
         return json.loads(res.stdout)
 
     async def _ehr_post_tool(
-        self, environment: BaseEnvironment, name: str, arguments: dict[str, Any]
+        self, environment: BaseEnvironment, name: str, arguments: Any
     ) -> dict[str, Any]:
         payload_b64 = base64.b64encode(
             json.dumps({"name": name, "arguments": arguments}, ensure_ascii=False).encode("utf-8")
         ).decode("ascii")
         script = (
-            "import base64, os, urllib.request; "
+            "import base64, os, urllib.error, urllib.request; "
             f"data=base64.b64decode({payload_b64!r}); "
-            "u=(os.environ.get('EHR_SERVER_URL') or os.environ.get('HAENV_EHR_URL') or 'http://ehr-server:8000').rstrip('/')+'/tool'; "
-            "req=urllib.request.Request(u, data=data, headers={'Content-Type':'application/json'}, method='POST'); "
-            "print(urllib.request.urlopen(req, timeout=60).read().decode('utf-8'))"
+            "base=(os.environ.get('EHR_SERVER_URL') or os.environ.get('HAENV_EHR_URL') or 'http://ehr-server:8000').rstrip('/'); "
+            "urls=[base]+(['http://127.0.0.1:8000'] if base=='http://ehr-server:8000' else []); "
+            "err=None\n"
+            "for u in urls:\n"
+            " req=urllib.request.Request(u+'/tool', data=data, headers={'Content-Type':'application/json'}, method='POST')\n"
+            " try:\n"
+            "  print(urllib.request.urlopen(req, timeout=60).read().decode('utf-8')); err=None; break\n"
+            " except urllib.error.HTTPError: raise\n"
+            " except urllib.error.URLError as e: err=e\n"
+            "if err is not None: raise err"
         )
         res = await environment.exec("python3 -c " + shlex.quote(script))
         if res.return_code != 0:
@@ -271,9 +285,11 @@ class HAEnvParityAgent(BaseAgent):
                 final_answer = content
                 break
 
-            # Mirror upstream solve_gated_round: batch multiple order_test calls in one turn
-            # into a single purchase round so purchase_round increments once per turn.
-            non_orders: list[tuple[str, str, dict[str, Any]]] = []
+            # Mirror upstream solve_gated_round: batch only valid order_test calls
+            # (exact {"target": str} dict when order_test is offered) into a single
+            # purchase round; malformed/extra-arg calls go to /tool so the model can retry.
+            offered_names = {str(t.get("name") or "") for t in tools}
+            non_orders: list[tuple[str, str, Any]] = []
             orders: list[tuple[str, str]] = []
             for idx, tc in enumerate(tool_calls):
                 cid = str(tc.get("id") or f"call_{round_idx}_{idx}")
@@ -282,15 +298,22 @@ class HAEnvParityAgent(BaseAgent):
                 raw_args = fn.get("arguments")
                 if isinstance(raw_args, str):
                     try:
-                        parsed_args = json.loads(raw_args) if raw_args.strip() else {}
+                        parsed_args: Any = json.loads(raw_args or "{}")
                     except ValueError:
-                        parsed_args = {}
-                elif isinstance(raw_args, dict):
-                    parsed_args = raw_args
-                else:
+                        parsed_args = raw_args
+                elif raw_args is None:
                     parsed_args = {}
+                else:
+                    parsed_args = raw_args
 
-                if fname == "order_test" and isinstance(parsed_args.get("target"), str):
+                if (
+                    fname == "order_test"
+                    and "order_test" in offered_names
+                    and n_calls + len(orders) < max_calls
+                    and isinstance(parsed_args, dict)
+                    and isinstance(parsed_args.get("target"), str)
+                    and set(parsed_args) == {"target"}
+                ):
                     orders.append((cid, parsed_args["target"]))
                 else:
                     non_orders.append((cid, fname, parsed_args))

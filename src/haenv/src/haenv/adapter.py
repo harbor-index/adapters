@@ -13,7 +13,6 @@ from __future__ import annotations
 from collections import defaultdict
 import hashlib
 import json
-import math
 import re
 import shlex
 import shutil
@@ -59,14 +58,16 @@ def select_parity_subset(
         )
 
     total = len(rows)
-    exact_quotas = {k: (target_n * len(members)) / total for k, members in groups.items()}
-    quotas = {k: math.floor(q) for k, q in exact_quotas.items()}
+    quotas: dict[tuple[str, str], int] = {}
+    remainders: dict[tuple[str, str], int] = {}
+    for key, members in groups.items():
+        quotas[key], remainders[key] = divmod(target_n * len(members), total)
     remaining = target_n - sum(quotas.values())
 
     if remaining > 0:
         ranked_strata = sorted(
             groups.keys(),
-            key=lambda k: (-(exact_quotas[k] - quotas[k]), -len(groups[k]), k),
+            key=lambda k: (-remainders[k], -len(groups[k]), k),
         )
         for key in ranked_strata:
             if remaining == 0:
