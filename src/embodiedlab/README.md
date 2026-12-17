@@ -94,7 +94,8 @@ src/embodiedlab/
 ├── pyproject.toml
 ├── run_embodiedlab.yaml
 ├── scripts/build_image.sh
-├── scripts/test_verifier.sh   # regression test of the verifier's episode-end handling
+├── scripts/test_run_original.sh  # original agent launch and exit handling
+├── scripts/test_verifier.sh      # episode status and process scoring
 └── src/embodiedlab/
     ├── adapter.py
     ├── main.py
@@ -162,6 +163,9 @@ uv run embodiedlab --split parity --output-dir ../../datasets/embodiedlab-parity
 # selected tasks, from a local checkout and a local copy of the oracle runs
 uv run embodiedlab --output-dir ../../datasets/embodiedlab --task-ids hooke-k pendulum-g \
   --source-dir /path/to/EmbodiedLab --oracle-dir /path/to/oracle --overwrite
+
+# original runner with stubbed Docker and trial commands
+scripts/test_run_original.sh
 
 # regression test of the verifier on synthetic captures (builds one task's verifier image; no GPU)
 scripts/test_verifier.sh ../../datasets/embodiedlab/pendulum-g
@@ -238,6 +242,9 @@ export EMBODIEDLAB_DIR="$PWD"
 ./embodiedlab trial score
 ```
 
+If `docker run` fails to launch the agent, the script passes a startup error to `trial finish` and exits with
+Docker's exit code. `trial score` excludes the unsubmitted `not_scored` trial and lists it for a rerun.
+
 Harbor side (Harbor 0.26.0 from PyPI, using the published network policy)
 
 ```bash
@@ -272,8 +279,9 @@ harbor run -p datasets/embodiedlab-parity -e docker -n 1 -a claude-code -m anthr
 - **The image is large** (about 35 GB, Isaac Sim). Cloud sandboxes need enough disk for it.
 - **Agent CLI in the image.** The image has Python 3 with NumPy, SciPy, Pillow and OpenCV for the agent (in
   `/opt/agent-python`, first on `PATH`). Harbor installs the agent's own CLI at setup.
-- **Process score.** The verifier writes the six-level process score to `/logs/verifier/details.json`; it is not
-  part of the reward. `details.json` also records how the episode ended, with the rules of the original trial
+- **Process score.** The verifier writes the six-level process score to `/logs/verifier/details.json`. If process
+  scoring fails, it records `process_score: null` and `process_error`. This leaves the task reward unchanged.
+  `details.json` also records how the episode ended, with the rules of the original trial
   runner: `status` is `submitted`, `not_submitted` (including an agent timeout), `budget_exhausted`,
   `agent_terminated` or `not_scored` (the simulation host failed, or its process record is missing, unreadable or
   incomplete). A normal stop without a submission scores 0. Without a seal, the verifier needs a valid

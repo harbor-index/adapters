@@ -19,7 +19,8 @@ stopped = dict(schema_version="embodiedlab.process-record/v1", exp_id=instance["
                end_tick=2400, end_reason="stopped", submitted=False, termination_detail=None, calls=[])
 
 
-def check(name, episode=stopped, *, logs="{}", error=False, diagnostic=None, status="not_scored"):
+def check(name, episode=stopped, *, logs="{}", error=False, diagnostic=None, status="not_scored",
+          broken_manifest=False):
     shutil.rmtree(capture, ignore_errors=True)
     shutil.rmtree(out, ignore_errors=True)
     process.mkdir(parents=True)
@@ -30,6 +31,8 @@ def check(name, episode=stopped, *, logs="{}", error=False, diagnostic=None, sta
         (process / "bench_logs.json").write_text(logs)
     if error:
         (process / "error.txt").write_text("failed to finish the process record")
+    if broken_manifest:
+        (process / "manifest.json").write_text("{")
     result = subprocess.run(["bash", "/tests/test.sh"], capture_output=True, text=True)
     details = json.loads((out / "details.json").read_text())
     reward = out / "reward.txt"
@@ -40,10 +43,17 @@ def check(name, episode=stopped, *, logs="{}", error=False, diagnostic=None, sta
         assert diagnostic in details.get("status_error", ""), (name, details)
     else:
         assert "status_error" not in details, (name, details)
+    if broken_manifest:
+        assert details["process_error"] and details["process_score"] is None, (name, details)
+        assert not (out / "process_score.json").exists(), name
+    elif "process_error" not in details:
+        score = json.loads((out / "process_score.json").read_text())
+        assert details["process_score"] == round(score["process_score"], 4), (name, details)
     print("ok", name, flush=True)
 
 
 check("normal stop", status="not_submitted")
+check("truncated process manifest", status="not_submitted", broken_manifest=True)
 check("near budget", dict(stopped, end_tick=47999), status="budget_exhausted")
 check("physical termination", dict(stopped, end_reason="sim_diverged"), status="agent_terminated")
 check("GPU failure", dict(stopped, end_reason="physics_backend_failure", termination_detail="CUDA error"))

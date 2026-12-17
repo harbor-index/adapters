@@ -20,14 +20,22 @@ W=$T/workspace
 mkdir -p "$OUT/config" "$OUT/home"
 ./embodiedlab trial prompt "$NAME" > "$OUT/prompt.txt"
 WALL=$(python3 -c "import json,sys;print(int(json.load(open(sys.argv[1]))['wall_s']))" "$T/trial.json")
-docker run -d --name "el-$NAME" --network host --user "$(id -u):$(id -g)" --cpus 8 --memory 32g \
+docker run -d --name "el-$NAME" --cidfile "$T/agent.cid" --network host --user "$(id -u):$(id -g)" --cpus 8 --memory 32g \
   -v "$W:$W" -v "$OUT:/agent" -w "$W" \
   -e ANTHROPIC_BASE_URL -e ANTHROPIC_AUTH_TOKEN \
   -e HOME=/agent/home -e CLAUDE_CONFIG_DIR=/agent/config -e ANTHROPIC_MODEL="$MODEL" \
   -e ANTHROPIC_DEFAULT_SONNET_MODEL="$MODEL" -e ANTHROPIC_DEFAULT_OPUS_MODEL="$MODEL" \
   -e ANTHROPIC_DEFAULT_HAIKU_MODEL="$MODEL" -e ANTHROPIC_DEFAULT_FABLE_MODEL="$MODEL" \
   -e CLAUDE_CODE_SUBAGENT_MODEL="$MODEL" -e CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1 -e IS_SANDBOX=1 \
-  "$IMAGE" bash -c 'claude --verbose --output-format=stream-json --permission-mode=bypassPermissions --disallowedTools WebSearch,WebFetch,AskUserQuestion,EnterPlanMode,ExitPlanMode --print < /agent/prompt.txt > /agent/claude-code.jsonl 2> /agent/claude-code.stderr' > /dev/null
+  "$IMAGE" bash -c 'claude --verbose --output-format=stream-json --permission-mode=bypassPermissions --disallowedTools WebSearch,WebFetch,AskUserQuestion,EnterPlanMode,ExitPlanMode --print < /agent/prompt.txt > /agent/claude-code.jsonl 2> /agent/claude-code.stderr' > /dev/null || {
+  rc=$?
+  # A name collision can also fail the launch. Only remove a container created by this invocation.
+  if [ -s "$T/agent.cid" ]; then docker rm -f "$(cat "$T/agent.cid")" > /dev/null; fi
+  printf '{"kind":"agent_infra_error","cause":"startup","detail":"docker run exited with status %d"}\n' "$rc" \
+    > "$T/agent_end.json" || exit "$rc"
+  ./embodiedlab trial finish "$NAME" --reason agent_exited --agent-end "$T/agent_end.json"
+  exit "$rc"
+}
 START=$(date +%s)
 while [ "$(docker inspect -f '{{.State.Running}}' "el-$NAME" 2>/dev/null)" = true ]; do
   [ -f "$T/result.json" ] && break
