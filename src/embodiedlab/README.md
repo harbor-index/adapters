@@ -94,6 +94,7 @@ src/embodiedlab/
 ├── pyproject.toml
 ├── run_embodiedlab.yaml
 ├── scripts/build_image.sh
+├── scripts/test_generation.py    # interrupted task generation and retries
 ├── scripts/test_run_original.sh  # original agent launch and exit handling
 ├── scripts/test_verifier.sh      # episode status and process scoring
 └── src/embodiedlab/
@@ -167,6 +168,9 @@ uv run embodiedlab --output-dir ../../datasets/embodiedlab --task-ids hooke-k pe
 # original runner with stubbed Docker and trial commands
 scripts/test_run_original.sh
 
+# interrupted task generation, using a local v0.2.1 checkout and a stubbed reference computation
+uv run python scripts/test_generation.py /path/to/EmbodiedLab
+
 # regression test of the verifier on synthetic captures (builds one task's verifier image; no GPU)
 scripts/test_verifier.sh ../../datasets/embodiedlab/pendulum-g
 
@@ -178,6 +182,10 @@ scripts/build_image.sh ../../datasets/embodiedlab-image <tag>
 Options: `--limit N`, `--overwrite`, `--task-ids` (task names or experiment ids), `--split full|parity`,
 `--source-dir`, `--oracle-bundle`, `--oracle-dir`, `--no-oracle`, `--image` (the image reference written into the
 tasks; default the published image), `--image-context`, `--cache-dir`.
+
+The generator builds each task in a temporary directory and moves it into place when complete. After an
+interruption, rerun the same command. If an older run left a task with a missing or invalid reference cache,
+rerun with the same options and select just that task, for example `--task-ids active-filter --overwrite`.
 
 ## Comparison with Original Benchmark (Parity)
 
@@ -242,8 +250,9 @@ export EMBODIEDLAB_DIR="$PWD"
 ./embodiedlab trial score
 ```
 
-If `docker run` fails to launch the agent, the script passes a startup error to `trial finish` and exits with
-Docker's exit code. `trial score` excludes the unsubmitted `not_scored` trial and lists it for a rerun.
+The runner starts Docker only after `trial prompt` succeeds and produces nonblank text. A failed prompt or
+Docker launch is reported to `trial finish` as a startup error. The script returns the failing command's exit
+code, or 1 for a blank prompt. `trial score` excludes the unsubmitted `not_scored` trial and lists it for a rerun.
 
 Harbor side (Harbor 0.26.0 from PyPI, using the published network policy)
 

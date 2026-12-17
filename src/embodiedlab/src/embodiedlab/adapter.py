@@ -243,14 +243,42 @@ class EmbodiedLabAdapter:
                 self._private_files(exp, instance, records[exp][1], table[exp], version, image)
             for exp in selected:
                 task = self.output_dir / task_name(exp)
-                if task.exists():
-                    if not self.overwrite:
-                        continue
-                    shutil.rmtree(task)
+                if task.exists() and not self.overwrite:
+                    # Older runs could leave a visible task half-built during reference computation.
+                    self._check_reference(task, exp)
+                    continue
                 instance, record = records[exp]
-                self._make_task(src, trial, task, exp, instance, record, table[exp], version, image, oracle)
+                # Stage on the same filesystem. Keep an existing task until its replacement is complete.
+                with tempfile.TemporaryDirectory(dir=self.output_dir, prefix=f".{task.name}-") as tmpdir:
+                    staged = Path(tmpdir) / task.name
+                    self._make_task(src, trial, staged, exp, instance, record, table[exp], version, image, oracle)
+                    self._check_reference(staged, exp)
+                    previous = Path(tmpdir) / "previous"
+                    try:
+                        if self.overwrite and task.exists():
+                            if task.is_symlink() or not task.is_dir():
+                                raise ValueError(f"expected a task directory at {task}")
+                            task.rename(previous)
+                        staged.rename(task)
+                    except BaseException:
+                        if previous.exists() and not task.exists():
+                            previous.rename(task)
+                        raise
                 made.append(task)
         return made
+
+    @staticmethod
+    def _check_reference(task: Path, exp: str) -> None:
+        if exp not in PREWARM:
+            return
+        cache = task / "tests" / "el" / "reference_cache" / PREWARM[exp][2]
+        try:
+            entries = json.loads(cache.read_text())
+            if not isinstance(entries, dict) or not entries:
+                raise ValueError("expected a nonempty reference cache")
+        except (OSError, ValueError) as exc:
+            raise ValueError(f"Incomplete task {task.name} (missing or invalid {cache.name}). "
+                             f"Rebuild it with --task-ids {task.name} --overwrite") from exc
 
     def _values(self, exp: str, instance, meta: dict, version: str, image: str) -> dict:
         from benchmark.registry.loader import load

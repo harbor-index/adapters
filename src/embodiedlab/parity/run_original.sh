@@ -12,14 +12,25 @@ EXP=$1; SEED=$2; RUN=$3
 EL=${EMBODIEDLAB_DIR:?set EMBODIEDLAB_DIR}; IMAGE=${AGENT_IMAGE:-embodiedlab-parity-agent:2.1.296}
 MODEL=${MODEL:-deepseek-v4-flash}; NAME=parity-$EXP-s$SEED-r$RUN
 OUT=${PARITY_OUT:-$PWD/parity-runs}/$NAME
-cd "$EL"
+cd "$EL" || exit 1
 export EMBODIEDLAB_TRIAL_PYTHON=/opt/agent-venv/bin/python   # ./py inside the agent container
 ./embodiedlab trial start --exp "$EXP" --seed "$SEED" --exposure T0 --agent "claude-code-$MODEL" --name "$NAME" || exit 1
 T=${EMBODIEDLAB_DATA:-$EL/data}/trials/$NAME   # set EMBODIEDLAB_DATA if embodiedlab.conf.local moves the data directory
 W=$T/workspace
-mkdir -p "$OUT/config" "$OUT/home"
-./embodiedlab trial prompt "$NAME" > "$OUT/prompt.txt"
-WALL=$(python3 -c "import json,sys;print(int(json.load(open(sys.argv[1]))['wall_s']))" "$T/trial.json")
+
+startup_error() {
+  local rc=$1
+  printf '{"kind":"agent_infra_error","cause":"startup","detail":"%s (status %d)"}\n' "$2" "$rc" \
+    > "$T/agent_end.json" || exit "$rc"
+  ./embodiedlab trial finish "$NAME" --reason agent_exited --agent-end "$T/agent_end.json"
+  exit "$rc"
+}
+
+mkdir -p "$OUT/config" "$OUT/home" || startup_error "$?" "cannot create agent directories"
+./embodiedlab trial prompt "$NAME" > "$OUT/prompt.txt" || startup_error "$?" "trial prompt failed"
+grep -q '[^[:space:]]' "$OUT/prompt.txt" || startup_error 1 "trial prompt produced no text"
+WALL=$(python3 -c "import json,sys;print(int(json.load(open(sys.argv[1]))['wall_s']))" "$T/trial.json") \
+  || startup_error "$?" "cannot read the trial wall limit"
 docker run -d --name "el-$NAME" --cidfile "$T/agent.cid" --network host --user "$(id -u):$(id -g)" --cpus 8 --memory 32g \
   -v "$W:$W" -v "$OUT:/agent" -w "$W" \
   -e ANTHROPIC_BASE_URL -e ANTHROPIC_AUTH_TOKEN \
@@ -31,10 +42,7 @@ docker run -d --name "el-$NAME" --cidfile "$T/agent.cid" --network host --user "
   rc=$?
   # A name collision can also fail the launch. Only remove a container created by this invocation.
   if [ -s "$T/agent.cid" ]; then docker rm -f "$(cat "$T/agent.cid")" > /dev/null; fi
-  printf '{"kind":"agent_infra_error","cause":"startup","detail":"docker run exited with status %d"}\n' "$rc" \
-    > "$T/agent_end.json" || exit "$rc"
-  ./embodiedlab trial finish "$NAME" --reason agent_exited --agent-end "$T/agent_end.json"
-  exit "$rc"
+  startup_error "$rc" "docker run failed"
 }
 START=$(date +%s)
 while [ "$(docker inspect -f '{{.State.Running}}' "el-$NAME" 2>/dev/null)" = true ]; do
