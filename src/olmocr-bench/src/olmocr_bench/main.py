@@ -12,8 +12,13 @@ from pathlib import Path
 
 from .adapter import SPLITS, OlmOCRBenchAdapter
 
-# Default output dir: <repo>/datasets/olmocr-bench
-DEFAULT_OUTPUT_DIR = Path(__file__).resolve().parents[4] / "datasets" / "olmocr-bench"
+# Default output dirs: <repo>/datasets/olmocr-bench and, for --split parity,
+# <repo>/datasets/olmocr-bench-parity, so that the two splits never share a directory.
+DATASETS_DIR = Path(__file__).resolve().parents[4] / "datasets"
+DEFAULT_OUTPUT_DIRS = {
+    "full": DATASETS_DIR / "olmocr-bench",
+    "parity": DATASETS_DIR / "olmocr-bench-parity",
+}
 
 
 def main() -> None:
@@ -23,8 +28,9 @@ def main() -> None:
     parser.add_argument(
         "--output-dir",
         type=Path,
-        default=DEFAULT_OUTPUT_DIR,
-        help="Directory to write generated tasks",
+        default=None,
+        help="Directory to write generated tasks (default: datasets/olmocr-bench, "
+        "or datasets/olmocr-bench-parity with --split parity)",
     )
     parser.add_argument(
         "--limit",
@@ -71,7 +77,7 @@ def main() -> None:
         logging.getLogger(name).setLevel(logging.WARNING)
 
     adapter = OlmOCRBenchAdapter(
-        args.output_dir,
+        args.output_dir or DEFAULT_OUTPUT_DIRS[args.split],
         overwrite=args.overwrite,
         limit=args.limit,
         task_ids=args.task_ids,

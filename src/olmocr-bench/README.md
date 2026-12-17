@@ -91,6 +91,7 @@ The adapter code directory:
 
 ```
 src/olmocr-bench/
+├── .python-version
 ├── README.md
 ├── adapter_metadata.json
 ├── parity_experiment.json
@@ -118,7 +119,7 @@ src/olmocr-bench/
 
 ## Run Evaluation / Harness
 
-The syntax of the commands below was checked against Harbor 0.25.0. The local-dataset commands were run with the oracle and `nop` agents. The registry commands cannot be run until the dataset is registered, and no model-backed agent has been run yet.
+The syntax of the commands below was checked against Harbor 0.27.0 (earlier also 0.25.0). The local-dataset commands were run with the oracle, `nop` and `claude-code` agents. The registry commands cannot be run until the dataset is registered.
 
 ### Running with Datasets Registry
 
@@ -126,13 +127,13 @@ Once the dataset is published to the registry:
 
 ```bash
 # Oracle agent (reference output)
-uvx --from harbor==0.25.0 harbor run -d allenai/olmocr-bench
+uvx --from harbor==0.27.0 harbor run -d allenai/olmocr-bench
 
 # A specific agent and model
-uvx --from harbor==0.25.0 harbor run -d allenai/olmocr-bench -a <agent_name> -m "<model_name>"
+uvx --from harbor==0.27.0 harbor run -d allenai/olmocr-bench -a <agent_name> -m "<model_name>"
 
 # Parity subset (140 tasks)
-uvx --from harbor==0.25.0 harbor run -d allenai/olmocr-bench@parity -a <agent_name> -m "<model_name>"
+uvx --from harbor==0.27.0 harbor run -d allenai/olmocr-bench@parity -a <agent_name> -m "<model_name>"
 ```
 
 The dataset is not registered yet; until then, generate the tasks locally (see [Usage](#usage-create-task-directories)) and use one of the methods below.
@@ -141,16 +142,16 @@ The dataset is not registered yet; until then, generate the tasks locally (see [
 
 ```bash
 # From the repository root: oracle run over the whole dataset
-uvx --from harbor==0.25.0 harbor run -c src/olmocr-bench/run_olmocr-bench.yaml
+uvx --from harbor==0.27.0 harbor run -c src/olmocr-bench/run_olmocr-bench.yaml
 
 # Another agent and model with the same configuration
-uvx --from harbor==0.25.0 harbor run -c src/olmocr-bench/run_olmocr-bench.yaml -a <agent_name> -m "<model_name>"
+uvx --from harbor==0.27.0 harbor run -c src/olmocr-bench/run_olmocr-bench.yaml -a <agent_name> -m "<model_name>"
 
 # Without a configuration file
-uvx --from harbor==0.25.0 harbor run -p datasets/olmocr-bench -a <agent_name> -m "<model_name>"
+uvx --from harbor==0.27.0 harbor run -p datasets/olmocr-bench -a <agent_name> -m "<model_name>"
 
 # Resume an interrupted job
-uvx --from harbor==0.25.0 harbor job resume -p jobs/<job_name>
+uvx --from harbor==0.27.0 harbor job resume -p jobs/<job_name>
 ```
 
 Results are written to `jobs/` (set by `jobs_dir` in the YAML file).
@@ -158,8 +159,8 @@ Results are written to `jobs/` (set by `jobs_dir` in the YAML file).
 ### Running Individual Trial
 
 ```bash
-uvx --from harbor==0.25.0 harbor trial start -p datasets/olmocr-bench/<task_id>
-uvx --from harbor==0.25.0 harbor trial start -p datasets/olmocr-bench/<task_id> -a <agent_name> -m "<model_name>"
+uvx --from harbor==0.27.0 harbor trial start -p datasets/olmocr-bench/<task_id>
+uvx --from harbor==0.27.0 harbor trial start -p datasets/olmocr-bench/<task_id> -a <agent_name> -m "<model_name>"
 ```
 
 ### Network Access for Agents
@@ -167,7 +168,7 @@ uvx --from harbor==0.25.0 harbor trial start -p datasets/olmocr-bench/<task_id> 
 Each task sets `network_mode = "no-network"` for the agent phase and for scoring. For the agent phase Harbor adds the model endpoint of the agent it installed and switches off the agent's own web search and fetch tools, so that the agent can call its model and nothing else. The agent is installed before this restriction applies. If Harbor reports that it cannot determine an agent's model endpoint, pass it explicitly:
 
 ```bash
-uvx --from harbor==0.25.0 harbor run -p datasets/olmocr-bench -a <agent_name> -m "<model_name>" \
+uvx --from harbor==0.27.0 harbor run -p datasets/olmocr-bench -a <agent_name> -m "<model_name>" \
   --allow-agent-host <model-api-hostname>
 ```
 
@@ -212,7 +213,7 @@ Parity was run on the 140-page parity subset with the same agent and model on bo
 - **Runs:** original 84.38 and 83.71; Harbor 83.68 and 84.07. The run-score ranges overlap ([83.71, 84.38] and [83.68, 84.07]). The mean squared difference of the per-page scores between the two sides' run means is 0.0035 over the 140 pages (page score = fraction of the page's tests that pass, 0 to 1).
 - **Per source**, mean of the two runs, original / Harbor in %: `arxiv_math` 82.08 / 82.08, `baseline` 99.64 / 99.29, `headers_footers` 95.00 / 95.00, `long_tiny_text` 88.84 / 89.29, `multi_column` 87.84 / 88.51, `old_scans` 39.62 / 37.74, `old_scans_math` 86.55 / 87.22, `table_tests` 92.79 / 91.89.
 - **Setup, identical on both sides:** the generated tasks of `--split parity`; Claude Code 2.1.325 with its default settings and the flags Harbor passes (`--disallowedTools WebSearch,WebFetch --permission-mode=bypassPermissions`); model `us.anthropic.claude-haiku-5-5` (the Bedrock inference-profile ID; Claude Haiku 5.5 has no dated snapshot ID) in `us-west-2`; the task image, limits and agent time limit of `task.toml`; no network in the agent phase except `bedrock-runtime.us-west-2.amazonaws.com`, through Harbor's egress sidecar with the DNS remedy under [Troubleshooting](#troubleshooting). Harbor 0.27.0 on local Docker. The start-up settings Claude Code reports (model, tools, permission mode, credentials source) were compared for a trial of each side and are the same.
-- **Credentials:** the AWS credentials available to me last one hour, so every run was made in 16 parts of up to 9 pages. Before each part a new short-term Bedrock API key was made, and both sides ran that part with it. On the Harbor side each part is its own job; the parts of a run share one directory (`jobs/<run>/part01` ...), which `parity_report.py` of the fork reads as one run.
+- **Credentials:** the AWS credentials available to me last one hour, so every run was made in 16 parts: consecutive slices of 9 pages in the order of the task set (sorted task IDs; the last part has 5). Before each part a new short-term Bedrock API key was made, and both sides ran that part with it. On the Harbor side each part is its own job; the parts of a run share one directory (`jobs/<run>/part01` ...), which `parity_report.py` of the fork and `olmocr-bench-score` read as one run.
 - **Agent errors:** none on the original side. On the Harbor side one trial per run ended with `AgentSafetyRefusalError`: Bedrock's output filter ("Output blocked by content filtering policy") stopped the answer for the page `headers_footers/00c67a6c7c38a95cd639846dbf764936713de0d9_page_12_processed`, a page of a management article, in the sanity check and in both runs, while the original side produced an output for it every time. Claude Code's start-up settings were the same for these trials, so this is the model's output, not the setup. Harbor scores such a trial with whatever output exists (here none, reward 0.8 because the page's absence tests pass), and this table keeps them; the effect on Overall is about 0.1 point per Harbor run.
 - **Sanity check** (7 pages, one per category): original 96.88, Harbor 83.63; the difference is the filtered page above and one math page whose formulas the Harbor-side agent wrote in Unicode instead of LaTeX.
 - **Cost:** $2.56 in Claude Code's own accounting for a one-page probe, the sanity check and the two runs, both sides together (about $0.0045 per page).
@@ -261,7 +262,7 @@ The original harness has no agent support: it scores Markdown files produced by 
 - **Subset**: `--split parity`, 140 tasks. For each of the 7 categories, tasks are ranked by `sha256("42:<task_id>")` and the first 20 are taken. Equal allocation is used because the headline metric weights categories equally. The subset has 942 graded tests. None of the 9 PDFs with an explicit baseline record is in it; that path is covered by the full oracle run and the full replay.
 - **Runs**: 7 pages on both sides, then one full subset run on both sides, then the next runs, in the order required by the guide.
 - **Metric**: Overall = unweighted mean of the eight per-source pass rates, in percent, as printed by `benchmark.py` on the original side and computed from the Harbor trials' per-test records on the Harbor side (`olmocr-bench-score` for a single job).
-- **Original side**: a runner on top of `allenai/olmocr` at commit `f7cfe4c` (a new directory `harbor_parity/`; nothing under `olmocr/` is changed), published as branch `harbor-parity` of the fork https://github.com/him1411/olmocr with its own [README](https://github.com/him1411/olmocr/blob/harbor-parity/harbor_parity/README.md). It works in three steps:
+- **Original side**: a runner on top of `allenai/olmocr` at commit `f7cfe4c` (a new directory `harbor_parity/`; nothing under `olmocr/` is changed), published as branch `harbor-parity` of the fork https://github.com/him1411/olmocr (the parity runs used commit `bc7aecde4a6297f9d84d21802d69a870e90d0de6`) with its own [README](https://github.com/him1411/olmocr/blob/harbor-parity/harbor_parity/README.md). It works in three steps:
   1. `prepare.py` takes the pages, the instruction text, the image build context and the limits from the generated Harbor tasks of the parity split, checks every PDF and every test record against the pinned dataset snapshot, and materializes a `bench_data` directory with only those 140 PDFs (the original harness requires an output file for every PDF it finds).
   2. `run_agent.py` runs each page in the task's own image with the task's limits (2 CPUs, 4 GB, 1,800 s). It installs the agent while the network is open, then restricts the network to the model endpoint with a copy of Harbor's egress sidecar, and starts the agent with the command line, tool restrictions and environment variables that Harbor 0.25.0 and 0.27.0 use for `claude-code`, including their Bedrock configuration. Afterwards it copies `/workspace/output.md` to `<bench_data>/<candidate>/<category>/<name>_pg1_repeat1.md`. An output that is missing, is not a regular file or is not UTF-8 becomes an empty file, the same rule as in this adapter.
   3. `score.py` runs the unmodified `python -m olmocr.bench.benchmark --dir <bench_data> --candidate <candidate>`. The original harness cannot start in the task image, because `benchmark.py` imports `pypdf`, `numpy` and `pillow`; it runs in the task image with exactly these three pinned packages added (`pypdf==7.1.0`, `numpy==2.4.6`, `pillow==13.0.0`). Chromium, the fonts and all packages used by the test classes are the same as in the verifier.
@@ -367,7 +368,7 @@ Scores of agents are not directly comparable with the published olmOCR-Bench row
 - Linux or macOS. The adapter uses Unix file locking (`flock`) and has not been run on Windows
 - Docker installed and running. The kernel that the Docker engine runs on must support nftables, which Harbor needs to restrict the network during the agent phase and during scoring
 - [uv](https://docs.astral.sh/uv/) and Python 3.12 or newer for the adapter
-- Harbor CLI; the commands in this README use `uvx --from harbor==0.25.0 harbor`
+- Harbor CLI; the commands in this README use `uvx --from harbor==0.27.0 harbor`
 - Adapter dependencies:
   ```bash
   cd src/olmocr-bench

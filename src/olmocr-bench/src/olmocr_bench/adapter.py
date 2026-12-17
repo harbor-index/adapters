@@ -214,7 +214,9 @@ class OlmOCRBenchAdapter:
             task_dir = self.output_dir / task.task_id
             if not os.path.lexists(task_dir):
                 pending.append(task)
-            elif not all((task_dir / name).is_file() for name in _REQUIRED_TASK_FILES):
+            elif not all(
+                (task_dir / name).is_file() for name in self._expected_files(task)
+            ):
                 incomplete.append(task.task_id)
         if incomplete:
             raise ValueError(
@@ -224,6 +226,21 @@ class OlmOCRBenchAdapter:
                 "to regenerate them."
             )
         return pending
+
+    @staticmethod
+    def _expected_files(task: OlmOCRBenchTask) -> list[str]:
+        """Every file a complete task directory holds, relative to it."""
+        has_math = any(test.get("type") == "math" for test in task.tests)
+        upstream = TEMPLATE_DIR / "tests" / "upstream"
+        vendored = [
+            "tests/upstream/" + path.relative_to(upstream).as_posix()
+            for path in sorted(upstream.rglob("*"))
+            if path.is_file()
+            and "__pycache__" not in path.parts
+            and (has_math or path.name not in _KATEX_FILES)
+        ]
+        jsonl = [f"tests/bench_data/{name}" for name in task.test_lines]
+        return [*_REQUIRED_TASK_FILES, *jsonl, *vendored]
 
     @staticmethod
     def _move_into_place(staged: Path, task_dir: Path) -> None:
@@ -299,10 +316,16 @@ class OlmOCRBenchAdapter:
 
         lines_by_pdf: dict[str, dict[str, list[str]]] = {pdf: {} for pdf in pdfs}
         num_tests = 0
+        # Test IDs must be unique across all files: the upstream harness maps a
+        # test to its source file by ID.
+        seen_ids: dict[str, str] = {}
         for jsonl_path in sorted(bench_dir.glob("*.jsonl")):
-            seen_ids: set[str] = set()
             try:
-                lines = jsonl_path.read_text(encoding="utf-8").splitlines()
+                # Physical lines, as the upstream loader iterates the file (unlike
+                # str.splitlines, this does not split on separators such as U+2028
+                # inside a JSON string).
+                with jsonl_path.open(encoding="utf-8") as handle:
+                    lines = [line.rstrip("\r\n") for line in handle]
             except UnicodeDecodeError as exc:
                 raise ValueError(f"{jsonl_path.name}: not UTF-8 text: {exc}") from exc
             for line_number, line in enumerate(lines, start=1):
@@ -317,15 +340,16 @@ class OlmOCRBenchAdapter:
                 except (json.JSONDecodeError, KeyError, TypeError) as exc:
                     raise ValueError(f"{where}: malformed test: {exc!r}") from exc
                 if test_id in seen_ids:
-                    # The upstream loader rejects a file with a repeated id.
-                    raise ValueError(f"{where}: duplicate test id {test_id!r}")
-                seen_ids.add(test_id)
+                    raise ValueError(
+                        f"{where}: duplicate test id {test_id!r} (first seen in {seen_ids[test_id]})"
+                    )
+                seen_ids[test_id] = where
                 if pdf not in lines_by_pdf:
                     raise ValueError(
                         f"{where}: test refers to {pdf!r}, which does not "
                         f"exist under {pdf_root}"
                     )
-                if page != 1:
+                if type(page) is not int or page != 1:
                     raise ValueError(
                         f"{where}: test targets page {page!r}; every task "
                         "is built around a single-page PDF"

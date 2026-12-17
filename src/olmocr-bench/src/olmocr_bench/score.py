@@ -84,21 +84,76 @@ class GroupScores:
         return dict(sorted(grouped.items()))
 
 
+def _is_trial_dir(path: Path) -> bool:
+    return (
+        path.is_dir()
+        and (path / "config.json").is_file()
+        and (path / "trial.log").exists()
+    )
+
+
+def _is_job_dir(path: Path) -> bool:
+    return (
+        path.is_dir()
+        and (path / "config.json").is_file()
+        and (path / "lock.json").is_file()
+        and not _is_trial_dir(path)
+    )
+
+
+def _planned_trials(job_dir: Path) -> int | None:
+    """Number of trials the job planned, from its job-level result.json if present."""
+    path = job_dir / "result.json"
+    if not path.is_file():
+        return None
+    value = json.loads(path.read_text(encoding="utf-8")).get("n_total_trials")
+    return value if isinstance(value, int) and not isinstance(value, bool) else None
+
+
+def collect_trials(path: Path) -> tuple[list[Path], list[str]]:
+    """Trial directories of one job, or of a run made of several jobs in one directory.
+
+    Returns the trial directories and the problems that make the job incomplete:
+    trials that started but have no result.json, and planned trials that never got a
+    directory.
+    """
+    jobs = (
+        [path]
+        if any(_is_trial_dir(child) for child in path.iterdir())
+        else sorted(c for c in path.iterdir() if _is_job_dir(c))
+    )
+    if not jobs:
+        raise FileNotFoundError(f"No Harbor trials or jobs found in {path}")
+    trials, problems = [], []
+    for job in jobs:
+        found = sorted(child for child in job.iterdir() if _is_trial_dir(child))
+        trials += found
+        planned = _planned_trials(job)
+        if planned is not None and planned > len(found):
+            problems.append(
+                f"{job.name}: {planned - len(found)} planned trial(s) never started"
+            )
+    return trials, problems
+
+
 def load_job(job_dir: Path) -> dict[str, GroupScores]:
-    """Read every trial of a Harbor job, grouped by "agent (model)"."""
+    """Read every trial of a Harbor job (or of a run made of several jobs), grouped by "agent (model)"."""
     groups: dict[str, GroupScores] = defaultdict(GroupScores)
-    trial_results = sorted(job_dir.glob("*/result.json"))
-    if not trial_results:
+    trial_dirs, problems = collect_trials(job_dir)
+    if not trial_dirs:
         raise FileNotFoundError(f"No trial directories found in {job_dir}")
 
-    for result_path in trial_results:
-        trial_dir = result_path.parent
-        trial = json.loads(result_path.read_text(encoding="utf-8"))
-        if "trial_name" not in trial:
-            raise ValueError(
-                f"{result_path} is not a trial result; pass one job directory "
-                "(jobs/<job-name>), not the directory that holds several jobs"
+    for trial_dir in trial_dirs:
+        result_path = trial_dir / "result.json"
+        if not result_path.is_file():
+            # The trial started but did not finish (for example an interrupted job).
+            groups["unknown (unfinished trials)"].unscored_trials.append(
+                f"{trial_dir.name} (no result.json: the trial did not finish)"
             )
+            continue
+        trial = json.loads(result_path.read_text(encoding="utf-8"))
+        if not isinstance(trial, dict) or "trial_name" not in trial:
+            raise ValueError(f"{result_path} is not a Harbor trial result")
         group = groups[_group_label(trial)]
 
         exception = (trial.get("exception_info") or {}).get("exception_type")
@@ -115,6 +170,7 @@ def load_job(job_dir: Path) -> dict[str, GroupScores]:
             )
 
         results = json.loads(results_path.read_text(encoding="utf-8"))
+        _check_results(results, results_path)
         group.rewards.append(results["reward"])
         pdf = results["pdf"]
         group.trials_per_pdf[pdf] = group.trials_per_pdf.get(pdf, 0) + 1
@@ -132,7 +188,41 @@ def load_job(job_dir: Path) -> dict[str, GroupScores]:
             )
             outcome.repeats += 1
             outcome.passes += int(record["passed"])
+    for problem in problems:
+        groups[
+            next(iter(groups), "unknown (unfinished trials)")
+        ].unscored_trials.append(problem)
     return dict(sorted(groups.items()))
+
+
+def _check_results(results: object, path: Path) -> None:
+    """Refuse a verifier record whose fields do not have the expected types."""
+
+    def bad(what: str) -> ValueError:
+        return ValueError(f"{path}: {what}")
+
+    if not isinstance(results, dict):
+        raise bad("not a JSON object")
+    reward = results.get("reward")
+    if (
+        isinstance(reward, bool)
+        or not isinstance(reward, (int, float))
+        or not 0 <= reward <= 1
+    ):
+        raise bad(f"reward {reward!r} is not a number between 0 and 1")
+    if not isinstance(results.get("pdf"), str):
+        raise bad("pdf is missing or not a string")
+    tests = results.get("tests")
+    if not isinstance(tests, list):
+        raise bad("tests is missing or not a list")
+    for record in tests:
+        if not isinstance(record, dict):
+            raise bad("a test record is not a JSON object")
+        for name in ("id", "type", "source"):
+            if not isinstance(record.get(name), str):
+                raise bad(f"a test record has no string {name!r}")
+        if not isinstance(record.get("passed"), bool):
+            raise bad(f"test {record['id']!r} has no boolean 'passed'")
 
 
 def _group_label(trial: dict) -> str:
@@ -309,20 +399,38 @@ def format_summary(label: str, summary: dict, allow_unscored: bool) -> str:
     return "\n".join(lines)
 
 
+def _positive_int(text: str) -> int:
+    value = int(text)
+    if value < 1:
+        raise argparse.ArgumentTypeError("must be at least 1")
+    return value
+
+
+def _open_unit_interval(text: str) -> float:
+    value = float(text)
+    if not 0 < value < 1:  # also rejects nan
+        raise argparse.ArgumentTypeError("must be between 0 and 1, exclusive")
+    return value
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(
         description="Recompute upstream-style olmOCR-Bench scores from a Harbor job."
     )
-    parser.add_argument("job_dir", type=Path, help="Harbor job directory (jobs/<name>)")
+    parser.add_argument(
+        "job_dir",
+        type=Path,
+        help="Harbor job directory (jobs/<name>), or a directory holding the jobs of one run made in parts",
+    )
     parser.add_argument(
         "--bootstrap-samples",
-        type=int,
+        type=_positive_int,
         default=1000,
         help="Bootstrap samples for the confidence interval (upstream default: 1000)",
     )
     parser.add_argument(
         "--confidence-level",
-        type=float,
+        type=_open_unit_interval,
         default=0.95,
         help="Confidence level of the interval (upstream default: 0.95)",
     )
@@ -331,6 +439,12 @@ def main() -> None:
     )
     parser.add_argument(
         "--json", type=Path, default=None, help="Also write the summary to this file"
+    )
+    parser.add_argument(
+        "--allow-test-errors",
+        action="store_true",
+        help="Print scores even when a test raised an error (default: report FAILED (errors) "
+        "and exit with status 1, as the original harness gives no score then)",
     )
     parser.add_argument(
         "--allow-unscored",
@@ -358,6 +472,12 @@ def main() -> None:
     if args.json is not None:
         args.json.write_text(json.dumps(summaries, indent=2) + "\n", encoding="utf-8")
     if not args.allow_unscored and not all(s["complete"] for s in summaries.values()):
+        sys.exit(1)
+    if not args.allow_test_errors and any(s["test_errors"] for s in summaries.values()):
+        print(
+            "FAILED (errors): at least one test raised an error; see the warnings above",
+            file=sys.stderr,
+        )
         sys.exit(1)
 
 

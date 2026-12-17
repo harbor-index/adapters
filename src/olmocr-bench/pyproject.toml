@@ -21,3 +21,7 @@ build-backend = "uv_build"
 
 [tool.uv.build-backend]
 module-name = "olmocr_bench"
+
+[tool.ruff]
+# Byte-for-byte copies of the upstream test classes; they are not edited here.
+extend-exclude = ["src/olmocr_bench/task-template/tests/upstream"]
