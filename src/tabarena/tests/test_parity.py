@@ -2,6 +2,7 @@
 
 import importlib.util
 import json
+import sys
 from pathlib import Path
 
 import pytest
@@ -79,6 +80,28 @@ def test_missing_verifier_reward_is_an_error(tmp_path):
     )
     with pytest.raises(ValueError, match="Missing verifier reward"):
         score(tmp_path)
+
+
+@pytest.mark.parametrize("duplicate", ["original", "harbor", None])
+def test_run_paths_must_be_distinct_per_side(tmp_path, monkeypatch, capsys, duplicate):
+    subset = tmp_path / "subset.json"
+    subset.write_text(json.dumps({"task_names": [TASK]}))
+    first, second, alias = (tmp_path / name for name in ("run1", "run2", "alias"))
+    for path in (first, second):
+        path.write_text(json.dumps([{"task": TASK, "native_error": 1.0}]))
+    alias.symlink_to(first)
+    output = tmp_path / "summary.json"
+    args = ["parity", "--subset", str(subset), "--output", str(output)]
+    for side, flag in (("original", "--native"), ("harbor", "--harbor")):
+        args.extend([flag, str(first), str(alias if duplicate == side else second)])
+    monkeypatch.setattr(sys, "argv", args)
+    if duplicate:
+        with pytest.raises(SystemExit):
+            parity.main()
+        assert f"Duplicate {duplicate} run path" in capsys.readouterr().err
+    else:
+        parity.main()
+        assert len(json.loads(output.read_text())["runs"]["original"]["values"]) == 2
 
 
 def test_reported_means_and_sample_sem_match_run_arrays():

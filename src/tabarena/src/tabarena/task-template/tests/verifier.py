@@ -192,8 +192,8 @@ def validate_predictions(value, metadata, rows):
     if metadata["problem_type"] != "regression":
         if (predictions < 0).any() or (predictions > 1).any():
             raise InvalidSubmission("Probabilities must be within [0,1]")
-        # This is only a floating-point representation check, not a score threshold.
-        if not np.allclose(predictions.sum(axis=1), 1.0, atol=1e-12, rtol=0):
+        # Allow float32 rounding after JSON serialization. Score the values unchanged.
+        if not np.allclose(predictions.sum(axis=1), 1.0, atol=1e-6, rtol=0):
             raise InvalidSubmission("Probability rows must sum to one")
     return predictions
 

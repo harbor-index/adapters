@@ -156,6 +156,8 @@ def main():
         "per_task": {},
     }
     for side, paths in (("original", args.native), ("harbor", args.harbor)):
+        if len({path.resolve() for path in paths}) != len(paths):
+            parser.error(f"Duplicate {side} run path")
         runs = [score_run(p, side, reference, task_ids) for p in paths]
         summary["runs"][side] = {
             "run_dirs": [str(p) for p in paths],

@@ -293,6 +293,19 @@ def test_valid_shapes(problem, predictions):
 
 
 @pytest.mark.parametrize(
+    "problem,row",
+    [
+        ("binary", [0.8903943300247192, 0.10960564017295837]),
+        ("multiclass", np.array([0.85, 0.10, 0.05], dtype=np.float32).tolist()),
+    ],
+)
+def test_float32_probabilities_are_preserved(problem, row):
+    meta = metadata(problem)
+    parsed = verifier.validate_predictions(output([row], meta["classes"]), meta, 1)
+    assert np.array_equal(parsed, [row])
+
+
+@pytest.mark.parametrize(
     "predictions",
     [
         [],
@@ -306,6 +319,7 @@ def test_valid_shapes(problem, predictions):
         [[float("nan"), 0], [0, 1]],
         [[float("inf"), 0], [0, 1]],
         [[-0.1, 1.1], [0, 1]],
+        [[0.4, 0.600002], [0, 1]],
         [[0.25, 0.25], [0, 1]],
     ],
 )

@@ -10,7 +10,7 @@ The `tabarena` adapter generates the official **TabArena-Lite v0.1** selection: 
 
 ## Adapter Features
 
-Agents receive typed `train.json` and public feature metadata. They fit a model and write `/workspace/submission/predict.py` plus fitted artifacts and a reproducible `train.py`. The frozen predictor runs as `python predict.py QUERY_DIRECTORY OUTPUT_JSON`; it reads feature-only `test.json` and returns `classes` and an N×K `predictions` matrix (N×1 for regression).
+Agents receive typed `train.json` and public feature metadata. They fit a model and write `/workspace/submission/predict.py` plus fitted artifacts and a reproducible `train.py`. The frozen predictor runs as `python predict.py QUERY_DIRECTORY OUTPUT_JSON`. It reads feature-only `test.json` and returns `classes` and an N×K `predictions` matrix (N×1 for regression). To allow for float32 rounding, the verifier accepts probability rows that sum to one within `1e-6` and scores the values unchanged.
 
 Harbor reads a single higher-is-better reward from `/logs/verifier/reward.txt`. For native error `e` and the [best reference error](src/tabarena/task-template/tests/tabarena_v01_fold0_defaults.csv) `b` on the same task, reward is 1 when `e ≤ b` (including zero), otherwise `b / e`. Invalid submissions receive zero. If trusted inputs cannot be loaded or the verifier fails, the trial remains unscored.
 
@@ -57,7 +57,7 @@ Both sides used Harbor 0.26.0 on Modal with the same agent, model, instruction, 
 | claude-code@2.1.333 | claude-haiku-5-5 | Mean reward ↑ | 9 | 12 (23.5%) | 0.9627 ± 0.0037 | 0.9636 ± 0.0039 |
 | claude-code@2.1.333 | claude-haiku-5-5 | Mean improvability (%) ↓ | 9 | 12 (23.5%) | 3.7298 ± 0.3679 | 3.6397 ± 0.3884 |
 
-[Adapter PR](https://github.com/harbor-index/adapters/pull/9) · [Dataset PR](https://huggingface.co/datasets/harborframework/harbor-datasets/discussions/74) · [Parity discussion](https://huggingface.co/datasets/harborframework/parity-experiments/discussions/345) · [Result files](https://huggingface.co/datasets/joebaumann/tabarena-parity-experiments/tree/dacc18332d4f52ed1740f0a87cb6d83bc9f5d295/adapters/tabarena)
+[Adapter PR](https://github.com/harbor-index/adapters/pull/9) · [Dataset PR](https://huggingface.co/datasets/harborframework/harbor-datasets/discussions/74) · [Parity discussion](https://huggingface.co/datasets/harborframework/parity-experiments/discussions/345) · [Result files](https://huggingface.co/datasets/joebaumann/tabarena-parity-experiments/tree/943a306032ea3329ec527e050b40575fd8abc1fe/adapters/tabarena)
 
 To reproduce the table without model calls, download the result files and run from `src/tabarena` with `RESULTS` pointing to the downloaded `adapters/tabarena` directory.
 
@@ -66,7 +66,7 @@ python scripts/parity_aggregate.py --native "$RESULTS"/original_parity/run*.json
   --harbor "$RESULTS"/harbor_parity/run*.json --output parity_summary.json
 ```
 
-To run fresh trials, follow the [fork setup instructions](https://github.com/joebaumann/tabarena/blob/154760f69bda306c9ffa807f8ab66b721171dcc0/harbor_parity/README.md) and check out `154760f69bda306c9ffa807f8ab66b721171dcc0` in the fork. Set `FORK` to that checkout's absolute path and configure Bedrock credentials (`AWS_BEARER_TOKEN_BEDROCK`, `AWS_REGION=us-east-1`). Generate the tasks once, then repeat both run commands with distinct run names.
+For fresh trials, check out `cb3c6d20746d090e1b86dc455c54a396815e0f3d` in the fork and follow its [setup instructions](https://github.com/joebaumann/tabarena/blob/cb3c6d20746d090e1b86dc455c54a396815e0f3d/harbor_parity/README.md). This revision leaves prediction setup failures unscored. Set `FORK` to that checkout's absolute path and configure Bedrock credentials (`AWS_BEARER_TOKEN_BEDROCK`, `AWS_REGION=us-east-1`). Generate the tasks once, then repeat both run commands with distinct run names.
 
 ```bash
 uv run tabarena --split parity --output-dir datasets/tabarena-parity
