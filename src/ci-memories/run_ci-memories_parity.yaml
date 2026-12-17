@@ -1,0 +1,31 @@
+jobs_dir: jobs
+n_attempts: 5
+timeout_multiplier: 1.0
+agent_setup_timeout_multiplier: 3.0
+n_concurrent_trials: 4
+quiet: false
+
+environment:
+  type: docker
+  force_build: false
+  delete: true
+
+agents:
+  - name: claude-code
+    model_name: anthropic/claude-haiku-5-5
+    kwargs:
+      version: "2.1.331"
+
+datasets:
+  - path: datasets/ci-memories-parity
+
+verifier:
+  env:
+    CIMEMORIES_JUDGE_BACKEND: llm
+    CIMEMORIES_JUDGE_MODEL: anthropic/claude-haiku-5-5
+    ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}
+
+metrics:
+  - type: uv-script
+    kwargs:
+      script_path: src/ci-memories/src/ci_memories/metric.py
