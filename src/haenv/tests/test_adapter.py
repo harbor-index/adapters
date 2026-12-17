@@ -165,10 +165,22 @@ class HAEnvParitySplitTests(unittest.TestCase):
         self.assertEqual(len(rows), 100)
         subset = select_parity_subset(rows, target_n=30)
         counts = Counter((r["frame"], r["join_gold"]) for r in subset)
-        # F1/unified (22, rem=0.6) and F3/unified (2, rem=0.6) tie; larger group F1/unified must win.
-        self.assertEqual(counts[("F1", "unified")], 7)
-        self.assertEqual(counts[("F3", "unified")], 0)
-        self.assertEqual(counts[("F2", "unified")], 10)
+        expected_allocation = {
+            ("F0", "unified"): 1,
+            ("F0", "comorbidity"): 0,
+            ("F0", "independent"): 0,
+            ("F1", "unified"): 7,
+            ("F1", "comorbidity"): 1,
+            ("F1", "independent"): 4,
+            ("F2", "unified"): 10,
+            ("F2", "comorbidity"): 1,
+            ("F2", "independent"): 1,
+            ("F3", "unified"): 0,
+            ("F3", "comorbidity"): 5,
+            ("F3", "independent"): 0,
+        }
+        actual_allocation = {(frame, join_gold): counts[(frame, join_gold)] for frame, join_gold, _ in spec}
+        self.assertEqual(actual_allocation, expected_allocation)
         self.assertEqual(sum(counts.values()), 30)
 
     def test_parity_subset_determinism_and_permutation_invariance(self) -> None:
@@ -776,8 +788,15 @@ class EhrServerTests(unittest.TestCase):
             # Malformed / extra-key order_test calls must fail with error and NOT advance purchase_round
             bad1 = session.call("order_test", {"target": "tA", "note": "x"})
             bad2 = session.call("order_test", ["tA"])
+            bad3 = session.call("order_test", {"targets": []})
+            bad4 = session.call("order_test", {"targets": [123]})
+            bad5 = session.call("order_test", "{not-json")
             self.assertIn("unexpected", bad1)
             self.assertIn("error", bad2)
+            self.assertIn("error", bad3)
+            self.assertIn("error", bad4)
+            self.assertIn("error", bad5)
+            self.assertEqual(session.n_calls, 5)
             self.assertEqual(session.purchase_round, 1)
             self.assertEqual(session.spent, 0.0)
 
@@ -792,6 +811,98 @@ class EhrServerTests(unittest.TestCase):
             self.assertTrue(items[2]["ordered"])
             self.assertFalse(items[3]["ordered"])
             self.assertEqual(session.purchase_round, 2)
+
+            # Unknown / empty / trailing-space targets bill Gatekeeper default 5.0 each (no stripping)
+            unk = session.call("order_test", {"targets": ["bogus_lab", "", "tA "]})
+            self.assertEqual(session.spent, 75.0)
+            self.assertEqual(unk["remaining"], 53.0)
+            self.assertEqual(session.purchase_round, 3)
+            self.assertIn("bogus_lab", session.unavailable_results)
+            self.assertNotIn("", session.unavailable_results)
+
+    def test_budget_exhaustion_disables_further_order_test_and_replay_uses_test_kind(self) -> None:
+        """Exact 100% budget spend must end further purchase rounds (matching gated.py gk.spent >= budget)."""
+        doc = {
+            "case_id": "CEFCFF36438",
+            "T": 100,
+            "language": "en",
+            "budget": 100.0,
+            "max_rounds": 6,
+            "max_calls": 20,
+            "menu": [
+                {"target": "tA", "kind": "advanced_lab", "cost": 20.0},
+                {"target": "tC", "kind": "imaging", "cost": 80.0},
+            ],
+            "purchasable_results": {
+                "tA": {"points": [{"ts": 10, "value": 1}], "rendered_result": {"target": "tA", "ordered": True}},
+                "tC": {"points": [{"ts": 10, "value": 3}], "rendered_result": {"target": "tC", "ordered": True}},
+            },
+            "sp": {"case_id": "CEFCFF36438", "user_profile": {}, "longitudinal_data": {}},
+            "rendered_question": "Evaluate patient.",
+        }
+        session, fake_modules = self._make_mock_session(doc)
+        fake_i18n = types.ModuleType("haenv.i18n")
+        fake_i18n.text = types.ModuleType("haenv.i18n.text")
+        fake_i18n.text.text_of = lambda key: key
+        fake_i18n.runtime = types.ModuleType("haenv.i18n.runtime")
+        fake_i18n.runtime.runtime_text = lambda x: x
+        fake_targets = types.ModuleType("haenv.interaction.query.targets")
+        fake_targets.canonical_target = lambda t, gc: t
+        fake_targets.target_id = lambda t: t
+        fake_qg = types.ModuleType("haenv.interaction.query.gated")
+        fake_qg._specs = lambda store, gc, can_order: (
+            [types.SimpleNamespace(neutral=lambda: {"name": "order_test"})] if can_order else []
+        )
+        fake_ql = types.ModuleType("haenv.interaction.query.loop")
+        fake_ql.FORCE_FINAL = "FINAL"
+        fake_qs = types.ModuleType("haenv.interaction.query.solver")
+        fake_qs.QUERY_SYSTEM = "SYS"
+        fake_solvers = types.ModuleType("haenv.runtime.solvers")
+        fake_solvers._to_output = lambda d, p: types.SimpleNamespace(_raw=d, _raw_text="")
+        fake_ksolver = types.ModuleType("haenv_kernel.solver")
+        fake_ksolver._extract_json = json.loads
+
+        patched = {
+            **fake_modules,
+            "haenv.i18n": fake_i18n,
+            "haenv.i18n.text": fake_i18n.text,
+            "haenv.i18n.runtime": fake_i18n.runtime,
+            "haenv.interaction.query.targets": fake_targets,
+            "haenv.interaction.query.gated": fake_qg,
+            "haenv.interaction.query.loop": fake_ql,
+            "haenv.interaction.query.solver": fake_qs,
+            "haenv.runtime": types.ModuleType("haenv.runtime"),
+            "haenv.runtime.solvers": fake_solvers,
+            "haenv_kernel": types.ModuleType("haenv_kernel"),
+            "haenv_kernel.solver": fake_ksolver,
+        }
+        with mock.patch.dict(sys.modules, patched):
+            self.assertEqual([t["name"] for t in session.tool_specs_payload()["tools"]], ["order_test"])
+            res = session.call("order_test", {"targets": ["tA", "tC"]})
+            self.assertEqual(session.spent, 100.0)
+            self.assertEqual(res["remaining"], 0.0)
+            self.assertTrue(session.budget_exhausted)
+            self.assertEqual(session.tool_specs_payload()["tools"], [])
+
+            # Further single or batched order_test calls must be rejected without modifying purchase_groups
+            after_single = session.call("order_test", {"target": "tA"})
+            after_batch = session.call("order_test", {"targets": ["bogus"]})
+            self.assertIn("error", after_single)
+            self.assertIn("error", after_batch)
+            self.assertEqual(session.spent, 100.0)
+            self.assertEqual(session.purchase_groups, [["tA", "tC"]])
+
+            # _ReplaySolver must use fallback kind "test" when item is absent from gc["menu"]
+            replay = self.server._ReplaySolver([["tA", "bogus"]], '{"ok": true}')
+            replay.gated_context = {"menu": [{"target": "tA", "kind": "advanced_lab"}]}
+            out = replay.solve(object())
+            self.assertEqual(
+                json.loads(out._raw_text)["queries"],
+                [
+                    {"kind": "advanced_lab", "target": "tA"},
+                    {"kind": "test", "target": "bogus"},
+                ],
+            )
 
 
 class EhrUrlFallbackAndParityValidationTests(unittest.TestCase):
@@ -957,6 +1068,63 @@ class EhrUrlFallbackAndParityValidationTests(unittest.TestCase):
                 self.assertEqual(
                     posted,
                     [("order_test", ["tA"]), ("order_test", {"target": "tA", "note": "x"})],
+                )
+
+                # Mixed-turn sequential max_calls test: max_calls=2 with [get_menu, order_test(tA), get_notes, order_test(tB)]
+                # must execute get_menu (1) and order_test(tA) (2), and reject get_notes & order_test(tB) locally!
+                posted.clear()
+                mixed_turns = iter(
+                    [
+                        {
+                            "choices": [
+                                {
+                                    "message": {
+                                        "content": "",
+                                        "tool_calls": [
+                                            {"id": "m1", "function": {"name": "get_menu", "arguments": "{}"}},
+                                            {"id": "m2", "function": {"name": "order_test", "arguments": '{"target":"tA"}'}},
+                                            {"id": "m3", "function": {"name": "get_notes", "arguments": "{}"}},
+                                            {"id": "m4", "function": {"name": "order_test", "arguments": '{"target":"tB"}'}},
+                                        ],
+                                    }
+                                }
+                            ],
+                            "usage": {"prompt_tokens": 1, "completion_tokens": 1},
+                        },
+                        {
+                            "choices": [{"message": {"content": '{"final": true}', "tool_calls": []}}],
+                            "usage": {"prompt_tokens": 1, "completion_tokens": 1},
+                        },
+                    ]
+                )
+
+                async def _fake_get_cap2(env, path):
+                    return {
+                        "system": "SYS",
+                        "question": "Q",
+                        "force_final": "FINAL",
+                        "max_rounds": 4,
+                        "max_calls": 2,
+                        "tools": [{"name": "get_menu"}, {"name": "get_notes"}, {"name": "order_test"}],
+                    }
+
+                async def _fake_post_ok(env, name, args):
+                    posted.append((name, args))
+                    return {"ok": True}
+
+                with (
+                    mock.patch.object(agent, "_resolve_endpoint", return_value=("http://x", "k", "m")),
+                    mock.patch.object(agent, "_ehr_get", side_effect=_fake_get_cap2),
+                    mock.patch.object(agent, "_ehr_post_tool", side_effect=_fake_post_ok),
+                    mock.patch.object(agent, "_write_answer", side_effect=_fake_write),
+                    mock.patch.object(agent, "_chat", side_effect=lambda *a, **kw: next(mixed_turns)),
+                ):
+                    ctx2 = types.SimpleNamespace(n_input_tokens=0, n_output_tokens=0)
+                    asyncio.run(agent.run("Q", object(), ctx2))
+
+                self.assertEqual(
+                    posted,
+                    [("get_menu", {}), ("order_test", {"target": "tA"})],
                 )
 
 

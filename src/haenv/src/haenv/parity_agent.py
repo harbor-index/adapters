@@ -285,11 +285,11 @@ class HAEnvParityAgent(BaseAgent):
                 final_answer = content
                 break
 
-            # Mirror upstream solve_gated_round: batch only valid order_test calls
-            # (exact {"target": str} dict when order_test is offered) into a single
-            # purchase round; malformed/extra-arg calls go to /tool so the model can retry.
+            # Mirror upstream solve_gated_round: enforce max_calls sequentially in turn order
+            # and batch only valid order_test calls (exact {"target": str} dict when order_test
+            # is offered) into a single purchase round; malformed/extra-arg calls go to /tool.
             offered_names = {str(t.get("name") or "") for t in tools}
-            non_orders: list[tuple[str, str, Any]] = []
+            non_orders: list[tuple[str, str, Any, bool]] = []
             orders: list[tuple[str, str]] = []
             for idx, tc in enumerate(tool_calls):
                 cid = str(tc.get("id") or f"call_{round_idx}_{idx}")
@@ -309,18 +309,24 @@ class HAEnvParityAgent(BaseAgent):
                 if (
                     fname == "order_test"
                     and "order_test" in offered_names
-                    and n_calls + len(orders) < max_calls
+                    and n_calls < max_calls
                     and isinstance(parsed_args, dict)
                     and isinstance(parsed_args.get("target"), str)
                     and set(parsed_args) == {"target"}
                 ):
+                    n_calls += 1
                     orders.append((cid, parsed_args["target"]))
+                elif n_calls >= max_calls:
+                    non_orders.append((cid, fname, parsed_args, True))
                 else:
-                    non_orders.append((cid, fname, parsed_args))
+                    n_calls += 1
+                    non_orders.append((cid, fname, parsed_args, False))
 
-            for cid, fname, parsed_args in non_orders:
-                n_calls += 1
-                result = await self._ehr_post_tool(environment, fname, parsed_args)
+            for cid, fname, parsed_args, over_limit in non_orders:
+                if over_limit:
+                    result = {"error": "Tool call budget exhausted"}
+                else:
+                    result = await self._ehr_post_tool(environment, fname, parsed_args)
                 messages.append(
                     {
                         "role": "tool",
@@ -331,7 +337,6 @@ class HAEnvParityAgent(BaseAgent):
                 )
 
             if orders:
-                n_calls += len(orders)
                 if len(orders) == 1:
                     cid, target = orders[0]
                     res = await self._ehr_post_tool(environment, "order_test", {"target": target})
