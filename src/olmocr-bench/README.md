@@ -329,7 +329,8 @@ Scores of agents are not directly comparable with the published olmOCR-Bench row
 - Original benchmark: https://github.com/allenai/olmocr (`olmocr/bench/`), dataset https://huggingface.co/datasets/allenai/olmOCR-bench
 - Parity fork: https://github.com/him1411/olmocr/tree/harbor-parity (the runner is in `harbor_parity/`)
 - Adapter PR: https://github.com/harbor-index/adapters/pull/3
-- Dataset PR, parity results PR: not opened yet
+- Dataset PR: https://huggingface.co/datasets/harborframework/harbor-datasets/discussions/76 (Hugging Face mirror of harbor-datasets, because the dataset is about 840 MB; `datasets/olmocr-bench` and the parity subset `datasets/olmocr-bench-parity`)
+- Parity results PR: to follow
 
 ## Notes & Caveats
 
