@@ -1,0 +1,41 @@
+[
+  {
+    "adapter_name": "mbabench-2-0",
+    "adapter_builders": [
+      "ayush1298 (munotayush6@kgpian.iitkgp.ac.in)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "full",
+        "size": 101,
+        "harness": "agent",
+        "supported_agents": [
+          "claude-code",
+          "codex"
+        ],
+        "adaptable": true,
+        "notes": "101 public tasks (HF namkoong-lab/MBABench-2.0, dataset v1.1). Upstream runs agents through four surfaces (GUI chat products, Excel add-ins, raw-API CLI agents, coding agents in Docker); this adapter reproduces the coding-agent surface (Claude Code / Codex, prompt template v13), the only one that maps onto Harbor's CLI agents. CLI versions are pinned per sandbox image upstream (e.g. Claude Code 2.1.251 / 2.1.280, Codex 0.150.1 / 0.155.1)."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "full",
+        "adapted_benchmark_size": 101,
+        "parity_benchmark_size": 10,
+        "parity_sampling_rate": 0.099,
+        "registry_benchmark_size": 101,
+        "added_agents": [
+          "None"
+        ],
+        "parity_matching_agents": [
+          "claude-code@2.1.251+deepseek-v4-1-flash-261017"
+        ],
+        "parity_unmatching_agents": [
+          "None"
+        ],
+        "parity_costs": "$7.50",
+        "notes": "Parity on the 10-task `--split parity` subset with Claude Code 2.1.251 + DeepSeek V4.1 Flash (via the app.ppapi.ai gateway), 3 runs per side, metric Accuracy (answer check, MBABENCH_GRADING=accuracy): original 0.6861 ± 0.0230, Harbor 0.7257 ± 0.0342; run ranges overlap. Original run 2 and Harbor run 1 average 9 of 10 tasks (one interrupted task 78 attempt left out of each). Accuracy is the default reward. The LLM-judged MBABench Score (MBABENCH_GRADING=judge, openai/gpt-5.6-sol) is optional and has no parity evidence because of its cost (~$3.6 per grading). Task 99 has a 48 GB verifier (measured grading peak 36.9 GB). Task 84's golden cannot be graded by upstream's answer check (it runs out of memory even at 128 GB), so its oracle passes only through the hash short-circuit."
+      }
+    ]
+  }
+]
