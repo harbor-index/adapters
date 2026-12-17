@@ -256,12 +256,18 @@ class HAEnvParityAgent(BaseAgent):
         total_output_tokens = 0
 
         for round_idx in range(max_rounds + 1):
+            latest_specs = await self._ehr_get(environment, "/specs")
+            if latest_specs.get("budget_exhausted"):
+                # Match upstream run_gated (if gk.spent >= budget: break): once a purchase round
+                # exhausts 100% of the budget without an answer, the episode ends immediately.
+                final_answer = ""
+                break
+
             is_final = round_idx >= max_rounds or n_calls >= max_calls
             if is_final:
                 messages.append({"role": "user", "content": force_final})
                 tools: list[dict[str, Any]] = []
             else:
-                latest_specs = await self._ehr_get(environment, "/specs")
                 tools = list(latest_specs.get("tools") or [])
 
             resp = await asyncio.to_thread(
@@ -288,7 +294,7 @@ class HAEnvParityAgent(BaseAgent):
             messages.append(assistant_entry)
 
             if is_final:
-                final_answer = "" if tool_calls else content
+                final_answer = json.dumps({"query_stop": "unanswered"}) if tool_calls else content
                 break
 
             if not tool_calls:

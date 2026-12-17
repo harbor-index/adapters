@@ -29,11 +29,16 @@ from haenv.adapter import (  # noqa: E402
 
 
 def _load_module(name: str, path: Path) -> types.ModuleType:
-    spec = importlib.util.spec_from_file_location(name, path)
-    assert spec is not None and spec.loader is not None
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    return mod
+    prev = sys.dont_write_bytecode
+    sys.dont_write_bytecode = True
+    try:
+        spec = importlib.util.spec_from_file_location(name, path)
+        assert spec is not None and spec.loader is not None
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+    finally:
+        sys.dont_write_bytecode = prev
 
 
 def _make_synthetic_pool() -> list[dict]:
@@ -412,6 +417,40 @@ class VerifyFailClosedTests(unittest.TestCase):
             self.assertEqual(rc, 0)
             self.assertEqual(reward_path.read_text(encoding="utf-8").strip(), "0.0")
             mock_open.assert_not_called()
+
+    def test_verify_rejects_directory_and_oversized_answer_with_zero_reward(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            dir_answer = root / "answer_dir"
+            dir_answer.mkdir()
+            reward_path = root / "reward.txt"
+            details_path = root / "details.json"
+
+            with (
+                mock.patch.object(self.verify, "ANSWER_PATH", dir_answer),
+                mock.patch.object(self.verify, "REWARD_PATH", reward_path),
+                mock.patch.object(self.verify, "DETAILS_PATH", details_path),
+                mock.patch.object(self.verify.urllib.request, "urlopen") as mock_open,
+            ):
+                rc = self.verify.main()
+            self.assertEqual(rc, 0)
+            self.assertEqual(reward_path.read_text(encoding="utf-8").strip(), "0.0")
+            mock_open.assert_not_called()
+
+            big_answer = root / "big_answer.json"
+            big_answer.write_bytes(b"x" * 128)
+            reward_path.write_text("1.0\n", encoding="utf-8")
+            with (
+                mock.patch.object(self.verify, "ANSWER_PATH", big_answer),
+                mock.patch.object(self.verify, "MAX_ANSWER_BYTES", 64),
+                mock.patch.object(self.verify, "REWARD_PATH", reward_path),
+                mock.patch.object(self.verify, "DETAILS_PATH", details_path),
+                mock.patch.object(self.verify.urllib.request, "urlopen") as mock_open2,
+            ):
+                rc2 = self.verify.main()
+            self.assertEqual(rc2, 0)
+            self.assertEqual(reward_path.read_text(encoding="utf-8").strip(), "0.0")
+            mock_open2.assert_not_called()
 
 
 class EhrCliTests(unittest.TestCase):
@@ -1325,6 +1364,61 @@ class EhrUrlFallbackAndParityValidationTests(unittest.TestCase):
                     posted,
                     [("get_menu", {}), ("order_test", {"target": "tA"})],
                 )
+
+                # FORCE_FINAL tool_call violation must write UNANSWERED ('{"query_stop": "unanswered"}'),
+                # and budget_exhausted=True on /specs must break immediately with "" (0 extra chat calls).
+                written_answers: list[str] = []
+
+                async def _capture_ans(env, text):
+                    written_answers.append(text)
+
+                final_violation_turns = iter(
+                    [
+                        {
+                            "choices": [
+                                {
+                                    "message": {
+                                        "content": '{"ignored": true}',
+                                        "tool_calls": [
+                                            {"id": "f1", "function": {"name": "get_menu", "arguments": "{}"}},
+                                        ],
+                                    }
+                                }
+                            ],
+                            "usage": {"prompt_tokens": 1, "completion_tokens": 1},
+                        }
+                    ]
+                )
+                agent_zero_rounds = pa_mod.HAEnvParityAgent(logs_dir=Path(tmp), model_name="m", max_rounds=0)
+                with (
+                    mock.patch.object(agent_zero_rounds, "_resolve_endpoint", return_value=("http://x", "k", "m")),
+                    mock.patch.object(agent_zero_rounds, "_ehr_get", side_effect=_fake_get_cap2),
+                    mock.patch.object(agent_zero_rounds, "_write_answer", side_effect=_capture_ans),
+                    mock.patch.object(agent_zero_rounds, "_chat", side_effect=lambda *a, **kw: next(final_violation_turns)),
+                ):
+                    asyncio.run(agent_zero_rounds.run("Q", object(), types.SimpleNamespace(n_input_tokens=0, n_output_tokens=0)))
+                self.assertEqual(json.loads(written_answers[-1]), {"query_stop": "unanswered"})
+
+                async def _exhausted_specs(env, path):
+                    return {
+                        "system": "SYS",
+                        "question": "Q",
+                        "force_final": "FINAL",
+                        "max_rounds": 4,
+                        "max_calls": 10,
+                        "budget_exhausted": True,
+                        "tools": [],
+                    }
+
+                with (
+                    mock.patch.object(agent, "_resolve_endpoint", return_value=("http://x", "k", "m")),
+                    mock.patch.object(agent, "_ehr_get", side_effect=_exhausted_specs),
+                    mock.patch.object(agent, "_write_answer", side_effect=_capture_ans),
+                    mock.patch.object(agent, "_chat") as mock_chat_exhausted,
+                ):
+                    asyncio.run(agent.run("Q", object(), types.SimpleNamespace(n_input_tokens=0, n_output_tokens=0)))
+                self.assertEqual(written_answers[-1], "")
+                mock_chat_exhausted.assert_not_called()
 
 
 if __name__ == "__main__":
