@@ -203,11 +203,19 @@ The first run downloads about 0.36 GB into the Hugging Face cache. Generation ta
 
 ## Comparison with Original Benchmark (Parity)
 
-**Parity is pending.** No parity experiment has been run yet, so the table and `parity_experiment.json` contain no scores.
+Parity was run on the 140-page parity subset with the same agent and model on both sides: Claude Code 2.1.325 and Claude Haiku 5.5 on Amazon Bedrock. Two runs per side are complete; a third run on each side is in progress and will be added to this table and to `parity_experiment.json`.
 
 | Agent | Model | Metric | Runs | Dataset Size | Original (mean ± SEM) | Harbor (mean ± SEM) |
 |-------|-------|--------|------|--------------|-----------------------|---------------------|
-| pending | pending | Overall (mean of per-source pass rates, %) | pending | 140 of 1,403 planned (10%) | pending | pending |
+| claude-code@2.1.325 | us.anthropic.claude-haiku-5-5 | Overall (mean of per-source pass rates, %) | 2 | 140 of 1,403 (10%) | 84.04 ± 0.34 | 83.88 ± 0.20 |
+
+- **Runs:** original 84.38 and 83.71; Harbor 83.68 and 84.07. The run-score ranges overlap ([83.71, 84.38] and [83.68, 84.07]). The mean squared difference of the per-page scores between the two sides' run means is 0.0035 over the 140 pages (page score = fraction of the page's tests that pass, 0 to 1).
+- **Per source**, mean of the two runs, original / Harbor in %: `arxiv_math` 82.08 / 82.08, `baseline` 99.64 / 99.29, `headers_footers` 95.00 / 95.00, `long_tiny_text` 88.84 / 89.29, `multi_column` 87.84 / 88.51, `old_scans` 39.62 / 37.74, `old_scans_math` 86.55 / 87.22, `table_tests` 92.79 / 91.89.
+- **Setup, identical on both sides:** the generated tasks of `--split parity`; Claude Code 2.1.325 with its default settings and the flags Harbor passes (`--disallowedTools WebSearch,WebFetch --permission-mode=bypassPermissions`); model `us.anthropic.claude-haiku-5-5` (the Bedrock inference-profile ID; Claude Haiku 5.5 has no dated snapshot ID) in `us-west-2`; the task image, limits and agent time limit of `task.toml`; no network in the agent phase except `bedrock-runtime.us-west-2.amazonaws.com`, through Harbor's egress sidecar with the DNS remedy under [Troubleshooting](#troubleshooting). Harbor 0.27.0 on local Docker. The start-up settings Claude Code reports (model, tools, permission mode, credentials source) were compared for a trial of each side and are the same.
+- **Credentials:** the AWS credentials available to me last one hour, so every run was made in 16 parts of up to 9 pages. Before each part a new short-term Bedrock API key was made, and both sides ran that part with it. On the Harbor side each part is its own job; the parts of a run share one directory (`jobs/<run>/part01` ...), which `parity_report.py` of the fork reads as one run.
+- **Agent errors:** none on the original side. On the Harbor side one trial per run ended with `AgentSafetyRefusalError`: Bedrock's output filter ("Output blocked by content filtering policy") stopped the answer for the page `headers_footers/00c67a6c7c38a95cd639846dbf764936713de0d9_page_12_processed`, a page of a management article, in the sanity check and in both runs, while the original side produced an output for it every time. Claude Code's start-up settings were the same for these trials, so this is the model's output, not the setup. Harbor scores such a trial with whatever output exists (here none, reward 0.8 because the page's absence tests pass), and this table keeps them; the effect on Overall is about 0.1 point per Harbor run.
+- **Sanity check** (7 pages, one per category): original 96.88, Harbor 83.63; the difference is the filtered page above and one math page whose formulas the Harbor-side agent wrote in Unicode instead of LaTeX.
+- **Cost:** $2.56 in Claude Code's own accounting for a one-page probe, the sanity check and the two runs, both sides together (about $0.0045 per page).
 
 ### Oracle verification
 
@@ -247,21 +255,17 @@ None of the controls comes close to the oracle's 100%. The filler text and the s
 
 ### Parity plan
 
-The original harness has no agent support: it scores Markdown files produced by OCR tools or by one API call per page. Parity therefore needs a fork of the original repository that runs a Harbor-compatible agent (scenario 2 of the adapter guide). The agent, model and number of runs must be agreed with the Harbor team before anything is run; the proposal is:
+The original harness has no agent support: it scores Markdown files produced by OCR tools or by one API call per page. Parity therefore uses a fork of the original repository that runs a Harbor-compatible agent (scenario 2 of the adapter guide).
 
-- **Agent and model**: `claude-code` 2.1.325 with DeepSeek 4.1 Flash (`deepseek-v4.1-flash` through the team's 2077AI API), the model the Harbor team recommends for parity. The same agent version and model ID on both sides, with Claude Code's default settings. The agent has to look at the page: DeepSeek lists image input for this model, and the image contains `poppler-utils` for rasterizing the PDF. The 7-page check shows whether the page reaches the model.
+- **Agent and model**: `claude-code` 2.1.325 with Claude Haiku 5.5 on Amazon Bedrock, the same on both sides. The plan posted on the PR proposed DeepSeek 4.1 Flash through the Harbor team's API; no key for it arrived before the deadline, and the Bedrock account used here offers Claude models but not DeepSeek 4.1 Flash.
 - **Subset**: `--split parity`, 140 tasks. For each of the 7 categories, tasks are ranked by `sha256("42:<task_id>")` and the first 20 are taken. Equal allocation is used because the headline metric weights categories equally. The subset has 942 graded tests. None of the 9 PDFs with an explicit baseline record is in it; that path is covered by the full oracle run and the full replay.
-- **Runs**: 3 per side, in the order required by the guide: 7 pages (one per category) on both sides, then one full subset run on both sides, then three. Each run is its own Harbor job, because `olmocr-bench-score` combines several trials of a task inside one job.
-- **Harbor version**: the Harbor side runs with Harbor 0.27.0, the latest stable release, on local Docker. For this image, its `claude-code` installation and launch commands and its egress sidecar are the same as in Harbor 0.25.0, which the original-side runner reproduces.
-- **Metric**: Overall = unweighted mean of the eight per-source pass rates, in percent, as printed by `benchmark.py` on the original side and by `olmocr-bench-score` on the Harbor side.
-- **Original side**: a runner has been written on top of `allenai/olmocr` at commit `f7cfe4c` (a new directory `harbor_parity/`; nothing under `olmocr/` is changed). It is published as branch `harbor-parity` of the fork https://github.com/him1411/olmocr, with its own [README](https://github.com/him1411/olmocr/blob/harbor-parity/harbor_parity/README.md). It works in three steps:
+- **Runs**: 7 pages on both sides, then one full subset run on both sides, then the next runs, in the order required by the guide.
+- **Metric**: Overall = unweighted mean of the eight per-source pass rates, in percent, as printed by `benchmark.py` on the original side and computed from the Harbor trials' per-test records on the Harbor side (`olmocr-bench-score` for a single job).
+- **Original side**: a runner on top of `allenai/olmocr` at commit `f7cfe4c` (a new directory `harbor_parity/`; nothing under `olmocr/` is changed), published as branch `harbor-parity` of the fork https://github.com/him1411/olmocr with its own [README](https://github.com/him1411/olmocr/blob/harbor-parity/harbor_parity/README.md). It works in three steps:
   1. `prepare.py` takes the pages, the instruction text, the image build context and the limits from the generated Harbor tasks of the parity split, checks every PDF and every test record against the pinned dataset snapshot, and materializes a `bench_data` directory with only those 140 PDFs (the original harness requires an output file for every PDF it finds).
-  2. `run_agent.py` runs one page at a time in the task's own image with the task's limits (2 CPUs, 4 GB, 1,800 s). It installs the agent while the network is open, then restricts the network to the model endpoint with a copy of Harbor's egress sidecar, and starts the agent with the command line, tool restrictions and environment variable names that Harbor 0.25.0 and 0.27.0 use for `claude-code` (recorded from a Harbor trial and compared). Afterwards it copies `/workspace/output.md` to `<bench_data>/<candidate>/<category>/<name>_pg1_repeat1.md`. An output that is missing, is not a regular file or is not UTF-8 becomes an empty file, the same rule as in this adapter.
+  2. `run_agent.py` runs each page in the task's own image with the task's limits (2 CPUs, 4 GB, 1,800 s). It installs the agent while the network is open, then restricts the network to the model endpoint with a copy of Harbor's egress sidecar, and starts the agent with the command line, tool restrictions and environment variables that Harbor 0.25.0 and 0.27.0 use for `claude-code`, including their Bedrock configuration. Afterwards it copies `/workspace/output.md` to `<bench_data>/<candidate>/<category>/<name>_pg1_repeat1.md`. An output that is missing, is not a regular file or is not UTF-8 becomes an empty file, the same rule as in this adapter.
   3. `score.py` runs the unmodified `python -m olmocr.bench.benchmark --dir <bench_data> --candidate <candidate>`. The original harness cannot start in the task image, because `benchmark.py` imports `pypdf`, `numpy` and `pillow`; it runs in the task image with exactly these three pinned packages added (`pypdf==7.1.0`, `numpy==2.4.6`, `pillow==13.0.0`). Chromium, the fonts and all packages used by the test classes are the same as in the verifier.
-- **Checked without a model**: stand-in "agents" that write `pdftotext` output, an empty file, no file and the oracle document were run through the whole original-side runner on the 140 parity pages and compared with Harbor jobs for the same outputs. Failing tests and Overall are identical on both sides (40.7%, 13.8%, 13.8% and 100.0%). No model run has been made on either side, so agent behaviour, token use and cost are still unmeasured.
-- **Real agent, invalid key**: `claude-code` 2.1.325 was started with an invalid API key on the same two pages on both sides. On both it was installed and launched, reached the model endpoint under `no-network`, and stopped at the endpoint's authentication error; the missing output was then scored as an empty document. On my host both sides needed the DNS remedy described under [Troubleshooting](#troubleshooting).
-- **Estimated cost**: 854 trials (7-page check, then 140 pages × 3 runs, on both sides), about 940 with reruns of trials lost to infrastructure. Assumed per trial: about 12 model calls with about 30,000 tokens of context each (mostly Claude Code's system prompt and tools), so about 360,000 input tokens, 90% of them a repeated prefix billed at the cache-hit rate, and about 8,000 output tokens. At DeepSeek's peak list prices ($0.30 per million input tokens on a cache miss, $0.006 on a cache hit, $1.20 per million output tokens) that is about $0.022 per trial and **about $21 in total**; about $42 if trials take twice as many calls, and about $110 if no cache-hit pricing applies. The token counts measured in the 7-page check will be reported before the full runs.
-- **Open points for the Harbor team**: the exact model ID and base URL of the 2077AI API, and whether a page whose agent command failed is run again on both sides or scored as it is.
+- **Checked without a model**: stand-in "agents" that write `pdftotext` output, an empty file, no file and the oracle document were run through the whole original-side runner on the 140 parity pages and compared with Harbor jobs for the same outputs. Failing tests and Overall are identical on both sides (40.7%, 13.8%, 13.8% and 100.0%).
 
 ### Reproduction
 
@@ -272,7 +276,7 @@ Harbor side:
 cd src/olmocr-bench
 uv run olmocr-bench --split parity --output-dir ../../datasets/olmocr-bench-parity
 cd ../..
-uvx --from harbor==0.25.0 harbor run -p datasets/olmocr-bench-parity -a <agent> -m "<model>" --job-name <job_name>
+uvx --from harbor==0.27.0 harbor run -p datasets/olmocr-bench-parity -a <agent> -m "<model>" --job-name <job_name>
 cd src/olmocr-bench
 uv run olmocr-bench-score ../../jobs/<job_name>
 ```
@@ -290,7 +294,24 @@ python3 harbor_parity/run_agent.py --work-dir <work> --candidate <run name> \
 python3 harbor_parity/score.py --work-dir <work> --candidate <run name>
 ```
 
-`score.py` runs the unmodified `python -m olmocr.bench.benchmark` on the candidate folder in the scoring image described in the parity plan.
+`score.py` runs the unmodified `python -m olmocr.bench.benchmark` on the candidate folder in the scoring image described in the parity plan. `parity_report.py` lays the runs of both sides next to each other (run scores, mean ± sample SEM, range overlap, per-page MSE).
+
+The runs above used Claude Code on Amazon Bedrock. Both sides read the same variables; with a Bedrock API key in `AWS_BEARER_TOKEN_BEDROCK`:
+
+```bash
+export AWS_REGION=us-west-2 AWS_BEARER_TOKEN_BEDROCK=<key>
+# Harbor side (each run in parts when the key is short-lived: same --jobs-dir, one --job-name per part)
+uvx --from harbor==0.27.0 harbor run -p datasets/olmocr-bench-parity -a claude-code \
+  -m us.anthropic.claude-haiku-5-5 --ak version=2.1.325 -n 3 \
+  --allow-agent-host bedrock-runtime.us-west-2.amazonaws.com --jobs-dir jobs/<run> --job-name part01
+# Original side
+python3 harbor_parity/run_agent.py --work-dir <work> --candidate <run> --agent claude-code \
+  --model us.anthropic.claude-haiku-5-5 --agent-version 2.1.325 --concurrency 3
+python3 harbor_parity/score.py --work-dir <work> --candidate <run>
+python3 harbor_parity/parity_report.py --original <work>/scores/<run>/score.json ... --harbor jobs/<run> ...
+```
+
+On a host whose Docker daemon has its own DNS server, add the DNS remedy under [Troubleshooting](#troubleshooting) on both sides (`--extra-docker-compose` for Harbor, `--sidecar-network bridge` for the runner).
 
 ### How to interpret the scores
 

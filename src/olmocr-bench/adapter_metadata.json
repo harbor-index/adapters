@@ -26,10 +26,14 @@
         "added_agents": [
           "None"
         ],
-        "parity_matching_agents": [],
-        "parity_unmatching_agents": [],
-        "parity_costs": null,
-        "notes": "PARITY PENDING: no parity experiment has been run, so parity_matching_agents and parity_unmatching_agents are intentionally empty and parity_costs is null. parity_benchmark_size is the planned subset (--split parity: 20 PDFs per category, 140 tasks); registry_benchmark_size is the planned full registration, the dataset is not registered yet. Task reward is the fraction of a PDF's tests that pass; the original Overall score (mean of per-source pass rates) is recomputed with olmocr-bench-score. Scoring runs in a separate verifier container and the agent phase has no network access other than the model endpoint. Oracle outputs are synthesized from the unit tests because the benchmark has no reference transcriptions."
+        "parity_matching_agents": [
+          "claude-code@2.1.325+us.anthropic.claude-haiku-5-5"
+        ],
+        "parity_unmatching_agents": [
+          "None"
+        ],
+        "parity_costs": "$2.56",
+        "notes": "Parity on the 140-task subset (--split parity: 20 PDFs per category) with claude-code@2.1.325 and Claude Haiku 5.5 on Amazon Bedrock, two runs per side so far (a third is in progress); the run-score ranges overlap. registry_benchmark_size is the planned full registration; the dataset is not registered yet. Task reward is the fraction of a PDF's tests that pass; the original Overall score (mean of per-source pass rates) is recomputed with olmocr-bench-score. Scoring runs in a separate verifier container and the agent phase has no network access other than the model endpoint. Oracle outputs are synthesized from the unit tests because the benchmark has no reference transcriptions."
       }
     ]
   }
