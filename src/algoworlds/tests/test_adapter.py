@@ -6,6 +6,7 @@ Generation tests need an AlgoWorlds checkout at the pinned commit; set
 
 from __future__ import annotations
 
+import importlib.util
 import itertools
 import json
 import os
@@ -13,6 +14,7 @@ import re
 import subprocess
 import sys
 import tomllib
+import types
 from pathlib import Path
 
 import pytest
@@ -322,3 +324,41 @@ def test_graded_trial_writes_its_reward(tmp_path: Path, snapshot: dict, reward: 
     metrics = json.loads((logs / "reward.json").read_text())
     assert metrics["reward"] == metrics["exact_optimality"] == reward
     assert metrics["submitted"] == int(snapshot["submitted"])
+
+
+def _score_original_run(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, results: list[tuple[str, int]]) -> dict:
+    """Score a fake upstream run with parity/score_original.py (upstream's scorer stubbed)."""
+    upstream = types.ModuleType("algoworlds")
+    upstream.score_decision = lambda world_id, decision: decision["optimal"]
+    monkeypatch.setitem(sys.modules, "algoworlds", upstream)
+    spec = importlib.util.spec_from_file_location("score_original", ADAPTER_ROOT / "parity/score_original.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    expected = ALL_WORLD_IDS[:3]
+    (tmp_path / "worlds").mkdir()
+    (tmp_path / "run.json").write_text(json.dumps({"algorithmic_world_ids": expected}))
+    for index, (world_id, optimal) in enumerate(results):
+        result = {"algorithmic_world_id": world_id, "status": "completed", "final_decision": {"optimal": optimal}}
+        (tmp_path / "worlds" / f"{index:03d}.json").write_text(json.dumps(result))
+    return module.score_run(tmp_path)
+
+
+def test_original_scorer_accepts_one_result_per_world(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    score = _score_original_run(tmp_path, monkeypatch, [(w, 1) for w in ALL_WORLD_IDS[:3]])
+    assert score["status"] == "completed"
+    assert score["exact_optimal_count"] == 3
+
+
+@pytest.mark.parametrize(
+    ("extra", "field"),
+    [((ALL_WORLD_IDS[0], 0), "duplicate_worlds"), ((ALL_WORLD_IDS[5], 1), "unexpected_worlds")],
+    ids=["repeated-world-opposite-outcome", "unselected-world"],
+)
+def test_original_scorer_rejects_repeated_or_unselected_worlds(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, extra: tuple[str, int], field: str
+) -> None:
+    # Full coverage plus one more file must not pass: for a repeated world the
+    # last file would otherwise silently decide that world's outcome.
+    score = _score_original_run(tmp_path, monkeypatch, [(w, 1) for w in ALL_WORLD_IDS[:3]] + [extra])
+    assert score["status"] == "invalid"
+    assert score[field] == [extra[0]]

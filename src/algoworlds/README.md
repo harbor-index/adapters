@@ -181,7 +181,7 @@ To show that the tasks work with an off-the-shelf agent and not only with the pa
 - The model was reached through the aiand gateway's Anthropic Messages endpoint (`ANTHROPIC_BASE_URL=https://api.aiand.com`, host added with `extra_allowed_hosts`), with the default 3600 s agent timeout; the full configuration is [`run_algoworlds_claude_code.yaml`](run_algoworlds_claude_code.yaml).
 - Unsolved worlds: `authorization-planning` L2, `migration-portfolio` L2 and L4, `sequential-matching` L4, `series-portfolio` L1, `transit-routing` L2.
 - Sixteen trials failed during agent setup (package downloads broke when the host went to sleep) before any model call; they were rerun and the failed attempts archived.
-- Harbor 0.25.0. All 36 trials ran the same task build as the parity runs (matching task checksums). That build predates the current verifier, which differs only in writing no reward when the world result snapshot is missing; see the "Parity runs" note. This one-sided result is kept out of `parity_experiment.json`, which holds only paired original/Harbor experiments. Raw trials: [`claude_code/`](https://huggingface.co/datasets/zren0825/algoworlds-parity-experiments/tree/c79a3bac4b5334b17396f689738c4ac5b58f75f6/adapters/algoworlds/claude_code) in the parity bundle.
+- Harbor 0.25.0. All 36 trials ran the same task build as the parity runs (matching task checksums). That build predates the current verifier, which differs only in writing no reward when the world result snapshot is missing; see the "Parity runs" note. This one-sided result is kept out of `parity_experiment.json`, which holds only paired original/Harbor experiments. Raw trials: [`claude_code/`](https://huggingface.co/datasets/zren0825/algoworlds-parity-experiments/tree/a59be9de0e04937a82832f4a1a66f659d1dfd97f/adapters/algoworlds/claude_code) in the parity bundle.
 
 ```bash
 export ANTHROPIC_API_KEY=... ANTHROPIC_BASE_URL=https://api.aiand.com
@@ -192,8 +192,8 @@ harbor run -c src/algoworlds/run_algoworlds_claude_code.yaml --job-name algoworl
 
 - Adapter PR: [harbor-index/adapters#65](https://github.com/harbor-index/adapters/pull/65)
 - Dataset PR: [harbor-framework/harbor-datasets#364](https://github.com/harbor-framework/harbor-datasets/pull/364)
-- Parity upload: [harborframework/parity-experiments#358](https://huggingface.co/datasets/harborframework/parity-experiments/discussions/358). That repository is over Hugging Face's limit of 1,000,000 files per repository and rejects new files (HTTP 422), so the full bundle (parity runs on both sides, Claude Code, oracle) is hosted at a [pinned revision of zren0825/algoworlds-parity-experiments](https://huggingface.co/datasets/zren0825/algoworlds-parity-experiments/tree/c79a3bac4b5334b17396f689738c4ac5b58f75f6/adapters/algoworlds) and linked from #358.
-- Oracle on the current task build (216/216, 0 errors): [`oracle/oracle-216-final`](https://huggingface.co/datasets/zren0825/algoworlds-parity-experiments/tree/df12a814811d4dc43aa92cbad3150425a2a3458e/adapters/algoworlds/oracle/oracle-216-final) in the same repository.
+- Parity upload: [harborframework/parity-experiments#358](https://huggingface.co/datasets/harborframework/parity-experiments/discussions/358). That repository is over Hugging Face's limit of 1,000,000 files per repository and rejects new files (HTTP 422), so the full bundle (parity runs on both sides, Claude Code, oracle) is hosted at a [pinned revision of zren0825/algoworlds-parity-experiments](https://huggingface.co/datasets/zren0825/algoworlds-parity-experiments/tree/a59be9de0e04937a82832f4a1a66f659d1dfd97f/adapters/algoworlds) and linked from #358.
+- Oracle on the current task build (216/216, 0 errors): [`oracle/oracle-216-final`](https://huggingface.co/datasets/zren0825/algoworlds-parity-experiments/tree/a59be9de0e04937a82832f4a1a66f659d1dfd97f/adapters/algoworlds/oracle/oracle-216-final) in the same repository.
 
 ### Reproduction
 
