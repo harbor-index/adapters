@@ -164,8 +164,13 @@ so the attribution is not established; see "CPU conclusion" and "Monitor flags" 
   full dataset keeps upstream's 30 minutes, which no reported run used.
 - **Agent timeouts.** When an agent times out, Harbor 0.27.0 stops only its own client, so the
   agent's processes keep running until the main container is stopped, after `/workspace` and
-  `/logs/agent` are exported. The original-side runner removes the container first. Of the 17
-  Harbor CPU runs that hit the limit, one agent (run 2, `iclr2024-18660-4`) wrote its answer
+  `/logs/agent` are exported. The original-side runner removes the container first. A collect
+  hook in `task.toml` now kills those processes before the export. In a test task whose oracle
+  leaves a foreground, a `setsid` and an orphaned writer running past the timeout, all three
+  kept writing without the hook on Docker and two of three on a Daytona CPU sandbox; with the
+  hook all three stopped and the export was complete on both. Writes between the deadline and
+  the hook, which runs right after it, can still land. The parity runs predate the hook. Of the
+  17 Harbor CPU runs that hit the limit, one agent (run 2, `iclr2024-18660-4`) wrote its answer
   file 0.8 s after the deadline, by its session log, and was then judged incorrect, so no score
   changed; the other 16 logged nothing after the deadline. Writes by background processes cannot
   be checked from the kept outputs.
@@ -397,7 +402,9 @@ Then compare both sides with `harbor_parity/collect_results.py --task-ids <task 
 
 ## Installation / Prerequisites
 
-- Docker, or a Harbor cloud environment.
+- Docker, or a Harbor cloud environment. On Apple Silicon, run Harbor with
+  `DOCKER_DEFAULT_PLATFORM=linux/amd64`: the verifier image's pinned conda packages are x86-64
+  only, so it does not build for arm64.
 - Harbor: `uv tool install harbor`.
 - `cd src/exp-bench && uv sync`.
 - Judge credentials: `DEEPSEEK_API_KEY` for the default judge, or `EXP_BENCH_JUDGE_MODEL` with
