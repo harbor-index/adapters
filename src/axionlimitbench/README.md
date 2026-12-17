@@ -21,7 +21,7 @@ The reference agent is one headless Claude Code session per paper. On the benchm
 
 ## Adapter Features
 
-- One Harbor task per included paper. Task names come from the arXiv identifier: `2208-07293`, `hep-ph-0307284`
+- One Harbor task per included paper. Task names come from the arXiv identifier: `2208-07293`, `hep-ph-0611223`
 - Grades with the benchmark's own `scorer` package, copied unchanged into each task's verifier
 - Grades in a separate verifier container. The agent's container holds the paper and a Python environment, and nothing else from the benchmark
 - Fetches each paper at image build time from the public arXiv mirror, at a pinned version, and checks its SHA256. No PDF is stored in the task
@@ -104,7 +104,7 @@ Without `--repo-dir` the adapter clones the benchmark at the pinned commit into 
 
 ### Oracle
 
-The oracle writes the reference curve, in the canonical plane, to `/app/result.json`. The live oracle and control runs below predate the curve checksum checks. Each was run with Harbor 0.27.0 with the separate verifier, on local Docker (arm64).
+The oracle writes the reference curve, in the canonical plane, to `/app/result.json`. The full run and controls in this table used Harbor 0.27.0 on local Docker (arm64) with a separate verifier, before the verifier checked curve hashes.
 
 | Check | Tasks | Result |
 |-------|-------|--------|
@@ -116,7 +116,9 @@ The oracle writes the reference curve, in the canonical plane, to `/app/result.j
 | Wrong coupling type | 1 | reward 0: `no_comparable_gt` |
 | Abstention (`is_new_limit: false`, no points) | 1 | reward 0: `no_prediction` |
 
-**Verifier recheck at `7fc2c0c`.** All 279 freshly generated task packages matched [the dataset revision](https://github.com/jianghao-zhang/harbor-datasets/tree/4d2fe49f7b0870692f3ef3ab28e651b92df66e2e/datasets/axionlimitbench). I ran the updated scorer locally on all 279 reference answers, including `2503-14582` and the multi-curve `0807-2926`, and on all 174 saved parity predictions. All 453 local reports matched the previous local reports byte for byte. The macOS and archived Linux reports differ in the last digit of the tolerance constant, with no outcome changes. I also ran the shell entry point on `0807-2926`. A valid answer scored 1 and missing, malformed and symlinked answers scored 0. Removing or truncating either reference curve produced no reward. These were local replays and entry-point checks. I did not rerun the Docker oracle or no-op jobs after the change.
+**Verifier recheck at `7fc2c0c`.** All 279 freshly generated task packages matched [the dataset revision](https://github.com/jianghao-zhang/harbor-datasets/tree/4d2fe49f7b0870692f3ef3ab28e651b92df66e2e/datasets/axionlimitbench). I ran the updated scorer locally on all 279 reference answers, including `2503-14582` and the multi-curve `0807-2926`, and on all 174 saved parity predictions. All 453 local reports matched the previous local reports byte for byte. The macOS and archived Linux reports differ in the last digit of the tolerance constant, with no outcome changes. I also ran the shell entry point on `0807-2926`. A valid answer scored 1 and missing, malformed and symlinked answers scored 0. Removing or truncating either reference curve produced no reward. These were local replays and entry-point checks.
+
+**Docker recheck with curve checksums (2026-12-17).** I ran Harbor 0.27.0 on local Docker (arm64) with the separate verifier from [adapter revision `0d9bf3a`](https://github.com/jianghao-zhang/harbor-index-adapters/tree/0d9bf3a8143b3f0ac7a7dd8e6a0df3b2fbc131f3/src/axionlimitbench). On both `0807-2926` (two reference curves) and `2503-14582` (224,124 vertices), the oracle scored 1 and `nop` scored 0 for a missing result file. All four trials finished without exceptions or retries. Their package digests match the dataset manifest at `4d2fe49`. Both oracle report hashes match the original run. See the [four trial records](validation/docker_recheck.csv).
 
 [Per-paper oracle results](validation/oracle.csv) include the trial names and SHA-256 hashes of the verifier reports. The original run before filtering took 54 minutes for 288 tasks at four trials at a time, plus 22 minutes for `2503-14582`, whose reference has 224,124 vertices.
 
