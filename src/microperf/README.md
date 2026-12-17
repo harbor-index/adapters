@@ -51,7 +51,17 @@ machine-parsed; do not add, rename, reorder or remove top-level sections).
 - TODO: dockerd fails to start (privileged), port conflicts, image pull rate limits, BUILD_ERROR in metrics.json.
 
 ## Citation
-- TODO: BibTeX of arXiv:2610.29695.
+```bibtex
+@misc{zhang2026benchmarkingcodingagentssystemlevel,
+      title={Benchmarking Coding Agents for System-Level Performance Optimization},
+      author={Yanze Zhang and Maggie Yongqi Guan and Shudong Liu and Qi Hao and Kanye Ye Wang and Meng Qu and Xiaobo Zhou},
+      year={2026},
+      eprint={2610.29695},
+      archivePrefix={arXiv},
+      primaryClass={cs.SE},
+      url={https://arxiv.org/abs/2610.29695},
+}
+```
 
 ## Authors & Contributions
 - TODO: your name/email; credit upstream authors.
