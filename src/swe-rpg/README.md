@@ -109,7 +109,7 @@ Without `--data-file` the adapter downloads `data/benchmark.jsonl` from the pinn
 
 ### Oracle
 
-Harbor 0.27.0 ran the developer patches on Modal (Linux amd64) with agent networking disabled and the separate verifier. The [manifest](https://github.com/jianghao-zhang/harbor-datasets/blob/swe-rpg/datasets/swe-rpg/dataset.toml) matches the tasks produced by [the hardened generator](https://github.com/jianghao-zhang/harbor-index-adapters/tree/swe-rpg-adapter/src/swe-rpg). Each retained result has the current task checksum and package digest. Earlier runs on superseded templates do not count.
+Harbor 0.27.0 ran the developer patches on Modal (Linux amd64) with agent networking disabled and the separate verifier. The [manifest](https://github.com/jianghao-zhang/harbor-datasets/blob/09a8b8a88fc935f8083461eb2fc95e72315a5036/datasets/swe-rpg/dataset.toml) matches the tasks produced by [the hardened generator](https://github.com/jianghao-zhang/harbor-index-adapters/tree/e8da09ed890f2848b03d497c0d874f40944f5743/src/swe-rpg). Each retained result has the current task checksum and package digest. Earlier runs on superseded templates do not count.
 
 | Live check | Tasks | Result |
 |---|---:|---|
