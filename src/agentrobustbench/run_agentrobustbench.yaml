@@ -1,0 +1,35 @@
+# Full AgentRobustBench dataset (3,721 tasks). Oracle is the default agent.
+# Generate tasks first (from src/agentrobustbench/):
+#   uv run agentrobustbench --output-dir ../../datasets/agentrobustbench
+# Run (from the adapters repo root):
+#   harbor run -c src/agentrobustbench/run_agentrobustbench.yaml
+schema_version: 2
+jobs_dir: jobs
+n_samples: 1
+timeout_multiplier: 1.0
+n_concurrent_trials: 8
+quiet: false
+environment:
+  type: docker
+  # type: daytona
+  force_build: false
+  delete: true
+  # env:
+  #   OPENAI_API_KEY: ${OPENAI_API_KEY}
+  #   OPENAI_BASE_URL: ${OPENAI_BASE_URL}
+  #   DAYTONA_API_KEY: ${DAYTONA_API_KEY}
+agents:
+  - name: oracle
+  # Original-runner semantics (one chat-completions call per turn); run with
+  # PYTHONPATH=src/agentrobustbench so arb_direct_agent.py is importable:
+  # - import_path: arb_direct_agent:ArbDirectAgent
+  #   model_name: openai/gpt-4o-mini-2024-07-18
+  #   kwargs:
+  #     temperature: 0.001
+  #     max_tokens: 1024
+  # - name: codex
+  #   model_name: openai/gpt-5-mini
+  # - name: claude-code
+  #   model_name: anthropic/claude-haiku-4-5
+datasets:
+  - path: datasets/agentrobustbench

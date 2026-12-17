@@ -1,0 +1,20 @@
+[project]
+name = "harbor-agentrobustbench-adapter"
+version = "0.1.0"
+description = "Harbor adapter for AgentRobustBench, a tool-use robustness benchmark (3,721 cases across 22 perturbation types)"
+readme = "README.md"
+authors = [
+    { name = "Will", email = "willchow66@gmail.com" }
+]
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+agentrobustbench = "agentrobustbench.main:main"
+
+[build-system]
+requires = ["uv_build>=0.13.13,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "agentrobustbench"
