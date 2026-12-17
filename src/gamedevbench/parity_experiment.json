@@ -1,0 +1,40 @@
+[
+  {
+    "adapter_name": "gamedevbench",
+    "agent": "codex@0.171.0",
+    "model": "gpt-6.1-sol",
+    "date": "2026-12-17",
+    "adapted_benchmark_size": 333,
+    "parity_benchmark_size": 30,
+    "number_of_runs": 3,
+    "notes": "Fixed 30/333 sample (--split parity). Both runners used Codex 0.171.0, gpt-6.1-sol, xhigh, Godot 4.4.1, 600s agent timeout, 1320s Harbor verifier timeout, concurrency 3, web search and multi-agent disabled, supports_websockets = false, Docker + ModelRouter, under a symmetric outcome-independent transport-retry rule (max 2 retries on confirmed non-timeout exit-code-1 gateway failures only; timeouts and clean 0s never retried). Original used upstream Codex runner with live original_case_alias.py (attempt-1: 23/30, 23/30, 24/30; merged: 23/30, 23/30, 24/30; 70/90, 1 retry on Run 1 task_0229 which scored 0). Harbor 0.28.0 used unmodified public task Dockerfiles with .venv/bin on login/non-login PATH and agent build-time --import under default Docker Seccomp=2 (23/30, 21/30, 23/30; 67/90, 0 retries, 0 errors, 0 PIL misses). Per-task results & configs: https://huggingface.co/datasets/TianshiXu/gamedevbench-parity-experiments/tree/ace2da05578b16685ed9668ee0da116af39dcff1/adapters/gamedevbench/parity/public-docker-aligned-2026-12-17.",
+    "original_parity_repo": "https://github.com/waynchi/gamedevbench/tree/54589a477d6c1a15255707a861db6b01126797aa",
+    "adapter_pr": [
+      "https://github.com/harbor-index/adapters/pull/14"
+    ],
+    "dataset_pr": [
+      "https://github.com/harbor-framework/harbor-datasets/pull/319"
+    ],
+    "parity_pr": [
+      "https://huggingface.co/datasets/harborframework/parity-experiments/discussions/323"
+    ],
+    "metrics": [
+      {
+        "benchmark_name": "GameDevBench",
+        "metric": "pass@1",
+        "original": "77.7778 ± 1.1111",
+        "harbor": "74.4444 ± 2.2222",
+        "original_runs": [
+          76.66666666666667,
+          76.66666666666667,
+          80.0
+        ],
+        "harbor_runs": [
+          76.66666666666667,
+          70.0,
+          76.66666666666667
+        ]
+      }
+    ]
+  }
+]

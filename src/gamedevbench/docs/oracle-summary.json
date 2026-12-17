@@ -1,0 +1,134 @@
+{
+  "benchmark": "waynchi/gamedevbench",
+  "upstream_revision": "54589a477d6c1a15255707a861db6b01126797aa",
+  "harbor_version": "0.28.0",
+  "godot_version": "4.4.1.stable.official.49a5bc7b6",
+  "evaluation_id": "gdb-harbor-aligned-20261217",
+  "base_image_recipe": "published Dockerfiles (unmodified public template; .venv/bin on PATH + agent build-time --import)",
+  "confinement": "harbor-separate-container",
+  "protected_dir_mode": "01775",
+  "host_only_security_option": null,
+  "tasks": 333,
+  "completed": 333,
+  "passed": 333,
+  "execution_errors": 0,
+  "mean_reward": 1.0,
+  "reward_counts": {
+    "1.0": 333
+  },
+  "complete_unique_coverage": true,
+  "matching_formal_test_hashes": 333,
+  "formal_invariants_match_count": 333,
+  "default_seccomp_active_count": 333,
+  "model_parity_performed": true,
+  "upstream_reference_fix_pr": "https://github.com/waynchi/gamedevbench/pull/16",
+  "upstream_fix_status": "open; not merged",
+  "result_sha256": "18b90d0566fd6f4600e87fa01fb1b5f517c17237640c4a0898339dd2f06916d8",
+  "trial_archive_sha256": "8307c279905a0de911e3e81547e1ba6267b61ff4e89372d6415f1255a693926c",
+  "controls_archive_sha256": "7e74c105fd99b05021c58e58837ff47cea35ab7bba0d176ff5b05fdb62538bdd",
+  "agent_setup_smokes": {
+    "codex": {
+      "setup_finished_at": "2026-12-17T07:52:22.703321Z",
+      "execution_started_at": "2026-12-17T07:52:22.703570Z",
+      "exception_type": "AgentAuthenticationError"
+    },
+    "claude": {
+      "setup_finished_at": "2026-12-17T07:53:10.912181Z",
+      "execution_started_at": "2026-12-17T07:53:10.912438Z",
+      "exception_type": "AgentAuthenticationError"
+    }
+  },
+  "agent_live_e2e_smoke": {
+    "tasks": [
+      "task_0006",
+      "task_0030",
+      "task_0172"
+    ],
+    "passed": 3,
+    "pil_miss_count": 0,
+    "import_diff_count": 0,
+    "task_0006_sample": {
+      "agent": "codex@0.171.0",
+      "model": "gpt-6.1-sol",
+      "reasoning_effort": "xhigh",
+      "setup_started_at": "2026-12-17T07:38:37.939228Z",
+      "setup_finished_at": "2026-12-17T07:38:51.746141Z",
+      "execution_started_at": "2026-12-17T07:38:51.746406Z",
+      "execution_finished_at": "2026-12-17T07:40:06.769735Z",
+      "verifier_finished_at": "2026-12-17T07:40:40.382556Z",
+      "exception_type": null,
+      "reward": 1.0,
+      "passed": true,
+      "confinement": "harbor-separate-container",
+      "default_seccomp": true,
+      "protected_dir_mode": "01775",
+      "formal_invariants_match": true,
+      "formal_test_hashes_match": true,
+      "endpoint_note": "Responses gateway via --allow-agent-host (hostname redacted in public archive)"
+    },
+    "task_0172_pil_verified": {
+      "reward": 1.0,
+      "passed": true,
+      "pil_used": true,
+      "pil_miss": false,
+      "import_diff": false,
+      "formal_invariants_match": true
+    }
+  },
+  "verifier_controls": {
+    "oracle_headless_reward": 1.0,
+    "oracle_display_task_0030_reward": 1.0,
+    "unmodified_starter_reward": 0.0,
+    "unreadable_official_test": "RewardFileNotFoundError",
+    "reserved_dir_collision_rejected": {
+      "reward": 0.0,
+      "passed": false,
+      "exception_type": null,
+      "submission_rejection": "Reserved verifier path collides with non-file entry: task_config.json"
+    },
+    "tamper_and_spoof_rejected": {
+      "reward": 0.0,
+      "passed": false,
+      "submission_rejection": "Validation output did not contain a single unambiguous pass.",
+      "reward_open_blocked": true,
+      "tests_read_blocked": true,
+      "unlink_test_blocked": true,
+      "rename_scripts_blocked": true,
+      "formal_invariants_match": true
+    }
+  },
+  "parity_summary": {
+    "eval_id": "gdb-parity30-aligned-20261217",
+    "date": "2026-12-17",
+    "agent": "codex@0.171.0",
+    "model": "gpt-6.1-sol",
+    "reasoning_effort": "xhigh",
+    "concurrency": 3,
+    "retry_policy": "symmetric_outcome_independent_max2_transport_exit",
+    "parity_tasks": 30,
+    "runs_per_side": 3,
+    "original_attempt1_counts": [
+      23,
+      23,
+      24
+    ],
+    "original_counts": [
+      23,
+      23,
+      24
+    ],
+    "harbor_counts": [
+      23,
+      21,
+      23
+    ],
+    "original_pass_at_1": "77.7778 \u00b1 1.1111",
+    "harbor_pass_at_1": "74.4444 \u00b1 2.2222",
+    "harbor_retries": 0,
+    "original_retries": 1,
+    "harbor_pil_miss_count": 0,
+    "parity_evidence_url": "https://huggingface.co/datasets/TianshiXu/gamedevbench-parity-experiments/tree/ace2da05578b16685ed9668ee0da116af39dcff1/adapters/gamedevbench/parity/public-docker-aligned-2026-12-17"
+  },
+  "evidence_revision": "ace2da05578b16685ed9668ee0da116af39dcff1",
+  "oracle_evidence_url": "https://huggingface.co/datasets/TianshiXu/gamedevbench-parity-experiments/tree/ace2da05578b16685ed9668ee0da116af39dcff1/adapters/gamedevbench/oracle/public-docker-aligned-2026-12-17"
+}
