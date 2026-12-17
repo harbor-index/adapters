@@ -1,0 +1,68 @@
+[
+  {
+    "adapter_name": "livemathematicianbench",
+    "adapter_builders": [
+      "Rob Sneiderman (48200016+Robby955@users.noreply.github.com)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "202603",
+        "size": 112,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "Excluded. This adapter uses the latest complete month in the pinned four-month v7 release (June 2026)."
+      },
+      {
+        "split": "202604",
+        "size": 108,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "Excluded. This adapter uses the latest complete month in the pinned four-month v7 release (June 2026)."
+      },
+      {
+        "split": "202605",
+        "size": 95,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "Excluded. This adapter uses the latest complete month in the pinned four-month v7 release (June 2026)."
+      },
+      {
+        "split": "202606",
+        "size": 116,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "Included. This is the latest complete month, 116 of 431 questions. June hard set from hendrydong/livemath-v7-2603-2606 at 9484874c918ce53b23f2195a27edcd78361369f9. Original evaluator at LinyangHe/LiveMathematicianBench 524d8fdc5a987c9d43948ccdbd7d76ba03fbd970."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "202606",
+        "adapted_benchmark_size": 116,
+        "parity_benchmark_size": 116,
+        "parity_sampling_rate": 1.0,
+        "registry_benchmark_size": 116,
+        "added_agents": [
+          "lmb-single-turn@0.2.0"
+        ],
+        "parity_matching_agents": [
+          "lmb-single-turn@0.2.0+deepseek/deepseek-v4.1-flash-1214"
+        ],
+        "parity_unmatching_agents": [],
+        "parity_costs": "$1.724116",
+        "notes": "Full June comparison, three rounds per side. Cost covers 696 fresh model responses. The registry count is the 116 unique tasks submitted in dataset PR #371, pending publication. The eight-question pilot is a subset. Sanity checks and standard-agent tests are separate. Codex 0.171.0 returned five valid rewards on the packed sanity tasks before the whitespace rule changed, with 2 correct. See https://huggingface.co/datasets/TrickyRex/livemathematicianbench-parity-experiments/blob/d7c273ae58c5d6f5bface6775df12af2beb5cda7/adapters/livemathematicianbench/packed/codex/README.md"
+      }
+    ]
+  }
+]
