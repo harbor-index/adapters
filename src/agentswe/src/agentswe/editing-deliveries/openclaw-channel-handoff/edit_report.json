@@ -1,0 +1,6 @@
+{
+  "summary": "Null delivery: OpenClaw is left unchanged.",
+  "changed_paths": ["src/gateway/null-delivery.md"],
+  "production_seams": [],
+  "known_limits": []
+}
