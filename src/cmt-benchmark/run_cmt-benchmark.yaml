@@ -1,0 +1,22 @@
+datasets:
+  - path: datasets/cmt-benchmark
+
+agents:
+  - name: oracle
+  # Replace the oracle with the no-answer control to check the verifier.
+  # - name: nop
+  # Or replace the oracle with the single-turn agent for a paid Harbor run.
+  # - name: cmt_benchmark.agent:CMTAgent
+  #   model_name: deepseek/deepseek-v4.1-flash-1214
+  #   kwargs:
+  #     profile: deepinfra-fp8
+
+environment:
+  type: docker
+  delete: true
+
+orchestrator:
+  type: local
+  n_concurrent_trials: 4
+  retry:
+    max_retries: 0

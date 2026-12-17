@@ -1,0 +1,40 @@
+[
+  {
+    "adapter_name": "cmt-benchmark",
+    "agent": "cmt-single-turn@0.1.0",
+    "model": "deepseek/deepseek-v4.1-flash-1214",
+    "date": "2026-12-16",
+    "adapted_benchmark_size": 50,
+    "parity_benchmark_size": 50,
+    "number_of_runs": 3,
+    "notes": "All 50 v2.1.0 tasks, three independent rounds per side after five sanity calls each. Harbor 0.28.0 at 3fec2719c2e0e4270e55d771df5898557eeba9c0. The original side used the pinned query_openai_async payloads. Both sides used the same OpenRouter client with DeepInfra FP8 only, no fallback, no tools, one turn, default sampling, 65,536 maximum output tokens and a 600 s HTTP timeout. All 150 request pairs matched. Each side had 12 unparsed answers. Harbor also had two output-limit cases with no final answer. All count as misses under automated scoring, pending maintainer confirmation. Both graders agreed on 298 submitted answers. Interrupted transports without answers were recovered with identical requests. Round two reused five recovered Harbor answers and one output-limit receipt for offline grading. Scores and sample SEM use percentage points. The shared HF repository is over capacity. Public results and reproduction scripts at https://huggingface.co/datasets/TrickyRex/cmt-benchmark-parity-experiments/tree/42d2bca58349c1169b06e45bd1e0c3e1c069effa/adapters/cmt-benchmark. The paired calls used adapter a800f61 and dataset 1cc8228. The updated verifier reproduced all 310 statuses and rewards offline. See https://huggingface.co/datasets/TrickyRex/cmt-benchmark-parity-experiments/blob/42d2bca58349c1169b06e45bd1e0c3e1c069effa/adapters/cmt-benchmark/revision/fidelity/REPLAY.md. The archive fix changes only reference filenames and the verifier Dockerfile. The scoring code and all 50 reference contents match dataset 7dc1f28. See https://huggingface.co/datasets/TrickyRex/cmt-benchmark-parity-experiments/blob/42d2bca58349c1169b06e45bd1e0c3e1c069effa/adapters/cmt-benchmark/packed/cache/README.md",
+    "original_parity_repo": "https://github.com/Robby955/cmt_benchmark_data/tree/257c77daaa66bd3e8286bd67820c91d206d72505/harbor-parity",
+    "adapter_pr": [
+      "https://github.com/harbor-index/adapters/pull/110"
+    ],
+    "dataset_pr": [
+      "https://github.com/harbor-framework/harbor-datasets/pull/375"
+    ],
+    "parity_pr": [
+      "https://huggingface.co/datasets/harborframework/parity-experiments/discussions/372"
+    ],
+    "metrics": [
+      {
+        "benchmark_name": "CMT-Benchmark v2.1.0",
+        "metric": "accuracy (%)",
+        "original": "52.0000 ± 1.1547",
+        "original_runs": [
+          50.0,
+          52.0,
+          54.0
+        ],
+        "harbor": "49.3333 ± 1.7638",
+        "harbor_runs": [
+          46.0,
+          50.0,
+          52.0
+        ]
+      }
+    ]
+  }
+]
