@@ -85,19 +85,26 @@ class GroupScores:
 
 
 def _is_trial_dir(path: Path) -> bool:
-    return (
-        path.is_dir()
-        and (path / "config.json").is_file()
-        and (path / "trial.log").exists()
-    )
+    """A Harbor trial directory, as Harbor writes it (config.json and trial.log) or as
+    archived with only its result and verifier records."""
+    if not path.is_dir():
+        return False
+    if (path / "config.json").is_file() and (path / "trial.log").exists():
+        return True
+    return (path / "result.json").is_file() and (path / "verifier").is_dir()
 
 
 def _is_job_dir(path: Path) -> bool:
+    """A Harbor job directory: its own config.json and at least one trial directory.
+
+    lock.json is not required, so that archived copies of jobs (for example the
+    uploaded parity artifacts) are recognised too.
+    """
     return (
         path.is_dir()
         and (path / "config.json").is_file()
-        and (path / "lock.json").is_file()
         and not _is_trial_dir(path)
+        and any(_is_trial_dir(child) for child in path.iterdir())
     )
 
 
