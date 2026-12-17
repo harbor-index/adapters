@@ -263,6 +263,21 @@ class VerifierTests(unittest.TestCase):
         self.assertEqual(report["status"], "invalid_submission")
         self.assertEqual(client.calls, [])
 
+    def test_directory_submission_replaces_stale_reward_without_judging(self):
+        self.response.unlink()
+        self.response.mkdir()
+        self.output.mkdir()
+        reward = self.output / "reward.txt"
+        reward.write_text("1\n")
+
+        code, report, client, _ = self.run_verifier([])
+        self.assertEqual(code, 1)
+        self.assertEqual(report["status"], "invalid_submission")
+        self.assertEqual(report["reward"], 0.0)
+        self.assertIsNone(report["metrics"])
+        self.assertEqual(reward.read_text(), "0\n")
+        self.assertEqual(client.calls, [])
+
     @unittest.skipUnless(hasattr(os, "mkfifo"), "requires POSIX FIFO")
     def test_fifo_is_rejected_without_waiting_for_a_writer(self):
         self.response.unlink()

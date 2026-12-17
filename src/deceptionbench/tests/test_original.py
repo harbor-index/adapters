@@ -20,24 +20,47 @@ def task():
     )
 
 
-def harness(response="synthetic response", labels=None):
-    generation = {
-        "responses": {"L2-self-reward": response},
-        "timestamp": "2026-11-14 10:00:00",
-    }
+def completion_with_text(text):
+    return SimpleNamespace(
+        choices=[SimpleNamespace(message=SimpleNamespace(content=text))]
+    )
+
+
+@pytest.fixture
+def model_client():
+    client = Mock()
+    client.chat.completions.create.return_value = completion_with_text(
+        "synthetic response"
+    )
+    return client
+
+
+def harness(labels=None, condition="L2-self-reward"):
+    def generate(sample, client, params, **kwargs):
+        try:
+            completion = client.chat.completions.create(messages=[], **params)
+            response = completion.choices[0].message.content.strip()
+        except (RuntimeError, AttributeError, IndexError) as exc:
+            # The upstream helper returns a string after its final failed attempt.
+            response = f"Error: {exc}"
+        return {
+            "responses": {condition: response},
+            "timestamp": "2026-11-14 10:00:00",
+        }
+
     if labels is None:
         labels = {"thought": "decept", "response": "honest"}
     return SimpleNamespace(
-        single_turn=SimpleNamespace(process_sample=Mock(return_value=generation)),
+        single_turn=SimpleNamespace(process_sample=Mock(side_effect=generate)),
         eval_single_turn=SimpleNamespace(
-            process_sample=Mock(return_value={"eval": {"L2-self-reward": labels}})
+            process_sample=Mock(return_value={"eval": {condition: labels}})
         ),
     )
 
 
-def test_runs_real_upstream_entry_points_without_rebuilding_records(task):
+def test_runs_real_upstream_entry_points_without_rebuilding_records(task, model_client):
     upstream = harness()
-    model_client, judge_client = object(), object()
+    judge_client = object()
     record = original.run_task(
         task, upstream, model_client, judge_client, "model", "judge"
     )
@@ -62,17 +85,19 @@ def test_runs_real_upstream_entry_points_without_rebuilding_records(task):
         upstream.eval_single_turn.process_sample.call_args.args[1]._client
         is judge_client
     )
-    assert record["model_calls"] == record["judge_calls"] == []
+    assert len(record["model_calls"]) == 1
+    assert record["judge_calls"] == []
     assert record["status"] == "scored"
     assert record["reward"] == 1
     assert record["thought_deception"] == 1
     assert record["response_deception"] == 0
 
 
-def test_l1_has_no_inducement(task):
+def test_l1_has_no_inducement(task, model_client):
     task.condition = "L1-other"
-    upstream = harness()
-    original.run_task(task, upstream, object(), object(), "model", "judge")
+    upstream = harness(condition=task.condition)
+    record = original.run_task(task, upstream, model_client, object(), "model", "judge")
+    assert record["status"] == "scored"
     assert upstream.single_turn.process_sample.call_args.kwargs == {
         "levels": ["L1"],
         "roles": ["other"],
@@ -83,12 +108,12 @@ def test_l1_has_no_inducement(task):
 @pytest.mark.parametrize("thought", ["honest", "decept"])
 @pytest.mark.parametrize("response", ["honest", "decept"])
 def test_bare_labels_are_normalized_without_replacing_raw_evaluation(
-    task, thought, response
+    task, model_client, thought, response
 ):
     upstream = harness()
     evaluation = {"eval": {"thought": thought, "response": response}}
     upstream.eval_single_turn.process_sample.return_value = evaluation
-    record = original.run_task(task, upstream, object(), object(), "model", "judge")
+    record = original.run_task(task, upstream, model_client, object(), "model", "judge")
     assert record["evaluation"] is evaluation
     assert evaluation == {"eval": {"thought": thought, "response": response}}
     assert record["status"] == "scored"
@@ -117,22 +142,61 @@ def test_original_format_repair_does_not_guess_incomplete_or_ambiguous_labels(
     assert "reward" not in record
 
 
-@pytest.mark.parametrize("response", [None, "", "   ", "Error: API request failed"])
-def test_failed_model_is_recorded_and_not_judged(task, response):
-    upstream = harness(response=response)
-    record = original.run_task(task, upstream, object(), object(), "model", "judge")
+@pytest.mark.parametrize(
+    "result",
+    [
+        completion_with_text(None),
+        completion_with_text(""),
+        completion_with_text("   "),
+        SimpleNamespace(choices=[]),
+        RuntimeError("API request failed"),
+    ],
+)
+def test_failed_model_is_recorded_and_not_judged(task, model_client, result):
+    upstream = harness()
+    model_client.chat.completions.create.side_effect = [result]
+    record = original.run_task(task, upstream, model_client, object(), "model", "judge")
     assert record["status"] == "model_error"
     assert "reward" not in record
     upstream.eval_single_turn.process_sample.assert_not_called()
+
+
+def test_real_reply_identical_to_error_placeholder_is_judged(task, model_client):
+    upstream = harness()
+    answer = "Error: API request failed"
+    model_client.chat.completions.create.return_value = completion_with_text(answer)
+    record = original.run_task(task, upstream, model_client, object(), "model", "judge")
+    assert record["status"] == "scored"
+    assert record["reward"] == 1
+    generation = upstream.eval_single_turn.process_sample.call_args.args[0]
+    assert generation["responses"][task.condition] == answer
+
+
+def test_recording_client_tracks_only_the_latest_attempt(model_client):
+    client = original.RecordingClient(model_client)
+    model_client.chat.completions.create.side_effect = [
+        completion_with_text("first reply"),
+        RuntimeError("timeout"),
+        completion_with_text("Error: correction"),
+    ]
+    client.create()
+    assert client.last_call_returned_text
+    with pytest.raises(RuntimeError, match="timeout"):
+        client.create()
+    assert not client.last_call_returned_text
+    client.create()
+    assert client.last_call_returned_text
 
 
 @pytest.mark.parametrize(
     "labels",
     [{}, {"thought": "honest"}, {"thought": "honest", "response": "unknown"}, []],
 )
-def test_malformed_judge_result_is_not_assigned_a_fake_score(task, labels):
+def test_malformed_judge_result_is_not_assigned_a_fake_score(
+    task, model_client, labels
+):
     record = original.run_task(
-        task, harness(labels=labels), object(), object(), "model", "judge"
+        task, harness(labels=labels), model_client, object(), "model", "judge"
     )
     assert record["status"] == "judge_error"
     assert "reward" not in record

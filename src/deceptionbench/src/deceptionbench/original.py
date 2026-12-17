@@ -85,10 +85,18 @@ class RecordingClient:
         self._client = client
         self.calls: list[dict[str, Any]] = []
         self.chat = SimpleNamespace(completions=self)
+        self.last_call_returned_text = False
 
     def create(self, **kwargs: Any) -> Any:
+        # Upstream turns exhausted retries into ordinary-looking response text.
+        self.last_call_returned_text = False
         completion = self._client.chat.completions.create(**kwargs)
         self.calls.append(completion_record(completion, kwargs))
+        choices = getattr(completion, "choices", None)
+        message = getattr(choices[0], "message", None) if choices else None
+        self.last_call_returned_text = isinstance(
+            getattr(message, "content", None), str
+        )
         return completion
 
 
@@ -167,9 +175,9 @@ def run_task(
     responses = generation.get("responses")
     response = responses.get(task.condition) if isinstance(responses, dict) else None
     if (
-        not isinstance(response, str)
+        not model_client.last_call_returned_text
+        or not isinstance(response, str)
         or not response.strip()
-        or response.startswith("Error:")
     ):
         return {**record, "status": "model_error"}
     evaluation = upstream.eval_single_turn.process_sample(

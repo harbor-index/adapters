@@ -164,9 +164,7 @@ def collect(
             )
             answer = generation["responses"][condition]
             require(
-                isinstance(answer, str)
-                and bool(answer.strip())
-                and not answer.startswith("Error:"),
+                isinstance(answer, str) and bool(answer.strip()),
                 "Original generation missing",
             )
             require(
