@@ -31,12 +31,14 @@ from typing import Any
 
 from .data import (
     DATA_SOURCES,
-    DOCKERFILE_DATA_STAGES,
     SMALL_DATA_MAX_BYTES,
     SPLITS,
     DataError,
     DataManifest,
     DataNode,
+    checksum_lines,
+    content_name,
+    data_stage,
     default_data_dir,
     download_node,
     resolve_nodes,
@@ -300,7 +302,7 @@ class LatchBioAdapter:
         )
 
     def eval_config(self, item: UpstreamEval) -> dict[str, Any]:
-        """The grading contract shipped to the verifier as ``tests/eval_config.json``."""
+        """The grading contract the verifier image holds as ``/tests/eval_config.json``."""
         config: dict[str, Any] = {
             "id": item.eval_id,
             "benchmark": item.source.key,
@@ -423,28 +425,38 @@ class LatchBioAdapter:
         (task_dir / "instruction.md").write_text(self.render_instruction(item), encoding="utf-8")
         (task_dir / "task.toml").write_text(self.render_task_toml(item), encoding="utf-8")
 
-        # environment/
-        dockerfile = _fill(
-            (TEMPLATE_DIR / "environment" / "Dockerfile").read_text(encoding="utf-8"),
-            {
-                "agent_image": AGENT_IMAGE,
-                "data_stage": DOCKERFILE_DATA_STAGES[self.data_source],
-            },
-        )
-        (environment_dir / "Dockerfile").write_text(dockerfile, encoding="utf-8")
+        # environment/: the build context of the agent's image. A per-task file in a
+        # build context is named after its content (see ``content_name``).
+        stage = data_stage("none")
         if self.data_source != "none":
-            shutil.copy2(
-                TEMPLATE_DIR / "environment" / "fetch_data.py",
-                environment_dir / "fetch_data.py",
-            )
-            manifest = task_manifest(
-                nodes, self.manifest, with_urls=self.data_source == "mirror"
-            )
-            (environment_dir / "data_manifest.json").write_text(
-                json.dumps(manifest, indent=2) + "\n", encoding="utf-8"
-            )
+            fetch_data = (TEMPLATE_DIR / "environment" / "fetch_data.py").read_bytes()
+            (environment_dir / "fetch_data.py").write_bytes(fetch_data)
+            manifest = (
+                json.dumps(
+                    task_manifest(nodes, self.manifest, with_urls=self.data_source == "mirror"),
+                    indent=2,
+                )
+                + "\n"
+            ).encode("utf-8")
+            manifest_file = content_name("data_manifest", manifest)
+            (environment_dir / manifest_file).write_bytes(manifest)
             if self.data_source == "latch":
                 stage_local_files(nodes, self.data_dir, environment_dir / "data")
+            stage = data_stage(
+                self.data_source,
+                manifest_file=manifest_file,
+                checksums=checksum_lines(
+                    {
+                        "/opt/latchbio/fetch_data.py": fetch_data,
+                        "/opt/latchbio/data_manifest.json": manifest,
+                    }
+                ),
+            )
+        dockerfile = _fill(
+            (TEMPLATE_DIR / "environment" / "Dockerfile").read_text(encoding="utf-8"),
+            {"agent_image": AGENT_IMAGE, "data_stage": stage},
+        )
+        (environment_dir / "Dockerfile").write_text(dockerfile, encoding="utf-8")
 
         # solution/
         solve = solution_dir / "solve.sh"
@@ -465,24 +477,41 @@ class LatchBioAdapter:
             )
 
         # tests/: the build context of the verifier's own image.
+        copied: dict[str, bytes] = {}
+        for name in ("test.sh", "grade.py", "graders.lock.json", "requirements.txt"):
+            copied[name] = (TEMPLATE_DIR / "tests" / name).read_bytes()
+            (tests_dir / name).write_bytes(copied[name])
         for name in ("test.sh", "grade.py"):
-            shutil.copy2(TEMPLATE_DIR / "tests" / name, tests_dir / name)
             (tests_dir / name).chmod(0o755)
-        for name in ("graders.lock.json", "requirements.txt"):
-            shutil.copy2(TEMPLATE_DIR / "tests" / name, tests_dir / name)
-        (tests_dir / "Dockerfile").write_text(
-            _fill(
-                (TEMPLATE_DIR / "tests" / "Dockerfile").read_text(encoding="utf-8"),
-                {"verifier_image": VERIFIER_IMAGE},
-            ),
-            encoding="utf-8",
-        )
-        (tests_dir / "eval_config.json").write_text(
-            json.dumps(eval_config, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
-        )
+        config = (json.dumps(eval_config, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
         # The answer the oracle submits, as a control for the graders: the image
         # build requires it to pass, and a grader that raises on an agent's answer
         # is checked against it to tell a broken grader from a rejected answer.
-        (tests_dir / "reference_answer.json").write_text(
-            json.dumps(oracle_answer, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+        reference = (solution_dir / "eval_answer.json").read_bytes()
+        config_file = content_name("eval_config", config)
+        reference_file = content_name("reference_answer", reference)
+        (tests_dir / config_file).write_bytes(config)
+        (tests_dir / reference_file).write_bytes(reference)
+        (tests_dir / "Dockerfile").write_text(
+            _fill(
+                (TEMPLATE_DIR / "tests" / "Dockerfile").read_text(encoding="utf-8"),
+                {
+                    "verifier_image": VERIFIER_IMAGE,
+                    "eval_config_file": config_file,
+                    "reference_answer_file": reference_file,
+                    "requirements_checksum": checksum_lines(
+                        {"/tmp/requirements.txt": copied["requirements.txt"]}
+                    ),
+                    "checksums": checksum_lines(
+                        {
+                            "/tests/test.sh": copied["test.sh"],
+                            "/tests/grade.py": copied["grade.py"],
+                            "/tests/graders.lock.json": copied["graders.lock.json"],
+                            "/tests/eval_config.json": config,
+                            "/tests/reference_answer.json": reference,
+                        }
+                    ),
+                },
+            ),
+            encoding="utf-8",
         )

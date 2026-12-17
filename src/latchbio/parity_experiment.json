@@ -17,7 +17,7 @@
     ],
     "parity_pr": [
       "https://huggingface.co/datasets/harborframework/parity-experiments/discussions/319",
-      "https://huggingface.co/datasets/yxjia/latchbio-harbor-parity/tree/ef246e6f27071afd10f8388e1ad3a34c6894b642/adapters/latchbio"
+      "https://huggingface.co/datasets/yxjia/latchbio-harbor-parity/tree/58eb5cc467a1f3611f566eaa05d6de093020cafe/adapters/latchbio"
     ],
     "metrics": [
       {

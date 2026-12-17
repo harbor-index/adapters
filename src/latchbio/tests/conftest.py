@@ -140,3 +140,10 @@ def patch_sources(monkeypatch: pytest.MonkeyPatch, fake_source: BenchmarkSource)
     monkeypatch.setattr(adapter_module, "BENCHMARKS", (fake_source,))
     monkeypatch.setattr(adapter_module, "BENCHMARKS_BY_KEY", {fake_source.key: fake_source})
     return fake_source
+
+
+def content_named(directory: Path, stem: str) -> Path:
+    """The one ``<stem>.<content hash>.json`` file of a generated build context."""
+    matches = sorted(directory.glob(f"{stem}.*.json"))
+    assert len(matches) == 1, f"{directory}: expected one {stem}.<hash>.json, found {matches}"
+    return matches[0]

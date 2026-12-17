@@ -12,7 +12,9 @@ import pytest
 
 from latchbio.adapter import TEMPLATE_DIR
 from latchbio.data import (
-    DOCKERFILE_DATA_STAGES,
+    checksum_lines,
+    content_name,
+    data_stage,
     DataFile,
     DataManifest,
     DataNode,
@@ -95,11 +97,33 @@ def test_stage_local_files_copies_cached_nodes_into_the_build_context(tmp_path):
 
 
 def test_every_data_source_has_a_dockerfile_stage():
-    assert set(DOCKERFILE_DATA_STAGES) == {"mirror", "latch", "none"}
-    assert "COPY data/ /workspace/data/" in DOCKERFILE_DATA_STAGES["latch"]
-    assert "COPY data/" not in DOCKERFILE_DATA_STAGES["mirror"]
-    for mode in ("mirror", "latch"):
-        assert "fetch_data.py" in DOCKERFILE_DATA_STAGES[mode]
+    sums = checksum_lines({"/opt/latchbio/data_manifest.json": b"{}\n"})
+    stages = {
+        mode: data_stage(mode, manifest_file="data_manifest.0123456789abcdef.json", checksums=sums)
+        for mode in ("mirror", "latch")
+    }
+    assert "COPY data/ /workspace/data/" in stages["latch"]
+    assert "COPY data/" not in stages["mirror"]
+    for stage in stages.values():
+        assert "COPY data_manifest.0123456789abcdef.json /opt/latchbio/data_manifest.json" in stage
+        # The manifest is checked against the sum in the Dockerfile before it is used.
+        assert stage.index("sha256sum -c -") < stage.index("python3 /opt/latchbio/fetch_data.py")
+        assert "{" not in stage
+    assert "fetch_data.py" not in data_stage("none")
+
+
+def test_a_content_name_changes_with_the_content():
+    one, two = content_name("eval_config", b'{"a": 1}\n'), content_name("eval_config", b'{"a": 2}\n')
+    assert one != two and one == content_name("eval_config", b'{"a": 1}\n')
+    assert one == "eval_config." + hashlib.sha256(b'{"a": 1}\n').hexdigest()[:16] + ".json"
+
+
+def test_checksum_lines_are_what_sha256sum_reads():
+    lines = checksum_lines({"/tests/a": b"a", "/tests/b": b"b"}).splitlines()
+    assert lines == [
+        f'        "{hashlib.sha256(b"a").hexdigest()}  /tests/a" \\',
+        f'        "{hashlib.sha256(b"b").hexdigest()}  /tests/b" \\',
+    ]
 
 
 def _run_fetch(

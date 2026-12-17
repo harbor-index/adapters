@@ -81,13 +81,15 @@ RAM, 100 GB storage and a 6 hour task timeout.
 - **Verifier isolated from the agent.** Tasks set `[verifier] environment_mode = "separate"`: Harbor starts the
   verifier's container after the agent has finished and copies in only the agent's answer file (declared under
   `artifacts` in `task.toml`). The agent's container holds no grader, grader config or verifier interpreter, and
-  nothing in it names the benchmark. The answer is read as data: it must be a regular file of at most 64 MiB.
+  nothing in it names the benchmark. The answer is read as data: it must be a regular file of at most 1 MiB.
+  Upstream sets no limit; the largest reference answer, and the largest answer in the parity runs, is under 1 kB.
 - **Same answer protocol.** The verifier (`tests/grade.py`) mirrors upstream's `EvalRunner`: it reads
   `/workspace/analysis_output.json` or `/workspace/eval_answer.json` (upstream's lookup order) and treats a missing,
   unparseable or `null` answer as not passed. Reward is 1 if the evaluation passed, else 0.
 - **A verifier failure is not a score.** A reward is written only when the answer was judged. Upstream records any
   grader exception as a failed evaluation ("malformed agent output"). Here a grader that raises on the answer is then
-  run on the task's reference answer (`tests/reference_answer.json`, the answer the oracle submits): if the reference
+  run on the task's reference answer (`/tests/reference_answer.json` in the verifier image, the answer the oracle
+  submits): if the reference
   passes, the grader works and the answer is scored 0 (`answer_rejected` in `grading.json`, which lists one result per
   grader and records the raise against the grader that raised); if not, the grader is at fault. A faulty grader,
   graders that are not the pinned release, a broken config and a missing interpreter all end the same way: no reward
@@ -95,6 +97,21 @@ RAM, 100 GB storage and a 6 hour task timeout.
   build runs the same reference check, so a grader that does not work in the image stops the build. The original-side
   runner applies the same rule and lists such attempts under `harness_errors`. No answer in the parity runs made a
   grader raise, on either side.
+- **An answer file cannot cause a verifier failure.** The rule above would be a way out of a score of 0 if the
+  answer file itself could make the verifier fail. Two kinds of file could: one nested hundreds of levels deep,
+  which parses and is judged but cannot be copied into `grading.json`, and one large enough to exhaust the
+  verifier's 2048 MB (parsed JSON takes a few hundred times the room of its text). The verdict is therefore settled
+  before the report is written, a result that cannot be written is reduced to its verdict and reasoning, and the
+  size limit keeps the largest accepted file to about 350 MB of memory. See the hostile-answer control under
+  [Supporting evidence](#comparison-with-original-benchmark-parity).
+- **A build cannot pick up another task's file.** Docker's builder keeps one copy of a build context per folder
+  name, which is `environment` or `tests` for every Harbor task, and re-reads a file only when its name, size or
+  modification time differs from that copy. A task downloaded from Harbor's registry has modification time 0 on
+  every file. Two tasks with a same-named file of the same byte length can therefore be built with each other's
+  file: with `eval_config.json`, `reference_answer.json` and `data_manifest.json` as names, 16 of the 44 tasks had
+  such a twin. So each per-task file in a build context carries a hash of its content in its name, and each
+  Dockerfile, which the builder always re-reads, checks the SHA-256 of every file it copies before using it. See the
+  build-context control under [Supporting evidence](#comparison-with-original-benchmark-parity).
 - **Pinned, verified input data.** Every input file is pinned by size and SHA-256 in
   `src/latchbio/data_manifest.json` (98 Latch Data nodes, 37.8 GiB). Task images download their files from a public
   mirror at build time and verify them, so no Latch account is needed to run the tasks. The data can also be pulled
@@ -120,19 +137,19 @@ latchbio/
 │   ├── instruction.md                # Upstream task text + upstream data instructions
 │   ├── environment/
 │   │   ├── Dockerfile                # LatchBio agent image (pinned digest) + data; nothing for grading
-│   │   ├── data_manifest.json        # Files for this eval: path, size, SHA-256, mirror URL
+│   │   ├── data_manifest.<hash>.json # Files for this eval: path, size, SHA-256, mirror URL
 │   │   └── fetch_data.py             # Downloads and verifies the files at build time
 │   ├── solution/
 │   │   ├── solve.sh                  # Writes the reference answer to /workspace/eval_answer.json
 │   │   ├── eval_answer.json          # Reference answer derived from the grader's ground truth
 │   │   └── upstream_notes.md         # Upstream's notes on how the ground truth was derived (when published)
 │   └── tests/                        # Build context of the verifier's own container
-│       ├── Dockerfile                # Verifier image: Python (pinned digest) + graders, hash-checked
+│       ├── Dockerfile                # Verifier image: Python (pinned digest) + graders; checks what it copies
 │       ├── requirements.txt          # latch-eval-tools and what its graders import, with SHA-256 hashes
 │       ├── test.sh                   # Runs grade.py; no reward file if the verifier itself fails
 │       ├── grade.py                  # Mirrors upstream's answer loading and grading, writes the reward
-│       ├── eval_config.json          # Upstream grader config (ground truth, tolerances) + provenance
-│       ├── reference_answer.json     # Same as solution/eval_answer.json: the control the graders must pass
+│       ├── eval_config.<hash>.json   # Upstream grader config (ground truth, tolerances) + provenance
+│       ├── reference_answer.<hash>.json  # = solution/eval_answer.json: the control the graders must pass
 │       └── graders.lock.json         # SHA-256 of the upstream grader modules the verifier may use
 ├── spatialbench__.../
 ├── variantbench__.../
@@ -142,6 +159,10 @@ latchbio/
 
 Task directories are named `<benchmark>__<eval id>` (upstream eval ids lowercased) and registered as
 `latchbio/<benchmark>__<eval id>`.
+
+`<hash>` is the first 16 hex digits of the file's SHA-256. In the images the three files have plain names
+(`/tests/eval_config.json`, `/tests/reference_answer.json`); why they are named by content in the task is under
+[Adapter Features](#adapter-features).
 
 The adapter code:
 
@@ -333,14 +354,19 @@ cannot be reached (results that used the fallback carry `latch_name_from_manifes
 Harbor side. Container memory was sampled about every 12 seconds; the two sides together peaked at 35 GiB of the
 host's 62 GiB.
 
-**Changes to the tasks since the parity runs.** The parity runs graded inside the agent's container, Harbor's
-default: the grader modules were carried in `tests/`, and the image had a small virtualenv for them at
-`/opt/latchbio-verifier`. Three things changed afterwards. The graders are no longer
-copied into the tasks (they are installed from PyPI, same SHA-256). Following review, grading moved to a
-separate verifier container, and a failure of the verifier itself now leaves the trial without a reward instead
-of scoring it 0 (see [Adapter Features](#adapter-features)). The agent's image is now the upstream image plus the data, with one comment line deleted from
-`/root/Dockerfile` (see [Notes & Caveats](#notes--caveats)). The prompt, agent, model, data, limits and graders are
-the ones the runs used, so the runs were not repeated. What was checked instead:
+**Changes to the tasks since the parity runs.** The parity runs graded inside the agent's container, Harbor's default:
+the grader modules were carried in `tests/`, and the image had a small virtualenv for them at
+`/opt/latchbio-verifier`. Three things changed afterwards. The graders are no longer copied into the tasks (they are
+installed from PyPI, same SHA-256). Following review, grading moved to a separate verifier container, and a failure of
+the verifier itself now leaves the trial without a reward instead of scoring it 0 (see
+[Adapter Features](#adapter-features)). The agent's image is now the upstream image plus the data, with one comment
+line deleted from `/root/Dockerfile` (see [Notes & Caveats](#notes--caveats)). The prompt, agent, model, data, limits
+and graders are the ones the runs used, so the runs were not repeated. Later changes to `tests/grade.py` concern only
+answers that make a grader raise or that are built to stop the verifier, and no stored answer is one. The last change
+renamed three files per task (`eval_config`, `reference_answer`, `data_manifest`, now with a content hash in the name)
+and added checksums to the two Dockerfiles; the files' contents are byte-identical. The parity runs could not have
+been built with a wrong file: they ran from a directory in which no two same-named build-context files had the same
+size and modification time, and `tests/` was not a build context then. What was checked instead:
 
 - Regrading every stored answer of both experiments inside the current verifier image reproduces all 474 recorded
   verdicts: 210 passed, 264 failed, none where a grader raised and none where the verifier failed. The other 18
@@ -384,11 +410,12 @@ Docker VM) on 2026-11-22 and 2026-11-23 (UTC). It is supporting evidence, not th
 | Every trial as first run | 45.61 ± 2.32 | 50.00, 44.74, 42.11 | 46.49 ± 2.32 | 47.37, 50.00, 42.11 |
 | With 15 trials repeated alone | 46.49 ± 1.75 | 50.00, 44.74, 44.74 | 45.61 ± 3.16 | 47.37, 50.00, 39.47 |
 
-Means are computed from pass counts, so they can differ by 0.01 from the mean of the rounded run scores. The ranges
-overlap under both scorings. The second row exists because two 6 GiB containers shared a 7.75 GiB Docker
-VM: 14 trials (7 per side) ran while all containers together had reached 6.5 GiB, so the other side's container may
-have constrained them, and one original-side trial ended without a result when Claude Code was killed at the
-container's own memory limit. All 15 were repeated alone. Thirteen repeats gave the same outcome. The two that
+Means are computed from pass counts, so they can differ by 0.01 from the mean of the rounded run scores: of 38, the
+runs passed 19, 17 and 16 (original) and 18, 19 and 16 (Harbor) in the first row, and 19, 17 and 17 against 18, 19 and
+15 in the second. The ranges overlap under both scorings. The second row exists because two 6 GiB containers shared a
+7.75 GiB Docker VM: 14 trials (7 per side) ran while all containers together had reached 6.5 GiB, so the other side's
+container may have constrained them, and one original-side trial ended without a result when Claude Code was killed at
+the container's own memory limit. All 15 were repeated alone. Thirteen repeats gave the same outcome. The two that
 changed are `spatialbench__curio_ovary_oocyte_count_per_timepoint` in Harbor run 3 (pass became fail) and
 `txbench-pp__sp_01_plate_well_position_confounder` in original run 3 (the memory kill, which became a pass; counting
 it as an agent failure gives the first row). Both the first runs and the repeats are published with the results.
@@ -405,8 +432,27 @@ $219 and $212, excluding timed-out trials, which report none.
 - *No-op control.* An agent that writes nothing scores 0 on all 44 tasks (both releases).
 - *Verifier-fault control.* With the oracle's correct answer submitted, a task whose verifier image lacks a package
   the graders import, and one whose image lacks the interpreter, each end with a Harbor error and no reward. A
-  task whose graders do not pass the reference answer does not build its verifier image. Harbor 0.27.0 and 0.28.0
-  behave the same.
+  task whose graders do not pass the reference answer does not build its verifier image, and neither does one whose
+  eval config was replaced by another eval's under the same file name (the checksum in the Dockerfile fails).
+  Harbor 0.27.0 and 0.28.0 behave the same.
+- *Hostile-answer control.* Answer files built to stop the verifier instead of being judged: nested 600 or 5,000
+  levels deep, filled with small objects up to the size limit, or over the limit. Each task's `grade.py` was run on
+  1,060 such files (whole answers, and each field of the reference answer replaced in turn) inside the verifier
+  image, with its 2048 MB limit and no network: every run exited normally with reward 0; the slowest took 4.8 s and
+  the largest used 348 MB. Through Harbor, on one task, a graded field nested 600 deep scores 0, the correct answer
+  with an extra field nested 600 deep scores 1, and a file at the size limit and one of twice the limit score 0,
+  all without an exception (Harbor 0.27.0 and 0.28.0). A 4 GiB answer file is copied across by Harbor and refused by
+  the verifier for its size: reward 0, no exception. On the previous revision of the tasks the two nested answers
+  ended with `RewardFileNotFoundError` and no reward, and a 60 MiB file of small objects, which the 64 MiB limit of
+  that revision accepted, got the grader killed at the verifier's memory limit.
+- *Build-context control.* The 8 pairs of tasks whose per-task files had the same name and byte length were built
+  one after the other, in both orders, with every file at modification time 0 (16 builds of a second task). With
+  the shared names, none of the 16 second images held its own files: 14 verifier images were given the other
+  eval's config or reference answer and failed the build-time reference check, and 2 agent images were built
+  silently with the other eval's data (a 79 MB expression matrix in place of a 15 kB table, and the reverse). A full
+  oracle run on that layout ended 43/44, with one verifier image failing its build for this reason. With the
+  content-named files, all 16 second images hold their own files, and the oracle and no-op runs listed above were
+  made with every file of every task at modification time 0.
 - *Evaluator replay.* scBench and SpatialBench publish the answers real agents submitted together with the verdicts
   LatchBio's harness recorded. Regrading all 1,041 published answers (22 evals) with the Harbor verifier reproduces
   the recorded verdict in every case (`scripts/replay_upstream_results.py`). This covers `numeric_tolerance`
@@ -451,7 +497,7 @@ side, generate the tasks with `--split small-data --output-dir ../../datasets/la
 - Parity result files: the shared dataset is over Hugging Face's 1,000,000-file limit and rejects uploads
   ([harbor-framework/adapters#129](https://github.com/harbor-framework/adapters/issues/129)), so until the PR
   above can take files the complete folder is mirrored, in the same `adapters/latchbio/` layout, at
-  https://huggingface.co/datasets/yxjia/latchbio-harbor-parity/tree/ef246e6f27071afd10f8388e1ad3a34c6894b642/adapters/latchbio
+  https://huggingface.co/datasets/yxjia/latchbio-harbor-parity/tree/58eb5cc467a1f3611f566eaa05d6de093020cafe/adapters/latchbio
 
 ## Notes & Caveats
 
@@ -563,7 +609,7 @@ prompt parity and is harmless in Harbor: only `/workspace/eval_answer.json` is r
 
 **Benchmark canary.** Upstream eval files carry LatchBio's contamination canary string. The adapter repository
 contains no eval files (they are fetched at generation time); generated tasks keep the canary in
-`tests/eval_config.json`. `solution/eval_answer.json` holds only the answer values and has no canary field.
+`tests/eval_config.<hash>.json`. `solution/eval_answer.json` holds only the answer values and has no canary field.
 
 ## Installation / Prerequisites
 

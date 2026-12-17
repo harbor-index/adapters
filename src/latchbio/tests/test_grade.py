@@ -367,6 +367,11 @@ def _raised_in(report: dict) -> list[bool]:
             ("probe_reads_another_field", "probe_reads_another_field", "probe_raises_on_malformed"),
             [False, False, True],
         ),
+        # Upstream's helper stops at the second grader; the third still gets its own result.
+        (
+            ("probe_reads_another_field", "probe_raises_on_malformed", "probe_reads_another_field"),
+            [False, True, False],
+        ),
     ],
 )
 def test_a_raise_in_a_graders_list_is_reported_against_the_grader_that_raised(
@@ -515,3 +520,94 @@ def test_missing_reference_answer_is_a_verifier_error(tmp_path):
         tmp_path, qc_config(), {"eval_answer.json": json.dumps(GOOD_QC)}, reference=None
     )
     assert (code, reward, report["outcome"]) == (grade.EXIT_VERIFIER_ERROR, None, "verifier_error")
+
+
+# --- An answer file cannot turn a judged answer into a verifier failure --------
+#
+# JSON nested hundreds of levels deep parses, and the graders judge it, but it
+# cannot be copied into the report. A file of small objects needs about a
+# hundred times its size in memory. Neither may end the run without a reward.
+
+
+def _deep(kind: str, depth: int) -> str:
+    return "[" * depth + "]" * depth if kind == "lists" else '{"k":' * depth + "1" + "}" * depth
+
+
+@pytest.mark.parametrize("depth", [600, 5000])
+@pytest.mark.parametrize("kind", ["lists", "objects"])
+def test_a_deeply_nested_answer_is_judged_and_left_out_of_the_report(tmp_path, kind, depth):
+    answer = '{"n_cells": ' + _deep(kind, depth) + ', "stats": {"median_genes": 68.5}}'
+    code, reward, report = run_verifier(tmp_path, qc_config(), {"eval_answer.json": answer})
+    assert (code, reward, report["outcome"]) == (0, "0", "failed")
+    (entry,) = report["grader_results"]
+    assert entry["passed"] is False and "RecursionError" in entry["report_error"]
+    assert "agent_answer" not in entry
+
+
+def test_a_deeply_nested_answer_that_is_not_an_object_is_judged(tmp_path):
+    code, reward, report = run_verifier(tmp_path, qc_config(), {"eval_answer.json": _deep("lists", 900)})
+    assert (code, reward) == (0, "0")
+    assert report["outcome"] in ("failed", "answer_rejected")
+
+
+def test_the_verdict_does_not_depend_on_the_report(tmp_path):
+    # A correct answer with a field no grader reads, nested too deeply to report.
+    answer = json.dumps(GOOD_QC)[:-1] + ', "notes": ' + _deep("lists", 600) + "}"
+    code, reward, report = run_verifier(tmp_path, qc_config(), {"eval_answer.json": answer})
+    assert (code, reward, report["outcome"]) == (0, "1", "passed")
+    assert "report_error" in report["grader_results"][0]
+
+
+def test_a_deeply_nested_answer_in_a_graders_list_is_judged(tmp_path):
+    config = _probe_pair_config("probe_reads_another_field", "probe_raises_on_malformed")
+    answer = json.loads('{"other": 1, "value": ' + _deep("lists", 400) + "}")
+    code, output, _ = run_with_probe(tmp_path, "", answer, config=config, reference=PROBE_PAIR_REFERENCE)
+    assert code == 0
+    assert (output / "reward.txt").read_text().strip() == "0"
+    report = json.loads((output / "grading.json").read_text())
+    assert report["outcome"] == "failed"
+    assert [entry["passed"] for entry in report["grader_results"]] == [True, False]
+
+
+def test_a_result_that_cannot_be_serialised_keeps_its_verdict(probes, monkeypatch):
+    class ReturnsACyclicResult:
+        def evaluate_answer(self, answer, config):
+            metrics: dict = {}
+            metrics["self"] = metrics
+            return probes.GraderResult(
+                passed=True, metrics=metrics, reasoning="judged", agent_answer=answer, score=1.0
+            )
+
+    monkeypatch.setitem(probes.GRADER_REGISTRY, "probe_cyclic_result", ReturnsACyclicResult)
+    report = probes.grade_answer(_probe_config("probe_cyclic_result", multiple=False), {"value": 1}, {"value": 1})
+    assert (report["passed"], report["score"], report["outcome"]) == (True, 1.0, "passed")
+    (entry,) = report["grader_results"]
+    assert entry["type"] == "probe_cyclic_result" and entry["passed"] is True
+    assert entry["reasoning"] == "judged" and "report_error" in entry
+    json.dumps(report)
+
+
+def test_an_answer_over_the_size_limit_is_scored_zero_end_to_end(tmp_path):
+    grade = load_grade_module()
+    # Parsed JSON needs far more memory than its text; the limit has to leave the
+    # verifier (2048 MB in task.toml) a wide margin.
+    assert grade.MAX_ANSWER_BYTES == 1024 * 1024
+    padding = "x" * (grade.MAX_ANSWER_BYTES - len(json.dumps(GOOD_QC)) - len(', "p": ""'))
+    at_limit = json.dumps(GOOD_QC)[:-1] + ', "p": "' + padding + '"}'
+    assert len(at_limit) == grade.MAX_ANSWER_BYTES
+    code, reward, report = run_verifier(tmp_path / "at", qc_config(), {"eval_answer.json": at_limit})
+    assert (code, reward, report["outcome"]) == (0, "1", "passed")
+    code, reward, report = run_verifier(
+        tmp_path / "over", qc_config(), {"eval_answer.json": at_limit[:-2] + 'x"}'}
+    )
+    assert (code, reward, report["outcome"]) == (0, "0", "no_answer")
+    assert "byte limit" in report["error"]
+
+
+def test_small_objects_up_to_the_size_limit_are_judged(tmp_path):
+    grade = load_grade_module()
+    body = ('{"":0},' * ((grade.MAX_ANSWER_BYTES - 32) // 7))[:-1]
+    code, reward, report = run_verifier(
+        tmp_path, qc_config(), {"eval_answer.json": '{"n_cells": [' + body + "]}"}
+    )
+    assert (code, reward, report["outcome"]) == (0, "0", "failed")

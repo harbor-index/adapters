@@ -281,19 +281,67 @@ def stage_local_files(nodes: list[DataNode], data_dir: Path, dest: Path) -> None
 
 
 _FETCH_STAGE = """\
-COPY data_manifest.json fetch_data.py /opt/latchbio/
-RUN python3 /opt/latchbio/fetch_data.py \\
+COPY fetch_data.py /opt/latchbio/fetch_data.py
+COPY {data_manifest_file} /opt/latchbio/data_manifest.json
+RUN printf '%s\\n' \\
+{checksums}
+    | sha256sum -c - \\
+    && python3 /opt/latchbio/fetch_data.py \\
         --manifest /opt/latchbio/data_manifest.json \\
         --dest /workspace/data \\
     && rm -rf /opt/latchbio"""
 
-DOCKERFILE_DATA_STAGES = {
-    "mirror": "# Downloaded from the public mirror and verified against pinned SHA-256 sums.\n"
-    + _FETCH_STAGE,
+_MANIFEST_COMMENT = (
+    "# The manifest's name carries a hash of its content and its SHA-256 is checked\n"
+    "# below, so the builder cannot substitute a cached manifest of another task\n"
+    "# (it matches build-context files by name, size and modification time).\n"
+)
+
+_DATA_STAGE_COMMENTS = {
+    "mirror": "# Downloaded from the public mirror and verified against pinned SHA-256 sums.\n",
     "latch": "# Copied from the build context (downloaded from Latch at generation time)\n"
     "# and verified against pinned SHA-256 sums.\n"
-    "COPY data/ /workspace/data/\n" + _FETCH_STAGE,
-    "none": "# Generated with --data-source none: no input data is staged. The oracle and\n"
-    "# verifier work, but agents cannot solve the task in this image.\n"
-    "RUN mkdir -p /workspace/data",
+    "COPY data/ /workspace/data/\n",
 }
+
+_NO_DATA_STAGE = (
+    "# Generated with --data-source none: no input data is staged. The oracle and\n"
+    "# verifier work, but agents cannot solve the task in this image.\n"
+    "RUN mkdir -p /workspace/data"
+)
+
+
+def content_name(stem: str, content: bytes, suffix: str = ".json") -> str:
+    """``<stem>.<first 16 hex digits of the content's SHA-256><suffix>``.
+
+    Per-task files in a Docker build context are named this way. Docker's builder
+    keeps one copy of a build context per context-folder *name* (``environment`` or
+    ``tests`` for every Harbor task) and re-reads a file only when its path, size,
+    modification time or mode differs from that copy. Harbor's registry archives
+    store every file with modification time 0, so two tasks whose files share a
+    name and a byte length would be given each other's content. A name that
+    changes with the content cannot be matched against a different file.
+    """
+    return f"{stem}.{hashlib.sha256(content).hexdigest()[:16]}{suffix}"
+
+
+def checksum_lines(files: dict[str, bytes]) -> str:
+    """Arguments for ``printf '%s\\n' ... | sha256sum -c -`` in a generated Dockerfile.
+
+    ``files`` maps the path a file has in the image to its content. The Dockerfile
+    is the one file the builder always re-reads, so the sums it carries tell a
+    stale build-context file from the right one.
+    """
+    return "\n".join(
+        f'        "{hashlib.sha256(content).hexdigest()}  {path}" \\'
+        for path, content in files.items()
+    )
+
+
+def data_stage(data_source: str, *, manifest_file: str = "", checksums: str = "") -> str:
+    """The Dockerfile lines that put an eval's input data into the agent's image."""
+    if data_source == "none":
+        return _NO_DATA_STAGE
+    return _MANIFEST_COMMENT + _DATA_STAGE_COMMENTS[data_source] + _FETCH_STAGE.format(
+        data_manifest_file=manifest_file, checksums=checksums
+    )
