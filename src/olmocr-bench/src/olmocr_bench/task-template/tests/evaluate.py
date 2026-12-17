@@ -14,7 +14,9 @@ candidate ("one repeat"):
 * each test is run on the Markdown. A test that raises counts as failed and is
   flagged in the results (benchmark.py ``process_test`` also fails that test,
   but then reports "FAILED (errors)" for the whole candidate instead of a
-  score);
+  score). The exception is a failure of the math renderer itself (a
+  Playwright error, e.g. Chromium died): that stops scoring with no reward,
+  since it says nothing about the submission;
 * a missing output, or one that is not a regular UTF-8 text file, is scored as
   an empty document and flagged in the results. The upstream conversion driver
   writes an empty file whenever a system produces no output for a page
@@ -42,6 +44,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent / "upstream"))
 
 from olmocr.bench.tests import BaselineTest, BasePDFTest, load_tests
+from playwright.sync_api import Error as PlaywrightError
 
 TESTS_DIR = Path(__file__).resolve().parent
 RESULTS_FILENAME = "olmocr_bench_results.json"
@@ -118,6 +121,10 @@ def run_tests(
         }
         try:
             passed, explanation = test.run(markdown)
+        except PlaywrightError:
+            # The trusted math renderer (Chromium) failed. That is a scoring
+            # failure, not a wrong answer: stop without writing a reward.
+            raise
         except Exception as exc:  # noqa: BLE001 - as upstream: any error fails the test
             passed, explanation = False, f"{type(exc).__name__}: {exc}"
             record["error"] = True
