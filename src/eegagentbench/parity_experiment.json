@@ -1,0 +1,23 @@
+[
+  {
+    "adapter_name": "eegagentbench",
+    "agent": "eeg-native-agent@279601a3",
+    "model": "deepseek-v4.1-flash",
+    "date": "TODO_YYYY-MM-DD",
+    "adapted_benchmark_size": 884,
+    "parity_benchmark_size": 140,
+    "number_of_runs": 0,
+    "notes": "Not run yet. Original side: eeg-bench run on parity_subset.py output. Harbor side: eeg_native_agent.py on --split parity. Both use parity_agent.yaml (temperature 0, max_tokens 8192, text protocol, 999 tool calls, 1000 turns) and are scored with metric.py --parity.",
+    "original_parity_repo": "https://github.com/528why/EEGAgentBenchmark/tree/279601a3b689437f2484f50b025ea0fefcbb83ef",
+    "adapter_pr": ["https://github.com/harbor-index/adapters/pull/91"],
+    "dataset_pr": ["https://github.com/laude-institute/harbor-datasets/pull/TODO"],
+    "parity_pr": ["https://huggingface.co/datasets/harborframework/parity-experiments/discussions/TODO"],
+    "metrics": [
+      {"benchmark_name": "EEGAgentBench T1", "metric": "Accuracy", "original": "TODO", "harbor": "TODO", "original_runs": [], "harbor_runs": []},
+      {"benchmark_name": "EEGAgentBench T2", "metric": "Macro-F1", "original": "TODO", "harbor": "TODO", "original_runs": [], "harbor_runs": []},
+      {"benchmark_name": "EEGAgentBench T4", "metric": "Macro-F1", "original": "TODO", "harbor": "TODO", "original_runs": [], "harbor_runs": []},
+      {"benchmark_name": "EEGAgentBench T5", "metric": "Event-F1 (subject average)", "original": "TODO", "harbor": "TODO", "original_runs": [], "harbor_runs": []},
+      {"benchmark_name": "EEGAgentBench T6", "metric": "Macro-F1", "original": "TODO", "harbor": "TODO", "original_runs": [], "harbor_runs": []}
+    ]
+  }
+]
