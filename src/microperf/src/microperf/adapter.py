@@ -98,6 +98,13 @@ MISSING_ENV_FILES: dict[str, dict[str, str]] = {
         "loan/.env": _MARTIAN_DB_URL,
         "transactions/.env": _MARTIAN_DB_URL,
         "dashboard/.env": _MARTIAN_DB_URL,
+        # Extra services that only some injected instances add (c1, c1h, c2n, n,
+        # nh): transactions forwards through sender-resolver -> receiver-resolver
+        # -> executor. Their compose env_file entries are required; DB_URL is the
+        # only variable without a default (host names default to service names).
+        "transaction-sender-resolver/.env": _MARTIAN_DB_URL,
+        "transaction-receiver-resolver/.env": _MARTIAN_DB_URL,
+        "transaction-executor/.env": _MARTIAN_DB_URL,
         # Sourced by performance_locust/locust.sh (`-m direct` is what upstream
         # benchmark.sh uses). DIRECT_* = api_urls.py defaults; GATEWAY_* = the
         # nginx/default.conf routes on nginx:8080.
