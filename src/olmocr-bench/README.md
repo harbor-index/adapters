@@ -285,14 +285,17 @@ uv run olmocr-bench-score ../../jobs/<job_name>
 Original side (from the parity fork; Python 3.11 or newer and Docker):
 
 ```bash
-git clone -b harbor-parity https://github.com/him1411/olmocr.git && cd olmocr
+git clone https://github.com/him1411/olmocr.git && cd olmocr
+git checkout bc7aecde4a6297f9d84d21802d69a870e90d0de6   # the commit the parity runs used
 hf download allenai/olmOCR-bench --repo-type dataset \
   --revision 54a96a6fb6a2bd3b297e59869491db4d3625b711 --local-dir ./olmOCR-bench
 python3 harbor_parity/prepare.py --harbor-dataset <adapters repo>/datasets/olmocr-bench-parity \
   --dataset-snapshot ./olmOCR-bench --work-dir <work>
 python3 harbor_parity/run_agent.py --work-dir <work> --candidate <run name> \
   --agent claude-code --model <model> --agent-version <version> --concurrency 4
-python3 harbor_parity/score.py --work-dir <work> --candidate <run name>
+# --include-failed: also score pages whose agent command failed, with the output they left,
+# as Harbor does for a trial with an agent error
+python3 harbor_parity/score.py --work-dir <work> --candidate <run name> --include-failed
 ```
 
 `score.py` runs the unmodified `python -m olmocr.bench.benchmark` on the candidate folder in the scoring image described in the parity plan. `parity_report.py` lays the runs of both sides next to each other (run scores, mean ± sample SEM, range overlap, per-page MSE).
@@ -301,15 +304,21 @@ The runs above used Claude Code on Amazon Bedrock. Both sides read the same vari
 
 ```bash
 export AWS_REGION=us-west-2 AWS_BEARER_TOKEN_BEDROCK=<key>
-# Harbor side (each run in parts when the key is short-lived: same --jobs-dir, one --job-name per part)
+# One part = the next 9 task IDs of the task set, in the sorted order of
+# <work>/tasks.json (the last part of a run has 5). For part 01 of a run:
+PART="<9 task IDs>"
+# Harbor side, from the adapters repository: one job per part, all parts in jobs/<run>
 uvx --from harbor==0.27.0 harbor run -p datasets/olmocr-bench-parity -a claude-code \
   -m us.anthropic.claude-haiku-5-5 --ak version=2.1.325 -n 3 \
-  --allow-agent-host bedrock-runtime.us-west-2.amazonaws.com --jobs-dir jobs/<run> --job-name part01
-# Original side
+  --allow-agent-host bedrock-runtime.us-west-2.amazonaws.com \
+  --jobs-dir jobs/<run> --job-name part01 $(for id in $PART; do printf -- '-i %s ' "$id"; done)
+# Original side, from the fork: the same pages, added to the same candidate
 python3 harbor_parity/run_agent.py --work-dir <work> --candidate <run> --agent claude-code \
-  --model us.anthropic.claude-haiku-5-5 --agent-version 2.1.325 --concurrency 3
-python3 harbor_parity/score.py --work-dir <work> --candidate <run>
-python3 harbor_parity/parity_report.py --original <work>/scores/<run>/score.json ... --harbor jobs/<run> ...
+  --model us.anthropic.claude-haiku-5-5 --agent-version 2.1.325 --concurrency 3 --task-ids $PART
+# After the last part
+python3 harbor_parity/score.py --work-dir <work> --candidate <run> --include-failed
+python3 harbor_parity/parity_report.py --original <work>/scores/<run>/score.json ... \
+  --harbor <adapters repo>/jobs/<run> ...
 ```
 
 On a host whose Docker daemon has its own DNS server, add the DNS remedy under [Troubleshooting](#troubleshooting) on both sides (`--extra-docker-compose` for Harbor, `--sidecar-network bridge` for the runner).
@@ -329,7 +338,7 @@ Scores of agents are not directly comparable with the published olmOCR-Bench row
 - Original benchmark: https://github.com/allenai/olmocr (`olmocr/bench/`), dataset https://huggingface.co/datasets/allenai/olmOCR-bench
 - Parity fork: https://github.com/him1411/olmocr/tree/harbor-parity (the runner is in `harbor_parity/`)
 - Adapter PR: https://github.com/harbor-index/adapters/pull/3
-- Dataset PR: https://huggingface.co/datasets/harborframework/harbor-datasets/discussions/76 (Hugging Face mirror of harbor-datasets, because the dataset is about 840 MB; `datasets/olmocr-bench` and the parity subset `datasets/olmocr-bench-parity`)
+- Dataset PR: https://huggingface.co/datasets/harborframework/harbor-datasets/discussions/76 (Hugging Face mirror of harbor-datasets, because the dataset is about 740 MB on the Hub (670 MB for the 1,403 tasks, 67 MB for the parity subset); `datasets/olmocr-bench` and the parity subset `datasets/olmocr-bench-parity`)
 - Parity results PR: https://huggingface.co/datasets/harborframework/parity-experiments/discussions/373; the files are in the mirror https://huggingface.co/datasets/him1411/olmocr-bench-parity-experiments/tree/9f17b25f4b3c5f3ce9c314c5678932d819df0289/adapters/olmocr-bench, because the shared repo is over the Hub's file limit. It holds all runs of both sides (Harbor jobs, original-side records, candidates and scores), the sanity check, the full oracle job and the transcripts of the trials stopped by the output filter.
 
 ## Notes & Caveats
@@ -376,7 +385,7 @@ Scores of agents are not directly comparable with the published olmOCR-Bench row
   uv sync
   ```
 - Network access to Hugging Face for the first task generation (not needed with `--source-dir`)
-- Disk: 0.36 GB for the dataset download, about 760 MB for the generated tasks, about 1 GB for the Docker image and about 100 MB for the job directory of a full oracle run. The first image build downloads Chromium and system libraries; later builds reuse the cached layers, and Harbor removes each task's image after its trial
+- Disk: 0.36 GB for the dataset download, about 760 MB of disk for the generated tasks (670 MB of file content), about 1 GB for the Docker image and about 100 MB for the job directory of a full oracle run. The first image build downloads Chromium and system libraries; later builds reuse the cached layers, and Harbor removes each task's image after its trial
 - Time: a trial with the oracle takes about 23 seconds (two container start-ups, each with its network policy, and scoring). The full oracle run over 1,403 tasks took 1 h 36 min with six concurrent trials on a machine with 16 CPUs and 30 GB of memory that was running other jobs at the same time, after the shared image layers had been built once
 - API keys for the agent and model you want to run. The oracle needs none
 
