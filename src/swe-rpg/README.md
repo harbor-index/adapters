@@ -141,7 +141,11 @@ The 48 Harbor trials below used the earlier `test.sh` and `grade.py`, before err
 | Original | 8/16 | 9/16 | 9/16 |
 | Harbor 0.27.0 | 8/16 | 9/16 | 8/16 |
 
-The ranges overlap from 50.00% to 56.25%. The two agents independently produced the same outcome on 41/48 task–round pairs. Both grading implementations returned identical reports for all 96 test logs. [Per-trial results](validation/parity.csv) include test counts and hashes. The gateway recorded DeepSeek-V4.1-Flash-1017 as the served model. No trial used the rolling alias or the 1214 revision.
+The ranges overlap from 50.00% to 56.25%. The two runners agreed on 41 of 48 task–round pairs. Agreement was 24/24 for Java and 17/24 for Python. These counts describe eight tasks per language repeated three times. The seven disagreements span five Python tasks, with four wins for the original runner and three for Harbor.
+
+Only `joke2k__faker-2309` differed in the same direction twice. In rounds 2 and 3, the two runners produced different patches. Both passed all 2,206 regression tests in each round. The original runner passed both target tests, while Harbor passed one and failed the other. Both grading implementations returned identical reports on all 96 test logs. The [per-trial results](validation/parity.csv) include test counts and patch hashes.
+
+The gateway recorded DeepSeek-V4.1-Flash-1017 as the served model. No trial used the rolling alias or the 1214 revision.
 
 The same [16 tasks](src/swe_rpg/parity_task_ids.txt) were used throughout, eight Java and eight Python sampled from sorted IDs with seed `20261125`. Both sides used Modal (Linux amd64), four CPU cores, an 8 GiB memory request, 3,600 seconds for the agent and 7,200 for grading. Each full round finished on both sides before starting the next.
 
