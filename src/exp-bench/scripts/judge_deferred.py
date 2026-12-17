@@ -8,7 +8,10 @@ judge) on those inputs. Results for each judge model go to
 ``<job-dir>/deferred-<judge-model>/<trial>/`` (``eval_judge.json``, ``monitor.json``,
 ``reward.json``), so one job can be graded by several judges; the per-trial rewards are
 collected in ``<job-dir>/deferred_judge_results_<judge-model>.json`` and the mean of every
-metric is printed.
+metric is printed. In these paths, characters of the model name other than letters, digits,
+``.``, ``_`` and ``-`` become ``_`` (``org/model`` -> ``org_model``). Each trial is graded in a
+fresh directory that replaces the old results only when grading succeeds, so a failed
+``--force`` regrade leaves the previous results intact.
 
 When the judge model differs from the one the inputs were captured for, the agent logs
 are re-read from the trial's ``agent/`` directory so they are truncated to the new
@@ -25,7 +28,10 @@ from __future__ import annotations
 import argparse
 import importlib.util
 import json
+import re
+import shutil
 import statistics
+import tempfile
 from pathlib import Path
 
 JUDGE_PY = Path(__file__).resolve().parents[1] / "src" / "exp_bench" / "task-template" / "tests" / "judge.py"
@@ -38,11 +44,16 @@ def load_judge():
     return module
 
 
+def path_name(model: str) -> str:
+    """The judge model name as one path component."""
+    return re.sub(r"[^A-Za-z0-9._-]", "_", model)
+
+
 def grade_job(judge, job_dir: Path, force: bool) -> dict:
     results = {}
     # Results go to <job>/deferred-<judge model>/<trial>/, outside the trial's verifier/
     # directory, which the agent's code could write to during the trial.
-    out_root = job_dir / f"deferred-{judge.JUDGE_MODEL}"
+    out_root = job_dir / f"deferred-{path_name(judge.JUDGE_MODEL)}"
     for inputs_path in sorted(job_dir.glob("*/verifier/judge_inputs.json")):
         trial_dir = inputs_path.parents[1]
         out_dir = out_root / trial_dir.name
@@ -54,9 +65,10 @@ def grade_job(judge, job_dir: Path, force: bool) -> dict:
         except (OSError, ValueError) as e:
             print(f"skipping {trial_dir.name}: unreadable judge inputs ({type(e).__name__})")
             continue
-        out_dir.mkdir(parents=True, exist_ok=True)
+        out_root.mkdir(parents=True, exist_ok=True)
+        work_dir = Path(tempfile.mkdtemp(prefix=f".{trial_dir.name}-", dir=out_root))
         judge.RESULTS.clear()
-        judge.VERIFIER_DIR = out_dir
+        judge.VERIFIER_DIR = work_dir
         judge.ORACLE_VALIDATION = inputs["oracle_validation"]
         judge.EXEC_CHECK = inputs["exec_check"]
         agent_logs = inputs["agent_logs"]
@@ -69,15 +81,25 @@ def grade_job(judge, job_dir: Path, force: bool) -> dict:
             agent_logs = judge.read_agent_logs()
         print(f"grading {job_dir.name}/{trial_dir.name} with {judge.JUDGE_MODEL}", flush=True)
         try:
-            results[trial_dir.name] = judge.grade(
+            result = judge.grade(
                 inputs["spec"],
                 inputs["output_json"],
                 inputs["patch"],
                 agent_logs=agent_logs,
                 execution=inputs["execution"],
             )
+            # Replace the old results only now, so they never mix with a failed regrade's.
+            if out_dir.exists():
+                shutil.rmtree(out_dir)
+            work_dir.rename(out_dir)
+            results[trial_dir.name] = result
         except Exception as e:  # keep grading the other trials
             print(f"  FAILED: {type(e).__name__}: {str(e)[:300]}")
+            if (out_dir / "reward.json").is_file():
+                print("  keeping the previous results")
+                results[trial_dir.name] = json.loads((out_dir / "reward.json").read_text())
+        finally:
+            shutil.rmtree(work_dir, ignore_errors=True)
     return results
 
 
@@ -93,7 +115,7 @@ def main() -> None:
         if not results:
             print(f"No graded trials under {job_dir}")
             continue
-        out = job_dir / f"deferred_judge_results_{judge.JUDGE_MODEL}.json"
+        out = job_dir / f"deferred_judge_results_{path_name(judge.JUDGE_MODEL)}.json"
         out.write_text(json.dumps(results, indent=2))
         metrics = sorted({k for r in results.values() for k in r})
         print(f"\n{job_dir.name}: {len(results)} trials, judge {judge.JUDGE_MODEL} -> {out.name}")

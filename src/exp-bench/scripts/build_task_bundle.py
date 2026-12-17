@@ -97,7 +97,7 @@ def main() -> None:
     parser.add_argument(
         "--construction-commit",
         default=None,
-        help="Commit of the upstream construction outputs the tasks were read from.",
+        help="Commit of Just-Curieous/Curie whose benchmark/exp_bench/outputs the tasks were read from.",
     )
     args = parser.parse_args()
 

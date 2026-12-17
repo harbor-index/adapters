@@ -319,14 +319,17 @@ Then compare both sides with `harbor_parity/collect_results.py --task-ids <task 
   agent writes from inside the agent container, so an agent could alter it. The original-side
   parity runner does the same; upstream's OpenHands log was written outside the sandbox. Harbor's
   agents each write one console log (`claude-code.txt` or `openhands.txt`); the verifier cannot
-  tell which agent ran, so if both exist the monitor reads both, each within half the budget, and
-  an extra file cannot hide the real log. Every parity trial had one.
+  tell which agent ran, so if both exist the monitor reads both, each within half the budget. A
+  second file therefore no longer takes precedence over the real log, but an agent that deletes,
+  replaces or rewrites its own log is not detected. Every parity trial had one log.
 - **Monitor and score parsing.** A monitor flag that is not a boolean, or is missing, counts as
   flagged (upstream passes it unless it is literally `True`; judges without a strict schema, such
-  as `deepseek-flash`, can return a string). A NaN design or implementation score counts as 0, as
-  in the original-side parity runner (`min(100, NaN)` would give full marks). Neither case occurs
-  in the 106 Harbor parity trials, the original side's 108 CPU judgements and their monitor
-  replies, or the 6 original GPU judgements checked, so no reported score depends on them.
+  as `deepseek-flash`, can return a string). The original-side parity runner keeps upstream's
+  rule, so the two sides now differ here: a reply of `"true"` passes there and is flagged here.
+  A NaN design or implementation score counts as 0, as in the original-side parity runner
+  (`min(100, NaN)` would give full marks). Neither case occurs in the 106 Harbor parity trials,
+  the original side's 108 CPU judgements and their monitor replies, or the 6 original GPU
+  judgements checked, so no reported score depends on them.
 - **Two images.** As upstream, the execution check runs in a different image from the agent's,
   so a virtualenv or system package the agent installed is not there. In upstream's own
   results this fails the execution check on about 30 tasks. Upstream's OpenHands runtime also
@@ -388,7 +391,9 @@ Then compare both sides with `harbor_parity/collect_results.py --task-ids <task 
   `EXP_BENCH_ORACLE_VALIDATION=1` skips the log monitor, the setup judge and the execution
   check, so the oracle's `implementation` and `execution` are 0; its reward is the conclusion.
 - **Task data.** The public CSV lacks fields the judge needs, so the full upstream task records
-  ship with the adapter under the dataset's CC-BY-4.0 license.
+  ship with the adapter under the dataset's CC-BY-4.0 license. They are the records in
+  `Just-Curieous/Curie` at `db1b1f5` (`benchmark/exp_bench/outputs/logs/`), unchanged; the
+  bundle records that commit as `construction_commit`.
 
 ## Installation / Prerequisites
 

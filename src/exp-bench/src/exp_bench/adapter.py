@@ -14,6 +14,7 @@ import hashlib
 import http.client
 import json
 import shutil
+import tempfile
 import time
 import urllib.error
 import urllib.request
@@ -99,33 +100,40 @@ def github_raw_path(path: str) -> str:
     return path.lstrip("/")
 
 
+def download(url: str) -> bytes:
+    for attempt in range(5):
+        try:
+            with urllib.request.urlopen(url, timeout=60) as resp:
+                return resp.read()
+        except (urllib.error.URLError, TimeoutError, ConnectionError, http.client.HTTPException) as e:
+            if isinstance(e, urllib.error.HTTPError) and e.code == 404:
+                raise FileNotFoundError(url) from e
+            time.sleep(3 * (attempt + 1))
+    raise RuntimeError(f"Could not download {url}")
+
+
+def source_text(data: bytes, expected_sha256: str) -> str | None:
+    """The file's text if it has the expected hash, else None."""
+    text = data.decode("utf-8", errors="replace")
+    return text if hashlib.sha256(text.encode("utf-8")).hexdigest() == expected_sha256 else None
+
+
 def fetch_source(repo: str, commit: str, path: str, expected_sha256: str, cache_dir: Path) -> str:
     """Download one ground-truth source file at the pinned commit, verifying its hash."""
     rel = github_raw_path(path)
     cached = cache_dir / repo / commit / rel
     if cached.exists():
-        data = cached.read_bytes()
-    else:
-        url = f"https://raw.githubusercontent.com/{repo}/{commit}/{rel}"
-        data = None
-        for attempt in range(5):
-            try:
-                with urllib.request.urlopen(url, timeout=60) as resp:
-                    data = resp.read()
-                break
-            except (urllib.error.URLError, TimeoutError, ConnectionError, http.client.HTTPException) as e:
-                if isinstance(e, urllib.error.HTTPError) and e.code == 404:
-                    raise FileNotFoundError(url) from e
-                time.sleep(3 * (attempt + 1))
-        if data is None:
-            raise RuntimeError(f"Could not download {url}")
-    text = data.decode("utf-8", errors="replace")
-    actual = hashlib.sha256(text.encode("utf-8")).hexdigest()
-    if actual != expected_sha256:
-        raise ValueError(f"sha256 mismatch for {repo}@{commit}:{rel}")
-    if not cached.exists():
-        cached.parent.mkdir(parents=True, exist_ok=True)
-        cached.write_bytes(data)
+        text = source_text(cached.read_bytes(), expected_sha256)
+        if text is not None:
+            return text
+        cached.unlink()  # a corrupted cache entry: download the file again
+    url = f"https://raw.githubusercontent.com/{repo}/{commit}/{rel}"
+    data = download(url)
+    text = source_text(data, expected_sha256)
+    if text is None:
+        raise ValueError(f"sha256 mismatch for {repo}@{commit}:{rel}, downloaded from {url}")
+    cached.parent.mkdir(parents=True, exist_ok=True)
+    cached.write_bytes(data)
     return text
 
 
@@ -231,7 +239,16 @@ class ExpBenchAdapter:
             tasks = [t for t in tasks if t["task_id"] in wanted_ids]
             missing = wanted_ids - {t["task_id"] for t in tasks}
             if missing:
-                raise ValueError(f"Unknown task ids: {sorted(missing)}")
+                reasons = {t["task_id"]: self.invalid_reason(t) for t in bundle["tasks"]}
+                details = []
+                for task_id in sorted(missing):
+                    if task_id not in reasons:
+                        details.append(task_id)
+                    elif reasons[task_id]:
+                        details.append(f"{task_id} (excluded: {reasons[task_id]})")
+                    else:
+                        details.append(f"{task_id} (not in split {self.split!r})")
+                raise ValueError("Unknown task ids: " + "; ".join(details))
         if self.limit is not None:
             tasks = tasks[: max(0, self.limit)]
         return tasks
@@ -259,10 +276,21 @@ class ExpBenchAdapter:
 
     def generate_task(self, task: dict) -> Path:
         task_dir = self.output_dir / task["task_id"]
-        if task_dir.exists():
-            if not self.overwrite:
-                return task_dir
-            shutil.rmtree(task_dir)
+        if task_dir.exists() and not self.overwrite:
+            return task_dir
+        # Build the task in a temporary directory and move it into place only when complete,
+        # so a failed download never leaves a partial task that later runs would keep.
+        build_root = Path(tempfile.mkdtemp(prefix=f".{task['task_id']}-", dir=self.output_dir))
+        try:
+            built = self.write_task(task, build_root / task["task_id"])
+            if task_dir.exists():
+                shutil.rmtree(task_dir)
+            built.rename(task_dir)
+        finally:
+            shutil.rmtree(build_root, ignore_errors=True)
+        return task_dir
+
+    def write_task(self, task: dict, task_dir: Path) -> Path:
         shutil.copytree(TEMPLATE_DIR, task_dir)
 
         agent_timeout_sec = int(round(self.task_timeout_hours(task["task_id"]) * 3600))
