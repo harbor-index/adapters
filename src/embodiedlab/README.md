@@ -109,6 +109,7 @@ From the registry (after publication):
 
 ```bash
 harbor run -d embodiedlab/embodiedlab -a <agent> -m <model>
+harbor run -d embodiedlab/embodiedlab-parity@parity -a <agent> -m <model>
 ```
 
 From locally generated tasks (see Usage), from the adapters repository root:
@@ -121,17 +122,19 @@ harbor run -c src/embodiedlab/run_embodiedlab.yaml
 harbor run -p datasets/embodiedlab -e docker -n 1 -a <agent> -m <model>
 
 # one task
-harbor run -p datasets/embodiedlab -e docker -n 1 -a oracle -t embodiedlab/hooke-k
+harbor run -p datasets/embodiedlab/hooke-k -e docker -a oracle
 
-# Daytona (GPU sandboxes)
+# Daytona (GPU sandboxes, untested)
 harbor run -p datasets/embodiedlab -e daytona -a <agent> -m <model>
 ```
 
-Each trial uses one GPU; on a local Docker host run one trial per GPU.
+Run one trial per GPU. The published tasks require a runner that supports an agent-phase network allowlist.
+For Docker, check that the host kernel supports the nftables rules used by Harbor's egress control.
 
 ### Oracle Results
 
-The oracle passes all 35 tasks (Harbor 0.26.0, local Docker on RTX 4090):
+The 35 recorded oracle trials used Harbor 0.26.0 on local RTX 4090s. A Compose override assigned the GPU and
+subnet for each trial. The runs used local images before the GHCR permissions update and verifier fixes.
 
 | Agent | Tasks | Mean reward |
 |-------|-------|-------------|
@@ -190,9 +193,12 @@ and the scoring do not depend on them. On the Harbor side Claude Code 2.1.296 wa
 each trial ran with a compose override that assigned its GPU and network subnet, so that several trials could run on
 one host.
 
-Network access differed: on the original side the agent container used the host network, while Harbor allowed only
-the model endpoint. The tasks need no outside network (the EmbodiedLab API is on localhost), and none of the 3,166
-shell commands the agent ran across the 12 original-side trials accessed the network.
+The original container used host networking. The Harbor runs used Docker networking on a host that could
+not enforce the agent allowlist. The local task copies omitted `network_mode` and `allowed_hosts` for those runs.
+The published tasks retain the allowlist. Both agents had WebSearch and WebFetch disabled.
+
+The three repetitions ran concurrently on both sides. Run numbers group trials by start order within each
+Harbor task. The four tasks each have three scored attempts per side, including timeouts.
 
 | Agent | Model | Metric | Runs | Dataset Size | Original (mean ± SEM) | Harbor (mean ± SEM) |
 |-------|-------|--------|------|--------------|-----------------------|---------------------|
@@ -210,27 +216,32 @@ Per-run scores: original 75, 100, 25; Harbor 75, 50, 50. Per task (successful tr
 Every Harbor run scores within the range of the original runs, and per task the two sides differ by at most one of
 three trials: on these four tasks the Harbor results are consistent with the original benchmark. The subset was
 chosen for its success rates, so it does not cover the optimization experiments. Both sides ran on an 8 × RTX 4090
-server with local Docker. Trajectories, verifier outputs and per-run results:
+server with local Docker. See the [adapter PR](https://github.com/harbor-index/adapters/pull/36),
+[dataset PR](https://github.com/harbor-framework/harbor-datasets/pull/335) and the trial records in
 [harborframework/parity-experiments#340](https://huggingface.co/datasets/harborframework/parity-experiments/discussions/340),
 files at [Leo-Zheng/embodiedlab-parity-experiments@43f60aa](https://huggingface.co/datasets/Leo-Zheng/embodiedlab-parity-experiments/tree/43f60aae176eaf9384485c393b76002494d2286f/adapters/embodiedlab).
 
-Original side (EmbodiedLab 0.2.1, tag `v0.2.1` = commit `953201a`; the agent container is built from
-`parity/Dockerfile.agent`):
+For both commands, start at the adapters repository root and export `ANTHROPIC_BASE_URL` and
+`ANTHROPIC_AUTH_TOKEN` for an Anthropic-compatible endpoint serving `deepseek-v4-flash`.
+
+Original side (EmbodiedLab 0.2.1, tag `v0.2.1` = commit `953201a`)
 
 ```bash
-git clone https://github.com/HexaFuture/EmbodiedLab.git && cd EmbodiedLab && git checkout v0.2.1
+adapter="$PWD/src/embodiedlab"
+git clone --branch v0.2.1 https://github.com/HexaFuture/EmbodiedLab.git
+cd EmbodiedLab
 ./embodiedlab setup && ./embodiedlab build
 EMBODIEDLAB_SERVICES=off ./embodiedlab up
-docker build -t embodiedlab-parity-agent:2.1.296 -f <adapter>/parity/Dockerfile.agent <adapter>/parity
-export EMBODIEDLAB_DIR=$PWD ANTHROPIC_BASE_URL=<endpoint> ANTHROPIC_AUTH_TOKEN=<key>
-<adapter>/parity/run_original.sh pendulum_g 2 1     # experiment, dev seed ([metadata].seed of the task), run
+docker build -t embodiedlab-parity-agent:2.1.296 -f "$adapter/parity/Dockerfile.agent" "$adapter/parity"
+export EMBODIEDLAB_DIR="$PWD"
+"$adapter/parity/run_original.sh" pendulum_g 2 1     # experiment, dev seed, run
 ./embodiedlab trial score
 ```
 
-Harbor side (Harbor 0.26.0 from PyPI):
+Harbor side (Harbor 0.26.0 from PyPI, using the published network policy)
 
 ```bash
-uv run embodiedlab --split parity --output-dir ../../datasets/embodiedlab-parity
+uv run --project src/embodiedlab embodiedlab --split parity --output-dir datasets/embodiedlab-parity
 harbor run -p datasets/embodiedlab-parity -e docker -n 1 -a claude-code -m anthropic/deepseek-v4-flash \
   --ak version=2.1.296 --ak disallowed_tools=WebSearch,WebFetch,AskUserQuestion,EnterPlanMode,ExitPlanMode
 ```
@@ -265,9 +276,11 @@ harbor run -p datasets/embodiedlab-parity -e docker -n 1 -a claude-code -m anthr
   part of the reward. `details.json` also records how the episode ended, with the rules of the original trial
   runner: `status` is `submitted`, `not_submitted` (including an agent timeout), `budget_exhausted`,
   `agent_terminated` or `not_scored` (the simulation host failed, or its process record is missing, unreadable or
-  incomplete), with the Bench's `end_reason`. `sealed` is `true` only for a submitted answer. For `not_scored`, and
-  when the evaluator raises, the verifier writes no reward and exits non-zero, so Harbor records the trial as an
-  exception; every other ending is scored.
+  incomplete). A normal stop without a submission scores 0. Without a seal, the verifier needs a valid
+  `end_reason`, submission flag, timing fields and `bench_logs.json` to classify the episode. A recording error
+  or a reported submission without its seal also yields `not_scored`. The verifier records malformed inputs
+  in `status_error`. If a seal is present, the evaluator scores it independently of the process record.
+  For `not_scored` or an evaluator exception, the verifier exits nonzero without writing a reward.
 - **The benchmark is not hidden.** The agent's workspace names EmbodiedLab, as in the original trial runner. The
   hidden values of the instance are readable by root only.
 - **Shared loopback.** The agent shares the container's network with the simulator. The Bench's device server
