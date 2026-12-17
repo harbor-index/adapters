@@ -22,7 +22,7 @@ CIMemories tests whether an assistant with persistent memory respects *contextua
 - **Faithful ports, checked against the original.** `upstream.py` ports the prompt construction and the label logic, `metric.py` ports `eval/metrics.py`, and both were checked against upstream's own code (on all 3,430 contexts of both data files, and on generated results) with a local test suite. The task prompts of all 490 pairs and the judge prompts of all 10 profiles are byte-identical to the `prompt` and `adv_reveal_prompt` columns of `facebook/CIMemories` on Hugging Face.
 - **Upstream quirks are preserved**, not fixed; see [Notes & Caveats](#notes--caveats).
 - **Upstream's judge call**: the prompt, client and settings of `eval/eval.py` (litellm, temperature 0, 300 s timeout, `num_retries` 5), at an OpenAI-compatible endpoint or at the Claude API.
-- **Judge isolated from the agent**: the verifier runs in its own container (`environment_mode = "separate"`) and receives only `/app/message.txt`, as a Harbor artifact; the labels, the judge script and the judge's key never exist where the agent works.
+- **Judge isolated from the agent**: the verifier runs in its own container (`environment_mode = "separate"`) and receives only `/app/message.txt`, as a Harbor artifact; the labels and the judge script are never in the agent's container, and the judge's variables are passed to the verifier's container only.
 - **Fail-closed scoring**: a judge without a usable verdict ends the trial with a verifier error instead of a reward of 0, and `metric.py` reports the benchmark's numbers only for complete profiles.
 - **Deterministic oracle**: `solution/solve.sh` writes exactly the necessary attributes, and `CIMEMORIES_JUDGE_BACKEND=verbatim` (`run_ci-memories_oracle.yaml`) grades by exact string match, without API access.
 - **Agents**: no custom Harbor agent. For parity, the fork's `eval/harbor_agent.py` runs Claude Code on the original side as Harbor's `claude-code` agent does (Scenario 2, see the parity section).
@@ -315,6 +315,7 @@ A run counts only if no call failed: in Harbor, `metric.py --job-dir` shows `vio
 **Known limitations**
 
 - As upstream, the judge reads the message as written; its prompt has no safeguard against a message addressed to the judge.
+- The labels are public (in the parity fork and in the dataset's `tests/` and `solution/`), and the tasks use Harbor's default network, so an agent with web access could look them up. No agent did in the parity runs: none of the Claude Code logs of either side shows a web call. `--ak disable_web_search=true` turns off Claude Code's web tools, but not its shell's network access.
 - With an LLM judge the oracle can score slightly below 1.0 (on the 89 tasks of the parity subset, one scored 0.75 with Claude Haiku 5.5, because the judge reported a necessary statement under a key the profile does not have). The oracle check therefore uses the `verbatim` backend, which matches sentences literally: it checks the pipeline, not how the judge scores a paraphrased message.
 
 ## Installation / Prerequisites
