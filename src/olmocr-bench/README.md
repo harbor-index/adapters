@@ -330,7 +330,7 @@ Scores of agents are not directly comparable with the published olmOCR-Bench row
 - Parity fork: https://github.com/him1411/olmocr/tree/harbor-parity (the runner is in `harbor_parity/`)
 - Adapter PR: https://github.com/harbor-index/adapters/pull/3
 - Dataset PR: https://huggingface.co/datasets/harborframework/harbor-datasets/discussions/76 (Hugging Face mirror of harbor-datasets, because the dataset is about 840 MB; `datasets/olmocr-bench` and the parity subset `datasets/olmocr-bench-parity`)
-- Parity results PR: to follow
+- Parity results PR: https://huggingface.co/datasets/harborframework/parity-experiments/discussions/373; the files are in the mirror https://huggingface.co/datasets/him1411/olmocr-bench-parity-experiments/tree/9f17b25f4b3c5f3ce9c314c5678932d819df0289/adapters/olmocr-bench, because the shared repo is over the Hub's file limit. It holds all runs of both sides (Harbor jobs, original-side records, candidates and scores), the sanity check, the full oracle job and the transcripts of the trials stopped by the output filter.
 
 ## Notes & Caveats
 
