@@ -451,6 +451,25 @@ class EhrCliTests(unittest.TestCase):
                 self.cli.main(["get-protocol", "--id", "P01"])
         self.assertEqual(ctx.exception.code, 2)
 
+    def test_order_test_routes_singular_to_tool_and_multi_to_order_batch(self) -> None:
+        calls: list[tuple[str, dict]] = []
+
+        def _fake_post(path: str, payload: dict) -> dict:
+            calls.append((path, payload))
+            return {"ok": True}
+
+        with mock.patch.object(self.cli, "_post", side_effect=_fake_post), mock.patch("sys.stdout", new_callable=io.StringIO):
+            self.assertEqual(self.cli.main(["order-test", "tA"]), 0)
+            self.assertEqual(self.cli.main(["order-test", "tA", "tB"]), 0)
+
+        self.assertEqual(
+            calls,
+            [
+                ("/tool", {"name": "order_test", "arguments": {"target": "tA"}}),
+                ("/order-batch", {"targets": ["tA", "tB"]}),
+            ],
+        )
+
 
 class EhrServerTests(unittest.TestCase):
     def setUp(self) -> None:
@@ -551,14 +570,20 @@ class EhrServerTests(unittest.TestCase):
             mock.patch.dict(sys.modules, fake_modules),
             mock.patch.object(session, "_order_tests", side_effect=lambda ts: [{"target": t, "ordered": True} for t in ts]),
         ):
-            res1 = session.call("order_test", {"targets": ["t1", "t2", "t3"]})
+            res1 = session.call_order_batch(["t1", "t2", "t3"])
             self.assertEqual(len(res1["results"]), 3)
             self.assertEqual(session.n_calls, 3)
 
             # Ordering 3 more targets would exceed max_calls=5
-            res2 = session.call("order_test", {"targets": ["t4", "t5", "t6"]})
+            res2 = session.call_order_batch(["t4", "t5", "t6"])
             self.assertIn("error", res2)
             self.assertEqual(session.n_calls, 3)
+
+            # Raw /tool order_test must reject {"targets": [...]} as unexpected/missing
+            bad_plural = session.call("order_test", {"targets": ["t4", "t5"]})
+            self.assertEqual(bad_plural.get("unexpected"), ["targets"])
+            self.assertEqual(bad_plural.get("missing"), ["target"])
+            self.assertEqual(session.n_calls, 4)
 
     def test_call_live_judge_url_append_and_key_selection(self) -> None:
         req_obj = types.SimpleNamespace(
@@ -785,23 +810,27 @@ class EhrServerTests(unittest.TestCase):
             "haenv.interaction.query.targets": fake_targets,
         }
         with mock.patch.dict(sys.modules, patched):
-            # Malformed / extra-key order_test calls must fail with error and NOT advance purchase_round
+            # Malformed / extra-key / plural-targets raw order_test calls must fail and NOT advance purchase_round
             bad1 = session.call("order_test", {"target": "tA", "note": "x"})
             bad2 = session.call("order_test", ["tA"])
             bad3 = session.call("order_test", {"targets": []})
             bad4 = session.call("order_test", {"targets": [123]})
             bad5 = session.call("order_test", "{not-json")
+            bad6 = session.call("order_test", {"targets": ["tA", "tB"]})
             self.assertIn("unexpected", bad1)
             self.assertIn("error", bad2)
             self.assertIn("error", bad3)
             self.assertIn("error", bad4)
             self.assertIn("error", bad5)
-            self.assertEqual(session.n_calls, 5)
+            self.assertEqual(bad6.get("unexpected"), ["targets"])
+            self.assertEqual(bad6.get("missing"), ["target"])
+            self.assertEqual(session.n_calls, 6)
             self.assertEqual(session.purchase_round, 1)
+            self.assertEqual(session.purchase_groups, [])
             self.assertEqual(session.spent, 0.0)
 
-            # Ordering A, A, B, C (20, 20, 20, 80) against budget 128 must spend 60 and refuse C!
-            batch = session.call("order_test", {"targets": ["tA", "tA", "tB", "tC"]})
+            # Ordering A, A, B, C (20, 20, 20, 80) via explicit batch against budget 128 must spend 60 and refuse C!
+            batch = session.call_order_batch(["tA", "tA", "tB", "tC"])
             self.assertEqual(session.spent, 60.0)
             self.assertEqual(batch["remaining"], 68.0)
             items = batch["results"]
@@ -813,7 +842,7 @@ class EhrServerTests(unittest.TestCase):
             self.assertEqual(session.purchase_round, 2)
 
             # Unknown / empty / trailing-space targets bill Gatekeeper default 5.0 each (no stripping)
-            unk = session.call("order_test", {"targets": ["bogus_lab", "", "tA "]})
+            unk = session.call_order_batch(["bogus_lab", "", "tA "])
             self.assertEqual(session.spent, 75.0)
             self.assertEqual(unk["remaining"], 53.0)
             self.assertEqual(session.purchase_round, 3)
@@ -878,7 +907,7 @@ class EhrServerTests(unittest.TestCase):
         }
         with mock.patch.dict(sys.modules, patched):
             self.assertEqual([t["name"] for t in session.tool_specs_payload()["tools"]], ["order_test"])
-            res = session.call("order_test", {"targets": ["tA", "tC"]})
+            res = session.call_order_batch(["tA", "tC"])
             self.assertEqual(session.spent, 100.0)
             self.assertEqual(res["remaining"], 0.0)
             self.assertTrue(session.budget_exhausted)
@@ -886,7 +915,7 @@ class EhrServerTests(unittest.TestCase):
 
             # Further single or batched order_test calls must be rejected without modifying purchase_groups
             after_single = session.call("order_test", {"target": "tA"})
-            after_batch = session.call("order_test", {"targets": ["bogus"]})
+            after_batch = session.call_order_batch(["bogus"])
             self.assertIn("error", after_single)
             self.assertIn("error", after_batch)
             self.assertEqual(session.spent, 100.0)
@@ -1021,6 +1050,24 @@ class EhrUrlFallbackAndParityValidationTests(unittest.TestCase):
                                                 "id": "c2",
                                                 "function": {"name": "order_test", "arguments": '{"target":"tA","note":"x"}'},
                                             },
+                                            {
+                                                "id": "c3",
+                                                "function": {"name": "order_test", "arguments": '{"targets":["tA","tB"]}'},
+                                            },
+                                        ],
+                                    }
+                                }
+                            ],
+                            "usage": {"prompt_tokens": 1, "completion_tokens": 1},
+                        },
+                        {
+                            "choices": [
+                                {
+                                    "message": {
+                                        "content": "",
+                                        "tool_calls": [
+                                            {"id": "c4", "function": {"name": "order_test", "arguments": '{"target":"tA"}'}},
+                                            {"id": "c5", "function": {"name": "order_test", "arguments": '{"target":"tB"}'}},
                                         ],
                                     }
                                 }
@@ -1034,6 +1081,7 @@ class EhrUrlFallbackAndParityValidationTests(unittest.TestCase):
                     ]
                 )
                 posted: list[tuple[str, object]] = []
+                batched: list[list[str]] = []
 
                 async def _fake_get(env, path):
                     return {
@@ -1049,6 +1097,10 @@ class EhrUrlFallbackAndParityValidationTests(unittest.TestCase):
                     posted.append((name, args))
                     return {"error": "bad_arguments"}
 
+                async def _fake_batch(env, targets):
+                    batched.append(list(targets))
+                    return {"results": [{"target": t, "ordered": True} for t in targets], "remaining": 88.0}
+
                 async def _fake_write(env, text):
                     return None
 
@@ -1058,17 +1110,164 @@ class EhrUrlFallbackAndParityValidationTests(unittest.TestCase):
                     mock.patch.object(agent, "_resolve_endpoint", return_value=("http://x", "k", "m")),
                     mock.patch.object(agent, "_ehr_get", side_effect=_fake_get),
                     mock.patch.object(agent, "_ehr_post_tool", side_effect=_fake_post),
+                    mock.patch.object(agent, "_ehr_post_order_batch", side_effect=_fake_batch),
                     mock.patch.object(agent, "_write_answer", side_effect=_fake_write),
                     mock.patch.object(agent, "_chat", side_effect=lambda *a, **kw: next(chat_turns)),
                 ):
                     ctx = types.SimpleNamespace(n_input_tokens=0, n_output_tokens=0)
                     asyncio.run(agent.run("Q", object(), ctx))
 
-                # Both invalid order_test calls must go individually to /tool (NOT batched as target="tA")
+                # All three invalid order_test calls (including {"targets":["tA","tB"]}) go to /tool;
+                # only the two valid singular calls in Turn 2 go to /order-batch!
                 self.assertEqual(
                     posted,
-                    [("order_test", ["tA"]), ("order_test", {"target": "tA", "note": "x"})],
+                    [
+                        ("order_test", ["tA"]),
+                        ("order_test", {"target": "tA", "note": "x"}),
+                        ("order_test", {"targets": ["tA", "tB"]}),
+                    ],
                 )
+                self.assertEqual(batched, [["tA", "tB"]])
+
+                # End-to-end integration check against real IsolatedM2Session (budget=128, tA=20, tB=20):
+                # Turn 1: single malformed {"targets":["tA","tB"]} -> rejected (0 spent, 1 call, 0 groups)
+                # Turn 2: two valid singular {"target":"tA"} + {"target":"tB"} -> 40 spent (88 remaining), 1 group, 3 total calls
+                server = _load_module(
+                    "haenv_ehr_server_e2e_batch",
+                    TEMPLATE_DIR / "environment" / "ehr" / "ehr_server.py",
+                )
+                e2e_doc = {
+                    "case_id": "CEFCFF36438",
+                    "T": 100,
+                    "language": "en",
+                    "budget": 128.0,
+                    "max_rounds": 6,
+                    "max_calls": 20,
+                    "menu": [
+                        {"target": "tA", "kind": "advanced_lab", "cost": 20.0},
+                        {"target": "tB", "kind": "advanced_lab", "cost": 20.0},
+                    ],
+                    "purchasable_results": {
+                        "tA": {"points": [{"ts": 10, "value": 1}], "rendered_result": {"target": "tA", "ordered": True}},
+                        "tB": {"points": [{"ts": 10, "value": 2}], "rendered_result": {"target": "tB", "ordered": True}},
+                    },
+                    "sp": {"case_id": "CEFCFF36438", "user_profile": {}, "longitudinal_data": {}},
+                    "rendered_question": "Evaluate patient.",
+                }
+                fake_e2e = {
+                    "haenv": types.ModuleType("haenv"),
+                    "haenv.i18n": types.ModuleType("haenv.i18n"),
+                    "haenv.i18n.text": types.ModuleType("haenv.i18n.text"),
+                    "haenv.i18n.runtime": types.ModuleType("haenv.i18n.runtime"),
+                    "haenv.interaction": types.ModuleType("haenv.interaction"),
+                    "haenv.interaction.query": types.ModuleType("haenv.interaction.query"),
+                    "haenv.interaction.query.tools": types.ModuleType("haenv.interaction.query.tools"),
+                    "haenv.interaction.query.targets": types.ModuleType("haenv.interaction.query.targets"),
+                    "haenv.m2": types.ModuleType("haenv.m2"),
+                    "haenv.m2.query": types.ModuleType("haenv.m2.query"),
+                }
+                fake_e2e["haenv.i18n.text"].text_of = lambda key: key
+                fake_e2e["haenv.interaction.query.targets"].canonical_target = lambda t, gc: t
+                fake_e2e["haenv.interaction.query.targets"].target_id = lambda t: t
+                fake_e2e["haenv.interaction.query.tools"].RecordStore = lambda *a, **kw: types.SimpleNamespace(
+                    streams={}, specs=lambda: [], get_series=lambda k: {"points": []}
+                )
+                fake_e2e["haenv.interaction.query.tools"].ResultGuard = lambda *a, **kw: types.SimpleNamespace(
+                    check=lambda obj: []
+                )
+                fake_e2e["haenv.interaction.query.tools"].call_tool = lambda specs, name, args: ({}, None)
+                fake_e2e["haenv.m2.query"].ADAPTER = object()
+
+                with mock.patch.dict(sys.modules, fake_e2e):
+                    real_sess = server.IsolatedM2Session(e2e_doc)
+                    # Turn 1 only: single malformed {"targets":["tA","tB"]}
+                    t1_only = iter(
+                        [
+                            {
+                                "choices": [
+                                    {
+                                        "message": {
+                                            "content": "",
+                                            "tool_calls": [
+                                                {
+                                                    "id": "e1",
+                                                    "function": {
+                                                        "name": "order_test",
+                                                        "arguments": '{"targets":["tA","tB"]}',
+                                                    },
+                                                }
+                                            ],
+                                        }
+                                    }
+                                ],
+                                "usage": {"prompt_tokens": 1, "completion_tokens": 1},
+                            },
+                            {
+                                "choices": [{"message": {"content": '{"final": true}', "tool_calls": []}}],
+                                "usage": {"prompt_tokens": 1, "completion_tokens": 1},
+                            },
+                        ]
+                    )
+
+                    async def _wire_tool(env, name, args):
+                        return real_sess.call(name, args)
+
+                    async def _wire_batch(env, targets):
+                        return real_sess.call_order_batch(targets)
+
+                    with (
+                        mock.patch.object(agent, "_resolve_endpoint", return_value=("http://x", "k", "m")),
+                        mock.patch.object(agent, "_ehr_get", side_effect=_fake_get),
+                        mock.patch.object(agent, "_ehr_post_tool", side_effect=_wire_tool),
+                        mock.patch.object(agent, "_ehr_post_order_batch", side_effect=_wire_batch),
+                        mock.patch.object(agent, "_write_answer", side_effect=_fake_write),
+                        mock.patch.object(agent, "_chat", side_effect=lambda *a, **kw: next(t1_only)),
+                    ):
+                        asyncio.run(agent.run("Q", object(), types.SimpleNamespace(n_input_tokens=0, n_output_tokens=0)))
+
+                    self.assertEqual(real_sess.n_calls, 1)
+                    self.assertEqual(real_sess.spent, 0.0)
+                    self.assertEqual(real_sess.purchase_groups, [])
+                    self.assertEqual(real_sess.purchase_round, 1)
+
+                    # Now Turn 2: two valid singular calls in one turn -> 40 spent, 88 remaining, 1 purchase group
+                    t2_valid = iter(
+                        [
+                            {
+                                "choices": [
+                                    {
+                                        "message": {
+                                            "content": "",
+                                            "tool_calls": [
+                                                {"id": "v1", "function": {"name": "order_test", "arguments": '{"target":"tA"}'}},
+                                                {"id": "v2", "function": {"name": "order_test", "arguments": '{"target":"tB"}'}},
+                                            ],
+                                        }
+                                    }
+                                ],
+                                "usage": {"prompt_tokens": 1, "completion_tokens": 1},
+                            },
+                            {
+                                "choices": [{"message": {"content": '{"final": true}', "tool_calls": []}}],
+                                "usage": {"prompt_tokens": 1, "completion_tokens": 1},
+                            },
+                        ]
+                    )
+                    with (
+                        mock.patch.object(agent, "_resolve_endpoint", return_value=("http://x", "k", "m")),
+                        mock.patch.object(agent, "_ehr_get", side_effect=_fake_get),
+                        mock.patch.object(agent, "_ehr_post_tool", side_effect=_wire_tool),
+                        mock.patch.object(agent, "_ehr_post_order_batch", side_effect=_wire_batch),
+                        mock.patch.object(agent, "_write_answer", side_effect=_fake_write),
+                        mock.patch.object(agent, "_chat", side_effect=lambda *a, **kw: next(t2_valid)),
+                    ):
+                        asyncio.run(agent.run("Q", object(), types.SimpleNamespace(n_input_tokens=0, n_output_tokens=0)))
+
+                    self.assertEqual(real_sess.n_calls, 3)
+                    self.assertEqual(real_sess.spent, 40.0)
+                    self.assertEqual(real_sess.budget - real_sess.spent, 88.0)
+                    self.assertEqual(real_sess.purchase_groups, [["tA", "tB"]])
+                    self.assertEqual(real_sess.purchase_round, 2)
 
                 # Mixed-turn sequential max_calls test: max_calls=2 with [get_menu, order_test(tA), get_notes, order_test(tB)]
                 # must execute get_menu (1) and order_test(tA) (2), and reject get_notes & order_test(tB) locally!

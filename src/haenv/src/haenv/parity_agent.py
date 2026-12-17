@@ -188,11 +188,11 @@ class HAEnvParityAgent(BaseAgent):
             raise RuntimeError(f"EHR GET {path} failed: {res.stderr or res.stdout}")
         return json.loads(res.stdout)
 
-    async def _ehr_post_tool(
-        self, environment: BaseEnvironment, name: str, arguments: Any
+    async def _ehr_post_json(
+        self, environment: BaseEnvironment, path: str, payload: dict[str, Any]
     ) -> dict[str, Any]:
         payload_b64 = base64.b64encode(
-            json.dumps({"name": name, "arguments": arguments}, ensure_ascii=False).encode("utf-8")
+            json.dumps(payload, ensure_ascii=False).encode("utf-8")
         ).decode("ascii")
         script = (
             "import base64, os, urllib.error, urllib.request; "
@@ -201,7 +201,7 @@ class HAEnvParityAgent(BaseAgent):
             "urls=[base]+(['http://127.0.0.1:8000'] if base=='http://ehr-server:8000' else []); "
             "err=None\n"
             "for u in urls:\n"
-            " req=urllib.request.Request(u+'/tool', data=data, headers={'Content-Type':'application/json'}, method='POST')\n"
+            f" req=urllib.request.Request(u+{path!r}, data=data, headers={{'Content-Type':'application/json'}}, method='POST')\n"
             " try:\n"
             "  print(urllib.request.urlopen(req, timeout=60).read().decode('utf-8')); err=None; break\n"
             " except urllib.error.HTTPError: raise\n"
@@ -212,6 +212,16 @@ class HAEnvParityAgent(BaseAgent):
         if res.return_code != 0:
             return {"error": f"Tool transport failed: {res.stderr or res.stdout}"}
         return json.loads(res.stdout)
+
+    async def _ehr_post_tool(
+        self, environment: BaseEnvironment, name: str, arguments: Any
+    ) -> dict[str, Any]:
+        return await self._ehr_post_json(environment, "/tool", {"name": name, "arguments": arguments})
+
+    async def _ehr_post_order_batch(
+        self, environment: BaseEnvironment, targets: list[str]
+    ) -> dict[str, Any]:
+        return await self._ehr_post_json(environment, "/order-batch", {"targets": targets})
 
     async def _write_answer(self, environment: BaseEnvironment, answer_text: str) -> None:
         b64 = base64.b64encode(answer_text.encode("utf-8")).decode("ascii")
@@ -349,10 +359,9 @@ class HAEnvParityAgent(BaseAgent):
                         }
                     )
                 else:
-                    batch = await self._ehr_post_tool(
+                    batch = await self._ehr_post_order_batch(
                         environment,
-                        "order_test",
-                        {"targets": [t for _, t in orders]},
+                        [t for _, t in orders],
                     )
                     items = batch.get("results") or []
                     for i, (cid, _target) in enumerate(orders):
