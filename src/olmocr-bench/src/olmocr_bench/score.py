@@ -158,10 +158,13 @@ def load_job(job_dir: Path) -> dict[str, GroupScores]:
 
         exception = (trial.get("exception_info") or {}).get("exception_type")
         results_path = trial_dir / "verifier" / RESULTS_FILENAME
-        if not results_path.is_file():
+        if not results_path.is_file() or trial.get("reward_valid") is False:
             # The verifier did not run to completion (build failure, crash,
-            # timeout). There is no score for this trial; report it separately.
+            # timeout), or Harbor marked the reward invalid (for example after an
+            # API error). There is no score for this trial; report it separately.
             reason = exception or "no exception recorded"
+            if results_path.is_file():
+                reason += "; Harbor marked the reward invalid"
             group.unscored_trials.append(f"{trial_dir.name} ({reason})")
             continue
         if exception:
