@@ -1,8 +1,10 @@
 """Compare one decimal integer with the released answer."""
 
+import errno
 import os
 import stat
 import sys
+from pathlib import Path
 
 
 def matches(path: str, expected: int) -> bool:
@@ -13,8 +15,10 @@ def matches(path: str, expected: int) -> bool:
             if not stat.S_ISREG(os.fstat(fd).st_mode):
                 return False
             data = submission.read(4097)
-    except OSError:
-        return False
+    except OSError as exc:
+        if exc.errno in (errno.ENOENT, errno.ELOOP, errno.EISDIR, errno.ENXIO):
+            return False
+        raise
     value = data.strip()
     return (
         len(data) <= 4096
@@ -24,4 +28,7 @@ def matches(path: str, expected: int) -> bool:
 
 
 if __name__ == "__main__":
-    sys.exit(0 if matches(sys.argv[1], int(sys.argv[2])) else 1)
+    passed = matches(sys.argv[1], int(sys.argv[2]))
+    # Harbor treats a missing reward as a verifier error. Never write one on failure to grade.
+    Path(sys.argv[3]).write_text("1\n" if passed else "0\n")
+    sys.exit(0 if passed else 1)

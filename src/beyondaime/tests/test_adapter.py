@@ -47,6 +47,10 @@ class AdapterTests(unittest.TestCase):
             config = tomllib.loads((task / "task.toml").read_text())
             self.assertEqual(config["task"]["name"], f"bytedance-seed/{name}")
             self.assertEqual(config["task"]["authors"], [{"name": "ByteDance-Seed"}])
+            self.assertEqual(config["artifacts"], ["/app/answer.txt"])
+            self.assertEqual(config["verifier"]["environment_mode"], "separate")
+            self.assertEqual(config["environment"]["network_mode"], "no-network")
+            self.assertEqual(config["agent"]["user"], "solver")
             prompt = (task / "instruction.md").read_text()
             self.assertTrue(prompt.startswith(problem + "\n\n"))
             self.assertIn("/app/answer.txt", prompt)
@@ -140,6 +144,16 @@ class AdapterTests(unittest.TestCase):
                 self.assertEqual(result.returncode, 1 - reward)
                 self.assertEqual(reward_file.read_text(), f"{reward}\n")
 
+        # A broken checker must surface as an infrastructure error, even when Python exits 1.
+        reward_file.unlink()
+        (checks / "verify.py").write_text("raise RuntimeError('broken grader')")
+        result = subprocess.run(
+            ["bash", "-c", script], cwd=self.root, capture_output=True, check=False
+        )
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn(b"broken grader", result.stderr)
+        self.assertFalse(reward_file.exists())
+
 
 class VerifierTests(unittest.TestCase):
     def setUp(self):
@@ -149,6 +163,13 @@ class VerifierTests(unittest.TestCase):
         self.matches = runpy.run_path(str(adapter.TEMPLATE / "tests/verify.py"))[
             "matches"
         ]
+
+    def test_unexpected_io_error_propagates(self):
+        with (
+            patch("os.open", side_effect=OSError("storage unavailable")),
+            self.assertRaisesRegex(OSError, "storage unavailable"),
+        ):
+            self.matches(self.file, 7)
 
     def test_integer_equality(self):
         for data in (b"33124147", b"\t 0033124147\r\n"):
