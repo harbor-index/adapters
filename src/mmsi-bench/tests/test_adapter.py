@@ -1,0 +1,176 @@
+"""Tests for generating Harbor task directories from the MMSI-Bench TSV."""
+
+import io
+import os
+import shutil
+import tempfile
+import tomllib
+import unittest
+from contextlib import redirect_stderr
+from pathlib import Path
+from unittest import mock
+
+from mmsi_bench import data
+from mmsi_bench.adapter import generate, toml_str
+from mmsi_bench.main import main
+from mmsi_bench.prompt import render_instruction
+from tests.fixtures import JPEG, PNG, write_fixture_tsv
+
+TEMPLATE_TESTS = Path(__file__).resolve().parents[1] / "src" / "mmsi_bench" / "task-template" / "tests"
+
+ROWS = [
+    {
+        "index": 0,
+        "images": [JPEG, JPEG + b"1"],
+        "question": 'Is the "red" chair\\left of the door?\nOptions: A: yes, B: no, C: maybe, D: unknown',
+        "answer": "B",
+        "category": "位置关系 cam-cam",
+    },
+    {
+        "index": 1,
+        "images": [PNG, JPEG, JPEG + b"x"],
+        "question": "How tall is the shelf?\nOptions: A: 1 m, B: 2 m, C: 3 m, D: 4 m",
+        "answer": "D",
+        "category": "几何属性 measurement",
+    },
+]
+
+
+def files(root: Path) -> set[str]:
+    return {str(p.relative_to(root)) for p in root.rglob("*") if p.is_file()}
+
+
+class AdapterTests(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.tmp = Path(self._tmp.name)
+        self.tsv = self.tmp / "fixture.tsv"
+        self.md5 = write_fixture_tsv(self.tsv, ROWS)
+        self.out = self.tmp / "out"
+        patcher = mock.patch.object(data, "TSV_MD5", self.md5)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def test_task_tree(self):
+        self.assertEqual(generate(self.tsv, self.out), ["mmsi-bench-0", "mmsi-bench-1"])
+        common = {"task.toml", "instruction.md", "environment/Dockerfile", "solution/solve.sh",
+                  "tests/Dockerfile", "tests/test.sh", "tests/grade.py"}
+        self.assertEqual(
+            files(self.out / "mmsi-bench-0"),
+            common | {"environment/images/mmsi-bench-0-1.jpg", "environment/images/mmsi-bench-0-2.jpg"},
+        )
+        self.assertEqual(
+            files(self.out / "mmsi-bench-1"),
+            common | {"environment/images/mmsi-bench-1-1.png", "environment/images/mmsi-bench-1-2.jpg",
+                      "environment/images/mmsi-bench-1-3.jpg"},
+        )
+        for script in ("solution/solve.sh", "tests/test.sh"):
+            self.assertTrue(os.access(self.out / "mmsi-bench-0" / script, os.X_OK), script)
+        self.assertEqual(sorted(p.name for p in self.out.iterdir()), ["mmsi-bench-0", "mmsi-bench-1"])
+
+    def test_task_toml(self):
+        generate(self.tsv, self.out)
+        cfg = tomllib.loads((self.out / "mmsi-bench-0" / "task.toml").read_text(encoding="utf-8"))
+        self.assertEqual(cfg["schema_version"], "1.0")
+        self.assertEqual(cfg["task"]["name"], "openrobotlab/mmsi-bench-0")
+        self.assertEqual(cfg["verifier"]["env"], {"GOLD_LETTER": "B"})
+        self.assertEqual(cfg["verifier"]["environment_mode"], "separate")
+        self.assertEqual(cfg["verifier"]["environment"]["network_mode"], "no-network")
+        self.assertEqual(cfg["metadata"]["category"], "Positional Relationship (Cam.–Cam.)")
+        self.assertEqual(cfg["metadata"]["source_index"], 0)
+        self.assertEqual(cfg["metadata"]["num_images"], 2)
+        cfg1 = tomllib.loads((self.out / "mmsi-bench-1" / "task.toml").read_text(encoding="utf-8"))
+        self.assertEqual(
+            (cfg1["task"]["name"], cfg1["verifier"]["env"]["GOLD_LETTER"], cfg1["metadata"]["num_images"]),
+            ("openrobotlab/mmsi-bench-1", "D", 3),
+        )
+
+    def test_images_byte_identical(self):
+        generate(self.tsv, self.out)
+        images = self.out / "mmsi-bench-1" / "environment" / "images"
+        self.assertEqual((images / "mmsi-bench-1-1.png").read_bytes(), PNG)
+        self.assertEqual((images / "mmsi-bench-1-2.jpg").read_bytes(), JPEG)
+        self.assertEqual((images / "mmsi-bench-1-3.jpg").read_bytes(), JPEG + b"x")
+
+    def test_instruction(self):
+        generate(self.tsv, self.out)
+        self.assertEqual(
+            (self.out / "mmsi-bench-0" / "instruction.md").read_text(encoding="utf-8"),
+            render_instruction(
+                ["/app/images/mmsi-bench-0-1.jpg", "/app/images/mmsi-bench-0-2.jpg"], ROWS[0]["question"]
+            ),
+        )
+
+    def test_solution(self):
+        generate(self.tsv, self.out)
+        for task, gold in (("mmsi-bench-0", "B"), ("mmsi-bench-1", "D")):
+            solve = (self.out / task / "solution" / "solve.sh").read_text(encoding="utf-8")
+            self.assertIn(f"``{gold}``", solve)
+            self.assertIn("/logs/artifacts/answer.txt", solve)
+
+    def test_tests_dir_identical_across_tasks(self):
+        generate(self.tsv, self.out)
+        for name in ("Dockerfile", "test.sh", "grade.py"):
+            first = (self.out / "mmsi-bench-0" / "tests" / name).read_bytes()
+            self.assertEqual(first, (self.out / "mmsi-bench-1" / "tests" / name).read_bytes(), name)
+            self.assertEqual(first, (TEMPLATE_TESTS / name).read_bytes(), name)
+
+    def test_skip_and_overwrite(self):
+        generate(self.tsv, self.out)
+        edited = self.out / "mmsi-bench-0" / "instruction.md"
+        original = edited.read_text(encoding="utf-8")
+        edited.write_text("hand edit", encoding="utf-8")
+        self.assertEqual(generate(self.tsv, self.out), [])
+        self.assertEqual(edited.read_text(encoding="utf-8"), "hand edit")
+        self.assertEqual(generate(self.tsv, self.out, overwrite=True), ["mmsi-bench-0", "mmsi-bench-1"])
+        self.assertEqual(edited.read_text(encoding="utf-8"), original)
+
+    def test_interrupted_write_leaves_no_partial_dir(self):
+        real_copytree = shutil.copytree
+        calls = []
+
+        def flaky(*args, **kwargs):
+            calls.append(args)
+            if len(calls) == 2:
+                raise OSError("disk full")
+            return real_copytree(*args, **kwargs)
+
+        with mock.patch("shutil.copytree", side_effect=flaky):
+            with self.assertRaises(OSError):
+                generate(self.tsv, self.out)
+        self.assertEqual(sorted(p.name for p in self.out.iterdir()), ["mmsi-bench-0"])
+        self.assertIn("tests/grade.py", files(self.out / "mmsi-bench-0"))
+        (self.out / ".mmsi-bench-5.tmp-x").mkdir()
+        generate(self.tsv, self.out)
+        self.assertEqual(sorted(p.name for p in self.out.iterdir()), ["mmsi-bench-0", "mmsi-bench-1"])
+
+    def test_task_ids_and_limit(self):
+        self.assertEqual(generate(self.tsv, self.tmp / "a", task_ids=["1"]), ["mmsi-bench-1"])
+        self.assertEqual(sorted(p.name for p in (self.tmp / "a").iterdir()), ["mmsi-bench-1"])
+        self.assertEqual(generate(self.tsv, self.tmp / "b", task_ids=["mmsi-bench-0", "1"], limit=1), ["mmsi-bench-0"])
+        for bad in (["mmsi-bench-77"], ["foo"]):
+            with self.subTest(bad=bad):
+                with self.assertRaisesRegex(ValueError, bad[0]):
+                    generate(self.tsv, self.tmp / "c", task_ids=bad)
+                self.assertFalse((self.tmp / "c").exists() and any((self.tmp / "c").iterdir()))
+
+    def test_toml_str(self):
+        for s in ('say "hi"', "back\\slash", "new\nline", "tab\there", "nul\x00", "del\x7f", "Obj.–Obj.", "emoji \U0001F600"):
+            with self.subTest(s=s):
+                self.assertEqual(tomllib.loads(f"x = {toml_str(s)}")["x"], s)
+
+    def test_main_cli(self):
+        self.assertEqual(main(["--output-dir", str(self.out), "--tsv", str(self.tsv), "--limit", "1"]), 0)
+        self.assertEqual(sorted(p.name for p in self.out.iterdir()), ["mmsi-bench-0"])
+        err = io.StringIO()
+        with redirect_stderr(err), self.assertRaises(SystemExit) as stop:
+            main(["--output-dir", str(self.out), "--tsv", str(self.tsv), "--task-ids", "mmsi-bench-77"])
+        self.assertEqual(stop.exception.code, 2)
+        self.assertIn("mmsi-bench-77", err.getvalue())
+
+
+if __name__ == "__main__":
+    unittest.main()

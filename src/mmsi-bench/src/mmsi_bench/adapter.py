@@ -1,0 +1,130 @@
+"""Write one Harbor task per MMSI-Bench question."""
+
+import re
+import secrets
+import shutil
+from pathlib import Path
+from typing import Sequence
+
+from .data import Question, image_ext, iter_questions
+from .prompt import IMAGE_DIR, render_instruction
+
+ORG = "openrobotlab"
+TEMPLATE = Path(__file__).parent / "task-template"
+_TASK_ID = re.compile(r"(?:mmsi-bench-)?(\d+)")
+_PLACEHOLDER = re.compile(r"\{([a-z_]+)\}")
+
+
+def task_id(index: int) -> str:
+    return f"mmsi-bench-{index}"
+
+
+def normalize_task_id(value: str) -> str:
+    match = _TASK_ID.fullmatch(value.strip())
+    if match is None:
+        raise ValueError(f"not an MMSI-Bench task id: {value!r} (use mmsi-bench-<index> or <index>)")
+    return task_id(int(match.group(1)))
+
+
+def toml_str(value: str) -> str:
+    """Quote a string as a TOML basic string."""
+    out = []
+    for ch in value:
+        if ch == "\\":
+            out.append("\\\\")
+        elif ch == '"':
+            out.append('\\"')
+        elif ch == "\n":
+            out.append("\\n")
+        elif ch == "\t":
+            out.append("\\t")
+        elif ord(ch) < 0x20 or ord(ch) == 0x7F:
+            out.append(f"\\u{ord(ch):04X}")
+        else:
+            out.append(ch)
+    return '"' + "".join(out) + '"'
+
+
+def _fill(template: Path, values: dict[str, str]) -> str:
+    # One pass, so substituted text is never scanned again.
+    return _PLACEHOLDER.sub(lambda m: values[m.group(1)], template.read_text(encoding="utf-8"))
+
+
+def _build(q: Question, root: Path) -> None:
+    tid = task_id(q.index)
+    images = root / "environment" / "images"
+    images.mkdir(parents=True)
+    names = []
+    for k, data in enumerate(q.images, 1):
+        name = f"{tid}-{k}{image_ext(data)}"
+        (images / name).write_bytes(data)
+        names.append(name)
+    shutil.copyfile(TEMPLATE / "environment" / "Dockerfile", root / "environment" / "Dockerfile")
+    instruction = render_instruction([f"{IMAGE_DIR}/{name}" for name in names], q.question)
+    (root / "instruction.md").write_text(instruction, encoding="utf-8")
+    values = {
+        "task_id": tid,
+        "category": toml_str(q.category),
+        "index": str(q.index),
+        "num_images": str(len(names)),
+        "gold": q.answer,
+    }
+    (root / "task.toml").write_text(_fill(TEMPLATE / "task.toml", values), encoding="utf-8")
+    (root / "solution").mkdir()
+    solve = root / "solution" / "solve.sh"
+    solve.write_text(_fill(TEMPLATE / "solution" / "solve.sh", {"gold": q.answer}), encoding="utf-8")
+    solve.chmod(0o755)
+    shutil.copytree(
+        TEMPLATE / "tests", root / "tests", ignore=shutil.ignore_patterns("__pycache__", "*.pyc")
+    )
+
+
+def write_task(q: Question, out_dir: Path, overwrite: bool) -> bool:
+    """Write one task; return False if it already exists and overwrite is off."""
+    out_dir = Path(out_dir)
+    target = out_dir / task_id(q.index)
+    if target.exists() and not overwrite:
+        return False
+    tmp = out_dir / f".{task_id(q.index)}.tmp-{secrets.token_hex(4)}"
+    try:
+        _build(q, tmp)
+        if target.exists():
+            shutil.rmtree(target)
+        tmp.rename(target)
+    except BaseException:
+        shutil.rmtree(tmp, ignore_errors=True)
+        raise
+    return True
+
+
+def generate(
+    tsv: Path,
+    out_dir: Path,
+    task_ids: Sequence[str] | None = None,
+    limit: int | None = None,
+    overwrite: bool = False,
+) -> list[str]:
+    """Write the selected tasks in index order and return the ids written."""
+    out_dir = Path(out_dir)
+    wanted = None
+    if task_ids is not None:
+        wanted = {normalize_task_id(t) for t in task_ids}
+        known = {task_id(q.index) for q in iter_questions(tsv)}
+        unknown = sorted(wanted - known)
+        if unknown:
+            raise ValueError("unknown task ids: " + ", ".join(unknown))
+    out_dir.mkdir(parents=True, exist_ok=True)
+    for stale in out_dir.glob(".mmsi-bench-*.tmp-*"):
+        shutil.rmtree(stale, ignore_errors=True)
+    written, selected = [], 0
+    for q in iter_questions(tsv):
+        if limit is not None and selected >= limit:
+            break
+        if wanted is not None and task_id(q.index) not in wanted:
+            continue
+        selected += 1
+        if write_task(q, out_dir, overwrite):
+            written.append(task_id(q.index))
+        if wanted is not None and selected == len(wanted):
+            break
+    return written
