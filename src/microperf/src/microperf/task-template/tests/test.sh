@@ -40,7 +40,9 @@ while IFS= read -r -d '' link; do
   esac
 done < <(find "$MEASURE/agent" -type l -print0)
 
-RESULTS="$LOGDIR/results.tsv"
+# Results stay outside /logs/verifier until scoring (defense in depth: no
+# version's stack can reach this directory, see compose_guard.py).
+RESULTS="$(mktemp -d)/results.tsv"
 echo -e "version\titer\tavg_latency_ms\trps\terrors\ttotal_requests\tstatus" > "$RESULTS"
 
 for version in degraded reference agent; do
@@ -60,4 +62,5 @@ for version in degraded reference agent; do
   done
 done
 
-python3 "$TESTS/score.py" "$RESULTS" "$LOGDIR" "$ITERATIONS"
+cp "$RESULTS" "$LOGDIR/results.tsv"
+python3 "$TESTS/score.py" "$LOGDIR/results.tsv" "$LOGDIR" "$ITERATIONS"

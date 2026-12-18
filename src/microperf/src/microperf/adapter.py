@@ -92,7 +92,7 @@ MISSING_ENV_FILES: dict[str, dict[str, str]] = {
             "VITE_TRANSFER_URL=http://dashboard:5000/transaction\n"
             "VITE_LOAN_URL=http://dashboard:5000/loan\n"
         ),
-        "customer-auth/.env": _MARTIAN_DB_URL + 'JWT_SECRET="microperf-benchmark-not-a-secret"\n',
+        "customer-auth/.env": _MARTIAN_DB_URL + 'JWT_SECRET="dev-jwt-secret"\n',
         "atm-locator/.env": _MARTIAN_DB_URL,
         "accounts/.env": _MARTIAN_DB_URL,
         "loan/.env": _MARTIAN_DB_URL,

@@ -8,9 +8,14 @@
 # Deviations from upstream (documented in README):
 #  - load-generator binaries and workload scripts are always taken from the
 #    pristine copy ($PRISTINE), never from the agent-edited tree;
-#  - martian: the locust service definition in the agent's compose files must
-#    equal the pristine one (else LOADGEN_MODIFIED, an agent failure);
-#  - wrk2 timeouts count as errors (paper App. L); upstream reads only Non-2xx.
+#  - each version's compose definition is checked before it is built
+#    (compose_guard.py: nothing outside the version's directory, no privileged
+#    or host-namespace settings, martian's locust service unchanged); a
+#    rejected version fails with COMPOSE_REJECTED (an agent failure);
+#  - compose files are always named with -f, so an added compose.yaml or
+#    override file cannot change what is built, started or torn down;
+#  - wrk2 socket errors (connect, read, write, timeout) count as errors
+#    (paper App. L counts timeouts); upstream reads only the Non-2xx line.
 
 STARTUP_WAIT=30
 
@@ -21,12 +26,16 @@ export LUA_CPATH="/usr/lib/x86_64-linux-gnu/lua/5.1/?.so;;"
 
 # Several upstream services build the same image tag in parallel, which can race
 # ("image ... already exists"). Retry once; a genuinely broken build fails twice.
-compose_build() { # dir
-  (cd "$1" && docker compose build) || { sleep 5; (cd "$1" && docker compose build); }
+compose_build() { # dir composefile
+  (cd "$1" && docker compose -f "$2" build) || { sleep 5; (cd "$1" && docker compose -f "$2" build); }
 }
 
 stack_down() { # dir composefile
   (cd "$1" && docker compose -f "$2" down -v --remove-orphans) >/dev/null 2>&1
+}
+
+compose_ok() { # dir composefile pristine_dir log
+  python3 "${TESTS:-/tests}/compose_guard.py" "$1" "$2" "$3" "$SYSTEM" 2>> "$4"
 }
 
 parse_wrk() { # stdout -> "lat rps err total"
@@ -38,14 +47,15 @@ parse_wrk() { # stdout -> "lat rps err total"
   rps=$(echo "$out" | grep 'Requests/sec:' | tail -1 | awk '{print $2}')
   err=$(echo "$out" | grep 'Non-2xx or 3xx responses:' | tail -1 | awk '{print $5}')
   total=$(echo "$out" | grep -E '^[[:space:]]*[0-9]+ requests in' | tail -1 | awk '{print $1}')
-  # Timed-out requests are errors (paper App. L). wrk2 reports them only on a
-  # "Socket errors: connect A, read B, write C, timeout D" line, printed when
-  # any is nonzero, and does not count them in "N requests in".
-  local timeouts
-  timeouts=$(echo "$out" | grep 'Socket errors:' | tail -1 | sed -nE 's/.*timeout[[:space:]]+([0-9]+).*/\1/p')
+  # Failed requests are errors: timeouts (paper App. L) and the other socket
+  # errors. wrk2 reports them only on a "Socket errors: connect A, read B,
+  # write C, timeout D" line, printed when any is nonzero, and does not count
+  # them in "N requests in".
+  local sockerr
+  sockerr=$(echo "$out" | grep 'Socket errors:' | tail -1 | grep -oE '[0-9]+' | awk '{s += $1} END {print s + 0}')
   # wrk prints no Non-2xx / Socket errors line when there are none.
-  err=$(( ${err:-0} + ${timeouts:-0} ))
-  [ -n "$total" ] && total=$(( total + ${timeouts:-0} ))
+  err=$(( ${err:-0} + ${sockerr:-0} ))
+  [ -n "$total" ] && total=$(( total + ${sockerr:-0} ))
   echo "${lat:-NA} ${rps:-NA} ${err} ${total:-NA}"
 }
 
@@ -53,9 +63,11 @@ parse_wrk() { # stdout -> "lat rps err total"
 run_hotel() { # dir pristine log
   local dir="$1" pristine="$2" tlog="$3"
   local cdir="$dir/hotelReservation"
-  compose_build "$cdir" >> "$tlog" 2>&1 || { echo "NA NA NA NA BUILD_ERROR"; return; }
+  compose_ok "$cdir" docker-compose.yml "$pristine/hotelReservation" "$tlog"
+  case $? in 0) ;; 1) echo "NA NA NA NA COMPOSE_REJECTED"; return ;; *) echo "NA NA NA NA BUILD_ERROR"; return ;; esac
+  compose_build "$cdir" docker-compose.yml >> "$tlog" 2>&1 || { echo "NA NA NA NA BUILD_ERROR"; return; }
   stack_down "$cdir" docker-compose.yml
-  (cd "$cdir" && docker compose up -d) >> "$tlog" 2>&1 || { stack_down "$cdir" docker-compose.yml; echo "NA NA NA NA UP_ERROR"; return; }
+  (cd "$cdir" && docker compose -f docker-compose.yml up -d) >> "$tlog" 2>&1 || { stack_down "$cdir" docker-compose.yml; echo "NA NA NA NA UP_ERROR"; return; }
   sleep $STARTUP_WAIT
   local out
   out=$(cd "$pristine" && timeout 200 ./wrk2/wrk -t 4 -c 100 -d 60s -L \
@@ -76,51 +88,22 @@ run_hotel() { # dir pristine log
   echo "$parsed"
 }
 
-# The martian load generator runs as the `locust` service of the stack's own
-# compose file. Restoring performance_locust/ is not enough: the agent could point
-# the service elsewhere (build context, env, volumes, an override file). Require
-# the resolved service to equal the pristine one, and no other service to claim
-# its image, container name or hostname.
-locust_unchanged() { # dir pristine
-  local a p rc
-  a=$(mktemp) p=$(mktemp)
-  (cd "$1" && docker compose config --format json) > "$a" 2>/dev/null \
-    && (cd "$2" && docker compose config --format json) > "$p" 2>/dev/null \
-    && python3 - "$1" "$2" "$a" "$p" <<'PYEOF'
-import json, os, sys
-d_agent, d_pristine, f_agent, f_pristine = sys.argv[1:5]
-def norm(path, root):
-    svc = json.load(open(path))["services"]
-    loc = json.dumps(svc.get("locust"), sort_keys=True)
-    loc = loc.replace(os.path.realpath(root), "<DIR>").replace(root, "<DIR>")
-    others = [k for k, v in svc.items() if k != "locust" and (
-        v.get("image") == "martian-bank-locust"
-        or v.get("container_name") == "locust" or v.get("hostname") == "locust")]
-    return loc, others
-a, others = norm(f_agent, d_agent)
-p, _ = norm(f_pristine, d_pristine)
-sys.exit(0 if a == p and not others else 1)
-PYEOF
-  rc=$?
-  rm -f "$a" "$p"
-  return $rc
-}
-
 # ---------- martian-bank-demo (upstream run_martian) ----------
 run_martian() { # dir pristine log
   local dir="$1" pristine="$2" tlog="$3"
   # Load generator lives inside the stack: restore the pristine locust files.
   rm -rf "$dir/performance_locust" && cp -a "$pristine/performance_locust" "$dir/performance_locust"
-  locust_unchanged "$dir" "$pristine" || { echo "NA NA NA NA LOADGEN_MODIFIED"; return; }
-  compose_build "$dir" >> "$tlog" 2>&1 || { echo "NA NA NA NA BUILD_ERROR"; return; }
+  compose_ok "$dir" docker-compose.yaml "$pristine" "$tlog"
+  case $? in 0) ;; 1) echo "NA NA NA NA COMPOSE_REJECTED"; return ;; *) echo "NA NA NA NA BUILD_ERROR"; return ;; esac
+  compose_build "$dir" docker-compose.yaml >> "$tlog" 2>&1 || { echo "NA NA NA NA BUILD_ERROR"; return; }
   stack_down "$dir" docker-compose.yaml
-  (cd "$dir" && docker compose up -d) >> "$tlog" 2>&1 || { stack_down "$dir" docker-compose.yaml; echo "NA NA NA NA UP_ERROR"; return; }
+  (cd "$dir" && docker compose -f docker-compose.yaml up -d) >> "$tlog" 2>&1 || { stack_down "$dir" docker-compose.yaml; echo "NA NA NA NA UP_ERROR"; return; }
   sleep $STARTUP_WAIT
-  (cd "$dir" && docker compose exec -T locust python seed_data.py) >> "$tlog" 2>&1 \
+  (cd "$dir" && docker compose -f docker-compose.yaml exec -T locust python seed_data.py) >> "$tlog" 2>&1 \
     || { stack_down "$dir" docker-compose.yaml; echo "NA NA NA NA SEED_ERROR"; return; }
-  (cd "$dir" && timeout 400 docker compose exec -T locust /bin/sh ./locust.sh \
+  (cd "$dir" && timeout 400 docker compose -f docker-compose.yaml exec -T locust /bin/sh ./locust.sh \
       -d 60s -u 60 -r 5 -m direct -o report) >> "$tlog" 2>&1
-  local cid; cid=$(cd "$dir" && docker compose ps -q locust 2>/dev/null)
+  local cid; cid=$(cd "$dir" && docker compose -f docker-compose.yaml ps -q locust 2>/dev/null)
   [ -n "$cid" ] && docker cp "$cid:/service/report" "$tlog.report" >> "$tlog" 2>&1
   stack_down "$dir" docker-compose.yaml
   local lat rps err total
