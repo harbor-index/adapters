@@ -1,0 +1,40 @@
+[
+  {
+    "adapter_name": "os-omni",
+    "adapter_builders": [
+      "Jing Xiong (menik1126@gmail.com)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "v1/linux",
+        "size": 48,
+        "harness": "agent",
+        "supported_agents": [
+          "os-omni@7dbf4b63a8bc1ea6c68f154caceb3ace5aa5ade1"
+        ],
+        "adaptable": true,
+        "notes": "The full v1 inventory has 300 tasks. This development adapter targets only the 48 Linux desktop tasks. Other tracks are excluded pending platform-specific integration."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "v1/linux",
+        "adapted_benchmark_size": 48,
+        "parity_benchmark_size": 0,
+        "parity_sampling_rate": 0.0,
+        "registry_benchmark_size": 0,
+        "added_agents": [
+          "None"
+        ],
+        "parity_matching_agents": [
+          "None"
+        ],
+        "parity_unmatching_agents": [
+          "None"
+        ],
+        "parity_costs": null,
+        "notes": "All 48 Linux v1 reference solutions are bundled. A full Harbor Oracle job using Docker and isolated QEMU TCG guests passed all 48 tasks against the original OS-Omni verifiers after recovering the Zotero/Calc and Spotube references. The default KVM execution profile and model parity remain to be verified."
+      }
+    ]
+  }
+]
