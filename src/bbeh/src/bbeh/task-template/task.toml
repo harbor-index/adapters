@@ -1,0 +1,50 @@
+version = "1.0"
+artifacts = ["/workspace/answer.txt"]
+
+[task]
+name = "google-deepmind/{task_id}"
+authors = [
+    { name = "Mehran Kazemi" },
+    { name = "Bahare Fatemi" },
+    { name = "Hritik Bansal" },
+    { name = "John Palowitch" },
+    { name = "Chrysovalantis Anastasiou" },
+    { name = "Sanket Vaibhav Mehta" },
+    { name = "Lalit K. Jain" },
+    { name = "Virginia Aglietti" },
+    { name = "Disha Jindal" },
+    { name = "Peter Chen" },
+    { name = "Nishanth Dikkala" },
+    { name = "Gladys Tyen" },
+    { name = "Xin Liu" },
+    { name = "Uri Shalit" },
+    { name = "Silvia Chiappa" },
+    { name = "Kate Olszewska" },
+    { name = "Yi Tay" },
+    { name = "Vinh Q. Tran" },
+    { name = "Quoc V. Le" },
+    { name = "Orhan Firat" },
+]
+
+[metadata]
+difficulty = "hard"
+category = "reasoning"
+tags = ["bbeh", "mini", "{family}"]
+source = "https://github.com/google-deepmind/bbeh/tree/80d12ca916b7158f22293fcf3144f4d3d854d4be"
+split = "mini"
+
+[agent]
+timeout_sec = 900.0
+
+[verifier]
+environment_mode = "separate"
+timeout_sec = 60.0
+
+[verifier.environment]
+network_mode = "no-network"
+
+[environment]
+build_timeout_sec = 600.0
+cpus = 1
+memory_mb = 2048
+storage_mb = 10240

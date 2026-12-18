@@ -1,0 +1,40 @@
+[
+  {
+    "adapter_name": "bbeh",
+    "adapter_builders": [
+      "Shi Bo (shibo@bu.edu)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "mini",
+        "size": 460,
+        "harness": "None",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "The upstream repository publishes examples and a scorer. The 4,520-example full benchmark is outside this Mini adapter."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "mini",
+        "adapted_benchmark_size": 460,
+        "parity_benchmark_size": 0,
+        "parity_sampling_rate": 0,
+        "registry_benchmark_size": 0,
+        "added_agents": [
+          "None"
+        ],
+        "parity_matching_agents": [
+          "None"
+        ],
+        "parity_unmatching_agents": [
+          "None"
+        ],
+        "parity_costs": null,
+        "notes": "Parity and registry publication pending. Proposed parity split contains two examples per task family. Mini rows 15 and 259 have identical inputs with different references and are retained."
+      }
+    ]
+  }
+]

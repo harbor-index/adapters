@@ -1,0 +1,16 @@
+datasets:
+  - path: datasets/bbeh
+
+agents:
+  - name: oracle
+
+# To check the empty response baseline, replace the agent above with
+#   - name: nop
+
+environment:
+  type: docker
+  delete: true
+
+orchestrator:
+  type: local
+  n_concurrent_trials: 4
