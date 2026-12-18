@@ -1,0 +1,26 @@
+[
+  {
+    "adapter_name": "commerce-agent-bench",
+    "agent": "openclaw@2026.5.22",
+    "model": "TBD (pending parity coordination)",
+    "date": "2026-12-16",
+    "adapted_benchmark_size": 107,
+    "parity_benchmark_size": 107,
+    "number_of_runs": null,
+    "notes": "WIP submission: Oracle and NOP verification completed locally; paid parity runs will be executed after coordinating agent/model/trial count with maintainers per Adapter Contract v1.",
+    "original_parity_repo": "https://github.com/Accio-org/CommerceAgentBench/tree/d38bd1711aa3926653452458a1be02c1efd12930",
+    "adapter_pr": null,
+    "dataset_pr": null,
+    "parity_pr": null,
+    "metrics": [
+      {
+        "benchmark_name": "Commerce Agent Bench (v1.3.1)",
+        "metric": "Binary Pass Rate (%)",
+        "original": "TBD",
+        "harbor": "TBD",
+        "original_runs": null,
+        "harbor_runs": null
+      }
+    ]
+  }
+]

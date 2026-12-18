@@ -1,0 +1,39 @@
+[
+  {
+    "adapter_name": "commerce-agent-bench",
+    "adapter_builders": [
+      "Junwei He (hithejunwei@gmail.com)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "full",
+        "size": 107,
+        "harness": "agent",
+        "supported_agents": [
+          "openclaw@2026.5.22",
+          "pi"
+        ],
+        "adaptable": true,
+        "notes": "107 domain_v1 tasks across 29 commerce and SaaS task families (53 CLI, 28 browser, 16 file, 10 API/MCP; capability collections: text_only=65, browser_textcapable=20, vision=22). 79 tasks run stateful mock services and 6 tasks combine rubric-based LLM-judge checks with deterministic file checks."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "full",
+        "adapted_benchmark_size": 107,
+        "parity_benchmark_size": 107,
+        "parity_sampling_rate": 1.0,
+        "registry_benchmark_size": 107,
+        "added_agents": [
+          "None"
+        ],
+        "parity_matching_agents": [],
+        "parity_unmatching_agents": [
+          "None"
+        ],
+        "parity_costs": null,
+        "notes": "All 107 tasks adapted from Accio-org/CommerceAgentBench v1.3.1 (commit d38bd1711aa3926653452458a1be02c1efd12930) using two-container Docker Compose mock isolation (main + mock sidecar) so mock source, SQLite databases, private runtime overlays, and verifier tokens are absent from the agent container. Parity experiments pending reviewer sign-off on agent, model, and trial count."
+      }
+    ]
+  }
+]
