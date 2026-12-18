@@ -76,19 +76,21 @@ The default generates all 90 tasks. `--task-ids` accepts cells or complete task 
 
 ## Comparison with Original Benchmark (Parity)
 
-The [five public instances](src/mind2act/parity-selection.json) cover slider control, timed button sequences at two difficulties, visual arithmetic and knob adjustment. We selected the subset retrospectively to balance observable progress and the gap between runners. It covers 5/90 instances (5.56%).
+The [five public instances](src/mind2act/parity-selection.json) cover slider control, timed button sequences at two difficulties, visual arithmetic and knob adjustment. The sample covers 5/90 instances (5.56%). Before the first paired run we replaced M1/medium, DR4/hard and CP05/medium because prior experience suggested that both sides could score zero even with different behavior. We later revised the sample after reviewing results to balance observable progress and the gap between runners. This retrospective choice limits what the comparison can establish about the full benchmark.
 
 | Agent | Model | Metric | Runs | Dataset Size | Original (mean ± SEM) | Harbor (mean ± SEM) |
 | --- | --- | --- | ---: | ---: | ---: | ---: |
 | claude-code@2.1.332 | deepseek-v4.1-flash | Mean official score (0–100) | 6 | 5/90 | 20.80307 ± 9.05314 | 18.00485 ± 4.52210 |
 
-| Instance | Physics tick limit | Standalone mean | Harbor mean |
-| --- | ---: | ---: | ---: |
-| PR1/easy | 3,008 | 59.14 | 46.02 |
-| DR2/easy | 9,184 | 25.17 | 3.50 |
-| DR2/hard | 9,248 | 0.00 | 21.17 |
-| E2/easy | 7,808 | 16.67 | 16.67 |
-| PR2/medium | 3,616 | 3.05 | 2.67 |
+| Task and difficulty | Upstream instance ID | Physics tick limit | Standalone mean | Harbor mean |
+| --- | --- | ---: | ---: | ---: |
+| PR1/easy | `PR1_easy_episode_0001` | 3,008 | 59.14 | 46.02 |
+| DR2/easy | `FR2_easy_04b22660b7bed93b` | 9,184 | 25.17 | 3.50 |
+| DR2/hard | `FR2_hard_1165832d61465a51` | 9,248 | 0.00 | 21.17 |
+| E2/easy | `e2-arithmetic-easy-2003-d7bbc2e33a13` | 7,808 | 16.67 | 16.67 |
+| PR2/medium | `PR2_medium_episode_0006` | 3,616 | 3.05 | 2.67 |
+
+The benchmark keeps the task label and the scene identifier in separate fields. For example, the [public DR2/easy demonstration](https://huggingface.co/datasets/Mind2Act-World/mind2act-train/tree/b3e406ebfd39ef8fca781101f2e5cd80503f9211/data/DR2/easy/FR2_easy_04b22660b7bed93b) uses an `FR2_` prefix. The [generator](src/mind2act/adapter.py) checks the full task, difficulty and instance ID against the pinned scene and checks the replay's instance ID. Both fields appear in each generated `task.toml`.
 
 We use the first six eligible pairs per instance in chronological order across five source batches. Each pair shares the instance, source round, agent settings and served model ID. We keep the first valid outcome in each scheduled slot, including zeros and valid early stops. Checks are separate. Each of the six groups averages the five official scores with equal weight. Sample SEM is the sample standard deviation of the six group means divided by √6. The evidence contains 10 check sessions and 60 scored sessions. The reported model is the requested service alias. The receipts give the ID returned for each session.
 
@@ -120,6 +122,7 @@ Repeat for the other four instances. Then run six scored repetitions with fresh 
 - **Version alignment.** Both sides of each model comparison ran the same simulator and client. The current server additionally records the effective execution switches. Historical model receipts report the runner settings and the measured budget. The [control results](https://huggingface.co/datasets/walawalagoose/mind2act-parity-experiments/tree/8456896bbdbc854c01d29700eb00c12ef97f3996/adapters/mind2act/oracle) include the new simulator-side fields. The release-v1.0.2 camera update affects P2 only. All five comparison scene hashes are unchanged.
 - **Budgets.** `task_policy_limits(spec, "agent")` supplies the limit for each task. The [evidence](https://huggingface.co/datasets/walawalagoose/mind2act-parity-experiments/tree/8456896bbdbc854c01d29700eb00c12ef97f3996/adapters/mind2act/oracle) lists every effective limit and the ticks consumed. F2/hard finished after 20,842 of 201,840 ticks. All 90 replays reached reward 1.0 without a tick override, including the three updated P2 instances.
 - **Stopping.** An early stop or a turn limit still receives the valid final score. If the agent sends no action, the simulator holds its current state for one 30 Hz row (four ticks) so the scorer has a post-physics sample. 90 nop trials produced valid outcomes, including 4 nonzero scores. The forced Harbor timeout on PR1/easy returned `policy_stop`, `valid=true`, score 11.25 and reward 0.1125.
+- Harbor 0.28.0 [collects the simulator output before starting verification](https://github.com/harbor-framework/harbor/blob/956fcb575dcc0cc21810c18445f68f38a4efb22a/src/harbor/trial/single_step.py#L37-L53). The [collect command](https://github.com/harbor-framework/harbor/blob/956fcb575dcc0cc21810c18445f68f38a4efb22a/src/harbor/trial/trial.py#L1637-L1652) has its own 330-second timeout, allowing 30 seconds beyond the default 300-second polling window in [finalize.sh](src/mind2act/runtime/docker/sim/finalize.sh). The verifier then gets a [separate 300 seconds](https://github.com/harbor-framework/harbor/blob/956fcb575dcc0cc21810c18445f68f38a4efb22a/src/harbor/trial/single_step.py#L96-L107) for grading. If collection leaves no valid outcome, grading fails without a reward.
 - **Invalid outcomes.** The official contract classifies `wall_timeout`, `error`, `killed` and `resource_limit` as infrastructure failures. A missing or invalid outcome produces no reward. Keep the failure ledger separate from valid zeros. A Harbor agent timeout can coexist with a valid verifier reward.
 - **Source compatibility.** The PR4–PR6 compatibility step changes only the scoring-version label required by v1.0.7. The original scene files and hashes are preserved. See [provenance](PROVENANCE.md).
 
