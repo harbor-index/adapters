@@ -1,0 +1,214 @@
+"""No network or simulator. Host integration tests use Harbor's own interpreter."""
+
+import asyncio
+import contextlib
+import importlib.util
+import io
+import json
+from pathlib import Path
+import shutil
+import sys
+import tempfile
+import tomllib
+import unittest
+from unittest.mock import patch
+
+from robowild.adapter import RoboWildAdapter, TEMPLATE
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+if importlib.util.find_spec("harbor") is not None:
+    import live_agent as live
+    from manual import serve
+
+
+class TestHandoff(unittest.TestCase):
+    def test_large_camera_packet(self):
+        from manual import send_packet, receive_packet
+        from queue import Queue
+
+        channel = Queue()
+        files = {"camera-0.png": b"x" * 1_200_000, "depth-0.npz": b"y" * 420_000}
+        send_packet(channel, {"sequence": 2}, files)
+        self.assertGreater(channel.qsize(), 3)
+        self.assertEqual(receive_packet(channel, 1), ({"sequence": 2}, files))
+        self.assertTrue(channel.empty())
+
+    def test_modal_generation_and_default_restoration(self):
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            contextlib.redirect_stdout(io.StringIO()),
+        ):
+            folder = Path(tmp)
+            task = folder / "01-01-aloha"
+            for modal in (True, False):
+                RoboWildAdapter(
+                    folder, task_ids=[task.name], overwrite=True, modal_verifier=modal
+                ).run()
+                config = tomllib.loads((task / "task.toml").read_text())
+                self.assertEqual(config["verifier"]["environment_mode"], "separate")
+                self.assertEqual(
+                    config["verifier"]["environment"].get("gpus", 0), int(not modal)
+                )
+                self.assertEqual(
+                    (task / "tests/Dockerfile").read_bytes(),
+                    (
+                        TEMPLATE / ("environment" if modal else "tests") / "Dockerfile"
+                    ).read_bytes(),
+                )
+                self.assertFalse((task / "solution/trajectory.json").exists())
+
+
+@unittest.skipUnless("live_agent" in sys.modules, "Requires Harbor's interpreter")
+class TestLive(unittest.IsolatedAsyncioTestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.task = self.root / "01-01-aloha"
+        with contextlib.redirect_stdout(io.StringIO()):
+            RoboWildAdapter(self.root, task_ids=[self.task.name]).run()
+        self.spec = live.identity(self.task)
+
+    def test_inputs(self):
+        for tool, args in [
+            ("score", {}),
+            ("step", {"actions": [[1] * 25]}),
+            ("step", {"actions": [[True] * 17]}),
+            ("done", {"reward": 1}),
+            ("plan_motion", {"self": "other"}),
+        ]:
+            with self.assertRaises(ValueError):
+                live.parse_request(json.dumps(dict(tool=tool, args=args)), self.spec)
+        self.assertEqual(
+            live.parse_request(
+                json.dumps(dict(tool="step", args={"actions": [[0] * 17]})), self.spec
+            )[1],
+            "step",
+        )
+        (self.task / "tests/setup.json").write_text("{}")
+        with self.assertRaises(ValueError):
+            live.identity(self.task)
+
+    async def test_live_loop(self):
+        # Simulate the worker and a Harbor sandbox. The real robot_client sends
+        # a step, consumes the updated observation and finishes the session.
+        scene = dict(
+            sequence=1,
+            images=[dict(path="/private/camera.png")],
+            depth_frames=[dict(path="/private/depth.npz")],
+            hold_action=[0] * 17,
+        )
+        calls = []
+        sandbox = self.root / "workspace"
+        sandbox.mkdir()
+
+        class Environment:
+            environment_dir = self.task / "environment"
+
+            async def upload_file(self, src, target):
+                if target.startswith("/logs/"):
+                    self.artifact = json.loads(Path(src).read_text())
+                else:
+                    shutil.copyfile(src, sandbox / Path(target).name)
+
+        env = Environment()
+
+        async def worker(log, entry, *args):
+            folder = Path(args[args.index("--out") + 1])
+            folder.mkdir()
+            (folder / "initial-scene.json").write_text(json.dumps(scene))
+            (folder / "camera-0.png").write_bytes(b"before")
+            (folder / "depth-0.npz").write_bytes(b"depth")
+            (folder / "report.json").write_text("private")
+
+            def call(tool, **args):
+                calls.append(tool)
+                if tool == "step":
+                    (folder / "camera-0.png").write_bytes(b"after")
+                    (folder / "trajectory.json").write_text(
+                        json.dumps(dict(spec=self.spec, batches=[args["actions"]]))
+                    )
+                    return {"scene_state": dict(scene, sequence=2)}
+                return {"reward": 1}
+
+            await asyncio.to_thread(serve, folder, call)
+
+        async def command(env, cmd):
+            if cmd == live.READ:
+                request = sandbox / ".robot-request"
+                while not request.exists():
+                    await asyncio.sleep(0.01)
+                raw = request.read_text()
+                request.unlink()
+                return raw
+            if cmd.startswith("mv "):
+                (sandbox / ".robot-upload").replace(
+                    sandbox / Path(cmd.split()[-1]).name
+                )
+            return ""
+
+        class Agent:
+            logs_dir = self.root
+
+            async def run(self, instruction, environment, context):
+                import runpy
+
+                robot = runpy.run_path(str(sandbox / "robot.py"))["robot"]
+                start = json.loads((sandbox / "scene.json").read_text())
+                assert start["images"][0]["path"] == "/workspace/camera-0.png"
+                assert (sandbox / "camera-0.png").read_bytes() == b"before"
+                response = await asyncio.to_thread(robot.step, [start["hold_action"]])
+                assert response["scene_state"]["sequence"] == 2
+                assert (sandbox / "camera-0.png").read_bytes() == b"after"
+                assert await asyncio.to_thread(robot.done) == {}
+
+        class Wrapped(live.LiveRobot, Agent):
+            pass
+
+        with (
+            patch.object(live, "modal_command", worker),
+            patch.object(live, "checked", command),
+        ):
+            await asyncio.wait_for(Wrapped().run("test", env, None), 8)
+        self.assertEqual(calls, ["step", "done"])
+        self.assertFalse((sandbox / "report.json").exists())
+        self.assertEqual(env.artifact, dict(spec=self.spec, batches=[[[0] * 17]]))
+
+    async def test_failed_worker(self):
+        async def crash():
+            raise RuntimeError("Worker failed")
+
+        with self.assertRaisesRegex(RuntimeError, "Worker failed"):
+            await live.wait_file(self.root / "missing", asyncio.create_task(crash()))
+
+    async def test_harbor_agent_factory(self):
+        from harbor.agents.factory import AgentFactory
+        from harbor.models.trial.config import AgentConfig
+
+        for cls, model in (
+            ("LiveClaudeCode", "anthropic/claude-sonnet-4-5"),
+            ("LiveCodex", "openai/gpt-5"),
+        ):
+            agent = AgentFactory.create_agent_from_config(
+                AgentConfig(import_path="live_agent:" + cls, model_name=model),
+                logs_dir=self.root,
+            )
+            self.assertIsInstance(agent, live.LiveRobot)
+            self.assertEqual(agent.model_name, model)
+
+    async def test_replay_rejects_wrong_identity_before_gpu(self):
+        from types import SimpleNamespace
+
+        class FakeEnv:
+            async def download_file(self, src, target):
+                target.write_text(json.dumps({"spec": {}, "batches": [[[0] * 17]]}))
+
+        verifier = live.ModalReplay(
+            task=SimpleNamespace(task_dir=self.task),
+            trial_paths=SimpleNamespace(verifier_dir=self.root / "verifier"),
+            environment=FakeEnv(),
+        )
+        with patch.object(live, "modal_command") as launch:
+            with self.assertRaisesRegex(ValueError, "identity"):
+                await verifier.verify()
+            launch.assert_not_called()

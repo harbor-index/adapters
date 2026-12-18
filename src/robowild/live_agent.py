@@ -1,0 +1,338 @@
+"""Harbor host integrations. Never install the Modal client in the agent workspace."""
+
+import asyncio
+import json
+import os
+from pathlib import Path
+import runpy
+import sys
+from tempfile import TemporaryDirectory
+
+from harbor.agents.installed.codex import Codex
+from harbor.agents.installed.claude_code import ClaudeCode
+from harbor.agents.nop import NopAgent
+from harbor.models.verifier.result import VerifierResult
+from harbor.verifier.base import BaseVerifier
+from robowild.adapter import SETUPS, INDEX, TEMPLATE
+
+ROOT = Path(__file__).resolve().parent
+PILOT = runpy.run_path(str(TEMPLATE / "tests/pilot.py"))
+
+
+def identity(task_dir):
+    folder = Path(task_dir)
+    task, robot, mode = SETUPS[folder.name]
+    setup = json.loads((folder / "tests/setup.json").read_text())
+    if setup != dict(task=task, robot=robot, limit=INDEX[task]["limit"]):
+        raise ValueError("Inconsistent task identity")
+    return dict(task=task, robot=robot, mode=mode, seed=0, version=1)
+
+
+def check_license():
+    if os.environ.get("OMNI_KIT_ACCEPT_EULA") != "YES":
+        raise RuntimeError("Explicit NVIDIA license acceptance required on host")
+
+
+async def modal_command(log, entry, *args):
+    check_license()
+    with log.open("wb") as stream:
+        proc = await asyncio.create_subprocess_exec(
+            sys.executable,
+            "-m",
+            "modal",
+            "run",
+            f"modal_pilot.py::{entry}",
+            *args,
+            cwd=ROOT,
+            stdout=stream,
+            stderr=asyncio.subprocess.STDOUT,
+        )
+        try:
+            if await proc.wait():
+                if entry == "record":
+                    raise RuntimeError(
+                        "Live simulator exited. "
+                        + log.read_text(errors="replace")[-500:]
+                    )
+                raise RuntimeError(f"Modal {entry} failed. See {log}")
+        finally:
+            if proc.returncode is None:
+                proc.terminate()
+                try:
+                    await asyncio.wait_for(proc.wait(), 10)
+                except TimeoutError:
+                    proc.kill()
+                    await proc.wait()
+
+
+def audit_replay(run, path, spec):
+    """Accept only the submitted commands and a consistent independent report."""
+    reward = PILOT["score"](json.loads((run / "report.json").read_text()), spec["task"])
+    audit = runpy.run_path(str(ROOT / "offline/coverage_report.py"))["audit"]
+    key = spec["task"], spec["robot"]
+    _, evidence = audit(
+        run, {key: dict(mode=spec["mode"], limit=INDEX[spec["task"]]["limit"])}
+    )
+    if (run / "trajectory.json").read_bytes() != path.read_bytes() or (
+        evidence["status"] == "verified"
+    ) != bool(reward):
+        raise ValueError("Inconsistent native score")
+    return reward
+
+
+class ModalReplay(BaseVerifier):
+    """Replay only numeric actions from the isolated artifact handoff."""
+
+    async def verify(self):
+        spec = identity(self.task.task_dir)
+        root = self.trial_paths.verifier_dir.resolve()
+        root.mkdir(parents=True, exist_ok=True)
+        path = root / "candidate.json"
+        await self.environment.download_file("/logs/artifacts/trajectory.json", path)
+        data = json.loads(path.read_text())
+        batches = PILOT["validate"](data, spec, INDEX[spec["task"]]["limit"])
+        path.write_text(json.dumps(dict(spec=spec, batches=batches), allow_nan=False))
+        run = root / "native"
+        await modal_command(
+            root / "modal.log",
+            "main",
+            "--out",
+            run,
+            "--task",
+            spec["task"],
+            "--robot",
+            spec["robot"],
+            "--trajectory",
+            path,
+        )
+        reward = audit_replay(run, path, spec)
+        (root / "reward.txt").write_text(f"{reward}\n")
+        return VerifierResult(rewards={"reward": reward})
+
+
+TOOLS = {
+    "get_scene_state",
+    "get_robot_state",
+    "step",
+    "solve_ik",
+    "plan_motion",
+    "get_camera_point_3d",
+    "sensors_to_collision_world",
+    "done",
+}
+PROMPT = """
+Use python3 in /workspace with 'from robot import robot'. Read API.md for tool parameters.
+The initial observation is in scene.json. Inspect the local camera paths in it.
+Use the remote tools exposed in robot.py. The upstream local SDK is unavailable.
+Pass keyword arguments. Each tool call except done consumes the native call budget.
+After taking physical actions call robot.done() and finish. Do not write a score.
+"""
+# Wait inside the sandbox to avoid a Docker round trip on every poll.
+READ = """python3 -I - <<'PY'
+from pathlib import Path
+import time
+p=Path('/workspace/.robot-request')
+for _ in range(50):
+    if p.is_file():
+        print(p.open().read(2000001))
+        p.unlink()
+        break
+    time.sleep(.1)
+PY"""
+
+
+async def wait_file(path, worker):
+    while not path.is_file():
+        if worker.done():
+            await worker
+            raise RuntimeError("Recorder exited before replying")
+        await asyncio.sleep(0.1)
+
+
+async def checked(env, command):
+    res = await env.exec(command)
+    if res.return_code:
+        raise RuntimeError(f"Sandbox command failed: {res.stderr[:500]}")
+    return res.stdout
+
+
+async def publish(env, folder, value, filename):
+    """Publish only the observation and associated public image files."""
+    scene = value.get("scene_state", value) if isinstance(value, dict) else None
+    if isinstance(scene, dict):
+        for key, prefix, suffix in (
+            ("images", "camera", ".png"),
+            ("depth_frames", "depth", ".npz"),
+        ):
+            for i, frame in enumerate(scene.get(key, [])):
+                name = f"{prefix}-{i}{suffix}"
+                target = f"/workspace/{name}"
+                await env.upload_file(folder / name, target)
+                frame["path"] = target
+    data = value if filename == "scene.json" else {"result": value}
+    tmp = folder / "public.json"
+    tmp.write_text(json.dumps(data, allow_nan=False))
+    await env.upload_file(tmp, "/workspace/.robot-upload")
+    await checked(env, f"mv /workspace/.robot-upload /workspace/{filename}")
+
+
+def parse_request(raw, spec):
+    if len(raw) > 2000000:
+        raise ValueError("Request too large")
+    item = json.loads(raw)
+    if (
+        not isinstance(item, dict)
+        or not isinstance(item.get("tool"), str)
+        or item["tool"] not in TOOLS
+    ):
+        raise ValueError("Unsupported robot operation")
+    args = item.get("args")
+    if not isinstance(args, dict) or {"tool", "self"} & args.keys():
+        raise ValueError("Invalid robot arguments")
+    tool = item["tool"]
+    if tool == "step":
+        if set(args) != {"actions"}:
+            raise ValueError("Pass only actions to step")
+        PILOT["validate"]({"spec": spec, "batches": [args["actions"]]}, spec, 1)
+    if tool == "done" and args:
+        raise ValueError("done takes no arguments")
+    return json.dumps(dict(tool=tool, args=args), allow_nan=False), tool
+
+
+async def relay(env, folder, worker, spec):
+    while True:
+        raw = await checked(env, READ)
+        if not raw.strip():
+            if worker.done():
+                await worker
+                raise RuntimeError("Robot session stopped")
+            continue
+        try:
+            payload, tool = parse_request(raw, spec)
+        except ValueError as exc:
+            tmp = folder / "invalid.json"
+            tmp.write_text(json.dumps({"error": str(exc)}))
+            await env.upload_file(tmp, "/workspace/.robot-upload")
+            await checked(env, "mv /workspace/.robot-upload /workspace/.robot-reply")
+            continue
+        tmp = folder / "request.tmp"
+        tmp.write_text(payload)
+        tmp.replace(folder / "request.json")
+        if tool == "done":
+            await publish(env, folder, {}, ".robot-reply")
+            return
+        reply = folder / "reply.json"
+        await wait_file(reply, worker)
+        result = json.loads(reply.read_text())
+        reply.unlink()
+        await publish(env, folder, result, ".robot-reply")
+
+
+class LiveRobot:
+    async def run(self, instruction, environment, context):
+        task_dir = Path(environment.environment_dir).parent
+        spec = identity(task_dir)
+        with TemporaryDirectory() as tmp:
+            folder = Path(tmp) / "session"
+            worker = asyncio.create_task(
+                modal_command(
+                    Path(tmp) / "live.log",
+                    "record",
+                    "--out",
+                    folder,
+                    "--setup-name",
+                    task_dir.name,
+                    "--bridge",
+                )
+            )
+            tasks = [worker]
+            try:
+                async with asyncio.timeout(1200):
+                    await wait_file(folder / "ready", worker)
+                await checked(environment, "mkdir -p /workspace/robot")
+                for name, target in (
+                    ("API.md", "API.md"),
+                    ("description.json", "robot/description.json"),
+                    ("TASK.md", "TASK.md"),
+                ):
+                    if (folder / name).exists():
+                        await environment.upload_file(
+                            folder / name, "/workspace/" + target
+                        )
+                await environment.upload_file(
+                    ROOT / "robot_client.py", "/workspace/robot.py"
+                )
+                await publish(
+                    environment,
+                    folder,
+                    json.loads((folder / "initial-scene.json").read_text()),
+                    "scene.json",
+                )
+                bridge = asyncio.create_task(relay(environment, folder, worker, spec))
+                agent = asyncio.create_task(
+                    super().run(instruction + PROMPT, environment, context)
+                )
+                tasks.extend([agent, bridge])
+                await asyncio.wait(
+                    [agent, bridge, worker], return_when=asyncio.FIRST_COMPLETED
+                )
+                if worker.done():
+                    await worker
+                if not bridge.done():
+                    await agent
+                    try:
+                        await asyncio.wait_for(asyncio.shield(bridge), 10)
+                    except TimeoutError as exc:
+                        raise RuntimeError(
+                            "Agent exited without calling robot.done()"
+                        ) from exc
+                await bridge
+                await agent
+                await worker
+                path = folder / "trajectory.json"
+                PILOT["validate"](
+                    json.loads(path.read_text()), spec, INDEX[spec["task"]]["limit"]
+                )
+                await environment.upload_file(path, "/logs/artifacts/trajectory.json")
+            finally:
+                for task in tasks:
+                    task.cancel()
+                await asyncio.gather(*tasks, return_exceptions=True)
+
+
+class LiveCodex(LiveRobot, Codex):
+    pass
+
+
+class LiveClaudeCode(LiveRobot, ClaudeCode):
+    pass
+
+
+class Hold(NopAgent):
+    async def run(self, instruction, environment, context):
+        output = await checked(
+            environment,
+            """cd /workspace && python3 - <<'PY'
+import json
+from pathlib import Path
+from robot import robot
+def inspect(s):
+    assert s["images"]
+    for image in s["images"]:
+        assert Path(image["path"]).read_bytes().startswith(b'\\x89PNG')
+    print("Scene",s["sequence"],len(s["images"]),s.get("_harness",{}))
+scene=json.loads(Path("scene.json").read_text())
+inspect(scene)
+result=robot.step(actions=[scene["hold_action"]])
+assert result["executed_steps"]==1
+inspect(result["scene_state"])
+robot.done()
+PY""",
+        )
+        (self.logs_dir / "hold.txt").write_text(output)
+
+
+class LiveHold(LiveRobot, Hold):
+    @staticmethod
+    def name():
+        return "robowild-live-hold"

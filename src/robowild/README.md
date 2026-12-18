@@ -1,0 +1,233 @@
+## Overview
+
+**Early development draft.** Six setups have passed independent replay in the original RoboWild harness. Full Harbor oracle coverage, model trials and parity experiments are pending.
+
+The catalog covers 239 instructions across 38 scenes. All 239 have a Dexmate setup. Another 34 instructions each support Aloha, mobile Franka and G1Dex3, for 341 setups in total. The default pilot is `01-01-dexmate`. Use `--split full` to export all 341 setups without supplying trajectories. The six bundled recordings passed independent native replay.
+
+## What is RoboWild?
+
+[XLANG's RoboWild](https://robowild.xlang.ai/) evaluates robot use in Isaac Lab. For this task the [original evaluator](https://github.com/xlang-ai/RoboWild/blob/46ecbc348ae44e5399480493577f460fafdc24a8/source/robowild/robowild/tasks/robowild/01-01/evaluator.py) tests whether a hook passes through the keychain ring.
+
+## Adapter Features
+
+The pilot records completed native joint-position batches through the public robot API. It replays them in order with the full tool profile, seed 0 and each task’s authored call budget. The harness controls the simulator and computes success. The Harbor oracle only submits trajectory data. A separate GPU verifier starts the harness and reads the new report.
+
+## Generated Task Structure
+
+`task.toml` records the upstream commits. `instruction.md` preserves the instruction. The lightweight agent image is under `environment/`. The oracle uses `solution/trajectory.json` when provided. The simulator image and runner are under `tests/`.
+
+## Run Evaluation / Harness
+
+### Offline trajectory generation
+
+The optional [offline planner](offline/README.md) uses simulator poses from a separate development run to plan a grasp and insertion. The generator validates the task, robot, mode, seed, call budget, numeric values and action widths before copying each trajectory into the solution directory. The planner and calibration are excluded from the task template. Use the same replay check for hand-recorded and generated trajectories.
+
+### Modal
+
+From `adapters/src/robowild`, use the Modal CLI installed with Harbor's Modal extra. These commands incur cloud charges. The first populates the shared asset volume on CPU. Skip it once the pinned upload has completed. The second runs a bounded, one-step L4 check and saves RGB frames and the native report locally. A hold command should usually score zero.
+
+```bash
+modal run modal_assets.py
+# Set only after accepting the NVIDIA Omniverse license
+export OMNI_KIT_ACCEPT_EULA=YES
+modal run modal_pilot.py::main --out /tmp/keychain-check
+```
+
+For an independent replay, use a new output directory. The Modal command returns the original harness report and score. A completed run can still score zero.
+
+```bash
+modal run modal_pilot.py::main --trajectory /tmp/candidate.json --out /tmp/keychain-replay
+```
+
+To test the manual console connection without operating the robot interactively, use `modal run modal_pilot.py::record --check --out /tmp/keychain-record-check`. It sends one hold command and ends the session. Its trajectory is a diagnostic, not a solution.
+
+Start a live session only when ready to operate the robot. This reserves a GPU for up to one hour and waits up to five minutes between commands.
+
+```bash
+modal run modal_pilot.py::record --out /tmp/keychain-manual-001
+```
+
+Inspect the local camera files, API.md and initial `scene` in the Python console. Use `call("get_scene_state")` to refresh it, `call("plan_motion", goals=goals)` with goals from the API specification, and `call("step", actions=proposal["actions"])` to execute a reviewed plan. The console saves the latest trajectory after each completed movement. Finish with `call("done")` and exit the console. Check reward.txt before treating a recording as a candidate solution. This runs the native harness outside Harbor.
+
+### Harbor with Docker and a Modal L4
+
+This development route requires local Docker, Harbor 0.25.0 with Modal installed in the same Python environment, a configured Modal account and the asset volume below. Run from the adapter directory. Set `OMNI_KIT_ACCEPT_EULA=YES` on the host only after accepting NVIDIA's license. Each live session and independent replay uses a separate paid GPU allocation. A normal model trial uses both.
+
+```bash
+export PYTHONPATH="$PWD:$PWD/src"
+out=$(mktemp -d)
+uv run --locked --no-editable robowild --modal-verifier --task-ids 01-01-dexmate --output-dir "$out"
+task="$out/01-01-dexmate"
+harbor lint "$task" --select ALL
+# Run the supplied trajectory with Harbor's oracle and a fresh native replay.
+harbor run -p "$task" -n 1 -a oracle --verifier live_agent:ModalReplay
+# Test observation, one hold action, updated cameras and artifact transfer.
+# This diagnostic skips grading and makes no model requests.
+harbor run -p "$task" -n 1 -a live_agent:LiveHold --disable-verification
+```
+
+The `--modal-verifier` option replaces the GPU Docker verifier image with a clean CPU container for artifact transfer. Always pair that export with `--verifier live_agent:ModalReplay` when grading. Harbor transfers the action file to the separate container. The host validates the task, seed, mode, shape and batch count, starts the pinned simulator on Modal, and checks the resulting assignment, step count and score. The ordinary export keeps its own GPU Docker verifier.
+
+For a model trial, configure the chosen installed Harbor agent's credentials on the host, then run **one** of these commands with a provider-qualified model name. Keep Modal credentials on the host.
+
+```bash
+harbor run -p "$task" -n 1 -a live_agent:LiveCodex -m "$CODEX_MODEL" --verifier live_agent:ModalReplay
+harbor run -p "$task" -n 1 -a live_agent:LiveClaudeCode -m "$CLAUDE_MODEL" --verifier live_agent:ModalReplay
+```
+
+A scripted Docker fixture exercised the client with saved observations. Fresh GPU trials stopped before completion, so neither a live model result nor a Harbor oracle pass has been established.
+
+The wrapper starts an isolated session for the selected setup. It gives the coding agent a Python client, the public API guide, an initial observation and local camera files. The initial observation consumes a native call. The client supports scene and robot state, camera deprojection, collision-world construction, IK, motion planning, stepping and completion through the public robot interface. Camera filenames are reused. Read the latest returned scene after stepping. The local upstream SDK, meshes and editable workspace are unavailable in this client. The wrapper adds usage instructions to the prompt. These differences need evaluation before formal parity.
+
+The agent must execute at least one complete action batch and call `robot.done()`. A partial motion or a session without completion fails the trial. The recorder waits up to five minutes between commands. Only acknowledged numeric action batches and the setup identity go to `/logs/artifacts/trajectory.json`. The independent verifier determines the reward. A passing replay leaves evidence under the trial's `verifier/native/` directory. Review the trajectory before importing it with `offline/import_native.py`. Model runs never update the bundled solutions automatically.
+
+To run the offline integration tests, use the Python environment with Harbor installed. The tests use a simulated worker and require no Modal credentials.
+
+```bash
+PYTHONPATH="$PWD:$PWD/src" LITELLM_LOCAL_MODEL_COST_MAP=True "$(uv tool dir)/harbor/bin/python" -m unittest discover -s tests
+```
+
+### Native Linux
+
+Start in `adapters/src/robowild`. On the Linux GPU host, activate the upstream simulator environment and set ROBOWILD_CHECKOUT as described below. Use the simulator's Python for recording and replay. Keep recordings outside Git.
+
+```bash
+export PILOT="$PWD/src/robowild/task-template/tests/pilot.py"
+export RUN="$HOME/robowild-runs/keychain-001"
+python "$PILOT" record "$RUN"
+```
+
+Wait for `scene.json`. In another terminal on the same host, from this adapter directory, run:
+
+```bash
+python3 manual.py "$HOME/robowild-runs/keychain-001"
+```
+
+The console exposes the public workspace, camera paths and scene data. Inspect them before moving. Use the generated API.md for planning parameters. This is a Python console for manual control, without a joystick or GUI.
+
+```python
+print(s.workspace)
+print(s.scene)
+print((s.workspace / "API.md").read_text())
+# Set goals based on the observed pose and the API specification.
+proposal = s.call("plan_motion", goals=goals)
+# Review the proposal first. Only run a successful plan.
+result = s.call("step", actions=proposal["actions"])
+print(s.scene)
+# Repeat until the ring is on the hook, then finish.
+s.call("done")
+```
+
+Check the recording's score. Preserve the original directory. Use a new directory for every attempt. Reproduce the solution on a fresh simulator before importing it.
+
+```bash
+python "$PILOT" replay "$RUN-replay" --trajectory "$RUN/trajectory.json"
+cat "$RUN/score.txt" "$RUN-replay/score.txt"
+```
+
+Both values should be 1. After generation with the trajectory, run the Harbor oracle from this directory on the GPU host.
+
+```bash
+harbor run -p ../../datasets/robowild -a oracle
+```
+
+## Usage: Create Task Directories
+
+```bash
+uv run --locked robowild --output-dir ../../datasets/robowild --task-ids 01-01
+uv run --locked python -m unittest discover -s tests
+# After a successful native replay
+uv run --locked robowild --output-dir ../../datasets/robowild --overwrite --trajectory "$RUN/trajectory.json"
+```
+
+For a clean full export, omit `--trajectory`. The generator sets `metadata.oracle_trajectory_available` in each `task.toml` according to whether the package includes a recording. This flag indicates presence only. For the 335 setups without recordings, `solution/solve.sh` exits with an explicit error before writing artifacts. Use `--split native` for replay testing while coverage is incomplete.
+
+If you explicitly supply `--trajectory` for multiple tasks, provide a directory containing one `<task>-<robot>.json` trajectory per selected setup. Missing or invalid overrides abort generation before any tasks are written. The supported suffixes are `dexmate`, `aloha`, `franka-mobile` and `g1dex3`. Bare task IDs select Dexmate. The public row widths are 25, 17, 12 and 115 respectively. G1 uses BFM with the default synergy and finger controls. The included native passes cover Dexmate and mobile Franka. Aloha and G1Dex3 have no verified recordings in this package.
+
+```bash
+uv run --locked robowild --task-ids 01-01-dexmate 27-05-dexmate --trajectory /tmp/recordings --output-dir /tmp/robowild
+```
+
+To generate just the included native replays, run the following in a clean output directory. These are development results. The bundled setups are `01-01-dexmate`, `01-01-franka-mobile`, `05-07-dexmate`, `10-05-dexmate`, `27-02-dexmate` and `27-05-dexmate`. The calendar passed independently but failed a shared simulation run and needs a repeatability check. No end-to-end Harbor reward is implied.
+
+```bash
+uv run --locked --no-editable robowild --split native --output-dir /tmp/robowild-native
+harbor lint /tmp/robowild-native/* --select ALL
+```
+
+The authoring command `python offline/import_native.py /path/to/completed-run` validates the original reports, requested setup, step counts, score and recording before copying any actions. Only the numeric commands and identity metadata go into the task solution.
+
+Refreshing an individual task without a new trajectory preserves any existing recording. Generate a candidate with the offline planner or supply a recording with `--trajectory`.
+
+## Comparison with Original Benchmark (Parity)
+
+| Agent | Model | Metric | Runs | Dataset Size | Original (mean ± SEM) | Harbor (mean ± SEM) |
+|---|---|---|---|---|---|---|
+
+No parity experiments have run. The live wrappers are experimental. The oracle pilot cannot be used to compare model performance.
+
+Use Modal for development only. The planned parity environment is Daytona with the same team-provided 2077ai endpoint and exact model on both sides. Before spending on model runs, verify GPU allocation, Vulkan rendering, asset access, sandbox isolation, and transfer of artifacts to the separate verifier on Daytona. Supply credentials through the runner's secret store and exclude them from images, agent workspaces, logs and result bundles.
+
+The proposed parity manifest ranks setups within each scene by the SHA-256 digest of the UTF-8 string `robowild:0:<setup-name>` (seed 0). Take the first two distinct instruction IDs in ascending digest order, retaining the selected robot for each. This selects 76 setups without consulting oracle success or model outcomes. Confirm the manifest before launching parity.
+
+```bash
+uv run --locked --no-editable robowild --split full --output-dir /tmp/robowild-full
+uv run --locked --no-editable robowild --split parity --output-dir /tmp/robowild-parity
+harbor lint /tmp/robowild-parity/* --select ALL
+```
+
+Retain the exact task and embodiment manifest. Limit conclusions to that subset. Match network access, actual launcher commands, model and agent versions, tools, observations, seeds and timeouts on both sides. Record every attempt, including interrupted trials, infrastructure failures, exclusions and reruns. Report the oracle numerator and denominator with replay checksums, distribution instructions and logs.
+
+## Notes & Caveats
+
+Local parser and lint checks used Harbor 0.25.0. The separate verifier requires support for artifact transfer. Pilot results and static validation alone do not establish parity. A missing recording prevents oracle execution. Live simulation requires the host wrappers above. Before publication, confirm the destination repository and replace the empty parity array with measured results.
+
+The native harness completed a Modal L40S hold test on 2026-12-13. It returned three RGB views before and after one hold action and an expected zero reward. The planner subsequently produced a successful native replay of 95 actions and 10 settling steps. The ring stayed on the hook after release. The default all-Docker GPU verifier remains untested. The image uses the upstream installer which downloads the full asset repository even for one task. Use matching asset revisions for recording and verification. The native command backend is intended for trusted local sessions. The verifier only consumes numeric action data. A missing trajectory, interrupted motion or incomplete evaluation is an error.
+
+## Installation / Prerequisites
+
+The generator uses uv and Python 3.13. Simulation needs Linux x86-64, an Isaac Sim compatible NVIDIA GPU and driver, CUDA 12.8, Git LFS, uv, CMake and a C++ toolchain. Review the [upstream installation instructions](https://github.com/xlang-ai/RoboWild/tree/46ecbc348ae44e5399480493577f460fafdc24a8) and Isaac Sim terms first. On that host, in a separate workspace:
+
+```bash
+git clone https://github.com/xlang-ai/RoboWild.git robowild
+git -C robowild checkout 46ecbc348ae44e5399480493577f460fafdc24a8
+bash robowild/scripts/install_simulator.sh .
+source activate_robowild.sh
+export ROBOWILD_CHECKOUT="$PWD/robowild"
+python robowild/test.py --enable_cameras
+```
+
+The default local verifier additionally needs Docker with NVIDIA GPU support. The verifier build downloads the simulator dependencies separately.
+
+## Troubleshooting
+
+Check the command logs and evaluation/report.json inside the run directory. Use a new directory after a failed or timed-out session. A step interrupted by a safety stop invalidates the recording. Keep the original data for diagnosis.
+
+## Citation
+
+[XLANG LAB et al., RoboWild (2026)](https://huggingface.co/datasets/xlangai/RoboWild/blob/main/RoboWild.pdf). See the [asset notices](https://huggingface.co/datasets/xlangai/RoboWild/blob/main/NOTICE) for third-party terms.
+
+```bibtex
+@misc{xlanglab2026robowild,
+      title={RoboWild: Can Frontier Models Generalize to Robot Use in the Wild?},
+      author={{XLANG LAB} and Yimo Cai and Delin Chen and Junhao Chen and Kaiqian Cui and Zicheng Gong and Zhewei Kang and Yitao Liu and Jiamin Song and Haoyuan Wu and Weiming Wu and Yingming Zheng and Zilong Zhou and Yitong Li and Haikong Lu and Taiye Lu and Zhao Pu and Yuxiang Wan and Tao Yu},
+      year={2026},
+      url={https://huggingface.co/datasets/xlangai/RoboWild/blob/main/RoboWild.pdf},
+}
+```
+
+## Authors & Contributions
+
+Adapter by [Mikael Nida](https://github.com/mnida). Benchmark by XLANG LAB and collaborators.
+
+## PR verification
+
+Run the report from the adapter directory using the Python environment that ran Harbor. Pass the dataset directory followed by completed Harbor oracle job directories, with exactly one trial per setup across the jobs. The optional native replay directories come last. They must contain the original trajectory and native reports.
+
+```bash
+"$(uv tool dir)/harbor/bin/python" offline/pr_check.py ../../datasets/robowild jobs/robowild-* --native /tmp/native-replays/*
+```
+
+The report counts generated tasks and packaged recordings separately. It checks trial completion, oracle identity, current task checksum and reward. It runs `harbor lint --select ALL` on the generated directories. It rejects repeated trials and incomplete jobs. With native evidence supplied, the replay scores and trajectory hashes must also match for every setup. Running without job directories gives a progress report and exits nonzero.
+
+For the PR, save a screenshot of the terminal command and complete PASS summary for all 341 setups. Retain the underlying job directories. Run lint separately on the exact parity subset and save that output too. The smaller parity experiment cannot establish full oracle coverage.
