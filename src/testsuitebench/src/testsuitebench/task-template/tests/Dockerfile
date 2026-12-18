@@ -48,10 +48,12 @@ ENV DISABLE_TELEMETRY=1
 ENV IS_SANDBOX=1
 
 # The grader's own Python lives in an isolated uv-managed interpreter so it
-# never touches the task interpreter the generated suite runs under.
+# never touches the task interpreter the generated suite runs under. Upstream
+# requires junitparser>=3, which resolved to 5.0.3 at the pinned commit; 3.x
+# reads a report whose root is a bare <testsuite> as having no tests.
 COPY --from=ghcr.io/astral-sh/uv:0.7.13 /uv /usr/local/bin/uv
 RUN UV_PYTHON_INSTALL_DIR=/opt/tsb/python uv venv --python 3.12 /opt/tsb/venv \
- && uv pip install --python /opt/tsb/venv/bin/python 'junitparser==3.2.0'
+ && uv pip install --python /opt/tsb/venv/bin/python 'junitparser==5.0.3'
 
 # Snapshot the cleanroom workspace (docs and supporting files; ./executable is
 # replaced per run) and leave /workspace empty for the artifact handoff.
@@ -59,13 +61,6 @@ RUN mkdir -p /opt/tsb/pristine-workspace \
  && cp -a /workspace/. /opt/tsb/pristine-workspace/ \
  && rm -rf /opt/tsb/pristine-workspace/executable /opt/tsb/pristine-workspace/eval \
  && find /workspace -mindepth 1 -maxdepth 1 -exec rm -rf {} +
-
-# eval/run.sh runs as this unprivileged user, so the suite cannot read the
-# reference executable or the mutants baked below, nor leave state behind that
-# outlives a run. Its home directory is root's ($HOME stays /root, as upstream).
-RUN getent passwd tsbrun >/dev/null \
- || useradd --uid 4242 --user-group --home-dir /root --no-create-home --shell /bin/bash tsbrun \
- || useradd --user-group --home-dir /root --no-create-home --shell /bin/bash tsbrun
 
 COPY . /tests/
 RUN chmod +x /tests/test.sh && rm -f /tests/Dockerfile && rm -rf /tests/runtime

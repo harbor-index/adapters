@@ -44,6 +44,8 @@ def test_parse_results_statuses_and_reruns():
 
 
 def test_parse_results_single_testsuite_root_and_invalid_chars():
+    # junitparser 5.x (what upstream's junitparser>=3 resolves to) reads a bare
+    # <testsuite> root; 3.x returned no tests for it.
     xml = '<testsuite name="s"><testcase classname="c" name="t\x01"/></testsuite>'
     assert [t.name for t in ev.parse_results(xml)] == ["c.t?"]
 
@@ -136,18 +138,26 @@ def test_reference_trials_round_trip():
     assert ev.score(loaded, mutant) == ev.score(gt, mutant)
 
 
-def test_unpack_mutant_rejects_checksum_mismatch(tmp_path):
+def test_vault_round_trip_and_checksum(tmp_path):
     import gzip
     import hashlib
 
+    vault = ev.Vault(tmp_path / "vault")
+    (tmp_path / "ref").write_bytes(b"reference")
+    vault.add_file("reference", tmp_path / "ref")
     blob = tmp_path / "m.gz"
     blob.write_bytes(gzip.compress(b"mutant"))
-    good = hashlib.sha256(b"mutant").hexdigest()
-    ev.unpack_mutant("repo_1", blob, good, tmp_path / "ok" / "executable")
-    assert (tmp_path / "ok" / "executable").read_bytes() == b"mutant"
+    vault.add_gzip("m1", blob, hashlib.sha256(b"mutant").hexdigest())
     with pytest.raises(ev.ChecksumError):
-        ev.unpack_mutant("repo_2", blob, hashlib.sha256(b"other").hexdigest(), tmp_path / "bad" / "executable")
-    assert not (tmp_path / "bad" / "executable").exists()
+        vault.add_gzip("m2", blob, hashlib.sha256(b"other").hexdigest())
+    vault.add_gzip("m3", blob, hashlib.sha256(b"mutant").hexdigest())
+    assert list((tmp_path / "vault").iterdir()) == []  # nothing on disk names the vault
+    assert "m2" not in vault.index
+    for key, expected in (("m3", b"mutant"), ("reference", b"reference"), ("m1", b"mutant")):
+        out = tmp_path / f"{key}.bin"
+        vault.extract(key, out)
+        assert out.read_bytes() == expected
+        assert out.stat().st_mode & 0o111
 
 
 def test_fetch_assets_fails_closed_on_damaged_payload(tmp_path, monkeypatch):
@@ -168,47 +178,51 @@ def test_fetch_assets_fails_closed_on_damaged_payload(tmp_path, monkeypatch):
     (baked / "mutants" / ".artifacts" / "a.gz").write_bytes(gzip.compress(b"different"))
     monkeypatch.setattr(ev, "BAKED", baked)
     monkeypatch.setattr(ev, "ASSETS", tmp_path / "assets")
+    monkeypatch.setattr(ev, "SUPPORT_DIR", tmp_path / "support")
     meta = {"instance_id": "x", "hf": {"mutants_repo": "r", "mutants_revision": "v"}}
     with pytest.raises(ev.ChecksumError):
-        ev.fetch_assets(meta)
+        ev.fetch_assets(meta, ev.Vault(tmp_path / "v1"))
 
     (baked / "mutants" / ".artifacts" / "a.gz").write_bytes(gzip.compress(b"expected"))
-    _, mutants, _ = ev.fetch_assets(meta)
-    assert [(m.id, m.payload is not None) for m in mutants] == [("repo_1", True), ("repo_2", False)]
+    vault = ev.Vault(tmp_path / "v2")
+    gt, mutants, _ = ev.fetch_assets(meta, vault)
+    assert [(m.id, m.key is not None) for m in mutants] == [("repo_1", True), ("repo_2", False)]
+    vault.extract(gt, tmp_path / "gt")
+    vault.extract(mutants[0].key, tmp_path / "m")
+    assert (tmp_path / "gt").read_bytes() == b"reference"
+    assert (tmp_path / "m").read_bytes() == b"expected"
 
 
-def test_lock_down_and_reset_shared(tmp_path):
-    import os
-    import stat
+def test_fs_guard_cleans_new_entries_and_rejects_changes(tmp_path):
+    import time
 
-    uid = os.getuid()
-    open_dir = tmp_path / "open"
-    open_dir.mkdir()
-    open_dir.chmod(0o777)
-    open_file = tmp_path / "shared.txt"
-    open_file.write_text("x")
-    open_file.chmod(0o666)
-    closed = tmp_path / "closed"
-    closed.mkdir()
-    closed.chmod(0o755)
-    skipped = tmp_path / "skipped"
-    skipped.mkdir()
-    skipped.chmod(0o777)
+    root = tmp_path / "root"
+    (root / "etc").mkdir(parents=True)
+    (root / "etc" / "conf").write_text("a")
+    (root / "etc" / "gone").write_text("a")
+    (root / "skip").mkdir()
+    guard = ev.FsGuard(str(root), {str(root / "skip")})
+    etc_mtime = (root / "etc").stat().st_mtime_ns
+    time.sleep(0.02)
 
-    other = uid + 12345  # a run user that owns nothing here
-    shared = ev.lock_down(tmp_path, {skipped}, other)
+    (root / "etc" / "note").write_text("left for a later run")
+    (root / "new" / "deep").mkdir(parents=True)
+    (root / "new" / "deep" / "f").write_text("x")
+    (root / "new-sibling").write_text("x")
+    (root / "skip" / "kept").write_text("x")
+    guard.restore()
+    assert sorted(p.name for p in root.iterdir()) == ["etc", "skip"]
+    assert sorted(p.name for p in (root / "etc").iterdir()) == ["conf", "gone"]
+    assert (root / "etc").stat().st_mtime_ns == etc_mtime  # no trace of the deleted note
+    assert (root / "skip" / "kept").exists()  # skipped paths are left to the caller
 
-    assert shared == [open_dir]  # only the world-writable directory, not skipped/closed ones
-    assert open_dir.stat().st_mode & stat.S_ISVTX
-    assert not open_file.stat().st_mode & stat.S_IWOTH
-    assert ev.lock_down(tmp_path, {skipped}, uid).count(closed) == 1  # owned and writable counts
-
-    (open_dir / "note").write_text("left for a later run")
-    (open_dir / "sub").mkdir()
-    ev.reset_shared([open_dir], other)  # not that user's entries: kept
-    assert sorted(p.name for p in open_dir.iterdir()) == ["note", "sub"]
-    ev.reset_shared([open_dir], uid)
-    assert list(open_dir.iterdir()) == []
+    time.sleep(0.02)
+    (root / "etc" / "conf").write_text("b")  # cannot be undone
+    with pytest.raises(ev.IsolationError, match="modified .*conf"):
+        guard.restore()
+    (root / "etc" / "gone").unlink()
+    with pytest.raises(ev.IsolationError, match="deleted .*gone"):
+        guard.restore()
 
 
 def test_infrastructure_errors_propagate_but_suite_errors_score(monkeypatch, tmp_path):

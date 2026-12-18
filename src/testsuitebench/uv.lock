@@ -30,7 +30,7 @@ requires-dist = [{ name = "pyyaml", specifier = ">=6" }]
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "junitparser", specifier = ">=3" },
+    { name = "junitparser", specifier = "==5.0.3" },
     { name = "pytest", specifier = ">=8" },
 ]
 

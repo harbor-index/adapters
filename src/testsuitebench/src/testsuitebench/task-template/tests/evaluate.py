@@ -2,16 +2,27 @@
 
 Port of ``programbench.eval.test_suite_eval`` (eth-sri/testsuitebench) to a
 single Harbor verifier container. Upstream starts a fresh container per
-executable under test; here every run restores a pristine copy of the cleanroom
-workspace, the home directory and the scratch dirs (/tmp, /var/tmp, /dev/shm),
-and kills processes left behind by the previous run, so all runs see the same
-starting state.
+executable under test; here every run starts from a pristine copy of the
+cleanroom workspace and the home directory, processes left behind by the
+previous run are killed, and everything else the run created is deleted, so all
+runs see the same starting state.
 
-Because every executable is graded in the same container, the suite runs as an
-unprivileged user (RUN_USER) rather than root. It cannot read the grader's
-files (the reference executable, the mutants, earlier runs' logs) and can write
-only to the workspace, the home directory and shared scratch dirs, all of which
-are reset before every run, so no run can leave information for a later one.
+The suite runs as root, as upstream (several upstream suites depend on it), but
+every executable is graded in the same container. To keep a run from telling
+the reference from a mutant other than by running it, and from leaving
+information for a later run:
+
+* The reference executable and the mutants exist only in one unnamed file that
+  the grader holds open (``Vault``). The grader is not dumpable and runs the
+  suite without CAP_SYS_PTRACE, CAP_DAC_READ_SEARCH or CAP_SYS_ADMIN, so the
+  suite cannot reach that file or the grader's memory through /proc. The baked
+  copies, the downloads and /tests are deleted before the first run, and
+  per-run logs stay in memory until grading ends.
+* After every run, everything the run created outside the workspace and the
+  home directory is deleted and directory timestamps are restored
+  (``FsGuard``). A file that existed before grading cannot be put back if a
+  run changes it, so such a change (including to the grader's own log) stops
+  grading with no reward.
 
 Scoring follows ``TestSuiteEvaluationResult`` exactly:
 
@@ -32,10 +43,9 @@ import gzip
 import hashlib
 import json
 import os
-import pwd
 import re
-import stat
 import shutil
+import stat
 import signal
 import subprocess
 import sys
@@ -48,6 +58,7 @@ import urllib.request
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import BinaryIO
 
 from junitparser import Error, Failure, JUnitXml, Skipped
 
@@ -63,14 +74,13 @@ ASSETS = STATE / "assets"
 BAKED = Path("/opt/tsb/baked")
 HOME = Path(os.environ.get("HOME") or "/root")
 HOME_BASELINE = STATE / "home-baseline"
-# Per-run diagnostics are kept here (unreadable to the suite) during grading and
-# copied to LOG_DIR only after the last run.
-PENDING_LOGS = STATE / "pending-logs"
-# Unprivileged account that runs eval/run.sh (created in tests/Dockerfile).
-RUN_USER = "tsbrun"
-# Paths the suite must not read: the grader, its assets and its state.
-PRIVATE_PATHS = (Path("/opt/tsb"), TESTS_DIR)
+SUPPORT_DIR = STATE / "support"
+VAULT_DIR = STATE / "vault"
+REFERENCE_KEY = "reference"
 WATCHDOG = TESTS_DIR / "pytest_watchdog.py"
+# Per-run diagnostics, held in memory during grading (the suite can read any
+# file) and written to LOG_DIR only after the last run.
+PENDING_LOGS: dict[str, bytes] = {}
 
 MAX_JUNIT_XML_BYTES = 16 * 1024 * 1024
 MAX_RAW_JUNIT_XML_BYTES = 256 * 1024 * 1024
@@ -122,26 +132,17 @@ def download(url: str, dest: Path, *, attempts: int = 8) -> Path:
     raise RuntimeError(f"download failed after {attempts} attempts: {url}: {last_error}")
 
 
-def sha256_of(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as handle:
-        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
-
-
 def save_log(name: str | None, suffix: str, data: bytes | None, limit: int = 20 * 1024 * 1024) -> None:
     if name and data:
-        PENDING_LOGS.mkdir(parents=True, exist_ok=True)
-        (PENDING_LOGS / f"{name}{suffix}").write_bytes(data[-limit:])
+        PENDING_LOGS[f"{name}{suffix}"] = data[-limit:]
 
 
 def publish_logs() -> None:
-    """Move the per-run diagnostics into LOG_DIR once grading is over."""
-    if PENDING_LOGS.is_dir():
+    """Write the per-run diagnostics into LOG_DIR once grading is over."""
+    if PENDING_LOGS:
         LOG_DIR.mkdir(parents=True, exist_ok=True)
-        for path in PENDING_LOGS.iterdir():
-            shutil.copyfile(path, LOG_DIR / path.name)
+        for name, data in PENDING_LOGS.items():
+            (LOG_DIR / name).write_bytes(data)
 
 
 SYMLINK_MANIFEST = ".tsb_symlinks.json"
@@ -183,27 +184,76 @@ def restore_symlinks(eval_dir: Path) -> int:
 @dataclass
 class Mutant:
     id: str
-    payload: Path | None
+    key: str | None  # in the Vault; None for a mutant without a usable payload
     error: str | None = None
 
 
-class ChecksumError(Exception):
+class InfraError(Exception):
+    """A grader-side failure while preparing or starting a run. It is not the
+    suite's fault, so it propagates and the verifier records no reward."""
+
+
+class ChecksumError(InfraError):
     pass
 
 
-def unpack_mutant(mid: str, blob: Path, sha256: str, target: Path) -> None:
-    """Decompress a gzip mutant payload to target and check its SHA-256."""
-    target.parent.mkdir(parents=True, exist_ok=True)
-    with gzip.open(blob, "rb") as src, target.open("wb") as dst:
-        shutil.copyfileobj(src, dst)
-    actual = sha256_of(target)
-    if actual != sha256:
-        target.unlink()
-        raise ChecksumError(f"hash mismatch for {mid}: expected {sha256}, got {actual}")
-    target.chmod(0o755)
+def unpack_mutant(mid: str, blob: Path, sha256: str, out: BinaryIO) -> None:
+    """Decompress a gzip mutant payload into out and check its SHA-256."""
+    digest = hashlib.sha256()
+    with gzip.open(blob, "rb") as src:
+        for chunk in iter(lambda: src.read(1024 * 1024), b""):
+            digest.update(chunk)
+            out.write(chunk)
+    if digest.hexdigest() != sha256:
+        raise ChecksumError(f"hash mismatch for {mid}: expected {sha256}, got {digest.hexdigest()}")
 
 
-def fetch_assets(meta: dict) -> tuple[Path, list[Mutant], list[Path]]:
+class Vault:
+    """The executables under test, kept in one unnamed file that only the
+    grader holds open. Nothing on the filesystem names it, the descriptor is
+    not inherited by child processes, and /proc/<grader>/fd is closed to the
+    suite because the grader is not dumpable (make_undumpable)."""
+
+    def __init__(self, directory: Path):
+        directory.mkdir(parents=True, exist_ok=True)
+        self.file = tempfile.TemporaryFile(dir=directory)
+        self.index: dict[str, tuple[int, int]] = {}
+
+    def _store(self, key: str, fill) -> None:
+        start = self.file.seek(0, os.SEEK_END)
+        try:
+            fill(self.file)
+        except BaseException:
+            self.file.truncate(start)
+            raise
+        self.file.flush()
+        self.index[key] = (start, self.file.tell() - start)
+
+    def add_file(self, key: str, path: Path) -> None:
+        def fill(out: BinaryIO) -> None:
+            with path.open("rb") as src:
+                shutil.copyfileobj(src, out, length=1024 * 1024)
+        self._store(key, fill)
+
+    def add_gzip(self, key: str, blob: Path, sha256: str) -> None:
+        self._store(key, lambda out: unpack_mutant(key, blob, sha256, out))
+
+    def extract(self, key: str, target: Path) -> None:
+        start, remaining = self.index[key]
+        self.file.seek(start)
+        with target.open("wb") as out:
+            while remaining:
+                chunk = self.file.read(min(1024 * 1024, remaining))
+                if not chunk:
+                    raise InfraError(f"vault entry {key} is truncated")
+                out.write(chunk)
+                remaining -= len(chunk)
+        target.chmod(0o755)
+
+
+def fetch_assets(meta: dict, vault: Vault) -> tuple[str, list[Mutant], list[Path]]:
+    """Load the reference executable and the mutants into the vault; return the
+    reference's key, the mutants and the reference support executables."""
     iid = meta["instance_id"]
     hf = meta["hf"]
     bundled = BAKED if BAKED.is_dir() else TESTS_DIR / "assets"
@@ -214,7 +264,7 @@ def fetch_assets(meta: dict) -> tuple[Path, list[Mutant], list[Path]]:
             hf_url(hf["reference_impl_repo"], hf["reference_impl_revision"], f"executable/{iid}/executable"),
             ASSETS / "executable",
         )
-    gt.chmod(0o755)
+    vault.add_file(REFERENCE_KEY, gt)
 
     manifest_path = bundled / "mutants" / "mutants.json"
     mutants_root = bundled / "mutants"
@@ -231,7 +281,6 @@ def fetch_assets(meta: dict) -> tuple[Path, list[Mutant], list[Path]]:
         mid = entry["id"]
         if mid in skipped:
             continue
-        target = ASSETS / "mutant-bin" / mid / "executable"
         artifact = entry.get("artifact") or {}
         # Upstream: a mutant whose manifest entry has no usable payload is an
         # errored (unkilled) mutant that stays in the denominator.
@@ -250,14 +299,22 @@ def fetch_assets(meta: dict) -> tuple[Path, list[Mutant], list[Path]]:
                 hf_url(hf["mutants_repo"], hf["mutants_revision"], f"{iid}/{artifact['path']}"),
                 ASSETS / "mutants" / artifact["path"],
             )
-        unpack_mutant(mid, blob, artifact["sha256"], target)
-        mutants.append(Mutant(mid, target))
+        key = f"mutant:{mid}"
+        vault.add_gzip(key, blob, artifact["sha256"])
+        mutants.append(Mutant(mid, key))
 
-    support = sorted((bundled / "support").glob("*")) if (bundled / "support").is_dir() else []
+    # Support executables are copied into every run's workspace, so they are
+    # not secret; they move out of the baked assets, which hide_grader_files()
+    # deletes.
+    SUPPORT_DIR.mkdir(parents=True, exist_ok=True)
+    support = []
+    for helper in sorted((bundled / "support").glob("*")) if (bundled / "support").is_dir() else []:
+        shutil.copy2(helper, SUPPORT_DIR / helper.name)
+        support.append(SUPPORT_DIR / helper.name)
     if not support and not meta.get("support_executables_resolved", False) \
             and not (bundled / "support_resolved").is_file():
-        support = fetch_support_executables(meta, ASSETS / "support")
-    return gt, mutants, support
+        support = fetch_support_executables(meta, SUPPORT_DIR)
+    return REFERENCE_KEY, mutants, support
 
 
 def fetch_support_executables(meta: dict, out: Path) -> list[Path]:
@@ -335,19 +392,6 @@ def clear_dir(path: Path) -> None:
                 subprocess.run(["rm", "-rf", str(child)], check=False)
         else:
             child.unlink(missing_ok=True)
-
-
-def reset_tmp(baseline: set[str], tmp: Path = Path("/tmp")) -> None:
-    for child in tmp.iterdir():
-        if child.name in baseline:
-            continue
-        if child.is_dir() and not child.is_symlink():
-            shutil.rmtree(child, ignore_errors=True)
-        else:
-            try:
-                child.unlink()
-            except OSError:
-                pass
 
 
 def pid1_children() -> set[int]:
@@ -458,111 +502,214 @@ def parse_results(raw_xml: str) -> list[TestResult]:
     return list(by_name.values())
 
 
-class InfraError(Exception):
-    """A grader-side failure while preparing or starting a run. It is not the
-    suite's fault, so it propagates and the verifier records no reward."""
+class IsolationError(InfraError):
+    """A run changed something that existed before grading and cannot be put
+    back, so later runs would not start from the same state."""
 
 
-# Mount points the lockdown never walks; shared memory and message queues under
-# /dev are added back explicitly.
-NO_WALK = (Path("/proc"), Path("/sys"), Path("/dev"))
-DEV_SHARED = (Path("/dev/shm"), Path("/dev/mqueue"))
+def hide_grader_files() -> None:
+    """Delete every named copy of the reference executable, the mutants and the
+    task metadata once they are in the vault. The suite runs as root and could
+    read them otherwise; earlier image layers are out of its reach."""
+    for path in (BAKED, ASSETS):
+        shutil.rmtree(path, ignore_errors=True)
+    if TESTS_DIR.is_dir():
+        for child in TESTS_DIR.iterdir():
+            if child.is_dir() and not child.is_symlink():
+                shutil.rmtree(child, ignore_errors=True)
+            else:
+                child.unlink(missing_ok=True)
+    left = [str(p) for p in (BAKED, ASSETS) if p.exists()]
+    left += [str(p) for p in TESTS_DIR.iterdir()] if TESTS_DIR.is_dir() else []
+    if left:
+        raise InfraError(f"could not delete the grader's files: {left}")
 
 
-def lock_down(root: Path, skip: set[Path], uid: int, extra: tuple[Path, ...] = ()) -> list[Path]:
-    """Prepare the filesystem for unprivileged runs and list where they can write.
+PR_SET_DUMPABLE = 4
+PR_CAPBSET_DROP = 24
+# Capabilities that would let a root suite read the grader's memory or open
+# files (CAP_SYS_PTRACE), open files by handle (CAP_DAC_READ_SEARCH), or mount
+# and unshare its way around the checks (CAP_SYS_ADMIN), plus raw device and
+# module access. None is in Docker's default set, which upstream runs with;
+# they are dropped from the suite's bounding set wherever the sandbox grants them.
+DROPPED_CAPS = {2: "CAP_DAC_READ_SEARCH", 16: "CAP_SYS_MODULE", 17: "CAP_SYS_RAWIO",
+                19: "CAP_SYS_PTRACE", 21: "CAP_SYS_ADMIN"}
 
-    World-writable directories get the sticky bit, so the run user cannot
-    delete or rename entries it does not own, and world-writable files lose
-    their write bit. Returns every directory (outside ``skip``) that the run
-    user can create entries in; reset_shared() empties those of its entries
-    before each run.
+
+def prctl(*args: int) -> int:
+    """Call prctl(2); returns 0 or the errno."""
+    import ctypes
+
+    lib = ctypes.CDLL(None, use_errno=True)
+    return 0 if lib.prctl(*args, *[0] * (5 - len(args))) == 0 else ctypes.get_errno()
+
+
+def make_undumpable() -> None:
+    """Close /proc/<grader>/{mem,fd,...} to other processes, root included,
+    unless they hold CAP_SYS_PTRACE (dropped for the suite)."""
+    if err := prctl(PR_SET_DUMPABLE, 0):
+        raise InfraError(f"prctl(PR_SET_DUMPABLE, 0) failed: {os.strerror(err)}")
+
+
+def capabilities_to_drop() -> list[int]:
+    """The DROPPED_CAPS present in this process's bounding set."""
+    try:
+        status = Path("/proc/self/status").read_text()
+    except OSError:
+        return []
+    bounding = int(re.search(r"^CapBnd:\s*([0-9a-f]+)", status, re.M).group(1), 16)
+    return [cap for cap in DROPPED_CAPS if bounding >> cap & 1]
+
+
+def drop_capabilities(caps: list[int]):
+    """preexec_fn for the suite: remove caps from its bounding set before exec
+    (root's capabilities after exec are limited to the bounding set)."""
+    def drop() -> None:
+        for cap in caps:
+            if prctl(PR_CAPBSET_DROP, cap):
+                os._exit(125)
+    return drop
+
+
+def grader_output_digest() -> list[str]:
+    """Hash the files behind the grader's stdout and stderr (Harbor redirects
+    both to /logs/verifier/test-stdout.txt, which a root suite could write)."""
+    sys.stdout.flush()
+    sys.stderr.flush()
+    digests = []
+    for fd in (1, 2):
+        try:
+            if not stat.S_ISREG(os.fstat(fd).st_mode):
+                continue
+            with open(f"/proc/self/fd/{fd}", "rb") as handle:
+                digests.append(hashlib.sha256(handle.read()).hexdigest())
+        except OSError:
+            continue
+    return digests
+
+
+class FsGuard:
+    """Undo what a run did to the filesystem outside the paths in ``skip``.
+
+    ``snapshot`` records every entry (lstat) before the first run. After each
+    run, entries that are new are deleted and directories get their mtime back.
+    A pre-existing entry that is gone, replaced (new inode), re-owned or
+    re-moded, or a non-directory whose ctime moved (content, metadata or link
+    count changed), cannot be restored and raises IsolationError. File access
+    times are not restored: resetting them would copy every file the run read
+    out of the image's lower layers.
     """
-    shared: list[Path] = []
-    seen: set[tuple[int, int]] = set()
-    stack = [root, *[p for p in extra if p.is_dir()]]
-    while stack:
-        directory = stack.pop()
-        try:
-            st = os.lstat(directory)
-        except OSError:
-            continue
-        if (st.st_dev, st.st_ino) in seen or not stat.S_ISDIR(st.st_mode):
-            continue
-        seen.add((st.st_dev, st.st_ino))
-        if st.st_mode & stat.S_IWOTH:
-            if not st.st_mode & stat.S_ISVTX:
-                os.chmod(directory, stat.S_IMODE(st.st_mode) | stat.S_ISVTX)
-            shared.append(directory)
-        elif st.st_uid == uid and st.st_mode & stat.S_IWUSR:
-            shared.append(directory)
-        try:
-            entries = list(os.scandir(directory))
-        except OSError:
-            continue
-        for entry in entries:
-            path = Path(entry.path)
-            if path in skip:
-                continue
+
+    def __init__(self, root: str = "/", skip: set[str] = frozenset()):
+        self.root = root
+        self.skip = set(skip)
+        # The grader's own log changes between runs; it is checked by content.
+        self.own_output = set()
+        for fd in (1, 2):
             try:
-                est = entry.stat(follow_symlinks=False)
+                st = os.fstat(fd)
             except OSError:
                 continue
-            if stat.S_ISDIR(est.st_mode):
-                stack.append(path)
-            elif stat.S_ISREG(est.st_mode) and est.st_mode & stat.S_IWOTH:
-                os.chmod(path, stat.S_IMODE(est.st_mode) & ~stat.S_IWOTH)
-    return shared
+            if stat.S_ISREG(st.st_mode):
+                self.own_output.add((st.st_dev, st.st_ino))
+        self.snapshot = self.scan()
+        self.output_digest: list[str] = []
 
-
-def reset_shared(directories: list[Path], uid: int) -> None:
-    """Remove everything the run user created in the shared directories."""
-    for directory in directories:
-        try:
-            entries = list(os.scandir(directory))
-        except OSError:
-            continue
-        for entry in entries:
+    def scan(self) -> dict[str, os.stat_result]:
+        found: dict[str, os.stat_result] = {}
+        stack = [self.root]
+        while stack:
             try:
-                if entry.stat(follow_symlinks=False).st_uid != uid:
-                    continue
-                if entry.is_dir(follow_symlinks=False):
-                    shutil.rmtree(entry.path, ignore_errors=True)
+                entries = os.scandir(stack.pop())
+            except OSError:
+                continue
+            with entries:
+                for entry in entries:
+                    if entry.path in self.skip:
+                        continue
+                    try:
+                        st = entry.stat(follow_symlinks=False)
+                    except OSError:
+                        continue
+                    found[entry.path] = st
+                    if stat.S_ISDIR(st.st_mode):
+                        stack.append(entry.path)
+        return found
+
+    def mark(self) -> None:
+        """Call right before a run starts."""
+        self.output_digest = grader_output_digest()
+
+    def restore(self) -> None:
+        """Call right after a run's processes are gone."""
+        current = self.scan()
+        problems: list[str] = []
+        removed: set[str] = set()
+        touched_dirs: set[str] = set()
+        for path in sorted(p for p in current if p not in self.snapshot):
+            parent = os.path.dirname(path)
+            if any(a in removed for a in self._ancestors(path)):
+                continue
+            try:
+                if stat.S_ISDIR(current[path].st_mode):
+                    shutil.rmtree(path)
                 else:
-                    os.unlink(entry.path)
-            except OSError:
+                    os.unlink(path)
+            except FileNotFoundError:
                 pass
+            except OSError as exc:
+                problems.append(f"cannot remove {path}: {exc}")
+            removed.add(path)
+            touched_dirs.add(parent)
+        for path, old in self.snapshot.items():
+            cur = current.get(path)
+            if cur is None:
+                problems.append(f"deleted {path}")
+                continue
+            if (cur.st_dev, cur.st_ino, cur.st_mode, cur.st_uid, cur.st_gid) != \
+                    (old.st_dev, old.st_ino, old.st_mode, old.st_uid, old.st_gid):
+                problems.append(f"replaced or re-owned/re-moded {path}")
+            elif stat.S_ISDIR(old.st_mode):
+                if path in touched_dirs or cur.st_mtime_ns != old.st_mtime_ns:
+                    touched_dirs.add(path)
+            elif stat.S_ISREG(old.st_mode) or stat.S_ISLNK(old.st_mode):
+                if (old.st_dev, old.st_ino) not in self.own_output and cur.st_ctime_ns != old.st_ctime_ns:
+                    problems.append(f"modified {path}")
+            elif cur.st_rdev != old.st_rdev:
+                problems.append(f"changed device {path}")
+        for path in touched_dirs:
+            old = self.snapshot.get(path)
+            if old is None or not stat.S_ISDIR(old.st_mode):
+                continue
+            try:
+                atime = os.lstat(path).st_atime_ns
+                os.utime(path, ns=(atime, old.st_mtime_ns), follow_symlinks=False)
+            except OSError as exc:
+                problems.append(f"cannot restore the mtime of {path}: {exc}")
+        if self.output_digest and grader_output_digest() != self.output_digest:
+            problems.append("wrote to the grader's log")
+        if problems:
+            shown = "; ".join(problems[:20]) + (f"; and {len(problems) - 20} more" if len(problems) > 20 else "")
+            raise IsolationError(f"the run changed files that existed before grading: {shown}")
+
+    def _ancestors(self, path: str):
+        parent = os.path.dirname(path)
+        while parent and parent != path and len(parent) >= len(self.root):
+            yield parent
+            path, parent = parent, os.path.dirname(parent)
 
 
 class Runner:
-    def __init__(self, meta: dict, support: list[Path]):
+    def __init__(self, meta: dict, support: list[Path], vault: Vault):
         self.meta = meta
         self.support = support
+        self.vault = vault
         self.run_timeout = int(meta.get("run_timeout_sec", 3600))
         self.subprocess_timeout = int(meta.get("subprocess_timeout_sec", 300))
-        # The suite runs as RUN_USER: the grader's files are root-only, the home
-        # directory belongs to RUN_USER (so it behaves like root's own home),
-        # and every other place it can write is listed and reset before each run.
-        account = pwd.getpwnam(RUN_USER)
-        self.uid, self.gid = account.pw_uid, account.pw_gid
-        for private in PRIVATE_PATHS:
-            if private.exists():
-                os.chown(private, 0, 0)
-                os.chmod(private, 0o700)
-        if HOME.is_dir():
-            subprocess.run(["chown", "-R", "-h", f"{self.uid}:{self.gid}", str(HOME)], check=True)
-        self.shared_dirs = lock_down(
-            Path("/"), {*NO_WALK, WORKSPACE, HOME, *PRIVATE_PATHS}, self.uid, DEV_SHARED
-        )
-        self.tmp_baseline = {p.name for p in Path("/tmp").iterdir()}
         BASELINE_PIDS.update(pid1_children())
-        # Upstream runs every executable in a fresh container. Snapshot the
-        # home directory and the other scratch dirs once, and restore them
-        # before each run so no run sees state (configs, caches, histories)
-        # written by an earlier one.
-        self.scratch_baselines = {
-            d: {p.name for p in d.iterdir()} for d in (Path("/var/tmp"), Path("/dev/shm")) if d.is_dir()
-        }
+        # Upstream runs every executable in a fresh container. The home
+        # directory is copied once and restored before each run; everything
+        # else is checked and cleaned by the FsGuard after each run.
         HOME_BASELINE.parent.mkdir(parents=True, exist_ok=True)
         shutil.rmtree(HOME_BASELINE, ignore_errors=True)
         HOME_BASELINE.mkdir()
@@ -570,16 +717,15 @@ class Runner:
             subprocess.run(["cp", "-a", f"{HOME}/.", f"{HOME_BASELINE}/"], check=True)
         purelib = task_purelib()
         shutil.copy2(WATCHDOG, Path(purelib) / "pytest_watchdog.py")
+        self.drop_caps = capabilities_to_drop()
+        hide_grader_files()
+        self.guard = FsGuard("/", {"/proc", "/sys", "/dev/pts", str(WORKSPACE), str(HOME)})
 
-    def prepare_workspace(self, binary: Path) -> None:
+    def prepare_workspace(self, key: str) -> None:
         kill_strays()
-        reset_shared(self.shared_dirs, self.uid)
         if shutil.which("ipcrm"):  # System V shared memory, semaphores, queues
             subprocess.run(["ipcrm", "--all"], check=False, capture_output=True)
         clear_dir(WORKSPACE)
-        reset_tmp(self.tmp_baseline)
-        for scratch, baseline in self.scratch_baselines.items():
-            reset_tmp(baseline, scratch)
         clear_dir(HOME)
         subprocess.run(["cp", "-a", f"{HOME_BASELINE}/.", f"{HOME}/"], check=True)
         subprocess.run(["cp", "-a", f"{PRISTINE}/.", f"{WORKSPACE}/"], check=True)
@@ -589,8 +735,7 @@ class Runner:
                 shutil.rmtree(target)
             elif target.exists() or target.is_symlink():
                 target.unlink()
-        shutil.copy2(binary, WORKSPACE / "executable")
-        (WORKSPACE / "executable").chmod(0o755)
+        self.vault.extract(key, WORKSPACE / "executable")
         subprocess.run(["cp", "-a", f"{SUBMISSION}/eval", f"{WORKSPACE}/eval"], check=True)
         bin_dir = WORKSPACE / ".programbench-bin"
         bin_dir.mkdir(exist_ok=True)
@@ -616,12 +761,11 @@ class Runner:
                                   errors="surrogateescape")
         for stale in (WORKSPACE / "eval" / "results.xml", WORKSPACE / "results.xml"):
             stale.unlink(missing_ok=True)
-        subprocess.run(["chown", "-R", "-h", f"{self.uid}:{self.gid}", str(WORKSPACE)], check=True)
 
-    def run(self, binary_id: str, role: str, binary: Path | None, *, cpu_limit: int | None = None,
+    def run(self, binary_id: str, role: str, binary: str | None, *, cpu_limit: int | None = None,
             error: str | None = None, save_as: str | None = None) -> BinaryResult:
-        """Run eval/run.sh against one binary. ``save_as`` keeps its output and
-        results.xml in the verifier logs (diagnostics only; scoring is unaffected)."""
+        """Run eval/run.sh against one binary (a vault key). ``save_as`` keeps its
+        output and results.xml in the verifier logs (diagnostics only)."""
         result = BinaryResult(binary_id=binary_id, role=role)
         start = time.monotonic()
         try:
@@ -634,9 +778,6 @@ class Runner:
             except Exception as exc:
                 raise InfraError(f"preparing the workspace for {binary_id} failed: {exc}") from exc
             env = dict(os.environ)
-            for name in ("USER", "LOGNAME"):
-                if name in env:
-                    env[name] = RUN_USER
             env["OMP_NUM_THREADS"] = "1"
             env["PROGRAMBENCH_SUBPROCESS_TIMEOUT"] = str(self.subprocess_timeout)
             env["PYTEST_PLUGINS"] = "pytest_watchdog" + (f",{env['PYTEST_PLUGINS']}" if env.get("PYTEST_PLUGINS") else "")
@@ -646,11 +787,12 @@ class Runner:
             if cpu_limit and shutil.which("taskset"):
                 cpus = ",".join(str(c) for c in sorted(os.sched_getaffinity(0))[:cpu_limit])
                 command = ["taskset", "-c", cpus, *command]
+            self.guard.mark()
             try:
                 proc = subprocess.Popen(
                     command, cwd=WORKSPACE, env=env, stdin=subprocess.DEVNULL,
                     stdout=subprocess.PIPE, stderr=subprocess.STDOUT, start_new_session=True,
-                    user=self.uid, group=self.gid, extra_groups=[],
+                    preexec_fn=drop_capabilities(self.drop_caps) if self.drop_caps else None,
                 )
             except OSError as exc:
                 raise InfraError(f"starting run.sh for {binary_id} failed: {exc}") from exc
@@ -665,6 +807,7 @@ class Runner:
             finally:
                 kill_group(proc.pid)
                 kill_strays()
+                self.guard.restore()  # raises IsolationError (no reward)
             save_log(save_as, ".out", output)
             tail = output.decode(errors="replace")[-4000:] if output else ""
             results_path = WORKSPACE / "eval" / "results.xml"
@@ -795,8 +938,8 @@ def prefetch(meta: dict) -> None:
             continue  # fetch_assets reports these as errored mutants, as upstream does
         blob = download(hf_url(hf["mutants_repo"], hf["mutants_revision"], f"{iid}/{path}"), BAKED / "mutants" / path)
         # Fail the image build on a damaged payload instead of grading with it.
-        with tempfile.TemporaryDirectory() as tmp:
-            unpack_mutant(entry["id"], blob, artifact["sha256"], Path(tmp) / "executable")
+        with open(os.devnull, "wb") as sink:
+            unpack_mutant(entry["id"], blob, artifact["sha256"], sink)
         n += 1
     support = [] if meta.get("support_executables_resolved", False) else \
         fetch_support_executables(meta, BAKED / "support")
@@ -825,6 +968,7 @@ def write_outputs(summary: dict, details: dict) -> None:
 
 
 def main() -> int:
+    make_undumpable()  # before any secret is in memory or open
     meta = json.loads((TESTS_DIR / "task_meta.json").read_text())
     LOG_DIR.mkdir(parents=True, exist_ok=True)
     STATE.mkdir(parents=True, exist_ok=True)
@@ -834,8 +978,8 @@ def main() -> int:
     clear_dir(SUBMISSION)
     if submitted.is_dir():
         subprocess.run(["cp", "-a", str(submitted), f"{SUBMISSION}/eval"], check=True)
-        # The artifact transfer can hand files over with the host user's uid.
-        # Keep the grader's copy root-owned; each run's copy belongs to RUN_USER.
+        # The artifact transfer can hand files over with the host user's uid;
+        # the suite runs as root, as upstream.
         subprocess.run(["chown", "-R", "-h", "0:0", f"{SUBMISSION}/eval"], check=False)
     if not (SUBMISSION / "eval" / "run.sh").is_file():
         log("No eval/run.sh was submitted; mutation score is 0.")
@@ -850,17 +994,18 @@ def main() -> int:
         log(f"restored {restored} symlinks from eval/{SYMLINK_MANIFEST}")
 
     log(f"Fetching reference executable and mutants for {meta['instance_id']}")
-    gt, mutants, support = fetch_assets(meta)
+    vault = Vault(VAULT_DIR)
+    gt, mutants, support = fetch_assets(meta, vault)
     log(f"{len(mutants)} mutants, {len(support)} reference support executables")
 
-    runner = Runner(meta, support)
     ignored = {test_function_name(n) for n in meta.get("ignored_tests", [])}
     trials = int(meta.get("reference_trials", 3))
     docker_cpus = int(meta.get("docker_cpus", 2))
 
     gt_trials: list[BinaryResult] = []
     cached = TESTS_DIR / REFERENCE_TRIALS
-    if cached.is_file():
+    used_cache = cached.is_file()
+    if used_cache:
         gt_trials = load_trials(json.loads(cached.read_text()))
         # One fresh full-CPU trial on this machine joins the cached ones, so a
         # test that fails here (but passed where the cache was made) is not
@@ -868,6 +1013,11 @@ def main() -> int:
         trials = 1
         log(f"loaded {len(gt_trials)} reference trials from tests/{REFERENCE_TRIALS}; "
             "running 1 more on this machine")
+
+    # Deletes /tests and the baked assets, then snapshots the filesystem.
+    runner = Runner(meta, support, vault)
+    if runner.drop_caps:
+        log("dropping from the suite's capabilities: " + ", ".join(DROPPED_CAPS[c] for c in runner.drop_caps))
     for trial in range(trials):
         cpu_limit = max(1, docker_cpus // 4) if trial == 1 else None
         log(f"running reference trial {trial + 1}/{trials}")
@@ -891,7 +1041,7 @@ def main() -> int:
         for index, mutant in enumerate(mutants, 1):
             log(f"running mutant {index}/{len(mutants)}")
             res = filter_ignored(
-                runner.run(mutant.id, "candidate", mutant.payload, error=mutant.error), ignored
+                runner.run(mutant.id, "candidate", mutant.key, error=mutant.error), ignored
             )
             mutant_results.append(res)
             log(f"mutant {index}/{len(mutants)} {mutant.id}: "
@@ -904,7 +1054,7 @@ def main() -> int:
         f"killed={summary['n_mutants_killed']}/{summary['n_mutants']}")
     details = {
         "instance_id": meta["instance_id"],
-        "reference_trials_source": "cached+1" if cached.is_file() else "run",
+        "reference_trials_source": "cached+1" if used_cache else "run",
         "ground_truth_trials": [
             {"error_code": t.error_code, "error_details": t.error_details, "seconds": t.seconds,
              "n_tests": len(t.test_results), "n_passed": sum(x.status == "passed" for x in t.test_results)}
