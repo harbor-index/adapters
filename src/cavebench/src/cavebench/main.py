@@ -7,6 +7,7 @@ in the Harbor format at the configured output directory.
 """
 
 import argparse
+import sys
 from pathlib import Path
 
 from .adapter import CaveBenchAdapter
@@ -32,7 +33,8 @@ def main() -> None:
     parser.add_argument(
         "--overwrite",
         action="store_true",
-        help="Overwrite existing tasks",
+        help="Replace existing task folders that differ from what the adapter generates "
+        "(without it, such folders make the run fail; identical ones are kept)",
     )
     parser.add_argument(
         "--task-ids",
@@ -53,6 +55,13 @@ def main() -> None:
         help="Local copy of the pinned HF files (questions.jsonl, labels.jsonl, "
         "test_frames_manifest.json); default: download into ~/.cache/harbor-cavebench",
     )
+    parser.add_argument(
+        "--ids-out",
+        type=Path,
+        default=None,
+        help="Also write the selected upstream question IDs, one per line "
+        "(the format of upstream run.py --ids)",
+    )
     args = parser.parse_args()
 
     adapter = CaveBenchAdapter(
@@ -64,7 +73,14 @@ def main() -> None:
         source_dir=args.source_dir,
     )
 
-    adapter.run()
+    try:
+        adapter.run()
+    except ValueError as error:
+        sys.exit(f"error: {error}")
+    if args.ids_out is not None:
+        args.ids_out.parent.mkdir(parents=True, exist_ok=True)
+        args.ids_out.write_text("".join(f"{i}\n" for i in adapter.selected_ids), encoding="utf-8")
+        print(f"Wrote {len(adapter.selected_ids)} upstream IDs to {args.ids_out}")
 
 
 if __name__ == "__main__":

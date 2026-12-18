@@ -16,7 +16,9 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import filecmp
 import shutil
+import tempfile
 import urllib.request
 from collections import defaultdict
 from pathlib import Path
@@ -50,6 +52,9 @@ EXCLUDED_TASKS: dict[str, str] = {}
 # Parity subset: one question per (apparatus, k), 118 = 19 x 6 + S11 x 4 (10%).
 # Within each stratum the episode with the smallest sha256(PARITY_SEED/id) wins.
 PARITY_SEED = "cavebench-parity-v1"
+# The resulting 118 upstream IDs, frozen. `--split parity` must reproduce this list
+# exactly, and the original side runs `run.py --ids` on the same file.
+PARITY_IDS_FILE = Path(__file__).parent / "parity_ids.txt"
 
 TEMPLATE_DIR = Path(__file__).parent / "task-template"
 CACHE_DIR = Path.home() / ".cache" / "harbor-cavebench" / HF_REVISION
@@ -89,6 +94,28 @@ def parity_ids(questions: list[dict]) -> set[str]:
     }
 
 
+def read_id_list(path: Path) -> list[str]:
+    """One upstream question ID per line (the format of upstream run.py --ids)."""
+    return [line.strip() for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+
+
+def _tree_files(root: Path) -> set[Path]:
+    return {
+        p.relative_to(root)
+        for p in root.rglob("*")
+        if p.is_file() and "__pycache__" not in p.parts and p.suffix != ".pyc"
+    }
+
+
+def same_tree(a: Path, b: Path) -> bool:
+    """True if both task folders hold the same files with the same bytes
+    (Python bytecode caches are ignored)."""
+    if not (a.is_dir() and b.is_dir()):
+        return False
+    files = _tree_files(a)
+    return files == _tree_files(b) and all(filecmp.cmp(a / f, b / f, shallow=False) for f in files)
+
+
 def read_jsonl(path: Path) -> list[dict]:
     return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
 
@@ -110,8 +137,12 @@ class CaveBenchAdapter:
             limit: generate only the first N tasks (after split/task-id filtering).
             overwrite: replace existing task directories.
             task_ids: only these tasks; accepts Harbor names (s01-sample-0001-k2)
-                or upstream IDs (scene_01/sample_0001/k2).
+                or upstream IDs (scene_01/sample_0001/k2). Every ID must name a
+                task of the selected split, exactly once; otherwise run() fails.
             split: "full" (1,180 tasks) or "parity" (118-task subset).
+            overwrite: replace existing task folders that differ from what this
+                adapter generates. Without it, such folders make run() fail;
+                identical folders are left as they are.
             source_dir: local copy of the pinned HF files (questions.jsonl,
                 labels.jsonl, test_frames_manifest.json); default: download them.
         """
@@ -120,7 +151,7 @@ class CaveBenchAdapter:
         self.output_dir = Path(output_dir)
         self.limit = limit
         self.overwrite = overwrite
-        self.task_ids = set(task_ids) if task_ids else None
+        self.task_ids = list(task_ids) if task_ids else None
         self.split = split
         self.source_dir = Path(source_dir) if source_dir else None
 
@@ -150,26 +181,54 @@ class CaveBenchAdapter:
         }
         if len(questions) != EXPECTED_TASKS or set(labels) != {q["id"] for q in questions}:
             raise ValueError("question/label sets do not match the pinned release")
+        if len({task_dir_name(q) for q in questions}) != len(questions):
+            raise ValueError("task folder names are not unique")
         return questions, labels, archives
 
     # -------------------------------------------------------------- generation
     def _selected(self, questions: list[dict]) -> list[dict]:
-        chosen = [q for q in questions if q["id"] not in EXCLUDED_TASKS]
+        pool = [q for q in questions if q["id"] not in EXCLUDED_TASKS]
         if self.split == "parity":
             keep = parity_ids(questions)
-            chosen = [q for q in chosen if q["id"] in keep]
+            frozen = read_id_list(PARITY_IDS_FILE)
+            if len(frozen) != len(set(frozen)) or set(frozen) != keep:
+                raise ValueError(
+                    f"the parity selection no longer matches the frozen list {PARITY_IDS_FILE.name}"
+                )
+            pool = [q for q in pool if q["id"] in keep]
         if self.task_ids is not None:
-            chosen = [q for q in chosen if q["id"] in self.task_ids or task_dir_name(q) in self.task_ids]
-        chosen.sort(key=lambda q: (q["paper_scene"], q["sample_id"], q["k"]))
-        return chosen[: self.limit] if self.limit is not None else chosen
+            pool = self._resolve_task_ids(questions, pool)
+        pool.sort(key=lambda q: (q["paper_scene"], q["sample_id"], q["k"]))
+        return pool[: self.limit] if self.limit is not None else pool
 
-    def _write_task(self, q: dict, reference: list, archive: dict) -> None:
+    def _resolve_task_ids(self, questions: list[dict], pool: list[dict]) -> list[dict]:
+        """Each requested ID must name one task of the selected split, once."""
+        lookup: dict[str, dict] = {}
+        for q in questions:
+            lookup[q["id"]] = q
+            lookup[task_dir_name(q)] = q
+        in_pool = {q["id"] for q in pool}
+        seen: dict[str, str] = {}
+        problems: list[str] = []
+        for requested in self.task_ids:
+            q = lookup.get(requested)
+            if q is None:
+                problems.append(f"{requested}: unknown task ID")
+            elif q["id"] in seen:
+                problems.append(f"{requested}: same task as {seen[q['id']]} (requested twice)")
+            else:
+                seen[q["id"]] = requested
+                if q["id"] in EXCLUDED_TASKS:
+                    problems.append(f"{requested}: excluded ({EXCLUDED_TASKS[q['id']]})")
+                elif q["id"] not in in_pool:
+                    problems.append(f"{requested}: not in the {self.split} split")
+        if problems:
+            raise ValueError("invalid --task-ids:\n  " + "\n  ".join(problems))
+        return [q for q in pool if q["id"] in seen]
+
+    def _write_task(self, q: dict, reference: list, archive: dict, out: Path) -> None:
+        """Write one task folder at `out`, which must not exist."""
         name = task_dir_name(q)
-        out = self.output_dir / name
-        if out.exists():
-            if not self.overwrite:
-                return
-            shutil.rmtree(out)
         shutil.copytree(TEMPLATE_DIR, out, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
 
         k = q["k"]
@@ -230,12 +289,50 @@ class CaveBenchAdapter:
             json.dumps(expected, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
         )
 
-    def run(self) -> None:
+    def run(self) -> dict[str, list[str]]:
+        """Generate the selected tasks and return their names by outcome:
+        written (new), replaced (differed; --overwrite) and unchanged.
+
+        Every task is first generated into a staging folder and compared with
+        any existing folder of the same name, so an out-of-date folder is never
+        reused silently: without --overwrite the run fails and writes nothing.
+        """
         if sha256_file(TEMPLATE_DIR / "tests" / "contracts.py") != CONTRACTS_SHA256:
             raise ValueError("tests/contracts.py differs from upstream contracts.py")
         questions, labels, archives = self.load()
         selected = self._selected(questions)
         self.output_dir.mkdir(parents=True, exist_ok=True)
-        for q in selected:
-            self._write_task(q, labels[q["id"]], archives[q["paper_scene"]])
-        print(f"Wrote {len(selected)} CaveBench tasks ({self.split} split) to {self.output_dir}")
+        outcome: dict[str, list[str]] = {"written": [], "replaced": [], "unchanged": []}
+        stale: list[str] = []
+        with tempfile.TemporaryDirectory(prefix=".cavebench-staging-", dir=self.output_dir) as tmp:
+            staging = Path(tmp)
+            for q in selected:
+                name = task_dir_name(q)
+                self._write_task(q, labels[q["id"]], archives[q["paper_scene"]], staging / name)
+                dest = self.output_dir / name
+                if not dest.exists():
+                    outcome["written"].append(name)
+                elif same_tree(staging / name, dest):
+                    outcome["unchanged"].append(name)
+                elif self.overwrite:
+                    outcome["replaced"].append(name)
+                else:
+                    stale.append(name)
+            if stale:
+                shown = ", ".join(stale[:5]) + (f" and {len(stale) - 5} more" if len(stale) > 5 else "")
+                raise ValueError(
+                    f"{len(stale)} existing task folder(s) in {self.output_dir} differ from what this "
+                    f"adapter generates ({shown}). Nothing was written; rerun with --overwrite to "
+                    "replace them."
+                )
+            for name in outcome["replaced"]:
+                shutil.rmtree(self.output_dir / name)
+            for name in outcome["written"] + outcome["replaced"]:
+                (staging / name).rename(self.output_dir / name)
+        print(
+            f"Selected {len(selected)} CaveBench tasks ({self.split} split) in {self.output_dir}: "
+            f"{len(outcome['written'])} written, {len(outcome['replaced'])} replaced, "
+            f"{len(outcome['unchanged'])} already up to date."
+        )
+        self.selected_ids = [q["id"] for q in selected]
+        return outcome
