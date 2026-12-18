@@ -5,14 +5,7 @@ datasets:
 agents:
   - name: oracle
 
-# Uncomment to run with other agents (parity: pin exact versions/model ids):
-# agents:
-#   - name: claude-code
-#     model_name: deepseek/deepseek-v4.1-flash   # TODO: exact dated id from the team
-#
-# agents:
-#   - name: openhands
-#     model_name: deepseek/deepseek-v4.1-flash
+# Parity (Claude Code + DeepSeek v4.1 flash, 6-task subset): see run_microperf_parity.yaml.
 
 environment:
   type: docker   # needs privileged containers (Docker-in-Docker)
