@@ -204,7 +204,7 @@ The reported values are mean ± sample SEM across three runs.
 
 ### Oracle and Other Agents
 
-- **Oracle:** 100/100 at reward 1.0 on Harbor 0.27.0, `linux/amd64` (x86_64), adapter commit `c66d05d`, with 0 exceptions; the environment check matched upstream on all 100 tasks.
+- **Oracle:** 100/100 at reward 1.0 on Harbor 0.27.0, `linux/amd64` (x86_64), adapter commit `3ea68e8`, with 0 exceptions; the environment check matched upstream on all 100 tasks. It was also 100/100 at `c66d05d`, before the tests ran as a non-root user.
 - **Null agent (`nop`):** 0/100 on all 100 tasks, with 0 exceptions; no task passes without a fix.
 - **Standard agent (Harbor only):** codex@0.169.0 with gpt-5-mini on the 10 parity tasks, one run: 9/10, with 0 exceptions. The one failure (`MycroftAI/mycroft-messagebus-client`) ended its turn before making an edit, so no change was graded.
 
@@ -275,7 +275,7 @@ The parity job configuration uses one attempt per job, four concurrent trials, a
 - **Separate grading:** During the interaction loop, the agent runs tests inside its own container, whereas the verifier re-runs the test script from scratch in a fresh container. Any repository side effects from running those tests (like rewritten data files) carry over, which matches upstream's mounted-repo setup.
 - **pass@1 semantics:** Upstream measures pass@1 based on the agent's final test run, while Harbor determines the grade by re-running the test script in the verifier on the final state. 
 - **Precision metric & file creation:** Upstream's `get_patch.sh` diffs all `.py` files between the initial and final states, meaning newly created or deleted Python files affect upstream `prec@1`. Harbor only grades edits to existing files—new or deleted files are logged in `metrics.json` without affecting the grade. Fortunately, no agent created or deleted a `.py` file in any parity trial on either side, so the precision numbers compare identical sets of edits. The only new files created during runs were test-generated artifacts (pickle caches, output PNGs, and a generated test file), and no agent ever modified a protected setup/test file.
-- **Tests run as a non-root user:** upstream runs the test script as root in a throwaway container and reads its exit status from outside. In Harbor the verifier's container also holds the reward files, so the test script, which imports the agent's code, runs as an unprivileged user. That user owns `/work` and a copy of `/root` (setup steps such as `poetry install` put files there), but it can't reach `/logs` or `/tests`, and all its processes are killed before the reward is written. Before this change, code run by the tests could write `reward.json` and turn a failing run into a pass (found in review).
+- **Tests run as a non-root user:** upstream runs the test script as root in a throwaway container and reads its exit status from outside. In Harbor the verifier's container also holds the reward files, so the test script, which imports the agent's code, runs as an unprivileged user. That user owns `/work` and a copy of `/root` (setup steps such as `poetry install` put files there), but it can't reach `/logs` or `/tests`, and all its processes are killed before the reward is written. Before this change, code run by the tests could write `reward.json` and turn a failing run into a pass (found in review). The parity runs used the old grader, so we re-graded their 30 Harbor submissions at `3ea68e8`: pass@1 and prec@1 came out the same for all 30.
 - **Resource limits:** tasks get 16 GB of memory, like upstream's test container, and 2 CPUs (upstream sets no CPU limit). Harbor also needs an agent time limit, which upstream doesn't have; it is 7,200 s, and the longest agent phase in the parity runs took 1,116 s. The parity runs used 8 GB and 3,600 s, and no graded trial hit a memory, test or agent limit.
 - **Directory listing:** upstream's `list_dir` tool tries to hide `setup_<repo>.sh` and `test_<repo>.sh` in `/work`, but it compares them with the `owner/repo` form of the name, so nothing gets hidden. The ported agent passes the same name, so both sides show the two scripts.
 - **prec@1 in Harbor results:** the reward is pass@1 only. A single reward key keeps Harbor's pass@k working. prec@1 is in each trial's `verifier/metrics.json`. Upstream averages it over all tasks, failed ones included; for a job on verified tasks:
@@ -284,11 +284,11 @@ The parity job configuration uses one attempt per job, four concurrent trials, a
   python3 -c 'import glob, json, sys; p = [json.load(open(f))["prec"] for f in glob.glob(sys.argv[1] + "/*/verifier/metrics.json")]; print(f"prec@1 = {100 * sum(p) / len(p):.2f}% over {len(p)} trials")' jobs/<job-name>
   ```
 - **Token budget:** According to Table 12 in the paper, a full run across all 100 verified tasks uses roughly 9.8M–41.6M input tokens and 0.17M–0.59M output tokens depending on the model (~100k–420k input tokens per task). Keep this range in mind when budgeting for evaluation runs.
-- **Dataset publication:** The dataset PR includes `datasets/timemachine-bench` (100 tasks, tagged `v1.0`) and `datasets/timemachine-bench-parity` (10 tasks, tagged `parity`), both built from the exact sources used in our oracle and parity runs. Be sure to publish `parity` before `v1.0` so that the `latest` tag points to the full 100-task dataset.
+- **Dataset publication:** The dataset PR includes `datasets/timemachine-bench` (100 tasks, tagged `v1.0`) and `datasets/timemachine-bench-parity` (10 tasks, tagged `parity`), both generated at `3ea68e8`, the commit of the oracle run. The parity runs used `c66d05d`; only the grading scripts and resource limits have changed since. Be sure to publish `parity` before `v1.0` so that the `latest` tag points to the full 100-task dataset.
 
 ## Installation / Prerequisites
 
-- **Harbor:** tested on Harbor `0.27.0` (Git tag `v0.27.0`, commit `96c86af`; adapter evaluation commit `c66d05d`).
+- **Harbor:** tested on Harbor `0.27.0` (Git tag `v0.27.0`, commit `96c86af`; adapter `c66d05d` for parity, `3ea68e8` for the oracle).
 - **Python environment:** install `uv` and synchronize the adapter environment:
 
   ```bash
@@ -310,7 +310,8 @@ The parity job configuration uses one attempt per job, four concurrent trials, a
   | pypi-timemachine | `37eb7d1` |
   | Python base image | `3.12.11`, pinned by digest |
   | Harbor | `0.27.0` / `96c86af` |
-  | Adapter (oracle and parity runs) | `c66d05d` |
+  | Adapter (parity runs) | `c66d05d` |
+  | Adapter (oracle run, published dataset) | `3ea68e8` |
   | Original-side runner | `yyy1000/timemachine-bench@38bf3b3` |
   | Agent | `timemachine-agent@upstream-9928dbf` |
   | Agent dependencies | Upstream `agents/uv.lock` |
