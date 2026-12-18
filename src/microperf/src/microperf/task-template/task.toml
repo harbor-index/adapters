@@ -1,4 +1,6 @@
 version = "1.0"
+# The agent's workspace is handed to a separate, fresh verifier container (see [verifier]).
+artifacts = ["/workspace/system"]
 
 [task]
 name = "{task_name}"
@@ -25,6 +27,11 @@ timeout_sec = 7200.0
 [verifier]
 # Verifier builds and load-tests 3 versions (degraded, reference, agent) x 3 runs.
 timeout_sec = 5400.0
+# Grade in a fresh container with its own Docker daemon and image store, never in
+# the container the agent controlled (root, privileged): leftover processes or
+# retagged base images there could change the measurement or reward.txt.
+# /workspace/system arrives as an artifact (symlinks leaving it are dropped).
+environment_mode = "separate"
 
 [environment]
 build_timeout_sec = 1800.0

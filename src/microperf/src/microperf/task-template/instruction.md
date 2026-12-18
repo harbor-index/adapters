@@ -43,7 +43,3 @@ The steps are as follows:
 5. Report which files were modified and what was changed.
 
 Start optimizing now!
-
----
-
-Environment note: a Docker daemon is available in this container. If `docker info` fails, start it with `start-dockerd`. You may build and run the system with `docker compose` to test your changes.

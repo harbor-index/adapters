@@ -5,9 +5,12 @@
 #     "<avg_latency_ms> <rps> <errors> <total_requests> <status>"
 # status in {OK, BUILD_ERROR, UP_ERROR, SEED_ERROR, TEST_ERROR}.
 #
-# Deviation from upstream (documented in README): load-generator binaries and
-# workload scripts are always taken from the pristine copy ($PRISTINE), never
-# from the agent-edited tree, so edits to test scripts cannot affect the score.
+# Deviations from upstream (documented in README):
+#  - load-generator binaries and workload scripts are always taken from the
+#    pristine copy ($PRISTINE), never from the agent-edited tree;
+#  - martian: the locust service definition in the agent's compose files must
+#    equal the pristine one (else LOADGEN_MODIFIED, an agent failure);
+#  - wrk2 timeouts count as errors (paper App. L); upstream reads only Non-2xx.
 
 STARTUP_WAIT=30
 
@@ -35,8 +38,15 @@ parse_wrk() { # stdout -> "lat rps err total"
   rps=$(echo "$out" | grep 'Requests/sec:' | tail -1 | awk '{print $2}')
   err=$(echo "$out" | grep 'Non-2xx or 3xx responses:' | tail -1 | awk '{print $5}')
   total=$(echo "$out" | grep -E '^[[:space:]]*[0-9]+ requests in' | tail -1 | awk '{print $1}')
-  # wrk prints no Non-2xx line when there are none.
-  echo "${lat:-NA} ${rps:-NA} ${err:-0} ${total:-NA}"
+  # Timed-out requests are errors (paper App. L). wrk2 reports them only on a
+  # "Socket errors: connect A, read B, write C, timeout D" line, printed when
+  # any is nonzero, and does not count them in "N requests in".
+  local timeouts
+  timeouts=$(echo "$out" | grep 'Socket errors:' | tail -1 | sed -nE 's/.*timeout[[:space:]]+([0-9]+).*/\1/p')
+  # wrk prints no Non-2xx / Socket errors line when there are none.
+  err=$(( ${err:-0} + ${timeouts:-0} ))
+  [ -n "$total" ] && total=$(( total + ${timeouts:-0} ))
+  echo "${lat:-NA} ${rps:-NA} ${err} ${total:-NA}"
 }
 
 # ---------- hotel (upstream run_hotel) ----------
@@ -66,11 +76,42 @@ run_hotel() { # dir pristine log
   echo "$parsed"
 }
 
+# The martian load generator runs as the `locust` service of the stack's own
+# compose file. Restoring performance_locust/ is not enough: the agent could point
+# the service elsewhere (build context, env, volumes, an override file). Require
+# the resolved service to equal the pristine one, and no other service to claim
+# its image, container name or hostname.
+locust_unchanged() { # dir pristine
+  local a p rc
+  a=$(mktemp) p=$(mktemp)
+  (cd "$1" && docker compose config --format json) > "$a" 2>/dev/null \
+    && (cd "$2" && docker compose config --format json) > "$p" 2>/dev/null \
+    && python3 - "$1" "$2" "$a" "$p" <<'PYEOF'
+import json, os, sys
+d_agent, d_pristine, f_agent, f_pristine = sys.argv[1:5]
+def norm(path, root):
+    svc = json.load(open(path))["services"]
+    loc = json.dumps(svc.get("locust"), sort_keys=True)
+    loc = loc.replace(os.path.realpath(root), "<DIR>").replace(root, "<DIR>")
+    others = [k for k, v in svc.items() if k != "locust" and (
+        v.get("image") == "martian-bank-locust"
+        or v.get("container_name") == "locust" or v.get("hostname") == "locust")]
+    return loc, others
+a, others = norm(f_agent, d_agent)
+p, _ = norm(f_pristine, d_pristine)
+sys.exit(0 if a == p and not others else 1)
+PYEOF
+  rc=$?
+  rm -f "$a" "$p"
+  return $rc
+}
+
 # ---------- martian-bank-demo (upstream run_martian) ----------
 run_martian() { # dir pristine log
   local dir="$1" pristine="$2" tlog="$3"
   # Load generator lives inside the stack: restore the pristine locust files.
   rm -rf "$dir/performance_locust" && cp -a "$pristine/performance_locust" "$dir/performance_locust"
+  locust_unchanged "$dir" "$pristine" || { echo "NA NA NA NA LOADGEN_MODIFIED"; return; }
   compose_build "$dir" >> "$tlog" 2>&1 || { echo "NA NA NA NA BUILD_ERROR"; return; }
   stack_down "$dir" docker-compose.yaml
   (cd "$dir" && docker compose up -d) >> "$tlog" 2>&1 || { stack_down "$dir" docker-compose.yaml; echo "NA NA NA NA UP_ERROR"; return; }
