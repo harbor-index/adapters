@@ -1,0 +1,41 @@
+[
+  {
+    "adapter_name": "swe-rpg",
+    "agent": "claude-code@2.1.346",
+    "model": "devin/deepseek-v4-1-flash-1017",
+    "date": "2026-12-15",
+    "adapted_benchmark_size": 163,
+    "parity_benchmark_size": 16,
+    "number_of_runs": 3,
+    "notes": "Percentages, mean ± sample SEM. Fixed 8 Java and 8 Python tasks, seed 20261125. Three paired runs on Modal with Harbor 0.27.0 and a custom reference driver using upstream run_parser, status_to_report and helpers. Both agents ran offline with web tools disabled. The 5-task connectivity check with public network access is excluded. Its 5 isolated replacements count in run 1. Both sides share the prompt, history pruning, patch order and test reset. The first Harbor attempt for pylint-10424 in round 3 was interrupted by a blocked off-model request. Both the partial patch and the one replacement on 1017 scored zero. See README for network settings and driver provenance. The 48 Harbor trials used the earlier test.sh and grade.py before the error-handling and isolation changes. The HF manifest records those task checksums. All 96 test logs reproduced the same reports with the current grader. All 51 resolved trials also pass the strict all-tests diagnostic. No model calls were repeated.",
+    "original_parity_repo": "https://github.com/jianghao-zhang/harbor-index-adapters/tree/57390a44b2a0597d4947c89a3fee7ccbdf6290e8/src/swe-rpg/parity",
+    "adapter_pr": [
+      "https://github.com/harbor-index/adapters/pull/108",
+      "https://github.com/harbor-framework/adapters/pull/156"
+    ],
+    "dataset_pr": [
+      "https://github.com/harbor-framework/harbor-datasets/pull/369"
+    ],
+    "parity_pr": [
+      "https://huggingface.co/datasets/harborframework/parity-experiments/discussions/366"
+    ],
+    "metrics": [
+      {
+        "benchmark_name": "swe-rpg",
+        "metric": "resolved rate (%)",
+        "original": "54.17 ± 2.08",
+        "original_runs": [
+          50.0,
+          56.25,
+          56.25
+        ],
+        "harbor": "52.08 ± 2.08",
+        "harbor_runs": [
+          50.0,
+          56.25,
+          50.0
+        ]
+      }
+    ]
+  }
+]

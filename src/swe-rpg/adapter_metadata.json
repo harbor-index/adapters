@@ -1,0 +1,40 @@
+[
+  {
+    "adapter_name": "swe-rpg",
+    "adapter_builders": [
+      "Jianghao Zhang (81921082+jianghao-zhang@users.noreply.github.com)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "full",
+        "size": 163,
+        "harness": "agent",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "163 issue-resolution instances (85 Java, 78 Python, 31 repositories). The paper evaluates Claude Code, Codex and OpenCode, but the public repository ships only the data, the task images and an evaluator that validates the gold patch; it has no script that runs an agent and none that scores an agent's patch. The benchmark's clarification and planning references, and its LLM-judge failure attribution, are not part of the executable score and are not adapted."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "full",
+        "adapted_benchmark_size": 163,
+        "parity_benchmark_size": 16,
+        "parity_sampling_rate": 0.09815950920245399,
+        "registry_benchmark_size": 0,
+        "added_agents": [
+          "None"
+        ],
+        "parity_matching_agents": [
+          "claude-code@2.1.346+devin/deepseek-v4-1-flash-1017"
+        ],
+        "parity_unmatching_agents": [
+          "None"
+        ],
+        "parity_costs": "$3.05",
+        "notes": "Estimated model token cost of 96 completed trials, excluding compute and pilot work. Fixed 16-task split, seed 20261125. Both sides ran Claude Code with the same dated model and agent internet access disabled. The manifest covers 163 locally generated tasks. Publication on Harbor Hub is pending."
+      }
+    ]
+  }
+]
