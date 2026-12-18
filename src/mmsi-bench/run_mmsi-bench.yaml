@@ -1,21 +1,23 @@
 schema_version: 2
 jobs_dir: jobs
 n_samples: 1
-timeout_multiplier: 1.0
 n_concurrent_trials: 4
-quiet: false
+retry:
+  max_retries: 0
 environment:
   type: docker
-  # type: daytona
-  force_build: true
   delete: true
-  # env:
-  #   ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}
-  #   ANTHROPIC_BASE_URL: ${ANTHROPIC_BASE_URL}
-  #   DAYTONA_API_KEY: ${DAYTONA_API_KEY}
 agents:
   - name: oracle
+  # Parity agent: one API call per question with the same request as the
+  # official VLMEvalKit harness. It runs on the host, so start Harbor with
+  # Pillow available (uvx --from harbor==0.28.0 --with pillow==13.0.0 harbor ...),
+  # set PYTHONPATH to this adapter's src/ directory, and set OPENAI_API_KEY
+  # (plus OPENAI_BASE_URL for an OpenAI-compatible endpoint other than OpenAI).
+  # - name: mmsi_bench.parity_agent:MMSIParityAgent
+  #   model_name: gpt-4.1-2025-04-14
+  # A standard agent that opens the images inside the task container:
   # - name: claude-code
-  #   model_name: anthropic/claude-haiku-4-5
+  #   model_name: claude-haiku-4-5-20251001
 datasets:
   - path: datasets/mmsi-bench
