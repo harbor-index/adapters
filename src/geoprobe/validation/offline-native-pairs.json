@@ -1,0 +1,48 @@
+{
+  "date": "2026-12-17",
+  "scope": "Local two-response fixture comparing the original Arena Docker runner with the Harbor Docker agent and separate verifier. The fixture submits reference answers to check image transport and grading. No real model ran.",
+  "paid_model_calls": 0,
+  "paired_tasks": 5,
+  "completed_episodes": 10,
+  "matching_aggregates": true,
+  "arena_commit": "ce298e7952b9138fd05796e33a2b8de63a0e404c",
+  "dataset_commit": "5f729375eb35163a024625dd8ea72ac57a427a24",
+  "harbor_commit": "99218a4611e3bd76e49ce3b5f977e8c8134ad3ac",
+  "checks": [
+    {
+      "task": "vlm_depth__depth0000",
+      "image_count": 1,
+      "matching_image_hashes_in_order": true,
+      "matching_sandbox": true,
+      "matching_native_rewards": true
+    },
+    {
+      "task": "vlm_intrinsics__intr0001",
+      "image_count": 1,
+      "matching_image_hashes_in_order": true,
+      "matching_sandbox": true,
+      "matching_native_rewards": true
+    },
+    {
+      "task": "vlm_motion_fixed__pair0000",
+      "image_count": 2,
+      "matching_image_hashes_in_order": true,
+      "matching_sandbox": true,
+      "matching_native_rewards": true
+    },
+    {
+      "task": "vlm_pose__rt0022",
+      "image_count": 2,
+      "matching_image_hashes_in_order": true,
+      "matching_sandbox": true,
+      "matching_native_rewards": true
+    },
+    {
+      "task": "vlm_reference__g0001_camera_change_taller",
+      "image_count": 1,
+      "matching_image_hashes_in_order": true,
+      "matching_sandbox": true,
+      "matching_native_rewards": true
+    }
+  ]
+}
