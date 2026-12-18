@@ -1,0 +1,90 @@
+[
+  {
+    "adapter_name": "physcibench",
+    "adapter_builders": [
+      "Jiaxing Zhang (zjxing9972@gmail.com)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "multimodal-qa",
+        "size": 39,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "Information extraction. Given experimental figures or scientific charts, answer by reading values, identifying trends, or explaining observed phenomena."
+      },
+      {
+        "split": "long-context-qa",
+        "size": 30,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "Scientific understanding. Given research papers or supplementary materials, synthesize evidence from multiple sections or documents to answer the question."
+      },
+      {
+        "split": "structured-information-extraction",
+        "size": 40,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "Information extraction. Given text, tables, or documents, extract the requested fields and return them as JSON or CSV in the specified format."
+      },
+      {
+        "split": "scientific-reasoning",
+        "size": 36,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "Scientific understanding. Given a scientific problem and its conditions, apply relevant principles to produce a multi-step derivation or explanation."
+      },
+      {
+        "split": "experimental-design",
+        "size": 35,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "Application and creation. Given a research goal and constraints, propose an experimental plan that can be assessed against the scoring rubric."
+      },
+      {
+        "split": "code-generation",
+        "size": 20,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": false,
+        "notes": "Application and creation. Given a scientific computing problem, submit executable code whose results are checked by the scorer. Excluded from this Harbor adapter."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "full",
+        "adapted_benchmark_size": 162,
+        "parity_benchmark_size": 15,
+        "parity_sampling_rate": 0.092593,
+        "registry_benchmark_size": 0,
+        "added_agents": [
+          "None"
+        ],
+        "parity_matching_agents": [
+          "codex@0.167.0+gpt-6-sol"
+        ],
+        "parity_unmatching_agents": [
+          "None"
+        ],
+        "parity_costs": null,
+        "notes": "The full entry describes the complete 162-task filtered Harbor adaptation, not the original 200-question benchmark. The original_benchmark entries describe task categories rather than separate independently reported parity experiments. Category counts: multimodal-qa=38, long-context-qa=29, structured-information-extraction=40, scientific-reasoning=27, experimental-design=28. Exclude all 20 code-generation tasks and the 18 IDs listed in config/physcibench_15_selection.json. Parity uses 15 fixed tasks, three per category, seed 20261201, and three independent runs per side. Agent: Codex CLI 0.167.0; predictor: gpt-6-sol; reasoning effort: medium; web search disabled. Matching is reported for the aggregate 15-task Average Score experiment; it is not a claim of per-category parity. The contributor used their own predictor and judge API credentials. DeepSeek exploratory tests are excluded from the submitted parity statistics. The contributor reports substantially longer exploratory DeepSeek trajectories (illustrative observation: approximately 70 tool-interaction turns versus approximately 12 for gpt-6-sol on some tasks); this is not a controlled or aggregate performance measurement. Acceptance of the disclosed predictor choice and alignment of the effective judge with the paper remain subject to maintainer review. Historical command history near the formal run commands records judge gpt-5.6-terra; archived Harbor configs retain JUDGE_LLM_MODEL placeholders, so complete effective-configuration provenance remains to be confirmed. Total predictor-plus-judge parity cost is not reconciled; Harbor job files record a partial model-cost estimate of $7.409150, excluding original-side and judge costs. Do not treat that partial estimate as the total invoice. The 162-task dataset is proposed in https://github.com/harbor-framework/harbor-datasets/pull/374; registry publication is pending, so registry_benchmark_size remains 0. Parity artifacts: https://huggingface.co/datasets/pluSstar/physcibench-parity-experiments/tree/4e2dff2cca44df4cde8ddc4b5e79efd7fe795e86/adapters/physcibench ; shared parity review: https://huggingface.co/datasets/harborframework/parity-experiments/discussions/367 ."
+      }
+    ]
+  }
+]

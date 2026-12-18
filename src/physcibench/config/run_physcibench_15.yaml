@@ -1,0 +1,50 @@
+# Stratified sample: three tasks per type from the filtered 162-task pool.
+# Seed: 20261201; candidates and selections: physcibench_15_selection.json.
+# Export OPENAI_API_KEY, OPENAI_BASE_URL, and JUDGE_LLM_MODEL before running.
+jobs_dir: jobs
+n_attempts: 1
+n_concurrent_trials: 1
+retry:
+  max_retries: 0
+environment:
+  type: docker
+  delete: true
+agents:
+  - name: codex
+    model_name: gpt-6-sol
+    skip_model_parsing: true
+    model_api_key_name: OPENAI_API_KEY
+    model_api_format: openai_responses
+    kwargs:
+      version: "0.167.0"
+      reasoning_effort: medium
+      web_search: disabled
+verifier:
+  env:
+    JUDGE_LLM_API_KEY: ${OPENAI_API_KEY}
+    JUDGE_LLM_BASE_URL: ${OPENAI_BASE_URL}
+    JUDGE_LLM_MODEL: ${JUDGE_LLM_MODEL}
+    JUDGE_LLM_TYPE: chat.completions
+datasets:
+  - path: datasets/physcibench-parity15
+    task_names:
+      # multimodal-qa: 3 of 38
+      - physci-011
+      - physci-101
+      - physci-102
+      # long-context-qa: 3 of 29
+      - physci-018
+      - physci-021
+      - physci-022
+      # structured-information-extraction: 3 of 40
+      - physci-051
+      - physci-054
+      - physci-060
+      # scientific-reasoning: 3 of 27
+      - physci-032
+      - physci-041
+      - physci-185
+      # experimental-design: 3 of 28
+      - physci-091
+      - physci-174
+      - physci-199
