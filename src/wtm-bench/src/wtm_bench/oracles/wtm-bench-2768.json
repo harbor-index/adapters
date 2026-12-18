@@ -1,0 +1,11 @@
+{
+  "upstream_id": "Backward_EnronFuse.2768",
+  "source": "rollouts/benchmark_enronfuse150/python/run1/Gpt52Reasoning_rollouts.jsonl",
+  "source_line": 46,
+  "recorded_cell_grade": 0.0955,
+  "status": "Minimal input-derived edits; full Harbor validation pending",
+  "codes": [
+    "import sys\nsys.path.insert(0, '/solution')\nfrom edit_workbook import apply_edits\nfrom pivot_edits import apply_pivots\napply_edits('sheet.xlsx', {'new_sheets': [], 'cells': [['PTable', 'A1', 'Area'], ['PTable', 'B1', 'River / Potrero'], ['PTable', 'A2', 'Type '], ['PTable', 'B2', '(Multiple Items)'], ['Pivot Table Crosstabs', 'Q57', '=325/J57']], 'charts': []})\napply_pivots('sheet.xlsx', [{'sheet': 'PTable', 'name': 'PivotTable1', 'source': {'ref': 'A1:R134', 'sheet': 'Pivot Table Crosstabs'}, 'location': 'A4:C5', 'first_data_row': 1, 'first_data_col': 0, 'first_header_row': 0, 'data_on_rows': False, 'row_fields': [], 'col_fields': [-2], 'cache_fields': ['List', 'Area', 'Address ', 'Street', 'City ', 'State', 'Zip Code ', 'Type ', 'Suite ', 'Square Footage', 'Stated Rent ', 'Overhead', 'Broker', 'Phone', 'Website / Email', 'Notes', 'Stated NNN Value', 'Per Square Foot (Using Upper Asking Price)'], 'data_fields': [{'name': 'Average of Per Square Foot (Using Upper Asking Price)3', 'fld': 17, 'subtotal': 'average'}, {'name': 'Sum of Square Footage2', 'fld': 9, 'subtotal': 'sum'}, {'name': 'Average of Square Footage', 'fld': 9, 'subtotal': 'average'}], 'page_filters': [[1, ['River / Potrero']], [7, ['Medical', 'Medical ', 'Office', 'Office ']], [1, ['River / Potrero']], [7, ['Medical', 'Medical ', 'Office', 'Office ']]], 'row_items': [{'filters': [], 'data_index': 0}], 'col_items': [{'filters': [], 'data_index': 0}, {'filters': [], 'data_index': 1}, {'filters': [], 'data_index': 2}], 'labels': [['A4', 'Average of Per Square Foot (Using Upper Asking Price)3'], ['B4', 'Sum of Square Footage2'], ['C4', 'Average of Square Footage'], ['A1', 'Area'], ['B1', 'River / Potrero'], ['A2', 'Type '], ['B2', '(Multiple Items)']]}])\n"
+  ],
+  "pivot_source_validation": "Aggregates are calculated from runtime input rows; cache answer values are not supplied."
+}

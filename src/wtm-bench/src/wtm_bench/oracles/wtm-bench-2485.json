@@ -1,0 +1,13 @@
+{
+  "upstream_id": "Backward_EnronFuse.2485",
+  "source": "rollouts/benchmark_enronfuse150/python/run2/Gpt54Mini_rollouts.jsonl",
+  "source_line": 142,
+  "recorded_cell_grade": 1.0,
+  "status": "Minimized successful public edits; final Harbor validation pending",
+  "codes": [
+    "import openpyxl\nfrom openpyxl.utils import get_column_letter\n\nwb = openpyxl.load_workbook('sheet.xlsx')\nws = wb['Weekly Menu 6-8 (2)']\n\n# Add weekly Actual Totals in the results section by summing Monday-Friday amounts for each total line.\n# Identify rows in the results section with Required Totals in column O and put Actual Totals in column N.\nfor r in range(1, ws.max_row + 1):\n    if ws[f'O{r}'].value is not None:\n        # Use weekly total formula across Monday-Friday amount cells in D,F,H,J,L when present\n        formula = f\"=SUM(D{r},F{r},H{r},J{r},L{r})\"\n        ws[f'N{r}'] = formula\n\n# Add label for the Actual Totals column if not already present\nif ws['N2'].value is None:\n    ws['N2'] = 'Actual Totals'\n\nwb.save('sheet.xlsx')\nprint('Done')"
+  ],
+  "retained_public_operation_indices": [
+    0
+  ]
+}

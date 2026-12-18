@@ -1,0 +1,233 @@
+[
+  {
+    "case": "known_good_edit",
+    "native": {
+      "cell_grade": 1.0,
+      "score": 1.0,
+      "step_reward": 0.05,
+      "any_success": true,
+      "tool_rewards": [
+        0.05
+      ]
+    },
+    "adapter": {
+      "cell_grade": 1.0,
+      "score": 1.0,
+      "step_reward": 0.05,
+      "any_success": true,
+      "tool_rewards": [
+        0.05
+      ]
+    },
+    "workbook_metric": 1.0,
+    "recorded_execution_successes": [
+      true
+    ],
+    "equal": true
+  },
+  {
+    "case": "unchanged",
+    "native": {
+      "cell_grade": 0.0,
+      "score": 0.05,
+      "step_reward": 0.05,
+      "any_success": true,
+      "tool_rewards": [
+        0.05
+      ]
+    },
+    "adapter": {
+      "cell_grade": 0.0,
+      "score": 0.05,
+      "step_reward": 0.05,
+      "any_success": true,
+      "tool_rewards": [
+        0.05
+      ]
+    },
+    "workbook_metric": 0.0,
+    "recorded_execution_successes": [
+      true
+    ],
+    "equal": true
+  },
+  {
+    "case": "wrong_chart_reference",
+    "native": {
+      "cell_grade": 0.6,
+      "score": 0.65,
+      "step_reward": 0.05,
+      "any_success": true,
+      "tool_rewards": [
+        0.05
+      ]
+    },
+    "adapter": {
+      "cell_grade": 0.6,
+      "score": 0.65,
+      "step_reward": 0.05,
+      "any_success": true,
+      "tool_rewards": [
+        0.05
+      ]
+    },
+    "workbook_metric": 0.6,
+    "recorded_execution_successes": [
+      true
+    ],
+    "equal": true
+  },
+  {
+    "case": "partial_credit",
+    "native": {
+      "cell_grade": 0.7,
+      "score": 0.75,
+      "step_reward": 0.05,
+      "any_success": true,
+      "tool_rewards": [
+        0.05
+      ]
+    },
+    "adapter": {
+      "cell_grade": 0.7,
+      "score": 0.75,
+      "step_reward": 0.05,
+      "any_success": true,
+      "tool_rewards": [
+        0.05
+      ]
+    },
+    "workbook_metric": 0.7,
+    "recorded_execution_successes": [
+      true
+    ],
+    "equal": true
+  },
+  {
+    "case": "failed_execution",
+    "native": {
+      "cell_grade": 0.0,
+      "score": 0.0,
+      "step_reward": -0.05,
+      "any_success": false,
+      "tool_rewards": [
+        -0.05
+      ]
+    },
+    "adapter": {
+      "cell_grade": 0.0,
+      "score": 0.0,
+      "step_reward": -0.05,
+      "any_success": false,
+      "tool_rewards": [
+        -0.05
+      ]
+    },
+    "workbook_metric": 0.0,
+    "recorded_execution_successes": [
+      false
+    ],
+    "equal": true
+  },
+  {
+    "case": "failure_then_success",
+    "native": {
+      "cell_grade": 1.0,
+      "score": 1.0,
+      "step_reward": -0.05,
+      "any_success": true,
+      "tool_rewards": [
+        -0.05,
+        0.05
+      ]
+    },
+    "adapter": {
+      "cell_grade": 1.0,
+      "score": 1.0,
+      "step_reward": -0.05,
+      "any_success": true,
+      "tool_rewards": [
+        -0.05,
+        0.05
+      ]
+    },
+    "workbook_metric": 1.0,
+    "recorded_execution_successes": [
+      false,
+      true
+    ],
+    "equal": true
+  },
+  {
+    "case": "missing_output",
+    "native": {
+      "cell_grade": 0.0,
+      "score": 0.05,
+      "step_reward": 0.05,
+      "any_success": true,
+      "tool_rewards": [
+        0.05
+      ]
+    },
+    "adapter": {
+      "cell_grade": 0.0,
+      "score": 0.05,
+      "step_reward": 0.05,
+      "any_success": true,
+      "tool_rewards": [
+        0.05
+      ]
+    },
+    "workbook_metric": 0.0,
+    "recorded_execution_successes": [
+      true
+    ],
+    "equal": true
+  },
+  {
+    "case": "invalid_output",
+    "native": {
+      "cell_grade": 0.0,
+      "score": 0.05,
+      "step_reward": 0.05,
+      "any_success": true,
+      "tool_rewards": [
+        0.05
+      ]
+    },
+    "adapter": {
+      "cell_grade": 0.0,
+      "score": 0.05,
+      "step_reward": 0.05,
+      "any_success": true,
+      "tool_rewards": [
+        0.05
+      ]
+    },
+    "workbook_metric": 0.0,
+    "recorded_execution_successes": [
+      true
+    ],
+    "equal": true
+  },
+  {
+    "case": "no_tool_calls",
+    "native": {
+      "cell_grade": 0.0,
+      "score": 0.0,
+      "step_reward": 0.0,
+      "any_success": false,
+      "tool_rewards": []
+    },
+    "adapter": {
+      "cell_grade": 0.0,
+      "score": 0.0,
+      "step_reward": 0.0,
+      "any_success": false,
+      "tool_rewards": []
+    },
+    "workbook_metric": 0.0,
+    "recorded_execution_successes": [],
+    "equal": true
+  }
+]

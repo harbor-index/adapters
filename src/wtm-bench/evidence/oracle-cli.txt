@@ -1,0 +1,21 @@
+  150/150 Mean: 0.991 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1:27:18 0:00:00
+wtm-final-lf • oracle
+┏━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━┓
+┃ Trials ┃ Exceptions ┃  Mean ┃
+┡━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━┩
+│    150 │          0 │ 0.991 │
+└────────┴────────────┴───────┘
+
+┏━━━━━━━━┳━━━━━━━┓
+┃ Reward ┃ Count ┃
+┡━━━━━━━━╇━━━━━━━┩
+│ 1.0    │   147 │
+│ 0.0    │     1 │
+│ 0.8    │     2 │
+└────────┴───────┘
+
+Job Info
+Total runtime: 1h 20m 39s
+Results written to jobs/wtm-full-final-v5/result.json
+Inspect results by running `harbor view jobs`
+Share results by running `harbor upload jobs/wtm-full-final-v5`

@@ -1,0 +1,13 @@
+{
+  "upstream_id": "Backward_EnronFuse.2825",
+  "source": "rollouts/benchmark_enronfuse150/python/run3/Gpt41Mini_rollouts.jsonl",
+  "source_line": 136,
+  "recorded_cell_grade": 1.0,
+  "status": "Minimized successful public edits; final Harbor validation pending",
+  "codes": [
+    "import openpyxl\nfrom openpyxl.formatting.rule import CellIsRule\nfrom openpyxl.styles import PatternFill\n\nwb = openpyxl.load_workbook('sheet.xlsx')\nws = wb['T48']  # Sheet for registered infant deaths (Table 48)\n\n# Determine the data range B5:L18 as per snapshot\nstart_row = 5\nend_row = 18\nstart_col = 2  # B\nend_col = 12  # L\n\n# Create red fill\nred_fill = PatternFill(start_color='FFFF0000', end_color='FFFF0000', fill_type='solid')\n\n# Apply conditional formatting to highlight zero values in red\nws.conditional_formatting.add(\n    f'{openpyxl.utils.get_column_letter(start_col)}{start_row}:{openpyxl.utils.get_column_letter(end_col)}{end_row}',\n    CellIsRule(operator='equal', formula=['0'], fill=red_fill)\n)\n\nwb.save('sheet.xlsx')\nprint('Done')"
+  ],
+  "retained_public_operation_indices": [
+    1
+  ]
+}

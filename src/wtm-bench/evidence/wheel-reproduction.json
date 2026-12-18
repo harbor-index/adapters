@@ -1,0 +1,607 @@
+{
+  "task_count": 150,
+  "all_manifests_equal": true,
+  "all_task_checksums_equal": true,
+  "results": [
+    {
+      "task": "microsoft/wtm-bench-131",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-187",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-192",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-229",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-271",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-284",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-292",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-326",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-372",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-413",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-449",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-566",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-571",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-585",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-626",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-655",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-666",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-669",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-700",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-787",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-859",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-865",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-871",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-899",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-900",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-934",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-939",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-954",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-1005",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-1013",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-1079",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-1087",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-1096",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-1099",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-1108",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-1141",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-1188",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-1230",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-1292",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-1296",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-1321",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-1322",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-1328",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-1329",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-1330",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-1332",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-1333",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-1334",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-1335",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-1349",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-1350",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-1353",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-1355",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-1362",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-1377",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-1382",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-1384",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-1386",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-1389",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-1397",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-1419",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-1421",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-1438",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-1456",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-1583",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-1609",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-1610",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-1622",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-1644",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-1682",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-1684",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-1748",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-1763",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-1771",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-1882",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-1933",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-1945",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-2006",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-2035",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-2045",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-2059",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-2075",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-2078",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-2081",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-2094",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-2099",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-2130",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-2134",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-2169",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-2170",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-2171",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-2172",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-2183",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-2189",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-2222",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-2224",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-2262",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-2264",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-2284",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-2309",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-2320",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-2327",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-2342",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-2365",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-2376",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-2386",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-2397",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-2422",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-2427",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-2428",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-2435",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-2466",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-2468",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-2475",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-2485",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-2492",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-2493",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-2517",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-2519",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-2568",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-2574",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-2636",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-2637",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-2638",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-2643",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-2645",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-2646",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-2682",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-2702",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-2724",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-2766",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-2767",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-2768",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-2769",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-2807",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-2817",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-2825",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-2842",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-2856",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-2900",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-2935",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-2936",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-2937",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-2938",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-2939",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-2940",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-2949",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-2962",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-2966",
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-bench-2975",
+      "equal": true
+    }
+  ]
+}

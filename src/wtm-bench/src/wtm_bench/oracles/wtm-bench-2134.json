@@ -1,0 +1,11 @@
+{
+  "upstream_id": "Backward_EnronFuse.2134",
+  "source": "rollouts/benchmark_enronfuse150/python/run2/Gpt41Mini_rollouts.jsonl",
+  "source_line": 12,
+  "recorded_cell_grade": 0.6,
+  "status": "reference-developed editing operations; replay validation pending",
+  "codes": [
+    "import sys\nsys.path.insert(0, '/solution')\nfrom edit_workbook import apply_edits\napply_edits('sheet.xlsx', {'new_sheets': [], 'cells': [], 'charts': [{'type': 'BarChart', 'attributes': {'type': 'col', 'grouping': 'clustered', 'varyColors': False}, 'series': [{'val': 'A!$L$7:$L$55', 'cat_str': 'A!$A$7:$A$55', 'title': 'Graduate'}, {'val': 'A!$F$7:$F$55', 'cat_str': 'A!$A$7:$A$55', 'title': 'Undergraduate'}], 'combined': [{'type': 'LineChart', 'attributes': {'grouping': 'standard', 'varyColors': False}, 'series': [{'val': 'A!$R$7:$R$55', 'cat_str': 'A!$A$7:$A$55', 'title': 'Total'}], 'combined': []}], 'sheet': 'A', 'anchor': 'A103'}], 'conditional_formatting': []})\n"
+  ],
+  "reference_development": "Formula expressions and artifact definitions from pinned target fixtures; no cached results or answer files"
+}
