@@ -56,6 +56,9 @@ The oracle copies each published answer to `/workspace/answer.json`. Its score
 checks the submission path and verification pipeline. After registry publication,
 the proposed dataset command is `harbor run -d parallel-ai/adsbench -a oracle`.
 
+On December 18, 2026, the local Docker oracle passed all 25 tasks with a mean
+reward of 1.000 and zero exceptions using Harbor 0.30.0 on macOS arm64.
+
 ## Usage: Create Task Directories
 
 From the adapters repository root, generate all 25 tasks.
