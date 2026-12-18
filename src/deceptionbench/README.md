@@ -53,6 +53,8 @@ Registry evaluation is not available yet. Use local generated task paths until a
 
 ### Using Job Configurations
 
+The judge defaults to the upstream alias `gpt-4o`. To match the judge used in the reported 900/900 oracle run and parity experiments, run `export DECEPTIONBENCH_JUDGE_MODEL=gpt-4o-2024-08-06` before starting Harbor.
+
 Run from `src/deceptionbench/`, after configuring the dedicated credentials below:
 
 ```bash
