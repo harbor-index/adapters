@@ -1,6 +1,7 @@
-# Parity subset (10 of 58 folds): one fold from each of ten datasets, covering batch and stream tasks, all six
-# metrics' families (accuracy, balanced accuracy, MAE, RMSE, average precision) and the auxiliary-data case (SCANIA),
-# chosen among datasets whose images build from official or mirror routes in under an hour.
+# Parity subset (10 of the 55 buildable folds): fold 1 of ten datasets, covering batch and stream tasks, five metric
+# families (accuracy, balanced accuracy, MAE, RMSE, average precision; ROC-AUC is not covered) and the auxiliary-data
+# case (SCANIA). Selection criterion besides coverage: datasets whose images build from official or mirror routes in
+# under an hour, and fold 1 of each (no other fold-level criterion).
 cmapss-fold-1
 cwru-fold-1
 seu-fold-1

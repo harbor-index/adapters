@@ -19,7 +19,7 @@ nextunit_manifest_sha256 = "{{MANIFEST_SHA256}}"
 # Two hours of development, as in the paper (there, time spent waiting for shared compute was not charged; a Harbor
 # trial has its own container, so there is no such wait).
 timeout_sec = 7200.0
-network_mode = "public"
+{{AGENT_NETWORK}}
 
 [verifier]
 # Deployment has no time limit in the original protocol; this bound only stops a hung predictor.
@@ -37,7 +37,7 @@ storage_mb = {{VERIFIER_STORAGE_MB}}
 
 [environment]
 build_timeout_sec = {{BUILD_TIMEOUT}}
-# The per-trajectory compute cap of the paper: 4 logical CPUs and 8 GiB.
+# The per-trajectory compute cap of the paper: 4 logical CPUs and 8 GiB (here shared with the agent process).
 cpus = 4
 memory_mb = 8192
 storage_mb = {{STORAGE_MB}}

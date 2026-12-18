@@ -13,7 +13,7 @@
         (nextunit/benchmark/reference_scores.csv, predictor "constant") to a relative tolerance of 1e-12, the same
         test as the benchmark's self-check. Exit status 0 only if every collected fold matches.
 
-Run with any Python 3.11+; the scoring step needs numpy (``uv run --with numpy ...``).
+Run with any Python 3.11+; the scoring step needs numpy and pandas (``uv run --no-project --with numpy --with pandas ...``).
 """
 from __future__ import annotations
 

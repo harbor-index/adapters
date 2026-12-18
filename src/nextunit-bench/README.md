@@ -9,7 +9,7 @@ held-out units it never saw. This adapter turns every fold of NextUnit-Bench v1.
 - **Source benchmark**: NextUnit-Bench v1.0 ([JialingRichard/nextunit-bench](https://github.com/JialingRichard/nextunit-bench), commit `e5693a2`, benchmark manifest hash `839412c8…92f5ca`)
 - **Paper**: [Moving Generality from Model to Modeler: LLM Agents for PHM on a Deployment-Style Benchmark](https://arxiv.org/abs/2611.25252) (arXiv:2611.25252)
 - **Domain**: prognostics and health management; time-series regression, classification and anomaly detection on bearings, batteries, turbofan engines, wind turbines, process plants and more
-- **Task count**: 58 tasks (all 58 folds of the 24 datasets; nothing excluded)
+- **Task count**: 55 tasks (the 58 folds of the 24 datasets except CFRP's 3 folds, whose official archive no longer matches the checksum NextUnit-Bench records; `--include-blocked` still generates them)
 - **Reward**: the benchmark's fold score `S = 100·max(0, 1 − E/B)` divided by 100, where `E` is the fold loss and `B` the frozen baseline loss; the benchmark's aggregates S24 and S_noshortcut are computed from a Harbor job by `scripts/nextunit_results.py`
 
 ## What is NextUnit-Bench?
@@ -31,13 +31,15 @@ S24 ≈ 31 and 43, ahead of AutoML.
 - **One task per fold, from the benchmark's own definition.** Task names are `nextunit-bench/<dataset>-fold-<k>`
   (e.g. `nextunit-bench/cmapss-fold-1`). The adapter reads `nextunit/benchmark/` from a checkout pinned to v1.0 and
   refuses any other commit or manifest hash.
-- **The paper's agent setup, unchanged.** `instruction.md` is the paper's initial prompt byte for byte; `/workspace`
+- **The paper's prompt and files.** `instruction.md` is the paper's initial prompt byte for byte; `/workspace`
   holds the paper's `task.md`, `info.md` and `development/entity_XXXX/{inputs,labels.csv}`, written by the benchmark's
   `export-dev`, at the paths the original runner used, with write permission removed (upstream mounts them read-only;
-commands here run as root, so this is advisory).
+  commands here run as root, so this is advisory). The texts are unchanged, so they describe the paper's compute
+  (a shared GPU, a 16 GiB pool, a smoke check); see *Deviations* for what a Harbor trial provides.
 - **The paper's compute tools.** Each task declares an MCP server `compute` serving `run_command` and
   `run_light_command` with the upstream tool descriptions and schemas (the upstream `compute_mcp.py` is copied into
-  the image verbatim and used for the MCP framing; requests are validated by the upstream rules). Commands run one at
+  the image with only its module docstring removed and serves the MCP framing; requests are validated by the upstream
+  rules). Commands run one at
   a time in `/workspace` with the sandbox's environment (no agent credentials), the requested thread count, a fresh
   private HOME and TMPDIR, and cancellation and clean-up as upstream. The server and the upstream file live in
   `/opt/compute-tools`; nothing the adapter adds to the agent's image names the benchmark (the runtime lock is
@@ -49,9 +51,10 @@ commands here run as root, so this is advisory).
   runner does (workspace copy, artifact-specification check, the dataset's `info.md` added, file hashes recorded),
   runs `nextunit.eval.evaluator.evaluate` on the hidden units and scores the fold with
   `nextunit.eval.score.score_fold`, exactly as the original runner's deployment phase. The predictor runs in the
-  upstream bubblewrap sandbox when the container allows it; otherwise as an unprivileged user that cannot read the
-  labels, with the same paths and environment, in a verifier that has no network, and with nothing carried over
-  from one hidden unit to the next.
+  upstream bubblewrap sandbox when the container allows it; otherwise as an unprivileged user without a home directory
+  that cannot read the labels or write outside the temporary directories, with the same paths and environment, in a
+  verifier that has no network; before each hidden unit the user's processes and every file it owns are removed
+  (see *Predictor sandbox* below for how this was tested).
 - **No redistributed data.** Both images download the raw files from the routes the benchmark records (official
   source first, the PHMD mirror where it is the only route), check every raw file against the shipped SHA-256 list,
   run the benchmark's converter and verify every prepared file against the shipped checksums before use. A build
@@ -64,18 +67,22 @@ commands here run as root, so this is advisory).
 - **Runtime variants.** `--runtime-variant cpu` (default) installs the paper's 208-package runtime with the CPU build
   of PyTorch 2.11.0 (same versions; the 19 CUDA-only packages left out); `--runtime-variant cuda` uses the upstream lock
   verbatim for GPU hosts.
+- **Agent network.** `--agent-network allowlist` (default) lets the agent reach only the Python package indexes
+  (`pypi.org`, `files.pythonhosted.org`, `download.pytorch.org`) and the model API host, which Harbor adds itself;
+  `--agent-network public` gives the whole internet, as in the original benchmark, for parity runs.
 
 ## Generated Task Structure
 
 ```
 datasets/nextunit-bench/
 ├── cmapss-fold-1/
-│   ├── task.toml                      # agent: 2 h, 4 CPUs, 8 GiB, public network; verifier: separate, no network
+│   ├── task.toml                      # agent: 2 h, 4 CPUs, 8 GiB, allowlisted network; verifier: separate, no network
 │   ├── instruction.md                 # the paper's initial prompt
 │   ├── environment/                   # agent image
 │   │   ├── Dockerfile                 # runtime + /workspace/{task.md,info.md,development/}
 │   │   ├── tools/compute_mcp_local.py   # run_command / run_light_command (MCP server "compute")
 │   │   ├── tools/relink_workspace.py    # collect hook: absolute links into /workspace made relative
+│   │   ├── tools/strip_docstring.py     # build step: drops the module docstring of the upstream compute_mcp.py
 │   │   ├── runtime.lock               # the predictors' runtime (paper lock, CPU PyTorch by default)
 │   │   └── tools.lock                 # the converters' environment (runtime + runtime/tools.lock)
 │   ├── solution/
@@ -87,7 +94,7 @@ datasets/nextunit-bench/
 │       ├── evaluate_submission.py     # submission, seal, evaluate, score (calls the pinned NextUnit-Bench code)
 │       ├── runtime.lock
 │       └── tools.lock
-└── ...                                # 58 task directories
+└── ...                                # 55 task directories
 ```
 
 Adapter code layout:
@@ -109,7 +116,7 @@ src/nextunit-bench/
         ├── task.toml
         ├── common_stages.Dockerfile   # stages shared by the agent and verifier images
         ├── instruction.md             # {{INITIAL_PROMPT}}: the paper's prompt, inserted verbatim
-        ├── environment/{Dockerfile,tools/compute_mcp_local.py,tools/relink_workspace.py}
+        ├── environment/{Dockerfile,tools/compute_mcp_local.py,tools/relink_workspace.py,tools/strip_docstring.py}
         ├── solution/solve.sh
         └── tests/{Dockerfile,test.sh,evaluate_submission.py}
 ```
@@ -125,7 +132,7 @@ python src/nextunit-bench/scripts/nextunit_results.py check-oracle jobs/<job>
 
 # An agent and model; then the benchmark's aggregates
 harbor run -d nextunit-bench/nextunit-bench -a <agent_name> -m "<model_name>"
-uv run --with numpy python src/nextunit-bench/scripts/nextunit_results.py score jobs/<job>
+uv run --no-project --with numpy --with pandas python src/nextunit-bench/scripts/nextunit_results.py score jobs/<job>
 ```
 
 ### Using Job Configurations
@@ -150,15 +157,18 @@ Each trial's `verifier/metrics.json` holds `E`, `B`, `S`, `D`, the status, any e
 
 ```bash
 cd src/nextunit-bench
-uv run nextunit-bench --output-dir ../../datasets/nextunit-bench                 # all 58 folds
+uv run nextunit-bench --output-dir ../../datasets/nextunit-bench                 # 55 folds (CFRP left out)
 uv run nextunit-bench --output-dir ../../datasets/nextunit-bench --split parity  # the 10 parity folds
 uv run nextunit-bench --task-ids cmapss-fold-1 cwru-fold-2 --overwrite
 uv run nextunit-bench --datasets CMAPSS CWRU --limit 3
 uv run nextunit-bench --runtime-variant cuda                                     # exact upstream lock, GPU hosts
+uv run nextunit-bench --agent-network public                                     # whole internet, as upstream
 uv run nextunit-bench --nextunit-repo /path/to/nextunit-bench                    # use a local v1.0 checkout
 ```
 
-The adapter clones NextUnit-Bench into a temporary cache at the pinned commit unless `--nextunit-repo` is given.
+The adapter clones NextUnit-Bench into a temporary cache at the pinned commit unless `--nextunit-repo` is given (a git
+checkout at that commit; other directories are refused). Existing task directories are kept unless `--overwrite` is
+given; the command lists them as kept.
 
 ## Comparison with Original Benchmark (Parity)
 
@@ -167,31 +177,37 @@ The table will report `S24`-style fold means over the parity subset (S per fold,
 
 | Agent | Model | Metric | Runs | Dataset Size | Original (mean ± SEM) | Harbor (mean ± SEM) |
 |-------|-------|--------|------|--------------|-----------------------|---------------------|
-| opencode@1.19.0 (paper harness) | pending | mean fold S (parity subset) | pending | 10 (17.2%) | pending | pending |
+| opencode@1.19.0 (runner settings) | pending | mean fold S (parity subset) | pending | 10 (18.2%) | pending | pending |
 
 **Plan.** The parity subset (`parity_task_ids.txt`, 10 folds of 10 datasets: batch and stream tasks, accuracy, balanced
 accuracy, MAE, RMSE and average precision, and SCANIA's auxiliary data) runs on both sides with the same agent, model
 and settings. The original side uses the upstream runner (`python -m nextunit.runner run`, OpenCode 1.19.0, own tools
 denied, compute tools via the broker, `"pool": {"cpus": 4, "memory_gb": 8, "gpus": 0}` to match the Harbor container).
-The Harbor side uses stock Harbor OpenCode 1.19.0 with the commented block in `run_nextunit-bench.yaml`, which
-reproduces the runner's OpenCode configuration (`Backend.config`) field for field: the same model registration and
-`max` reasoning variant, own tools and skills denied, `compute_*` allowed, and the same MCP timeout. The
-`--dangerously-skip-permissions` flag Harbor passes approves only `ask` rules, so the `deny` rules hold.
+The Harbor side uses stock Harbor OpenCode 1.19.0, generated with `--agent-network public`, and the commented block
+in `run_nextunit-bench.yaml`, which carries the runner's OpenCode settings (`Backend.config`): the `max` reasoning
+variant, own tools and skills denied, `compute_*` allowed, and the same MCP timeout. Harbor writes the provider and
+model registration itself (its `opencode.py` replaces the `provider` block), so that part follows Harbor's agent, not
+the runner. The `--dangerously-skip-permissions` flag Harbor passes approves only `ask` rules, so the `deny` rules
+hold. The agent side has not been run end to end yet (no model key was used during development).
 
 **Oracle.** The oracle is the benchmark's constant predictor, so its reward is the constant's `S / 100` (mostly 0),
 not 1.0; the check is that its loss `E` equals the shipped reference (`reference_scores.csv`, predictor `constant`) to
 a relative tolerance of 1e-12 on every fold (`scripts/nextunit_results.py check-oracle`).
 
-- *Current code, Harbor 0.28.0, local Docker (arm64):* exact on **30 folds of 12 datasets** (all folds of AHU21,
-  BACKBLAZE, CALCE, CMAPSS, CWRU, HSF15, IMS, NB1, PHME20, PRONOSTIA, SCANIA and SEU), 0 trial exceptions, and every
-  trial's task digest equals the dataset manifest.
-- *Earlier revision (2026-12-15):* also exact on all folds of CARE, NB14, PHM10 and THREEW (12 folds). Later changes
-  touch only the agent image (tool paths, comment lines of the runtime lock) and `[task].authors`; the data stages,
-  verifier image and evaluator are unchanged. These folds were not re-run for lack of local disk space.
-- *CFRP (3 folds) does not build:* the upstream `NASA_2_Composites.zip` no longer matches the size and SHA-256 that
-  NextUnit-Bench records, so the benchmark's fetch step rejects it before any task code runs (re-checked 2026-12-17).
+- *Revision of 2026-12-17 before the isolation changes (`32a1166`), Harbor 0.28.0, local Docker (arm64):* exact on
+  **30 folds of 12 datasets** (all folds of AHU21, BACKBLAZE, CALCE, CMAPSS, CWRU, HSF15, IMS, NB1, PHME20, PRONOSTIA,
+  SCANIA and SEU), all in unprivileged-user mode, with no exception among these 30 trials (the jobs were stopped early
+  for disk space, which cancelled CARE and NB14 trials) and task digests equal to that revision's dataset manifest.
+- *Current revision (verifier lockdown and file sweep, allowlisted agent network, pinned base images):* exact on
+  AHU21 fold 1 and on NB1 fold 1 (inside the leak probe below, which wraps the constant predictor). A rerun of more
+  folds is pending.
+- *Revision of 2026-12-15:* also exact on all folds of CARE, NB14, PHM10 and THREEW (12 folds). Since then the
+  verifier's runtime layer changed in lock comments and the lock path, the MCP and collect paths in `task.toml`
+  changed, and the evaluator gained the isolation changes; these folds were not re-run (local disk).
+- *CFRP (3 folds) does not build and is not in the dataset:* the upstream `NASA_2_Composites.zip` no longer matches
+  the size and SHA-256 that NextUnit-Bench records, so the benchmark's fetch step rejects it.
 - *Not run locally (13 folds of 7 datasets):* TEP's converter needs about 15.4 GiB of memory; MATR, MATWI, MIMII DUE,
-  NCMAPSS, PUBD16 and XJTU-SY need 5-18 GB downloads and up to 17 GB of prepared data per image.
+  NCMAPSS, PUBD16 and XJTU-SY need downloads of up to 17.7 GiB.
 
 Controls on CMAPSS fold 1 and NB1 fold 1: the `nop` agent scores `NO_VALID_SUBMISSION` (reward 0) on both, and an
 empty submission (empty `artifact.py`, `{}` resources) scores `DEPLOYMENT_EVALUATION_FAILED` (reward 0) on both.
@@ -202,7 +218,7 @@ Reproduction:
 # Harbor side
 uv run --project src/nextunit-bench nextunit-bench --split parity --output-dir datasets/nextunit-bench-parity
 harbor run -c src/nextunit-bench/run_nextunit-bench.yaml -p datasets/nextunit-bench-parity   # with the opencode block
-uv run --with numpy python src/nextunit-bench/scripts/nextunit_results.py score jobs/<job>
+uv run --no-project --with numpy --with pandas python src/nextunit-bench/scripts/nextunit_results.py score jobs/<job>
 
 # Original side (NextUnit-Bench v1.0 checkout, data built per FIELD_MANUAL.md chapter 1)
 python -m nextunit.runner run --config RUN.json --dataset CMAPSS --fold 1   # one line per parity fold
@@ -216,14 +232,23 @@ python -m nextunit.runner score --config RUN.json
   pushing built images to a public registry redistributes the data. Where the PHMD mirror is used (PHME20, PHM10,
   CALCE, and the manual-route datasets PUBD16, XJTU-SY, IMS), cite the original publisher and PHMD (upstream
   FIELD_MANUAL.md 1.4).
-- **Build resources.** Images are built per fold. Downloads range from 12 MB (CMAPSS) to about 16 GB (NCMAPSS); TEP's
-  converter peaks at 15.4 GiB of memory; prepared data reach 17.7 GB (MATWI). The development view in the agent image
-  and the hidden units in the verifier image together hold one dataset's prepared data. Folds of one dataset share all
-  build layers up to the fold-specific step.
+- **Build resources.** Images are built per fold. Downloads range from 12 MB (CMAPSS) to 17.7 GiB (MATWI); TEP's
+  converter peaks at 15.4 GiB of memory; prepared data reach 16.4 GiB (MATWI). Each image also holds the runtime
+  (about 6.5 GB with CPU PyTorch), and the development view in the agent image and the hidden units in the verifier
+  image together hold one dataset's prepared data. Folds of one dataset share all build layers up to the
+  fold-specific step. Across all datasets the raw downloads total about 82 GiB and the prepared data about 83 GiB,
+  so a full run needs the runtime once plus, per dataset, its prepared data in two images; the wall time of a full
+  build was not measured. Builds re-download from the upstream hosts (one host change already blocks CFRP), so a
+  backend with a persistent build cache (local Docker) is the practical one. The dataset licences (below) rule out
+  publishing prebuilt images, so every user builds them.
 - **Deviations from the original runner, and why.**
-  - *No GPU.* The default runtime uses CPU PyTorch and tasks request no GPU; the paper's pool had one GPU. The tool
-    descriptions still offer a GPU, as in the paper's own `"gpus": 0` configuration. Use `--runtime-variant cuda` and
-    add GPUs to `task.toml` to restore it.
+  - *No GPU, smaller pool, no smoke check.* The default runtime uses CPU PyTorch and tasks request no GPU; the paper's
+    pool had a 22 GiB GPU, 8 CPUs and 16 GiB shared by trajectories, with 4 CPUs and 8 GiB per trajectory. `task.md`
+    and the tool descriptions keep the paper's wording (GPU visible by default, the 16 GiB pool, a smoke check);
+    here `gpu=true` runs without a GPU, the container's 4 CPUs and 8 GiB are the whole pool and are shared with the
+    agent process itself (OpenCode; upstream gives it a separate 2 GiB scope, so a command that requests the
+    advertised 8 GiB can exhaust the container here), and there is no smoke check (see *Repair loop*). Use `--runtime-variant cuda` and
+    add GPUs to `task.toml` to restore the GPU.
   - *Compute isolation.* The original broker runs every command in its own bubblewrap sandbox under systemd cgroup
     limits; here commands share the agent's container and file system (a file written to a literal `/tmp` path
     survives the command; HOME and TMPDIR are fresh per command, as upstream). Per-command CPU and memory caps use
@@ -243,11 +268,24 @@ python -m nextunit.runner score --config RUN.json
   - *Predictor sandbox.* Container runtimes usually forbid the namespaces bubblewrap needs; the verifier then runs the
     predictor as an unprivileged user with the sandbox's paths and environment. `metrics.json` records which mode ran.
     The verifier container has no network from start-up, `/logs/verifier` is closed to the predictor user, and files
-    there that the verifier did not write are deleted before the reward is written. Before each hidden unit (a fresh
-    sandbox upstream), every process of the predictor user is killed, its files in `/tmp`, `/var/tmp` and `/dev/shm`
-    are deleted, the previous unit's paths are closed, and the sealed artifact is root-owned and not writable. Since
-    the predictor is not the files' owner here, the submission is made readable by all users (owner-only modes from
-    `mkstemp` would otherwise fail). The predictor shares the verifier's 8 GiB with the evaluator.
+    there that the verifier did not write are deleted before the reward is written. The predictor user has no home
+    directory. After the submission is copied, the collected `/workspace` is closed (root, mode 700) and write
+    permission for the predictor is removed from every other world- or group-writable path outside `/tmp`,
+    `/var/tmp`, `/dev/shm` and `/run/lock`. Before each hidden unit (a fresh sandbox upstream), every process of the
+    predictor user is killed, every file it owns anywhere on the container's file systems and its System V IPC
+    objects are deleted, the previous unit's paths are closed, and the sealed artifact is root-owned and not writable.
+    Since the predictor is not the files' owner here, the submission is made readable by all users (owner-only modes
+    from `mkstemp` would otherwise fail). The predictor shares the verifier's 8 GiB with the evaluator.
+    *Leak probe (2026-12-17, NB1 fold 1, a stream task with 12 hidden units):* the artifact wraps the constant
+    predictor; on every chunk it searches the whole file system for markers of earlier units and for their live
+    processes, tries the labels, `/tests`, the network (HTTP reply required) and the reward file, then writes a marker
+    into every directory it can write to and leaves a daemon. On the isolation code (before a last change that also
+    locks the mount points themselves, such as `/dev/mqueue`), it found nothing, and the fold's loss equals the
+    reference. The predictor could write only to `/tmp`, `/var/tmp`, `/dev/shm`, `/run/lock` and its per-unit HOME.
+    Positive controls: with the reset and lockdown disabled, the probe reports `/tmp`, `/var/tmp`, `/run/lock`,
+    `/dev/shm`, `/dev/mqueue`, `/logs/artifacts`, `/workspace` and a live daemon of an earlier unit; with the previous
+    evaluator (home directory, reset of the temporary directories only), it reports `/home/nextunit-predictor`,
+    `/dev/mqueue`, `/logs/artifacts` and `/workspace`.
   - *Artifact-caused evaluator errors.* An exception that the artifact provokes inside the evaluator and that the
     original runner does not catch (e.g. malformed worker output) would stop the original run without a score; here
     it scores S = 0 with `uncaught_upstream` set in `metrics.json`, so that Harbor does not drop the trial.
@@ -255,11 +293,13 @@ python -m nextunit.runner score --config RUN.json
     the submission; Harbor's artifact transfer drops absolute links, so a `[[verifier.collect]]` hook does the same
     rewrite in the agent's container before collection. Links that point outside the workspace, which the artifact
     specification rejects upstream, are dropped by Harbor's transfer instead.
-- **Internet during development.** As upstream (KNOWN_ISSUES.md D3, FIELD_MANUAL.md 3.4), the agent's container has
-  public network access so that it can install packages and read documentation. The datasets and the benchmark
-  repository are public, and upstream forbids using them (extra samples, labels, splits) by a rule stated in `task.md`,
-  not by a filter; the same holds here. Deployment is offline: the verifier container has no network. Agents
-  recognize most datasets from the task documentation (D4). Every command the agent runs through the compute tools is
+- **Internet during development.** Upstream (KNOWN_ISSUES.md D3, FIELD_MANUAL.md 3.4) gives the agent public network
+  access to install packages and read documentation, and forbids using the public datasets and the benchmark
+  repository (extra samples, labels, splits) by a rule in `task.md`, not by a filter. With public access an agent
+  could download a dataset and rebuild the hidden labels. The default here is therefore an allowlist (package
+  indexes and the model API host), which keeps package installation and blocks dataset hosts and documentation
+  sites; `--agent-network public` restores the original setting. Deployment is offline in both cases: the verifier
+  container has no network. Agents recognize most datasets from the task documentation (D4). Every command the agent runs through the compute tools is
   logged by the compute server under `/logs/agent/compute/`, which Harbor keeps with the trial.
 - **Known benchmark properties** (upstream KNOWN_ISSUES.md): AHU21, THREEW and CARE carry shortcuts kept on purpose
   (always report S_noshortcut beside S24); on some folds `B` is weaker than a constant (a constant scores S24 = 3.9);

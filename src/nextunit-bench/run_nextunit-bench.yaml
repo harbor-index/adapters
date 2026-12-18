@@ -15,10 +15,13 @@ environment:
   delete: true
 agents:
   - name: oracle
-# Parity configuration: the paper's harness (nextunit/runner/opencode.py, Backend.config), field for field. OpenCode's
-# own tools are denied, so the agent works only through the two compute tools (MCP server "compute", declared in each
-# task.toml). Harbor launches OpenCode with --dangerously-skip-permissions, which auto-approves "ask" rules only; "deny"
-# rules still apply (Harbor's own disable_web_search relies on them). Replace the model name in all four places.
+# Parity configuration: the settings of the paper's harness (nextunit/runner/opencode.py, Backend.config). Harbor's
+# OpenCode agent writes the "provider" block itself from the model name (it replaces the block below), so the model
+# registration follows Harbor; the other settings are passed through. OpenCode's own tools are denied, so the agent
+# works only through the two compute tools (MCP server "compute", declared in each task.toml). Harbor launches OpenCode
+# with --dangerously-skip-permissions, which auto-approves "ask" rules only; "deny" rules still apply (Harbor's own
+# disable_web_search relies on them). Generate the tasks with --agent-network public for parity (the original runner
+# gives the agent the whole internet). Replace the model name in all four places. Not yet run end to end.
 #  - name: opencode
 #    model_name: openai/gpt-6-luna
 #    kwargs:

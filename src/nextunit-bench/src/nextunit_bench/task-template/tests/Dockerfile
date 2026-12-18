@@ -19,7 +19,7 @@ PY
 FROM runtime AS verifier
 RUN apt-get update && apt-get install -y --no-install-recommends bubblewrap util-linux \
     && rm -rf /var/lib/apt/lists/* \
-    && useradd --system --create-home --uid 10001 nextunit-predictor
+    && useradd --system --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin --uid 10001 nextunit-predictor
 COPY --from=source /opt/nextunit-bench /opt/nextunit-bench
 COPY --from=hidden /data/hidden /opt/nextunit/prepared
 RUN cd /opt/nextunit-bench/nextunit/benchmark && sha256sum -c --strict --quiet MANIFEST.sha256 \

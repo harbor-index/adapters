@@ -1,9 +1,9 @@
 # ---- Stages shared by the agent image and the verifier image (identical text, so Docker reuses their layers) ----
 # Interpreter: CPython 3.12.13 managed by uv, as in NextUnit-Bench runtime/Containerfile.
-FROM debian:bookworm-slim AS python
+FROM debian:bookworm-slim@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e AS python
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl git \
     && rm -rf /var/lib/apt/lists/*
-COPY --from=ghcr.io/astral-sh/uv:0.11.12 /uv /usr/local/bin/uv
+COPY --from=ghcr.io/astral-sh/uv:0.11.12@sha256:3a59a3cdd5f7c217faa36e32dbc7fddbb0412889c2a0a5229f6d790e5a019dd7 /uv /usr/local/bin/uv
 ENV UV_PYTHON_INSTALL_DIR=/opt/python UV_LINK_MODE=copy UV_INDEX_STRATEGY=unsafe-best-match \
     UV_HTTP_TIMEOUT=300 UV_CONCURRENT_DOWNLOADS=4 PYTHONDONTWRITEBYTECODE=1
 RUN uv python install 3.12.13
