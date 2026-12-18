@@ -1,0 +1,112 @@
+{
+  "schema_version": 1,
+  "upstream_commit": "f0694c64ecf6abfca2bc867bad2de9333fef5be8",
+  "helper_sha256": "180604e624d1f0efae691002d4aed19941cae8bc39bd491df826117ce1775f33",
+  "script_sha256": "ecdcb27a66c53877d526ef797ed2a11e20c4fcd95672a3965b670f024394473d",
+  "mode": "standalone native validation and competition; no edit agents or Harbor verifier",
+  "attempts": [
+    {
+      "arena": "corewar",
+      "run_id": "export-probe-1373ceefac504974b0bc0845e31dc7d2",
+      "model_calls": 0,
+      "status": "failed",
+      "rounds": [
+        {
+          "round_num": 0,
+          "winner": "p1",
+          "details": [],
+          "scores": {
+            "p1": 3,
+            "gemini-2.5-pro": 1
+          },
+          "player_stats": {
+            "gemini-2.5-pro": {
+              "name": "gemini-2.5-pro",
+              "invalid_reason": "",
+              "score": 1,
+              "valid_submit": true
+            },
+            "p1": {
+              "name": "p1",
+              "invalid_reason": "",
+              "score": 3,
+              "valid_submit": true
+            }
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "container_id": "de4f654fb333a531f27b88e3c93fa178ec6612383c6cf06b29c05866d61e4130",
+          "removed": true,
+          "absent_afterward": true
+        },
+        {
+          "container_id": "34edb7b6983f74f3adbcc45ddeac7e4c9cb0e3cbe750afd99772fff5c2f70e17",
+          "removed": true,
+          "absent_afterward": true
+        },
+        {
+          "container_id": "d3692f594a9ab98270e92f1b047c600de17a6639ac23c852a4942d5a8c6f76b2",
+          "removed": true,
+          "absent_afterward": true
+        }
+      ],
+      "image_id": "sha256:3dd25ef024fe8145ab57db6f324752cb89a7d780e21fe30e8c5799be7a650fdf",
+      "error": "RuntimeError: Submission staging failed: rm: cannot remove '/p1/warrior.red': Permission denied\n"
+    },
+    {
+      "arena": "robotrumble",
+      "run_id": "export-probe-ef0a21cdfae64dcca8416198dfc23d6a",
+      "model_calls": 0,
+      "status": "failed",
+      "rounds": [
+        {
+          "round_num": 0,
+          "winner": "p1",
+          "details": [
+            "In this round, p1 was Blue and gemini-2.5-pro was Red."
+          ],
+          "scores": {
+            "p1": 2,
+            "gemini-2.5-pro": 0.0,
+            "Tie": 1
+          },
+          "player_stats": {
+            "p1": {
+              "name": "p1",
+              "invalid_reason": "",
+              "score": 2,
+              "valid_submit": true
+            },
+            "gemini-2.5-pro": {
+              "name": "gemini-2.5-pro",
+              "invalid_reason": "",
+              "score": 0.0,
+              "valid_submit": true
+            }
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "container_id": "1430e117434933ac6b1f6606f3ef8e156a4fd3bb148968206c34b909feb22093",
+          "removed": true,
+          "absent_afterward": true
+        },
+        {
+          "container_id": "579a506d4f214b17179e056aacb3714972675325e5e69a5e04b2dd2b5b02d42c",
+          "removed": true,
+          "absent_afterward": true
+        },
+        {
+          "container_id": "c59ee9b1b3d82a12b87c1c816a0d2891c5cf7d82d5de7ccf68a382561c2b31a9",
+          "removed": true,
+          "absent_afterward": true
+        }
+      ],
+      "image_id": "sha256:cda481b35c6bce906e50ab1ca34655606b0278f8b4fa28105fe8958d87ac5700",
+      "error": "RuntimeError: Submission staging failed: rm: cannot remove '/p1/robot.js': Permission denied\n"
+    }
+  ]
+}

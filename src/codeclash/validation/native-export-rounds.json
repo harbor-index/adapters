@@ -1,0 +1,245 @@
+{
+  "schema_version": 1,
+  "upstream_commit": "f0694c64ecf6abfca2bc867bad2de9333fef5be8",
+  "helper_sha256": "98fa2ccd392b89307de9a0880c325b7d810a3394459ad4ad81dacc733524db09",
+  "script_sha256": "ecdcb27a66c53877d526ef797ed2a11e20c4fcd95672a3965b670f024394473d",
+  "mode": "standalone native validation and competition; no edit agents or Harbor verifier",
+  "attempts": [
+    {
+      "arena": "corewar",
+      "run_id": "export-probe-551697c2f21e4834b8c44196fbe0cb71",
+      "model_calls": 0,
+      "status": "passed",
+      "rounds": [
+        {
+          "round_num": 0,
+          "winner": "Tie",
+          "details": [],
+          "scores": {
+            "gemini-2.5-pro": 3,
+            "p1": 3
+          },
+          "player_stats": {
+            "gemini-2.5-pro": {
+              "name": "gemini-2.5-pro",
+              "invalid_reason": "",
+              "score": 3,
+              "valid_submit": true
+            },
+            "p1": {
+              "name": "p1",
+              "invalid_reason": "",
+              "score": 3,
+              "valid_submit": true
+            }
+          }
+        },
+        {
+          "round_num": 1,
+          "winner": "Tie",
+          "details": [],
+          "scores": {
+            "gemini-2.5-pro": 3,
+            "p1": 3
+          },
+          "player_stats": {
+            "gemini-2.5-pro": {
+              "name": "gemini-2.5-pro",
+              "invalid_reason": "",
+              "score": 3,
+              "valid_submit": true
+            },
+            "p1": {
+              "name": "p1",
+              "invalid_reason": "",
+              "score": 3,
+              "valid_submit": true
+            }
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "container_id": "c24c81c7055fc316a70d60114a7b0cc0735e0d55d6dcc7be19b6bfa38b30208a",
+          "removed": true,
+          "absent_afterward": true
+        },
+        {
+          "container_id": "64ae5538c13b3613f991947c833928aa694ef1bbc96c3ed5fee811a637b2d84c",
+          "removed": true,
+          "absent_afterward": true
+        },
+        {
+          "container_id": "5566f9f803822d2e8022105d9de4857c38515e7d47ad94d22641e321aaff0cbb",
+          "removed": true,
+          "absent_afterward": true
+        }
+      ],
+      "image_id": "sha256:3dd25ef024fe8145ab57db6f324752cb89a7d780e21fe30e8c5799be7a650fdf",
+      "exports": [
+        {
+          "schema_version": 1,
+          "export_version": "regular-source-v1",
+          "arena": "corewar",
+          "competition_sequence": 0,
+          "max_source_bytes": 67108864,
+          "players": [
+            {
+              "player": "gemini-2.5-pro",
+              "entrypoint": "warrior.red",
+              "bytes": 178,
+              "sha256": "79ebd140ed7e735e4b41c404712751d73ae2592732dbdef0f3e27e12c2d9ca9b"
+            },
+            {
+              "player": "p1",
+              "entrypoint": "warrior.red",
+              "bytes": 178,
+              "sha256": "79ebd140ed7e735e4b41c404712751d73ae2592732dbdef0f3e27e12c2d9ca9b"
+            }
+          ]
+        },
+        {
+          "schema_version": 1,
+          "export_version": "regular-source-v1",
+          "arena": "corewar",
+          "competition_sequence": 1,
+          "max_source_bytes": 67108864,
+          "players": [
+            {
+              "player": "gemini-2.5-pro",
+              "entrypoint": "warrior.red",
+              "bytes": 178,
+              "sha256": "79ebd140ed7e735e4b41c404712751d73ae2592732dbdef0f3e27e12c2d9ca9b"
+            },
+            {
+              "player": "p1",
+              "entrypoint": "warrior.red",
+              "bytes": 178,
+              "sha256": "79ebd140ed7e735e4b41c404712751d73ae2592732dbdef0f3e27e12c2d9ca9b"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "arena": "robotrumble",
+      "run_id": "export-probe-62dd4f5f8d884ffb80b519d40dde9dd4",
+      "model_calls": 0,
+      "status": "passed",
+      "rounds": [
+        {
+          "round_num": 0,
+          "winner": "gemini-2.5-pro",
+          "details": [
+            "In this round, gemini-2.5-pro was Blue and p1 was Red."
+          ],
+          "scores": {
+            "gemini-2.5-pro": 2,
+            "p1": 1
+          },
+          "player_stats": {
+            "gemini-2.5-pro": {
+              "name": "gemini-2.5-pro",
+              "invalid_reason": "",
+              "score": 2,
+              "valid_submit": true
+            },
+            "p1": {
+              "name": "p1",
+              "invalid_reason": "",
+              "score": 1,
+              "valid_submit": true
+            }
+          }
+        },
+        {
+          "round_num": 1,
+          "winner": "p1",
+          "details": [
+            "In this round, gemini-2.5-pro was Blue and p1 was Red."
+          ],
+          "scores": {
+            "gemini-2.5-pro": 0.0,
+            "p1": 3
+          },
+          "player_stats": {
+            "gemini-2.5-pro": {
+              "name": "gemini-2.5-pro",
+              "invalid_reason": "",
+              "score": 0.0,
+              "valid_submit": true
+            },
+            "p1": {
+              "name": "p1",
+              "invalid_reason": "",
+              "score": 3,
+              "valid_submit": true
+            }
+          }
+        }
+      ],
+      "cleanup": [
+        {
+          "container_id": "0be71c4fe388040ad99e50c26fb53c1088cf768a48a075b032fcc59bfc3da6ff",
+          "removed": true,
+          "absent_afterward": true
+        },
+        {
+          "container_id": "1691c1b85ef113cb3a9d90e9d916d16177a512826959d86187dbfa3c97fa2a67",
+          "removed": true,
+          "absent_afterward": true
+        },
+        {
+          "container_id": "b382a1fb012217ac918271ed3409d8455728961b2b22023e16727db8642cc7fc",
+          "removed": true,
+          "absent_afterward": true
+        }
+      ],
+      "image_id": "sha256:cda481b35c6bce906e50ab1ca34655606b0278f8b4fa28105fe8958d87ac5700",
+      "exports": [
+        {
+          "schema_version": 1,
+          "export_version": "regular-source-v1",
+          "arena": "robotrumble",
+          "competition_sequence": 0,
+          "max_source_bytes": 67108864,
+          "players": [
+            {
+              "player": "gemini-2.5-pro",
+              "entrypoint": "robot.js",
+              "bytes": 163,
+              "sha256": "05abc6a4b14cfef98b2a84fb4fea1ff85bc19d0626205ded45b6adbf17c85ae5"
+            },
+            {
+              "player": "p1",
+              "entrypoint": "robot.js",
+              "bytes": 163,
+              "sha256": "05abc6a4b14cfef98b2a84fb4fea1ff85bc19d0626205ded45b6adbf17c85ae5"
+            }
+          ]
+        },
+        {
+          "schema_version": 1,
+          "export_version": "regular-source-v1",
+          "arena": "robotrumble",
+          "competition_sequence": 1,
+          "max_source_bytes": 67108864,
+          "players": [
+            {
+              "player": "gemini-2.5-pro",
+              "entrypoint": "robot.js",
+              "bytes": 163,
+              "sha256": "05abc6a4b14cfef98b2a84fb4fea1ff85bc19d0626205ded45b6adbf17c85ae5"
+            },
+            {
+              "player": "p1",
+              "entrypoint": "robot.js",
+              "bytes": 163,
+              "sha256": "05abc6a4b14cfef98b2a84fb4fea1ff85bc19d0626205ded45b6adbf17c85ae5"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
