@@ -22,7 +22,7 @@ The score for a task is `min(passed / test_case_count, 1)`, where `passed` is pa
 - **Pinned upstream specs**: task prompts, commands, and expected test counts are read from `NL2RepoBench@781a1da`.
 - **Hidden tests stay hidden**: the agent image deletes `/workspace` (where the eval image leaves the pytest suite). The verifier restores those files from `/tests` only after the agent exits, then strips agent-written tests and packaging files the same way the upstream post-processor does.
 - **Oracle from the eval image**: `solution/gold` is the `/project` tree captured from the image layer that copied the reference repository, before that tree was deleted in the published image.
-- **Same metric**: reward written to `/logs/verifier/reward.txt` is the upstream success rate, `min(passed / test_case_count, 1)`. Skips stay in the denominator and are printed on the verifier line (`skipped=`). A pytest exit other than 0 or 1 means the run did not finish, so that reward cannot be 1.
+- **Same metric**: reward written to `/logs/verifier/reward.txt` is `min(passed / test_case_count, 1)`, matching upstream when pytest exits 0 or 1. Skips stay in the denominator and are printed on the verifier line (`skipped=`). **Difference from upstream:** if any pytest command exits with a code other than 0 or 1, the reward is capped at `(test_case_count - 1) / test_case_count` even when `passed` already covers the denominator. Upstream's post-processor ignores the exit code and can still return 1.0, for example when a second pytest command exits 4 on a missing file after the first command passed every expected test. None of the 71 oracle runs hit that cap.
 - **Parity split**: `--split parity` regenerates a fixed 10-task subset (10% of 104, evenly spaced over the sorted task list).
 - **No custom Harbor agent**: parity should use OpenHands 0.56, matching the upstream runner. That agent is not reimplemented here.
 
@@ -99,6 +99,7 @@ Parity has not been run. The plan, to confirm before any API spend:
 - Tasks: `uv run nl2repo --split parity` (7 of 71 adapted tasks, evenly spaced on the sorted name list, about 9.9%). The other 33 upstream tasks are not adapted.
 - Runs: 3 per side, after a smaller sanity check on both sides.
 - Metric: mean success rate ± sample SEM. A match is overlapping run ranges.
+- Unfinished pytest: if a Harbor trial's verifier line has `pytest_exit` containing a code other than 0 or 1, list that trial next to the parity numbers. The cap above is the only scoring difference from upstream, and it did not apply to the oracle.
 
 | Agent | Model | Metric | Number of Runs | Dataset Size | Original Performance | Harbor Performance |
 | --- | --- | --- | --- | --- | --- | --- |
