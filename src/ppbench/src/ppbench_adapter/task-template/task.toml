@@ -14,7 +14,7 @@ number_required_moves = ${number_required_moves}
 upstream_id = "${upstream_id}"
 
 [agent]
-timeout_sec = 3600
+timeout_sec = 6000
 
 [verifier]
 timeout_sec = 300
