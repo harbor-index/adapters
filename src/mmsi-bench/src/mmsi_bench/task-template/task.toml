@@ -20,6 +20,7 @@ authors = [
 keywords = ["spatial-reasoning", "multi-image", "multiple-choice", "vision"]
 
 [metadata]
+difficulty = {difficulty}
 category = {category}
 source = "MMSI-Bench"
 source_index = {index}

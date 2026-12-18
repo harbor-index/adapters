@@ -72,7 +72,7 @@ class AdapterTests(unittest.TestCase):
         self.assertEqual(sorted(p.name for p in self.out.iterdir()), ["mmsi-bench-0", "mmsi-bench-1"])
 
     def test_task_toml(self):
-        generate(self.tsv, self.out)
+        generate(self.tsv, self.out, difficulty={0: "easy", 1: "hard"})
         cfg = tomllib.loads((self.out / "mmsi-bench-0" / "task.toml").read_text(encoding="utf-8"))
         self.assertEqual(cfg["schema_version"], "1.0")
         self.assertEqual(cfg["task"]["name"], "openrobotlab/mmsi-bench-0")
@@ -82,11 +82,29 @@ class AdapterTests(unittest.TestCase):
         self.assertEqual(cfg["metadata"]["category"], "Positional Relationship (Cam.–Cam.)")
         self.assertEqual(cfg["metadata"]["source_index"], 0)
         self.assertEqual(cfg["metadata"]["num_images"], 2)
+        self.assertEqual(cfg["metadata"]["difficulty"], "easy")
         cfg1 = tomllib.loads((self.out / "mmsi-bench-1" / "task.toml").read_text(encoding="utf-8"))
         self.assertEqual(
-            (cfg1["task"]["name"], cfg1["verifier"]["env"]["GOLD_LETTER"], cfg1["metadata"]["num_images"]),
-            ("openrobotlab/mmsi-bench-1", "D", 3),
+            (
+                cfg1["task"]["name"],
+                cfg1["verifier"]["env"]["GOLD_LETTER"],
+                cfg1["metadata"]["num_images"],
+                cfg1["metadata"]["difficulty"],
+            ),
+            ("openrobotlab/mmsi-bench-1", "D", 3, "hard"),
         )
+
+    def test_difficulty_defaults_to_the_packaged_labels(self):
+        generate(self.tsv, self.out)
+        labels = data.load_difficulty()
+        for index in (0, 1):
+            cfg = tomllib.loads((self.out / f"mmsi-bench-{index}" / "task.toml").read_text(encoding="utf-8"))
+            self.assertEqual(cfg["metadata"]["difficulty"], labels[index])
+
+    def test_missing_difficulty_label(self):
+        with self.assertRaisesRegex(ValueError, "question 1: no difficulty label"):
+            generate(self.tsv, self.out, difficulty={0: "easy"})
+        self.assertEqual(sorted(p.name for p in self.out.iterdir()), ["mmsi-bench-0"])
 
     def test_images_byte_identical(self):
         generate(self.tsv, self.out)

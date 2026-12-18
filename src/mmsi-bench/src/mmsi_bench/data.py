@@ -8,6 +8,7 @@ import ast
 import base64
 import csv
 import hashlib
+import json
 import os
 import urllib.request
 from dataclasses import dataclass
@@ -20,6 +21,10 @@ TSV_URL = (
 )
 TSV_MD5 = "c473f72a345f616fa68a628580b573b6"  # DATASET_MD5 in the official mmsi_bench.py
 TSV_NAME = "MMSI_bench.tsv"
+# The TSV has no difficulty column. These labels are the difficulty column of the
+# dataset's parquet release at the same revision, whose id is the TSV index; the
+# file records that parquet's URL and SHA-256.
+DIFFICULTY_FILE = Path(__file__).parent / "difficulty.json"
 COLUMNS = ["index", "image", "question", "answer", "category"]
 CHUNK = 1 << 20
 
@@ -87,6 +92,13 @@ def ensure_tsv(
     finally:
         part.unlink(missing_ok=True)
     return target
+
+
+def load_difficulty(path: Path = DIFFICULTY_FILE) -> dict[int, str]:
+    """Map each question index to easy, medium or hard."""
+    with open(path, encoding="utf-8") as f:
+        labels = json.load(f)["difficulty"]
+    return {int(index): label for index, label in labels.items()}
 
 
 def image_ext(data: bytes) -> str:

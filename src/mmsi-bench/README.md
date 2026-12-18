@@ -39,7 +39,7 @@ The official evaluation is a copy of VLMEvalKit in the code repository. It sends
 ```
 datasets/mmsi-bench/
 ├── mmsi-bench-0/
-│   ├── task.toml                # name, category, image count; the verifier's gold letter
+│   ├── task.toml                # name, difficulty, category, image count; the verifier's gold letter
 │   ├── instruction.md           # image list, official prompt, answer file
 │   ├── environment/
 │   │   ├── Dockerfile           # python:3.12-slim, copies images/ to /app/images
@@ -70,7 +70,8 @@ src/mmsi-bench/
 └── src/mmsi_bench/
     ├── adapter.py               # MMSIBenchAdapter: writes one task per question
     ├── main.py                  # command line
-    ├── data.py                  # downloads, checks and reads the TSV
+    ├── data.py                  # downloads, checks and reads the TSV; loads the difficulty labels
+    ├── difficulty.json          # difficulty of each question, from the parquet release
     ├── prompt.py                # instruction text
     ├── official_request.py      # the official harness's request
     ├── parity_agent.py          # MMSIParityAgent
@@ -191,7 +192,7 @@ python src/mmsi-bench/parity/compare_requests.py capture-orig/requests.jsonl cap
 - **Public answers.** The questions and answers are public on Hugging Face, and the task container keeps network access because agents such as claude-code need it for their model API. An agent could look up the answer.
 - **Repeated question texts.** Five question texts appear twice each (10 tasks), with different images. They are separate questions in the original and separate tasks here.
 - **Categories.** The TSV labels categories in Chinese. `metadata.category` in `task.toml` uses the English names of the same questions in the dataset's parquet release, for example `Motion (Cam.)`, and `MSR` for multi-step reasoning.
-- **Difficulty.** The Hugging Face parquet release labels each question easy, medium or hard (334, 333 and 333 questions). The official TSV, which both the official harness and this adapter use, has no such column, so the tasks carry no difficulty.
+- **Difficulty.** The official TSV has no difficulty column. `metadata.difficulty` in `task.toml` (easy, medium or hard: 334, 333 and 333 questions) is the `difficulty` column of the dataset's parquet release at the same revision, where a question's `id` is its TSV index. `src/mmsi_bench/difficulty.json` holds the 1,000 labels with the parquet file's URL and SHA-256. Grading does not use them.
 - **Image sources.** The images come from ScanNet, nuScenes, Matterport3D, Ego4D, AgiBot-World, DTU, DAVIS-2017 and Waymo, which have their own terms of use.
 - **Trial time.** The separate verifier starts a second container for every trial, which adds about 20 seconds per trial.
 
@@ -202,7 +203,7 @@ python src/mmsi-bench/parity/compare_requests.py capture-orig/requests.jsonl cap
 - Task generation uses only the Python 3.12 standard library: `cd src/mmsi-bench && uv sync`.
 - The parity agent needs Pillow 13.0.0 in the Harbor process and an OpenAI API key; see [Run Evaluation](#run-evaluation--harness).
 - The original side needs git, uv and about 2 GB for its virtual environment, which uses CPU-only PyTorch.
-- Unit tests: `uv run python -m unittest discover -s tests`. Add `--with harbor==0.28.0 --with pillow==13.0.0` after `uv run` to include the parity agent's tests.
+- Unit tests: `uv run python -m unittest discover -s tests`. Add `--with harbor==0.28.0 --with pillow==13.0.0` after `uv run` to include the parity agent's tests. To check the data against the real files, set `MMSI_TSV` to `MMSI_bench.tsv` and `MMSI_PARQUET` to `MMSI_Bench.parquet` from the pinned revision, and add `--with pyarrow==19.0.1`.
 
 ## Troubleshooting
 

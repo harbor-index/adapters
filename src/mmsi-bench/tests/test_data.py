@@ -1,5 +1,7 @@
-"""Tests for reading the pinned official MMSI-Bench TSV."""
+"""Tests for reading the pinned official MMSI-Bench TSV and difficulty labels."""
 
+import hashlib
+import json
 import os
 import tempfile
 import unittest
@@ -108,6 +110,41 @@ class DataTests(unittest.TestCase):
         self.assertEqual(answers, {"A": 265, "B": 250, "C": 255, "D": 230})
         self.assertEqual(exts, {".jpg": 2402, ".png": 148})
         self.assertEqual(categories, set(data.CATEGORY_EN.values()))
+
+    def test_difficulty_labels(self):
+        labels = data.load_difficulty()
+        self.assertEqual(sorted(labels), list(range(1000)))
+        self.assertEqual(Counter(labels.values()), {"easy": 334, "medium": 333, "hard": 333})
+
+    def test_difficulty_comes_from_the_tsv_revision(self):
+        source = json.loads(data.DIFFICULTY_FILE.read_text(encoding="utf-8"))["source"]
+        self.assertEqual(source, data.TSV_URL.removesuffix(data.TSV_NAME) + "MMSI_Bench.parquet")
+
+    @unittest.skipUnless(os.environ.get("MMSI_PARQUET"), "Set MMSI_PARQUET to the dataset's parquet file to run")
+    def test_difficulty_matches_the_parquet(self):
+        import pyarrow.parquet as pq
+
+        path = Path(os.environ["MMSI_PARQUET"])
+        digest = hashlib.sha256()
+        with open(path, "rb") as f:
+            for chunk in iter(lambda: f.read(data.CHUNK), b""):
+                digest.update(chunk)
+        self.assertEqual(digest.hexdigest(), json.loads(data.DIFFICULTY_FILE.read_text(encoding="utf-8"))["sha256"])
+        table = pq.read_table(path, columns=["id", "difficulty"]).to_pydict()
+        self.assertEqual(dict(zip(table["id"], table["difficulty"])), data.load_difficulty())
+
+    @unittest.skipUnless(
+        os.environ.get("MMSI_PARQUET") and os.environ.get("MMSI_TSV"),
+        "Set MMSI_PARQUET and MMSI_TSV to run",
+    )
+    def test_parquet_ids_are_tsv_indices(self):
+        import pyarrow.parquet as pq
+
+        cols = ["id", "question", "answer", "question_type"]
+        table = pq.read_table(Path(os.environ["MMSI_PARQUET"]), columns=cols).to_pydict()
+        parquet = {i: (q, a, c) for i, q, a, c in zip(*(table[c] for c in cols))}
+        tsv = {q.index: (q.question, q.answer, q.category) for q in data.iter_questions(Path(os.environ["MMSI_TSV"]))}
+        self.assertEqual(parquet, tsv)
 
 
 if __name__ == "__main__":

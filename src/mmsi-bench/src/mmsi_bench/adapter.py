@@ -4,9 +4,9 @@ import re
 import secrets
 import shutil
 from pathlib import Path
-from typing import Sequence
+from typing import Mapping, Sequence
 
-from .data import Question, image_ext, iter_questions
+from .data import Question, image_ext, iter_questions, load_difficulty
 from .prompt import IMAGE_DIR, render_instruction
 
 ORG = "openrobotlab"
@@ -50,7 +50,7 @@ def _fill(template: Path, values: dict[str, str]) -> str:
     return _PLACEHOLDER.sub(lambda m: values[m.group(1)], template.read_text(encoding="utf-8"))
 
 
-def _build(q: Question, root: Path) -> None:
+def _build(q: Question, root: Path, difficulty: str) -> None:
     tid = task_id(q.index)
     images = root / "environment" / "images"
     images.mkdir(parents=True)
@@ -64,6 +64,7 @@ def _build(q: Question, root: Path) -> None:
     (root / "instruction.md").write_text(instruction, encoding="utf-8")
     values = {
         "task_id": tid,
+        "difficulty": toml_str(difficulty),
         "category": toml_str(q.category),
         "index": str(q.index),
         "num_images": str(len(names)),
@@ -79,7 +80,7 @@ def _build(q: Question, root: Path) -> None:
     )
 
 
-def write_task(q: Question, out_dir: Path, overwrite: bool) -> bool:
+def write_task(q: Question, out_dir: Path, overwrite: bool, difficulty: str) -> bool:
     """Write one task; return False if it already exists and overwrite is off."""
     out_dir = Path(out_dir)
     target = out_dir / task_id(q.index)
@@ -87,7 +88,7 @@ def write_task(q: Question, out_dir: Path, overwrite: bool) -> bool:
         return False
     tmp = out_dir / f".{task_id(q.index)}.tmp-{secrets.token_hex(4)}"
     try:
-        _build(q, tmp)
+        _build(q, tmp, difficulty)
         if target.exists():
             shutil.rmtree(target)
         tmp.rename(target)
@@ -103,9 +104,14 @@ def generate(
     task_ids: Sequence[str] | None = None,
     limit: int | None = None,
     overwrite: bool = False,
+    difficulty: Mapping[int, str] | None = None,
 ) -> list[str]:
-    """Write the selected tasks in index order and return the ids written."""
+    """Write the selected tasks in index order and return the ids written.
+
+    difficulty maps a question index to its label; the default is the packaged labels.
+    """
     out_dir = Path(out_dir)
+    labels = load_difficulty() if difficulty is None else difficulty
     wanted = None
     if task_ids is not None:
         wanted = {normalize_task_id(t) for t in task_ids}
@@ -123,7 +129,9 @@ def generate(
         if wanted is not None and task_id(q.index) not in wanted:
             continue
         selected += 1
-        if write_task(q, out_dir, overwrite):
+        if q.index not in labels:
+            raise ValueError(f"question {q.index}: no difficulty label")
+        if write_task(q, out_dir, overwrite, labels[q.index]):
             written.append(task_id(q.index))
         if wanted is not None and selected == len(wanted):
             break
