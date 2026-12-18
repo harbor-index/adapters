@@ -6,7 +6,7 @@ import shutil
 import tempfile
 import tomllib
 import unittest
-from contextlib import redirect_stderr
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from unittest import mock
 
@@ -163,7 +163,10 @@ class AdapterTests(unittest.TestCase):
                 self.assertEqual(tomllib.loads(f"x = {toml_str(s)}")["x"], s)
 
     def test_main_cli(self):
-        self.assertEqual(main(["--output-dir", str(self.out), "--tsv", str(self.tsv), "--limit", "1"]), 0)
+        out = io.StringIO()
+        with redirect_stdout(out):
+            self.assertEqual(main(["--output-dir", str(self.out), "--tsv", str(self.tsv), "--limit", "1"]), 0)
+        self.assertIn("Wrote 1 task(s)", out.getvalue())
         self.assertEqual(sorted(p.name for p in self.out.iterdir()), ["mmsi-bench-0"])
         err = io.StringIO()
         with redirect_stderr(err), self.assertRaises(SystemExit) as stop:
