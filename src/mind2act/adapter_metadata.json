@@ -13,7 +13,7 @@
           "None"
         ],
         "adaptable": true,
-        "notes": "One public training instance per task and difficulty. Standalone Mind2Act device interface."
+        "notes": "One public training instance per task and difficulty. Omits 1,710 other training instances and all 900 validation instances. Standalone Mind2Act device interface."
       }
     ],
     "harbor_adapter": [
@@ -32,8 +32,8 @@
         "parity_unmatching_agents": [
           "None"
         ],
-        "parity_costs": "$3.96",
-        "notes": "Five public training instances. The score ranges overlap for six retrospective groups. The task dataset is pending registry publication. Cost includes the checks and the unscored infrastructure attempt at reference rates."
+        "parity_costs": "$4.01",
+        "notes": "Five public training instances with six retrospective paired repetitions and overlapping observed score ranges. Reported usage covers ten checks, 60 scored sessions and two attempts without outcomes. Registry publication is pending."
       }
     ]
   }

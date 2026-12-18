@@ -1,4 +1,5 @@
 """Validate the exact public-source to runtime version-label migration."""
+
 import copy
 import hashlib
 
@@ -6,7 +7,14 @@ from .common import HERE, contained, read_json, verify_file
 
 
 def compatibility(cell):
-    return next((e for e in read_json(HERE / "spec-compatibility.json")["entries"] if e["cell"] == cell), None)
+    return next(
+        (
+            e
+            for e in read_json(HERE / "spec-compatibility.json")["entries"]
+            if e["cell"] == cell
+        ),
+        None,
+    )
 
 
 def checked_runtime_spec(package, record):
@@ -26,7 +34,9 @@ def checked_runtime_spec(package, record):
     expected["config"]["scoring_version"] = rule["after"]
     relative = record.get("runtime_spec")
     if not relative:
-        raise ValueError("runtime spec missing; run mind2act-prepare specs on the prepared public package")
+        raise ValueError(
+            "runtime spec missing; run mind2act-prepare specs on the prepared public package"
+        )
     if relative != rule["resource"]:
         raise ValueError("unexpected runtime spec path")
     runtime = contained(package, relative)
@@ -56,10 +66,16 @@ def materialize_specs(package, records):
                 original = source.read_bytes()
                 old, new = rule["before"].encode(), rule["after"].encode()
                 updated = original.replace(old, new, 1)
-                if original.count(old) != 1 or hashlib.sha256(updated).hexdigest() != rule["runtime_spec_sha256"]:
+                if (
+                    original.count(old) != 1
+                    or hashlib.sha256(updated).hexdigest()
+                    != rule["runtime_spec_sha256"]
+                ):
                     raise ValueError("unexpected version migration bytes")
                 target.write_bytes(updated)
-            row.update(runtime_spec=relative, runtime_spec_sha256=rule["runtime_spec_sha256"])
+            row.update(
+                runtime_spec=relative, runtime_spec_sha256=rule["runtime_spec_sha256"]
+            )
         checked_runtime_spec(package, row)
         result.append(row)
     return result

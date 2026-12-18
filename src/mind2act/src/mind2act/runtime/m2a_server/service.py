@@ -1,9 +1,10 @@
 """Device HTTP service bridging /spec, /devices.tar.gz, /camera/*, and /robot/* to ActionPort."""
+
 import gzip
 import hashlib
 import io
-from pathlib import Path
 import tarfile
+from pathlib import Path
 
 from .port import TICKS_PER_ROW, action_from_row
 from .protocol import (
@@ -33,30 +34,34 @@ def load_device_bundle(devices_dir=None):
     resolved_root = root.resolve()
     manifest_files = []
     tar_buf = io.BytesIO()
-    with gzip.GzipFile(filename="", mode="wb", fileobj=tar_buf, mtime=0) as gz:
-        with tarfile.open(fileobj=gz, mode="w") as archive:
-            for rel in DEVICE_FILES:
-                candidate = root / rel
-                if not candidate.is_file() or candidate.is_symlink():
-                    raise FileNotFoundError(f"missing public device file: {candidate}")
-                resolved = candidate.resolve()
-                if not resolved.is_relative_to(resolved_root):
-                    raise ValueError(f"device file escapes root: {rel}")
-                raw = resolved.read_bytes()
-                manifest_files.append({
+    with (
+        gzip.GzipFile(filename="", mode="wb", fileobj=tar_buf, mtime=0) as gz,
+        tarfile.open(fileobj=gz, mode="w") as archive,
+    ):
+        for rel in DEVICE_FILES:
+            candidate = root / rel
+            if not candidate.is_file() or candidate.is_symlink():
+                raise FileNotFoundError(f"missing public device file: {candidate}")
+            resolved = candidate.resolve()
+            if not resolved.is_relative_to(resolved_root):
+                raise ValueError(f"device file escapes root: {rel}")
+            raw = resolved.read_bytes()
+            manifest_files.append(
+                {
                     "path": rel,
                     "bytes": len(raw),
                     "sha256": hashlib.sha256(raw).hexdigest(),
-                })
-                info = tarfile.TarInfo(name=rel)
-                info.size = len(raw)
-                info.mode = 0o644
-                info.mtime = 0
-                info.uid = 0
-                info.gid = 0
-                info.uname = ""
-                info.gname = ""
-                archive.addfile(info, io.BytesIO(raw))
+                }
+            )
+            info = tarfile.TarInfo(name=rel)
+            info.size = len(raw)
+            info.mode = 0o644
+            info.mtime = 0
+            info.uid = 0
+            info.gid = 0
+            info.uname = ""
+            info.gname = ""
+            archive.addfile(info, io.BytesIO(raw))
     archive_bytes = tar_buf.getvalue()
     manifest = {
         "archive": "/devices.tar.gz",
@@ -122,8 +127,12 @@ class Service:
             "right_ee_pose": [float(v) for v in ee_poses["right"]],
             "left_command": list(held[:6]) if held is not None else list(left_arm),
             "right_command": list(held[7:13]) if held is not None else list(right_arm),
-            "left_gripper_command": float(held[6]) if held is not None else left_gripper,
-            "right_gripper_command": float(held[13]) if held is not None else right_gripper,
+            "left_gripper_command": float(held[6])
+            if held is not None
+            else left_gripper,
+            "right_gripper_command": float(held[13])
+            if held is not None
+            else right_gripper,
         }
 
     def spec(self):
@@ -132,7 +141,11 @@ class Service:
             if obs is None:
                 raise Conflict("starting", "simulator is still starting")
             self.port.touch()
-            calibration = self.camera_calibration_reader(obs) if self.camera_calibration_reader is not None else None
+            calibration = (
+                self.camera_calibration_reader(obs)
+                if self.camera_calibration_reader is not None
+                else None
+            )
             return public_spec(
                 instruction=getattr(obs, "instruction", None),
                 camera_calibration=calibration,
@@ -195,12 +208,15 @@ class Service:
                 self.port.wait_parked()
                 executed = self.port.executed_ticks - before
                 reply = self._state_dict(self.port.observation)
-                self.journal("completed", {
-                    "type": kind,
-                    "executed_ticks": executed,
-                    "tick": self.port.executed_ticks,
-                    "done": self.port.ended,
-                })
+                self.journal(
+                    "completed",
+                    {
+                        "type": kind,
+                        "executed_ticks": executed,
+                        "tick": self.port.executed_ticks,
+                        "done": self.port.ended,
+                    },
+                )
                 return reply
         finally:
             with self.port.cv:
@@ -214,5 +230,7 @@ class Service:
         return self._run_rows(
             "joints",
             body,
-            lambda payload, _state, _held: check_joints(payload, allow_joints=self.allow_joints),
+            lambda payload, _state, _held: check_joints(
+                payload, allow_joints=self.allow_joints
+            ),
         )

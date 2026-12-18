@@ -1,17 +1,18 @@
 """Run one episode behind the device HTTP API, then leave the result for the verifier.
 
-    M2A_TOKEN=... python -m m2a_server --backend fake --output /runs
+M2A_TOKEN=... python -m m2a_server --backend fake --output /runs
 """
+
 import argparse
 import importlib
 import json
 import os
-from pathlib import Path
 import signal
 import sys
 import threading
 import time
 import traceback
+from pathlib import Path
 
 from mind2act_eval.contracts import ConsumerKind, to_json
 from mind2act_eval.runner import EpisodeLimits, run_episode
@@ -43,16 +44,19 @@ def resolve_instance(data_dir, *, instance_id=None, cell=None):
         raise ValueError(f"missing INSTANCE-MAP.json under {data_dir}")
     rows = json.loads(index.read_text(encoding="utf-8"))
     if not isinstance(rows, list):
-        raise ValueError("INSTANCE-MAP.json must be a JSON list")
+        raise TypeError("INSTANCE-MAP.json must be a JSON list")
     candidates = rows
     if cell:
         parts = [part.strip() for part in cell.split("/") if part.strip()]
         if len(parts) not in (2, 3):
-            raise ValueError(f"cell must be TASK/DIFFICULTY or TASK/DIFFICULTY/SPLIT, got: {cell}")
+            raise ValueError(
+                f"cell must be TASK/DIFFICULTY or TASK/DIFFICULTY/SPLIT, got: {cell}"
+            )
         task, difficulty = parts[0], parts[1]
         split = parts[2] if len(parts) == 3 else None
         candidates = [
-            row for row in candidates
+            row
+            for row in candidates
             if _row_task(row) == task
             and row.get("difficulty") == difficulty
             and (split is None or row.get("split") == split)
@@ -60,9 +64,15 @@ def resolve_instance(data_dir, *, instance_id=None, cell=None):
         if not candidates:
             raise ValueError(f"no instance in INSTANCE-MAP.json matches cell: {cell}")
     if instance_id:
-        matches = [row for row in candidates if row.get("spec") == instance_id or _case_id(row) == instance_id]
+        matches = [
+            row
+            for row in candidates
+            if row.get("spec") == instance_id or _case_id(row) == instance_id
+        ]
         if not matches:
-            matches = [row for row in candidates if row.get("instance_id") == instance_id]
+            matches = [
+                row for row in candidates if row.get("instance_id") == instance_id
+            ]
         if not matches:
             detail = f"{instance_id} (cell={cell})" if cell else instance_id
             raise ValueError(f"instance_id not found in INSTANCE-MAP.json: {detail}")
@@ -76,7 +86,11 @@ def resolve_instance(data_dir, *, instance_id=None, cell=None):
     else:
         matches = sorted(
             candidates,
-            key=lambda row: (row.get("split") != "validation", row.get("instance_id", ""), row.get("spec", "")),
+            key=lambda row: (
+                row.get("split") != "validation",
+                row.get("instance_id", ""),
+                row.get("spec", ""),
+            ),
         )
     spec = root / matches[0]["spec"]
     asset_root = root / matches[0]["asset_root"]
@@ -102,25 +116,65 @@ def write_result(output, outcome):
         write_atomic(output / "outcome.json", outcome)
         (output / "finalized").write_text("complete\n")
     except OSError as error:
-        print(f"m2a: cannot write the result into {output}: {error}", file=sys.stderr, flush=True)
+        print(
+            f"m2a: cannot write the result into {output}: {error}",
+            file=sys.stderr,
+            flush=True,
+        )
         return 3
     return 0
 
 
 def parse(argv=None):
     parser = argparse.ArgumentParser(prog="m2a_server")
-    parser.add_argument("--backend", required=True, help="module under m2a_server.backends, e.g. fake")
-    parser.add_argument("--backend-config", default="{}", help="JSON object passed to the backend")
-    parser.add_argument("--output", required=True, type=Path, help="server-owned directory; never share it with the agent")
+    parser.add_argument(
+        "--backend", required=True, help="module under m2a_server.backends, e.g. fake"
+    )
+    parser.add_argument(
+        "--backend-config", default="{}", help="JSON object passed to the backend"
+    )
+    parser.add_argument(
+        "--output",
+        required=True,
+        type=Path,
+        help="server-owned directory; never share it with the agent",
+    )
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8765)
-    parser.add_argument("--physics-ticks", type=int, help="simulated time budget; default is the backend's")
-    parser.add_argument("--wall-s", type=float, default=21600., help="stop and score after this much wall time")
-    parser.add_argument("--idle-s", type=float, default=1800., help="stop and score after this long without a request")
-    parser.add_argument("--allow-joints", action="store_true", help="enable POST /robot/joints for demonstration replay")
-    parser.add_argument("--no-bind-agent-ip", action="store_true", help="do not pin the episode to the first client IP")
-    parser.add_argument("--devices-dir", type=Path, help="override static public devices directory")
-    return parser.parse_args(argv)
+    parser.add_argument(
+        "--physics-ticks",
+        type=int,
+        help="simulated time budget; default is the backend's",
+    )
+    parser.add_argument(
+        "--wall-s",
+        type=float,
+        default=21600.0,
+        help="stop and score after this much wall time",
+    )
+    parser.add_argument(
+        "--idle-s",
+        type=float,
+        default=1800.0,
+        help="stop and score after this long without a request",
+    )
+    parser.add_argument(
+        "--allow-joints",
+        action="store_true",
+        help="enable POST /robot/joints for demonstration replay",
+    )
+    parser.add_argument(
+        "--no-bind-agent-ip",
+        action="store_true",
+        help="do not pin the episode to the first client IP",
+    )
+    parser.add_argument(
+        "--devices-dir", type=Path, help="override static public devices directory"
+    )
+    args = parser.parse_args(argv)
+    if args.physics_ticks is not None and args.physics_ticks <= 0:
+        parser.error("--physics-ticks must be positive")
+    return args
 
 
 def serve(args, *, on_listening=None):
@@ -142,13 +196,19 @@ def serve(args, *, on_listening=None):
     def stop_requested():
         return stop.is_set() or finalize_flag.exists()
 
-    port = ActionPort(stop_requested=stop_requested, idle_s=args.idle_s, wall_s=args.wall_s)
+    port = ActionPort(
+        stop_requested=stop_requested, idle_s=args.idle_s, wall_s=args.wall_s
+    )
     log_stream = (output / "server.log").open("a", buffering=1)
     events = (output / "events.jsonl").open("a", buffering=1)
     events_lock = threading.Lock()
+    log_lock = threading.Lock()
 
     def log(text):
-        log_stream.write(f"{time.time():.3f} {text}\n")
+        with log_lock:
+            if not log_stream.closed:
+                log_stream.write(f"{time.time():.3f} {text}\n")
+                log_stream.flush()
 
     def journal(kind, data):
         line = json.dumps({"event": kind, "time": round(time.time(), 3), **data}) + "\n"
@@ -156,8 +216,10 @@ def serve(args, *, on_listening=None):
             if not events.closed:
                 events.write(line)
 
-    backend = importlib.import_module("m2a_server.backends." + args.backend).create(json.loads(args.backend_config))
-    ticks = args.physics_ticks or backend.physics_ticks
+    backend = importlib.import_module("m2a_server.backends." + args.backend).create(
+        json.loads(args.backend_config)
+    )
+    ticks = backend.physics_ticks if args.physics_ticks is None else args.physics_ticks
     service = Service(
         port,
         pose_reader=backend.poses,
@@ -176,7 +238,9 @@ def serve(args, *, on_listening=None):
         journal,
         bind_agent_ip=not args.no_bind_agent_ip,
     )
-    threading.Thread(target=httpd.serve_forever, kwargs={"poll_interval": 0.1}, daemon=True).start()
+    threading.Thread(
+        target=httpd.serve_forever, kwargs={"poll_interval": 0.1}, daemon=True
+    ).start()
     if on_listening is not None:
         on_listening(httpd, port)
     print(json.dumps({"listening": True, "port": httpd.server_port}), flush=True)
@@ -193,7 +257,7 @@ def serve(args, *, on_listening=None):
             context,
             port,
             consumer_kind=ConsumerKind.MODEL,
-            limits=EpisodeLimits(ticks, args.wall_s + 3600.),
+            limits=EpisodeLimits(ticks, args.wall_s + 3600.0),
             on_worker_exit_prepared=lambda _: None,
         )
         outcome = {
@@ -212,7 +276,7 @@ def serve(args, *, on_listening=None):
             "scoring_version": result.scoring_version,
             "padded_idle_step": port.padded_idle_step,
         }
-    except BaseException as error:
+    except BaseException as error:  # noqa: BLE001 - persist invalid episodes on worker exit
         log(traceback.format_exc())
         outcome = {
             "schema": OUTCOME_SCHEMA,
@@ -237,8 +301,10 @@ def serve(args, *, on_listening=None):
         time.sleep(0.1)
     httpd.shutdown()
     httpd.server_close()
-    events.close()
-    log_stream.close()
+    with events_lock:
+        events.close()
+    with log_lock:
+        log_stream.close()
     return 0 if outcome["valid"] else 1
 
 
@@ -247,10 +313,12 @@ def main(argv=None):
     try:
         code = serve(parse(argv))
     except SystemExit as stop:
-        code = stop.code if isinstance(stop.code, int) else (0 if stop.code is None else 1)
+        code = (
+            stop.code if isinstance(stop.code, int) else (0 if stop.code is None else 1)
+        )
         if stop.code is not None and not isinstance(stop.code, int):
             print(stop.code, file=sys.stderr)
-    except BaseException:
+    except BaseException:  # noqa: BLE001 - this process must exit via os._exit after Isaac starts
         traceback.print_exc()
         code = 2
     sys.stdout.flush()

@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import os
 from pathlib import Path, PurePosixPath
 
 HERE = Path(__file__).resolve().parent
@@ -12,7 +13,11 @@ def read_json(path):
 
 
 def write_json(path, data):
-    Path(path).write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
+    Path(path).write_text(
+        json.dumps(data, indent=2, ensure_ascii=False) + "\n",
+        encoding="utf-8",
+        newline="\n",
+    )
 
 
 def sha256(path):
@@ -25,7 +30,12 @@ def sha256(path):
 
 def contained(root, relative):
     """Resolve a portable manifest path without accepting traversal or external symlinks."""
-    if not isinstance(relative, str) or not relative or "\\" in relative or ":" in relative:
+    if (
+        not isinstance(relative, str)
+        or not relative
+        or "\\" in relative
+        or ":" in relative
+    ):
         raise ValueError(f"invalid relative path: {relative!r}")
     p = PurePosixPath(relative)
     if p.is_absolute() or ".." in p.parts:
@@ -48,3 +58,19 @@ def pins():
 
 def evaluator_inventory():
     return read_json(HERE / "evaluator-files.json")
+
+
+def public_mount_modes(stage, *, scripts=False):
+    """Allow simulator UID 1234 to read the new public export across a bind mount."""
+    if os.name != "posix":
+        return
+    # mkdtemp creates mode 0700. Normalize only newly staged public inputs,
+    # including files created under a restrictive umask. Never touch the parent.
+    for folder, dirs, files in os.walk(stage, topdown=False):
+        root = Path(folder)
+        for name in dirs + files:
+            if (root / name).is_symlink():
+                raise ValueError("unexpected symlink in staged public inputs")
+        for name in files:
+            (root / name).chmod(0o755 if scripts and name.endswith(".sh") else 0o644)
+        root.chmod(0o755)

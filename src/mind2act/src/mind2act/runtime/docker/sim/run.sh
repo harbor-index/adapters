@@ -54,7 +54,8 @@ mkdir -p "$logs" "$output"
 args=(--backend "$backend"
       --output "$output" --host "$host" --port "$port")
 if [[ "$backend" == "isaac" ]]; then
-  args+=(--backend-config "{\"spec\": \"$M2A_SPEC\", \"asset_root\": \"$M2A_ASSET_ROOT\"}")
+  backend_config=$("$python_bin" -c 'import json, sys; print(json.dumps({"spec": sys.argv[1], "asset_root": sys.argv[2]}))' "$M2A_SPEC" "$M2A_ASSET_ROOT")
+  args+=(--backend-config "$backend_config")
 fi
 if [[ "${M2A_ALLOW_JOINTS:-0}" == 1 ]]; then
   args+=(--allow-joints)

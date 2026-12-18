@@ -4,6 +4,7 @@ A rejected request never reaches the simulator and never spends simulated time.
 A joint row has 14 numbers: six for the left arm, left gripper, six for the right arm,
 and right gripper.
 """
+
 import json
 import math
 
@@ -50,9 +51,24 @@ def pose7_to_matrix(pose7):
     if norm > 0.0:
         w, qx, qy, qz = w / norm, qx / norm, qy / norm, qz / norm
     return [
-        [1.0 - 2.0 * (qy * qy + qz * qz), 2.0 * (qx * qy - qz * w), 2.0 * (qx * qz + qy * w), x],
-        [2.0 * (qx * qy + qz * w), 1.0 - 2.0 * (qx * qx + qz * qz), 2.0 * (qy * qz - qx * w), y],
-        [2.0 * (qx * qz - qy * w), 2.0 * (qy * qz + qx * w), 1.0 - 2.0 * (qx * qx + qy * qy), z],
+        [
+            1.0 - 2.0 * (qy * qy + qz * qz),
+            2.0 * (qx * qy - qz * w),
+            2.0 * (qx * qz + qy * w),
+            x,
+        ],
+        [
+            2.0 * (qx * qy + qz * w),
+            1.0 - 2.0 * (qx * qx + qz * qz),
+            2.0 * (qy * qz - qx * w),
+            y,
+        ],
+        [
+            2.0 * (qx * qz - qy * w),
+            2.0 * (qy * qz + qx * w),
+            1.0 - 2.0 * (qx * qx + qy * qy),
+            z,
+        ],
         [0.0, 0.0, 0.0, 1.0],
     ]
 
@@ -69,7 +85,9 @@ def invert_se3(matrix):
     """Invert a rigid 4x4 SE(3) transform."""
     rot_t = [[matrix[c][r] for c in range(3)] for r in range(3)]
     tx, ty, tz = matrix[0][3], matrix[1][3], matrix[2][3]
-    inv_t = [-(rot_t[r][0] * tx + rot_t[r][1] * ty + rot_t[r][2] * tz) for r in range(3)]
+    inv_t = [
+        -(rot_t[r][0] * tx + rot_t[r][1] * ty + rot_t[r][2] * tz) for r in range(3)
+    ]
     return [
         [*rot_t[0], inv_t[0]],
         [*rot_t[1], inv_t[1]],
@@ -80,10 +98,7 @@ def invert_se3(matrix):
 
 def cam2world_gl_to_cv(cam2world_gl):
     """Convert an OpenGL/USD camera-to-world 4x4 matrix to OpenCV camera axes."""
-    return [
-        [row[0], -row[1], -row[2], row[3]]
-        for row in cam2world_gl
-    ]
+    return [[row[0], -row[1], -row[2], row[3]] for row in cam2world_gl]
 
 
 def extrinsic_cv_from_cam2world_gl(cam2world_gl):
@@ -105,7 +120,11 @@ def intrinsic_matrix(
     h = float(height)
     fl = float(focal_length)
     h_ap = float(horizontal_aperture)
-    v_ap = float(vertical_aperture) if vertical_aperture and vertical_aperture > 0.0 else h_ap * (h / w)
+    v_ap = (
+        float(vertical_aperture)
+        if vertical_aperture and vertical_aperture > 0.0
+        else h_ap * (h / w)
+    )
     fx = w * fl / h_ap
     fy = h * fl / v_ap
     cx = w * (0.5 + float(horizontal_offset) / h_ap)
@@ -187,7 +206,9 @@ def parse_body(raw):
     if deepest > MAX_DEPTH:
         raise BadRequest("body is nested too deeply")
     try:
-        value = json.loads(text, object_pairs_hook=_no_duplicates, parse_constant=_no_constant)
+        value = json.loads(
+            text, object_pairs_hook=_no_duplicates, parse_constant=_no_constant
+        )
     except BadRequest:
         raise
     except ValueError:
@@ -220,44 +241,77 @@ def _validate_arm(body):
 
 def _parse_arm_positions(arm, positions):
     expected = 12 if arm == "both" else ARM_JOINTS
-    if not isinstance(positions, list) or not 1 <= len(positions) <= MAX_TRAJECTORY_ROWS:
+    if (
+        not isinstance(positions, list)
+        or not 1 <= len(positions) <= MAX_TRAJECTORY_ROWS
+    ):
         raise BadRequest(f"positions must be a list of 1 to {MAX_TRAJECTORY_ROWS} rows")
     parsed = []
     for row_index, wp in enumerate(positions):
         if not isinstance(wp, list) or len(wp) != expected:
-            raise BadRequest(f"positions[{row_index}] must be a list of {expected} numbers")
-        parsed.append([number(v, f"positions[{row_index}][{i}]", *JOINT_BOUNDS) for i, v in enumerate(wp)])
+            raise BadRequest(
+                f"positions[{row_index}] must be a list of {expected} numbers"
+            )
+        parsed.append(
+            [
+                number(v, f"positions[{row_index}][{i}]", *JOINT_BOUNDS)
+                for i, v in enumerate(wp)
+            ]
+        )
     return parsed
 
 
 def _parse_grippers(arm, raw_g, row_count):
     if arm == "both":
-        if isinstance(raw_g, list) and len(raw_g) == 2 and all(type(v) in (int, float) for v in raw_g):
+        if (
+            isinstance(raw_g, list)
+            and len(raw_g) == 2
+            and all(type(v) in (int, float) for v in raw_g)
+        ):
             if row_count is None:
-                raise BadRequest("constant gripper requires 'positions' to determine row count")
-            pair = (number(raw_g[0], "gripper[0]", 0.0, 1.0), number(raw_g[1], "gripper[1]", 0.0, 1.0))
+                raise BadRequest(
+                    "constant gripper requires 'positions' to determine row count"
+                )
+            pair = (
+                number(raw_g[0], "gripper[0]", 0.0, 1.0),
+                number(raw_g[1], "gripper[1]", 0.0, 1.0),
+            )
             return [pair] * row_count
         if not isinstance(raw_g, list) or not 1 <= len(raw_g) <= MAX_TRAJECTORY_ROWS:
-            raise BadRequest(f"gripper must be [left, right] or 1 to {MAX_TRAJECTORY_ROWS} [left, right] rows")
+            raise BadRequest(
+                f"gripper must be [left, right] or 1 to {MAX_TRAJECTORY_ROWS} [left, right] rows"
+            )
         if row_count is not None and len(raw_g) != row_count:
-            raise BadRequest(f"gripper row count ({len(raw_g)}) must match positions ({row_count})")
+            raise BadRequest(
+                f"gripper row count ({len(raw_g)}) must match positions ({row_count})"
+            )
         pairs = []
         for idx, item in enumerate(raw_g):
             if not isinstance(item, list) or len(item) != 2:
-                raise BadRequest(f"gripper[{idx}] must be a list of 2 numbers for arm='both'")
-            pairs.append((
-                number(item[0], f"gripper[{idx}][0]", 0.0, 1.0),
-                number(item[1], f"gripper[{idx}][1]", 0.0, 1.0),
-            ))
+                raise BadRequest(
+                    f"gripper[{idx}] must be a list of 2 numbers for arm='both'"
+                )
+            pairs.append(
+                (
+                    number(item[0], f"gripper[{idx}][0]", 0.0, 1.0),
+                    number(item[1], f"gripper[{idx}][1]", 0.0, 1.0),
+                )
+            )
         return pairs
     if type(raw_g) in (int, float):
         if row_count is None:
-            raise BadRequest("constant gripper requires 'positions' to determine row count")
+            raise BadRequest(
+                "constant gripper requires 'positions' to determine row count"
+            )
         return [number(raw_g, "gripper", 0.0, 1.0)] * row_count
     if not isinstance(raw_g, list) or not 1 <= len(raw_g) <= MAX_TRAJECTORY_ROWS:
-        raise BadRequest(f"gripper must be a number or 1 to {MAX_TRAJECTORY_ROWS} numbers")
+        raise BadRequest(
+            f"gripper must be a number or 1 to {MAX_TRAJECTORY_ROWS} numbers"
+        )
     if row_count is not None and len(raw_g) != row_count:
-        raise BadRequest(f"gripper row count ({len(raw_g)}) must match positions ({row_count})")
+        raise BadRequest(
+            f"gripper row count ({len(raw_g)}) must match positions ({row_count})"
+        )
     return [number(v, f"gripper[{idx}]", 0.0, 1.0) for idx, v in enumerate(raw_g)]
 
 
@@ -271,15 +325,22 @@ def expand_trajectory_rows(body, state, held_targets):
     if "positions" not in body and "gripper" not in body:
         raise BadRequest("trajectory must include 'positions' or 'gripper'")
     arm = _validate_arm(body)
-    pos_rows = _parse_arm_positions(arm, body["positions"]) if "positions" in body else None
+    pos_rows = (
+        _parse_arm_positions(arm, body["positions"]) if "positions" in body else None
+    )
     row_count = len(pos_rows) if pos_rows is not None else None
-    grip_rows = _parse_grippers(arm, body["gripper"], row_count) if "gripper" in body else None
+    grip_rows = (
+        _parse_grippers(arm, body["gripper"], row_count) if "gripper" in body else None
+    )
     steps = len(pos_rows) if pos_rows is not None else len(grip_rows)
 
     base = (
         list(held_targets)
         if held_targets is not None
-        else list(state["left_arm"]) + [state["left_gripper"]] + list(state["right_arm"]) + [state["right_gripper"]]
+        else list(state["left_arm"])
+        + [state["left_gripper"]]
+        + list(state["right_arm"])
+        + [state["right_gripper"]]
     )
     offset = 0 if arm == "left" else 7
     rows = []
@@ -306,7 +367,9 @@ def expand_trajectory_rows(body, state, held_targets):
 def check_joints(body, *, allow_joints):
     """Validate POST /robot/joints (demonstration replay only, gated by --allow-joints)."""
     if not allow_joints:
-        raise BadRequest("joints endpoint is disabled; start server with --allow-joints")
+        raise BadRequest(
+            "joints endpoint is disabled; start server with --allow-joints"
+        )
     if set(body) != {"rows"}:
         raise BadRequest("joints request must have exactly this field: rows")
     rows = body["rows"]
@@ -316,8 +379,14 @@ def check_joints(body, *, allow_joints):
     for index, row in enumerate(rows):
         if not isinstance(row, list) or len(row) != ROW:
             raise BadRequest(f"rows[{index}] must have {ROW} numbers")
-        checked.append([
-            number(value, f"rows[{index}][{i}]", *((0.0, 1.0) if i in GRIPPERS else JOINT_BOUNDS))
-            for i, value in enumerate(row)
-        ])
+        checked.append(
+            [
+                number(
+                    value,
+                    f"rows[{index}][{i}]",
+                    *((0.0, 1.0) if i in GRIPPERS else JOINT_BOUNDS),
+                )
+                for i, value in enumerate(row)
+            ]
+        )
     return checked

@@ -4,9 +4,10 @@ Follows mind2act_eval.internal._worker up to run_episode, minus its command line
 policy adapter, parent process, and sealing. Everything that defines the benchmark
 (assets, scene, robot, physics, scoring) comes from the installed official package.
 """
+
 import os
-from pathlib import Path
 import sys
+from pathlib import Path
 from types import SimpleNamespace
 
 from mind2act_eval import internal
@@ -42,7 +43,9 @@ def _prim_pose7(stage, path):
     prim = stage.GetPrimAtPath(path)
     if not prim or not prim.IsValid():
         return list(IDENTITY_POSE)
-    pose = Gf.Transform(UsdGeom.XformCache(Usd.TimeCode.Default()).GetLocalToWorldTransform(prim))
+    pose = Gf.Transform(
+        UsdGeom.XformCache(Usd.TimeCode.Default()).GetLocalToWorldTransform(prim)
+    )
     position = pose.GetTranslation()
     rotation = pose.GetRotation().GetQuat()
     return [
@@ -83,12 +86,14 @@ def _camera_intrinsic_cv(stage, path, resolution):
 class IsaacBackend:
     """Zero-cuRobo Isaac Sim backend exposing live poses and camera calibration."""
 
-    public = {"robot": "Two ARX X5 arms, six joints and one parallel gripper each."}
-
     def __init__(self, *, spec, asset_root):
         """Read the official layout spec and fix the simulated-time budget."""
         self.spec = internal.read_spec(spec)
-        self.public = {**self.public, "task_id": self.spec.task_id, "difficulty": self.spec.difficulty}
+        self.public = {
+            "robot": "Two ARX X5 arms, six joints and one parallel gripper each.",
+            "task_id": self.spec.task_id,
+            "difficulty": self.spec.difficulty,
+        }
         self.inputs = SimpleNamespace(
             spec=str(Path(spec).resolve()),
             asset_root=str(Path(asset_root).resolve()),
@@ -104,7 +109,10 @@ class IsaacBackend:
             empty = {"left": list(IDENTITY_POSE), "right": list(IDENTITY_POSE)}
             return empty, dict(empty)
         base = {arm: _prim_pose7(stage, root) for arm, root in ROBOT_ROOTS.items()}
-        ee = {arm: _prim_pose7(stage, root + FLANGE_SUFFIX) for arm, root in ROBOT_ROOTS.items()}
+        ee = {
+            arm: _prim_pose7(stage, root + FLANGE_SUFFIX)
+            for arm, root in ROBOT_ROOTS.items()
+        }
         return base, ee
 
     def camera_calibration(self, _obs=None):
@@ -130,8 +138,12 @@ class IsaacBackend:
             }
             if name in WRIST_ARMS:
                 arm = WRIST_ARMS[name]
-                world_t_link = pose7_to_matrix(_prim_pose7(stage, ROBOT_ROOTS[arm] + FLANGE_SUFFIX))
-                link_t_cam_cv = matmul4(invert_se3(world_t_link), cam2world_gl_to_cv(cam2world_gl))
+                world_t_link = pose7_to_matrix(
+                    _prim_pose7(stage, ROBOT_ROOTS[arm] + FLANGE_SUFFIX)
+                )
+                link_t_cam_cv = matmul4(
+                    invert_se3(world_t_link), cam2world_gl_to_cv(cam2world_gl)
+                )
                 entry["mount"] = {
                     "type": "link",
                     "arm": arm,
@@ -149,7 +161,10 @@ class IsaacBackend:
         from mind2act_eval.runner import write_json
         from mind2act_eval.runtime_release import validate_release_inputs
         from mind2act_eval.sim import IsaacSimulator
-        from mind2act_eval.sim.material_closure import configure_mdl_search, verify_native_mdl_search
+        from mind2act_eval.sim.material_closure import (
+            configure_mdl_search,
+            verify_native_mdl_search,
+        )
         from mind2act_eval.sim.station_deployment import prepare_open_station
         from mind2act_eval.tasks.catalog import load_task
 
@@ -168,7 +183,9 @@ class IsaacBackend:
         if spec.variation.mode == "random":
             from mind2act_eval.variations import configure_material_search
 
-            materials = configure_material_search(spec, assets, material_ids) or materials
+            materials = (
+                configure_material_search(spec, assets, material_ids) or materials
+            )
 
         argv, sys.argv = sys.argv, sys.argv[:1]
         try:
@@ -184,7 +201,9 @@ class IsaacBackend:
             sys.argv = argv
         self._sim = sim
         if materials is not None:
-            write_json(output / "material-resolver.json", verify_native_mdl_search(materials))
+            write_json(
+                output / "material-resolver.json", verify_native_mdl_search(materials)
+            )
         robot = X5Robot(
             rgb_reader=sim.rgb,
             usd_path=x5_path,

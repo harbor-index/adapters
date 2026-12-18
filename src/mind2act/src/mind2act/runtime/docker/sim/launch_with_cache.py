@@ -1,7 +1,8 @@
 """Acquire the official shared Kit cache lease when M2A_CACHE_ROOT is set, then exec the command."""
+
 import os
-from pathlib import Path
 import sys
+from pathlib import Path
 
 
 def exec_with_cache(output_dir, command):

@@ -3,36 +3,45 @@
 import argparse
 import json
 import os
-from pathlib import Path
 import shutil
 import subprocess
 import tarfile
 import tempfile
 import urllib.request
 import zipfile
+from pathlib import Path
 
-from .common import HERE, contained, pins, read_json, sha256, verify_file, write_json
+from .common import (
+    HERE,
+    contained,
+    pins,
+    public_mount_modes,
+    read_json,
+    sha256,
+    verify_file,
+    write_json,
+)
 from .oracles import export_bundle, install_archive
 from .specs import materialize_specs
 
 
-def download(url, target):
+def cached_download(url, target, digest):
     target = Path(target)
+    if target.is_file() and sha256(target) == digest:
+        return
     target.parent.mkdir(parents=True, exist_ok=True)
-    temporary = target.with_suffix(target.suffix + ".part")
+    fd, name = tempfile.mkstemp(dir=target.parent, suffix=".part")
+    temporary = Path(name)
     try:
-        with urllib.request.urlopen(url, timeout=120) as response, temporary.open("wb") as stream:
+        with (
+            os.fdopen(fd, "wb") as stream,
+            urllib.request.urlopen(url, timeout=120) as response,
+        ):
             shutil.copyfileobj(response, stream)
+        verify_file(temporary, digest)
         temporary.replace(target)
     finally:
         temporary.unlink(missing_ok=True)
-
-
-def cached_download(url, target, digest):
-    if target.is_file() and sha256(target) == digest:
-        return
-    download(url, target)
-    verify_file(target, digest)
 
 
 def fetch(args):
@@ -53,7 +62,11 @@ def fetch(args):
     revision = f"{source['revision']}/{source['release']}"
     base = f"{hub}/{source['repo']}"
     for name in ("SHA256SUMS", "INSTANCE-MAP.json"):
-        cached_download(f"{base}/raw/{revision}/{name}", root / name, source["metadata_sha256"][name])
+        cached_download(
+            f"{base}/raw/{revision}/{name}",
+            root / name,
+            source["metadata_sha256"][name],
+        )
     sums = checksum_table(root)
     verify_file(root / "INSTANCE-MAP.json", sums["INSTANCE-MAP.json"])
     catalog = read_json(args.catalog or HERE / "catalog.json")
@@ -62,27 +75,63 @@ def fetch(args):
     for name in archives:
         target = contained(root / "archives", name)
         if args.archives:
-            if not target.is_file() or sha256(target) != sums["archives/" + name]:
-                download(f"{base}/resolve/{revision}/archives/{name}?download=true", target)
-            verify_file(target, sums["archives/" + name])
-    write_json(root / "DOWNLOAD-RECEIPT.json", {"repo": source["repo"], "revision": source["revision"],
-               "release": source["release"], "metadata_sha256": sha256(root / "INSTANCE-MAP.json"),
-               "archives": archives, "archives_downloaded": args.archives})
-    print(json.dumps({"selected": len(selected), "required_archives": archives, "downloaded": args.archives}, indent=2))
+            cached_download(
+                f"{base}/resolve/{revision}/archives/{name}?download=true",
+                target,
+                sums["archives/" + name],
+            )
+    write_json(
+        root / "DOWNLOAD-RECEIPT.json",
+        {
+            "repo": source["repo"],
+            "revision": source["revision"],
+            "release": source["release"],
+            "metadata_sha256": sha256(root / "INSTANCE-MAP.json"),
+            "archives": archives,
+            "archives_downloaded": args.archives,
+        },
+    )
+    print(
+        json.dumps(
+            {
+                "selected": len(selected),
+                "required_archives": archives,
+                "downloaded": args.archives,
+            },
+            indent=2,
+        )
+    )
 
 
 def checksum_table(release):
-    return {name.lstrip("*").strip(): digest for digest, name in
-            (line.split(maxsplit=1) for line in (release / "SHA256SUMS").read_text().splitlines() if line.strip())}
+    return {
+        name.lstrip("*").strip(): digest
+        for digest, name in (
+            line.split(maxsplit=1)
+            for line in (release / "SHA256SUMS").read_text().splitlines()
+            if line.strip()
+        )
+    }
 
 
 def selected_records(index, catalog):
     records = []
     for entry in catalog["entries"]:
-        matches = [r for r in index if r.get("task") == entry["task"] and r.get("difficulty") == entry["difficulty"]
-                   and r.get("instance_id") == entry["instance_id"] and r.get("split") == "train"]
-        if len(matches) != 1 or matches[0].get("spec_file_sha256") != entry["spec_sha256"]:
-            raise ValueError(f"pinned public assets do not match selected instance {entry['cell']}; do not substitute")
+        matches = [
+            r
+            for r in index
+            if r.get("task") == entry["task"]
+            and r.get("difficulty") == entry["difficulty"]
+            and r.get("instance_id") == entry["instance_id"]
+            and r.get("split") == "train"
+        ]
+        if (
+            len(matches) != 1
+            or matches[0].get("spec_file_sha256") != entry["spec_sha256"]
+        ):
+            raise ValueError(
+                f"pinned public assets do not match selected instance {entry['cell']}; do not substitute"
+            )
         records.append(matches[0])
     return records
 
@@ -103,27 +152,13 @@ def extract_archive(path, output):
                 if member.islnk():
                     contained(output, member.linkname)
                 elif not (member.isfile() or member.isdir()):
-                    raise ValueError("public asset archive contains a symlink or special file")
+                    raise ValueError(
+                        "public asset archive contains a symlink or special file"
+                    )
             archive.extractall(output, filter="data")
     finally:
         if intermediate:
             intermediate.unlink(missing_ok=True)
-
-
-def _public_mount_modes(stage):
-    """Allow simulator UID 1234 to read the new public export across a bind mount."""
-    if os.name != "posix":
-        return
-    # mkdtemp creates mode 0700. Normalize only newly staged public inputs,
-    # including files created under a restrictive umask. Never touch the parent.
-    for folder, dirs, files in os.walk(stage, topdown=False):
-        root = Path(folder)
-        for name in dirs + files:
-            if (root / name).is_symlink():
-                raise ValueError("unexpected symlink in staged public inputs")
-        for name in files:
-            (root / name).chmod(0o644)
-        root.chmod(0o755)
 
 
 def prepare_data(args):
@@ -148,7 +183,11 @@ def prepare_data(args):
         for name in archives:
             extract_archive(contained(release / "archives", name), stage)
         with zipfile.ZipFile(wheel) as archive:
-            members = [n for n in archive.namelist() if n.startswith("mind2act_eval/") and not n.endswith("/")]
+            members = [
+                n
+                for n in archive.namelist()
+                if n.startswith("mind2act_eval/") and not n.endswith("/")
+            ]
             if not members:
                 raise ValueError("official wheel contains no mind2act_eval package")
             for name in members:
@@ -164,12 +203,21 @@ def prepare_data(args):
                     raise ValueError("public archive missing a referenced asset")
         records = materialize_specs(stage, records)
         write_json(stage / "INSTANCE-MAP.json", records)
-        write_json(stage / "PUBLIC-SOURCES.json", {
-            "wheel_sha256": sha256(wheel), "evaluator": pins()["evaluator"], "assets": pins()["assets"],
-            "archive_sha256": {name: sums["archives/" + name] for name in archives},
-            "evaluator_files": {p.relative_to(stage).as_posix(): sha256(p) for p in (stage / "code").rglob("*") if p.is_file()},
-        })
-        _public_mount_modes(stage)
+        write_json(
+            stage / "PUBLIC-SOURCES.json",
+            {
+                "wheel_sha256": sha256(wheel),
+                "evaluator": pins()["evaluator"],
+                "assets": pins()["assets"],
+                "archive_sha256": {name: sums["archives/" + name] for name in archives},
+                "evaluator_files": {
+                    p.relative_to(stage).as_posix(): sha256(p)
+                    for p in (stage / "code").rglob("*")
+                    if p.is_file()
+                },
+            },
+        )
+        public_mount_modes(stage)
         stage.rename(output)
     finally:
         if stage.exists():
@@ -187,14 +235,23 @@ def specs(args):
     temporary = index.with_suffix(".json.pending")
     write_json(temporary, records)
     temporary.replace(index)
-    print(json.dumps({"instances": len(records), "runtime_specs": sum("runtime_spec" in r for r in records)}))
+    print(
+        json.dumps(
+            {
+                "instances": len(records),
+                "runtime_specs": sum("runtime_spec" in r for r in records),
+            }
+        )
+    )
 
 
 def runtime(args):
     """Copy the packaged, content-addressed HTTP build context into a new directory."""
     output = Path(args.output_dir).resolve()
     if output.exists():
-        raise FileExistsError("runtime destination already exists, choose a fresh directory")
+        raise FileExistsError(
+            "runtime destination already exists, choose a fresh directory"
+        )
     output.parent.mkdir(parents=True, exist_ok=True)
     source = pins()["http_runtime"]
     stage = Path(tempfile.mkdtemp(prefix=".runtime-stage-", dir=output.parent))
@@ -206,11 +263,15 @@ def runtime(args):
             shutil.copyfile(src, dest)
             verify_file(dest, digest)
             dest.chmod(0o755 if name.endswith(".sh") else 0o644)
-        verify_file(stage / "docker/client/requirements.lock", pins()["client_requirements_sha256"])
+        verify_file(
+            stage / "docker/client/requirements.lock",
+            pins()["client_requirements_sha256"],
+        )
         template = stage / "harbor/template/instruction.md"
         template.parent.mkdir(parents=True)
         shutil.copyfile(HERE / "task-template/instruction.md", template)
         verify_file(template, source["instruction_sha256"])
+        public_mount_modes(stage, scripts=True)
         stage.rename(output)
     finally:
         if stage.exists():
@@ -224,16 +285,35 @@ def host(args):
         raise ValueError("expected a prepared public data package")
     if not args.gpu.isdecimal():
         raise ValueError("GPU must be a single non-negative host index")
-    text = "\n".join([
-        "services:", "  simulator:", "    shm_size: 4gb", "    environment:",
-        '      M2A_ALLOW_JOINTS: "1"' if args.oracle else '      M2A_ALLOW_JOINTS: "0"',
-        '      M2A_PHYSICS_TICKS: ""', "    deploy:", "      resources:",
-        "        reservations:", "          devices:", "            - driver: nvidia",
-        "              device_ids: [" + json.dumps(args.gpu) + "]", "              capabilities: [gpu]",
-        "    volumes:", "      - type: bind", "        source: " + json.dumps(str(package)),
-        "        target: /data", "        read_only: true", "",
-        "networks:", "  default:", "    internal: true", "",
-    ])
+    text = "\n".join(
+        [
+            "services:",
+            "  simulator:",
+            "    shm_size: 4gb",
+            "    environment:",
+            '      M2A_ALLOW_JOINTS: "1"'
+            if args.oracle
+            else '      M2A_ALLOW_JOINTS: "0"',
+            '      M2A_PHYSICS_TICKS: ""',
+            "    deploy:",
+            "      resources:",
+            "        reservations:",
+            "          devices:",
+            "            - driver: nvidia",
+            "              device_ids: [" + json.dumps(args.gpu) + "]",
+            "              capabilities: [gpu]",
+            "    volumes:",
+            "      - type: bind",
+            "        source: " + json.dumps(str(package)),
+            "        target: /data",
+            "        read_only: true",
+            "",
+            "networks:",
+            "  default:",
+            "    internal: true",
+            "",
+        ]
+    )
     output = Path(args.output_file)
     if output.exists():
         raise FileExistsError("host configuration already exists")
@@ -245,57 +325,119 @@ def host(args):
 def job(args):
     dataset = Path(args.dataset).resolve(strict=True)
     host_config = Path(args.host_config).resolve(strict=True)
-    expected = 'M2A_ALLOW_JOINTS: "1"' if args.agent == "oracle" else 'M2A_ALLOW_JOINTS: "0"'
-    if expected not in {line.strip() for line in host_config.read_text(encoding="utf-8").splitlines()}:
-        raise ValueError("use the matching host overlay: --oracle for oracle, default for nop")
+    expected = (
+        'M2A_ALLOW_JOINTS: "1"' if args.agent == "oracle" else 'M2A_ALLOW_JOINTS: "0"'
+    )
+    if expected not in {
+        line.strip() for line in host_config.read_text(encoding="utf-8").splitlines()
+    }:
+        raise ValueError(
+            "use the matching host overlay: --oracle for oracle, default for nop"
+        )
     output = Path(args.output_file)
     if output.exists():
         raise FileExistsError("job configuration already exists")
-    text = "\n".join([
-        "datasets:", "  - path: " + json.dumps(str(dataset)), "agents:", "  - name: " + args.agent,
-        "environment:", "  type: docker", "  delete: true", "  extra_docker_compose:",
-        "    - " + json.dumps(str(host_config)), "orchestrator:", "  type: local",
-        "  n_concurrent_trials: 1", "n_attempts: 1", "",
-    ])
+    text = "\n".join(
+        [
+            "schema_version: 2",
+            "datasets:",
+            "  - path: " + json.dumps(str(dataset)),
+            "agents:",
+            "  - name: " + args.agent,
+            "environment:",
+            "  type: docker",
+            "  delete: true",
+            "  extra_docker_compose:",
+            "    - " + json.dumps(str(host_config)),
+            "n_concurrent_trials: 1",
+            "n_samples: 1",
+            "retry:",
+            "  max_retries: 0",
+            "",
+        ]
+    )
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(text, encoding="utf-8", newline="\n")
     print(output)
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="Prepare public Mind2Act sources; no parity or publishing.")
+    parser = argparse.ArgumentParser(
+        description="Prepare public Mind2Act sources; no parity or publishing."
+    )
     commands = parser.add_subparsers(dest="command", required=True)
-    p = commands.add_parser("fetch", help="fetch public release metadata and optionally selected scene archives")
+    p = commands.add_parser(
+        "fetch",
+        help="fetch public release metadata and optionally selected scene archives",
+    )
     p.add_argument("--output-dir", required=True)
-    p.add_argument("--hf-endpoint", choices=["https://huggingface.co", "https://hf-mirror.com"], default="https://huggingface.co")
+    p.add_argument(
+        "--hf-endpoint",
+        choices=["https://huggingface.co", "https://hf-mirror.com"],
+        default="https://huggingface.co",
+    )
     p.add_argument("--catalog")
     mode = p.add_mutually_exclusive_group()
-    mode.add_argument("--archives", action="store_true", help="include selected training scene archives")
-    mode.add_argument("--oracles-only", action="store_true", help="verify just the fixed replay bundle")
+    mode.add_argument(
+        "--archives",
+        action="store_true",
+        help="include selected training scene archives",
+    )
+    mode.add_argument(
+        "--oracles-only",
+        action="store_true",
+        help="verify just the fixed replay bundle",
+    )
     p.set_defaults(func=fetch)
-    p = commands.add_parser("data", help="verify and assemble public assets and the evaluator wheel")
+    p = commands.add_parser(
+        "data", help="verify and assemble public assets and the evaluator wheel"
+    )
     p.add_argument("--release-dir", required=True)
     p.add_argument("--wheel", required=True)
     p.add_argument("--output-dir", required=True)
     p.add_argument("--catalog")
     p.set_defaults(func=prepare_data)
-    p = commands.add_parser("oracles", help="rebuild the fixed rows from the 90 exported tasks, without training media")
-    p.add_argument("--dataset", required=True, help="full 90-task directory containing solution files")
+    p = commands.add_parser(
+        "oracles",
+        help="rebuild the fixed rows from the 90 exported tasks, without training media",
+    )
+    p.add_argument(
+        "--dataset",
+        required=True,
+        help="full 90-task directory containing solution files",
+    )
     p.add_argument("--output-dir", required=True)
-    p.set_defaults(func=lambda args: export_bundle(Path(args.dataset), Path(args.output_dir)))
-    p = commands.add_parser("specs", help="materialize pinned runtime version labels while preserving public source specs")
+    p.set_defaults(
+        func=lambda args: export_bundle(Path(args.dataset), Path(args.output_dir))
+    )
+    p = commands.add_parser(
+        "specs",
+        help="materialize pinned runtime version labels while preserving public source specs",
+    )
     p.add_argument("--package", required=True)
     p.set_defaults(func=specs)
-    p = commands.add_parser("runtime", help="materialize the bundled HTTP simulator and SDK")
+    p = commands.add_parser(
+        "runtime", help="materialize the bundled HTTP simulator and SDK"
+    )
     p.add_argument("--output-dir", required=True)
     p.set_defaults(func=runtime)
-    p = commands.add_parser("host", help="write a host-local GPU/data mount file, outside the release package")
+    p = commands.add_parser(
+        "host",
+        help="write a host-local GPU/data mount file, outside the release package",
+    )
     p.add_argument("--package", required=True)
     p.add_argument("--gpu", required=True)
     p.add_argument("--output-file", required=True)
-    p.add_argument("--oracle", action="store_true", help="enable the joint replay route only for the oracle")
+    p.add_argument(
+        "--oracle",
+        action="store_true",
+        help="enable the joint replay route only for the oracle",
+    )
     p.set_defaults(func=host)
-    p = commands.add_parser("job", help="write a host-local verification job with concrete dataset/config paths")
+    p = commands.add_parser(
+        "job",
+        help="write a host-local verification job with concrete dataset/config paths",
+    )
     p.add_argument("--dataset", required=True)
     p.add_argument("--host-config", required=True)
     p.add_argument("--output-file", required=True)
@@ -304,7 +446,13 @@ def main(argv=None):
     args = parser.parse_args(argv)
     try:
         args.func(args)
-    except (ValueError, OSError, KeyError, zipfile.BadZipFile, subprocess.CalledProcessError) as exc:
+    except (
+        ValueError,
+        OSError,
+        KeyError,
+        zipfile.BadZipFile,
+        subprocess.CalledProcessError,
+    ) as exc:
         parser.exit(2, f"mind2act-prepare: {exc}\n")
     return 0
 

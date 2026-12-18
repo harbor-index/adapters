@@ -4,9 +4,10 @@ run_episode asks for one action at a time; the API delivers actions when the
 agent sends them. This queue joins the two. It knows nothing about prompts,
 models, tasks, scene truth or scores, and only ever sees 14D joint actions.
 """
-from collections import deque
+
 import threading
 import time
+from collections import deque
 
 from mind2act_eval.contracts import Action, PolicyStop
 
@@ -19,7 +20,10 @@ def action_from_row(row):
 
 def hold_rows(target, ticks):
     """Hold one target for an exact number of physics ticks."""
-    return [(target, min(TICKS_PER_ROW, ticks - start)) for start in range(0, ticks, TICKS_PER_ROW)]
+    return [
+        (target, min(TICKS_PER_ROW, ticks - start))
+        for start in range(0, ticks, TICKS_PER_ROW)
+    ]
 
 
 class ActionPort:
@@ -33,9 +37,21 @@ class ActionPort:
 
     score_at_stop = True
 
-    def __init__(self, *, stop_requested=lambda: False, idle_s=1800., wall_s=21600., clock=time.monotonic):
+    def __init__(
+        self,
+        *,
+        stop_requested=lambda: False,
+        idle_s=1800.0,
+        wall_s=21600.0,
+        clock=time.monotonic,
+    ):
         self.cv = threading.Condition()
-        self._stop_requested, self._idle_s, self._wall_s, self._clock = stop_requested, idle_s, wall_s, clock
+        self._stop_requested, self._idle_s, self._wall_s, self._clock = (
+            stop_requested,
+            idle_s,
+            wall_s,
+            clock,
+        )
         self._rows = deque()
         self._pending = None
         self.observation = None
@@ -91,8 +107,17 @@ class ActionPort:
             self.padded_idle_step = True
             self._rows.clear()
             held = self.observation
-            self._rows.append((Action(held.left_arm, held.right_arm, held.left_gripper, held.right_gripper),
-                               TICKS_PER_ROW))
+            self._rows.append(
+                (
+                    Action(
+                        held.left_arm,
+                        held.right_arm,
+                        held.left_gripper,
+                        held.right_gripper,
+                    ),
+                    TICKS_PER_ROW,
+                )
+            )
             self.waiting = False
             self.cv.notify_all()
             return
@@ -126,7 +151,10 @@ class ActionPort:
                     self._check()
                     if now - self._started >= self._wall_s:
                         self._stop("wall_limit")
-                    if self._touched is not None and now - max(parked, self._touched) >= self._idle_s:
+                    if (
+                        self._touched is not None
+                        and now - max(parked, self._touched) >= self._idle_s
+                    ):
                         self._stop("idle_limit")
                     self.cv.wait(0.2)
             self._pending = self._rows.popleft()
@@ -147,7 +175,10 @@ class ActionPort:
             self.executed_ticks += ticks
 
     def result_metadata(self):
-        return {"bridge_protocol": "mind2act-server-v1", "stop_detail": self.stop_detail}
+        return {
+            "bridge_protocol": "mind2act-server-v1",
+            "stop_detail": self.stop_detail,
+        }
 
     def close(self):
         with self.cv:

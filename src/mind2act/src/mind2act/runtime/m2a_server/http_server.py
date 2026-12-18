@@ -8,17 +8,26 @@ GET  /robot/state
 POST /robot/trajectory
 POST /robot/joints  (only when --allow-joints is enabled)
 """
+
 import hmac
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from .protocol import BadRequest, CAMERAS, MAX_BODY, parse_body
+from .protocol import CAMERAS, MAX_BODY, BadRequest, parse_body
 from .service import Conflict
 
 
-def make_server(service, token, host, port, log=lambda text: None, journal=lambda kind, data: None,
-                *, bind_agent_ip=True):
+def make_server(
+    service,
+    token,
+    host,
+    port,
+    log=lambda text: None,
+    journal=lambda kind, data: None,
+    *,
+    bind_agent_ip=True,
+):
     """The HTTP server of one episode.
 
     One server, one episode, one agent: by default the first address to present the token claims it
@@ -55,22 +64,40 @@ def make_server(service, token, host, port, log=lambda text: None, journal=lambd
             self._send_bytes(code, raw, "application/json")
 
         def _error(self, code, kind, message, **extra):
-            self._send_json(code, {"ok": False, "error": kind, "message": message, **extra})
+            self._send_json(
+                code, {"ok": False, "error": kind, "message": message, **extra}
+            )
 
         def _reject(self, code, kind, message, **extra):
-            journal("rejected", {"path": self.path, "status": code, "error": kind,
-                                 "message": message[:200], "source": self.client_address[0]})
+            journal(
+                "rejected",
+                {
+                    "path": self.path,
+                    "status": code,
+                    "error": kind,
+                    "message": message[:200],
+                    "source": self.client_address[0],
+                },
+            )
             self._error(code, kind, message, **extra)
 
         def _run(self, handle, *, binary=False, raw_typed=False):
             if not slots.acquire(blocking=False):
                 return self._error(503, "overloaded", "too many open requests")
             try:
-                given = self.headers.get("Authorization", "").encode("latin-1", "replace")
+                given = self.headers.get("Authorization", "").encode(
+                    "latin-1", "replace"
+                )
                 if not hmac.compare_digest(given, expected):
                     return self._error(401, "unauthorized", "missing or wrong token")
-                if bind_agent_ip and agent.setdefault("address", self.client_address[0]) != self.client_address[0]:
-                    return self._reject(409, "taken", "this server already belongs to another agent")
+                if (
+                    bind_agent_ip
+                    and agent.setdefault("address", self.client_address[0])
+                    != self.client_address[0]
+                ):
+                    return self._reject(
+                        409, "taken", "this server already belongs to another agent"
+                    )
                 try:
                     reply = handle()
                 except BadRequest as error:
@@ -78,7 +105,7 @@ def make_server(service, token, host, port, log=lambda text: None, journal=lambd
                 except Conflict as error:
                     extra = {"done": True} if error.done else {}
                     return self._reject(409, error.code, str(error), **extra)
-                except Exception as error:
+                except Exception as error:  # noqa: BLE001 - never return server exception details over HTTP
                     log(f"internal error: {type(error).__name__}: {error}")
                     return self._error(500, "internal", "server error")
                 if raw_typed:
@@ -119,7 +146,10 @@ def make_server(service, token, host, port, log=lambda text: None, journal=lambd
             if self.headers.get("Transfer-Encoding"):
                 raise BadRequest("send Content-Length, not a chunked body")
             length = self.headers.get("Content-Length", "")
-            if not (length.isascii() and length.isdigit()) or not 0 < int(length) <= MAX_BODY:
+            if (
+                not (length.isascii() and length.isdigit())
+                or not 0 < int(length) <= MAX_BODY
+            ):
                 raise BadRequest(f"body must be 1 to {MAX_BODY} bytes")
             raw = self.rfile.read(int(length))
             if len(raw) != int(length):

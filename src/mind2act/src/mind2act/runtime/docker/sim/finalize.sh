@@ -1,10 +1,8 @@
 #!/usr/bin/env bash
-# agent 停了之后，Harbor 在仿真容器里执行它：让 server 收尾，等结果写完，再让 verifier 能读 /runs。
-#
-#   finalize.sh
-#
-# 退出码：0 这一局有结果；1 没有结果（server 已经没了，或者等满 300 秒）。
-# 默认路径就是容器里的；测试用 M2A_RUNS、M2A_LOG_DIR、M2A_FINALIZE_POLL_S 指到别处。
+# Harbor runs this after the agent exits. Ask the server to finish and expose
+# the collected /runs to the verifier. Exit 0 for a completed episode, 1 if the
+# server disappears or the wait expires (300 seconds by default).
+# M2A_RUNS, M2A_LOG_DIR and M2A_FINALIZE_POLL_S override container defaults.
 set -uo pipefail
 runs=${M2A_RUNS:-/runs}
 logs=${M2A_LOG_DIR:-/var/log/m2a}

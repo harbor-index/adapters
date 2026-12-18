@@ -16,6 +16,7 @@ host.yaml
 oracle-inputs/
 datasets/
 jobs/
+trials/
 *.h5
 *.hdf5
 *.zip
