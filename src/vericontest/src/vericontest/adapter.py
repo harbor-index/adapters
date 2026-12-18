@@ -217,7 +217,8 @@ class VeriContestAdapter:
             "memory_mb": str(MEMORY_MB_OVERRIDES.get(problem.problem_id, DEFAULT_MEMORY_MB)),
             "keywords": _toml_list(["vericontest", "verus", "rust", "formal-verification", "proof-generation"]),
             "tags": _toml_list(["proofgen", problem.family, *level_tags]),
-            "program": code_spec.rstrip("\n"),
+            # Verbatim, so a parity agent can rebuild upstream's exact prompt.
+            "program": code_spec,
         }
 
         shutil.copytree(TEMPLATE_DIR, task_dir)

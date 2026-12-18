@@ -33,7 +33,9 @@
         "parity_benchmark_size": 300,
         "parity_sampling_rate": 0.2982,
         "registry_benchmark_size": 1006,
-        "added_agents": [],
+        "added_agents": [
+          "vericontest-single-shot"
+        ],
         "parity_matching_agents": [],
         "parity_unmatching_agents": null,
         "parity_costs": null,

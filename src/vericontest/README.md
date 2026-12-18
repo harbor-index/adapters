@@ -63,6 +63,9 @@ src/vericontest/
     ├── __init__.py
     ├── adapter.py
     ├── main.py
+    ├── parity_agent.py           # Single-shot parity agent (upstream's ProofGen request)
+    ├── prompts/
+    │   └── spec_code2proof.md    # Upstream ProofGen prompt, vendored verbatim (SHA-256 checked)
     └── task-template/
         ├── task.toml
         ├── instruction.md
@@ -150,7 +153,12 @@ Flags:
 
 **Oracle:** all 1,006 reference proofs pass the task verifier. Each task's `tests/test.sh` was run on its `solution/verified.rs` inside the task environment (an Apptainer image built with the same steps as the Dockerfile), giving reward 1 on 1,006 of 1,006 tasks. A full oracle run through Harbor 0.28.0 (singularity environment on an HPC node without Docker) gave 1,000 of 1,006. Five of the six failures were container start-up errors of that local setup (two concurrent containers on the same port). The sixth, lc667, exceeded the 8 GB memory limit the tasks had at the time; it now requests 16 GB. A full Harbor oracle run with Docker or Daytona is pending.
 
-**Parity:** pending. The parity plan (agent, model, number of runs) will be agreed with the Harbor team before any run, as the adapter guide requires. It will run on the 300-task VeriContest Lite subset.
+**Parity:** pending. The plan below is a proposal to be agreed with the Harbor team before any run, as the adapter guide requires.
+
+- **Harbor-side agent:** `vericontest-single-shot` ([`parity_agent.py`](src/vericontest/parity_agent.py)), a custom agent that mirrors upstream's Model track (Scenario 2/3 of the adapter guide). It rebuilds upstream's exact ProofGen prompt from the task (the vendored `spec_code2proof.md`, SHA-256 checked, with the task's `code_spec.rs` substituted verbatim; for all 1,006 tasks the result is byte-identical to upstream's `build_prompt()`), sends one OpenAI-compatible Chat Completions request with upstream's parameters, retries transport errors up to 8 times without ever resampling a returned response, applies upstream's `extract_program(..., "first")`, and writes the result to `/workspace/solution.rs`. It logs the prompt's SHA-256 next to the request and raw response, for comparison with upstream's `prompt_sha256`.
+- **Original side:** rerun at commit `d1a02da7` (not the published 16/300), with the same endpoint, the same dated model ID, `--max-output-tokens 16384`, `--temperature 0` and thinking disabled through `--extra-body`.
+- **Runs:** a 10-task check on both sides first, then at least 2 runs per side (3 preferred) on VeriContest Lite (300 tasks). Container start-up failures are rerun and reported separately, not scored 0.
+- **Standard agent:** one additional run with a CLI agent (codex or claude-code) on Lite, to show the tasks work with agents that can use `verus`.
 
 | Agent | Model | Metric | Number of Runs | Dataset Size | Original Benchmark Performance | Harbor Adapter Performance |
 |-------|-------|--------|----------------|--------------|--------------------------------|----------------------------|
@@ -162,7 +170,12 @@ Reproduction (to be completed with the parity runs):
 - Harbor side:
   ```bash
   cd src/vericontest && uv run vericontest --split parity --output-dir ../../datasets/vericontest-parity
-  cd ../.. && harbor run -p datasets/vericontest-parity -a <agent> -m "<model>"
+  cd ../.. && PYTHONPATH=src/vericontest/src harbor run -p datasets/vericontest-parity \
+      --agent-import-path vericontest.parity_agent:VeriContestSingleShotAgent \
+      -m deepseek/<exact-model-id> \
+      --ak api_base_url=https://api.deepseek.com --ak api_key_env=DEEPSEEK_API_KEY \
+      --ak max_output_tokens=16384 --ak temperature=0 \
+      --ak 'extra_body={"thinking": {"type": "disabled"}}'
   ```
 - Metric: pass@1, the share of tasks with reward 1. A task scores 1 when lynette confirms the code and specification are unchanged and Verus verifies the program.
 
