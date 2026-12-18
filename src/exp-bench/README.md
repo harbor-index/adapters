@@ -375,10 +375,15 @@ Then compare both sides with `harbor_parity/collect_results.py --task-ids <task 
   Chains of links can still differ from the host: a relative link to an absolute one, a link
   through `../workspace/`, or more than 40 hops are accepted here and would not resolve there.
   No agent in the parity runs made the answer file a link.
-- **Answer parsing.** An answer file that Python's `json` rejects for a reason other than a
-  syntax error (an integer over its 4,300-digit limit, nesting too deep) counts as no answer.
-  Upstream catches only syntax errors, so such a file stops its run; the original-side parity
-  runner keeps that. All 106 Harbor parity trials got past this step.
+- **Answer parsing.** An answer file that Python's `json` rejects for a reason other than a syntax
+  error (an integer over its 4,300-digit limit, nesting too deep) counts as no answer, and so does
+  one that parses but that the judge could not send or save: a lone surrogate escape such as
+  `"\ud800"` (a truncated emoji), which cannot be encoded in the UTF-8 request, or nesting just
+  under the parser's limit, which does not fit in `judge_inputs.json`. Upstream catches only
+  syntax errors, so such a file stops its run; the original-side parity runner keeps that. All 106
+  Harbor parity answer files parse the same either way. The adapter's `tests/test_judge.py` covers
+  these cases and the deferred judge's bookkeeping (`uv run --group dev pytest tests`, no model
+  calls).
 - **Separate verifier.** Harbor does not copy symlinks that point to absolute paths: one link
   inside a submodule in `neurips2024-95333-*`, and virtualenv links the agent creates. On the
   original side those links point to the agent image's Python, which the execution image lacks,

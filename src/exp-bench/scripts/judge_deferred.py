@@ -7,8 +7,9 @@ judge code (``task-template/tests/judge.py``: monitor, design/conclusion, chunke
 judge) on those inputs. Results for each judge model go to
 ``<job-dir>/deferred-<judge-model>/<trial>/`` (``eval_judge.json``, ``monitor.json``,
 ``reward.json``), so one job can be graded by several judges; the per-trial rewards are
-collected in ``<job-dir>/deferred_judge_results_<judge-model>.json`` and the mean of every
-metric is printed. In these paths ``<judge-model>`` is the model name with characters other
+collected in ``<job-dir>/deferred_judge_results_<judge-model>.json``, rewritten on every run
+with exactly the trials that run graded or reused (skipped trials are left out), and the mean
+of every metric is printed. In these paths ``<judge-model>`` is the model name with characters other
 than letters, digits, ``.``, ``_`` and ``-`` replaced by ``_``, followed by the first 12 hex
 digits of the exact name's SHA-256, so two names never share a path (``org/model`` and
 ``org_model`` differ). Each trial's results record the exact model name in ``judge_model.txt``,
@@ -134,11 +135,12 @@ def main() -> None:
     judge = load_judge()
     for job_dir in args.job_dirs:
         results = grade_job(judge, job_dir, args.force)
-        if not results:
-            print(f"No graded trials under {job_dir}")
-            continue
+        # Written on every run, even when empty, so it never keeps a trial this run skipped.
         out = job_dir / f"deferred_judge_results_{path_name(judge.JUDGE_MODEL)}.json"
         out.write_text(json.dumps(results, indent=2))
+        if not results:
+            print(f"No graded trials under {job_dir}; {out.name} is empty")
+            continue
         metrics = sorted({k for r in results.values() for k in r})
         print(f"\n{job_dir.name}: {len(results)} trials, judge {judge.JUDGE_MODEL} -> {out.name}")
         for metric in metrics:
