@@ -1,0 +1,28 @@
+# Parity run (Harbor side): Claude Code + DeepSeek v4.1 flash on the 6-task parity subset.
+#
+# Generate the subset first:
+#   uv run microperf --output-dir datasets/microperf-parity --split parity --overwrite
+# Then, with ANTHROPIC_API_KEY / ANTHROPIC_BASE_URL set (parity API):
+#   harbor run -c src/microperf/run_microperf_parity.yaml
+#
+# Model: the parity API only serves the undated name "deepseek-v4.1-flash"; dated
+# ids return "no available channel". On 2026-12-17 it resolved to
+# deepseek-v4-1-flash-261214 (the "model" field of the API response). Check that
+# it still does before and after each batch of runs; the original side
+# (harbor_parity/run_parity.sh in the microperf fork) uses the same name.
+datasets:
+  - path: datasets/microperf-parity
+
+agents:
+  - name: claude-code
+    model_name: anthropic/deepseek-v4.1-flash
+    kwargs:
+      version: "2.1.346"
+
+environment:
+  type: docker   # needs privileged containers (Docker-in-Docker)
+  delete: true
+
+# Latency-sensitive: one trial at a time, as for the oracle run. 3 runs per task.
+n_concurrent_trials: 1
+n_samples: 3
