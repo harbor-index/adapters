@@ -1,5 +1,5 @@
-"""Checks of the generated task set (run: uv run --with pytest pytest tests/ -q, with NEXTUNIT_REPO pointing to a
-NextUnit-Bench checkout at v1.0, or without it to clone one)."""
+"""Checks of the generated task set (run: uv run --with pytest --with numpy --with pandas pytest tests/ -q, with
+NEXTUNIT_REPO pointing to a NextUnit-Bench checkout at v1.0, or without it to clone one)."""
 from __future__ import annotations
 
 import csv
@@ -130,7 +130,8 @@ def test_harbor_config_semantics(generated):
                                'allowed_hosts': list(AGENT_ALLOWED_HOSTS)}
     assert config['verifier']['environment_mode'] == 'separate' and config['verifier']['network_mode'] == 'no-network'
     assert config['verifier']['environment']['network_mode'] == 'no-network'
-    assert config['environment']['cpus'] == 4 and config['environment']['memory_mb'] == 8192
+    assert config['environment']['cpus'] == 4 and config['environment']['memory_mb'] == 10240
+    assert config['verifier']['environment']['memory_mb'] == 10240
     assert config['environment']['mcp_servers'][0]['name'] == 'compute'
     assert config['artifacts'][0]['exclude'] == ['./development', './task.md', './info.md']
     assert config['verifier']['collect'][0]['command'].endswith('relink_workspace.py')
@@ -150,24 +151,139 @@ def test_verifier_user_has_no_home_and_files_are_swept(generated):
     assert 'lock_down(' in evaluator and "'/workspace'" in evaluator and "'/logs'" in evaluator
 
 
-def test_results_script_counts_agent_timeouts_as_failed(tmp_path):
+def _results_module():
     import importlib.util
     spec = importlib.util.spec_from_file_location('nextunit_results', Path(__file__).resolve().parents[1] / 'scripts' / 'nextunit_results.py')
     results = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(results)
-    for name, exception in (('a', 'AgentTimeoutError'), ('b', None)):
-        trial = tmp_path / name
+    return results
+
+
+def _job(tmp_path, planned, trials):
+    """A Harbor job directory: lock.json plans ``planned`` task names; each trial is (directory, task, started_at,
+    exception, metrics or None)."""
+    job = tmp_path / 'job'
+    job.mkdir(parents=True)
+    (job / 'lock.json').write_text(json.dumps({'trials': [{'task': {'name': name}} for name in planned]}))
+    (job / 'config.json').write_text('{}')
+    (job / 'result.json').write_text('{}')
+    for directory, task, started, exception, metrics in trials:
+        trial = job / directory
         (trial / 'verifier').mkdir(parents=True)
-        fold = 1 if name == 'a' else 2
-        (trial / 'verifier' / 'metrics.json').write_text(json.dumps(
-            {'dataset': 'NB1', 'fold': fold, 'status': 'completed', 'E': 0.3, 'S': 20.0}))
-        info = {'exception_type': exception} if exception else None
-        (trial / 'result.json').write_text(json.dumps({'exception_info': info}))
-    records = results.collect(tmp_path)
+        (trial / 'config.json').write_text('{}')
+        (trial / 'result.json').write_text(json.dumps({
+            'task_name': f'nextunit-bench/{task}', 'started_at': started,
+            'exception_info': {'exception_type': exception} if exception else None}))
+        if metrics is not None:
+            (trial / 'verifier' / 'metrics.json').write_text(json.dumps(metrics))
+    return job
+
+
+def _check_oracle(job, *extra):
+    import contextlib
+    import io
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+        code = _results_module().main(['check-oracle', str(job), '--nextunit-repo', str(REPO), *extra])
+    return code, json.loads(out.getvalue())
+
+
+def _ahu(fold, E, S=0.0):
+    return {'dataset': 'AHU21', 'fold': fold, 'status': 'completed', 'E': E, 'S': S}
+
+
+def test_check_oracle_fails_on_a_verifier_error_record(tmp_path):
+    """Review case 1: fold 2's verifier wrote its error record (no S); the job must not pass on fold 1 alone."""
+    error = {'dataset': 'AHU21', 'fold': 2, 'error': 'OSError: boom', 'traceback': '...'}
+    job = _job(tmp_path, ['ahu21-fold-1', 'ahu21-fold-2'],
+               [('a', 'ahu21-fold-1', '2026-12-18T00:00:00Z', None, _ahu(1, 0.5)),
+                ('b', 'ahu21-fold-2', '2026-12-18T00:00:00Z', 'RewardFileNotFoundError', error)])
+    code, report = _check_oracle(job)
+    assert code == 1 and report['all_match'] is False and report['requested_folds'] == 2
+    assert report['matching'] == 1 and report['unresolved'] == 1
+    good = _job(tmp_path / 'ok', ['ahu21-fold-1', 'ahu21-fold-2'],
+                [('a', 'ahu21-fold-1', '2026-12-18T00:00:00Z', None, _ahu(1, 0.5)),
+                 ('b', 'ahu21-fold-2', '2026-12-18T00:00:00Z', None, _ahu(2, 0.5))])
+    assert _check_oracle(good)[0] == 0
+
+
+def test_check_oracle_fails_on_missing_folds_and_crashed_verifiers(tmp_path):
+    job = _job(tmp_path, ['ahu21-fold-1', 'ahu21-fold-2', 'ahu21-fold-3'],
+               [('a', 'ahu21-fold-1', '2026-12-18T00:00:00Z', None, _ahu(1, 0.5)),
+                ('b', 'ahu21-fold-2', '2026-12-18T00:00:00Z', 'VerifierTimeoutError', None)])
+    code, report = _check_oracle(job)
+    assert code == 1 and report['unresolved'] == 2
+    assert {r['fold']: r['problem'] for r in report['rows']}[3] == 'no trial'
+    code, report = _check_oracle(job, '--folds', 'AHU21:1')       # an explicit fold list overrides lock.json
+    assert code == 0 and report['all_match'] is True and report['requested_folds'] == 1
+
+
+def test_duplicate_attempts_need_an_explicit_choice(tmp_path):
+    """Review case 2: a second attempt of fold 1 (E = 0.6); renaming its directory must not change the outcome."""
+    results = []
+    for name in ('z', '0'):
+        job = _job(tmp_path / name, ['ahu21-fold-1', 'ahu21-fold-2'],
+                   [('ahu21-fold-1__first', 'ahu21-fold-1', '2026-12-18T00:00:00Z', None, _ahu(1, 0.5)),
+                    (name, 'ahu21-fold-1', '2026-12-18T01:00:00Z', None, _ahu(1, 0.6)),
+                    ('ahu21-fold-2__x', 'ahu21-fold-2', '2026-12-18T00:00:00Z', None, _ahu(2, 0.5))])
+        results.append({policy: _check_oracle(job, '--attempt', policy)[0] for policy in ('error', 'first', 'latest')})
+    assert results[0] == results[1] == {'error': 1, 'first': 0, 'latest': 1}
+
+
+def test_rerun_policy_drops_infrastructure_failures(tmp_path):
+    job = _job(tmp_path, ['ahu21-fold-1'],
+               [('a', 'ahu21-fold-1', '2026-12-18T00:00:00Z', 'NonZeroAgentExitCodeError', _ahu(1, 0.9)),
+                ('b', 'ahu21-fold-1', '2026-12-18T01:00:00Z', None, _ahu(1, 0.5))])
+    assert _check_oracle(job)[0] == 1
+    assert _check_oracle(job, '--attempt', 'rerun')[0] == 0
+
+
+def test_results_script_counts_agent_timeouts_as_failed(tmp_path):
+    results = _results_module()
+    nb1 = lambda fold: {'dataset': 'NB1', 'fold': fold, 'status': 'completed', 'E': 0.3, 'S': 20.0}
+    job = _job(tmp_path, ['nb1-fold-1', 'nb1-fold-2'],
+               [('a', 'nb1-fold-1', '2026-12-18T00:00:00Z', 'AgentTimeoutError', nb1(1)),
+                ('b', 'nb1-fold-2', '2026-12-18T00:00:00Z', None, nb1(2))])
+    known = {'nb1-fold-1': ('NB1', 1), 'nb1-fold-2': ('NB1', 2)}
+    requested = set(known.values())
+    records, problems = results.collect(job, requested, known)
+    assert not problems
     assert records[('NB1', 1)]['status'] == 'failed' and records[('NB1', 1)]['E'] is None
     assert records[('NB1', 1)]['failure_category'] == 'DEVELOPMENT_WALL_TIMEOUT'
     assert records[('NB1', 2)]['status'] == 'completed' and records[('NB1', 2)]['E'] == 0.3
-    assert results.collect(tmp_path, upstream_timeouts=False)[('NB1', 1)]['E'] == 0.3
+    assert results.mean_fold_s(records, requested) == 10.0
+    assert results.collect(job, requested, known, upstream_timeouts=False)[0][('NB1', 1)]['E'] == 0.3
+
+
+def _run_verifier(tmp_path, monkeypatch, workspace):
+    """Run the verifier script's main() on the host for CMAPSS fold 1, with /logs/verifier redirected."""
+    pytest.importorskip('numpy')
+    pytest.importorskip('pandas')
+    monkeypatch.syspath_prepend(str(REPO))
+    evaluator = _load(Path(__file__).resolve().parents[1] / 'src/nextunit_bench/task-template/tests/evaluate_submission.py',
+                      'evaluate_submission')
+    monkeypatch.setattr(evaluator, 'LOGS', tmp_path / 'logs')
+    monkeypatch.setattr(sys, 'argv', ['evaluate_submission.py', '--dataset', 'CMAPSS', '--fold', '1',
+                                      '--workspace', str(workspace), '--work', str(tmp_path / 'work')])
+    code = evaluator.main()
+    reward = tmp_path / 'logs' / 'reward.json'
+    return code, json.loads((tmp_path / 'logs' / 'metrics.json').read_text()), (json.loads(reward.read_text()) if reward.exists() else None)
+
+
+def test_missing_workspace_is_an_infrastructure_error(tmp_path, monkeypatch, capsys):
+    """A failed artifact hand-off (no /workspace in the verifier) fails the verifier without a reward."""
+    code, metrics, reward = _run_verifier(tmp_path, monkeypatch, tmp_path / 'workspace')
+    assert code == 2 and reward is None and 'S' not in metrics
+    assert metrics['error'].startswith('HandOffError: no workspace was collected')
+
+
+def test_empty_workspace_is_a_validation_error_scored_zero(tmp_path, monkeypatch, capsys):
+    """What the nop agent leaves: an empty but present workspace is the agent's failure (S = 0), not an error."""
+    (tmp_path / 'workspace').mkdir()
+    code, metrics, reward = _run_verifier(tmp_path, monkeypatch, tmp_path / 'workspace')
+    assert code == 0 and reward == {'reward': 0.0}
+    assert metrics['failure_category'] == 'NO_VALID_SUBMISSION' and metrics['S'] == 0.0
+    assert metrics['error'].startswith('ArtifactError') and 'artifact.py' in metrics['error']
 
 
 def test_agent_visible_files_do_not_name_the_benchmark(generated):

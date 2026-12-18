@@ -32,14 +32,17 @@ environment_mode = "separate"
 network_mode = "no-network"
 build_timeout_sec = {{BUILD_TIMEOUT}}
 cpus = 4
-memory_mb = 8192
+# Upstream caps only the predictor at 8 GiB and runs the evaluator outside that cap; 2 GiB of headroom keeps a
+# predictor near 8 GiB from failing only here.
+memory_mb = 10240
 storage_mb = {{VERIFIER_STORAGE_MB}}
 
 [environment]
 build_timeout_sec = {{BUILD_TIMEOUT}}
-# The per-trajectory compute cap of the paper: 4 logical CPUs and 8 GiB (here shared with the agent process).
+# The per-trajectory compute cap of the paper: 4 logical CPUs and 8 GiB for commands, plus the 2 GiB scope upstream
+# gives the OpenCode process itself (here both share the container).
 cpus = 4
-memory_mb = 8192
+memory_mb = 10240
 storage_mb = {{STORAGE_MB}}
 gpus = 0
 

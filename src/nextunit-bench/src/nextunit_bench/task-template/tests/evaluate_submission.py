@@ -27,7 +27,9 @@ sandbox mode, timings). A submission that is missing or invalid, or that fails o
 as a DEVELOPMENT_WALL_TIMEOUT or DEPLOYMENT_EVALUATION_FAILED trajectory does in the original runner. An error that
 the artifact causes inside the evaluator (an exception the original runner would not catch, e.g. malformed worker
 output) also scores S = 0 and is marked ``uncaught_upstream``; only errors of the verifier itself (OSError and
-failures before the artifact runs) fail the verifier without a reward.
+failures before the artifact runs) fail the verifier without a reward. A missing /workspace is such an error: Harbor
+re-creates the collected directory even when it is empty (so an agent that wrote nothing gets a validation error and
+S = 0), and the verifier image has no /workspace of its own, so its absence means the artifact hand-off failed.
 """
 from __future__ import annotations
 
@@ -78,8 +80,6 @@ def remove_foreign_logs() -> list[str]:
 def copy_submission(workspace: Path, destination: Path, dataset: str) -> None:
     """Upstream ``trajectory._submission``: copy the workspace without its inputs, make absolute links into
     /workspace relative, check the result against the artifact specification, add info.md."""
-    if not workspace.is_dir():
-        raise FileNotFoundError(f'no workspace was collected from the agent environment ({workspace})')
     ignore = lambda d, names: list(artifact_spec.WORKSPACE_INPUTS.intersection(names)) if Path(d) == workspace else []
     def copy_regular(source, target):     # a FIFO or device file would block or fail copy2; upstream links them
         if Path(source).is_file():
@@ -339,6 +339,8 @@ def main() -> int:
         args.work.chmod(0o711)
         (args.work / 'deployment').mkdir(mode=0o700, exist_ok=True)
         submission, sealed = args.work / 'submission', args.work / 'sealed' / 'artifact'
+        if not args.workspace.is_dir():     # the hand-off failed (infrastructure), not the agent: no reward
+            raise HandOffError(f'no workspace was collected from the agent environment ({args.workspace})')
         try:
             copy_submission(args.workspace, submission, args.dataset)
             sealed_record = seal_submission(submission, sealed)
@@ -396,6 +398,10 @@ def main() -> int:
 
 class SubmissionError(Exception):
     """The agent left no valid artifact in /workspace."""
+
+
+class HandOffError(Exception):
+    """Harbor did not hand the agent's /workspace to the verifier."""
 
 
 if __name__ == '__main__':

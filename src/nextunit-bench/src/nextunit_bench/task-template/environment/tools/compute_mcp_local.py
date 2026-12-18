@@ -8,8 +8,8 @@
   killed. The server is a child subreaper, so processes that daemonize, change session or clear their environment
   stay its descendants.
 * CPU and memory caps use a cgroup v2 child group when the container allows it; otherwise commands are pinned to
-  ``cpus`` cores, and the container's own limits (4 CPUs, 8 GiB) bound memory. There is no GPU; ``gpu=true`` runs on
-  CPU.
+  ``cpus`` cores, and the container's own limits (4 CPUs, 10 GiB shared with the calling process) bound memory.
+  There is no GPU; ``gpu=true`` runs on CPU.
 
 Usage (stdio MCP server): python compute_mcp_local.py [mode]
 """
@@ -50,7 +50,7 @@ PR_SET_CHILD_SUBREAPER = 36
 
 
 def validate_request(request: dict) -> dict:
-    """Validate a request against the pool of this container (4 CPUs, 8 GiB, no GPU)."""
+    """Validate a request against the pool for commands (4 CPUs, 8 GiB, no GPU)."""
     if not isinstance(request, dict) or set(request) != {'tool', 'arguments'}:
         raise ValueError('Expected tool and arguments fields')
     tool, arguments = request['tool'], request['arguments']
