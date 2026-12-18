@@ -1,0 +1,38 @@
+[project]
+name = "harbor-agenticdatabench-adapter"
+version = "0.1.0"
+description = "Harbor adapter for AgenticDataBench: data-agent tasks over real data files in 14 domains, graded against gold output files"
+readme = "README.md"
+authors = [
+    { name = "Pranav Vashistha", email = "220042524+Pranavv-dev@users.noreply.github.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "huggingface-hub>=0.34",
+]
+
+[dependency-groups]
+# The grader tests import the vendored metrics, so the dev group has the
+# verifier's versions of the packages they need (requirements-verifier.txt).
+dev = [
+    "fuzzywuzzy==0.18.0",
+    "matplotlib==3.10.9",
+    "numpy==2.2.6",
+    "opencv-python-headless==5.0.0.93",
+    "pandas==2.3.3",
+    "pillow==12.3.0",
+    "pytest>=8",
+    "python-levenshtein==0.27.4",
+    "scikit-learn==1.7.2",
+    "scipy==1.15.3",
+]
+
+[project.scripts]
+agenticdatabench = "agenticdatabench.main:main"
+
+[build-system]
+requires = ["uv_build>=0.12.5,<0.13.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "agenticdatabench"
