@@ -1,0 +1,30 @@
+[
+  {
+    "adapter_name": "agentorch",
+    "adapter_builders": ["Jiayu Chang (72247488+Turquoise-T@users.noreply.github.com)"],
+    "original_benchmark": [
+      {
+        "split": "global",
+        "size": 650,
+        "harness": "llm",
+        "supported_agents": ["None"],
+        "adaptable": true,
+        "notes": "650 Global SOPs with 3,220 runtime variants."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "global",
+        "adapted_benchmark_size": 650,
+        "parity_benchmark_size": 0,
+        "parity_sampling_rate": 0,
+        "registry_benchmark_size": 0,
+        "added_agents": ["None"],
+        "parity_matching_agents": [],
+        "parity_unmatching_agents": [],
+        "parity_costs": null,
+        "notes": "Local adapter. Model parity and Hub publication are pending."
+      }
+    ]
+  }
+]
