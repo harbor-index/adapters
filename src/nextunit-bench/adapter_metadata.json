@@ -1,0 +1,36 @@
+[
+  {
+    "adapter_name": "nextunit-bench",
+    "adapter_builders": [
+      "Yuyao Wang (yuyaow@bu.edu)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "full",
+        "size": 58,
+        "harness": "agent",
+        "supported_agents": [
+          "opencode@1.19.0"
+        ],
+        "adaptable": true,
+        "notes": "NextUnit-Bench v1.0 (commit e5693a2): 58 folds over 24 PHM datasets. The original runner drives OpenCode 1.19.0 with its own tools denied and two MCP compute tools (run_command, run_light_command) served by a host broker."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "full",
+        "adapted_benchmark_size": 55,
+        "parity_benchmark_size": 10,
+        "parity_sampling_rate": 0.1818,
+        "registry_benchmark_size": 55,
+        "added_agents": [
+          "None"
+        ],
+        "parity_matching_agents": [],
+        "parity_unmatching_agents": [],
+        "parity_costs": "estimate before model choice: about 170M tokens for 60 trajectories (10 folds x 3 runs x 2 sides, ~2.8M tokens per run as reported in the paper, Sec. III-D); about 85M for the 5-fold option; USD depends on the model",
+        "notes": "55 of the 58 folds: CFRP's 3 folds are left out because the official NASA_2_Composites.zip no longer matches the size and SHA-256 recorded at v1.0 (generable with --include-blocked). Parity pending (agents, model and runs to be agreed with the Harbor team). Proposed subset: the 10 folds in parity_task_ids.txt. The task-level MCP server serves the original compute tools, so stock Harbor OpenCode can be configured with the runner's settings (run_nextunit-bench.yaml); the Harbor side of parity runs on the agent network of the registered dataset."
+      }
+    ]
+  }
+]

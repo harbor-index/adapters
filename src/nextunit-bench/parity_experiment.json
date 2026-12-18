@@ -1,0 +1,28 @@
+[
+  {
+    "adapter_name": "nextunit-bench",
+    "agent": "opencode@1.19.0",
+    "model": "pending",
+    "date": "pending",
+    "adapted_benchmark_size": 55,
+    "parity_benchmark_size": 10,
+    "number_of_runs": 0,
+    "notes": "Parity has not been run; no model has been called and no field below is a score. Proposed plan, pending agreement with the Harbor team: the 10 folds in parity_task_ids.txt (--split parity; a 5-fold option is listed in the README), OpenCode 1.19.0 on both sides with the runner's settings (run_nextunit-bench.yaml, commented block: Backend.config, whose provider block Harbor deep-merges over its generated registration, and the runner's OpenCode environment via agents[].env), the original side run with one turn per trajectory (no repair re-prompt), infrastructure failures rerun under one rule on both sides, the Harbor side on the agent network of the registered dataset, a model chosen by the team, 3 runs per side after a sanity check on both sides. Metric: mean of the per-fold S over the parity subset, timeouts and failures counted as S = 0 (S = 100 * max(0, 1 - E/B)), computed by scripts/nextunit_results.py score / score-runner.",
+    "original_parity_repo": "https://github.com/JialingRichard/nextunit-bench/tree/e5693a21b23ce681f3b7d8a32c299d65a5fcaf87",
+    "adapter_pr": [
+      "https://github.com/harbor-index/adapters/pull/118"
+    ],
+    "dataset_pr": [],
+    "parity_pr": [],
+    "metrics": [
+      {
+        "benchmark_name": "NextUnit-Bench",
+        "metric": "mean fold score S over the parity subset",
+        "original": null,
+        "harbor": null,
+        "original_runs": [],
+        "harbor_runs": []
+      }
+    ]
+  }
+]
