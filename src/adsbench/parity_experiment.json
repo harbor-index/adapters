@@ -9,7 +9,7 @@
     "number_of_runs": 0,
     "notes": "Pending coordination with Harbor. No model evaluations have been run.",
     "original_parity_repo": null,
-    "adapter_pr": null,
+    "adapter_pr": ["https://github.com/harbor-index/adapters/pull/127"],
     "dataset_pr": null,
     "parity_pr": null,
     "metrics": [
