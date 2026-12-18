@@ -61,7 +61,9 @@ S24 ≈ 31 and 43, ahead of AutoML.
   fails rather than produce different data.
 - **Exact oracle check.** The oracle is the benchmark's constant predictor delivered as an artifact. Its loss on each
   fold must equal the shipped reference value (`reference_scores.csv`, predictor `constant`) to a relative tolerance of
-  1e-12, the benchmark's own self-check criterion; `scripts/nextunit_results.py check-oracle` verifies a whole job.
+  1e-12, the benchmark's own self-check criterion; `scripts/nextunit_results.py check-oracle` verifies a whole job:
+  every fold the job requested (from its `lock.json`, or `--folds`/`--all`) must have one scored trial that matches,
+  so a missing fold, a verifier error or an unresolved retry fails the check.
 - **Benchmark-native reporting.** `scripts/nextunit_results.py score JOB_DIR` collects each trial's `E` and status and
   runs the benchmark's scoring to report S per fold, S24 and S_noshortcut with their bootstrap intervals.
 - **Runtime variants.** `--runtime-variant cpu` (default) installs the paper's 208-package runtime with the CPU build
@@ -76,7 +78,7 @@ S24 ≈ 31 and 43, ahead of AutoML.
 ```
 datasets/nextunit-bench/
 ├── cmapss-fold-1/
-│   ├── task.toml                      # agent: 2 h, 4 CPUs, 8 GiB, allowlisted network; verifier: separate, no network
+│   ├── task.toml                      # agent: 2 h, 4 CPUs, 10 GiB, allowlisted network; verifier: separate, no network
 │   ├── instruction.md                 # the paper's initial prompt
 │   ├── environment/                   # agent image
 │   │   ├── Dockerfile                 # runtime + /workspace/{task.md,info.md,development/}
@@ -128,7 +130,7 @@ src/nextunit-bench/
 ```bash
 # Oracle (the constant predictor); then check every fold against the shipped reference
 harbor run -d nextunit-bench/nextunit-bench
-python src/nextunit-bench/scripts/nextunit_results.py check-oracle jobs/<job>
+python src/nextunit-bench/scripts/nextunit_results.py check-oracle jobs/<job>    # add --all for a registry run
 
 # An agent and model; then the benchmark's aggregates
 harbor run -d nextunit-bench/nextunit-bench -a <agent_name> -m "<model_name>"
@@ -149,6 +151,10 @@ harbor run -p datasets/nextunit-bench -a <agent_name> -m "<model_name>"
 harbor trial start -p datasets/nextunit-bench/cmapss-fold-1                       # oracle
 harbor trial start -p datasets/nextunit-bench/cmapss-fold-1 -a <agent_name> -m "<model_name>"
 ```
+
+Several trials of one fold (retries, reruns) are resolved by `--attempt error|first|latest|rerun` (default `error`:
+each fold must have exactly one trial; `first`/`latest` order trials by Harbor's `started_at`; `rerun` drops trials
+that ended in an infrastructure failure and requires exactly one remaining).
 
 Each trial's `verifier/metrics.json` holds `E`, `B`, `S`, `D`, the status, any error, the sandbox mode and timings;
 `verifier/reward.json` holds `{"reward": S/100}`.
@@ -172,45 +178,78 @@ given; the command lists them as kept.
 
 ## Comparison with Original Benchmark (Parity)
 
-Parity has not been run yet; agents, model and number of runs will be agreed with the Harbor team before any run.
-The table will report `S24`-style fold means over the parity subset (S per fold, mean ± sample SEM over runs).
+Parity has not been run yet; agents, model, subset and number of runs will be agreed with the Harbor team before any
+run. The table will report the mean fold S over the parity subset (mean ± sample SEM over runs).
 
 | Agent | Model | Metric | Runs | Dataset Size | Original (mean ± SEM) | Harbor (mean ± SEM) |
 |-------|-------|--------|------|--------------|-----------------------|---------------------|
 | opencode@1.19.0 (runner settings) | pending | mean fold S (parity subset) | pending | 10 (18.2%) | pending | pending |
 
-**Plan.** The parity subset (`parity_task_ids.txt`, 10 folds of 10 datasets: batch and stream tasks, accuracy, balanced
-accuracy, MAE, RMSE and average precision, and SCANIA's auxiliary data) runs on both sides with the same agent, model
-and settings. The original side uses the upstream runner (`python -m nextunit.runner run`, OpenCode 1.19.0, own tools
-denied, compute tools via the broker, `"pool": {"cpus": 4, "memory_gb": 8, "gpus": 0}` to match the Harbor container).
-The Harbor side uses stock Harbor OpenCode 1.19.0, generated with `--agent-network public`, and the commented block
-in `run_nextunit-bench.yaml`, which carries the runner's OpenCode settings (`Backend.config`): the `max` reasoning
-variant, own tools and skills denied, `compute_*` allowed, and the same MCP timeout. Harbor writes the provider and
-model registration itself (its `opencode.py` replaces the `provider` block), so that part follows Harbor's agent, not
-the runner. The `--dangerously-skip-permissions` flag Harbor passes approves only `ask` rules, so the `deny` rules
-hold. The agent side has not been run end to end yet (no model key was used during development).
+**Plan.**
+
+- *Subset.* `parity_task_ids.txt` (10 folds of 10 datasets: batch and stream tasks, accuracy, balanced accuracy, MAE,
+  RMSE and average precision, and SCANIA's auxiliary data). A 5-fold option (CMAPSS, CWRU, NB1, PHME20 and CALCE fold 1:
+  RMSE, accuracy, average precision, stream and batch) halves the cost.
+- *Agent.* OpenCode 1.19.0 on both sides with the same model. The original side runs the upstream runner
+  (`python -m nextunit.runner run`, own tools denied, compute tools via the broker, `"pool": {"cpus": 4, "memory_gb": 8,
+  "gpus": 0}` to match the Harbor container). The Harbor side runs stock Harbor OpenCode with the commented block in
+  `run_nextunit-bench.yaml`: the runner's `Backend.config` (its `provider` block is deep-merged over Harbor's generated
+  model registration, so the runner's model options carry over), the runner's OpenCode environment through
+  `agents[].env`, own tools and skills denied, `compute_*` allowed and the same MCP timeout. A sanity trial checks the
+  `opencode.json` Harbor writes before the runs.
+- *Repair loop.* The runner re-prompts the agent after a failed submission check or smoke check; Harbor gives one
+  turn. The original side runs a fork of the runner with one switch that ends the trajectory after the first OpenCode
+  turn (the submission is then sealed or scored as failed), documented in the fork's README. If the team prefers the
+  unmodified runner, the report gives the number of original trajectories with `attempts > 1`. In the paper's
+  released trajectories (`paper/data/trajectories.csv`), 5 of 1,950 OpenCode trajectories had a second attempt, all
+  from a local Qwen3.6 model; none of the frontier-model trajectories did.
+- *Infrastructure failures, one rule on both sides.* A trial that ends with an agent-process or provider error
+  (Harbor: `NonZeroAgentExitCodeError` or any exception other than the agent timeout; runner: `infra_paused`) or a
+  verifier error (no score) is an infrastructure failure, not a fold result. It is rerun from scratch, up to two times;
+  a fold still without a result then scores 0 and is counted in the report. Harbor reruns are selected with
+  `nextunit_results.py score --attempt rerun`.
+- *Metric.* The mean of the per-fold S over the subset, with timeouts and failed folds counted as S = 0, per run; mean
+  ± sample SEM over 3 runs per side. `nextunit_results.py score` computes it from a Harbor job and `score-runner` from
+  the runner's `result.json` files, with the same function (`nextunit.eval score` returns no summary for a subset).
+- *Network.* The Harbor side runs on whichever agent network the registered dataset uses. If it stays `allowlist`,
+  the mismatch with `task.md` ("you may use the internet") is listed under Notes & Caveats.
+- *Size and cost.* The paper reports about 2.8 million tokens and 32 minutes of active time per run for its strongest
+  agent (Section III-D). In the released trajectories, frontier OpenCode runs used 26 to 45 minutes of the two hours
+  on average, so 10 folds take about 4 to 6.5 agent-hours per run rather than 20. The full plan (10 folds × 3 runs × 2
+  sides = 60 trajectories) is about 170 million tokens, mostly cached input; the 5-fold option about 85 million.
 
 **Oracle.** The oracle is the benchmark's constant predictor, so its reward is the constant's `S / 100` (mostly 0),
 not 1.0; the check is that its loss `E` equals the shipped reference (`reference_scores.csv`, predictor `constant`) to
 a relative tolerance of 1e-12 on every fold (`scripts/nextunit_results.py check-oracle`).
 
-- *Revision of 2026-12-17 before the isolation changes (`32a1166`), Harbor 0.28.0, local Docker (arm64):* exact on
-  **30 folds of 12 datasets** (all folds of AHU21, BACKBLAZE, CALCE, CMAPSS, CWRU, HSF15, IMS, NB1, PHME20, PRONOSTIA,
-  SCANIA and SEU), all in unprivileged-user mode, with no exception among these 30 trials (the jobs were stopped early
-  for disk space, which cancelled CARE and NB14 trials) and task digests equal to that revision's dataset manifest.
-- *Current revision (verifier lockdown and file sweep, allowlisted agent network, pinned base images):* exact on
-  AHU21 fold 1 and on NB1 fold 1 (inside the leak probe below, which wraps the constant predictor). A rerun of more
-  folds is pending.
-- *Revision of 2026-12-15:* also exact on all folds of CARE, NB14, PHM10 and THREEW (12 folds). Since then the
-  verifier's runtime layer changed in lock comments and the lock path, the MCP and collect paths in `task.toml`
-  changed, and the evaluator gained the isolation changes; these folds were not re-run (local disk).
+Every run below is on local Docker (arm64). Revisions are adapter commits; the verifier changed at `fffd342`
+(isolation: `lock_down`, `remove_user_files`, the per-unit reset) and at `64725b1` (hand-off error, 10 GiB).
+
+| Revision | Harbor | Folds exact | Folds |
+|---|---|---|---|
+| `64725b1` (current task files; later commits change documentation only) | 0.29.0 | 33 | all folds of AHU21, BACKBLAZE, CALCE, CMAPSS, CWRU, HSF15, IMS, NB1, PHME20, PRONOSTIA, SCANIA, SEU, THREEW |
+| `fffd342` | 0.28.0 | 6 | fold 1 of AHU21, CALCE, CMAPSS, CWRU, PHME20; NB1 fold 1 inside the leak probe |
+| `32a1166` (before isolation) | 0.28.0 | 30 | all folds of AHU21, BACKBLAZE, CALCE, CMAPSS, CWRU, HSF15, IMS, NB1, PHME20, PRONOSTIA, SCANIA, SEU |
+| 12-15 working copy (before isolation) | 0.28.0 | 12 | all folds of CARE, NB14, PHM10, THREEW |
+
+- *`64725b1`:* three jobs (the first two were stopped by a disk guard and their unfinished folds rerun in the
+  next job). `check-oracle --attempt latest` reports `all_match: true` on each job; together they cover the 33 folds
+  that fit on this machine, every trial in the `unprivileged-user` sandbox, with a largest relative difference of
+  1.9e-16 from the reference. The other 22 folds are listed below.
+- *Earlier revisions:* checked with the earlier `check-oracle`, which skipped trials without a score. Under the strict
+  check, the AHU21 fold 1 trial at `fffd342` counts as unresolved (Harbor recorded `CancelledError` after the
+  verifier had written `E`); AHU21 fold 1 is exact at `64725b1`.
 - *CFRP (3 folds) does not build and is not in the dataset:* the upstream `NASA_2_Composites.zip` no longer matches
   the size and SHA-256 that NextUnit-Bench records, so the benchmark's fetch step rejects it.
-- *Not run locally (13 folds of 7 datasets):* TEP's converter needs about 15.4 GiB of memory; MATR, MATWI, MIMII DUE,
-  NCMAPSS, PUBD16 and XJTU-SY need downloads of up to 17.7 GiB.
+- *Not run at `64725b1` (22 folds of 10 datasets):* TEP's converter needs about 15.4 GiB of memory; MATR, MATWI,
+  MIMII DUE, NCMAPSS, PUBD16 and XJTU-SY need downloads of up to 17.7 GiB; CARE, NB14 and PHM10 (exact before
+  isolation) build images or caches larger than the disk available here. They need a larger host.
 
-Controls on CMAPSS fold 1 and NB1 fold 1: the `nop` agent scores `NO_VALID_SUBMISSION` (reward 0) on both, and an
-empty submission (empty `artifact.py`, `{}` resources) scores `DEPLOYMENT_EVALUATION_FAILED` (reward 0) on both.
+Controls at `32a1166` (CMAPSS fold 1 and NB1 fold 1): the `nop` agent scores `NO_VALID_SUBMISSION` (reward 0; its
+`metrics.json` reports the validation error "`artifact.py` missing from the submission root"), and an empty
+submission (empty `artifact.py`, `{}` resources) scores `DEPLOYMENT_EVALUATION_FAILED` (reward 0). At this head,
+`tests/test_adapter.py` runs the verifier on the host for both hand-off cases: a missing `/workspace` exits without a
+reward (`HandOffError`); an empty one scores `NO_VALID_SUBMISSION` with the same validation error.
 
 Reproduction:
 
@@ -245,15 +284,15 @@ python -m nextunit.runner score --config RUN.json
   - *No GPU, smaller pool, no smoke check.* The default runtime uses CPU PyTorch and tasks request no GPU; the paper's
     pool had a 22 GiB GPU, 8 CPUs and 16 GiB shared by trajectories, with 4 CPUs and 8 GiB per trajectory. `task.md`
     and the tool descriptions keep the paper's wording (GPU visible by default, the 16 GiB pool, a smoke check);
-    here `gpu=true` runs without a GPU, the container's 4 CPUs and 8 GiB are the whole pool and are shared with the
-    agent process itself (OpenCode; upstream gives it a separate 2 GiB scope, so a command that requests the
-    advertised 8 GiB can exhaust the container here), and there is no smoke check (see *Repair loop*). Use `--runtime-variant cuda` and
+    here `gpu=true` runs without a GPU, the container's 4 CPUs and 10 GiB are the whole pool: the advertised 8 GiB
+    for commands plus the 2 GiB that upstream gives the OpenCode process in its own scope, without a partition between
+    the two; and there is no smoke check (see *Repair loop*). Use `--runtime-variant cuda` and
     add GPUs to `task.toml` to restore the GPU.
   - *Compute isolation.* The original broker runs every command in its own bubblewrap sandbox under systemd cgroup
     limits; here commands share the agent's container and file system (a file written to a literal `/tmp` path
     survives the command; HOME and TMPDIR are fresh per command, as upstream). Per-command CPU and memory caps use
     cgroup v2 when the container allows it; Docker usually does not, and then commands are pinned to the requested
-    number of cores and memory is bounded only by the container's 8 GiB. When a command ends, times out or is
+    number of cores and memory is bounded only by the container's 10 GiB. When a command ends, times out or is
     cancelled, every process it started is killed: the server is a child subreaper, so processes that daemonize,
     change session or clear their environment are found too, as the original broker's cgroup kill does.
   - *Budget clock.* The original two hours exclude time spent queueing for shared compute and resume after provider
@@ -275,7 +314,8 @@ python -m nextunit.runner score --config RUN.json
     predictor user is killed, every file it owns anywhere on the container's file systems and its System V IPC
     objects are deleted, the previous unit's paths are closed, and the sealed artifact is root-owned and not writable.
     Since the predictor is not the files' owner here, the submission is made readable by all users (owner-only modes
-    from `mkstemp` would otherwise fail). The predictor shares the verifier's 8 GiB with the evaluator.
+    from `mkstemp` would otherwise fail). Upstream caps the predictor at 8 GiB and runs the evaluator outside that cap;
+    here the predictor and the evaluator share the verifier's 10 GiB.
     *Leak probe (2026-12-17, NB1 fold 1, a stream task with 12 hidden units):* the artifact wraps the constant
     predictor; on every chunk it searches the whole file system for markers of earlier units and for their live
     processes, tries the labels, `/tests`, the network (HTTP reply required) and the reward file, then writes a marker
@@ -293,13 +333,18 @@ python -m nextunit.runner score --config RUN.json
     the submission; Harbor's artifact transfer drops absolute links, so a `[[verifier.collect]]` hook does the same
     rewrite in the agent's container before collection. Links that point outside the workspace, which the artifact
     specification rejects upstream, are dropped by Harbor's transfer instead.
+  - *Artifact hand-off.* Harbor re-creates the collected `/workspace` in the verifier even when it is empty, so an
+    agent that leaves nothing scores `NO_VALID_SUBMISSION` (S = 0). The verifier image has no `/workspace` of its own:
+    when it is missing, the hand-off failed, and the verifier exits without a reward (an infrastructure error).
 - **Internet during development.** Upstream (KNOWN_ISSUES.md D3, FIELD_MANUAL.md 3.4) gives the agent public network
   access to install packages and read documentation, and forbids using the public datasets and the benchmark
   repository (extra samples, labels, splits) by a rule in `task.md`, not by a filter. With public access an agent
   could download a dataset and rebuild the hidden labels. The default here is therefore an allowlist (package
   indexes and the model API host), which keeps package installation and blocks dataset hosts and documentation
   sites; `--agent-network public` restores the original setting. Deployment is offline in both cases: the verifier
-  container has no network. Agents recognize most datasets from the task documentation (D4). Every command the agent runs through the compute tools is
+  container has no network. Agents recognize most datasets from the task documentation (D4). With the allowlist,
+  `task.md` still tells the agent it may use the internet for documentation and pretrained models; documentation
+  sites and model hubs are blocked, and parity covers the network setting of the registered dataset. Every command the agent runs through the compute tools is
   logged by the compute server under `/logs/agent/compute/`, which Harbor keeps with the trial.
 - **Known benchmark properties** (upstream KNOWN_ISSUES.md): AHU21, THREEW and CARE carry shortcuts kept on purpose
   (always report S_noshortcut beside S24); on some folds `B` is weaker than a constant (a constant scores S24 = 3.9);
@@ -310,7 +355,7 @@ python -m nextunit.runner score --config RUN.json
 ## Installation / Prerequisites
 
 - Docker, and Harbor (`uv tool install harbor`) at a version with separate verifier environments and task-level MCP
-  servers (developed with Harbor 0.28.0).
+  servers (developed with Harbor 0.28.0; the oracle at the current head ran on 0.29.0).
 - Python 3.11+ and `uv` for the adapter.
 - Disk for the images of the folds you run (see Build resources); 20 GiB of memory to build TEP.
 - API keys for the agent's model.
@@ -322,7 +367,8 @@ python -m nextunit.runner score --config RUN.json
 - *A build is slow.* Some official servers are slow (HSF15 from UCI ran at about 10 kB/s upstream); raise
   `--environment-build-timeout-multiplier`.
 - *`metrics.json` has no `S` and the trial errored.* An infrastructure error in the verifier (not a failed fold); its
-  `traceback` field says where.
+  `traceback` field says where. `HandOffError` means Harbor did not hand the agent's `/workspace` to the verifier.
+  `nextunit_results.py` reports such folds as unresolved; rerun them (`--attempt rerun` selects the rerun).
 - *The oracle check reports a mismatch.* Check `sandbox` and the `evaluator.error` field of that fold's
   `metrics.json`; a mismatch means the adaptation changed the data or the evaluation.
 
