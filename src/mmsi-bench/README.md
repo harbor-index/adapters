@@ -161,9 +161,11 @@ bash parity/setup_original.sh <workdir> <path to MMSI_bench.tsv>
 OPENAI_API_KEY=sk-... bash parity/run_original.sh <workdir> gpt-4.1-2025-04-14 <output dir>
 ```
 
-The harness requires `OPENAI_API_KEY` to start with `sk-`. For another endpoint, set `OPENAI_API_BASE` to its full chat-completions URL. To run only some questions, use `parity/original_subset.py`, which calls the harness's own `infer_data_api` and `MMSIBenchDataset.evaluate`.
+The harness requires `OPENAI_API_KEY` to start with `sk-`. For another endpoint, set `OPENAI_API_BASE` to its full chat-completions URL. To run only some questions, use `parity/original_subset.py`, which calls the harness's own `infer_data_api` and `MMSIBenchDataset.evaluate`. Give each run of `run_original.sh` a new output dir. It refuses a dir that is not empty, because the harness would reuse the predictions it finds there and make no API calls. The harness prints the API key in its log, and both scripts mask it.
 
-**Harbor side.** Use the parity agent command under [Run Evaluation](#run-evaluation--harness), with the same model. The score is the mean reward over the 1,000 trials.
+**Harbor side.** Use the parity agent command under [Run Evaluation](#run-evaluation--harness), with the same model. A trial's reward is 1 for a correct answer and 0 otherwise.
+
+**Failed calls.** A question counts as failed on the original side when its prediction is `Failed to obtain answer via API.`, and on the Harbor side when its trial ended with an error. Failed questions are run again on that side, with `parity/original_subset.py` or by generating them with `--task-ids` for the parity agent. Each side's accuracy is then taken over the questions answered on both sides, and the number left out is reported with the results.
 
 **Checking requests.** To compare the two sides' requests without API cost, from the repository root:
 
@@ -185,11 +187,11 @@ python src/mmsi-bench/parity/compare_requests.py capture-orig/requests.jsonl cap
 ## Notes & Caveats
 
 - **Instruction header and footer.** For agents that work with files, the instruction adds a header that lists the image paths and a footer that names the answer file around the official prompt. The parity agent removes both and sends only the images and the official prompt, as the original harness does. Standard agents see the whole instruction and have to open the images themselves.
-- **Failed API calls.** The original harness tries a request up to 10 times and then scores the question as wrong. The parity agent retries in the same way. If its last attempt still ends in an API error, Harbor records that error for the trial instead of a reward of 0. Parity summaries count such trials as wrong, as the original does.
+- **Failed API calls.** The original harness tries a request up to 10 times. If every attempt fails, it records `Failed to obtain answer via API.` as the prediction, which scores as wrong. The parity agent retries the same way, and an empty reply after 10 attempts also scores 0. If the last attempt raises an error, the trial ends with a Harbor error: Harbor scores a timeout or a content-filter refusal as 0, and leaves rate-limit, server and other API errors without a valid reward. The parity comparison treats failed calls the same way on both sides (see Failed calls under [Parity](#comparison-with-original-benchmark-parity)).
 - **Public answers.** The questions and answers are public on Hugging Face, and the task container keeps network access because agents such as claude-code need it for their model API. An agent could look up the answer.
 - **Repeated question texts.** Five question texts appear twice each (10 tasks), with different images. They are separate questions in the original and separate tasks here.
 - **Categories.** The TSV labels categories in Chinese. `metadata.category` in `task.toml` uses the English names of the same questions in the dataset's parquet release, for example `Motion (Cam.)`, and `MSR` for multi-step reasoning.
-- **No difficulty field.** The benchmark does not grade question difficulty, so the tasks have none.
+- **Difficulty.** The Hugging Face parquet release labels each question easy, medium or hard (334, 333 and 333 questions). The official TSV, which both the official harness and this adapter use, has no such column, so the tasks carry no difficulty.
 - **Image sources.** The images come from ScanNet, nuScenes, Matterport3D, Ego4D, AgiBot-World, DTU, DAVIS-2017 and Waymo, which have their own terms of use.
 - **Trial time.** The separate verifier starts a second container for every trial, which adds about 20 seconds per trial.
 
@@ -205,7 +207,8 @@ python src/mmsi-bench/parity/compare_requests.py capture-orig/requests.jsonl cap
 ## Troubleshooting
 
 - **`... has MD5 ..., expected c473f72a345f616fa68a628580b573b6`.** The local or cached TSV is not the official file, or a download was cut short. Delete it and run again.
-- **`Illegal openai_key` from the original side.** The official harness requires `OPENAI_API_KEY` to start with `sk-`.
+- **`Illegal openai_key [redacted]`, or `OPENAI_API_KEY must be set and start with 'sk-'`, from the original side.** The official harness requires `OPENAI_API_KEY` to start with `sk-`.
+- **`... is not empty. Use a new output dir for each run`.** `run_original.sh` refuses an output dir that already has results. Give each run a new one.
 - **`No module named 'mmsi_bench'` or `'PIL'` when loading the parity agent.** Run Harbor through `uvx --with pillow==13.0.0` and set `PYTHONPATH` to this adapter's `src/` directory.
 - **Docker disk space.** Each trial builds two small images, which `delete: true` in the config removes afterwards. Interrupted jobs can leave images behind; `docker image prune` removes them.
 

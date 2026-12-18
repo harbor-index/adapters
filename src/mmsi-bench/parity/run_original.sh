@@ -4,12 +4,23 @@
 # Needs OPENAI_API_KEY (the harness requires it to start with "sk-"). For an
 # endpoint other than OpenAI, set OPENAI_API_BASE to its full chat-completions
 # URL, e.g. https://host/v1/chat/completions.
+# Give every run a new output dir: run.py names its run folder by date and
+# commit, and the harness reuses the predictions it finds there, so a second
+# run into the same dir on the same day would make no API calls.
+# The harness logs the API key (vlmeval/api/gpt.py lines 98 and 146); this
+# script masks it in the output.
 set -euo pipefail
 WORKDIR=$(realpath "$1")
 MODEL=$2
 OUT=$(realpath -m "$3")
 : "${OPENAI_API_KEY:?Set OPENAI_API_KEY}"
+if [ -n "$(ls -A "$OUT" 2>/dev/null)" ]; then
+    echo "run_original.sh: $OUT is not empty. Use a new output dir for each run;" \
+        "the harness would reuse the predictions in it." >&2
+    exit 1
+fi
 mkdir -p "$OUT"
 cd "$WORKDIR/mmsi-bench"
 LMUData="$WORKDIR/LMUData" "$WORKDIR/venv/bin/python" run.py \
-    --data MMSI_Bench --model "$MODEL" --work-dir "$OUT" --api-nproc 8
+    --data MMSI_Bench --model "$MODEL" --work-dir "$OUT" --api-nproc 8 2>&1 \
+    | sed -u -E 's/(API Key: |openai_key )[^[:space:]]+/\1[redacted]/g'

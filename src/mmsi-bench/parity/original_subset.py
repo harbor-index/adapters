@@ -13,21 +13,46 @@ with LMUData pointing at the folder holding MMSI_bench.tsv, e.g.
 """
 
 import argparse
+import logging
 import os
 import os.path as osp
+import re
 
-from vlmeval.dataset import build_dataset
-from vlmeval.inference import infer_data_api
-from vlmeval.smp import dump
+_KEY_IN_LOG = re.compile(r"(API Key: )\S+")
+
+
+def mask_api_keys() -> None:
+    """Mask the API key in log messages: the harness logs it (vlmeval/api/gpt.py line 146)."""
+    make_record = logging.getLogRecordFactory()
+
+    def masked(*args, **kwargs):
+        record = make_record(*args, **kwargs)
+        if isinstance(record.msg, str):
+            record.msg = _KEY_IN_LOG.sub(r"\1[redacted]", record.msg)
+        return record
+
+    logging.setLogRecordFactory(masked)
+
+
+def check_api_key() -> None:
+    """Stop before the harness's own check, whose message prints the key (gpt.py line 98)."""
+    if not os.environ.get("OPENAI_API_KEY", "").startswith("sk-"):
+        raise SystemExit("OPENAI_API_KEY must be set and start with 'sk-', as the harness requires.")
 
 
 def main() -> None:
+    from vlmeval.dataset import build_dataset
+    from vlmeval.inference import infer_data_api
+    from vlmeval.smp import dump
+
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--model", required=True, help="a model name from vlmeval/config.py")
     parser.add_argument("--ids-file", required=True, help="question indices, separated by whitespace")
     parser.add_argument("--work-dir", required=True)
     parser.add_argument("--nproc", type=int, default=4)
     args = parser.parse_args()
+    mask_api_keys()
+    check_api_key()
 
     with open(args.ids_file, encoding="utf-8") as f:
         wanted = {int(x) for x in f.read().split()}
