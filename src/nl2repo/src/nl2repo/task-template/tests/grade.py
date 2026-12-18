@@ -58,9 +58,11 @@ def _remove_package_files(root: Path) -> None:
 def _remove_test_paths(root: Path, relative_paths: list[str]) -> None:
     for relative in relative_paths:
         target = root / relative
-        if target.is_dir():
+        if target.is_symlink():
+            _unlink(target)
+        elif target.is_dir():
             shutil.rmtree(target)
-        elif target.is_symlink() or target.exists():
+        elif target.exists():
             _unlink(target)
 
 

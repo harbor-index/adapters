@@ -5,7 +5,7 @@
     "model": "deepseek-v4.1-flash",
     "date": "2026-12-13",
     "number_of_runs": 0,
-    "adapted_benchmark_size": 71,
+    "adapted_benchmark_size": 69,
     "parity_benchmark_size": 7,
     "adapter_pr": ["https://github.com/harbor-index/adapters/pull/97"],
     "dataset_pr": null,
@@ -19,6 +19,6 @@
         "notes": "No runs yet. Nulls are not scores."
       }
     ],
-    "notes": "Proposed parity plan only. Do not read this file as an experimental result. Agent OpenHands 0.56 (Harbor git_version 0.56.0), model deepseek/deepseek-v4.1-flash, 7 of the 71 adapted tasks, 3 runs per side, after the plan is confirmed. Upstream agent settings: browsing on, history truncation on, noop condenser, default max iterations. Harbor's OpenHands agent forces browsing off and cannot set the condenser. The Harbor agent also runs in the eval image, not runtime:0.56-nikolaik. When results are filled in, list any Harbor trial whose pytest exit is not 0 or 1: that run is capped below 1.0 even if passed covers test_case_count, which upstream does not do."
+    "notes": "Proposed parity plan only. Do not read this file as an experimental result. Agent OpenHands 0.56 (Harbor git_version 0.56.0), model deepseek/deepseek-v4.1-flash, 7 of 69 (aiofiles, cerberus, funcy, pathlib2, python-jose, sortedcontainers, wsgidav), 3 runs per side, after the plan is confirmed. The agent image is nikolaik/python-nodejs:python3.12-nodejs22. Grading is a separate container from the pinned eval image. Upstream agent settings: browsing, jupyter, think, and finish on; history truncation on; noop condenser; default max iterations. Harbor's OpenHands agent forces browsing off and cannot set jupyter, think, finish, or the condenser. When results are filled in, list any Harbor trial whose pytest exit is not 0 or 1."
   }
 ]

@@ -13,6 +13,7 @@ from nl2repo.adapter import (
     ignore_payload,
     package_names,
     reference_install_leaks,
+    reference_package_in_workspace,
     site_packages_cleanup,
     uninstall_names,
 )
@@ -85,10 +86,34 @@ class ReferenceInstallTests(unittest.TestCase):
                 adapter._MAX_ARCHIVE_BYTES = original
             self.assertEqual(skipped, {".git", "venv", "emoji.tar"})
 
+    def test_workspace_reference_package_is_detected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            gold = root / "gold"
+            hidden = root / "hidden"
+            (gold / "databases").mkdir(parents=True)
+            (gold / "databases" / "__init__.py").write_text("")
+            (hidden / "databases").mkdir(parents=True)
+            (hidden / "databases" / "__init__.py").write_text("")
+            (hidden / "tests").mkdir()
+            self.assertEqual(
+                reference_package_in_workspace(hidden, gold),
+                ["databases"],
+            )
+
+    def test_reward_is_zero_before_grade(self):
+        script = (
+            Path(__file__).resolve().parents[1]
+            / "src/nl2repo/task-template/tests/test.sh"
+        ).read_text(encoding="utf-8")
+        zero = script.index("echo 0 > /logs/verifier/reward.txt")
+        grade = script.index("python3 /tests/grade.py")
+        self.assertLess(zero, grade)
+
     def test_instruction_template_is_the_upstream_sentence(self):
         template = (
-            Path(__file__).resolve().parents[2]
-            / "src/nl2repo/src/nl2repo/task-template/instruction.md"
+            Path(__file__).resolve().parents[1]
+            / "src/nl2repo/task-template/instruction.md"
         )
         self.assertEqual(template.read_text(encoding="utf-8"), UPSTREAM_INSTRUCTION)
 

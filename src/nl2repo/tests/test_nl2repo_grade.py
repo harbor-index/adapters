@@ -8,8 +8,8 @@ import unittest
 from pathlib import Path
 
 _GRADE = (
-    Path(__file__).resolve().parents[2]
-    / "src/nl2repo/src/nl2repo/task-template/tests/grade.py"
+    Path(__file__).resolve().parents[1]
+    / "src/nl2repo/task-template/tests/grade.py"
 )
 
 

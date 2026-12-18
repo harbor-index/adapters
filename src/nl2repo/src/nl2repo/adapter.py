@@ -22,6 +22,8 @@ UPSTREAM_REPO = "multimodal-art-projection/NL2RepoBench"
 UPSTREAM_COMMIT = "781a1da1ee41fb8edb0bed22f586d69111610edf"
 IMAGE_REPO_PREFIX = "multimodal-art-projection/nl2repobench"
 IMAGE_TAG = "1.0"
+# Upstream's OpenHands agent runs in runtime:0.56-nikolaik, which is this base.
+AGENT_IMAGE = "nikolaik/python-nodejs:python3.12-nodejs22"
 # Skip base-image layers. The eval payload (tests, packaging, gold source)
 # lives in the small COPY layers added on top of python:3.11.
 MAX_REPLAY_LAYER_BYTES = 2_000_000
@@ -38,9 +40,17 @@ UPSTREAM_INSTRUCTION = (
 _SKIP_DIR_NAMES = {".git", "venv", ".venv"}
 _MAX_ARCHIVE_BYTES = 10_000_000
 
+# The published image's /workspace already contains the reference package.
+# Gap-fill then gives a nop agent the oracle. Those tasks are not adapted.
+WORKSPACE_REFERENCE_TASKS = {
+    "databases",
+    "voluptuous",
+}
+
 # Not generated. Either the eval image has no reference repository, or that
 # repository's own tests do not pass (live services, or an unpinned dependency
-# that has since removed an API the tests call).
+# that has since removed an API the tests call), or /workspace contains the
+# reference package.
 EXCLUDED_TASKS = {
     "autorccar",
     "boto",
@@ -75,7 +85,10 @@ EXCLUDED_TASKS = {
     "unittest-parametrize",
     "xlrd",
     "ydata-profiling",
-}
+} | WORKSPACE_REFERENCE_TASKS
+
+# Top-level directories that are test trees, not the library under test.
+_NOT_REFERENCE_PACKAGES = {"docs", "doc", "test", "testing", "tests"}
 
 
 def parity_task_ids(names: list[str]) -> list[str]:
@@ -279,6 +292,22 @@ def site_package_tops(member_names: list[str]) -> set[str]:
     return found
 
 
+def reference_package_in_workspace(hidden: Path, gold: Path) -> list[str]:
+    """Import packages that the eval image left under /workspace.
+
+    Restoring those paths fills an empty agent workspace with the reference.
+    """
+    found: list[str] = []
+    for name in package_names(gold):
+        if name.lower() in _NOT_REFERENCE_PACKAGES or not _safe_dist_name(name):
+            continue
+        for relative in (Path(name), Path("src") / name):
+            if (hidden / relative / "__init__.py").is_file():
+                found.append(relative.as_posix())
+                break
+    return found
+
+
 def uninstall_names(gold: Path, leaked_modules: set[str]) -> list[str]:
     """Names to pip-uninstall and delete from site-packages."""
     names = package_names(gold)
@@ -415,10 +444,16 @@ class NL2RepoAdapter:
             self._fetch_upstream_text(f"{spec_dir}/test_case_count.txt").strip()
         )
 
-        hidden, gold, gold_prefixes, uninstall = self._extract_image_payload(slug)
+        hidden, gold, gold_prefixes, uninstall, image_digest = self._extract_image_payload(slug)
         if not gold.is_dir() or not any(gold.iterdir()):
             raise RuntimeError(f"No gold source in eval image for {slug}")
         _borrow_missing_tests(hidden, gold, test_files)
+        leaked_packages = reference_package_in_workspace(hidden, gold)
+        if leaked_packages:
+            raise RuntimeError(
+                f"{slug}: image /workspace contains the reference package "
+                f"({', '.join(leaked_packages)}); exclude the task"
+            )
 
         env_dir = task_root / "environment"
         sol_dir = task_root / "solution"
@@ -434,7 +469,7 @@ class NL2RepoAdapter:
         (task_root / "instruction.md").write_text(instruction_text, encoding="utf-8")
         (env_dir / "start.md").write_text(instruction.rstrip() + "\n", encoding="utf-8")
         (env_dir / "Dockerfile").write_text(
-            self._dockerfile(slug, gold_prefixes, uninstall), encoding="utf-8"
+            self._agent_dockerfile(), encoding="utf-8"
         )
         self._copy_script("solution/solve.sh", sol_dir / "solve.sh")
         self._copy_script("tests/test.sh", tests_dir / "test.sh")
@@ -456,6 +491,10 @@ class NL2RepoAdapter:
             + "\n",
             encoding="utf-8",
         )
+        (tests_dir / "Dockerfile").write_text(
+            self._verifier_dockerfile(slug, image_digest, gold_prefixes, uninstall),
+            encoding="utf-8",
+        )
 
     def _task_toml(self, slug: str) -> str:
         template = (self.template_dir / "task.toml").read_text(encoding="utf-8")
@@ -463,21 +502,87 @@ class NL2RepoAdapter:
             raise RuntimeError("task.toml template is missing {task_id}")
         return template.replace("{task_id}", slug)
 
-    def _dockerfile(self, slug: str, gold_prefixes: list[str], uninstall: list[str]) -> str:
-        image = self._image(slug)
-        # The reference repo stays in the image after the build for some tasks.
-        # Remove it, and uninstall a non-editable pip install, so the agent
-        # cannot read the oracle from disk or from site-packages.
-        extras = "".join(f" /{name}" for name in gold_prefixes if name != "workspace")
+    def _agent_dockerfile(self) -> str:
         template = (self.template_dir / "environment" / "Dockerfile").read_text(encoding="utf-8")
+        return template.format(image=self._pinned_agent_image())
+
+    def _verifier_dockerfile(
+        self,
+        slug: str,
+        image_digest: str,
+        gold_prefixes: list[str],
+        uninstall: list[str],
+    ) -> str:
+        # Grade in the eval image. The agent's /workspace is uploaded after
+        # this image's /workspace is emptied, so the reference tree and a
+        # non-editable install must already be gone.
+        extras = "".join(f" /{name}" for name in gold_prefixes if name != "workspace")
+        remove = f"RUN rm -rf{extras}\n" if extras else ""
+        template = (self.template_dir / "tests" / "Dockerfile").read_text(encoding="utf-8")
+        image = f"ghcr.io/{IMAGE_REPO_PREFIX}/{slug}@{image_digest}"
         return template.format(
             image=image,
-            extras=extras,
+            remove=remove,
             cleanup=site_packages_cleanup(uninstall),
         )
 
     def _image(self, slug: str) -> str:
         return f"ghcr.io/{IMAGE_REPO_PREFIX}/{slug}:{IMAGE_TAG}"
+
+    def _pinned_agent_image(self) -> str:
+        cached = getattr(self, "_agent_image_pin", None)
+        if cached:
+            return cached
+        digest = self._manifest_digest(
+            "https://registry-1.docker.io",
+            "nikolaik/python-nodejs",
+            "python3.12-nodejs22",
+            token_url=(
+                "https://auth.docker.io/token?service=registry.docker.io"
+                "&scope=repository:nikolaik/python-nodejs:pull"
+            ),
+        )
+        self._agent_image_pin = f"{AGENT_IMAGE}@{digest}"
+        return self._agent_image_pin
+
+    def _manifest_digest(
+        self,
+        registry: str,
+        repo: str,
+        tag: str,
+        *,
+        token_url: str | None = None,
+        token: str | None = None,
+    ) -> str:
+        if token is None and token_url:
+            payload = json.loads(self._http_bytes(token_url))
+            token = payload.get("token") or payload.get("access_token") or ""
+        headers = {
+            "Accept": (
+                "application/vnd.docker.distribution.manifest.v2+json, "
+                "application/vnd.oci.image.manifest.v1+json, "
+                "application/vnd.docker.distribution.manifest.list.v2+json, "
+                "application/vnd.oci.image.index.v1+json"
+            )
+        }
+        if token:
+            headers["Authorization"] = f"Bearer {token}"
+        body, response_headers = self._http_response(
+            f"{registry}/v2/{repo}/manifests/{tag}",
+            headers=headers,
+        )
+        digest = response_headers.get("docker-content-digest", "")
+        media = response_headers.get("content-type", "")
+        if "manifest.list" in media or "image.index" in media:
+            listed = json.loads(body)
+            for entry in listed.get("manifests") or []:
+                platform = entry.get("platform") or {}
+                if platform.get("os") == "linux" and platform.get("architecture") == "amd64":
+                    digest = entry.get("digest") or ""
+                    break
+        if not digest.startswith("sha256:"):
+            raise RuntimeError(f"No manifest digest for {repo}:{tag}")
+        return digest
 
     def _copy_script(self, relative: str, dest: Path) -> None:
         shutil.copy2(self.template_dir / relative, dest)
@@ -490,19 +595,21 @@ class NL2RepoAdapter:
         )
         return self._http_bytes(url).decode("utf-8")
 
-    def _extract_image_payload(self, slug: str) -> tuple[Path, Path, list[str], list[str]]:
-        """Return hidden workspace, gold source, gold dirs, and site-packages names to remove."""
+    def _extract_image_payload(self, slug: str) -> tuple[Path, Path, list[str], list[str], str]:
+        """Return hidden workspace, gold source, gold dirs, uninstall names, and image digest."""
         repo = f"{IMAGE_REPO_PREFIX}/{slug}"
         token = self._ghcr_token(repo)
-        manifest = json.loads(
-            self._http_bytes(
-                f"https://ghcr.io/v2/{repo}/manifests/{IMAGE_TAG}",
-                headers={
-                    "Authorization": f"Bearer {token}",
-                    "Accept": "application/vnd.docker.distribution.manifest.v2+json",
-                },
-            )
+        manifest_body, manifest_headers = self._http_response(
+            f"https://ghcr.io/v2/{repo}/manifests/{IMAGE_TAG}",
+            headers={
+                "Authorization": f"Bearer {token}",
+                "Accept": "application/vnd.docker.distribution.manifest.v2+json",
+            },
         )
+        image_digest = manifest_headers.get("docker-content-digest", "")
+        if not image_digest.startswith("sha256:"):
+            raise RuntimeError(f"{slug}: eval image manifest digest is missing")
+        manifest = json.loads(manifest_body)
         config_digest = manifest["config"]["digest"]
         config = json.loads(self._blob(repo, token, config_digest))
         layers = manifest["layers"]
@@ -567,7 +674,7 @@ class NL2RepoAdapter:
                     f"{slug}: the eval image installs the reference into site-packages, "
                     "but no distribution name was found to uninstall"
                 )
-        return hidden, gold, used_prefixes, uninstall
+        return hidden, gold, used_prefixes, uninstall, image_digest
 
     def _ghcr_token(self, repo: str) -> str:
         payload = json.loads(
@@ -597,10 +704,17 @@ class NL2RepoAdapter:
         return data
 
     def _http_bytes(self, url: str, headers: dict[str, str] | None = None) -> bytes:
+        body, _response_headers = self._http_response(url, headers)
+        return body
+
+    def _http_response(
+        self, url: str, headers: dict[str, str] | None = None
+    ) -> tuple[bytes, dict[str, str]]:
         request = urllib.request.Request(url, headers=headers or {})
         context = ssl.create_default_context(cafile=certifi.where())
         with urllib.request.urlopen(request, timeout=120, context=context) as response:
-            return response.read()
+            header_map = {key.lower(): value for key, value in response.headers.items()}
+            return response.read(), header_map
 
 
 _COPY_CMD = re.compile(r"COPY\s+(?:--\S+\s+)*(\S+)\s+(\S+)\s*(?:#|$)")
