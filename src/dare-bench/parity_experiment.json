@@ -1,0 +1,270 @@
+[
+  {
+    "adapter_name": "dare-bench",
+    "agent": "dare-bench-parity-agent@1.4.0",
+    "model": "gpt-6.1-sol",
+    "date": "2026-12-16",
+    "adapted_benchmark_size": 324,
+    "parity_benchmark_size": 30,
+    "number_of_runs": 3,
+    "notes": "Fixed seeded split of 30 tasks (5 per category; parity_task_ids.txt), 3 runs per side, mean +/- sample SEM over run means, scored with the final verifier (duplicate-key check) on both sides. Original = upstream harness at commit 01447145 with a 5-line patch (3 files) that routes gpt-6* names to upstream's existing gpt-5 Responses API path, run against a SandboxFusion-compatible service that gives each call its own empty /mnt (dare-parity-sandbox:2). Harbor = port of the same agent loop (5 turns, 200 s tool timeout, max_output_tokens 16384, reasoning effort high, summary auto, verbosity medium); 1.4.0 differs from 1.3.0 only on the chat-completions path. Model served through an OpenAI-compatible LiteLLM gateway. Harbor runs 2026-12-16 17:42-18:46 UTC, original runs 18:49-19:47 UTC (the original side was rerun after per-call /mnt isolation was added; Harbor tasks each have their own container and were unaffected). No exceptions or harness crashes; 86 of 90 Harbor runs saved a prediction and none has duplicate keys. Harbor side used 1.74M input / 0.29M output tokens. An earlier set (2026-11-20, agent 1.3.0, scored before the duplicate-key check, original sandbox with a shared /mnt) gave original 0.791 +/- 0.017 and Harbor 0.801 +/- 0.005.",
+    "original_parity_repo": "https://github.com/macabdul9/dare-bench/tree/harbor-parity",
+    "adapter_pr": [
+      "https://github.com/harbor-index/adapters/pull/46"
+    ],
+    "dataset_pr": [
+      "https://huggingface.co/datasets/harborframework/harbor-datasets/discussions/70"
+    ],
+    "parity_pr": [
+      "https://huggingface.co/datasets/harborframework/parity-experiments/discussions/305"
+    ],
+    "metrics": [
+      {
+        "benchmark_name": "DARE-Bench (30-task parity split)",
+        "metric": "mean reward",
+        "original": "0.764 +/- 0.008",
+        "harbor": "0.770 +/- 0.027",
+        "original_runs": [
+          0.7483,
+          0.7753,
+          0.7696
+        ],
+        "harbor_runs": [
+          0.7907,
+          0.7169,
+          0.8035
+        ]
+      },
+      {
+        "benchmark_name": "DARE-Bench classification IF (class-v1), 5 tasks",
+        "metric": "mean reward",
+        "original": "1.000 +/- 0.000",
+        "harbor": "1.000 +/- 0.000",
+        "original_runs": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "harbor_runs": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "benchmark_name": "DARE-Bench classification MM (class-v2), 5 tasks",
+        "metric": "mean reward",
+        "original": "0.507 +/- 0.003",
+        "harbor": "0.506 +/- 0.006",
+        "original_runs": [
+          0.5058,
+          0.501,
+          0.5127
+        ],
+        "harbor_runs": [
+          0.5107,
+          0.5135,
+          0.4948
+        ]
+      },
+      {
+        "benchmark_name": "DARE-Bench regression IF (reg-v1), 5 tasks",
+        "metric": "mean reward",
+        "original": "1.000 +/- 0.000",
+        "harbor": "0.933 +/- 0.067",
+        "original_runs": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "harbor_runs": [
+          1.0,
+          0.8,
+          1.0
+        ]
+      },
+      {
+        "benchmark_name": "DARE-Bench regression MM (reg-v2), 5 tasks",
+        "metric": "mean reward",
+        "original": "0.676 +/- 0.066",
+        "harbor": "0.727 +/- 0.019",
+        "original_runs": [
+          0.7392,
+          0.5449,
+          0.7447
+        ],
+        "harbor_runs": [
+          0.7437,
+          0.6898,
+          0.7483
+        ]
+      },
+      {
+        "benchmark_name": "DARE-Bench time series XF (ts-v1), 5 tasks",
+        "metric": "mean reward",
+        "original": "0.764 +/- 0.105",
+        "harbor": "0.817 +/- 0.056",
+        "original_runs": [
+          0.5585,
+          0.8991,
+          0.8358
+        ],
+        "harbor_runs": [
+          0.705,
+          0.88,
+          0.8659
+        ]
+      },
+      {
+        "benchmark_name": "DARE-Bench time series CF (ts-v2), 5 tasks",
+        "metric": "mean reward",
+        "original": "0.639 +/- 0.058",
+        "harbor": "0.639 +/- 0.112",
+        "original_runs": [
+          0.6863,
+          0.7068,
+          0.5243
+        ],
+        "harbor_runs": [
+          0.7851,
+          0.4182,
+          0.7122
+        ]
+      }
+    ]
+  },
+  {
+    "adapter_name": "dare-bench",
+    "agent": "dare-bench-parity-agent@1.4.0",
+    "model": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+    "date": "2026-12-15",
+    "adapted_benchmark_size": 324,
+    "parity_benchmark_size": 30,
+    "number_of_runs": 3,
+    "notes": "Same 30-task split (parity_task_ids.txt), 3 runs per side, mean +/- sample SEM over run means, scored with the duplicate-key check on both sides. Original = upstream harness at commit 01447145 with three one-line patches that route deepseek names to upstream's existing chat-completions client; Harbor = port of the same loop on the chat path (5 turns, 200 s tool timeout, max_tokens 16384, temperature 0.7, top_p 0.8). Requests are JSON-identical on both sides against a mock endpoint. Model served by the SAIL API (OpenAI-compatible). Most zeros are runs that used all 5 turns without saving a prediction: on each side, 66 of 90 runs hit the turn limit and 61 of 90 wrote no prediction; 2 Harbor and 1 original run exceeded the model's context window after printing large tables and score 0. No Harbor trial exceptions; none of the 29 saved Harbor predictions has duplicate keys. Harbor side used 1.69M input / 0.20M output tokens.",
+    "original_parity_repo": "https://github.com/macabdul9/dare-bench/tree/harbor-parity",
+    "adapter_pr": [
+      "https://github.com/harbor-index/adapters/pull/46"
+    ],
+    "dataset_pr": [
+      "https://huggingface.co/datasets/harborframework/harbor-datasets/discussions/70"
+    ],
+    "parity_pr": [
+      "https://huggingface.co/datasets/harborframework/parity-experiments/discussions/305"
+    ],
+    "metrics": [
+      {
+        "benchmark_name": "DARE-Bench (30-task parity split)",
+        "metric": "mean reward",
+        "original": "0.289 +/- 0.022",
+        "harbor": "0.300 +/- 0.019",
+        "original_runs": [
+          0.2667,
+          0.3333,
+          0.2667
+        ],
+        "harbor_runs": [
+          0.3333,
+          0.3,
+          0.2667
+        ]
+      },
+      {
+        "benchmark_name": "DARE-Bench classification IF (class-v1), 5 tasks",
+        "metric": "mean reward",
+        "original": "0.733 +/- 0.067",
+        "harbor": "0.733 +/- 0.067",
+        "original_runs": [
+          0.8,
+          0.8,
+          0.6
+        ],
+        "harbor_runs": [
+          0.8,
+          0.8,
+          0.6
+        ]
+      },
+      {
+        "benchmark_name": "DARE-Bench classification MM (class-v2), 5 tasks",
+        "metric": "mean reward",
+        "original": "0.000 +/- 0.000",
+        "harbor": "0.000 +/- 0.000",
+        "original_runs": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "harbor_runs": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "benchmark_name": "DARE-Bench regression IF (reg-v1), 5 tasks",
+        "metric": "mean reward",
+        "original": "0.933 +/- 0.067",
+        "harbor": "1.000 +/- 0.000",
+        "original_runs": [
+          0.8,
+          1.0,
+          1.0
+        ],
+        "harbor_runs": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "benchmark_name": "DARE-Bench regression MM (reg-v2), 5 tasks",
+        "metric": "mean reward",
+        "original": "0.000 +/- 0.000",
+        "harbor": "0.000 +/- 0.000",
+        "original_runs": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "harbor_runs": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "benchmark_name": "DARE-Bench time series XF (ts-v1), 5 tasks",
+        "metric": "mean reward",
+        "original": "0.067 +/- 0.067",
+        "harbor": "0.067 +/- 0.067",
+        "original_runs": [
+          0.0,
+          0.2,
+          0.0
+        ],
+        "harbor_runs": [
+          0.2,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "benchmark_name": "DARE-Bench time series CF (ts-v2), 5 tasks",
+        "metric": "mean reward",
+        "original": "0.000 +/- 0.000",
+        "harbor": "0.000 +/- 0.000",
+        "original_runs": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "harbor_runs": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    ]
+  }
+]
