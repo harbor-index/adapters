@@ -1,0 +1,10 @@
+# Generate tasks with --reference-dir and configure the judges before invoking oracle.
+schema_version: 2
+datasets:
+  - path: datasets/vision2web
+agents:
+  - name: oracle
+environment:
+  type: docker
+  delete: true
+n_concurrent_trials: 1

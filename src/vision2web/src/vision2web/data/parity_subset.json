@@ -1,0 +1,347 @@
+{
+  "status": "Frozen task selection for paired experiments",
+  "selection_basis": "Pinned metadata only, before model evaluation",
+  "catalog_sha256": "d9395762962932c705c67e9efb4022e65d47ae8fca27532c0969941139653a9d",
+  "dataset_revision": "8f03299d92b9bd852e93852d0c21e8a4848ab661",
+  "upstream_revision": "d80a4a3d0ea7326541ad87314294269a633789e4",
+  "seed": 20261120,
+  "ranking": "sha256(utf8('vision2web-parity-v1|20261120|' + task_id)), ascending",
+  "stratification": "L1 level-wide; L2/L3 equal rank thirds by (case count, workflow count, prototype count, id)",
+  "coverage": {
+    "selected": 19,
+    "full": 193,
+    "fraction": 0.09844559585492228
+  },
+  "summary": {
+    "webpage": {
+      "tasks": 10,
+      "prototypes": 30,
+      "workflow_steps": 30,
+      "scored_functional_cases": 0
+    },
+    "frontend": {
+      "tasks": 6,
+      "prototypes": 36,
+      "workflow_steps": 36,
+      "scored_functional_cases": 43
+    },
+    "website": {
+      "tasks": 3,
+      "prototypes": 23,
+      "workflow_steps": 24,
+      "scored_functional_cases": 68
+    }
+  },
+  "pilot_ids": [
+    "webpage/classic-clashes",
+    "webpage/vouchercodes",
+    "frontend/foerstergroup",
+    "frontend/blackbeltacandelectric",
+    "website/scenario"
+  ],
+  "reference_calibration_ids": [
+    "webpage/recipecloud",
+    "frontend/anomali",
+    "website/filmmovement"
+  ],
+  "tasks": [
+    {
+      "task_name": "classic-clashes",
+      "workflow_steps": 3,
+      "num_test_cases": 0,
+      "resources_count": 106,
+      "prototypes": [
+        "desktop.jpg",
+        "mobile.jpg",
+        "tablet.jpg"
+      ],
+      "level": "webpage",
+      "id": "webpage/classic-clashes",
+      "sampling_stratum": "level-wide"
+    },
+    {
+      "task_name": "vouchercodes",
+      "workflow_steps": 3,
+      "num_test_cases": 0,
+      "resources_count": 6,
+      "prototypes": [
+        "desktop.jpg",
+        "mobile.jpg",
+        "tablet.jpg"
+      ],
+      "level": "webpage",
+      "id": "webpage/vouchercodes",
+      "sampling_stratum": "level-wide"
+    },
+    {
+      "task_name": "saskatoon",
+      "workflow_steps": 3,
+      "num_test_cases": 0,
+      "resources_count": 4,
+      "prototypes": [
+        "desktop.jpg",
+        "mobile.jpg",
+        "tablet.jpg"
+      ],
+      "level": "webpage",
+      "id": "webpage/saskatoon",
+      "sampling_stratum": "level-wide"
+    },
+    {
+      "task_name": "makeshift",
+      "workflow_steps": 3,
+      "num_test_cases": 0,
+      "resources_count": 13,
+      "prototypes": [
+        "desktop.jpg",
+        "mobile.jpg",
+        "tablet.jpg"
+      ],
+      "level": "webpage",
+      "id": "webpage/makeshift",
+      "sampling_stratum": "level-wide"
+    },
+    {
+      "task_name": "hachette",
+      "workflow_steps": 3,
+      "num_test_cases": 0,
+      "resources_count": 12,
+      "prototypes": [
+        "desktop.jpg",
+        "mobile.jpg",
+        "tablet.jpg"
+      ],
+      "level": "webpage",
+      "id": "webpage/hachette",
+      "sampling_stratum": "level-wide"
+    },
+    {
+      "task_name": "usgs",
+      "workflow_steps": 3,
+      "num_test_cases": 0,
+      "resources_count": 51,
+      "prototypes": [
+        "desktop.jpg",
+        "mobile.jpg",
+        "tablet.jpg"
+      ],
+      "level": "webpage",
+      "id": "webpage/usgs",
+      "sampling_stratum": "level-wide"
+    },
+    {
+      "task_name": "general_assembly",
+      "workflow_steps": 3,
+      "num_test_cases": 0,
+      "resources_count": 8,
+      "prototypes": [
+        "desktop.jpg",
+        "mobile.jpg",
+        "tablet.jpg"
+      ],
+      "level": "webpage",
+      "id": "webpage/general_assembly",
+      "sampling_stratum": "level-wide"
+    },
+    {
+      "task_name": "teenink",
+      "workflow_steps": 3,
+      "num_test_cases": 0,
+      "resources_count": 9,
+      "prototypes": [
+        "desktop.jpg",
+        "mobile.jpg",
+        "tablet.jpg"
+      ],
+      "level": "webpage",
+      "id": "webpage/teenink",
+      "sampling_stratum": "level-wide"
+    },
+    {
+      "task_name": "backupassist",
+      "workflow_steps": 3,
+      "num_test_cases": 0,
+      "resources_count": 50,
+      "prototypes": [
+        "desktop.jpg",
+        "mobile.jpg",
+        "tablet.jpg"
+      ],
+      "level": "webpage",
+      "id": "webpage/backupassist",
+      "sampling_stratum": "level-wide"
+    },
+    {
+      "task_name": "cesium",
+      "workflow_steps": 3,
+      "num_test_cases": 0,
+      "resources_count": 15,
+      "prototypes": [
+        "desktop.jpg",
+        "mobile.jpg",
+        "tablet.jpg"
+      ],
+      "level": "webpage",
+      "id": "webpage/cesium",
+      "sampling_stratum": "level-wide"
+    },
+    {
+      "task_name": "foerstergroup",
+      "workflow_steps": 6,
+      "num_test_cases": 5,
+      "resources_count": 67,
+      "prototypes": [
+        "company_about.jpg",
+        "homepage.jpg",
+        "industries_overview.jpg",
+        "product_detail.jpg",
+        "products_catalog.jpg",
+        "services.jpg"
+      ],
+      "level": "frontend",
+      "id": "frontend/foerstergroup",
+      "sampling_stratum": "lower-case-count"
+    },
+    {
+      "task_name": "anomali",
+      "workflow_steps": 6,
+      "num_test_cases": 5,
+      "resources_count": 397,
+      "prototypes": [
+        "Agentic AI Capabilities.jpg",
+        "Agentic SOC Platform.jpg",
+        "Homepage.jpg",
+        "Resources Library.jpg",
+        "ThreatStream Intelligence.jpg",
+        "Unified Security Data Lake.jpg"
+      ],
+      "level": "frontend",
+      "id": "frontend/anomali",
+      "sampling_stratum": "lower-case-count"
+    },
+    {
+      "task_name": "yeacamp",
+      "workflow_steps": 6,
+      "num_test_cases": 6,
+      "resources_count": 196,
+      "prototypes": [
+        "About Us.jpg",
+        "Blog.jpg",
+        "Contact.jpg",
+        "Homepage.jpg",
+        "Testimonials.jpg",
+        "What You Can Do.jpg"
+      ],
+      "level": "frontend",
+      "id": "frontend/yeacamp",
+      "sampling_stratum": "middle-case-count"
+    },
+    {
+      "task_name": "forum_vectorworks",
+      "workflow_steps": 6,
+      "num_test_cases": 7,
+      "resources_count": 68,
+      "prototypes": [
+        "activity_stream.jpg",
+        "discussion_thread.jpg",
+        "forum_category.jpg",
+        "homepage.jpg",
+        "marionette_gallery.jpg",
+        "search.jpg"
+      ],
+      "level": "frontend",
+      "id": "frontend/forum_vectorworks",
+      "sampling_stratum": "middle-case-count"
+    },
+    {
+      "task_name": "blackbeltacandelectric",
+      "workflow_steps": 6,
+      "num_test_cases": 12,
+      "resources_count": 78,
+      "prototypes": [
+        "about_us.jpg",
+        "ac_repair_service.jpg",
+        "blog.jpg",
+        "contact_us.jpg",
+        "homepage.jpg",
+        "services.jpg"
+      ],
+      "level": "frontend",
+      "id": "frontend/blackbeltacandelectric",
+      "sampling_stratum": "higher-case-count"
+    },
+    {
+      "task_name": "caplugs",
+      "workflow_steps": 6,
+      "num_test_cases": 8,
+      "resources_count": 70,
+      "prototypes": [
+        "contact_us.jpg",
+        "homepage.jpg",
+        "industry_search.jpg",
+        "material_specifications.jpg",
+        "product_catalog.jpg",
+        "product_detail.jpg"
+      ],
+      "level": "frontend",
+      "id": "frontend/caplugs",
+      "sampling_stratum": "higher-case-count"
+    },
+    {
+      "task_name": "stjohnsschool",
+      "workflow_steps": 5,
+      "num_test_cases": 7,
+      "resources_count": 69,
+      "prototypes": [
+        "about.jpg",
+        "approach.jpg",
+        "auxiliary_programs.jpg",
+        "home.jpg",
+        "school_life.jpg"
+      ],
+      "level": "website",
+      "id": "website/stjohnsschool",
+      "sampling_stratum": "lower-case-count"
+    },
+    {
+      "task_name": "scenario",
+      "workflow_steps": 8,
+      "num_test_cases": 24,
+      "resources_count": 191,
+      "prototypes": [
+        "collections.jpg",
+        "create.jpg",
+        "create_explore.jpg",
+        "explore.jpg",
+        "home.jpg",
+        "info.jpg",
+        "login.jpg",
+        "model.jpg"
+      ],
+      "level": "website",
+      "id": "website/scenario",
+      "sampling_stratum": "middle-case-count"
+    },
+    {
+      "task_name": "biblio",
+      "workflow_steps": 11,
+      "num_test_cases": 37,
+      "resources_count": 165,
+      "prototypes": [
+        "basket.jpg",
+        "book.jpg",
+        "browse.jpg",
+        "checkout.jpg",
+        "editions.jpg",
+        "home.jpg",
+        "search.jpg",
+        "sell.jpg",
+        "sign.jpg",
+        "subject.jpg"
+      ],
+      "level": "website",
+      "id": "website/biblio",
+      "sampling_stratum": "higher-case-count"
+    }
+  ]
+}

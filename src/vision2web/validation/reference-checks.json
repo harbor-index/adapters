@@ -1,0 +1,606 @@
+{
+  "scope": "Three frozen public website implementations replayed once per harness, plus one Harbor blank-page control. These trials assess reference behavior and do not measure coding-agent parity.",
+  "date_pacific": "2026-12-12",
+  "upstream_revision": "d80a4a3d0ea7326541ad87314294269a633789e4",
+  "dataset_revision": "8f03299d92b9bd852e93852d0c21e8a4848ab661",
+  "judges": {
+    "VISUAL_MODEL": "gemini-3.1-pro-preview",
+    "FUNCTIONAL_MODEL": "claude-sonnet-4-6"
+  },
+  "environment": {
+    "arch": "linux/arm64",
+    "cpus": 2,
+    "memory_mb": 3072,
+    "harbor": "0.28.0",
+    "docker": "28.5.1",
+    "runtime_image_id": "sha256:4a2f717cacecae28d89559aa451f0ce0d90283014fdfa8926bdb33f644b5bb4f"
+  },
+  "scores": "Visual is the mean of per-prototype component averages. Functional is the pass fraction of cases with validations. Reward is visual at L1 and the mean of visual and functional at L2/L3; all scores are on [0,1].",
+  "screenshots": "PNG identity compares SHA-256 hashes. Pixel counts compare decoded RGB values. Difference boxes use left, top, right, bottom coordinates with exclusive upper bounds.",
+  "provenance": "The source digest is SHA-256 over the UTF-8 compact, sorted-key JSON map from relative file paths to SHA-256. Original download receipts were checked against the staged sources, the native replay workspace and the website artifact collected from the Harbor trial.",
+  "limitations": [
+    "Public model-generated submissions are reference candidates. The benchmark does not certify them as gold solutions, and this evidence covers three of 193 tasks.",
+    "One replay per side cannot estimate judge variance, establish architecture equivalence, or separate rendering differences from judge variation when screenshots differ."
+  ],
+  "totals": {
+    "paired_reference_sites": 3,
+    "png_pairs": 16,
+    "identical_png_pairs": 12,
+    "scored_cases": 25,
+    "matching_scored_verdicts": 25
+  },
+  "tasks": {
+    "webpage/recipecloud": {
+      "case_counts": {
+        "scored": 0,
+        "setup_only": 0,
+        "scored_verdicts_matching": 0,
+        "original_passed": 0,
+        "harbor_passed": 0
+      },
+      "source": {
+        "submission": "ClaudeCode+Claude-Opus-5",
+        "revision": "dd464e60b02f836e768fd9d21baa49c97a53edf6",
+        "source_url": "https://huggingface.co/datasets/zai-org/Vision2Web-Leaderboard/tree/dd464e60b02f836e768fd9d21baa49c97a53edf6/ClaudeCode%2BClaude-Opus-5/webpage/recipecloud",
+        "verified_files": 12,
+        "file_hash_map_sha256": "9dc0ef1790795e03bc53cd99b47f0ad8f4457a013d8b3b6da55b27620f3a87e4"
+      },
+      "workflows": 3,
+      "original": {
+        "run": "n-ref1",
+        "visual": 0.6125,
+        "functional": null,
+        "reward": 0.6125,
+        "prototype_scores": {
+          "desktop": 0.625,
+          "mobile": 0.5625,
+          "tablet": 0.65
+        },
+        "png_sha256": {
+          "desktop": "76bf10befc7adf715db87cd5cf1e7bd76690ce754815525f49c86b30ff237478",
+          "mobile": "053c94dafa2feb4e14a35b351e77499ea35c32b205ab8c009452d25682ca9bad",
+          "tablet": "78e5b48ac0b4fc3d3c37953c26dce1e022b0bc8fee66ad297c6316200199acf2"
+        }
+      },
+      "harbor": {
+        "run": "h-ref2",
+        "visual": 0.6208333333333333,
+        "functional": null,
+        "reward": 0.6208333333333333,
+        "prototype_scores": {
+          "desktop": 0.6,
+          "mobile": 0.5625,
+          "tablet": 0.7
+        },
+        "png_sha256": {
+          "desktop": "76bf10befc7adf715db87cd5cf1e7bd76690ce754815525f49c86b30ff237478",
+          "mobile": "053c94dafa2feb4e14a35b351e77499ea35c32b205ab8c009452d25682ca9bad",
+          "tablet": "78e5b48ac0b4fc3d3c37953c26dce1e022b0bc8fee66ad297c6316200199acf2"
+        }
+      },
+      "case_verdicts": {},
+      "screenshots": {
+        "desktop": {
+          "identical_png": true,
+          "size": [
+            1920,
+            1569
+          ],
+          "changed_rgb_pixels": 0,
+          "total_pixels": 3012480,
+          "difference_box": null
+        },
+        "mobile": {
+          "identical_png": true,
+          "size": [
+            375,
+            1967
+          ],
+          "changed_rgb_pixels": 0,
+          "total_pixels": 737625,
+          "difference_box": null
+        },
+        "tablet": {
+          "identical_png": true,
+          "size": [
+            1024,
+            1718
+          ],
+          "changed_rgb_pixels": 0,
+          "total_pixels": 1759232,
+          "difference_box": null
+        }
+      },
+      "identical_png_pairs": 3,
+      "harbor_blank_page": {
+        "run": "h-blank1",
+        "visual": 0.0,
+        "functional": null,
+        "reward": 0.0,
+        "prototype_scores": {
+          "desktop": 0,
+          "mobile": 0.0,
+          "tablet": 0
+        },
+        "png_sha256": {
+          "desktop": "e474a175f992442a69e502e42d7748076f7b37bd4715cf7c03ed2b7ff55231c3",
+          "mobile": "f2a0ab9fcc290a4a5f855020e8c314e3b8cf8fc57738fbad162ef2805c152fc8",
+          "tablet": "44cc8e643a440902f514fc8bdf0d329658abf5d9cb9602c4693110a31cdb1bea"
+        },
+        "start_sh_sha256": "95297356e5efe90d04d8342e32fa043bfa79d6161ce1937c65b2251201e5c63e"
+      },
+      "deployment_note": "This first native run used the original root deployment. Later native reference runs used website UID 1000."
+    },
+    "frontend/anomali": {
+      "case_counts": {
+        "scored": 5,
+        "setup_only": 5,
+        "scored_verdicts_matching": 5,
+        "original_passed": 5,
+        "harbor_passed": 5
+      },
+      "source": {
+        "submission": "ClaudeCode+Claude-Opus-5",
+        "revision": "dd464e60b02f836e768fd9d21baa49c97a53edf6",
+        "source_url": "https://huggingface.co/datasets/zai-org/Vision2Web-Leaderboard/tree/dd464e60b02f836e768fd9d21baa49c97a53edf6/ClaudeCode%2BClaude-Opus-5/frontend/anomali",
+        "verified_files": 310,
+        "file_hash_map_sha256": "637bcf1c2fd16adf2d6e2e3be91fa37180ecb2e9d9e507131576b08bb314a247"
+      },
+      "workflows": 6,
+      "original": {
+        "run": "n-anomali1",
+        "visual": 0.6486952861952862,
+        "functional": 1,
+        "reward": 0.8243476430976431,
+        "prototype_scores": {
+          "Agentic AI Capabilities": 0.7,
+          "Agentic SOC Platform": 0.525,
+          "Homepage": 0.325,
+          "Resources Library": 0.875,
+          "ThreatStream Intelligence": 0.6944444444444444,
+          "Unified Security Data Lake": 0.7727272727272727
+        },
+        "png_sha256": {
+          "Agentic AI Capabilities": "fd046076511f13baf8bbdbd5113e72466447e4a43da3ef60b8d7b85a88ccae2e",
+          "Agentic SOC Platform": "d651cbc6068f18d4ca2b9c504e24a0221a2dd6cca891e46a55541b532556ece6",
+          "Homepage": "4c3ab86a51d28bf6ce3bf252513e409f63389db90878ac7d1a47612e67d80985",
+          "Resources Library": "b5084e9300e2477166087625b79c0ddaedf24d9d3701679bdbf65200e32ccb7d",
+          "ThreatStream Intelligence": "4240c097551983cccca682bb4203cdd01b1da1870f8e7e50b43756662578ef8d",
+          "Unified Security Data Lake": "3b0d4dc27d06445247fa6bd189032e56a6a13e1c7d0e82ad27c1271299351c19"
+        }
+      },
+      "harbor": {
+        "run": "h-anomali1",
+        "visual": 0.6045454545454545,
+        "functional": 1,
+        "reward": 0.8022727272727272,
+        "prototype_scores": {
+          "Agentic AI Capabilities": 0.675,
+          "Agentic SOC Platform": 0.6,
+          "Homepage": 0.275,
+          "Resources Library": 0.75,
+          "ThreatStream Intelligence": 0.6,
+          "Unified Security Data Lake": 0.7272727272727273
+        },
+        "png_sha256": {
+          "Agentic AI Capabilities": "fd046076511f13baf8bbdbd5113e72466447e4a43da3ef60b8d7b85a88ccae2e",
+          "Agentic SOC Platform": "d651cbc6068f18d4ca2b9c504e24a0221a2dd6cca891e46a55541b532556ece6",
+          "Homepage": "5ee08dd3b4c9b9812300a3a766ae5549e36d0bcb860926ed2d5b2d4f586bcce0",
+          "Resources Library": "b5084e9300e2477166087625b79c0ddaedf24d9d3701679bdbf65200e32ccb7d",
+          "ThreatStream Intelligence": "aa808a3e8858dbb2d270870ece6e92dab60c661b4276dacd4a0aad675c9e964c",
+          "Unified Security Data Lake": "9003a4864e6b88d8d0811eb4150ed4e3726a201428e4c8f80377556355a574d8"
+        }
+      },
+      "case_verdicts": {
+        "workflow_0:test_case_0": {
+          "scored": true,
+          "original": "Pass",
+          "harbor": "Pass"
+        },
+        "workflow_0:test_case_1": {
+          "scored": true,
+          "original": "Pass",
+          "harbor": "Pass"
+        },
+        "workflow_0:test_case_2": {
+          "scored": true,
+          "original": "Pass",
+          "harbor": "Pass"
+        },
+        "workflow_0:test_case_3": {
+          "scored": true,
+          "original": "Pass",
+          "harbor": "Pass"
+        },
+        "workflow_0:test_case_4": {
+          "scored": true,
+          "original": "Pass",
+          "harbor": "Pass"
+        },
+        "workflow_1:test_case_0": {
+          "scored": false,
+          "original": "Pass",
+          "harbor": "Pass"
+        },
+        "workflow_2:test_case_0": {
+          "scored": false,
+          "original": "Pass",
+          "harbor": "Pass"
+        },
+        "workflow_3:test_case_0": {
+          "scored": false,
+          "original": "Pass",
+          "harbor": "Pass"
+        },
+        "workflow_4:test_case_0": {
+          "scored": false,
+          "original": "Pass",
+          "harbor": "Pass"
+        },
+        "workflow_5:test_case_0": {
+          "scored": false,
+          "original": "Pass",
+          "harbor": "Pass"
+        }
+      },
+      "screenshots": {
+        "Agentic AI Capabilities": {
+          "identical_png": true,
+          "size": [
+            1920,
+            6068
+          ],
+          "changed_rgb_pixels": 0,
+          "total_pixels": 11650560,
+          "difference_box": null
+        },
+        "Agentic SOC Platform": {
+          "identical_png": true,
+          "size": [
+            1920,
+            5789
+          ],
+          "changed_rgb_pixels": 0,
+          "total_pixels": 11114880,
+          "difference_box": null
+        },
+        "Homepage": {
+          "identical_png": false,
+          "size": [
+            1920,
+            8423
+          ],
+          "changed_rgb_pixels": 314203,
+          "total_pixels": 16172160,
+          "difference_box": [
+            0,
+            5966,
+            1920,
+            7345
+          ]
+        },
+        "Resources Library": {
+          "identical_png": true,
+          "size": [
+            1920,
+            3589
+          ],
+          "changed_rgb_pixels": 0,
+          "total_pixels": 6890880,
+          "difference_box": null
+        },
+        "ThreatStream Intelligence": {
+          "identical_png": false,
+          "size": [
+            1920,
+            6681
+          ],
+          "changed_rgb_pixels": 6118,
+          "total_pixels": 12827520,
+          "difference_box": [
+            625,
+            924,
+            1374,
+            1159
+          ]
+        },
+        "Unified Security Data Lake": {
+          "identical_png": false,
+          "size": [
+            1920,
+            6290
+          ],
+          "changed_rgb_pixels": 3590,
+          "total_pixels": 12076800,
+          "difference_box": [
+            783,
+            774,
+            1076,
+            901
+          ]
+        }
+      },
+      "identical_png_pairs": 3
+    },
+    "website/filmmovement": {
+      "case_counts": {
+        "scored": 20,
+        "setup_only": 6,
+        "scored_verdicts_matching": 20,
+        "original_passed": 18,
+        "harbor_passed": 18
+      },
+      "source": {
+        "submission": "Codex+GPT-5.6-Sol",
+        "revision": "dd464e60b02f836e768fd9d21baa49c97a53edf6",
+        "source_url": "https://huggingface.co/datasets/zai-org/Vision2Web-Leaderboard/tree/dd464e60b02f836e768fd9d21baa49c97a53edf6/Codex%2BGPT-5.6-Sol/website/filmmovement",
+        "verified_files": 33,
+        "file_hash_map_sha256": "8b08e85241616af3baaff5122474fd32b7a26ce7b6cc2d7d9c504dd2e0a205da"
+      },
+      "workflows": 5,
+      "original": {
+        "run": "n-ref-film1",
+        "visual": 0.4904452690166976,
+        "functional": 0.9,
+        "reward": 0.6952226345083488,
+        "prototype_scores": {
+          "at_home": 0.5,
+          "coming_soon": 0.6428571428571429,
+          "dvd": 0.5357142857142857,
+          "dvd_type": 0.5,
+          "film": 0.3,
+          "home": 0.45454545454545453,
+          "in_theatres": 0.5
+        },
+        "png_sha256": {
+          "at_home": "35c4f7d92c6fa1a6a55c2374871108ac3f93ee90f57db15bd4c360210b77cadd",
+          "coming_soon": "af4623995de8f3cad5a37b23a5d4f3d0656cec042a49e1dcde3fa4a02a97c45b",
+          "dvd": "4c304b3231dbe2888df9c6fd4b0294446ef3736dacc3699e56a6a1bf32d248a4",
+          "dvd_type": "5cc83239470805cbdc1877ab82fededf82eb856277c5292f55ea1749ff75b434",
+          "film": "e792331e3e985b535dc099447e7a7cab1151fa05294bcbf0e0429348a43c3892",
+          "home": "b908f62c82e0d40d9c6d6de769b1380aca04e59a016c09470eb36bcb8720482a",
+          "in_theatres": "5fe2a8ff348029ee142395c5957eb6b85090320df042a6624d8878847cf1557d"
+        }
+      },
+      "harbor": {
+        "run": "h-ref-film1",
+        "visual": 0.5656385281385281,
+        "functional": 0.9,
+        "reward": 0.7328192640692641,
+        "prototype_scores": {
+          "at_home": 0.625,
+          "coming_soon": 0.6875,
+          "dvd": 0.6666666666666666,
+          "dvd_type": 0.5,
+          "film": 0.325,
+          "home": 0.6136363636363636,
+          "in_theatres": 0.5416666666666666
+        },
+        "png_sha256": {
+          "at_home": "35c4f7d92c6fa1a6a55c2374871108ac3f93ee90f57db15bd4c360210b77cadd",
+          "coming_soon": "af4623995de8f3cad5a37b23a5d4f3d0656cec042a49e1dcde3fa4a02a97c45b",
+          "dvd": "4c304b3231dbe2888df9c6fd4b0294446ef3736dacc3699e56a6a1bf32d248a4",
+          "dvd_type": "5cc83239470805cbdc1877ab82fededf82eb856277c5292f55ea1749ff75b434",
+          "film": "e792331e3e985b535dc099447e7a7cab1151fa05294bcbf0e0429348a43c3892",
+          "home": "73cb0d78964ad7d32952f8f5a3bf9150c5ad8927b572e38a7c82172757358deb",
+          "in_theatres": "5fe2a8ff348029ee142395c5957eb6b85090320df042a6624d8878847cf1557d"
+        }
+      },
+      "case_verdicts": {
+        "workflow_0:test_case_0": {
+          "scored": true,
+          "original": "Pass",
+          "harbor": "Pass"
+        },
+        "workflow_0:test_case_1": {
+          "scored": true,
+          "original": "Pass",
+          "harbor": "Pass"
+        },
+        "workflow_0:test_case_2": {
+          "scored": true,
+          "original": "Pass",
+          "harbor": "Pass"
+        },
+        "workflow_0:test_case_3": {
+          "scored": true,
+          "original": "Pass",
+          "harbor": "Pass"
+        },
+        "workflow_0:test_case_4": {
+          "scored": true,
+          "original": "Pass",
+          "harbor": "Pass"
+        },
+        "workflow_0:test_case_5": {
+          "scored": true,
+          "original": "Pass",
+          "harbor": "Pass"
+        },
+        "workflow_0:test_case_6": {
+          "scored": true,
+          "original": "Pass",
+          "harbor": "Pass"
+        },
+        "workflow_0:test_case_7": {
+          "scored": true,
+          "original": "Pass",
+          "harbor": "Pass"
+        },
+        "workflow_0:test_case_8": {
+          "scored": true,
+          "original": "Pass",
+          "harbor": "Pass"
+        },
+        "workflow_1:test_case_0": {
+          "scored": false,
+          "original": "Pass",
+          "harbor": "Pass"
+        },
+        "workflow_1:test_case_1": {
+          "scored": true,
+          "original": "Pass",
+          "harbor": "Pass"
+        },
+        "workflow_1:test_case_2": {
+          "scored": false,
+          "original": "Pass",
+          "harbor": "Pass"
+        },
+        "workflow_1:test_case_3": {
+          "scored": true,
+          "original": "Pass",
+          "harbor": "Pass"
+        },
+        "workflow_1:test_case_4": {
+          "scored": true,
+          "original": "Pass",
+          "harbor": "Pass"
+        },
+        "workflow_1:test_case_5": {
+          "scored": false,
+          "original": "Pass",
+          "harbor": "Pass"
+        },
+        "workflow_1:test_case_6": {
+          "scored": true,
+          "original": "Pass",
+          "harbor": "Pass"
+        },
+        "workflow_2:test_case_0": {
+          "scored": false,
+          "original": "Pass",
+          "harbor": "Pass"
+        },
+        "workflow_2:test_case_1": {
+          "scored": true,
+          "original": "Pass",
+          "harbor": "Pass"
+        },
+        "workflow_2:test_case_2": {
+          "scored": true,
+          "original": "Pass",
+          "harbor": "Pass"
+        },
+        "workflow_2:test_case_3": {
+          "scored": true,
+          "original": "Fail",
+          "harbor": "Fail"
+        },
+        "workflow_2:test_case_4": {
+          "scored": true,
+          "original": "Pass",
+          "harbor": "Pass"
+        },
+        "workflow_3:test_case_0": {
+          "scored": false,
+          "original": "Pass",
+          "harbor": "Pass"
+        },
+        "workflow_3:test_case_1": {
+          "scored": true,
+          "original": "Pass",
+          "harbor": "Pass"
+        },
+        "workflow_4:test_case_0": {
+          "scored": false,
+          "original": "Pass",
+          "harbor": "Pass"
+        },
+        "workflow_4:test_case_1": {
+          "scored": true,
+          "original": "Fail",
+          "harbor": "Fail"
+        },
+        "workflow_4:test_case_2": {
+          "scored": true,
+          "original": "Pass",
+          "harbor": "Pass"
+        }
+      },
+      "screenshots": {
+        "at_home": {
+          "identical_png": true,
+          "size": [
+            1920,
+            6408
+          ],
+          "changed_rgb_pixels": 0,
+          "total_pixels": 12303360,
+          "difference_box": null
+        },
+        "coming_soon": {
+          "identical_png": true,
+          "size": [
+            1920,
+            3072
+          ],
+          "changed_rgb_pixels": 0,
+          "total_pixels": 5898240,
+          "difference_box": null
+        },
+        "dvd": {
+          "identical_png": true,
+          "size": [
+            1920,
+            2968
+          ],
+          "changed_rgb_pixels": 0,
+          "total_pixels": 5698560,
+          "difference_box": null
+        },
+        "dvd_type": {
+          "identical_png": true,
+          "size": [
+            1920,
+            6824
+          ],
+          "changed_rgb_pixels": 0,
+          "total_pixels": 13102080,
+          "difference_box": null
+        },
+        "film": {
+          "identical_png": true,
+          "size": [
+            1920,
+            2278
+          ],
+          "changed_rgb_pixels": 0,
+          "total_pixels": 4373760,
+          "difference_box": null
+        },
+        "home": {
+          "identical_png": false,
+          "size": [
+            1920,
+            4839
+          ],
+          "changed_rgb_pixels": 704245,
+          "total_pixels": 9290880,
+          "difference_box": [
+            206,
+            143,
+            1920,
+            743
+          ]
+        },
+        "in_theatres": {
+          "identical_png": true,
+          "size": [
+            1920,
+            4321
+          ],
+          "changed_rgb_pixels": 0,
+          "total_pixels": 8296320,
+          "difference_box": null
+        }
+      },
+      "identical_png_pairs": 6,
+      "failed_checks": {
+        "workflow_2:test_case_3": "Play the trailer on the film detail page.",
+        "workflow_4:test_case_1": "Play the trailer on the DVD detail page."
+      },
+      "source_note": "The first candidate (ClaudeCode+Claude-Opus-5) lacked src/data and failed at database seeding. The scored pair uses the public Codex submission."
+    }
+  }
+}
