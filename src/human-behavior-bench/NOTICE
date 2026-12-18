@@ -1,0 +1,7 @@
+Human Behavior Bench V1 public Kaggle notebooks
+Rehearsals, Google DeepMind and Kaggle. Published by thekaggleator.
+The four source notebook pages identify the Apache License, Version 2.0.
+See LICENSE.upstream and the versioned URLs and SHA-256 checksums in
+src/human_behavior_bench/sources.json. The package extracts the case data
+and the shared Python prompt and scoring cell. The Harbor packaging,
+transport bridge and command-line entry points are local additions.
