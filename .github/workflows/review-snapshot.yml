@@ -1,0 +1,41 @@
+name: Review dashboard snapshots
+on:
+  schedule:
+    - cron: '17 * * * *'
+  push:
+    branches: [main]
+    paths:
+      - .github/scripts/review_snapshot.py
+      - .github/scripts/critical.py
+      - .github/workflows/review-snapshot.yml
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: review-dashboard-snapshot
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          sparse-checkout: .github/scripts
+      - name: Load daily history
+        run: |
+          cp .github/scripts/review_snapshot.py .github/scripts/critical.py "$RUNNER_TEMP/"
+          git fetch --depth=1 origin refs/heads/review-data
+          git switch --detach FETCH_HEAD
+          git sparse-checkout disable
+      - name: Collect submitted reviews and PR events
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 "$RUNNER_TEMP/review_snapshot.py" .
+      - name: Publish only the dashboard data
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add critical-dates.json critical.csv latest.json daily/*.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Update review dashboard snapshot"
+          git push origin HEAD:refs/heads/review-data
