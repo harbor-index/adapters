@@ -18,7 +18,10 @@ problem and its final answer.
 - The generator checks the SHA-256 digest of the pinned Parquet file before reading it.
 - Task IDs follow the one-based row order in that file. Selecting a subset preserves the IDs.
 - The container runs offline. The solver has a writable `/app` directory and Python 3.12.
-- The verifier compares integers locally. The image contains neither the dataset nor the answer key.
+- The image includes tmux 3.3a and asciinema 2.2.0 for offline Terminus-2 sessions.
+- Harbor collects the declared answer file and stops the solver container before
+  grading. A fresh verifier container receives the file at the same absolute path.
+  The image contains neither the dataset nor the answer key.
 
 ## Generated Task Structure
 
@@ -29,8 +32,8 @@ beyondaime-001/
 ├── environment/Dockerfile
 ├── solution/solve.sh         # Writes the released answer for oracle verification
 └── tests/
-    ├── test.sh               # Records the reward at /logs/verifier/reward.txt
-    └── verify.py             # Parses the submitted integer
+    ├── test.sh               # Launches the isolated Python verifier
+    └── verify.py             # Checks the integer and writes the reward
 ```
 
 ## Run Evaluation / Harness
@@ -38,19 +41,24 @@ beyondaime-001/
 The proposed registry name is `bytedance-seed/beyondaime`. Once published, use
 `harbor run -d bytedance-seed/beyondaime -a oracle`.
 
-For local verification, generate the dataset using the next section, start Docker,
-then run from the adapters repository root.
+For local verification, start Docker and run from the adapters repository root.
+Use a new dataset directory so previous generations cannot enter either job.
 
 ```bash
-harbor run -c src/beyondaime/run_beyondaime.yaml
+mkdir -p datasets
+root=$(mktemp -d "$PWD/datasets/check-XXXXXXXX")
+(cd src/beyondaime && uv run --locked beyondaime --output-dir "$root/beyondaime")
+harbor run -p "$root/beyondaime" -a oracle -n 5
+harbor run -p "$root/beyondaime" -a nop -n 5
 ```
 
-The config selects the oracle and runs up to four tasks concurrently. The oracle
-writes the released reference integer. Its score measures whether the task and
-verifier work together.
+The oracle writes the released answer. The nop agent submits nothing. Check for
+100 distinct tasks, 100 rewards, zero exceptions and matching task digests in
+the two job lock files. Each oracle reward should be 1 and each nop reward 0.
 
-On December 18, 2026, the local Docker oracle passed all 100 tasks with a mean
-reward of 1.000 and zero exceptions using Harbor 0.30.0 on macOS arm64.
+On December 18, 2026, Harbor 0.30.0 on macOS arm64 recorded 100 oracle rewards
+of 1 and 100 nop rewards of 0 in Docker. All 100 task digests matched across
+the two runs. Neither run had exceptions, retries or cancellations.
 
 ## Usage: Create Task Directories
 
@@ -72,24 +80,28 @@ uv run --locked beyondaime --source /path/to/test.parquet \
 
 The generator applies `--limit N` after filtering in source order. Existing task
 directories are skipped by default. Use `--overwrite` to replace selected task
-directories including their contents.
+directories including their contents. The convenience config
+`harbor run -c src/beyondaime/run_beyondaime.yaml` evaluates everything in
+`datasets/beyondaime` from the repository root.
 
 ## Comparison with Original Benchmark (Parity)
 
-Parity is pending. The public release supplies the data without an executable
-agent harness. The proposed comparison uses the pinned rows directly on the
-reference side and generated tasks on the Harbor side. Both sides should use
-the same prompt, file convention, tools, sandbox, agent version, dated model
-and sampling settings. The reference scorer should compare against the Parquet
-answers independently.
+Model parity is pending coordination with Harbor. ByteDance-Seed provides no
+executable harness. The [proposed reference runner](https://github.com/jayaraopratik/adapters/tree/4ba06a910192b1d28ed30c4e03b04a7e1af0d8f7/reference/beyondaime)
+reads the original Parquet rows, builds each prompt independently and checks the
+submitted integer on the host. It shares the pinned Dockerfile and Terminus-2
+agent with the Harbor side. Its README includes both pilot commands.
 
 | Agent | Model | Metric | Runs | Dataset Size | Original (mean ± SEM) | Harbor (mean ± SEM) |
 |-------|-------|--------|------|--------------|-----------------------|---------------------|
 | Pending | Pending | Accuracy | 0 | 100 available | Pending | Pending |
 
-The following command checks the local Harbor configuration without calling a model.
+To check the reference prompts and Harbor configuration without a model, run
+the first command in the linked reference directory and the second from the
+adapter repository root after generating the default dataset.
 
 ```bash
+uv run --locked python run.py --dry-run
 harbor run -c src/beyondaime/run_beyondaime.yaml --dry-run
 ```
 
@@ -106,6 +118,11 @@ whitespace. It rejects missing files, links, nonregular files, files over
 4 KiB, expressions, and extra text. The file convention and parser are adapter
 choices because the release does not specify a submission format.
 
+The verifier writes a reward only after completing the comparison. A missing
+answer scores zero. An unexpected checker failure leaves the reward absent so
+Harbor reports an error. A timed-out agent can still earn credit for an answer
+it wrote before the timeout.
+
 The source revision is `c705198ae1043810b1e1693bd879250b51a7a523`.
 The expected SHA-256 is `969750458ae4796e783b6b5ae004cf48587f10683bd5b5ac00220c50561e1df6`.
 The adapter includes every row. No question text is normalized or reworded.
@@ -119,7 +136,13 @@ with Compose. Generation and the offline unit tests do not require Docker or a m
 ```bash
 # From src/beyondaime
 uv run --locked python -m unittest discover -s tests -v
+uv run --locked python tests/check_release.py
 ```
+
+The second command checks the pinned release. Pass `--source /path/to/test.parquet`
+for offline use. It generates a fresh split and tests five submissions per row,
+covering the published answer, a wrong answer, an empty file, a missing file
+and multiple answers. It needs no Docker daemon, agent or model.
 
 ## Troubleshooting
 
