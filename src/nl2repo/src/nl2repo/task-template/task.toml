@@ -1,0 +1,82 @@
+version = "1.0"
+
+artifacts = ["/workspace"]
+
+[task]
+name = "nl2repo/{task_id}"
+authors = [
+    { name = "Jingzhe Ding" },
+    { name = "Shengda Long" },
+    { name = "Changxin Pu" },
+    { name = "Huan Zhou" },
+    { name = "Hongwan Gao" },
+    { name = "Xiang Gao" },
+    { name = "Chao He" },
+    { name = "Yue Hou" },
+    { name = "Fei Hu" },
+    { name = "Zhaojian Li" },
+    { name = "Weiran Shi" },
+    { name = "Zaiyuan Wang" },
+    { name = "Daoguang Zan" },
+    { name = "Chenchen Zhang" },
+    { name = "Xiaoxu Zhang" },
+    { name = "Qizhi Chen" },
+    { name = "Xianfu Cheng" },
+    { name = "Bo Deng" },
+    { name = "Qingshui Gu" },
+    { name = "Kai Hua" },
+    { name = "Juntao Lin" },
+    { name = "Pai Liu" },
+    { name = "Mingchen Li" },
+    { name = "Xuanguang Pan" },
+    { name = "Zifan Peng" },
+    { name = "Yujia Qin" },
+    { name = "Yong Shan" },
+    { name = "Zhewen Tan" },
+    { name = "Weihao Xie" },
+    { name = "Zihan Wang" },
+    { name = "Yishuo Yuan" },
+    { name = "Jiayu Zhang" },
+    { name = "Enduo Zhao" },
+    { name = "Yunfei Zhao" },
+    { name = "He Zhu" },
+    { name = "Liya Zhu" },
+    { name = "Chenyang Zou" },
+    { name = "Ming Ding" },
+    { name = "Jianpeng Jiao" },
+    { name = "Jiaheng Liu" },
+    { name = "Minghao Liu" },
+    { name = "Qian Liu" },
+    { name = "Chongyang Tao" },
+    { name = "Jian Yang" },
+    { name = "Tong Yang" },
+    { name = "Zhaoxiang Zhang" },
+    { name = "Xinjie Chen" },
+    { name = "Wenhao Huang" },
+    { name = "Ge Zhang" },
+]
+
+[metadata]
+difficulty = "hard"
+category = "software-engineering"
+tags = ["nl2repo", "repository-generation", "python"]
+source = "https://arxiv.org/abs/2512.12730"
+
+[agent]
+timeout_sec = 14400.0
+
+[verifier]
+timeout_sec = 1800.0
+environment_mode = "separate"
+
+[verifier.environment]
+build_timeout_sec = 1800.0
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240
+
+[environment]
+build_timeout_sec = 1800.0
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240

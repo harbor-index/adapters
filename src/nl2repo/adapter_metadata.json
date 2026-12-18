@@ -1,0 +1,32 @@
+[
+  {
+    "adapter_name": "nl2repo",
+    "adapter_builders": [
+      "Manan Dey (6687858+manandey@users.noreply.github.com)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "full",
+        "size": 104,
+        "harness": "agent",
+        "supported_agents": ["openhands@0.56"],
+        "adaptable": true,
+        "notes": "NL2Repo-Bench, pinned at multimodal-art-projection/NL2RepoBench@781a1da1ee41fb8edb0bed22f586d69111610edf. Upstream runs OpenHands 0.56 headless and grades each repo with a private eval image."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "full",
+        "adapted_benchmark_size": 69,
+        "parity_benchmark_size": 7,
+        "parity_sampling_rate": 0.1014,
+        "registry_benchmark_size": 69,
+        "added_agents": ["None"],
+        "parity_matching_agents": ["None"],
+        "parity_unmatching_agents": ["None"],
+        "parity_costs": null,
+        "notes": "Thirty-five of 104 upstream tasks are not adapted: 25 eval images have no usable reference repository, 8 reference repositories fail their own tests, and databases and voluptuous already contain the reference package in /workspace. Parity has not been run. The planned subset is 7 of 69 (aiofiles, cerberus, funcy, pathlib2, python-jose, sortedcontainers, wsgidav). Confirm the plan before any API spend."
+      }
+    ]
+  }
+]
