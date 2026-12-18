@@ -1,0 +1,30 @@
+[
+  {
+    "adapter_name": "adsbench",
+    "adapter_builders": ["Pratik Jayarao (35214265+jayaraopratik@users.noreply.github.com)"],
+    "original_benchmark": [
+      {
+        "split": "test",
+        "size": 25,
+        "harness": "agent",
+        "supported_agents": ["bash@verifiers-v1"],
+        "adaptable": true,
+        "notes": "The AdsBench verifiers environment uses the bash harness in offline workspace_files mode. Upstream does not pin a separate bash agent version."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "test",
+        "adapted_benchmark_size": 25,
+        "parity_benchmark_size": 0,
+        "parity_sampling_rate": 0,
+        "registry_benchmark_size": 0,
+        "added_agents": ["None"],
+        "parity_matching_agents": [],
+        "parity_unmatching_agents": [],
+        "parity_costs": null,
+        "notes": "Includes T01 through T25 with strict scoring. Parity and registry publication are pending."
+      }
+    ]
+  }
+]
