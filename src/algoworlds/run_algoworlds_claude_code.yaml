@@ -1,0 +1,30 @@
+# Standard CLI agent check (Claude Code) on the 36-world parity subset.
+# This is the configuration behind the Claude Code result in README.md; it is a
+# generalization check, not parity. Generate the subset first:
+#   cd src/algoworlds && uv run algoworlds --split parity --output-dir ../../datasets/algoworlds-parity
+# then, from the repo root, with an Anthropic-compatible endpoint:
+#   export ANTHROPIC_API_KEY=... ANTHROPIC_BASE_URL=https://api.aiand.com
+#   harbor run -c src/algoworlds/run_algoworlds_claude_code.yaml --job-name algoworlds-claude-code
+# Tested with Harbor 0.25.0.
+jobs_dir: jobs
+n_attempts: 1
+timeout_multiplier: 1.0
+n_concurrent_trials: 4
+environment:
+  type: docker
+  force_build: false
+  delete: true
+agents:
+  - name: claude-code
+    # The "anthropic/" prefix selects the provider; the rest is the model id
+    # sent to ANTHROPIC_BASE_URL.
+    model_name: anthropic/deepseek-ai/deepseek-v4.1-flash-1017
+    kwargs:
+      version: 2.1.340
+    # Four concurrent Claude Code installs (apt + npm) can exceed the default
+    # setup timeout on a laptop.
+    override_setup_timeout_sec: 1800
+    extra_allowed_hosts:
+      - api.aiand.com
+datasets:
+  - path: datasets/algoworlds-parity

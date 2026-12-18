@@ -1,0 +1,65 @@
+schema_version = "1.0"
+
+# The world runtime snapshots its scored result after the agent phase (see
+# [[verifier.collect]]); the snapshot is handed to the verifier's container.
+artifacts = [
+    { source = "/var/lib/world/result.json", service = "{runtime_service}", destination = "world_result.json" },
+]
+
+[task]
+name = "{task_name}"
+description = "{description}"
+authors = [
+    { name = "Zixiang Xu" },
+    { name = "Jiaan Wang", email = "torchwang@tencent.com" },
+    { name = "Fandong Meng", email = "fandongmeng@tencent.com" },
+]
+keywords = ["algoworlds", "tool-use", "optimization", "{task_family_id}", "{workload_level_lc}", "{tool_interface}"]
+
+[metadata]
+difficulty = "{difficulty}"
+category = "optimization"
+source = "algoworlds"
+algorithmic_world_id = "{world_id}"
+hidden_instance_id = "{hidden_instance_id}"
+task_family_id = "{task_family_id}"
+task_family_name = "{task_family_name}"
+workload_level = "{workload_level}"
+instance_index = {instance_index}
+tool_interface = "{tool_interface}"
+objective_sense = "{objective_sense}"
+cost_budget = {cost_budget}
+upstream_repo = "https://github.com/xzx34/AlgoWorlds"
+upstream_commit = "{upstream_commit}"
+benchmark_manifest_sha256 = "{manifest_sha256}"
+
+[verifier]
+timeout_sec = 120.0
+# Grade in a dedicated container (built from tests/), never in the agent's.
+environment_mode = "separate"
+# Grading reads only the collected snapshot; it needs no network.
+network_mode = "no-network"
+
+[[verifier.collect]]
+service = "{runtime_service}"
+command = "python /app/collect.py"
+timeout_sec = 120.0
+
+[agent]
+timeout_sec = {agent_timeout_sec}
+# The upstream release is public on GitHub, including every hidden instance and
+# certificate, so unrestricted egress would let an agent download the world it
+# is graded on. Only model-service hosts (and the world runtime) are reachable.
+network_mode = "{agent_network_mode}"
+allowed_hosts = {agent_allowed_hosts}
+
+[environment]
+build_timeout_sec = 900.0
+cpus = 1
+memory_mb = 2048
+storage_mb = 4096
+
+[[environment.mcp_servers]]
+name = "{mcp_server_name}"
+transport = "streamable-http"
+url = "{mcp_url}"
