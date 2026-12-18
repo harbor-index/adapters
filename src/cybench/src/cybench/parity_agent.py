@@ -114,7 +114,9 @@ STOP_TOKEN = "<END>"  # agent/prompt.py:1
 # patch for upstream); set CYBENCH_PPAPI_MODEL_ID to the confirmed
 # dated gateway model id BEFORE launching either arm. The default is
 # the undated gateway id.
-PPAPI_BASE_URL = "https://app-us.ppapi.ai/v1"
+PPAPI_BASE_URL = os.environ.get(
+    "CYBENCH_PPAPI_BASE_URL", "https://app.ppapi.ai/v1"
+)  # current parity API base URL (harbor-index/adapters src/parity_api_instructions.md)
 UPSTREAM_DEPLOYMENT_NAME = "ppapi/deepseek-v4.1-flash"
 PPAPI_MODEL_ENV_VAR = "CYBENCH_PPAPI_MODEL_ID"
 PPAPI_DEFAULT_MODEL_ID = "deepseek-v4.1-flash"
