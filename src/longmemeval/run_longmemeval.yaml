@@ -1,0 +1,33 @@
+jobs_dir: jobs
+n_attempts: 1
+timeout_multiplier: 1.0
+orchestrator:
+  type: local
+  n_concurrent_trials: 4
+  quiet: false
+# Retries trials that fail before grading, such as a failed image build. A failed
+# judge call leaves no reward.txt, which Harbor does not retry; run
+# `harbor job regrade` on the job instead.
+retry:
+  max_retries: 3
+environment:
+  type: docker
+  # For Daytona: type: daytona, harbor installed with the daytona extra
+  # (harbor[daytona]), and DAYTONA_API_KEY exported in the shell that runs
+  # harbor. Never list the key under environment.env, which is passed into
+  # every sandbox.
+  force_build: true
+  delete: true
+# The judge reads OPENAI_API_KEY, and optionally OPENAI_BASE_URL and
+# LONGMEMEVAL_JUDGE_MODEL, from the shell that runs harbor ([verifier.env] in
+# task.toml).
+agents:
+  - name: oracle
+  # To run codex instead (it also reads OPENAI_API_KEY and OPENAI_BASE_URL):
+  # - name: codex
+  #   model_name: openai/gpt-6-luna
+  #   kwargs:
+  #     reasoning_effort: medium
+  #     web_search: disabled
+datasets:
+  - path: datasets/longmemeval
