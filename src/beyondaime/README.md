@@ -49,6 +49,9 @@ The config selects the oracle and runs up to four tasks concurrently. The oracle
 writes the released reference integer. Its score measures whether the task and
 verifier work together.
 
+On December 18, 2026, the local Docker oracle passed all 100 tasks with a mean
+reward of 1.000 and zero exceptions using Harbor 0.30.0 on macOS arm64.
+
 ## Usage: Create Task Directories
 
 From the adapters repository root, generate the complete split.
