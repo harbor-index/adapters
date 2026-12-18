@@ -48,6 +48,27 @@ class Nl2repoGradeTests(unittest.TestCase):
         self.assertAlmostEqual(reward, 377 / 381)
         self.assertLess(reward, 1.0)
 
+    def test_shell_operators_are_not_interpreted(self):
+        argv = self.grade.command_argv("pip install -e . && pytest tests > out.txt")
+        self.assertIn("&&", argv)
+        self.assertIn(">", argv)
+
+    def test_hidden_files_do_not_overwrite_the_agent(self):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            hidden = root / "hidden"
+            workspace = root / "workspace"
+            (hidden / "pkg").mkdir(parents=True)
+            (hidden / "pkg" / "kept.py").write_text("image\n")
+            (hidden / "pkg" / "gap.py").write_text("image\n")
+            (workspace / "pkg").mkdir(parents=True)
+            (workspace / "pkg" / "kept.py").write_text("agent\n")
+            self.grade._restore_hidden(hidden, workspace)
+            self.assertEqual((workspace / "pkg" / "kept.py").read_text(), "agent\n")
+            self.assertEqual((workspace / "pkg" / "gap.py").read_text(), "image\n")
+
 
 if __name__ == "__main__":
     unittest.main()

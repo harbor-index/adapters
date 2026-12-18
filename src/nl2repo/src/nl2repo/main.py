@@ -49,7 +49,7 @@ def main() -> int:
         "--split",
         choices=["full", "parity"],
         default="full",
-        help="full is the adapted tasks; parity is the fixed 10% sample.",
+        help="full is the adapted tasks; parity is 7 of those tasks (about 10%).",
     )
     parser.add_argument(
         "--commit",

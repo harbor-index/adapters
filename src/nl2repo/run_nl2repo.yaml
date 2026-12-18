@@ -10,6 +10,11 @@ agents:
 # agents:
 #   - name: openhands
 #     model_name: deepseek/deepseek-v4.1-flash
+#     kwargs:
+#       git_version: "0.56.0"
+#     # max_iterations is left unset (OpenHands default), matching upstream.
+#     # Harbor's OpenHands agent forces browsing off and has no condenser setting.
+#     # Upstream config.template.toml sets enable_browsing, history truncation, and a noop condenser.
 
 environment:
   type: docker

@@ -7,6 +7,7 @@ import io
 import json
 import logging
 import re
+import shlex
 import shutil
 import ssl
 import tarfile
@@ -25,85 +26,17 @@ IMAGE_TAG = "1.0"
 # lives in the small COPY layers added on top of python:3.11.
 MAX_REPLAY_LAYER_BYTES = 2_000_000
 
-INSTRUCTION_PREFIX = (
-    "Implement this project in `/workspace`. "
-    "The repository root is `/workspace` itself.\n\n"
+# Upstream's fixed OpenHands task. start.md is a file in /workspace, not inlined.
+UPSTREAM_INSTRUCTION = (
+    "According to the start.md in the workspace, implement the entire project "
+    "as per the requirements specified in the document, ensuring that the final "
+    "product can be directly run in the current directory. The running "
+    "requirements should comply with the <API Usage Guide> section of the "
+    "document. Please complete this task step by step.\n"
 )
 
-# Filenames the upstream post-processor deletes from the agent workspace.
-# The eval image still has its own copies, because Docker COPY does not remove
-# files the agent no longer ships. grade.py restores this snapshot after the strip.
-PACKAGE_FILES = {
-    "setup.py",
-    "pyproject.toml",
-    "setup.cfg",
-    "requirements.txt",
-    "requirements-dev.txt",
-    "requirements-test.txt",
-    "tox.ini",
-    "pytest.ini",
-    "poetry.lock",
-    "Pipfile",
-    "Pipfile.lock",
-    "environment.yml",
-    "conda-env.yaml",
-    "manifest.in",
-    "MANIFEST.in",
-}
-
-TASK_AUTHORS = """authors = [
-    { name = "Jingzhe Ding" },
-    { name = "Shengda Long" },
-    { name = "Changxin Pu" },
-    { name = "Huan Zhou" },
-    { name = "Hongwan Gao" },
-    { name = "Xiang Gao" },
-    { name = "Chao He" },
-    { name = "Yue Hou" },
-    { name = "Fei Hu" },
-    { name = "Zhaojian Li" },
-    { name = "Weiran Shi" },
-    { name = "Zaiyuan Wang" },
-    { name = "Daoguang Zan" },
-    { name = "Chenchen Zhang" },
-    { name = "Xiaoxu Zhang" },
-    { name = "Qizhi Chen" },
-    { name = "Xianfu Cheng" },
-    { name = "Bo Deng" },
-    { name = "Qingshui Gu" },
-    { name = "Kai Hua" },
-    { name = "Juntao Lin" },
-    { name = "Pai Liu" },
-    { name = "Mingchen Li" },
-    { name = "Xuanguang Pan" },
-    { name = "Zifan Peng" },
-    { name = "Yujia Qin" },
-    { name = "Yong Shan" },
-    { name = "Zhewen Tan" },
-    { name = "Weihao Xie" },
-    { name = "Zihan Wang" },
-    { name = "Yishuo Yuan" },
-    { name = "Jiayu Zhang" },
-    { name = "Enduo Zhao" },
-    { name = "Yunfei Zhao" },
-    { name = "He Zhu" },
-    { name = "Liya Zhu" },
-    { name = "Chenyang Zou" },
-    { name = "Ming Ding" },
-    { name = "Jianpeng Jiao" },
-    { name = "Jiaheng Liu" },
-    { name = "Minghao Liu" },
-    { name = "Qian Liu" },
-    { name = "Chongyang Tao" },
-    { name = "Jian Yang" },
-    { name = "Tong Yang" },
-    { name = "Zhaoxiang Zhang" },
-    { name = "Xinjie Chen" },
-    { name = "Wenhao Huang" },
-    { name = "Ge Zhang" },
-]
-"""
-
+_SKIP_DIR_NAMES = {".git", "venv", ".venv"}
+_MAX_ARCHIVE_BYTES = 10_000_000
 
 # Not generated. Either the eval image has no reference repository, or that
 # repository's own tests do not pass (live services, or an unpinned dependency
@@ -195,14 +128,207 @@ def _borrow_missing_tests(hidden: Path, gold: Path, test_files: list[str]) -> No
             shutil.copy2(src, dest)
 
 
-def _snapshot_package_files(gold: Path, dest: Path) -> None:
-    """Save reference packaging files so the grader can restore them."""
-    for path in gold.rglob("*"):
-        if not path.is_file() or path.name not in PACKAGE_FILES:
+def _norm_dist(name: str) -> str:
+    return name.strip().lower().replace("-", "_")
+
+
+def _safe_dist_name(name: str) -> bool:
+    return bool(re.fullmatch(r"[A-Za-z0-9._-]+", name))
+
+
+def _add_dist_name(names: list[str], name: str) -> None:
+    cleaned = name.strip().strip("\"'")
+    if not _safe_dist_name(cleaned) or cleaned in names:
+        return
+    names.append(cleaned)
+    aliased = cleaned.replace("-", "_")
+    if aliased not in names:
+        names.append(aliased)
+
+
+def package_names(gold: Path) -> list[str]:
+    """Distribution and import names for the reference tree."""
+    names: list[str] = []
+    pyproject = gold / "pyproject.toml"
+    if pyproject.is_file():
+        match = re.search(
+            r"(?m)^name\s*=\s*[\"']([^\"']+)[\"']",
+            pyproject.read_text(encoding="utf-8", errors="replace"),
+        )
+        if match:
+            _add_dist_name(names, match.group(1))
+    setup_cfg = gold / "setup.cfg"
+    if setup_cfg.is_file():
+        match = re.search(
+            r"(?m)^name\s*=\s*(\S+)",
+            setup_cfg.read_text(encoding="utf-8", errors="replace"),
+        )
+        if match:
+            _add_dist_name(names, match.group(1))
+    setup_py = gold / "setup.py"
+    if setup_py.is_file():
+        match = re.search(
+            r"name\s*=\s*[\"']([^\"']+)[\"']",
+            setup_py.read_text(encoding="utf-8", errors="replace"),
+        )
+        if match:
+            _add_dist_name(names, match.group(1))
+    roots = [gold]
+    src = gold / "src"
+    if src.is_dir():
+        roots.append(src)
+    for root in roots:
+        for child in root.iterdir():
+            if child.is_dir() and (child / "__init__.py").is_file():
+                _add_dist_name(names, child.name)
+    return names
+
+
+def _pip_install_positionals(created: str) -> list[str]:
+    match = re.search(r"\bpip3?\s+install\s+(.+)", created)
+    if match is None:
+        return []
+    tail = match.group(1).split("#", 1)[0].strip()
+    try:
+        args = shlex.split(tail)
+    except ValueError:
+        args = tail.split()
+    if "-e" in args or "--editable" in args:
+        return []
+    value_opts = {
+        "-r",
+        "--requirement",
+        "-c",
+        "--constraint",
+        "-t",
+        "--target",
+        "-i",
+        "--index-url",
+        "--extra-index-url",
+    }
+    positional: list[str] = []
+    skip_next = False
+    for arg in args:
+        if skip_next:
+            skip_next = False
             continue
-        target = dest / path.relative_to(gold)
-        target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(path, target)
+        if arg in value_opts:
+            skip_next = True
+            continue
+        if arg.startswith("-"):
+            continue
+        positional.append(arg.split("[", 1)[0])
+    return positional
+
+
+def _is_reference_install(created: str, gold_prefixes: list[str]) -> bool:
+    """True when a non-editable pip install targets the reference tree."""
+    roots = {f"/{prefix}" for prefix in gold_prefixes} | {"/workspace"}
+    for spec in _pip_install_positionals(created):
+        if spec in {".", "./"}:
+            return True
+        for root in roots:
+            if spec == root or spec.startswith(root + "/"):
+                return True
+    return False
+
+
+def reference_install_leaks(history: list[str], gold_prefixes: list[str]) -> bool:
+    """A non-editable install of the reference that no later pip uninstall removes."""
+    last_install = -1
+    last_uninstall = -1
+    for index, created in enumerate(history):
+        if _is_reference_install(created, gold_prefixes):
+            last_install = index
+        if re.search(r"\bpip3?\s+uninstall\b", created):
+            last_uninstall = index
+    return last_install > last_uninstall
+
+
+def gold_prefixes_from_history(history: list[str]) -> list[str]:
+    workdir = "/"
+    prefixes: list[str] = []
+    for created in history:
+        match = re.search(r"WORKDIR\s+(\S+)", created)
+        if match:
+            workdir = match.group(1)
+        kind, prefix = _classify_copy(created, workdir)
+        if kind == "gold" and prefix and prefix not in prefixes:
+            prefixes.append(prefix)
+    return prefixes
+
+
+def site_package_tops(member_names: list[str]) -> set[str]:
+    """Top-level names installed under site-packages in a layer."""
+    found: set[str] = set()
+    marker = "site-packages/"
+    for name in member_names:
+        index = name.find(marker)
+        if index < 0:
+            continue
+        rest = name[index + len(marker) :].lstrip("./").strip("/")
+        if not rest:
+            continue
+        top = rest.split("/", 1)[0]
+        if top.endswith(".dist-info") or top.endswith(".egg-info"):
+            top = top.split("-", 1)[0]
+        elif top.endswith(".pth") or top.endswith(".so"):
+            continue
+        if _safe_dist_name(top):
+            found.add(top)
+    return found
+
+
+def uninstall_names(gold: Path, leaked_modules: set[str]) -> list[str]:
+    """Names to pip-uninstall and delete from site-packages."""
+    names = package_names(gold)
+    known = {_norm_dist(name) for name in names}
+    for module in sorted(leaked_modules):
+        if not _safe_dist_name(module):
+            raise RuntimeError(f"Unsafe site-packages name from the eval image: {module!r}")
+        if _norm_dist(module) not in known:
+            continue
+        _add_dist_name(names, module)
+    return names
+
+
+def site_packages_cleanup(names: list[str]) -> str:
+    """Dockerfile RUN that drops a non-editable install of the reference."""
+    if not names:
+        return ""
+    quoted = " ".join(shlex.quote(name) for name in names)
+    finds = [f"pip uninstall -y {quoted} || true"]
+    for name in names:
+        for pattern in (
+            f"*/site-packages/{name}",
+            f"*/site-packages/{name}-*.dist-info",
+            f"*/site-packages/{name}-*.egg-info",
+            f"*/site-packages/{name}*.egg-link",
+        ):
+            finds.append(
+                "find /usr/local/lib /usr/lib -path "
+                + shlex.quote(pattern)
+                + " -prune -exec rm -rf {} + || true"
+            )
+    return "RUN " + " \\\n && ".join(finds) + "\n"
+
+
+def ignore_payload(directory: str, names: list[str]) -> set[str]:
+    """Skip VCS, virtualenvs, and large archives in the oracle payload."""
+    skipped: set[str] = set()
+    for name in names:
+        if name in _SKIP_DIR_NAMES:
+            skipped.add(name)
+            continue
+        path = Path(directory) / name
+        if not path.is_file():
+            continue
+        lowered = name.lower()
+        if (
+            lowered.endswith(".tar") or lowered.endswith(".tar.gz") or lowered.endswith(".tgz")
+        ) and path.stat().st_size > _MAX_ARCHIVE_BYTES:
+            skipped.add(name)
+    return skipped
 
 
 def _registry_slug(name: str) -> str:
@@ -289,7 +415,7 @@ class NL2RepoAdapter:
             self._fetch_upstream_text(f"{spec_dir}/test_case_count.txt").strip()
         )
 
-        hidden, gold, gold_prefixes = self._extract_image_payload(slug)
+        hidden, gold, gold_prefixes, uninstall = self._extract_image_payload(slug)
         if not gold.is_dir() or not any(gold.iterdir()):
             raise RuntimeError(f"No gold source in eval image for {slug}")
         _borrow_missing_tests(hidden, gold, test_files)
@@ -302,19 +428,19 @@ class NL2RepoAdapter:
         tests_dir.mkdir(parents=True)
 
         (task_root / "task.toml").write_text(self._task_toml(slug), encoding="utf-8")
-        (task_root / "instruction.md").write_text(
-            INSTRUCTION_PREFIX + instruction.rstrip() + "\n",
-            encoding="utf-8",
-        )
+        instruction_text = (self.template_dir / "instruction.md").read_text(encoding="utf-8")
+        if instruction_text != UPSTREAM_INSTRUCTION:
+            raise RuntimeError("instruction.md template is not the upstream task string")
+        (task_root / "instruction.md").write_text(instruction_text, encoding="utf-8")
+        (env_dir / "start.md").write_text(instruction.rstrip() + "\n", encoding="utf-8")
         (env_dir / "Dockerfile").write_text(
-            self._dockerfile(slug, gold_prefixes), encoding="utf-8"
+            self._dockerfile(slug, gold_prefixes, uninstall), encoding="utf-8"
         )
         self._copy_script("solution/solve.sh", sol_dir / "solve.sh")
         self._copy_script("tests/test.sh", tests_dir / "test.sh")
         self._copy_script("tests/grade.py", tests_dir / "grade.py")
         shutil.copytree(hidden, tests_dir / "hidden")
-        shutil.copytree(gold, sol_dir / "gold")
-        _snapshot_package_files(gold, tests_dir / "baseline")
+        shutil.copytree(gold, sol_dir / "gold", ignore=ignore_payload)
         (tests_dir / "meta.json").write_text(
             json.dumps(
                 {
@@ -332,41 +458,23 @@ class NL2RepoAdapter:
         )
 
     def _task_toml(self, slug: str) -> str:
-        return f'''version = "1.0"
+        template = (self.template_dir / "task.toml").read_text(encoding="utf-8")
+        if "{task_id}" not in template:
+            raise RuntimeError("task.toml template is missing {task_id}")
+        return template.replace("{task_id}", slug)
 
-[task]
-name = "nl2repo/{slug}"
-{TASK_AUTHORS}
-[metadata]
-difficulty = "hard"
-category = "software-engineering"
-tags = ["nl2repo", "repository-generation", "python"]
-source = "https://arxiv.org/abs/2512.12730"
-
-[agent]
-timeout_sec = 14400.0
-
-[verifier]
-timeout_sec = 1800.0
-
-[environment]
-build_timeout_sec = 1800.0
-cpus = 2
-memory_mb = 4096
-storage_mb = 20480
-'''
-
-    def _dockerfile(self, slug: str, gold_prefixes: list[str]) -> str:
+    def _dockerfile(self, slug: str, gold_prefixes: list[str], uninstall: list[str]) -> str:
         image = self._image(slug)
         # The reference repo stays in the image after the build for some tasks.
-        # Remove it so the agent cannot read the oracle.
-        extras = " ".join(f"/{name}" for name in gold_prefixes if name != "workspace")
-        return f"""FROM {image}
-USER root
-WORKDIR /
-RUN rm -rf /workspace {extras} && mkdir -p /workspace && chmod 1777 /workspace
-WORKDIR /workspace
-"""
+        # Remove it, and uninstall a non-editable pip install, so the agent
+        # cannot read the oracle from disk or from site-packages.
+        extras = "".join(f" /{name}" for name in gold_prefixes if name != "workspace")
+        template = (self.template_dir / "environment" / "Dockerfile").read_text(encoding="utf-8")
+        return template.format(
+            image=image,
+            extras=extras,
+            cleanup=site_packages_cleanup(uninstall),
+        )
 
     def _image(self, slug: str) -> str:
         return f"ghcr.io/{IMAGE_REPO_PREFIX}/{slug}:{IMAGE_TAG}"
@@ -382,8 +490,8 @@ WORKDIR /workspace
         )
         return self._http_bytes(url).decode("utf-8")
 
-    def _extract_image_payload(self, slug: str) -> tuple[Path, Path, list[str]]:
-        """Return hidden workspace, gold source, and gold directory names."""
+    def _extract_image_payload(self, slug: str) -> tuple[Path, Path, list[str], list[str]]:
+        """Return hidden workspace, gold source, gold dirs, and site-packages names to remove."""
         repo = f"{IMAGE_REPO_PREFIX}/{slug}"
         token = self._ghcr_token(repo)
         manifest = json.loads(
@@ -408,6 +516,11 @@ WORKDIR /workspace
         workspace_root.mkdir(parents=True)
         gold_root.mkdir(parents=True)
 
+        created_lines = [item.get("created_by") or "" for item in history]
+        preview_prefixes = gold_prefixes_from_history(created_lines)
+        leak = reference_install_leaks(created_lines, preview_prefixes)
+        leaked_modules: set[str] = set()
+
         workdir = "/"
         layer_index = 0
         used_prefixes: list[str] = []
@@ -421,13 +534,18 @@ WORKDIR /workspace
             layer = layers[layer_index]
             layer_index += 1
             kind, prefix = _classify_copy(created, workdir)
+            install_layer = _is_reference_install(created, preview_prefixes)
             replay_workspace = kind == "workspace" or (
                 kind is None and layer["size"] <= MAX_REPLAY_LAYER_BYTES
             )
-            if kind != "gold" and not replay_workspace:
+            if kind != "gold" and not replay_workspace and not install_layer:
                 continue
             blob = self._blob(repo, token, layer["digest"])
             with tarfile.open(fileobj=io.BytesIO(_gunzip(blob)), mode="r:") as archive:
+                if install_layer:
+                    leaked_modules.update(
+                        site_package_tops(member.name for member in archive.getmembers())
+                    )
                 if kind == "gold" and prefix:
                     _apply_tar(archive, gold_root, prefix)
                     if prefix not in used_prefixes:
@@ -441,7 +559,15 @@ WORKDIR /workspace
             hidden.mkdir()
         if not gold.exists():
             gold.mkdir()
-        return hidden, gold, used_prefixes
+        uninstall: list[str] = []
+        if leak:
+            uninstall = uninstall_names(gold, leaked_modules)
+            if not uninstall:
+                raise RuntimeError(
+                    f"{slug}: the eval image installs the reference into site-packages, "
+                    "but no distribution name was found to uninstall"
+                )
+        return hidden, gold, used_prefixes, uninstall
 
     def _ghcr_token(self, repo: str) -> str:
         payload = json.loads(

@@ -19,6 +19,6 @@
         "notes": "No runs yet. Nulls are not scores."
       }
     ],
-    "notes": "Proposed parity plan only. Do not read this file as an experimental result. Agent OpenHands 0.56, model DeepSeek 4.1 Flash, 7 of the 71 adapted tasks, 3 runs per side, after the plan is confirmed. When results are filled in, list any Harbor trial whose pytest exit is not 0 or 1: that run is capped below 1.0 even if passed covers test_case_count, which upstream does not do."
+    "notes": "Proposed parity plan only. Do not read this file as an experimental result. Agent OpenHands 0.56 (Harbor git_version 0.56.0), model deepseek/deepseek-v4.1-flash, 7 of the 71 adapted tasks, 3 runs per side, after the plan is confirmed. Upstream agent settings: browsing on, history truncation on, noop condenser, default max iterations. Harbor's OpenHands agent forces browsing off and cannot set the condenser. The Harbor agent also runs in the eval image, not runtime:0.56-nikolaik. When results are filled in, list any Harbor trial whose pytest exit is not 0 or 1: that run is capped below 1.0 even if passed covers test_case_count, which upstream does not do."
   }
 ]

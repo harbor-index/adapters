@@ -10,8 +10,9 @@ upstream command list, and records passed/test_case_count.
 from __future__ import annotations
 
 import json
-import pwd
+import os
 import re
+import shlex
 import shutil
 import subprocess
 from pathlib import Path
@@ -64,44 +65,56 @@ def _remove_test_paths(root: Path, relative_paths: list[str]) -> None:
 
 
 def _restore_hidden(hidden: Path, root: Path) -> None:
+    """Copy image files only where the agent left nothing.
+
+    Upstream copies the stripped agent workspace onto the eval image, so the
+    agent's files win and the image fills gaps. Overwriting an existing file
+    would grade the image's copy instead of the agent's.
+    """
     if not hidden.is_dir():
         return
     for path in hidden.rglob("*"):
         relative = path.relative_to(hidden)
         dest = root / relative
+        if dest.exists() or dest.is_symlink():
+            continue
         if path.is_dir():
             dest.mkdir(parents=True, exist_ok=True)
             continue
         dest.parent.mkdir(parents=True, exist_ok=True)
         if path.is_symlink():
-            if dest.is_symlink() or dest.exists():
-                _unlink(dest)
             dest.symlink_to(path.readlink())
         else:
             shutil.copy2(path, dest)
 
 
-def _user_exists(name: str) -> bool:
+def command_argv(command: str) -> list[str]:
+    """Split a test command the way upstream's docker exec does, with no shell."""
+    return shlex.split(command)
+
+
+def _run_command(command: str) -> tuple[str, int]:
     try:
-        pwd.getpwnam(name)
-    except KeyError:
-        return False
-    return True
-
-
-def _run_command(command: str, user: str | None) -> tuple[str, int]:
-    if user:
-        argv = ["su", "-s", "/bin/bash", user, "-c", command]
-    else:
-        argv = ["bash", "-lc", command]
+        argv = command_argv(command)
+    except ValueError as exc:
+        print(f"$ {command}  (exit=127)")
+        print(exc)
+        return str(exc), 127
+    if not argv:
+        print(f"$ {command}  (exit=0)")
+        return "", 0
+    env = os.environ.copy()
+    current = env.get("PYTHONPATH", "")
+    env["PYTHONPATH"] = "/workspace" if not current else f"/workspace:{current}"
     completed = subprocess.run(
         argv,
         cwd=WORKSPACE,
+        env=env,
         text=True,
         capture_output=True,
     )
     output = f"{completed.stdout or ''}\n{completed.stderr or ''}"
-    print(f"$ {command}" + (f"  (user={user})" if user else "") + f"  (exit={completed.returncode})")
+    print(f"$ {command}  (exit={completed.returncode})")
     print(output)
     return output, completed.returncode
 
@@ -120,28 +133,6 @@ def reward_for_counts(passed: int, total: int, pytest_exit_codes: list[int]) -> 
     if unfinished:
         reward = min(reward, (total - 1) / float(total))
     return reward
-
-
-def _restore_baseline(baseline: Path, root: Path) -> None:
-    """Put the image's packaging files back after the agent copies are removed.
-
-    Upstream deletes those filenames from the agent workspace, then copies the
-    workspace onto the eval image. Files the agent did not ship stay in the
-    image. Tests such as autopep8's config-path check read those copies.
-    """
-    if not baseline.is_dir():
-        return
-    for path in baseline.rglob("*"):
-        if not path.is_file() and not path.is_symlink():
-            continue
-        dest = root / path.relative_to(baseline)
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        if path.is_symlink():
-            if dest.is_symlink() or dest.exists():
-                _unlink(dest)
-            dest.symlink_to(path.readlink())
-        else:
-            shutil.copy2(path, dest)
 
 
 def _pytest_totals(output: str) -> dict[str, int]:
@@ -168,20 +159,12 @@ def _pytest_totals(output: str) -> dict[str, int]:
 
 
 def _grade(commands: list[str]) -> tuple[dict[str, int], list[int]]:
-    # The published image runs its own pytest as `nonroot`. Root bypasses
-    # permission checks, so os.access tests fail if pytest stays root.
-    grade_as_nonroot = _user_exists("nonroot")
+    # Upstream execs each command as the image user, with no shell. Every
+    # published eval image ends as root, so pytest stays root here too.
     totals = {"passed": 0, "failed": 0, "errors": 0, "skipped": 0}
     exit_codes: list[int] = []
     for command in commands:
-        user = None
-        if grade_as_nonroot and "pytest" in command.lower():
-            subprocess.run(
-                ["chown", "-R", "nonroot:nonroot", str(WORKSPACE)],
-                check=False,
-            )
-            user = "nonroot"
-        output, returncode = _run_command(command, user)
+        output, returncode = _run_command(command)
         if "pytest" not in command.lower():
             continue
         exit_codes.append(returncode)
@@ -204,7 +187,6 @@ def main() -> int:
     _remove_package_files(WORKSPACE)
     _remove_test_paths(WORKSPACE, list(meta.get("test_files") or []))
     _restore_hidden(TESTS / "hidden", WORKSPACE)
-    _restore_baseline(TESTS / "baseline", WORKSPACE)
 
     total = int(meta.get("test_case_count") or 0)
     totals, exit_codes = _grade(list(meta.get("commands") or []))
