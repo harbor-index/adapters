@@ -1,0 +1,21 @@
+# Run the generated TrialAgentBench tasks with the oracle, from the adapters repository root:
+#   harbor run -c src/trialagentbench/run_trialagentbench.yaml
+# A verification reruns the saved analysis on the original data and on 30 replay datasets, so
+# keep concurrency low on a small machine.
+jobs_dir: jobs
+n_attempts: 1
+timeout_multiplier: 1.0
+orchestrator:
+  type: local
+  n_concurrent_trials: 1
+  quiet: false
+environment:
+  type: docker
+  delete: true
+agents:
+  - name: oracle
+  # A model agent only reaches the hosts the tasks allow (add one with --allow-agent-host):
+  # - name: claude-code
+  #   model_name: anthropic/claude-sonnet-4-5-20250929
+datasets:
+  - path: datasets/trialagentbench

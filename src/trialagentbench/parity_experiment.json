@@ -1,0 +1,35 @@
+[
+  {
+    "adapter_name": "trialagentbench",
+    "parity_between": "harbor adapter x original",
+    "agent": "trialagentbench-parity-agent@1.0.0",
+    "model": "pending",
+    "date": "2026-11-24",
+    "adapted_benchmark_size": 84,
+    "parity_benchmark_size": 9,
+    "number_of_runs": 0,
+    "notes": "Parity runs are pending: no model has been called, so the results are empty. The agent is matched (Scenario 3): trialagentbench-parity-agent@1.0.0 runs TrialAgentBench's own TrialEval loop inside the task container, and the original side runs the same loop from upstream's runner with the same flags. The metric of a run is the mean over the nine parity tasks (--split parity). Attempts that end for an infrastructure reason are rerun on both sides, not averaged.",
+    "original_parity_repo": "https://github.com/BradSegal/TrialAgentBench/tree/1a0ce5e343a1937566d7de3d1472c1945b333655",
+    "adapter_pr": null,
+    "dataset_pr": null,
+    "parity_pr": null,
+    "metrics": [
+      {
+        "benchmark_name": "TrialAgentBench",
+        "metric": "mean normalised absolute error (TrialEval; lower is better)",
+        "original": null,
+        "harbor": null,
+        "original_runs": [],
+        "harbor_runs": []
+      },
+      {
+        "benchmark_name": "TrialAgentBench",
+        "metric": "mean reward (adapter-defined, provisional; higher is better)",
+        "original": null,
+        "harbor": null,
+        "original_runs": [],
+        "harbor_runs": []
+      }
+    ]
+  }
+]
