@@ -1,0 +1,26 @@
+[
+  {
+    "adapter_name": "beyondaime",
+    "agent": null,
+    "model": null,
+    "date": null,
+    "adapted_benchmark_size": 100,
+    "parity_benchmark_size": 0,
+    "number_of_runs": 0,
+    "notes": "The proposed reference runner reads the original Parquet rows and scores answers independently. The model and budget are pending coordination with Harbor. No model evaluations have been run.",
+    "original_parity_repo": "https://github.com/jayaraopratik/adapters/tree/4ba06a910192b1d28ed30c4e03b04a7e1af0d8f7/reference/beyondaime",
+    "adapter_pr": ["https://github.com/harbor-index/adapters/pull/126"],
+    "dataset_pr": null,
+    "parity_pr": null,
+    "metrics": [
+      {
+        "benchmark_name": "BeyondAIME",
+        "metric": "accuracy",
+        "original": null,
+        "harbor": null,
+        "original_runs": [],
+        "harbor_runs": []
+      }
+    ]
+  }
+]
