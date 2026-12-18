@@ -1,0 +1,30 @@
+[
+  {
+    "adapter_name": "nextunit-bench",
+    "adapter_builders": ["Yuyao Wang (yuyaow@bu.edu)"],
+    "original_benchmark": [
+      {
+        "split": "full",
+        "size": 58,
+        "harness": "agent",
+        "supported_agents": ["opencode@1.19.0"],
+        "adaptable": true,
+        "notes": "NextUnit-Bench v1.0 (commit e5693a2): 58 folds over 24 PHM datasets. The original runner drives OpenCode 1.19.0 with its own tools denied and two MCP compute tools (run_command, run_light_command) served by a host broker."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "full",
+        "adapted_benchmark_size": 58,
+        "parity_benchmark_size": 10,
+        "parity_sampling_rate": 0.1724,
+        "registry_benchmark_size": 58,
+        "added_agents": ["None"],
+        "parity_matching_agents": [],
+        "parity_unmatching_agents": [],
+        "parity_costs": null,
+        "notes": "Parity pending (agents, model and runs to be agreed with the Harbor team). Proposed subset: the 10 folds in parity_task_ids.txt. The task-level MCP server reproduces the original compute tools, so stock Harbor OpenCode can be configured as the paper's harness (run_nextunit-bench.yaml)."
+      }
+    ]
+  }
+]

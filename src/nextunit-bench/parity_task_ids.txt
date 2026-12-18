@@ -1,0 +1,13 @@
+# Parity subset (10 of 58 folds): one fold from each of ten datasets, covering batch and stream tasks, all six
+# metrics' families (accuracy, balanced accuracy, MAE, RMSE, average precision) and the auxiliary-data case (SCANIA),
+# chosen among datasets whose images build from official or mirror routes in under an hour.
+cmapss-fold-1
+cwru-fold-1
+seu-fold-1
+scania-fold-1
+hsf15-fold-1
+nb1-fold-1
+phme20-fold-1
+calce-fold-1
+backblaze-fold-1
+pronostia-fold-1
