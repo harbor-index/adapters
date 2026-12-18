@@ -1,0 +1,27 @@
+schema_version = "1.0"
+
+[task]
+name = "p-bench/p-bench__{task_id}"
+authors = [
+    { name = "Jiacheng Miao" },
+    { name = "Jin Mu" },
+    { name = "Guanhua Chen" },
+    { name = "James Zou" },
+]
+keywords = ["statistics", "hypothesis-testing", "r", "{category}"]
+
+[metadata]
+difficulty = "{difficulty}"
+category = "{category}"
+
+[verifier]
+timeout_sec = 180.0
+
+[agent]
+timeout_sec = 1800.0
+
+[environment]
+build_timeout_sec = 1200.0
+cpus = 1
+memory_mb = 2048
+storage_mb = 10240

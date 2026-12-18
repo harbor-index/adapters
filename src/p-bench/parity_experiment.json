@@ -1,0 +1,26 @@
+[
+  {
+    "adapter_name": "p-bench",
+    "agent": "<agent>@<version>",
+    "model": "<model>",
+    "date": "YYYY-MM-DD",
+    "adapted_benchmark_size": 222,
+    "parity_benchmark_size": 22,
+    "number_of_runs": null,
+    "notes": "Scope is Hard-only (222 tasks), organizer-confirmed 2026-12-07 (P-Easy excluded, ~70% saturated). Parity subset is a 22-task category-stratified sample of Hard (seed 42, --split parity). Not yet run -- awaiting organizer confirmation of model/completion-endpoint compatibility.",
+    "original_parity_repo": null,
+    "adapter_pr": [],
+    "dataset_pr": [],
+    "parity_pr": [],
+    "metrics": [
+      {
+        "benchmark_name": "P-Bench",
+        "metric": "<metric_name>",
+        "original": "<mean +/- sample_SEM, e.g. 45.2% +/- 1.3%>",
+        "harbor": "<mean +/- sample_SEM, e.g. 44.8% +/- 1.1%>",
+        "original_runs": [],
+        "harbor_runs": []
+      }
+    ]
+  }
+]
