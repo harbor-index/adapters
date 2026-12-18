@@ -1,0 +1,73 @@
+[
+  {
+    "adapter_name": "agentclinic",
+    "adapter_builders": [
+      "Xi Zhang (zacharyzhang2022@gmail.com)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "MedQA_Ext",
+        "size": 215,
+        "harness": "agent",
+        "supported_agents": [
+          "DoctorAgent@b6fbe22"
+        ],
+        "adaptable": true,
+        "notes": "Upstream agentclinic.py loop at commit b6fbe22: LLM doctor, patient, measurement reader and moderator; text only."
+      },
+      {
+        "split": "MedQA",
+        "size": 107,
+        "harness": "agent",
+        "supported_agents": [
+          "DoctorAgent@b6fbe22"
+        ],
+        "adaptable": true,
+        "notes": "All 107 cases are contained in MedQA_Ext, so they are covered by the MedQA_Ext tasks."
+      },
+      {
+        "split": "NEJM",
+        "size": 15,
+        "harness": "agent",
+        "supported_agents": [
+          "DoctorAgent@b6fbe22"
+        ],
+        "adaptable": false,
+        "notes": "Image cases; needs a vision doctor and image delivery through the clinic. Not converted in this version."
+      },
+      {
+        "split": "NEJM_Ext",
+        "size": 120,
+        "harness": "agent",
+        "supported_agents": [
+          "DoctorAgent@b6fbe22"
+        ],
+        "adaptable": false,
+        "notes": "Image cases; not converted in this version."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "MedQA_Ext",
+        "adapted_benchmark_size": 215,
+        "parity_benchmark_size": 22,
+        "parity_sampling_rate": 0.1023,
+        "registry_benchmark_size": 215,
+        "added_agents": [
+          "agentclinic-doctor@1.0.0",
+          "agentclinic-wrong-diagnosis@1.0.0",
+          "agentclinic-in-flight-exit@1.0.0",
+          "agentclinic-scripted-messages@1.0.0"
+        ],
+        "parity_matching_agents": [
+          "agentclinic-doctor@1.0.0+gpt-4o-mini-2024-07-18"
+        ],
+        "parity_unmatching_agents": [
+          "None"
+        ],
+        "parity_costs": "$2.62",
+        "notes": "Parity on the 22-case --split parity subset (random.Random(42).sample), 3 runs per side with gpt-4o-mini-2024-07-18 for all four roles: original 0.1970 ± 0.0152, Harbor 0.1970 ± 0.0401, run-score ranges overlap. parity_costs is the total OpenAI cost: $0.72 for the 5-case sanity check and the six parity runs, $0.23 for the openhands@1.6.0 standard-agent run, $1.62 for seven earlier openhands runs and $0.05 for smoke tests, the 215-task oracle reruns and the controls, paid with the contributor's own API key because the provided parity key was not usable. Standard agent: one openhands@1.6.0 + gpt-4o-mini run on the same 22 tasks through the MCP tools scored 0.4545 (codex was planned, but the key's OpenAI organization cannot run Codex). The MIMIC-IV split needs credentialed access and is not distributed with the upstream repository, so it is not listed. agentclinic-wrong-diagnosis, agentclinic-in-flight-exit and agentclinic-scripted-messages are controls: a fixed wrong diagnosis, an exit with a simulator call in flight, and fixed message lists for the guard checks; all score 0."
+      }
+    ]
+  }
+]
