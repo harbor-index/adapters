@@ -1,0 +1,46 @@
+{
+  "scope": "Public-sample agent feasibility; not independent-agent or original-author parity",
+  "agent": "terminus-2",
+  "model": "us.anthropic.claude-sonnet-5",
+  "gateway": "https://ai-gateway.andrew.cmu.edu/v1",
+  "sample_cases": 4,
+  "sequence_recovery": 0.16798705870981137,
+  "mean_chain_perplexity": 17.82828181649851,
+  "secondary_complete": true,
+  "recovery_errors": 0,
+  "usage": {
+    "total_prompt_tokens": 507468,
+    "total_completion_tokens": 27457,
+    "total_cached_tokens": 467898,
+    "total_cost_usd": 0.5137672099999999
+  },
+  "all_input_uncached_estimate_usd": 1.4184566,
+  "billing_invoice": false,
+  "checkpoint_sha256": "807ccb85dbab8695e7085668402dcd9ab8a198318fb955f53792d6a83e4f3241",
+  "checkpoint_bytes": 1419107,
+  "command_count": 27,
+  "training_chains": 480,
+  "validation_chains": 40,
+  "training_seconds_after_numerical_fix": 180,
+  "agent_supplied_validation_recovery": 0.1804014791331738,
+  "model_source": "Agent-generated small geometric graph network; not pretrained ProteinMPNN weights",
+  "limits": {
+    "wall_seconds": 900,
+    "max_turns": 24,
+    "incremental_allowance_usd": 7
+  },
+  "provenance": "Public development fixture, separately scored held-out cases; paper-based reconstruction",
+  "full_cohort_harbor_replay": {
+    "cases": 128,
+    "sequence_recovery": 0.17980717029485882,
+    "mean_chain_perplexity": 20.79120317306139,
+    "secondary_complete": true,
+    "normalization_probe_passed": true,
+    "recovery_errors": 0,
+    "visible_chain_overlap": 0,
+    "visible_pdb_overlap": 0
+  },
+  "full_cohort_checkpoint_replay": "completed",
+  "frozen_checkpoint_reports_byte_identical": true,
+  "full_cohort_report_sha256": "0143eb892674c493bcff1ddcb4cab941943429e8f714e49debc2e14415f7448b"
+}
