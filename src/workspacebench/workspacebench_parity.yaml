@@ -1,0 +1,34 @@
+# Harbor side of the parity experiment (parity_experiment.json), as the parity jobs ran it.
+# Generate the 50 parity tasks first:
+#   cd src/workspacebench && uv run workspacebench --split parity --output-dir ../../datasets/workspacebench-parity && cd ../..
+# Credentials, kept apart as in the runs: export the agent's API key and base URL as WSB_AGENT_KEY and
+# WSB_PROXY_URL, and the judge's Claude subscription token as WSB_JUDGE_TOKEN (the verifier gets it as
+# CLAUDE_CODE_OAUTH_TOKEN). Don't export CLAUDE_CODE_OAUTH_TOKEN itself: Harbor's claude-code agent would pass
+# it to the agent too. Don't export ANTHROPIC_API_KEY: task.toml passes it to the judge, which prefers an API
+# key over the subscription.
+#   harbor run -c src/workspacebench/workspacebench_parity.yaml
+# Agent timeout is 4000 s on both sides of the parity experiment because the API proxy used for it queues
+# requests; the tasks' own default (task.toml) stays 2000 s.
+jobs_dir: jobs
+n_attempts: 1
+timeout_multiplier: 1.0
+n_concurrent_trials: 2
+environment:
+  type: docker
+  force_build: false
+  delete: true
+agents:
+  - name: claude-code
+    model_name: claude-haiku-4-5
+    override_timeout_sec: 4000
+    kwargs:
+      version: 2.1.311
+    env:
+      ANTHROPIC_API_KEY: ${WSB_AGENT_KEY}
+      ANTHROPIC_BASE_URL: ${WSB_PROXY_URL}
+verifier:
+  env:
+    JUDGE_MODEL: claude-sonnet-5-5
+    CLAUDE_CODE_OAUTH_TOKEN: ${WSB_JUDGE_TOKEN}
+datasets:
+  - path: datasets/workspacebench-parity
