@@ -291,7 +291,9 @@ class ExpBenchAdapter:
         return task_dir
 
     def write_task(self, task: dict, task_dir: Path) -> Path:
-        shutil.copytree(TEMPLATE_DIR, task_dir)
+        # scripts/judge_deferred.py imports tests/judge.py from the template, which leaves a
+        # __pycache__ there; it is not part of the task.
+        shutil.copytree(TEMPLATE_DIR, task_dir, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
 
         agent_timeout_sec = int(round(self.task_timeout_hours(task["task_id"]) * 3600))
         values = {

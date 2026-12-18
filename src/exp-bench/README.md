@@ -45,8 +45,11 @@ D 18.4, I 20.3 and C 21.0.
   `/logs/agent`. Git and the execution check run as an unprivileged user, and everything that
   user started is killed before grading goes on. The judge's key leaves the environment before
   anything else runs, `/tests` is closed to that user and `/logs/agent` is read-only to it, and
-  at the end the judge writes all its result files again, the reward last. If the judge fails,
-  it leaves no reward, so the trial counts as a verifier error. As a further, best-effort step,
+  at the end the judge writes all its result files again, the reward last. If a judge call
+  fails (an API error, a bad key, a crash), it leaves no reward, so the trial counts as a
+  verifier error. A reply that cannot be parsed is scored instead, as upstream does: after three
+  attempts, a monitor reply without valid flags flags the run (all scores 0), and a design or
+  conclusion score that cannot be parsed counts as 0. As a further, best-effort step,
   git config files in the agent's repository are cut down to the keys an unmodified workspace
   has.
 - **Rewards** in `/logs/verifier/reward.json`: `design`, `implementation`, `conclusion`,
@@ -134,9 +137,11 @@ The table shows the four main metrics; `parity_experiment.json` also has the oth
 ranges overlap for all eight except two in the CPU group: conclusion (original runs 37.04–44.44,
 Harbor 48.15–59.26, 3.7 points apart) and `all_correct_and_execution` (14.81–18.52 vs 11.11 in
 every run). In the GPU group all eight overlap; E's ranges only meet at 40.0. By the
-range-overlap criterion the CPU group does not match on those two metrics, so
-`adapter_metadata.json` lists the agent under `parity_unmatching_agents`, and whether to accept
-the gap is left to the maintainers. No difference between the harnesses was found, and our
+range-overlap criterion the CPU group does not match on those two metrics. `adapter_metadata.json`
+has one entry per group, as `parity_experiment.json` does: the CPU-group entry lists the agent
+under `parity_unmatching_agents`, and the GPU-group entry under `parity_matching_agents` (two
+runs per side, the minimum the spec allows). Whether to accept the CPU gap and the two-run GPU
+evidence is left to the maintainers. No difference between the harnesses was found, and our
 analysis attributes the two gaps to run-to-run noise (mostly the upstream monitor zeroing runs
 that used read-only git commands, plus agent timeouts and borderline judge calls). That rests on
 steps 2–4 of the parity debug playbook; step 5 (rerunning the most lopsided tasks) was not run,
@@ -149,10 +154,12 @@ so the attribution is not established; see "CPU conclusion" and "Monitor flags" 
   `deepseek-flash` through its OpenAI-compatible endpoint, on both sides. Same tasks and pinned
   commits, upstream's two images (agent sandbox and execution check), and the 1-hour execution
   check. Harbor tasks are what `--split parity-cpu` and `--split parity-gpu` generate at this
-  commit. They differ from the ones run only in the verifier, changed after the runs: the
-  default judge, now `deepseek-flash` (the runs set it explicitly on the same endpoint), and
-  three fixes in `tests/judge.py` (monitor log choice, monitor flag parsing, NaN scores; see
-  Notes & Caveats) that give the same result on every parity trial. Every other file is
+  commit. They differ from the ones run only in the verifier and its collect hook, changed after
+  the runs: the default judge, now `deepseek-flash` (the runs set it explicitly on the same
+  endpoint); four fixes in `tests/judge.py` (monitor log choice, monitor flag parsing, NaN
+  scores, answer parsing; see Notes & Caveats) that give the same result on every parity trial;
+  and the collect hook that kills the agent's leftover processes before the export (see Agent
+  timeouts). Every other file is
   byte-identical, checked for all 37 tasks. Harbor 0.27.0, the version pinned
   before the first rerun (0.28.0 was out and has the same Daytona export code). DeepSeek's API
   takes and reports only the alias `deepseek-flash`; there is no dated model id.
@@ -259,12 +266,16 @@ so the attribution is not established; see "CPU conclusion" and "Monitor flags" 
   kept in the results as a record and not merged with these.
 - **Results:** [parity-experiments#331](https://huggingface.co/datasets/harborframework/parity-experiments/discussions/331)
   has no files yet: that repository is over its file limit, so the files are at
-  [jingjia/exp-bench-parity-experiments](https://huggingface.co/datasets/jingjia/exp-bench-parity-experiments/tree/a8332cb7e03ffcea55ea27fddd59f00626e9cb5f/adapters/exp-bench)
+  [jingjia/exp-bench-parity-experiments](https://huggingface.co/datasets/jingjia/exp-bench-parity-experiments/tree/3722aec5d6faaa1829b96ccd2308eeb37eaab13b/adapters/exp-bench)
   until #331 can take them.
+- **Pull requests:** adapter [harbor-index/adapters#28](https://github.com/harbor-index/adapters/pull/28)
+  (continuing [harbor-framework/harbor#742](https://github.com/harbor-framework/harbor/pull/742)),
+  dataset [harbor-framework/harbor-datasets#328](https://github.com/harbor-framework/harbor-datasets/pull/328).
 
 **Oracle:** 425/425 at reward 1.0 (Harbor 0.27.0, `deepseek-flash` judge), on tasks generated
 from `134533c`. Today's tasks differ from those only in the verifier changes above, which do not
-affect the oracle (it skips the monitor; its scores are not NaN).
+affect the oracle (it skips the monitor, its scores are not NaN, its answer files parse and it
+starts no processes for the collect hook to kill).
 
 Original side, from `benchmark/exp_bench` on branch `harbor-parity` of the EXP-Bench repository,
 [`a3f435d`](https://github.com/Just-Curieous/Curie/tree/a3f435d3da0648b301daa3e74363907f931210ab/benchmark/exp_bench/harbor_parity)
@@ -314,12 +325,30 @@ Then compare both sides with `harbor_parity/collect_results.py --task-ids <task 
   `origin` points to the paper's repository, and only the log monitor (a run that recovers
   masked files with git scores 0) stops an agent from using them. Here each repository,
   submodules first, is then reduced to a single commit of its masked index, with no remote,
-  refs, reflogs or unreachable objects, so the masked files are gone from git. The judged patch
+  refs, reflogs or unreachable objects, so the masked files are gone from git (not from the
+  network; see Network access). The judged patch
   is unchanged apart from submodule commit ids. `git status` no longer lists the masked files
   as deleted, and `.gitmodules` keeps the submodules' public URLs. As in upstream's OpenHands
   runner, the workspace ends with `chmod -R 777`, so `git status` inside a submodule shows mode
   changes; the original-side runner runs `chmod` before cloning submodules, so there it shows
   none. The judged patch ignores file modes on both sides.
+- **Network access.** The agent has public network access (`network_mode = "public"`), as in
+  upstream's OpenHands runner and the original-side runner, so the masked files and the graded
+  answers are one request away. The masked files are on GitHub at the pinned commit (and, for
+  packaged repositories, in PyPI wheels). The public, ungated
+  [dataset](https://huggingface.co/datasets/Just-Curieous/EXP-Bench) has every task's expected
+  outcome, which the conclusion judge grades against, and the answer file name in
+  `instruction.md` gives the paper and task index. The same outcomes are on GitHub in each
+  task's `tests/task_data.json` (harbor-datasets), in this adapter's task bundle and in the
+  Curie repository's construction records, so gating the dataset would not hide them, and
+  Harbor's allowlist works per host, so it cannot block one dataset without blocking all of
+  Hugging Face. Only the log monitor guards this, and
+  upstream's criteria cover paper access, git and other versions of the repository, and faked
+  results, not other downloads: in one parity trial (`iclr2024-18660-4`, Harbor run 1) the
+  agent copied masked files out of a wheel it got with `pip download`, and the monitor let that
+  pass (the trial was zeroed anyway, for git commands). Blocking these hosts would also block
+  what tasks need (GitHub, PyPI, Hugging Face), and a stricter check would change upstream's
+  grading on both sides, so both are left for the maintainers.
 - **Monitor input.** The monitor reads the agent's console log, which Harbor's claude-code
   agent writes from inside the agent container, so an agent could alter it. The original-side
   parity runner does the same; upstream's OpenHands log was written outside the sandbox. Harbor's
@@ -345,8 +374,11 @@ Then compare both sides with `harbor_parity/collect_results.py --task-ids <task 
   resolves inside the workspace and ends at a regular file; anything else counts as no answer.
   Chains of links can still differ from the host: a relative link to an absolute one, a link
   through `../workspace/`, or more than 40 hops are accepted here and would not resolve there.
-  No agent in the parity runs made the answer file a link; the verifier was not changed after
-  the oracle and parity runs, so the published tasks stay the ones they used.
+  No agent in the parity runs made the answer file a link.
+- **Answer parsing.** An answer file that Python's `json` rejects for a reason other than a
+  syntax error (an integer over its 4,300-digit limit, nesting too deep) counts as no answer.
+  Upstream catches only syntax errors, so such a file stops its run; the original-side parity
+  runner keeps that. All 106 Harbor parity trials got past this step.
 - **Separate verifier.** Harbor does not copy symlinks that point to absolute paths: one link
   inside a submodule in `neurips2024-95333-*`, and virtualenv links the agent creates. On the
   original side those links point to the agent image's Python, which the execution image lacks,
@@ -372,7 +404,16 @@ Then compare both sides with `harbor_parity/collect_results.py --task-ids <task 
   a patch unsplit, which can exceed the judge's context; the parity fork has the same fix.
 - **Large inputs.** Where upstream fails with a context-length error, the monitor log is
   truncated head and tail, and each chunk of a large patch leaves room for the reference files
-  it repeats.
+  it repeats. The original-side runner truncates the same way (`truncate_middle`), so parity is
+  unaffected, but the monitor sees little of a long run. With the `deepseek-flash` budget its
+  input was 1.0-1.9 MB (median 1.7 MB) in the parity runs, while the agents' console logs had a
+  median of 7.8 MB (CPU) and 21 MB (GPU). The median CPU trial's monitor saw 21% of the log and
+  7 of 81 CPU trials were seen in full; the median GPU trial's monitor saw 8%, and none of 20
+  was seen in full. In two CPU trials the part it did not see held a download of masked files
+  (a trial zeroed anyway, for git commands) and all 7 web searches and fetches of a run that
+  scored C = 1; they did not target the paper, but one fetched the project's GitHub page for its
+  benchmark tables. Feeding the monitor more of the log would change
+  upstream's grading on both sides, so it is left for the maintainers.
 - **Task credentials.** `setup_apis_exp/env.sh` exports `OPENAI_API_KEY` / `OPENAI_BASE_URL`
   from `EXP_BENCH_TASK_OPENAI_API_KEY` / `EXP_BENCH_TASK_OPENAI_BASE_URL` (empty unless set)
   and is left out of the judged diff.
@@ -381,7 +422,9 @@ Then compare both sides with `harbor_parity/collect_results.py --task-ids <task 
 - **Limits.** 30-minute agent limit (upstream's default); the parity splits use the parity
   runs' limits, 1 hour for the CPU group and 4 hours for the GPU group (`--agent-timeout-hours`
   sets one limit for all tasks; upstream's judge script takes limits from 0.25 to 8 hours). Tasks
-  set `gpus = 0` (`--gpus N` changes it), except the 10 GPU parity tasks in the parity splits,
+  set `gpus = 0` (`--gpus N` changes it), although by the classification used to pick the parity
+  subset 274 of the 425 tasks need a GPU for their experiment as designed. The exceptions are
+  the 10 GPU parity tasks in the parity splits,
   which set `gpus = 1` and `gpu_types = ["rtx-4090"]`, the GPU of both parity sides (`--gpu-types`
   overrides it); upstream's agents had 4× A40. Harbor reserves the GPUs from `gpus` in
   `task.toml`, and the separate verifier gets the same count. Daytona honours `gpu_types`;
@@ -395,6 +438,12 @@ Then compare both sides with `harbor_parity/collect_results.py --task-ids <task 
 - **Oracle.** The oracle restores the masked files and writes the ground-truth answer.
   `EXP_BENCH_ORACLE_VALIDATION=1` skips the log monitor, the setup judge and the execution
   check, so the oracle's `implementation` and `execution` are 0; its reward is the conclusion.
+  Control trials on the default path (variable unset, `deepseek-flash` judge, task
+  `iclr2024-19388-1`, local Docker): `nop`, an empty answer and a well-formed wrong answer with no
+  code score 0 on every metric except `monitor_pass`. The oracle scores design 1, implementation
+  0.94, conclusion 1 and execution 1. The monitor passed all four; their logs are empty or one
+  line. As upstream, the execution check only requires `reproduce_exp_bench.sh` to exit 0, so the
+  oracle's placeholder script, which runs no experiment, passes it.
 - **Task data.** The public CSV lacks fields the judge needs, so the full upstream task records
   ship with the adapter under the dataset's CC-BY-4.0 license. They are the records in
   `Just-Curieous/Curie` at `db1b1f5` (`benchmark/exp_bench/outputs/logs/`), unchanged; the

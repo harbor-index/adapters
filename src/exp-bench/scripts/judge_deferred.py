@@ -8,10 +8,13 @@ judge) on those inputs. Results for each judge model go to
 ``<job-dir>/deferred-<judge-model>/<trial>/`` (``eval_judge.json``, ``monitor.json``,
 ``reward.json``), so one job can be graded by several judges; the per-trial rewards are
 collected in ``<job-dir>/deferred_judge_results_<judge-model>.json`` and the mean of every
-metric is printed. In these paths, characters of the model name other than letters, digits,
-``.``, ``_`` and ``-`` become ``_`` (``org/model`` -> ``org_model``). Each trial is graded in a
-fresh directory that replaces the old results only when grading succeeds, so a failed
-``--force`` regrade leaves the previous results intact.
+metric is printed. In these paths ``<judge-model>`` is the model name with characters other
+than letters, digits, ``.``, ``_`` and ``-`` replaced by ``_``, followed by the first 12 hex
+digits of the exact name's SHA-256, so two names never share a path (``org/model`` and
+``org_model`` differ). Each trial's results record the exact model name in ``judge_model.txt``,
+and earlier results are reused only if it matches. Each trial is graded in a fresh directory
+that replaces the old results only when grading succeeds, so a failed ``--force`` regrade
+leaves the previous results intact.
 
 When the judge model differs from the one the inputs were captured for, the agent logs
 are re-read from the trial's ``agent/`` directory so they are truncated to the new
@@ -26,6 +29,7 @@ Usage (from src/exp-bench; judge settings come from the environment as in task.t
 from __future__ import annotations
 
 import argparse
+import hashlib
 import importlib.util
 import json
 import re
@@ -45,8 +49,19 @@ def load_judge():
 
 
 def path_name(model: str) -> str:
-    """The judge model name as one path component."""
-    return re.sub(r"[^A-Za-z0-9._-]", "_", model)
+    """The judge model name as one path component, unique to the exact name."""
+    digest = hashlib.sha256(model.encode()).hexdigest()[:12]
+    return f"{re.sub(r'[^A-Za-z0-9._-]', '_', model)}-{digest}"
+
+
+def stored_result(out_dir: Path, model: str) -> dict | None:
+    """The reward in out_dir if it exists and was graded by exactly this model."""
+    try:
+        if (out_dir / "judge_model.txt").read_text() != model:
+            return None
+        return json.loads((out_dir / "reward.json").read_text())
+    except (OSError, ValueError):
+        return None
 
 
 def grade_job(judge, job_dir: Path, force: bool) -> dict:
@@ -57,8 +72,14 @@ def grade_job(judge, job_dir: Path, force: bool) -> dict:
     for inputs_path in sorted(job_dir.glob("*/verifier/judge_inputs.json")):
         trial_dir = inputs_path.parents[1]
         out_dir = out_root / trial_dir.name
-        if (out_dir / "reward.json").is_file() and not force:
-            results[trial_dir.name] = json.loads((out_dir / "reward.json").read_text())
+        previous = stored_result(out_dir, judge.JUDGE_MODEL)
+        if previous is not None and not force:
+            results[trial_dir.name] = previous
+            continue
+        if previous is None and out_dir.exists() and not force:
+            # Results without a matching judge_model.txt (another name, or an older version
+            # of this script) are not reused or replaced without --force.
+            print(f"skipping {trial_dir.name}: {out_dir} was not graded by {judge.JUDGE_MODEL}; use --force to regrade")
             continue
         try:
             inputs = json.loads(judge.read_regular(inputs_path))
@@ -88,6 +109,7 @@ def grade_job(judge, job_dir: Path, force: bool) -> dict:
                 agent_logs=agent_logs,
                 execution=inputs["execution"],
             )
+            (work_dir / "judge_model.txt").write_text(judge.JUDGE_MODEL)
             # Replace the old results only now, so they never mix with a failed regrade's.
             if out_dir.exists():
                 shutil.rmtree(out_dir)
@@ -95,9 +117,9 @@ def grade_job(judge, job_dir: Path, force: bool) -> dict:
             results[trial_dir.name] = result
         except Exception as e:  # keep grading the other trials
             print(f"  FAILED: {type(e).__name__}: {str(e)[:300]}")
-            if (out_dir / "reward.json").is_file():
+            if previous is not None:
                 print("  keeping the previous results")
-                results[trial_dir.name] = json.loads((out_dir / "reward.json").read_text())
+                results[trial_dir.name] = previous
         finally:
             shutil.rmtree(work_dir, ignore_errors=True)
     return results
