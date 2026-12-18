@@ -1,216 +1,229 @@
 ## MMSI-Bench → Harbor Adapter
 
-**Notice:**
-1. This is the template file for harbor adapter README. Please follow this structure and fill the contents and/or replace parts if necessary. If a prior version of the adapter code and README exists (i.e., under the `terminal-bench` repo), you could reuse some sections, but make sure they align with the new requirements and commands.
-2. Make sure your default task preparation dir is `datasets/mmsi-bench` instead of other default paths like `tasks/mmsi-bench`. If the prior version is using a different path, please update it accordingly.
-3. Read and understand our tutorial before you go — [agent version](https://www.harborframework.com/docs/datasets/adapters) or [human version](https://www.harborframework.com/docs/datasets/adapters-human).
-
 ## Overview
 
-Describe at a high level what MMSI-Bench evaluates. Include:
-- Task types, domains, languages, dataset size/splits
-- Provenance (paper/repo), licensing notes, known constraints
-- Any differences from similarly named benchmarks
-- Explicitly state how many tasks are in this adapter and how that number is derived from the source benchmark
-- Briefly mention the main modifications for adaptation (e.g., prompt changes for agents vs. LLMs, excluded tasks and reasons)
+MMSI-Bench is a multiple-choice visual question answering benchmark for spatial reasoning across several images of the same real-world scene. This adapter turns each of its 1,000 questions into one Harbor task, `openrobotlab/mmsi-bench-<index>` for index 0 to 999, so the adapted benchmark has 1,000 tasks and excludes nothing.
+
+In each task the question's images (2 for 810 questions, 3 to 10 for the rest) are in `/app/images`, the instruction gives the official prompt unchanged, and the agent writes its answer to `/logs/artifacts/answer.txt`. A separate verifier with no network access scores the answer with the official answer-extraction rule. The reward is 1 or 0, and the metric is accuracy, the mean reward over the tasks, as in the original evaluation.
+
+The only change for agents is a short header that lists the image files and a footer that names the answer file. Parity experiments are pending (see [Parity](#comparison-with-original-benchmark-parity)).
 
 ## What is MMSI-Bench?
 
-Write a short paragraph explaining the original benchmark, goals, and audience. Link to the paper and/or site. Clarify scoring/metrics used in the original.
+[MMSI-Bench](https://arxiv.org/abs/2505.23764) ([code](https://github.com/OpenRobotLab/MMSI-Bench), [data](https://huggingface.co/datasets/RunsenXu/MMSI-Bench)) contains 1,000 four-option questions that 3D-vision researchers wrote by hand over real photographs from autonomous driving, robot manipulation and indoor scanning datasets. Each question needs reasoning across two or more images and belongs to one of 11 categories:
+
+- six positional relationships between the camera, objects and regions;
+- two attribute types (measurement and appearance);
+- two motion types (camera and object);
+- multi-step reasoning.
+
+The official evaluation is a copy of VLMEvalKit in the code repository. It sends the images and the question with a fixed post-prompt that asks for the option letter in backticks, extracts the letter with a regular expression, and reports accuracy. On the authors' leaderboard humans reach 97.2% and the best model, Gemini-3-pro, reaches 49.2%. The benchmark is released under CC-BY-4.0.
 
 ## Adapter Features
 
-Bullet the notable features your adapter implements. Examples to tailor/remove:
-- Automatic repo/data management (clone, cache, cleanup)
-- Comprehensive task generation (schema extraction, solution validation, id mapping)
-- Dockerized environments; language/toolchain support
-- Evaluation specifics (pytest, judge, diff checks, speedups, resource limits)
-- Prompt adaptations vs. the original harness (if any)
+- **Pinned source file.** Tasks are generated from `MMSI_bench.tsv`, the file the official harness evaluates, at Hugging Face revision `ec7c92bfaf7728fcca1d61e3e224e190af309436`. The generator checks it against the MD5 hard-coded in the official harness (`c473f72a345f616fa68a628580b573b6`). Its images, questions and answers are byte-identical to the dataset's parquet release.
+- **Original images.** Each task holds the question's original image bytes (2,402 JPEG and 148 PNG files in total) under task-unique names such as `mmsi-bench-42-1.jpg`. The instruction lists them in the order the question refers to them.
+- **Official prompt.** The instruction contains the question followed by the official post-prompt, "Answer with the option's letter from the given choices directly. Enclose the option's letter within ``.", unchanged.
+- **Separate offline verifier.** The verifier runs in its own container without network access and receives the gold letter through `[verifier].env`, so nothing in the agent's container reveals or changes it. `tests/grade.py` holds the official `extract_single_choice_with_word_boundary` unchanged and the comparison from `MMSIBenchDataset.evaluate`. Unit tests check both against the upstream source on 20,000 generated answers.
+- **Oracle.** `solution/solve.sh` writes the gold letter in the format the post-prompt asks for, for example ``` ``B`` ```.
+- **Parity agent.** `mmsi_bench.parity_agent:MMSIParityAgent` sends the same chat-completions request as the official harness with an OpenAI model:
+  - one user message with every image, then the prompt;
+  - each image decoded, saved as JPEG and encoded as JPEG again, as the harness does, with `detail: high`;
+  - `temperature` 0, `max_tokens` 2048, a 66 s timeout, and up to 10 attempts with the harness's rule for a successful answer.
+
+  The image helpers are copied unchanged from the harness's `vlmeval/smp/vlm.py`.
+- **Request equivalence.** Pointed at a local stub server, the official harness and the parity agent sent identical request bodies for all 1,000 questions, images included. See [Parity](#comparison-with-original-benchmark-parity).
 
 ## Generated Task Structure
 
-Show the on-disk layout produced by this adapter. Replace or extend as needed:
 ```
-mmsi-bench/
-├── {task_id}/
-│   ├── task.toml                 # Task configuration
-│   ├── instruction.md            # Task instructions for the agent
-│   ├── environment/              # Container definition
-│   │   └── Dockerfile
-│   ├── solution/                 # Oracle/golden solution (optional if original benchmark doesn't have one)
-│   │   └── solve.sh
-│   └── tests/                    # Test assets and scripts
-│       └── test.sh               # Test execution script
+datasets/mmsi-bench/
+├── mmsi-bench-0/
+│   ├── task.toml                # name, category, image count; the verifier's gold letter
+│   ├── instruction.md           # image list, official prompt, answer file
+│   ├── environment/
+│   │   ├── Dockerfile           # python:3.12-slim, copies images/ to /app/images
+│   │   └── images/
+│   │       ├── mmsi-bench-0-1.jpg
+│   │       └── mmsi-bench-0-2.jpg
+│   ├── solution/
+│   │   └── solve.sh             # writes ``<gold>`` to /logs/artifacts/answer.txt
+│   └── tests/
+│       ├── Dockerfile           # verifier image
+│       ├── test.sh              # runs grade.py and writes /logs/verifier/reward.txt
+│       └── grade.py             # official answer extraction and comparison
+├── mmsi-bench-1/
+└── ...
 ```
 
-And make sure your adapter code has a task-template directory that includes these files, even if they are empty or dummy. The adapter reads from the `task-template/` directory to replace/add contents and generate task directories correspondingly.
+The adapter code:
 
-The adapter is scaffolded as a Python package via `uv init --package`. A typical adapter code directory looks as follows:
 ```
-adapters/mmsi-bench/
+src/mmsi-bench/
 ├── README.md
 ├── adapter_metadata.json
 ├── parity_experiment.json
 ├── pyproject.toml
+├── run_mmsi-bench.yaml
+├── parity/                      # original-side scripts and the request check
+├── tests/                       # unit tests
 └── src/mmsi_bench/
-    ├── __init__.py
-    ├── adapter.py
-    ├── main.py
+    ├── adapter.py               # MMSIBenchAdapter: writes one task per question
+    ├── main.py                  # command line
+    ├── data.py                  # downloads, checks and reads the TSV
+    ├── prompt.py                # instruction text
+    ├── official_request.py      # the official harness's request
+    ├── parity_agent.py          # MMSIParityAgent
     └── task-template/
-        ├── task.toml
-        ├── instruction.md
-        ├── environment/
-        │   └── Dockerfile
-        ├── solution/
-        │   └── solve.sh
-        └── tests/
-            └── test.sh
 ```
 
-> **Note:** `adapter.py` should define a `<Benchmark>Adapter` class with a `run()` method if possible; `main.py` constructs the adapter and calls `run()` through the standard CLI flags.
-
-
 ## Run Evaluation / Harness
-Harbor Registry & Datasets makes running adapter evaluation easy and flexible.
 
 ### Running with Datasets Registry
 
- Simply run
+Once the dataset is registered:
 
 ```bash
-# Use oracle agent (reference solution)
-uv run harbor run -d mmsi-bench
+# Oracle
+uv run harbor run -d openrobotlab/mmsi-bench
 
-# Use your specified agent and model
-uv run harbor run -d mmsi-bench -a <agent_name> -m "<model_name>"
+# An agent and model
+uv run harbor run -d openrobotlab/mmsi-bench -a claude-code -m claude-haiku-4-5-20251001
 ```
-from the harbor root to evaluate on the entire dataset.
-
-> [For adapter creators]: You will need to (1) upload the prepared task directories to https://github.com/laude-institute/harbor-datasets (2) Add your dataset entries to [registry.json](../../../registry.json) following a similar format as others. Only after all the PRs are merged, can you run the above scripts (otherwise the datasets are not yet registered). At development time, use the scripts below to run experiments.
-
-However, if you choose to prepare the task directories locally and/or with custom versions/subsets for evaluation, you may either use `harbor run` or `harbor trial`. Instructions for using the adapter code to prepare task directories are provided in the [Usage](#usage-create-task-directories) session.
 
 ### Using Job Configurations
-The example configuration file(s) for the adapter is provided under `harbor/adapters/mmsi-bench`. You may either use `-c path/to/configuration.yaml` or `-p path/to/dataset` to run evaluation on the entire benchmark after preparing the task directories locally.
 
-> [For adapter creators]: Please specify the file(s), e.g., `run_mmsi-bench.yaml`, `run_mmsi-bench-python.yaml` for subsets/versions. Examples of config yaml can be seen from [harbor/examples/configs](../../../examples/configs/).
+From the repository root, after generating the tasks into `datasets/mmsi-bench` (see [Usage](#usage-create-task-directories)):
 
 ```bash
-# From the repository root
-# Run a job with the default adapter configuration
-uv run harbor run -c adapters/mmsi-bench/run_mmsi-bench.yaml -a <agent_name> -m "<model_name>"
+# Oracle, the default in the config
+uv run harbor run -c src/mmsi-bench/run_mmsi-bench.yaml
 
-# Or run a job without configuration yaml but instead with locally prepared dataset path
-uv run harbor run -p datasets/mmsi-bench -a <agent_name> -m "<model_name>"
-
-# Resume a previously started job
-uv run harbor job resume -p /path/to/jobs/directory
+# Another agent on the local tasks
+uv run harbor run -p datasets/mmsi-bench -a claude-code -m claude-haiku-4-5-20251001
 ```
 
-Results are saved in the `jobs/` directory by default (configurable via `jobs_dir` in the YAML config).
+The parity agent runs inside the Harbor process. It needs Pillow and this package on the import path:
+
+```bash
+OPENAI_API_KEY=... PYTHONPATH=src/mmsi-bench/src \
+  uvx --python 3.12 --from harbor==0.28.0 --with pillow==13.0.0 harbor run \
+  -p datasets/mmsi-bench -a mmsi_bench.parity_agent:MMSIParityAgent -m gpt-4.1-2025-04-14 -n 8
+```
+
+Set `OPENAI_BASE_URL` as well to use an OpenAI-compatible endpoint other than OpenAI.
 
 ### Running Individual Trial
 
-For quick testing or debugging a single task:
-
 ```bash
-# Run a single task with oracle (pre-written solution)
-uv run harbor trial start -p datasets/mmsi-bench/<task_id>
-
-# Run a single task with a specific agent and model
-uv run harbor trial start -p datasets/mmsi-bench/<task_id> -a <agent_name> -m "<model_name>"
+uv run harbor trial start -p datasets/mmsi-bench/mmsi-bench-0
+uv run harbor trial start -p datasets/mmsi-bench/mmsi-bench-0 -a claude-code -m claude-haiku-4-5-20251001
 ```
-
-Trial outputs are saved in the `trials/` directory by default (configurable via `--trials-dir`).
-
 
 ## Usage: Create Task Directories
 
 ```bash
-cd adapters/mmsi-bench
+cd src/mmsi-bench
 uv run mmsi-bench --output-dir ../../datasets/mmsi-bench
 ```
 
-Available flags:
-- `--output-dir` — Directory to write generated tasks (defaults to `datasets/mmsi-bench` at the repo root)
-- `--limit` — Generate only the first N tasks
-- `--overwrite` — Overwrite existing tasks
-- `--task-ids` — Only generate specific task IDs
+The first run downloads the 1.06 GB TSV once and keeps it in the cache directory. Flags:
 
-Tasks are written to `datasets/mmsi-bench/` with one directory per task. Each task follows the structure shown in ["Generated Task Structure"](#generated-task-structure) above.
+- `--output-dir`: where to write the tasks (default `datasets/mmsi-bench` in the current directory).
+- `--limit N`: only the first N questions.
+- `--overwrite`: replace existing task directories, which are otherwise skipped.
+- `--task-ids`: only these tasks, given as `mmsi-bench-<index>` or `<index>`.
+- `--tsv PATH`: use a local copy of `MMSI_bench.tsv` instead of downloading it. Its MD5 is still checked.
+- `--cache-dir PATH`: where the downloaded TSV is kept (default `~/.cache/harbor-mmsi-bench`).
+
+Each task is written to a temporary directory and renamed into place, so an interrupted run leaves no half-written task.
 
 ## Comparison with Original Benchmark (Parity)
 
-Summarize how you validated fidelity to the original benchmark. Include a small table of headline metrics and a pointer to `parity_experiment.json`. Report each score as **mean ± sample SEM**.
+Parity experiments are pending. The plan, to be confirmed with the Harbor team, is three runs of `gpt-4.1-2025-04-14` on all 1,000 questions on each side: the official harness on one side, and the parity agent in Harbor on the other. A run of `claude-code` on a sample of tasks will show that the tasks also work with a standard agent. For reference, the authors' leaderboard lists GPT-4.1 at 30.9%.
 
 | Agent | Model | Metric | Number of Runs | Dataset Size | Original Benchmark Performance | Harbor Adapter Performance |
 |-------|-------|--------|------------------|--------------|------------------------------|----------------------------|
-| \<agent\>@\<agent_version\> | \<model\> | \<metric\> | \<n\> | \<size\> | \<x% ± y%\> | \<x% ± y%\> |
+| mmsi-bench-vlmevalkit@1.0.0 | gpt-4.1-2025-04-14 | Accuracy | pending | 1,000 | pending | pending |
 
-If there's a prior version parity experiment done in `terminal-bench`:
-- If your parity for Harbor is a direct comparison to the original benchmark (which we recommend if claude-4.5-haiku is easily supported), then you may only include these scores and do not need to include the `terminal-bench` parity.
-- However, if you are comparing to `terminal-bench` adapters, then please include both parity scores to show that "original <--> terminal bench adapter" and then "terminal bench adapter <--> harbor adapter".
+**Request equivalence (no API cost).** Both sides were pointed at a local stub server (`parity/capture_server.py`) that answers every request with ``` ``A`` ```:
 
-Reproduction requirements and steps (mandatory):
-- Which repo/fork and commit to use for the original benchmark; which scripts/commands to run; any env variables needed
-- Which commands to run in Harbor to reproduce adapter-side results:
-  ```bash
-  uv run harbor run -c adapters/mmsi-bench/run_mmsi-bench.yaml -a <agent> -m "<model>"
-  ```
-- How to interpret the results/scores; if metrics are non-trivial, briefly explain their computation
+- **Official harness:** 1,000 requests carrying 2,550 images. Accuracy 26.5%, which is the share of questions whose answer is A.
+- **Parity agent in Harbor** (0.28.0, 1,000 trials): all 1,000 request bodies are identical to the official ones, images included. Mean reward 0.265, with no errors.
+- **Per question,** Harbor's reward equals the official score on all 1,000 questions.
+- **`parity/original_subset.py`** on questions 0 to 9 sends the same 10 requests as the full run.
+
+**Original side.** The official harness is OpenRobotLab/MMSI-Bench at commit `13e58a2b8b30d880d7e8a1e4a6aa1c0feda94cac`, run unchanged:
+
+```bash
+cd src/mmsi-bench
+bash parity/setup_original.sh <workdir> <path to MMSI_bench.tsv>
+OPENAI_API_KEY=sk-... bash parity/run_original.sh <workdir> gpt-4.1-2025-04-14 <output dir>
+```
+
+The harness requires `OPENAI_API_KEY` to start with `sk-`. For another endpoint, set `OPENAI_API_BASE` to its full chat-completions URL. To run only some questions, use `parity/original_subset.py`, which calls the harness's own `infer_data_api` and `MMSIBenchDataset.evaluate`.
+
+**Harbor side.** Use the parity agent command under [Run Evaluation](#run-evaluation--harness), with the same model. The score is the mean reward over the 1,000 trials.
+
+**Checking requests.** To compare the two sides' requests without API cost, from the repository root:
+
+```bash
+python src/mmsi-bench/parity/capture_server.py --port 8765 --out capture-orig &
+OPENAI_API_KEY=sk-local OPENAI_API_BASE=http://127.0.0.1:8765/v1/chat/completions \
+  bash src/mmsi-bench/parity/run_original.sh <workdir> gpt-4.1-2025-04-14 orig-capture
+
+python src/mmsi-bench/parity/capture_server.py --port 8766 --out capture-harbor &
+OPENAI_API_KEY=sk-local OPENAI_BASE_URL=http://127.0.0.1:8766/v1 PYTHONPATH=src/mmsi-bench/src \
+  uvx --python 3.12 --from harbor==0.28.0 --with pillow==13.0.0 harbor run \
+  -p datasets/mmsi-bench -a mmsi_bench.parity_agent:MMSIParityAgent -m gpt-4.1-2025-04-14 -n 8
+
+python src/mmsi-bench/parity/compare_requests.py capture-orig/requests.jsonl capture-harbor/requests.jsonl
+```
+
+`compare_requests.py` exits with status 1 if any request differs, and shows the first difference for up to three prompts. Add `--subset` when the second file covers only some questions.
 
 ## Notes & Caveats
 
-Call out known limitations, failing instances, large downloads, platform caveats, time/memory constraints, or evaluation differences vs. the original benchmark.
+- **Instruction header and footer.** For agents that work with files, the instruction adds a header that lists the image paths and a footer that names the answer file around the official prompt. The parity agent removes both and sends only the images and the official prompt, as the original harness does. Standard agents see the whole instruction and have to open the images themselves.
+- **Failed API calls.** The original harness tries a request up to 10 times and then scores the question as wrong. The parity agent retries in the same way. If its last attempt still ends in an API error, Harbor records that error for the trial instead of a reward of 0. Parity summaries count such trials as wrong, as the original does.
+- **Public answers.** The questions and answers are public on Hugging Face, and the task container keeps network access because agents such as claude-code need it for their model API. An agent could look up the answer.
+- **Repeated question texts.** Five question texts appear twice each (10 tasks), with different images. They are separate questions in the original and separate tasks here.
+- **Categories.** The TSV labels categories in Chinese. `metadata.category` in `task.toml` uses the English names of the same questions in the dataset's parquet release, for example `Motion (Cam.)`, and `MSR` for multi-step reasoning.
+- **No difficulty field.** The benchmark does not grade question difficulty, so the tasks have none.
+- **Image sources.** The images come from ScanNet, nuScenes, Matterport3D, Ego4D, AgiBot-World, DTU, DAVIS-2017 and Waymo, which have their own terms of use.
+- **Trial time.** The separate verifier starts a second container for every trial, which adds about 20 seconds per trial.
 
 ## Installation / Prerequisites
 
-Adapters are managed as standalone uv Python packages. You can add or remove dependencies using `uv add` / `uv remove` from the adapter directory:
-
-```bash
-cd adapters/mmsi-bench
-uv add datasets  # add a dependency
-uv remove datasets  # remove a dependency
-```
-
-List environment setup specific to this adapter (edit as needed):
-- Docker installed and running
-- Harbor installed and working (see main repository README)
-- Python environment with dependencies:
-  ```bash
-  cd adapters/mmsi-bench
-  uv sync
-  ```
-- Dataset-specific steps (e.g., creds, downloads):
-  - API keys for agents/models (export as environment variables)
-  - Large docker images, toolchains, or dataset downloads
-  - Any benchmark-specific dependencies
+- Docker, running.
+- [uv](https://docs.astral.sh/uv/) and Harbor (tested with 0.28.0 and 0.29.0).
+- Task generation uses only the Python 3.12 standard library: `cd src/mmsi-bench && uv sync`.
+- The parity agent needs Pillow 13.0.0 in the Harbor process and an OpenAI API key; see [Run Evaluation](#run-evaluation--harness).
+- The original side needs git, uv and about 2 GB for its virtual environment, which uses CPU-only PyTorch.
+- Unit tests: `uv run python -m unittest discover -s tests`. Add `--with harbor==0.28.0 --with pillow==13.0.0` after `uv run` to include the parity agent's tests.
 
 ## Troubleshooting
 
-List frequent issues and fixes (docker cleanup, timeouts, flaky tests, etc.).
+- **`... has MD5 ..., expected c473f72a345f616fa68a628580b573b6`.** The local or cached TSV is not the official file, or a download was cut short. Delete it and run again.
+- **`Illegal openai_key` from the original side.** The official harness requires `OPENAI_API_KEY` to start with `sk-`.
+- **`No module named 'mmsi_bench'` or `'PIL'` when loading the parity agent.** Run Harbor through `uvx --with pillow==13.0.0` and set `PYTHONPATH` to this adapter's `src/` directory.
+- **Docker disk space.** Each trial builds two small images, which `delete: true` in the config removes afterwards. Interrupted jobs can leave images behind; `docker image prune` removes them.
 
 ## Citation
 
-Provide BibTeX or links to cite the original benchmark (and this adapter if desired):
 ```bibtex
-@article{<key>,
-  title={<benchmark_name>: <paper title>},
-  author={<authors>},
-  year={<year>},
-  url={<paper_or_repo_url>}
+@inproceedings{yang2025mmsi,
+  title={MMSI-Bench: A Benchmark for Multi-Image Spatial Intelligence},
+  author={Yang, Sihan and Xu, Runsen and Xie, Yiman and Yang, Sizhe and Li, Mo and Lin, Jingli and Zhu, Chenming and Chen, Xiaochen and Duan, Haodong and Yue, Xiangyu and Lin, Dahua and Wang, Tai and Pang, Jiangmiao},
+  booktitle={ICLR},
+  year={2025}
 }
 ```
 
 ## Authors & Contributions
-This adapter is developed and maintained by [<your_name>](mailto:<your_email>) from the Harbor team.
+
+This adapter was built by Zhiwei Zheng. MMSI-Bench, its data and its official evaluation code are the work of Sihan Yang, Runsen Xu, Yiman Xie, Sizhe Yang, Mo Li, Jingli Lin, Chenming Zhu, Xiaochen Chen, Haodong Duan, Xiangyu Yue, Dahua Lin, Tai Wang and Jiangmiao Pang.
 
 **Issues and Contributions:**
-- Submit Issues and Pull Requests to the main repository
-- Follow the project's coding style and commit guidelines
-
-## Acknowledgement
-
-If you used API keys provided via [adapters/parity_api_instructions.md](../parity_api_instructions.md) for running parity experiments, please include the following acknowledgement:
-
-> API inference compute for running parity tests is generously supported by [2077AI](https://www.2077ai.com/) (https://www.2077ai.com/).
+- Submit issues and pull requests to the main repository.
+- Follow the project's coding style and commit guidelines.
