@@ -1,0 +1,30 @@
+[
+  {
+    "adapter_name": "mmsi-bench",
+    "adapter_builders": ["Zhiwei Zheng"],
+    "original_benchmark": [
+      {
+        "split": "full",
+        "size": 1000,
+        "harness": "llm",
+        "supported_agents": ["None"],
+        "adaptable": true,
+        "notes": "Official evaluation: the VLMEvalKit copy in OpenRobotLab/MMSI-Bench (commit 13e58a2b8b30d880d7e8a1e4a6aa1c0feda94cac), one model call per question and a rule-based answer extraction."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "full",
+        "adapted_benchmark_size": 1000,
+        "parity_benchmark_size": 1000,
+        "parity_sampling_rate": 1.0,
+        "registry_benchmark_size": 1000,
+        "added_agents": ["mmsi-bench-vlmevalkit@1.0.0"],
+        "parity_matching_agents": [],
+        "parity_unmatching_agents": null,
+        "parity_costs": null,
+        "notes": "Parity pending. Planned: gpt-4.1-2025-04-14, 3 runs on all 1,000 questions on each side, plus a claude-code run on a sample. Requests from the parity agent and the official harness are identical for all 1,000 questions (checked against a local stub server)."
+      }
+    ]
+  }
+]

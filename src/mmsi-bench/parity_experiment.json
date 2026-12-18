@@ -1,0 +1,26 @@
+[
+  {
+    "adapter_name": "mmsi-bench",
+    "agent": "mmsi-bench-vlmevalkit@1.0.0",
+    "model": "gpt-4.1-2025-04-14",
+    "date": "pending",
+    "adapted_benchmark_size": 1000,
+    "parity_benchmark_size": 1000,
+    "number_of_runs": null,
+    "notes": "Parity pending; runs will be added after the plan is agreed with the Harbor team.",
+    "original_parity_repo": "https://github.com/OpenRobotLab/MMSI-Bench/tree/13e58a2b8b30d880d7e8a1e4a6aa1c0feda94cac",
+    "adapter_pr": null,
+    "dataset_pr": null,
+    "parity_pr": null,
+    "metrics": [
+      {
+        "benchmark_name": "MMSI-Bench",
+        "metric": "Accuracy",
+        "original": "pending",
+        "harbor": "pending",
+        "original_runs": null,
+        "harbor_runs": null
+      }
+    ]
+  }
+]
