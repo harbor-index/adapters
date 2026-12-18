@@ -7,7 +7,9 @@
 set -u
 LOGDIR=/logs/verifier
 mkdir -p "$LOGDIR"
-echo 0 > "$LOGDIR/reward.txt"   # default: fail closed
+# No reward is written until score.py has complete baselines: an infrastructure
+# failure leaves no reward.txt, which Harbor records as a verifier error (not a 0).
+rm -f "$LOGDIR/reward.txt"
 
 TESTS=/tests
 # shellcheck disable=SC1091
@@ -40,5 +42,4 @@ for version in degraded reference agent; do
   done
 done
 
-python3 "$TESTS/score.py" "$RESULTS" "$LOGDIR"
-exit 0
+python3 "$TESTS/score.py" "$RESULTS" "$LOGDIR" "$ITERATIONS"

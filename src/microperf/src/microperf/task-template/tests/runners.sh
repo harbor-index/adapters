@@ -58,7 +58,7 @@ run_hotel() { # dir pristine log
   # GET / and still print latencies: treat it as a failed measurement.
   if echo "$out" | grep -Eq '\.lua:[0-9]+:'; then
     parsed="$parsed TEST_ERROR"
-  elif [ "${parsed%% *}" = "NA" ]; then
+  elif [[ " $parsed " == *" NA "* ]]; then  # every metric is needed for the score
     parsed="$parsed TEST_ERROR"
   else
     parsed="$parsed OK"
@@ -88,6 +88,9 @@ run_martian() { # dir pristine log
   err=$(grep 'Total Failures:' "$tlog.report" 2>/dev/null | awk '{print $3}')
   # Report lines (upstream performance_locust/locust.sh): "Total Requests: N".
   total=$(grep -E 'Total Requests:' "$tlog.report" 2>/dev/null | awk '{print $3}')
-  [ -z "$lat" ] && { echo "NA NA NA NA TEST_ERROR"; return; }
-  echo "$lat ${rps:-NA} ${err:-NA} ${total:-NA} OK"
+  # Every metric is needed for the score (latency, and errors/total for the error-rate gate).
+  if [ -z "$lat" ] || [ -z "$err" ] || [ -z "$total" ]; then
+    echo "${lat:-NA} ${rps:-NA} ${err:-NA} ${total:-NA} TEST_ERROR"; return
+  fi
+  echo "$lat ${rps:-NA} $err $total OK"
 }
