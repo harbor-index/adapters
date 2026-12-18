@@ -89,7 +89,7 @@ def _user_exists(name: str) -> bool:
     return True
 
 
-def _run_command(command: str, user: str | None) -> str:
+def _run_command(command: str, user: str | None) -> tuple[str, int]:
     if user:
         argv = ["su", "-s", "/bin/bash", user, "-c", command]
     else:
@@ -101,9 +101,25 @@ def _run_command(command: str, user: str | None) -> str:
         capture_output=True,
     )
     output = f"{completed.stdout or ''}\n{completed.stderr or ''}"
-    print(f"$ {command}" + (f"  (user={user})" if user else ""))
+    print(f"$ {command}" + (f"  (user={user})" if user else "") + f"  (exit={completed.returncode})")
     print(output)
-    return output
+    return output, completed.returncode
+
+
+def reward_for_counts(passed: int, total: int, pytest_exit_codes: list[int]) -> float:
+    """Upstream success rate, passed / test_case_count.
+
+    Pytest exit 0 is a finished run (skips stay in the denominator). Exit 1 is
+    a finished run with failures. Any other exit means pytest did not finish,
+    so a partial "N passed" line is not promoted to 1.0.
+    """
+    if total <= 0:
+        return 0.0
+    reward = min(passed / float(total), 1.0)
+    unfinished = any(code not in (0, 1) for code in pytest_exit_codes)
+    if unfinished:
+        reward = min(reward, (total - 1) / float(total))
+    return reward
 
 
 def _restore_baseline(baseline: Path, root: Path) -> None:
@@ -151,11 +167,12 @@ def _pytest_totals(output: str) -> dict[str, int]:
     return totals
 
 
-def _grade(commands: list[str]) -> dict[str, int]:
+def _grade(commands: list[str]) -> tuple[dict[str, int], list[int]]:
     # The published image runs its own pytest as `nonroot`. Root bypasses
     # permission checks, so os.access tests fail if pytest stays root.
     grade_as_nonroot = _user_exists("nonroot")
     totals = {"passed": 0, "failed": 0, "errors": 0, "skipped": 0}
+    exit_codes: list[int] = []
     for command in commands:
         user = None
         if grade_as_nonroot and "pytest" in command.lower():
@@ -164,13 +181,14 @@ def _grade(commands: list[str]) -> dict[str, int]:
                 check=False,
             )
             user = "nonroot"
-        output = _run_command(command, user)
+        output, returncode = _run_command(command, user)
         if "pytest" not in command.lower():
             continue
+        exit_codes.append(returncode)
         counted = _pytest_totals(output)
         for key in totals:
             totals[key] += counted[key]
-    return totals
+    return totals, exit_codes
 
 
 def main() -> int:
@@ -189,29 +207,19 @@ def main() -> int:
     _restore_baseline(TESTS / "baseline", WORKSPACE)
 
     total = int(meta.get("test_case_count") or 0)
-    totals = _grade(list(meta.get("commands") or []))
+    totals, exit_codes = _grade(list(meta.get("commands") or []))
     passed = totals["passed"]
-    # Upstream divides by test_case_count, which includes tests the suite
-    # skips on Linux (Windows-only). A reference repo with zero failures is a
-    # perfect oracle even when those tests do not run.
-    # A clean pytest summary is a pass. test_case_count sometimes includes
-    # tests this image skips or does not collect; those are not failures.
-    ran_clean = passed > 0 and totals["failed"] == 0 and totals["errors"] == 0
-    if total <= 0:
-        reward = 0.0
-    elif ran_clean:
-        reward = 1.0
-    else:
-        reward = min(passed / total, 1.0)
+    reward = reward_for_counts(passed, total, exit_codes)
     REWARD.write_text(f"{reward:.6f}\n")
     print(
         "passed={passed} failed={failed} errors={errors} skipped={skipped} "
-        "total={total} reward={reward:.6f}".format(
+        "total={total} pytest_exit={exits} reward={reward:.6f}".format(
             passed=passed,
             failed=totals["failed"],
             errors=totals["errors"],
             skipped=totals["skipped"],
             total=total,
+            exits=",".join(str(code) for code in exit_codes),
             reward=reward,
         )
     )
