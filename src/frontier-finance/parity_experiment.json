@@ -1,0 +1,40 @@
+[
+  {
+    "adapter_name": "frontier-finance",
+    "agent": "claude-code@2.1.330",
+    "model": "claude-haiku-5-5",
+    "date": "2026-11-21",
+    "adapted_benchmark_size": 220,
+    "parity_benchmark_size": 11,
+    "number_of_runs": 3,
+    "notes": "Parity on the 11-task subset (5%, stratified by use case, --split parity), as proposed in the parity plan on the adapter PR. Both sides: Harbor 0.27.0 (latest release), claude-code 2.1.330 installed by Harbor's claude-code install step, model claude-haiku-5-5 (the model's canonical ID; it has no dated variant, and every request in the claude-code logs reports it), Harbor's claude-code flags and environment with host overrides unset, instruction.md unchanged on stdin, 3600 s agent limit and resources from task.toml, up to 8 concurrent agent trials, Daytona sandboxes, gateway https://app.ppapi.ai. Both sides are graded by the unmodified upstream grader at 8b71342 with identical per-request grading parameters (judge panel claude-sonnet-4-6, gemini-3.1-pro-preview, and gpt-5.4, 30-rubric batch size, 32,000-token limit, 120 s timeout, and retries from upstream eval.example.yaml, plus temperature=0 set in frontier_finance/judges.py). Grading concurrency differed between sides: Harbor regrades ran 4 concurrent trials, while the original CLI used concurrency 8 in harbor_parity/eval.parity.yaml (agent-side concurrency was 8 on both sides). Scores are still not comparable with the upstream leaderboard: agent, model and subset differ. Order: the Harbor runs and the first original-side set ran symmetrically (sanity of 5 queries counted toward run 1, the rest of run 1, then runs 2 and 3). After the install fix, only the original side was rerun as three full batches. On 2026-11-21, Harbor runs 1 to 3 ran from 07:02 to 08:32 UTC, and replacement original runs 1 to 3 ran from 09:53 to 10:18 UTC, starting 81 minutes after Harbor run 3 ended. This sequence deviates from the symmetric execution-order requirement in docs/adapters.mdx and is preserved as a documented exception request, with the symmetric first original cohort archived under earlier/. All 66 agent runs ended with claude-code status success and a report; no run was rerun, every query was graded by all three judges, and no report hit the oracle shortcut. Metric: upstream macro_avg_qualification_rate_on_all_queries on the original side, Harbor mean reward on the Harbor side (the same quantity), as fractions. Paired per-task difference (Harbor minus original, mean over runs): +0.0314, 95% t-interval [-0.0206, +0.0834], 7 tasks higher on Harbor and 4 lower. This interval measures uncertainty across the 11 task-level mean differences and does not independently rule out shared run-level effects. An arbitrary index-paired run-mean sensitivity check gives a 95% t-interval of [-0.086, +0.149]. Task 8d7ee1f4 is higher on Harbor in all 3 runs. Enumerating all 20 allocations of each task's observed six scores gives 0.60 expected strictly separated tasks across the 11 (on 8d7ee1f4, two-sided probability is 0.10 and one-sided probability favoring Harbor is 0.05). That count alone does not prove the separation is run-to-run variance. History: the same reports were first graded with a cheap panel (claude-haiku-5-5, gemini-3.8-flash, gpt-6-luna) through a grader fork with a judge-compatibility change: original 0.3188 ± 0.0207 against Harbor 0.3448 ± 0.0326, also overlapping. Grading was then moved to the upstream panel and unmodified grader and all 66 reports regraded once; the switch was decided after the cheap-panel comparisons were known and before this regrade ran, and every grading made is reported. The original-side runs are the second set, run after the original side's install step was changed to Harbor's exact command (fork commit ada6995); a first set with --no-install-recommends (cheap panel: 0.3540 ± 0.0405) also overlapped and is not used here.",
+    "original_parity_repo": "https://github.com/Chaoqi31/frontier-finance/tree/harbor-parity",
+    "adapter_pr": [
+      "https://github.com/harbor-index/adapters/pull/16"
+    ],
+    "dataset_pr": [
+      "https://github.com/harbor-framework/harbor-datasets/pull/287"
+    ],
+    "parity_pr": [
+      "https://huggingface.co/datasets/harborframework/parity-experiments/discussions/291"
+    ],
+    "metrics": [
+      {
+        "benchmark_name": "FrontierFinance",
+        "metric": "macro_avg_qualification_rate_on_all_queries",
+        "original": "0.3334 ± 0.0026",
+        "harbor": "0.3648 ± 0.0271",
+        "original_runs": [
+          0.335528,
+          0.336475,
+          0.328131
+        ],
+        "harbor_runs": [
+          0.414361,
+          0.320846,
+          0.359063
+        ]
+      }
+    ]
+  }
+]
