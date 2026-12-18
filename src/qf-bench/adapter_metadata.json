@@ -1,0 +1,41 @@
+[
+  {
+    "adapter_name": "qf-bench",
+    "adapter_builders": [
+      "PQCat (144071977+PQCat@users.noreply.github.com)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "full",
+        "size": 25,
+        "harness": "agent",
+        "supported_agents": [
+          "oracle@0.23.0",
+          "qwen-coder@0.10.1"
+        ],
+        "adaptable": true,
+        "notes": "14 selected public QF-Bench tasks at PR #239 (18c315b4979a0001a99b97716c765d7bcd5d528e) and 11 supplemental tasks at PR #240 (b19e856d71d6992a2da5a466b3458c364ed4b71b)."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "full",
+        "adapted_benchmark_size": 25,
+        "parity_benchmark_size": 3,
+        "parity_sampling_rate": 0.12,
+        "registry_benchmark_size": 0,
+        "added_agents": [
+          "None"
+        ],
+        "parity_matching_agents": [
+          "qwen-coder@0.10.1+claude-haiku-4-5"
+        ],
+        "parity_unmatching_agents": [
+          "None"
+        ],
+        "parity_costs": "$47.543774",
+        "notes": "Three tasks from the 14 selected tasks cover pricing, backtesting and factor modeling. Round-score ranges overlap at 1/3. The contributor paid the PP API charges, including usage from the two interrupted attempts. Registry publication is pending."
+      }
+    ]
+  }
+]

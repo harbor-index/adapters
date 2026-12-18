@@ -1,0 +1,41 @@
+{
+  "harbor_version": "0.23.0",
+  "environment": "docker",
+  "agent": "oracle",
+  "source_commits": {
+    "public_14": "18c315b4979a0001a99b97716c765d7bcd5d528e",
+    "supplemental_11": "b19e856d71d6992a2da5a466b3458c364ed4b71b"
+  },
+  "job_id": "ede40cc4-8d4e-4adc-b81c-1a1345ec55cb",
+  "trials": 25,
+  "errors": 0,
+  "mean_reward": 1.0,
+  "retries": 0,
+  "rewards": {
+    "american-option-fd-new": 1.0,
+    "barrier-garch-var": 1.0,
+    "barrier-option-mc": 1.0,
+    "bollinger-backtest-aapl": 1.0,
+    "clustering-pairs-trading": 1.0,
+    "cta-basel-capital": 1.0,
+    "earnings-call-alpha": 1.0,
+    "fama-french-factor-model-new": 1.0,
+    "garch-volatility-forecast": 1.0,
+    "heatmap-regime-detection": 1.0,
+    "hull-white-swaption": 1.0,
+    "kelly-var-sizing": 1.0,
+    "mc-greek-surface-1": 1.0,
+    "momentum-backtest": 1.0,
+    "news-driven-cta": 1.0,
+    "options-greeks": 1.0,
+    "regime-cta-vol-target": 1.0,
+    "regime-riskparity-cvar": 1.0,
+    "sentiment-factor-alpha": 1.0,
+    "social-sentiment-momentum": 1.0,
+    "stochvol-implied-surface-new": 1.0,
+    "structured-note-risk": 1.0,
+    "systematic-trend-cta": 1.0,
+    "term-structure-pca": 1.0,
+    "var-cvar": 1.0
+  }
+}

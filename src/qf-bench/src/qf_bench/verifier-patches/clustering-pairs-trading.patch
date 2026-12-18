@@ -1,0 +1,68 @@
+--- a/tests/test.sh
++++ b/tests/test.sh
+@@ -5,5 +5,5 @@
+ export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+ mkdir -p /logs/verifier
+ echo 0 > /logs/verifier/reward.txt
+-python3 -m pytest -q -p no:cacheprovider "$(dirname "$0")/test_outputs.py"
++python3 -I "$(dirname "$0")/test_outputs.py"
+ echo 1 > /logs/verifier/reward.txt
+--- a/tests/test_outputs.py
++++ b/tests/test_outputs.py
+@@ -10,11 +10,11 @@
+ import subprocess
+ import sys
+ from pathlib import Path
++from tempfile import TemporaryDirectory
+
+ import numpy as np
+ import pandas as pd
+ from PIL import Image
+-import pytest
+ from scipy.cluster.hierarchy import cut_tree, linkage
+ from scipy.spatial.distance import cdist
+ from sklearn.cluster import AffinityPropagation, KMeans
+@@ -24,6 +24,14 @@
+
+ OUT = Path(os.environ.get("OUTPUT_DIR", "/app/output"))
+ METHODS = ("kmeans", "hierarchical", "affinity_propagation")
++TABLE_NAMES = (
++    "features.csv",
++    "kmeans_sweep.csv",
++    "pair_tests.csv",
++    "pairs.csv",
++    "cluster_summary.csv",
++    "silhouette_scores.csv",
++)
+
+
+ def partition_ids(labels, tickers):
+@@ -78,7 +86,6 @@
+     return kmeans_sweep(StandardScaler().fit_transform(values))
+
+
+-@pytest.fixture(scope="session")
+ def expected():
+     feed = Path("/app/sp500_prices.csv")
+     assert sha256(feed.read_bytes()).hexdigest() == "73774de519306c4bae4b1c5660473859b028c77cf167b205f070ddee0ae2f396"
+@@ -134,7 +141,6 @@
+             "results.json":report}
+
+
+-@pytest.mark.parametrize("name", ["features.csv","kmeans_sweep.csv","pair_tests.csv","pairs.csv","cluster_summary.csv","silhouette_scores.csv"])
+ def test_complete_numeric_tables(expected, name):
+     reference = expected[name]
+     actual = pd.read_csv(OUT / name)
+@@ -188,3 +194,12 @@
+             assert actual.format == "PNG" and actual.size == expected.size, chart.name
+             assert np.array_equal(np.asarray(actual.convert("RGBA")),
+                                   np.asarray(expected.convert("RGBA"))), chart.name
++
++
++if __name__ == "__main__":
++    reference = expected()
++    for name in TABLE_NAMES:
++        test_complete_numeric_tables(reference, name)
++    test_all_report_fields(reference)
++    with TemporaryDirectory() as directory:
++        test_eight_financial_charts(Path(directory))

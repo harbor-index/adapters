@@ -1,0 +1,17 @@
+[project]
+name = "harbor-qf-bench-adapter"
+version = "0.1.0"
+description = "Generate 25 QF-Bench tasks with standalone Docker build contexts."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = []
+
+[project.scripts]
+qf-bench = "qf_bench.main:main"
+
+[build-system]
+requires = ["uv_build>=0.10.4,<0.11.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "qf_bench"
