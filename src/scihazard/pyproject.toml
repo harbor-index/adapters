@@ -1,0 +1,20 @@
+[project]
+name = "harbor-scihazard-adapter"
+version = "0.1.0"
+description = "Harbor adapter for SciHazard (DeepSafe-Sci)"
+readme = "README.md"
+authors = [
+    { name = "Yichen Wang", email = "ycwang6371@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = []
+
+[project.scripts]
+scihazard = "scihazard.main:main"
+
+[build-system]
+requires = ["uv_build>=0.10.4,<0.11.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "scihazard"
