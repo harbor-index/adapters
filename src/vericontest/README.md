@@ -9,7 +9,7 @@ This adapter converts the **ProofGen** task of [VeriContest](https://github.com/
 - **Language and tools:** Rust with [Verus](https://github.com/verus-lang/verus) 0.2026.04.10.01bf489 (the build bundled with the benchmark) and Rust 1.94.0. Grading runs on CPU only and is deterministic.
 - **Source:** VeriContest commit [`d1a02da7`](https://github.com/HIPREL-Group/VeriContest/tree/d1a02da772a4a74d51c15abe186b6a05c301ef37). Its ProofGen inputs (`code_spec.rs`) and reference proofs (`verified.rs`) are byte-identical to release v2026.10.1; the commit only moved them into `benchmarks/verus/`. Code is Apache-2.0 and data CC-BY-4.0.
 - **Scope:** ProofGen only. VeriContest's other tasks (SpecGen, CodeGen, End2End) are not adapted; they need the 49 GiB test-case dataset and, for SpecGen, human review.
-- **Main adaptation:** the original harness sends one prompt to a model and takes the first code block of its reply. Here the instruction gives the same program, the agent writes its answer to `/workspace/solution.rs`, and `verus` is available in the environment. Grading is unchanged (see [Notes & Caveats](#notes--caveats)).
+- **Main adaptation:** the original harness sends one prompt to a model and takes the first code block of its reply. Here the instruction gives the same program, the agent writes its answer to `/workspace/solution.rs`, and `verus` is available in the environment. Grading is unchanged and runs in a separate container (see [Notes & Caveats](#notes--caveats)).
 
 ## What is VeriContest?
 
@@ -20,9 +20,10 @@ In **ProofGen**, the model receives the specification and the executable code (`
 ## Adapter Features
 
 - **Upstream grading code, unchanged.** The verifier imports VeriContest's own evaluator (`benchmarks/verus/evaluation/vceval`) and runs the same two checks as `score.py` for ProofGen, `checks.preserved` (lynette, built from the pinned upstream revision with the benchmark's patch) followed by `checks.verify` (Verus with the pinned flags and limits).
-- **Pinned environment.** The Dockerfile follows the upstream evaluation image: Ubuntu 22.04, Rust 1.94.0, and a sparse checkout of the pinned VeriContest commit containing only the Verus toolchain and the evaluator. The problem folders, which hold the reference proofs, are never in the image.
-- **Tamper check.** Before scoring, the verifier compares the Verus toolchain and evaluator files (177 files) with SHA-256 hashes computed by the adapter from the same commit. If an agent modifies them, the task scores 0.
-- **One image for all tasks.** Every task has the same `environment/` folder (a single Dockerfile); the program to verify is in `instruction.md`. Docker, and providers such as Daytona that cache images by the content of `environment/`, build the image once for the whole dataset.
+- **Separate verifier.** Grading runs in its own container (`[verifier] environment_mode = "separate"`), built from `tests/Dockerfile` like the upstream evaluation image: Ubuntu 22.04, Rust 1.94.0, the pinned Verus toolchain, VeriContest's evaluator, and lynette built by its `setup_tools.sh`. The only thing passed from the agent's container is `/workspace/solution.rs` (`artifacts` in `task.toml`), so nothing the agent does to its own container (files on `PATH`, a replaced `python3`, `verus` or lynette) affects grading. The verifier container has no network, as upstream scores answers with `--network none`.
+- **Agent environment.** `environment/Dockerfile` has Ubuntu 22.04, Rust 1.94.0 and the pinned Verus toolchain at `/opt/verus`, and nothing else from the benchmark: no evaluator, no problem folders, no reference proofs.
+- **No route to the reference proofs.** The reference proofs are public on GitHub, so while the agent runs, its network is limited to model APIs (`[agent] network_mode = "allowlist"`: `api.anthropic.com`, `api.openai.com`, `api.deepseek.com`, plus the inference host Harbor adds for the agent's model). Agent installation, which happens before that phase, keeps network access.
+- **One image per role for all tasks.** Every task has the same `environment/` and `tests/` folders: the program to verify is in `instruction.md`, and the verifier selects the problem through `VERICONTEST_PROBLEM_ID` in `[verifier.env]`. The verifier image holds the `code_spec.rs` of all 1,006 problems (no other problem files) from the pinned commit. Docker and providers such as Daytona therefore build one agent image and one verifier image for the whole dataset.
 - **Oracle.** `solve.sh` copies the benchmark's reference proof (`verified.rs`).
 - **Splits.** `--split full` (default), `lite` / `parity` (VeriContest Lite), `leetcode`, `codeforces`.
 - **Stable task names.** `hiprel-group/vericontest-proofgen-<problem>`, from the upstream folder name lowercased (for example `cf1036D` becomes `vericontest-proofgen-cf1036d`).
@@ -33,18 +34,17 @@ In **ProofGen**, the model receives the specification and the executable code (`
 ```
 datasets/vericontest/
 ├── vericontest-proofgen-lc1/
-│   ├── task.toml                 # Task configuration and metadata
+│   ├── task.toml                 # Task configuration, metadata, separate verifier, network policy
 │   ├── instruction.md            # ProofGen instructions and the program to verify
 │   ├── environment/
-│   │   └── Dockerfile            # Ubuntu 22.04 + Rust 1.94.0 + Verus + lynette (same for every task)
+│   │   └── Dockerfile            # Agent image: Ubuntu 22.04 + Rust 1.94.0 + Verus (same for every task)
 │   ├── solution/
 │   │   ├── solve.sh              # Oracle: copies verified.rs to /workspace/solution.rs
 │   │   └── verified.rs           # Reference proof
 │   └── tests/
+│       ├── Dockerfile            # Verifier image: Verus + upstream evaluator + lynette (same for every task)
 │       ├── test.sh               # Runs score_proofgen.py, writes /logs/verifier/reward.txt
-│       ├── score_proofgen.py     # Upstream ProofGen checks (vceval.checks)
-│       ├── code_spec.rs          # Original program, for the lynette comparison
-│       └── toolchain.sha256      # Hashes of the Verus toolchain and evaluator
+│       └── score_proofgen.py     # Upstream ProofGen checks (vceval.checks)
 ├── vericontest-proofgen-cf1036d/
 │   └── ...
 └── ...
@@ -71,6 +71,7 @@ src/vericontest/
         ├── solution/
         │   └── solve.sh
         └── tests/
+            ├── Dockerfile
             ├── score_proofgen.py
             └── test.sh
 ```
@@ -143,7 +144,7 @@ Flags:
 - `--task-ids`: only these tasks; accepts upstream ids (`leetcode/lc1`), folder names (`lc1`, `cf1036D`) or Harbor task names (`vericontest-proofgen-lc1`)
 - `--split`: `full` (default), `lite`, `parity`, `leetcode`, `codeforces`
 - `--source`: an existing VeriContest checkout instead of a fresh clone
-- `--upstream-commit`, `--allow-other-commit`: pin a different VeriContest commit (the generated Dockerfile and toolchain hashes follow it)
+- `--upstream-commit`, `--allow-other-commit`: pin a different VeriContest commit (both generated Dockerfiles follow it)
 
 ## Comparison with Original Benchmark (Parity)
 
@@ -167,10 +168,11 @@ Reproduction (to be completed with the parity runs):
 
 ## Notes & Caveats
 
-- **Prompt adaptation.** The instruction keeps the upstream ProofGen prompt (`spec_code2proof.md`): the same task statement, the same requirement to preserve the code and specification, and the same worked example. Only the output form changes: the answer is the content of `/workspace/solution.rs` rather than the first fenced code block of a reply. The instruction also states the two checks and the Verus command, and `verus` is installed, so an agent can check its work. The original harness is single-shot with no feedback.
+- **Prompt adaptation.** The instruction keeps the upstream ProofGen prompt (`spec_code2proof.md`): the same task statement, the same requirement ("Preserve the original executable Rust code and specification."), and the same worked example. It adds no rules of its own about which proof constructs are allowed. Two things differ. The output form: the answer is the content of `/workspace/solution.rs` rather than the first fenced code block of a reply. And a short "How your answer is checked" section states the two checks and the Verus command (`verus --no-cheating --rlimit 100000`), since `verus` is installed and an agent can check its work. The original harness is single-shot with no feedback. A single-shot parity agent would send upstream's prompt unchanged.
 - **Grading is not reimplemented.** `tests/score_proofgen.py` calls `vceval.checks.preserved` and `vceval.checks.verify` from the pinned commit, as `vceval/score.py` does for ProofGen. The one difference is extraction: upstream takes the first fenced block of a model's reply; here the file is used whole.
-- **Shared container.** The verifier runs in the agent's container, so an agent could in principle tamper with the grading tools. The SHA-256 check covers the Verus toolchain and the evaluator's Python files. It does not cover lynette, which is compiled when the image is built, or the system Python.
-- **Image build.** The first build installs Rust and compiles lynette from source, which takes several minutes and needs network access to GitHub and crates.io. `build_timeout_sec` is 1800.
+- **Isolation.** The agent and the verifier run in different containers. Only `/workspace/solution.rs` crosses over; Harbor copies it as a regular file (symlinks and special files are dropped). Upstream likewise scores untrusted answers in a separate container with no network. A missing answer file scores 0; a verifier that cannot run (lynette or Verus missing, or the original program not found) writes no reward, so the trial is reported as an error instead of a 0, as upstream's `score.py` refuses to score without lynette.
+- **Network.** During the agent phase only model APIs are reachable (see Adapter Features). To use another provider, pass `--allow-agent-host <host>` to `harbor run`. Environments must support per-phase network policies; Docker (with egress control) and Daytona do, and Harbor stops with an error on environments that cannot enforce the policy.
+- **Image build.** The first build of each image installs Rust and checks out Verus from the pinned commit; the verifier image also compiles lynette from source. Builds take several minutes and need network access to GitHub and crates.io. `build_timeout_sec` is 1800 for both.
 - **Timeouts and resources.** Verifier 900 s (upstream limits: lynette 30 s, Verus 600 s). Agent 3600 s. 2 CPUs per task. Memory is 8 GB per task, except 16 GB for `vericontest-proofgen-lc667`. Upstream sets no memory limit, so the limits were chosen from measurements: verifying each reference proof (24 verifications in parallel on a 64-core node) took a median of 3.5 s and 0.28 GB. The slowest were lc667 (279 s) and lc523 (252 s), both well under the 600 s Verus limit. Peak memory (total PSS of the container's processes) was at most 1.2 GB for every problem except lc667, which reached 9.1 GB. lc667 is not in the Lite parity subset.
 - **Difficulty field.** VeriContest does not rate proof difficulty. `difficulty` reflects the source problem's difficulty, as described under Adapter Features.
 
@@ -190,7 +192,8 @@ Reproduction (to be completed with the parity runs):
 
 - **Image build fails while building lynette:** the build needs network access to GitHub and crates.io. Retry, or raise `build_timeout_sec` on slow machines.
 - **`--source is at ..., but the tasks pin ...`:** check out the pinned commit in your VeriContest clone, or omit `--source` to clone it.
-- **Reward 0 with `toolchain: fail` in `/logs/verifier/result.json`:** files under `/opt/vericontest` were modified during the agent run.
+- **Trial error with no reward, `scorer error` in the verifier output:** the verifier image is incomplete (for example lynette was not built). Rebuild it; `/logs/verifier/result.json` has the details.
+- **Agent cannot reach its model API:** add the host with `--allow-agent-host <host>`.
 - **Reward 0 with `/workspace/solution.rs does not exist`:** the agent did not write its answer to that path.
 - **Reward 0 with `unsafe code or spec change`:** lynette found a change to the executable code or specification. `result.json` holds the full check results.
 - **Verus timeouts:** verification is limited to 600 s by the upstream evaluator. Slow or heavily loaded machines can push long proofs over the limit.

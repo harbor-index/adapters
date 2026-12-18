@@ -7,7 +7,7 @@ quiet: false
 environment:
   type: docker
   # type: daytona
-  # All tasks share one image (only the final COPY differs), so do not force rebuilds.
+  # All tasks share one agent image and one verifier image, so do not force rebuilds.
   force_build: false
   delete: true
   # env:

@@ -3,18 +3,20 @@
 Each VeriContest problem becomes one Harbor task. The instruction gives the
 problem's ``code_spec.rs`` (executable Rust code plus Verus specification), and
 the agent writes the program with proofs added to ``/workspace/solution.rs``.
-The verifier runs the upstream ProofGen checks: ``lynette compare -t`` against
-the original ``code_spec.rs``, then ``verus --no-cheating --rlimit 100000``.
-The oracle is the problem's reference proof, ``verified.rs``.
+The verifier runs the upstream ProofGen checks in a separate container:
+``lynette compare -t`` against the original ``code_spec.rs``, then
+``verus --no-cheating --rlimit 100000``. Only ``/workspace/solution.rs`` is
+passed from the agent's container to the verifier's. The oracle is the
+problem's reference proof, ``verified.rs``.
 
-The ``environment/`` folder is identical for every task, so Docker and
-snapshot-based providers (which key images on that folder's content) build a
-single image for the whole dataset.
+The ``environment/`` and ``tests/`` folders are identical for every task (the
+verifier selects the problem through ``VERICONTEST_PROBLEM_ID`` in
+``[verifier.env]``), so Docker and snapshot-based providers build one agent
+image and one verifier image for the whole dataset.
 """
 
 from __future__ import annotations
 
-import hashlib
 import json
 import logging
 import re
@@ -36,13 +38,8 @@ SPLITS = ("full", "lite", "parity", *FAMILIES)
 TEMPLATE_DIR = Path(__file__).parent / "task-template"
 VERUS_DIR = Path("benchmarks/verus")
 PROBLEMS_DIR = VERUS_DIR / "problems"
-# Path of the upstream checkout inside the task image (see the Dockerfile).
-IMAGE_ROOT = Path("/opt/vericontest")
-# Files the verifier checks against the manifest before scoring.
-MANIFEST_GLOBS = (
-    "benchmarks/verus/toolchain/**/*",
-    "benchmarks/verus/evaluation/vceval/*.py",
-)
+# Template files with {{placeholders}}; everything else is copied unchanged.
+RENDERED_FILES = ("task.toml", "instruction.md", "environment/Dockerfile", "tests/Dockerfile")
 
 # Memory per task. Verifying the reference proofs peaks (total PSS of the
 # container's processes) at 1.2 GB or less for every problem except
@@ -184,19 +181,6 @@ class VeriContestAdapter:
         return problems
 
     # ------------------------------------------------------------------ generation
-    def toolchain_manifest(self) -> str:
-        """``sha256  /opt/vericontest/<path>`` lines for the files the verifier trusts."""
-        lines = []
-        for pattern in MANIFEST_GLOBS:
-            for path in sorted(self.source_dir.glob(pattern)):
-                if path.is_file() and not path.is_symlink():
-                    rel = path.relative_to(self.source_dir)
-                    digest = hashlib.sha256(path.read_bytes()).hexdigest()
-                    lines.append(f"{digest}  {IMAGE_ROOT / rel}")
-        if not lines:
-            raise RuntimeError("toolchain manifest is empty")
-        return "\n".join(lines) + "\n"
-
     def run(self) -> list[Path]:
         problems = self.selected_problems()
         slugs = [p.task_slug for p in problems]
@@ -204,7 +188,6 @@ class VeriContestAdapter:
             raise RuntimeError("task names are not unique after sanitizing")
 
         self.output_dir.mkdir(parents=True, exist_ok=True)
-        manifest = self.toolchain_manifest()
         written = []
         for problem in problems:
             task_dir = self.output_dir / problem.task_slug
@@ -213,12 +196,12 @@ class VeriContestAdapter:
                     logger.info("skip %s (exists; use --overwrite)", task_dir.name)
                     continue
                 shutil.rmtree(task_dir)
-            self.generate_task(problem, task_dir, manifest)
+            self.generate_task(problem, task_dir)
             written.append(task_dir)
         logger.info("wrote %d task(s) to %s", len(written), self.output_dir)
         return written
 
-    def generate_task(self, problem: Problem, task_dir: Path, manifest: str) -> None:
+    def generate_task(self, problem: Problem, task_dir: Path) -> None:
         code_spec = (problem.path / "code_spec.rs").read_text()
         verified = (problem.path / "verified.rs").read_text()
         tags_file = problem.path / "tags"
@@ -238,12 +221,12 @@ class VeriContestAdapter:
         }
 
         shutil.copytree(TEMPLATE_DIR, task_dir)
-        for rel in ("task.toml", "instruction.md", "environment/Dockerfile"):
+        for rel in RENDERED_FILES:
             path = task_dir / rel
             path.write_text(_render(path.read_text(), values))
 
+        # The verifier image reads code_spec.rs from its own checkout of the
+        # same commit, so tests/ stays identical across tasks.
         (task_dir / "solution" / "verified.rs").write_text(verified)
-        (task_dir / "tests" / "code_spec.rs").write_text(code_spec)
-        (task_dir / "tests" / "toolchain.sha256").write_text(manifest)
         for script in ("solution/solve.sh", "tests/test.sh"):
             (task_dir / script).chmod(0o755)

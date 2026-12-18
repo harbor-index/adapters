@@ -2,9 +2,7 @@ You are an expert in Verus. You will be provided with a Verus specification alon
 
 ## Requirements
 
-- **Preserve the original executable Rust code and specification.** Do not change, remove, or rename executable code, `requires`/`ensures` clauses, or existing spec functions.
-- You may add proof code: loop invariants, `decreases` clauses, `assert` statements, `proof` blocks, ghost variables, and new spec or proof functions (lemmas).
-- `assume`, `admit`, `#[verifier::external_body]`, and other ways of skipping verification are rejected.
+- **Preserve the original executable Rust code and specification.**
 - Write the complete verified program to `/workspace/solution.rs`. The file must contain only the Rust program, with no Markdown fences or explanations.
 
 ## How your answer is checked

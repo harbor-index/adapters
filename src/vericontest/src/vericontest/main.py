@@ -7,7 +7,8 @@ Run from src/vericontest/:
 
 By default the VeriContest repository is cloned at the pinned commit. Pass
 --source to use an existing checkout instead; it must be at the same commit,
-because the verifier's toolchain manifest is computed from it.
+because the instructions are built from it while the task images (and the
+verifier's copy of each code_spec.rs) check out the pinned commit.
 """
 
 from __future__ import annotations
