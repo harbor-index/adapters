@@ -1,0 +1,11 @@
+# task_id tax_year upstream_case; the first ten parity cases, run first on 2026-12-11
+ty25-ca-004 ty25 ty25-ca-004
+ty25-il-003 ty25 ty25-il-003
+ty25-ny-002 ty25 ty25-ny-002
+ty25-us-001 ty25 ty25-us-001
+ty25-va-002 ty25 ty25-va-002
+ty24-hoh-schedule-b-ssa1099-unemployment ty24 hoh-schedule-b-ssa1099-unemployment
+ty24-hoh-w2-1099g-unemployment-schedulec-loss ty24 hoh-w2-1099g-unemployment-schedulec-loss
+ty24-mfj-both-blind-nontaxable-social-security ty24 mfj-both-blind-nontaxable-social-security
+ty24-mfj-multiple-w2-schedule-c-qbi-max-threshold ty24 mfj-multiple-w2-schedule-c-qbi-max-threshold
+ty24-mfj-multiple-w2s-excess-social-security-tax ty24 mfj-multiple-w2s-excess-social-security-tax

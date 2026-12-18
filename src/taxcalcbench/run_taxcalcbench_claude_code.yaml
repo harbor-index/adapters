@@ -1,0 +1,38 @@
+# Claude Code on all 101 tasks, on Daytona. No Claude Code parity runs are
+# reported; the fork's runner supports Claude Code too (checked on 2 cases).
+#
+#   (from src/taxcalcbench)  uv run taxcalcbench --output-dir ../../datasets/taxcalcbench-full
+#   (from the repository root)
+#   export ANTHROPIC_API_KEY=...
+#   export ANTHROPIC_BASE_URL=...
+#   export DAYTONA_API_KEY=...
+#   uv run --project src/taxcalcbench --extra parity harbor run \
+#     -c src/taxcalcbench/run_taxcalcbench_claude_code.yaml --job-name claude-code-run1
+#
+# The tasks give the agent phase no network. The harness allows the model
+# endpoint it resolves for the agent (here the host of ANTHROPIC_BASE_URL) and
+# switches Claude Code's web tools off.
+jobs_dir: jobs
+n_attempts: 1
+n_concurrent_trials: 4
+# An attempt that fails for a reason outside the agent (API, network, sandbox)
+# has no score and the task is tried again, up to three attempts in all. The
+# original side uses the same rule (`--max-attempts 3`). RuntimeError is what
+# the sandbox backends raise when a container or network step fails.
+# parity/collect_agent_parity.py decides which attempts count.
+retry:
+  max_retries: 2
+override_error_policy:
+  RuntimeError:
+    should_retry: true
+    has_valid_reward: false
+environment:
+  type: daytona
+  delete: true
+agents:
+  - name: claude-code
+    model_name: anthropic/claude-haiku-4-5
+    kwargs:
+      version: "2.1.341"
+datasets:
+  - path: datasets/taxcalcbench-full

@@ -1,0 +1,48 @@
+# Codex CLI on the Harbor side of the parity experiment, with the settings the
+# parity runs used: local Docker, the 30-task parity split, two trials at a
+# time, install limit 1800 s (360 s x 5). The original side runs the same Codex
+# version, model and settings through the fork's agents/ runner (see the
+# README, "Comparison with Original Benchmark").
+#
+#   (from src/taxcalcbench)  uv run taxcalcbench --split parity --output-dir ../../datasets/taxcalcbench-parity
+#   (from the repository root)
+#   export OPENAI_API_KEY=...
+#   export OPENAI_BASE_URL=...
+#   uv run --project src/taxcalcbench --extra parity harbor run \
+#     -c src/taxcalcbench/run_taxcalcbench_codex.yaml --job-name codex-parity-run1
+#
+# For Daytona, add `-e daytona` (needs DAYTONA_API_KEY); for all 101 tasks,
+# generate them and pass `-p datasets/taxcalcbench-full`.
+#
+# The tasks give the agent phase no network. The harness allows the model
+# endpoint it resolves for the agent (here the host of OPENAI_BASE_URL), so
+# Codex can reach the model and nothing else. If you pass --allow-agent-host,
+# list the model endpoint too: explicit hosts replace the automatic one. Web
+# search stays off, as in upstream's base setting.
+jobs_dir: jobs
+n_attempts: 1
+n_concurrent_trials: 2
+agent_setup_timeout_multiplier: 5
+# An attempt that fails for a reason outside the agent (API, network, sandbox)
+# has no score and the task is tried again, up to three attempts in all. The
+# original side uses the same rule (`--max-attempts 3`). RuntimeError is what
+# the sandbox backends raise when a container or network step fails.
+# parity/collect_agent_parity.py decides which attempts count.
+retry:
+  max_retries: 2
+override_error_policy:
+  RuntimeError:
+    should_retry: true
+    has_valid_reward: false
+environment:
+  type: docker
+  delete: true
+agents:
+  - name: codex
+    model_name: openai/gpt-6-luna
+    kwargs:
+      version: "0.171.0"
+      reasoning_effort: high
+      web_search: disabled
+datasets:
+  - path: datasets/taxcalcbench-parity
