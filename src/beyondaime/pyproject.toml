@@ -1,0 +1,22 @@
+[project]
+name = "harbor-beyondaime-adapter"
+version = "0.1.0"
+description = "Generate Harbor tasks from ByteDance-Seed/BeyondAIME"
+readme = "README.md"
+authors = [
+    { name = "Pratik Jayarao", email = "35214265+jayaraopratik@users.noreply.github.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "pyarrow==26.0.1",
+]
+
+[project.scripts]
+beyondaime = "beyondaime.main:main"
+
+[build-system]
+requires = ["uv_build==0.13.13"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "beyondaime"
