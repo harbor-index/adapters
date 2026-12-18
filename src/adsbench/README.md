@@ -19,6 +19,9 @@ The split contains 48 CSV and JSON files and 155 scored fields.
   answer bundle, grader and individual input files.
 - Each task uses the upstream `workspace_files` prompt and stages its own files
   under `/workspace/inputs`. The solver runs without root privileges or network access.
+  The image includes tmux 3.3a and asciinema 2.2.0 for offline terminal sessions.
+- Harbor collects `/workspace/answer.json`, stops the solver and restores the file
+  at the same path in a separate verifier container.
 - The [official grader](https://github.com/parallel-ai-inc/google-ads-ai-agent-benchmark/blob/8f932be1c5824300170811299b5b64df7c0cdba3/environments/adsbench/adsbench/grader.py)
   receives the raw submission. Only `passed_strict` earns a reward of 1.
   The image build context contains only the Dockerfile and that task's inputs.
@@ -36,8 +39,8 @@ adsbench-t01/
 │   ├── solve.sh
 │   └── answer.json           # Published reference answer
 └── tests/
-    ├── test.sh               # Writes /logs/verifier/reward.txt
-    ├── verify.py             # Reads the submission and calls grade_attempt
+    ├── test.sh               # Launches the isolated Python verifier
+    ├── verify.py             # Calls grade_attempt and writes the reward
     ├── grader.py             # Unmodified upstream grader
     ├── LICENSE               # Upstream MIT license
     └── case.json             # This task's grading data
@@ -45,19 +48,26 @@ adsbench-t01/
 
 ## Run Evaluation / Harness
 
-Generate the dataset as described below and start Docker. From the adapters
-repository root, run the local oracle with up to four concurrent containers.
+Start Docker and run these commands from the adapters repository root to
+verify both controls on a fresh copy of the split.
 
 ```bash
-harbor run -c src/adsbench/run_adsbench.yaml
+mkdir -p datasets
+root=$(mktemp -d "$PWD/datasets/check-XXXXXXXX")
+(cd src/adsbench && uv run --locked adsbench --output-dir "$root/adsbench")
+harbor run -p "$root/adsbench" -a oracle -n 5
+harbor run -p "$root/adsbench" -a nop -n 5
 ```
 
-The oracle copies each published answer to `/workspace/answer.json`. Its score
-checks the submission path and verification pipeline. After registry publication,
-the proposed dataset command is `harbor run -d parallel-ai/adsbench -a oracle`.
+The oracle copies the published answer to `/workspace/answer.json`. The nop
+agent submits nothing. Expect 25 individual rewards of 1 for the oracle and
+25 rewards of 0 for nop, with identical task digests and zero exceptions.
+After registry publication, the proposed command is
+`harbor run -d parallel-ai/adsbench -a oracle`.
 
-On December 18, 2026, the local Docker oracle passed all 25 tasks with a mean
-reward of 1.000 and zero exceptions using Harbor 0.30.0 on macOS arm64.
+On December 18, 2026, Harbor 0.30.0 on macOS arm64 recorded 25 oracle rewards
+of 1 and 25 nop rewards of 0 in Docker. All 25 task digests matched across
+the two runs. Neither run had exceptions, retries or cancellations.
 
 ## Usage: Create Task Directories
 
@@ -117,7 +127,9 @@ accepts a regular UTF-8 file up to 64 KiB and rejects symlinks and special files
 It passes the text unchanged to the grader, preserving duplicate keys and
 numeric precision for strict parsing. The grader rejects missing or extra
 fields, Markdown wrappers and incorrect values. The adapter reports only the
-binary task reward.
+binary task reward. An absent answer receives zero. If the grader raises
+an unexpected error, verification stops without writing a reward so Harbor
+records the failure.
 
 ## Installation / Prerequisites
 
