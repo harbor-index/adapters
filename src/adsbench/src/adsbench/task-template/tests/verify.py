@@ -1,5 +1,6 @@
 """Pass the raw response to the released AdsBench strict grader."""
 
+import errno
 import json
 import os
 import stat
@@ -23,14 +24,22 @@ def verify(path: str) -> bool:
             if not stat.S_ISREG(os.fstat(fd).st_mode):
                 return False
             data = submission.read(MAX_BYTES + 1)
-        if len(data) > MAX_BYTES:
+    except OSError as exc:
+        if exc.errno in (errno.ENOENT, errno.ELOOP, errno.EISDIR, errno.ENXIO):
             return False
+        raise
+    if len(data) > MAX_BYTES:
+        return False
+    try:
         # Parsing and re-encoding here could silently remove duplicate keys.
         raw = data.decode("utf-8")
-        return grade_attempt(case["task"], case["gold"], raw)["passed_strict"]
-    except (OSError, ValueError, RecursionError, ArithmeticError):
+    except UnicodeDecodeError:
         return False
+    return grade_attempt(case["task"], case["gold"], raw)["passed_strict"]
 
 
 if __name__ == "__main__":
-    sys.exit(0 if verify(sys.argv[1]) else 1)
+    passed = verify(sys.argv[1])
+    # Harbor treats a missing reward as a verifier error. Never write one on failure to grade.
+    Path(sys.argv[2]).write_text("1\n" if passed else "0\n")
+    sys.exit(0 if passed else 1)

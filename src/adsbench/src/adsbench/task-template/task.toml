@@ -1,4 +1,5 @@
 version = "1.0"
+artifacts = ["/workspace/answer.json"]
 
 [task]
 name = "parallel-ai/$task_id"
@@ -16,6 +17,7 @@ user = "solver"
 timeout_sec = 1800.0
 
 [verifier]
+environment_mode = "separate"
 timeout_sec = 30.0
 
 [environment]

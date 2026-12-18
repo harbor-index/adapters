@@ -50,6 +50,8 @@ class AdapterTests(unittest.TestCase):
             self.assertEqual(config["task"]["name"], f"parallel-ai/{name}")
             self.assertEqual(config["environment"]["network_mode"], "no-network")
             self.assertEqual(config["agent"]["user"], "solver")
+            self.assertEqual(config["artifacts"], ["/workspace/answer.json"])
+            self.assertEqual(config["verifier"]["environment_mode"], "separate")
             text = (directory / "instruction.md").read_text()
             prompt, _, suffix = text.rpartition("\n\n")
             self.assertIn("/workspace/answer.json", suffix)
@@ -137,12 +139,20 @@ class AdapterTests(unittest.TestCase):
         self.generate(limit=1)
         directory = self.output / "adsbench-t01"
         response = self.root / "answer.json"
-        verifier = directory / "tests/verify.py"
+        reward = self.root / "reward.txt"
+        script = (directory / "tests/test.sh").read_text()
+        script = script.replace("/usr/local/bin/python3", '"' + sys.executable + '"')
+        script = script.replace(
+            "/tests/verify.py", '"' + str(directory / "tests/verify.py") + '"'
+        )
+        script = script.replace("/workspace/answer.json", "answer.json")
+        script = script.replace("/logs/verifier/reward.txt", "reward.txt")
         answer = (directory / "solution/answer.json").read_bytes()
 
         def check(expected):
+            reward.unlink(missing_ok=True)
             result = subprocess.run(
-                [sys.executable, "-I", "-S", verifier, response],
+                ["bash", "-c", script],
                 cwd=self.root,
                 check=False,
                 capture_output=True,
@@ -150,6 +160,7 @@ class AdapterTests(unittest.TestCase):
             )
             self.assertEqual(result.stderr, b"")
             self.assertEqual(result.returncode, expected)
+            self.assertEqual(reward.read_text(), f"{1 - expected}\n")
 
         check(1)  # Missing file.
         response.write_bytes(answer)
@@ -177,3 +188,16 @@ class AdapterTests(unittest.TestCase):
         response.unlink()
         os.mkfifo(response)
         check(1)
+
+        response.unlink()
+        response.write_bytes(answer)
+        reward.unlink()
+        (directory / "tests/grader.py").write_text(
+            "def grade_attempt(*args): raise ValueError('broken grader')"
+        )
+        result = subprocess.run(
+            ["bash", "-c", script], cwd=self.root, capture_output=True, check=False
+        )
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn(b"broken grader", result.stderr)
+        self.assertFalse(reward.exists())
