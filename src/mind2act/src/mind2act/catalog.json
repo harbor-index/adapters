@@ -825,7 +825,7 @@
       "task": "P2",
       "difficulty": "easy",
       "instance_id": "P_STEAMER_easy_train_001",
-      "spec_sha256": "7a39c8c2df73f07d076fca4e1aed6233a32aa0900ad53e3d3ab49f21ab526bf9",
+      "spec_sha256": "3983cf62a5320027d704da9f043e9916d1757388d52fbf5c933324dc208580ae",
       "public_source": {
         "repo": "Mind2Act-World/mind2act-train",
         "revision": "b3e406ebfd39ef8fca781101f2e5cd80503f9211",
@@ -838,7 +838,7 @@
       "task": "P2",
       "difficulty": "hard",
       "instance_id": "P_STEAMER_hard_train_011",
-      "spec_sha256": "b992de9976010db7503b74941bf789a3cad4ad1e94de0caef3b011619fd492e9",
+      "spec_sha256": "3b664d1150c2319e14f4b1ce77ed623f8ffee9c6c671f986c1c4413eea136812",
       "public_source": {
         "repo": "Mind2Act-World/mind2act-train",
         "revision": "b3e406ebfd39ef8fca781101f2e5cd80503f9211",
@@ -851,7 +851,7 @@
       "task": "P2",
       "difficulty": "medium",
       "instance_id": "P_STEAMER_medium_train_004",
-      "spec_sha256": "4898b551e70f75fad3ef9e47a2355f047bd28c682abf4821c1e877e9c121b7a8",
+      "spec_sha256": "90959e757f5f1b0bdf56ae0ef16836ee6623162b6c82dec37a87443967c0af1a",
       "public_source": {
         "repo": "Mind2Act-World/mind2act-train",
         "revision": "b3e406ebfd39ef8fca781101f2e5cd80503f9211",

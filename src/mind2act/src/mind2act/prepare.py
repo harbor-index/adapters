@@ -12,7 +12,7 @@ import urllib.request
 import zipfile
 
 from .common import HERE, contained, pins, read_json, sha256, verify_file, write_json
-from .oracles import export_bundle
+from .oracles import export_bundle, install_archive
 from .specs import materialize_specs
 
 
@@ -28,16 +28,32 @@ def download(url, target):
         temporary.unlink(missing_ok=True)
 
 
+def cached_download(url, target, digest):
+    if target.is_file() and sha256(target) == digest:
+        return
+    download(url, target)
+    verify_file(target, digest)
+
+
 def fetch(args):
-    """Download pinned release metadata; optionally fetch only the selected scene archives."""
+    """Fetch replay actions and, optionally, public release metadata and scene archives."""
     lock = pins()
-    source = lock["assets"]
     root = Path(args.output_dir).resolve()
     root.mkdir(parents=True, exist_ok=True)
-    base = f"{args.hf_endpoint.rstrip('/')}/datasets/{source['repo']}/resolve/{source['revision']}/{source['release']}"
+    hub = args.hf_endpoint.rstrip("/") + "/datasets"
+    oracle = lock["oracles"]
+    archive = root / oracle["archive"]
+    url = f"{hub}/{oracle['repo']}/resolve/{oracle['revision']}/{oracle['archive']}?download=true"
+    cached_download(url, archive, oracle["archive_sha256"])
+    install_archive(archive, root / "oracles")
+    if args.oracles_only:
+        print(f"Verified 90 trajectories in {root / 'oracles'}")
+        return
+    source = lock["assets"]
+    revision = f"{source['revision']}/{source['release']}"
+    base = f"{hub}/{source['repo']}"
     for name in ("SHA256SUMS", "INSTANCE-MAP.json"):
-        download(base + "/" + name, root / name)
-        verify_file(root / name, source["metadata_sha256"][name])
+        cached_download(f"{base}/raw/{revision}/{name}", root / name, source["metadata_sha256"][name])
     sums = checksum_table(root)
     verify_file(root / "INSTANCE-MAP.json", sums["INSTANCE-MAP.json"])
     catalog = read_json(args.catalog or HERE / "catalog.json")
@@ -47,7 +63,7 @@ def fetch(args):
         target = contained(root / "archives", name)
         if args.archives:
             if not target.is_file() or sha256(target) != sums["archives/" + name]:
-                download(base + "/archives/" + name, target)
+                download(f"{base}/resolve/{revision}/archives/{name}?download=true", target)
             verify_file(target, sums["archives/" + name])
     write_json(root / "DOWNLOAD-RECEIPT.json", {"repo": source["repo"], "revision": source["revision"],
                "release": source["release"], "metadata_sha256": sha256(root / "INSTANCE-MAP.json"),
@@ -74,14 +90,13 @@ def selected_records(index, catalog):
 def extract_archive(path, output):
     """Validate member paths and internal hard links; reject symlinks and device files."""
     intermediate = None
-    if path.name.endswith((".tar.zst", ".tzst")):
-        fd, name = tempfile.mkstemp(suffix=".tar", dir=output.parent)
-        os.close(fd)
-        intermediate = Path(name)
-        with intermediate.open("wb") as stream:
-            subprocess.run(["zstd", "-dc", str(path)], stdout=stream, check=True)
-        path = intermediate
     try:
+        if path.name.endswith((".tar.zst", ".tzst")):
+            fd, name = tempfile.mkstemp(suffix=".tar", dir=output.parent)
+            intermediate = Path(name)
+            with os.fdopen(fd, "wb") as stream:
+                subprocess.run(["zstd", "-dc", str(path)], stdout=stream, check=True)
+            path = intermediate
         with tarfile.open(path) as archive:
             for member in archive.getmembers():
                 contained(output, member.name)
@@ -93,6 +108,22 @@ def extract_archive(path, output):
     finally:
         if intermediate:
             intermediate.unlink(missing_ok=True)
+
+
+def _public_mount_modes(stage):
+    """Allow simulator UID 1234 to read the new public export across a bind mount."""
+    if os.name != "posix":
+        return
+    # mkdtemp creates mode 0700. Normalize only newly staged public inputs,
+    # including files created under a restrictive umask. Never touch the parent.
+    for folder, dirs, files in os.walk(stage, topdown=False):
+        root = Path(folder)
+        for name in dirs + files:
+            if (root / name).is_symlink():
+                raise ValueError("unexpected symlink in staged public inputs")
+        for name in files:
+            (root / name).chmod(0o644)
+        root.chmod(0o755)
 
 
 def prepare_data(args):
@@ -138,6 +169,7 @@ def prepare_data(args):
             "archive_sha256": {name: sums["archives/" + name] for name in archives},
             "evaluator_files": {p.relative_to(stage).as_posix(): sha256(p) for p in (stage / "code").rglob("*") if p.is_file()},
         })
+        _public_mount_modes(stage)
         stage.rename(output)
     finally:
         if stage.exists():
@@ -159,40 +191,30 @@ def specs(args):
 
 
 def runtime(args):
+    """Copy the packaged, content-addressed HTTP build context into a new directory."""
     output = Path(args.output_dir).resolve()
     if output.exists():
-        raise FileExistsError("runtime checkout already exists; use a fresh directory")
+        raise FileExistsError("runtime destination already exists, choose a fresh directory")
+    output.parent.mkdir(parents=True, exist_ok=True)
     source = pins()["http_runtime"]
-    if args.source_archive:
-        archive_path = Path(args.source_archive).resolve(strict=True)
-        verify_file(archive_path, source["source_archive_sha256"])
-        output.mkdir(parents=True)
-        with zipfile.ZipFile(archive_path) as archive:
-            for member in archive.infolist():
-                destination = contained(output, member.filename)
-                if member.is_dir():
-                    destination.mkdir(parents=True, exist_ok=True)
-                else:
-                    destination.parent.mkdir(parents=True, exist_ok=True)
-                    destination.write_bytes(archive.read(member))
-        subprocess.run(["git", "-C", str(output), "init", "--quiet"], check=True)
-    else:
-        git_env = dict(os.environ, GIT_TERMINAL_PROMPT="0", GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull)
-        subprocess.run(["git", "-c", "credential.helper=", "clone", "--no-checkout", source["url"], str(output)],
-                       check=True, env=git_env)
-        subprocess.run(["git", "-C", str(output), "config", "core.autocrlf", "false"], check=True)
-        subprocess.run(["git", "-C", str(output), "checkout", "--detach", source["commit"]], check=True)
-        revision = subprocess.check_output(["git", "-C", str(output), "rev-parse", "HEAD"], text=True).strip()
-        if revision != source["commit"]:
-            raise ValueError("public runtime revision mismatch")
-    patch = HERE / "runtime-fixes.patch"
-    verify_file(patch, source["patch_sha256"])
-    verify_file(HERE / "client-requirements.lock", pins()["client_requirements_sha256"])
-    subprocess.run(["git", "-C", str(output), "apply", "--check", str(patch)], check=True)
-    subprocess.run(["git", "-C", str(output), "apply", str(patch)], check=True)
-    shutil.copyfile(HERE / "client-requirements.lock", output / "docker/client/requirements.lock")
-    write_json(output / "ADAPTER-SOURCE-RECEIPT.json", {"source": source,
-               "patch_sha256": sha256(patch)})
+    stage = Path(tempfile.mkdtemp(prefix=".runtime-stage-", dir=output.parent))
+    try:
+        for name, digest in source["inventory"].items():
+            src = contained(HERE / source["source"], name)
+            dest = contained(stage, name)
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(src, dest)
+            verify_file(dest, digest)
+            dest.chmod(0o755 if name.endswith(".sh") else 0o644)
+        verify_file(stage / "docker/client/requirements.lock", pins()["client_requirements_sha256"])
+        template = stage / "harbor/template/instruction.md"
+        template.parent.mkdir(parents=True)
+        shutil.copyfile(HERE / "task-template/instruction.md", template)
+        verify_file(template, source["instruction_sha256"])
+        stage.rename(output)
+    finally:
+        if stage.exists():
+            shutil.rmtree(stage)
     print(output)
 
 
@@ -203,7 +225,9 @@ def host(args):
     if not args.gpu.isdecimal():
         raise ValueError("GPU must be a single non-negative host index")
     text = "\n".join([
-        "services:", "  simulator:", "    shm_size: 4gb", "    deploy:", "      resources:",
+        "services:", "  simulator:", "    shm_size: 4gb", "    environment:",
+        '      M2A_ALLOW_JOINTS: "1"' if args.oracle else '      M2A_ALLOW_JOINTS: "0"',
+        '      M2A_PHYSICS_TICKS: ""', "    deploy:", "      resources:",
         "        reservations:", "          devices:", "            - driver: nvidia",
         "              device_ids: [" + json.dumps(args.gpu) + "]", "              capabilities: [gpu]",
         "    volumes:", "      - type: bind", "        source: " + json.dumps(str(package)),
@@ -221,11 +245,14 @@ def host(args):
 def job(args):
     dataset = Path(args.dataset).resolve(strict=True)
     host_config = Path(args.host_config).resolve(strict=True)
+    expected = 'M2A_ALLOW_JOINTS: "1"' if args.agent == "oracle" else 'M2A_ALLOW_JOINTS: "0"'
+    if expected not in {line.strip() for line in host_config.read_text(encoding="utf-8").splitlines()}:
+        raise ValueError("use the matching host overlay: --oracle for oracle, default for nop")
     output = Path(args.output_file)
     if output.exists():
         raise FileExistsError("job configuration already exists")
     text = "\n".join([
-        "datasets:", "  - path: " + json.dumps(str(dataset)), "agents:", "  - name: oracle",
+        "datasets:", "  - path: " + json.dumps(str(dataset)), "agents:", "  - name: " + args.agent,
         "environment:", "  type: docker", "  delete: true", "  extra_docker_compose:",
         "    - " + json.dumps(str(host_config)), "orchestrator:", "  type: local",
         "  n_concurrent_trials: 1", "n_attempts: 1", "",
@@ -242,7 +269,9 @@ def main(argv=None):
     p.add_argument("--output-dir", required=True)
     p.add_argument("--hf-endpoint", choices=["https://huggingface.co", "https://hf-mirror.com"], default="https://huggingface.co")
     p.add_argument("--catalog")
-    p.add_argument("--archives", action="store_true")
+    mode = p.add_mutually_exclusive_group()
+    mode.add_argument("--archives", action="store_true", help="include selected training scene archives")
+    mode.add_argument("--oracles-only", action="store_true", help="verify just the fixed replay bundle")
     p.set_defaults(func=fetch)
     p = commands.add_parser("data", help="verify and assemble public assets and the evaluator wheel")
     p.add_argument("--release-dir", required=True)
@@ -257,24 +286,25 @@ def main(argv=None):
     p = commands.add_parser("specs", help="materialize pinned runtime version labels while preserving public source specs")
     p.add_argument("--package", required=True)
     p.set_defaults(func=specs)
-    p = commands.add_parser("runtime", help="checkout the pinned public HTTP runtime and apply documented fixes")
+    p = commands.add_parser("runtime", help="materialize the bundled HTTP simulator and SDK")
     p.add_argument("--output-dir", required=True)
-    p.add_argument("--source-archive", help="use the hash-pinned LF public git archive when anonymous clone is unavailable")
     p.set_defaults(func=runtime)
     p = commands.add_parser("host", help="write a host-local GPU/data mount file, outside the release package")
     p.add_argument("--package", required=True)
     p.add_argument("--gpu", required=True)
     p.add_argument("--output-file", required=True)
+    p.add_argument("--oracle", action="store_true", help="enable the joint replay route only for the oracle")
     p.set_defaults(func=host)
-    p = commands.add_parser("job", help="write a host-local oracle job with concrete dataset/config paths")
+    p = commands.add_parser("job", help="write a host-local verification job with concrete dataset/config paths")
     p.add_argument("--dataset", required=True)
     p.add_argument("--host-config", required=True)
     p.add_argument("--output-file", required=True)
+    p.add_argument("--agent", choices=("oracle", "nop"), default="oracle")
     p.set_defaults(func=job)
     args = parser.parse_args(argv)
     try:
         args.func(args)
-    except (ValueError, OSError, KeyError, subprocess.CalledProcessError) as exc:
+    except (ValueError, OSError, KeyError, zipfile.BadZipFile, subprocess.CalledProcessError) as exc:
         parser.exit(2, f"mind2act-prepare: {exc}\n")
     return 0
 

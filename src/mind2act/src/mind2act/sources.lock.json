@@ -1,10 +1,38 @@
 {
   "schema": "mind2act.public_sources.v1",
   "http_runtime": {
-    "url": "https://github.com/Mind2Act-Benchmark/mind2act-harbor.git",
     "commit": "e259d15bcf476e51d0d6b41128eff49407fc58a0",
-    "patch_sha256": "3769a54c3832c56deb91040603ce2b38a3f38d083a5a7d0f7934be0841ab1ea8",
-    "source_archive_sha256": "6af5533e2729d18d3a2d94091a1c16b9084eab5c1cccc2bce867d28b2fa82812"
+    "source": "runtime",
+    "inventory": {
+      "ATTRIBUTION.md": "d4ef4588913ccdb8516afac022005a52577e6df397da32ecb8c81c72bbe84930",
+      "docker/build.sh": "2d641c25f25615f526f965b5e27809ba76adbf5bb382b8ed91bca0754a166c33",
+      "docker/client/Dockerfile": "12f9384333fc434f6f7aa3e0616e0c3bc59f594525d4b888aed2ef9e9698e9d5",
+      "docker/client/requirements.lock": "8e16128cfe5496c5f04a93e71d240e7ed1d23b6478db9ef01513a950cf5e81cb",
+      "docker/sim/base-requirements.txt": "e8c69a47d14f234d0829e966b1c1a7d15e2afbce35c8ddfbc5d87f5fe8f23cb4",
+      "docker/sim/Dockerfile": "0443bd313d62ad60a13cdae308a310171926d100c0656cf7deab026190a51c37",
+      "docker/sim/Dockerfile.base": "1e899198b2d96b30fd5b3deadce2651676111df2ad5b663c14b22fd2c43d5c9f",
+      "docker/sim/Dockerfile.base.dockerignore": "15be5011cfe94fb86692ee550951b66097622016b239640647ed838ed6782935",
+      "docker/sim/Dockerfile.dockerignore": "00562bd1e6ae98aaea3b46217cbfba2f790c631ecc57688aa8f18a4714beac11",
+      "docker/sim/finalize.sh": "19e4f663e091853c3e2fa844a71e0f29c811e049dc7e5015654a7d718301593d",
+      "docker/sim/launch_with_cache.py": "0c407c3076997f794050288c15b6ba054a919b2bc74fd2881f1da4339b39336a",
+      "docker/sim/run.sh": "0988ccacab68287c8ed346cb82d752140dcc35c4d3cd6caab0ceaa2d1607bb22",
+      "m2a_server/__init__.py": "06105bf5381a9fa56d5b89ca889130ad340aad5bf4e8d5c2c19a7dd4a35a8c5b",
+      "m2a_server/__main__.py": "71837522fdbc7a090e37a24901d50f26ecbe0be17aa7c2af5a4ee962f3e986c1",
+      "m2a_server/app.py": "528f1dca3b759d30893a6e4f1ff574b56b946362c73b36b1c10c91284b7c142a",
+      "m2a_server/backends/__init__.py": "57365fe60370ab509f5c7ff365f055710d582cfc12c0d3ff127aa1c1180142fc",
+      "m2a_server/backends/isaac.py": "ef98045e6d4512a264ce4ec87ccbb1bbdb9855eb458423707cfbda4eea396cb6",
+      "m2a_server/devices/device_sdk.py": "682db37748c3ae397b6995fc326fef200d1255027cc7076ebeaf6277150ed970",
+      "m2a_server/devices/public_fk.py": "7d1e10d0f959248ec9566663f6706b86618943792db64016e6b56c8d02e92722",
+      "m2a_server/devices/README.txt": "cb992a1982069a9148378238b47a439eec007252dbb67f403fcbbce996c6907e",
+      "m2a_server/devices/robot-model/PROVENANCE.txt": "4649019dd1d32c9ceb440d0a7e605eabaf1699067fd3b09d43a36b6bd94d3817",
+      "m2a_server/devices/robot-model/X5A.urdf": "7aaa308a1a5b6a213d914db86ba09ddd6252f25cb498ac9a148bfa6c7166a423",
+      "m2a_server/devices/robot_kinematics.py": "f10855c830237b7fbf49b5a2f6e1872397f9a222d410f82009c8fe1c5097aa00",
+      "m2a_server/http_server.py": "37098ac575b8020d40c1b818459367bd024c2d36e6dd8bae2e9dbf1b0fa90037",
+      "m2a_server/port.py": "d4236a19779bd1048deb8757ef8606e653c683c541c9346c830604b773a01a0c",
+      "m2a_server/protocol.py": "d130372481a35e05be2e4dafb8b062d1f5edfdf446233b6904bbe54c0b2efe57",
+      "m2a_server/service.py": "568e6825eb3e57e22eb865ac00c430570b82178a929392e05498130458df3d6c"
+    },
+    "instruction_sha256": "36e8107d3433d8b71fe5a22c9a1d5ebfe2d65bbe4f0993924d4776e7e174ac67"
   },
   "evaluator": {
     "version": "1.0.7",
@@ -14,11 +42,11 @@
   },
   "assets": {
     "repo": "Mind2Act-World/mind2act-dev-assets",
-    "revision": "7b93083c3dbca98f0ec447e10e47ac73714b33ba",
-    "release": "release-v1.0.0",
+    "revision": "97fa5d1210eb07f0fe327de8bf9249dd86fa1ebe",
+    "release": "release-v1.0.2",
     "metadata_sha256": {
-      "INSTANCE-MAP.json": "d829544b558c11bc67138ec20e6010af853924bc19610f02aa50d6a676e4a891",
-      "SHA256SUMS": "225f1fac517c4501a079e6370f6b3158d2f1d907793d24f85c677bb87a66195d"
+      "INSTANCE-MAP.json": "f03548d50f204fa8bf2cd7e06ed1ceab9e6e3cc2d15cb2d2366fdc99a3970489",
+      "SHA256SUMS": "0456797bdd71f8dcedd705835373e69768370d7b4637c149092d45108c05c604"
     }
   },
   "training_demos": {
@@ -27,8 +55,8 @@
   },
   "harbor": {
     "repository": "https://github.com/harbor-framework/harbor.git",
-    "commit": "a215bfa03ccc026d22a0f11d5d6c51a8a46f0510",
-    "version": "0.26.0"
+    "commit": "956fcb575dcc0cc21810c18445f68f38a4efb22a",
+    "version": "0.28.0"
   },
   "isaac_sim": {
     "version": "5.1.0",
@@ -41,6 +69,10 @@
   },
   "client_requirements_sha256": "8e16128cfe5496c5f04a93e71d240e7ed1d23b6478db9ef01513a950cf5e81cb",
   "oracles": {
-    "manifest_sha256": "151a10d5eb06b6842ce808bbabf05dff424aae3f2531e9c2e59850d6dbbb110e"
+    "manifest_sha256": "66c1752df8171dd939f3bf5a9571bc36dc1b63b80030205d949db319e6c6cdd0",
+    "repo": "walawalagoose/mind2act-harbor-oracles",
+    "revision": "fe10b9ecf1eb4be5be437b4039a6a523b2d585db",
+    "archive": "oracles-v1.0.2.zip",
+    "archive_sha256": "d540d46a9cdd556631971e47d02cceba8ed2c11cb10f55ee2ce0c20fe5db7258"
   }
 }

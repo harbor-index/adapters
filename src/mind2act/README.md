@@ -2,20 +2,21 @@
 
 ## Overview
 
-This adapter generates **90 public training instances** from Mind2Act World, one for each of 30 task types at easy, medium and hard difficulty. The selection excludes held-out evaluation data.
+This adapter generates 90 public training instances from [Mind2Act World](https://github.com/Mind2Act-Benchmark/Mind2Act_World), one for each combination of 30 task types and three difficulty levels. Held-out data is excluded. The agent interacts with a dual-arm robot through the HTTP device SDK. A separate verifier converts the official 0–100 score to a Harbor reward in [0, 1].
 
-**All 90 oracle tasks passed** with the official v1.0.7 evaluator and Isaac Sim 5.1. Each reached a score of 100 on native replay and reward 1.0 in Harbor.
+[Adapter PR](https://github.com/harbor-index/adapters/pull/95) · [Task dataset PR](https://github.com/harbor-framework/harbor-datasets/pull/379) · [Oracle actions](https://huggingface.co/datasets/walawalagoose/mind2act-harbor-oracles/tree/fe10b9ecf1eb4be5be437b4039a6a523b2d585db) · [Parity and control evidence](https://huggingface.co/datasets/harborframework/parity-experiments/discussions/374) · [Reference runner](https://github.com/walawalagoose/Mind2Act_World/tree/a616263ca7fe6113fe2a31f80e3ec44aab9e729b/harbor-reference)
 
 ## What is Mind2Act World?
 
-[Mind2Act World](https://mind2act-world.com) evaluates how dual-arm robots combine perception, memory, reasoning and manipulation. A simulated ARX X5 robot receives an instruction and interacts with its environment through cameras and a device SDK. The [official evaluator](https://github.com/Mind2Act-Benchmark/Mind2Act_World/releases/tag/v1.0.7) defines task conditions, termination and scoring.
+[Mind2Act World](https://mind2act-world.com) evaluates perception, memory, reasoning and manipulation with a simulated ARX X5 robot. Tasks range from adjusting a slider to planning an action from visual and temporal cues. The [v1.0.7 evaluator](https://github.com/Mind2Act-Benchmark/Mind2Act_World/releases/tag/v1.0.7) loads the scene, runs the physics, decides when the episode ends and computes the score.
 
 ## Adapter Features
 
-- The agent sees three RGB cameras, measured robot state and public device tools. It cannot reset the scene or read object ground truth, the live score or the oracle files.
-- Motion calls submit 1–300 control rows to `/robot/trajectory`. Physics runs at 120 Hz and control at 30 Hz. Reading observations does not advance the simulation.
-- The simulator runs on a dedicated GPU service. Only that service mounts the public scene data and evaluator. The agent has no GPU.
-- A separate offline verifier reads the official simulator outcome and writes `score / 100`. This preserves partial credit. Missing or invalid simulation results produce no reward.
+- **Device interface.** The bundled [server and SDK](src/mind2act/runtime/) expose instructions, camera calibration, three RGB cameras, measured robot state and device tools. `POST /robot/trajectory` accepts 1–300 rows per request. Physics runs at 120 Hz and control at 30 Hz. Reading observations does not advance physics.
+- **Isolation.** A dedicated simulator service receives one GPU and mounts the public data read-only. The client has no GPU, evaluator, solution mount or live score. A per-run bearer token authorizes device requests and the first authenticated client address claims the session. The simulator exposes no reset or grading endpoint. Only readiness is public.
+- **Oracle.** The [pinned bundle](https://huggingface.co/datasets/walawalagoose/mind2act-harbor-oracles/tree/fe10b9ecf1eb4be5be437b4039a6a523b2d585db) contains 76 unchanged public demonstration sequences and 14 sequences adapted offline with simulator feedback. Replay uses fixed actions. An explicit oracle overlay enables `POST /robot/joints`. The default task disables this route and ignores host exports for the joint switch and tick override.
+- **Scoring.** Harbor runs `finalize.sh` in the simulator, collects the outcome, then grades it in a separate no-network verifier. The simulator records the effective budget, override, joint switch and IP binding in `outcome.json`. The verifier copies them into `grade.json`, checks their consistency and preserves fractional reward.
+- **Scenario 2 agent.** The [standalone fork](https://github.com/walawalagoose/Mind2Act_World/tree/a616263ca7fe6113fe2a31f80e3ec44aab9e729b/harbor-reference) runs Claude Code on the same device interface outside Harbor. The two paths share a client image, the instruction, allowed tools, decoding configuration, model gateway and [clock hooks](src/mind2act/parity-settings.json). The upstream evaluator supplies both scores.
 
 ## Generated Task Structure
 
@@ -38,98 +39,122 @@ This adapter generates **90 public training instances** from Mind2Act World, one
   .mind2act-generated.json
 ```
 
-Task names use `mind2act/<task>-<difficulty>-<instance>`. The simulator reads the public data under `/data`. A host-only Compose overlay binds the data read-only and selects one GPU.
+Task names follow `mind2act/<task>-<difficulty>-<instance>`. The host overlay selects a GPU and binds the prepared data at `/data` inside the simulator. The agent image contains only the client tools and their dependencies.
 
 ## Run Evaluation / Harness
 
-The requested registry name is `mind2act/mind2act`. After publication, use `harbor run -d mind2act/mind2act` with the required GPU, images and host configuration. Until then, use generated task paths.
-
-Run the following commands from `src/mind2act/` after preparing the dependencies and generating the tasks. `HOST` is a dedicated directory on the GPU server. Use a fresh token for each run.
+Start in `src/mind2act/` on a Linux GPU host. Follow [Installation / Prerequisites](#installation--prerequisites) and [Usage](#usage-create-task-directories) first. The example uses GPU 0 and runs one trial at a time.
 
 ```bash
-uv run mind2act-prepare host --gpu 0 --package "$DATA" --output-file "$HOST/host.yaml"
-uv run mind2act-prepare job --dataset "$TASKS" --host-config "$HOST/host.yaml" \
-  --output-file "$HOST/oracle.yaml"
-(
-  export M2A_TOKEN="$(python3 -c 'import secrets; print(secrets.token_hex(24))')"
-  export M2A_ALLOW_JOINTS=1 M2A_ORACLE_PHYSICS_TICKS=40000
-  harbor run --yes -c "$HOST/oracle.yaml"
-)
+uv run mind2act-prepare host --gpu 0 --package "$DATA" --oracle --output-file "$HOST/host-oracle.yaml"
+uv run mind2act-prepare host --gpu 0 --package "$DATA" --output-file "$HOST/host-agent.yaml"
+uv run mind2act-prepare job --dataset "$TASKS" --agent oracle \
+  --host-config "$HOST/host-oracle.yaml" --output-file "$HOST/oracle.yaml"
+uv run mind2act-prepare job --dataset "$TASKS" --agent nop \
+  --host-config "$HOST/host-agent.yaml" --output-file "$HOST/nop.yaml"
+for mode in oracle nop; do
+  M2A_TOKEN="$(python3 -c 'import secrets; print(secrets.token_hex(24))')" \
+    harbor run --yes -c "$HOST/$mode.yaml"
+done
 ```
 
-The subshell confines the joint replay endpoint and tick override to the oracle. Normal agent runs require `M2A_ALLOW_JOINTS=0` and an unset `M2A_ORACLE_PHYSICS_TICKS`. See [the reference configuration](run_mind2act.yaml).
+Use a fresh token for each job. The [example YAML](run_mind2act.yaml) assumes local paths `datasets/mind2act` and `host-oracle.yaml`. Use the generated job files for absolute host paths. For model trials, use the [paired runner](https://github.com/walawalagoose/Mind2Act_World/tree/a616263ca7fe6113fe2a31f80e3ec44aab9e729b/harbor-reference) with its dedicated model gateway. Keep the oracle overlay out of model runs.
+
+The requested registry tags are `mind2act/mind2act@v1.0` and `mind2act/mind2act@parity`. Until Harbor publishes them, use task paths. After publication the same images, host mounts and token are required with registry references.
 
 ## Usage: Create Task Directories
 
-Set `ORACLES` to the fixed action bundle distributed separately from the adapter. Its [manifest hash](src/mind2act/sources.lock.json) binds all 90 action sequences to their layouts. Given the complete exported dataset, reconstruct the same bundle with the first command below. Skip that command if you already have the bundle.
-
 ```bash
-uv run mind2act-prepare oracles --dataset "$EXPORTED_TASKS" --output-dir "$ORACLES"
-uv run mind2act --package "$DATA" --oracle-dir "$ORACLES" --output-dir "$TASKS"
-uv run mind2act --package "$DATA" --oracle-dir "$ORACLES" \
+uv run mind2act --package "$DATA" --oracle-dir "$HOST/release/oracles" --output-dir "$TASKS"
+uv run mind2act --split parity --package "$DATA" --oracle-dir "$HOST/release/oracles" \
+  --output-dir "$HOST/parity"
+uv run mind2act --package "$DATA" --oracle-dir "$HOST/release/oracles" \
   --task-ids PR1/easy --limit 1 --output-dir "$HOST/single"
 ```
 
-`--task-ids` accepts a cell or a complete task name. `--overwrite` requires a matching adapter ownership marker. The action format is left arm (6), left gripper, right arm (6), right gripper.
+The default generates all 90 tasks. `--task-ids` accepts cells or complete task names. `--overwrite` checks the adapter's ownership marker. The five parity tasks have identical content digests in both sets. To check only the public action bundle without downloading scene archives, run `uv run mind2act-prepare fetch --oracles-only --output-dir release`. To recover the same bundle from a complete export, use `uv run mind2act-prepare oracles --dataset "$TASKS" --output-dir "$HOST/recovered"`.
 
 ## Comparison with Original Benchmark (Parity)
 
-The fixed subset covers slider adjustment (PR1/easy), timed button presses (DR2/easy), visual arithmetic (E2/medium), voltage adjustment (PR2/medium) and learning a control mapping (F1/hard). It includes two easy, two medium and one hard instance, or 5/90 (5.56%). We selected these instances before the paired runs to include tasks with partial credit and observable progress alongside tasks requiring precise final states. The results apply only to this diagnostic subset. See the [selection manifest](src/mind2act/parity-selection.json).
-
-```bash
-unset M2A_ORACLE_PHYSICS_TICKS
-export M2A_ALLOW_JOINTS=0
-uv run mind2act --split parity --package "$DATA" --oracle-dir "$ORACLES" \
-  --output-dir "$HOST/parity-tasks"
-```
-
-The proposed comparison uses the standalone Mind2Act HTTP simulator outside Harbor and the generated tasks inside Harbor. Both sides use the same images, scenes, agent, prompt, tools, network restrictions and budgets. Each round averages the five official scores on a 0–100 scale. Multiply the Harbor reward by 100 for this comparison.
+The [five public instances](src/mind2act/parity-selection.json) cover slider control, timed button sequences at two difficulties, visual arithmetic and knob adjustment. We selected the subset retrospectively to balance observable progress and the gap between runners. It covers 5/90 instances (5.56%).
 
 | Agent | Model | Metric | Runs | Dataset Size | Original (mean ± SEM) | Harbor (mean ± SEM) |
-|---|---|---|---|---|---|---|
-| Claude Code 2.1.332 proposed | DeepSeek V4.1 Flash proposed | Official score (0–100) | Pending | 5/90 proposed | Pending | Pending |
+| --- | --- | --- | ---: | ---: | ---: | ---: |
+| claude-code@2.1.332 | deepseek-v4.1-flash | Mean official score (0–100) | 6 | 5/90 | 20.80307 ± 9.05314 | 18.00485 ± 4.52210 |
+
+| Instance | Physics tick limit | Standalone mean | Harbor mean |
+| --- | ---: | ---: | ---: |
+| PR1/easy | 3,008 | 59.14 | 46.02 |
+| DR2/easy | 9,184 | 25.17 | 3.50 |
+| DR2/hard | 9,248 | 0.00 | 21.17 |
+| E2/easy | 7,808 | 16.67 | 16.67 |
+| PR2/medium | 3,616 | 3.05 | 2.67 |
+
+We use the first six eligible pairs per instance in chronological order across five source batches. Each pair shares the instance, source round, agent settings and served model ID. We keep the first valid outcome in each scheduled slot, including zeros and valid early stops. Checks are separate. Each of the six groups averages the five official scores with equal weight. Sample SEM is the sample standard deviation of the six group means divided by √6. The evidence contains 10 check sessions and 60 scored sessions. The reported model is the requested service alias. The receipts give the ID returned for each session.
+
+The standalone group means were 24.20000, 25.40000, 61.14484, 2.85000, 2.89255 and 8.33105. The Harbor means were 27.05941, 30.64724, 9.27139, 1.05105, 20.00000 and 20.00000. The ranges overlap from 2.85 to 30.65. The standalone mean is 2.80 points higher. The difference on DR2/easy runs in the opposite direction to DR2/hard. These aggregate results do not establish equivalence for individual tasks or the full benchmark.
+
+**Same-action check.** On each of the five instances, both paths received the same public targets through `DualArm.execute_joint_trajectory` with joint replay disabled. Each pair used the same GPU and fresh simulators. Scores were 100 on both sides and termination and physics ticks matched in all five pairs. The largest absolute discrepancy in measured joint or gripper values after a command block was below 0.00000008. Initial camera frames varied slightly. The largest mean absolute RGB difference after resizing to 32 × 24 was 0.72 on a 0–255 scale. These controls exercise the ordinary motion and scoring paths independently of the model. See the [paired SDK records](https://huggingface.co/datasets/walawalagoose/mind2act-parity-experiments/blob/8456896bbdbc854c01d29700eb00c12ef97f3996/adapters/mind2act/oracle/sdk.json). The agent runs followed different action sequences. For example, in the first scored PR1/easy pair the standalone client made four motion requests and finished in 792 ticks. The Harbor client made 35 requests and exhausted all 3,008 ticks. The controls support consistent execution of identical commands. They cannot identify every source of variation in separately sampled model sessions.
+
+The [reference runner](https://github.com/walawalagoose/Mind2Act_World/tree/a616263ca7fe6113fe2a31f80e3ec44aab9e729b/harbor-reference) provides the standalone and Harbor commands, the matched configuration and an offline score verifier. Both paths used [Harbor 0.28.0 tooling](https://github.com/harbor-framework/harbor/tree/956fcb575dcc0cc21810c18445f68f38a4efb22a) for the comparison environment. The standalone path invokes the simulator and device client directly. All 70 valid sessions requested `deepseek-v4.1-flash` through 2077 AI. Claude Code used 150 turns, 1,800 seconds, an 8,192-token output cap and adaptive thinking with high effort. The same per-trial settings file sends reminders from 900 seconds, requests a final answer at 1,350 seconds and denies new tool calls from 1,500 seconds. The evidence records a reminder in all 35 Harbor sessions.
+
+See [structured results](parity_experiment.json) and the [evidence PR](https://huggingface.co/datasets/harborframework/parity-experiments/discussions/374). Estimated cost is **$3.96** including checks and one infrastructure attempt without a recoverable outcome. This uses reference token rates. Actual provider billing was unavailable.
+
+To check the reported comparison offline, download the [evidence directory](https://huggingface.co/datasets/walawalagoose/mind2act-parity-experiments/tree/8456896bbdbc854c01d29700eb00c12ef97f3996/adapters/mind2act) and the [reference scripts](https://github.com/walawalagoose/Mind2Act_World/tree/a616263ca7fe6113fe2a31f80e3ec44aab9e729b/harbor-reference). From the reference directory, run `python3 -I -B verify_results.py "$EVIDENCE" --datasets "$DATASETS"`. Set `EVIDENCE` to `adapters/mind2act` in the evidence and `DATASETS` to `datasets` in the task repository. The dataset argument is optional.
+
+For a new paired check, set the paths from the installation example, set `OUT` to a private result directory, and run the following from the reference directory with Python 3.12 and PyYAML 6.0.3. The first command validates inputs offline. The loop makes two billable agent runs. The runner prompts for the gateway credential.
+
+```bash
+python3 -B run_comparison.py --data "$DATA" --tasks "$TASKS" --runtime "$RUNTIME" --check
+for side in original harbor; do
+  python3 -B run_comparison.py --data "$DATA" --tasks "$TASKS" --runtime "$RUNTIME" \
+    --cell PR1/easy --gpu 0 --side "$side" --out "$OUT/check/pr1-easy/$side"
+done
+```
+
+Repeat for the other four instances. Then run six scored repetitions with fresh output directories on both sides. See the [matched protocol](https://github.com/walawalagoose/Mind2Act_World/tree/a616263ca7fe6113fe2a31f80e3ec44aab9e729b/harbor-reference#matched-protocol) for details.
 
 ## Notes & Caveats
 
-- The oracle uses 76 unchanged public demonstrations and 14 fixed sequences adjusted offline using simulator feedback. Replay requires no privileged feedback. All 90 full sequences fit their standard per-task physics budgets.
-- The oracle sends a complete sequence in one request. The simulator may terminate after successful completion before the final control row. The dedicated oracle endpoint supports 8,192 rows. The normal agent limit remains 300 rows.
-- For PR4, PR5 and PR6, preparation derives a compatible copy of each layout by updating only `/config/scoring_version`. Original hashes, derived hashes and equality of all other fields are checked. The official evaluator and success conditions are unchanged.
-- The HTTP task template sets a 1,800-second outer agent timeout. The standalone policy has a 21,600-second wall limit. Any paired comparison must align the outer timeouts.
-- The [HTTP runtime](https://github.com/Mind2Act-Benchmark/mind2act-harbor), oracle bundle and GPU data are separate prerequisites. Their distribution route must be confirmed before registry release.
+- **Scope.** The upstream Agent track uses a cuRobo planner and a different interface and wall limit. These scores are **not comparable with the upstream Agent leaderboard**. The sample omits the CP family. The six summaries combine existing repetitions from matched batches. No provider seed was guaranteed.
+- **Version alignment.** Both sides of each model comparison ran the same simulator and client. The current server additionally records the effective execution switches. Historical model receipts report the runner settings and the measured budget. The [control results](https://huggingface.co/datasets/walawalagoose/mind2act-parity-experiments/tree/8456896bbdbc854c01d29700eb00c12ef97f3996/adapters/mind2act/oracle) include the new simulator-side fields. The release-v1.0.2 camera update affects P2 only. All five comparison scene hashes are unchanged.
+- **Budgets.** `task_policy_limits(spec, "agent")` supplies the limit for each task. The [evidence](https://huggingface.co/datasets/walawalagoose/mind2act-parity-experiments/tree/8456896bbdbc854c01d29700eb00c12ef97f3996/adapters/mind2act/oracle) lists every effective limit and the ticks consumed. F2/hard finished after 20,842 of 201,840 ticks. All 90 replays reached reward 1.0 without a tick override, including the three updated P2 instances.
+- **Stopping.** An early stop or a turn limit still receives the valid final score. If the agent sends no action, the simulator holds its current state for one 30 Hz row (four ticks) so the scorer has a post-physics sample. 90 nop trials produced valid outcomes, including 4 nonzero scores. The forced Harbor timeout on PR1/easy returned `policy_stop`, `valid=true`, score 11.25 and reward 0.1125.
+- **Invalid outcomes.** The official contract classifies `wall_timeout`, `error`, `killed` and `resource_limit` as infrastructure failures. A missing or invalid outcome produces no reward. Keep the failure ledger separate from valid zeros. A Harbor agent timeout can coexist with a valid verifier reward.
+- **Source compatibility.** The PR4–PR6 compatibility step changes only the scoring-version label required by v1.0.7. The original scene files and hashes are preserved. See [provenance](PROVENANCE.md).
 
 ## Installation / Prerequisites
 
-Use Python 3.11+ with current security updates, uv, Git and zstd. Simulation requires Linux, Docker Compose v2 with BuildKit, NVIDIA Container Toolkit, one RTX-capable GPU per simulator and access to Isaac Sim 5.1 under NVIDIA's terms.
-
-Set `HOST` to an absolute work directory on the GPU server. For an archive build, set `RUNTIME_ZIP` to the pinned LF source archive. Omit `--source-archive` and its value to use a Git checkout when available. See [source identities and hashes](PROVENANCE.md).
+Use Linux, Python 3.12, uv, Git, curl, zstd, Docker Compose v2 with BuildKit, NVIDIA Container Toolkit and one RTX-capable GPU per active simulator. Use Isaac Sim 5.1 under NVIDIA's terms. Run these commands in `src/mind2act/` from the [adapter PR](https://github.com/harbor-index/adapters/pull/95) on the GPU host. The commands build local images. They do not require a separate server source repository.
 
 ```bash
 uv sync --locked
-uv tool install 'git+https://github.com/harbor-framework/harbor.git@a215bfa03ccc026d22a0f11d5d6c51a8a46f0510'
+uv tool install --python 3.12 'git+https://github.com/harbor-framework/harbor.git@956fcb575dcc0cc21810c18445f68f38a4efb22a'
+export HOST="$HOME/mind2act-public"
 mkdir -p "$HOST"
-export DATA="$HOST/data" TASKS="$HOST/tasks"
+export DATA="$HOST/data" TASKS="$HOST/tasks" RUNTIME="$HOST/runtime"
 export WHEEL="$HOST/mind2act_dev-1.0.7-py3-none-any.whl"
 curl --fail --location --output "$WHEEL" \
   https://github.com/Mind2Act-Benchmark/Mind2Act_World/releases/download/v1.0.7/mind2act_dev-1.0.7-py3-none-any.whl
-uv run mind2act-prepare fetch --output-dir "$HOST/download" --archives
-uv run mind2act-prepare data --release-dir "$HOST/download" --wheel "$WHEEL" --output-dir "$DATA"
-uv run mind2act-prepare runtime --source-archive "$RUNTIME_ZIP" --output-dir "$HOST/runtime"
+uv run mind2act-prepare fetch --output-dir "$HOST/release" --archives
+uv run mind2act-prepare data --release-dir "$HOST/release" --wheel "$WHEEL" --output-dir "$DATA"
+uv run mind2act-prepare runtime --output-dir "$RUNTIME"
 (
-  cd "$HOST/runtime"
+  cd "$RUNTIME"
   bash docker/build.sh base m2a-base:isaac51-v107-final-20261211
-  BASE_IMAGE=m2a-base:isaac51-v107-final-20261211 bash docker/build.sh sim m2a-sim:e259d15-v107-final-20261211
+  BASE_IMAGE=m2a-base:isaac51-v107-final-20261211 bash docker/build.sh sim m2a-sim:isaac51-v107-harbor-r2
   bash docker/build.sh client m2a-client:e259d15-v107-final-20261211
 )
 ```
 
-The image names above refer to local builds. Supply other explicit image references with `--client-image` and `--simulator-image`. Changing image references changes the generated task digests.
+`fetch --archives` downloads the selected public scene archives and fixed oracle actions. No training videos or HDF5 demonstrations are needed. The data and runtime commands expect new output directories. The data command makes the newly exported public files readable by simulator UID 1234. The simulator mounts only that directory, read-only. Custom `--client-image` and `--simulator-image` values change the task digests.
 
 ## Troubleshooting
 
-- **Asset access** — For a mirror, add `--hf-endpoint https://hf-mirror.com` to the fetch command. The same immutable revision and digests apply.
-- **Hash mismatch** — Verify the evaluator, source archive, training layout and oracle manifest against the source lock. Do not substitute layouts with matching names but different hashes.
-- **Network access** — Only the simulator is allowed by default. For an external model, attach the Harbor egress sidecar to a separate model network and allow only the provider host. Keep the simulator on the internal network.
-- **Missing reward** — Inspect the simulator outcome and verifier output. Keep infrastructure errors separate from valid agent scores.
+- **Download errors.** Rerun fetch to reuse verified archives. On networks requiring a mirror, add `--hf-endpoint https://hf-mirror.com`. All downloads are anonymous and checked against the same pins. A mirror can lag a newly published revision.
+- **Digest mismatch.** Check the [source lock](src/mind2act/sources.lock.json), the release and the layout identifier. Ensure Git preserves the original robot description bytes.
+- **Readiness failure.** Check GPU availability, memory, renderer support and read-only scene mounts. Retry only after verifying that the simulator never produced a valid outcome. Reduce concurrency if the host is saturated.
+- **Missing reward.** Check the collected simulator outcome and `grade.json`. Verify that the default tick limit is active, the client IP is bound and only the oracle has joint replay enabled. Pair each job with its matching overlay.
 
 ## Citation
 
@@ -149,6 +174,6 @@ See the [technical report](https://arxiv.org/abs/2611.26444) and the [full autho
 
 - **Adapter** — Jiazhen Huang (huangjiazhen1125@gmail.com).
 - **Benchmark** — Mind2Act World team.
-- **HTTP runtime and device tools** — Mind2Act-Benchmark/mind2act-harbor contributors.
+- **HTTP runtime and device tools** — Mind2Act World infrastructure contributors.
 
 See [NOTICE.md](NOTICE.md) for attribution and component terms.

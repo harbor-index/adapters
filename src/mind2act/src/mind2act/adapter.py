@@ -12,7 +12,7 @@ from .specs import checked_runtime_spec
 
 MARKER = ".mind2act-generated.json"
 CLIENT_IMAGE = "m2a-client:e259d15-v107-final-20261211"
-SIMULATOR_IMAGE = "m2a-sim:e259d15-v107-final-20261211"
+SIMULATOR_IMAGE = "m2a-sim:isaac51-v107-harbor-r2"
 
 
 def task_name(entry):
@@ -28,7 +28,7 @@ def validate_rows(path, expected_rows):
     if not isinstance(rows, list) or len(rows) != expected_rows or not rows:
         raise ValueError("oracle action count mismatch")
     if len(rows) > 8192:
-        raise ValueError("patched oracle replay endpoint supports at most 8192 rows; do not silently truncate")
+        raise ValueError("oracle replay endpoint supports at most 8192 rows; do not silently truncate")
     for row in rows:
         if not isinstance(row, list) or len(row) != 14:
             raise ValueError("oracle requires 14D native-normalized action rows")

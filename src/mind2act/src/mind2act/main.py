@@ -9,7 +9,7 @@ from .common import HERE, read_json
 
 
 def parity_cells():
-    """Resolve only the five preregistered layouts in the bundled public catalog."""
+    """Resolve a five-instance split against the pinned catalog."""
     selection = read_json(HERE / "parity-selection.json")["entries"]
     catalog = read_json(HERE / "catalog.json")["entries"]
     entries = {e["cell"]: e for e in catalog}
@@ -29,7 +29,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description="Generate the selected public Mind2Act train tasks for Harbor.")
     parser.add_argument("--output-dir", required=True)
     parser.add_argument("--package", required=True, help="public data package prepared with mind2act-prepare data")
-    parser.add_argument("--oracle-dir", required=True, help="directory of fixed action rows and manifest.json")
+    parser.add_argument("--oracle-dir", default="release/oracles", help="fixed actions from fetch (default release/oracles)")
     parser.add_argument("--limit", type=int)
     parser.add_argument("--split", choices=("all", "parity"), default="all")
     parser.add_argument("--overwrite", action="store_true")

@@ -20,20 +20,20 @@
       {
         "split": "public-train-selected90",
         "adapted_benchmark_size": 90,
-        "parity_benchmark_size": 0,
-        "parity_sampling_rate": 0,
+        "parity_benchmark_size": 5,
+        "parity_sampling_rate": 0.05555555555555555,
         "registry_benchmark_size": 0,
         "added_agents": [
           "None"
         ],
         "parity_matching_agents": [
-          "None"
+          "claude-code@2.1.332+deepseek-v4.1-flash"
         ],
         "parity_unmatching_agents": [
           "None"
         ],
-        "parity_costs": null,
-        "notes": "90 tasks. Proposed parity subset of five tasks. Parity and registry counts reflect completed work."
+        "parity_costs": "$3.96",
+        "notes": "Five public training instances. The score ranges overlap for six retrospective groups. The task dataset is pending registry publication. Cost includes the checks and the unscored infrastructure attempt at reference rates."
       }
     ]
   }

@@ -1,1 +1,46 @@
-[]
+[
+  {
+    "adapter_name": "mind2act",
+    "agent": "claude-code@2.1.332",
+    "model": "deepseek-v4.1-flash",
+    "date": "2026-12-17",
+    "adapted_benchmark_size": 90,
+    "parity_benchmark_size": 5,
+    "number_of_runs": 6,
+    "notes": "Scenario 2, standalone device SDK and Harbor. Retrospective diagnostic sample selected after reviewing outcomes. Each instance contributes one check and its first six eligible formal pairs. Match served IDs within each pair. The model field identifies the requested service. Group by eligible repetition number across five batches. Checks do not enter the mean. The ranges overlap, with substantial per-task differences. The upstream Agent leaderboard uses a different interface.",
+    "original_parity_repo": "https://github.com/walawalagoose/Mind2Act_World/tree/a616263ca7fe6113fe2a31f80e3ec44aab9e729b/harbor-reference",
+    "adapter_pr": [
+      "https://github.com/harbor-index/adapters/pull/95"
+    ],
+    "dataset_pr": [
+      "https://github.com/harbor-framework/harbor-datasets/pull/379"
+    ],
+    "parity_pr": [
+      "https://huggingface.co/datasets/harborframework/parity-experiments/discussions/374"
+    ],
+    "metrics": [
+      {
+        "benchmark_name": "Mind2Act World",
+        "metric": "Mean official score (0-100)",
+        "original": "20.80307 ± 9.05314",
+        "original_runs": [
+          24.200002897365543,
+          25.4,
+          61.144844609529045,
+          2.8500000558793546,
+          2.8925468540029278,
+          8.331045726082902
+        ],
+        "harbor": "18.00485 ± 4.52210",
+        "harbor_runs": [
+          27.059409748597595,
+          30.647242101759065,
+          9.271387784562327,
+          1.0510549361912822,
+          20.000002897365544,
+          20.000002897365544
+        ]
+      }
+    ]
+  }
+]

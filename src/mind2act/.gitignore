@@ -20,4 +20,6 @@ jobs/
 *.hdf5
 *.zip
 *.whl
-
+host-*.yaml
+release/
+generated-parity/

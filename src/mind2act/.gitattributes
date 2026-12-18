@@ -1,6 +1,6 @@
 * text=auto eol=lf
 *.sh text eol=lf
-*.patch text eol=lf
+*.urdf -text
 *.json text eol=lf
 *.lock text eol=lf
 

@@ -15,8 +15,9 @@ services:
       M2A_TOKEN: ${M2A_TOKEN:?set a fresh M2A_TOKEN on the Harbor host}
       M2A_SPEC: {{LAYOUT}}
       M2A_ASSET_ROOT: {{ASSET_ROOT}}
-      M2A_ALLOW_JOINTS: ${M2A_ALLOW_JOINTS:-0}
-      M2A_PHYSICS_TICKS: ${M2A_ORACLE_PHYSICS_TICKS:-}
+      # Only the explicit oracle overlay enables joint replay.
+      M2A_ALLOW_JOINTS: "0"
+      M2A_PHYSICS_TICKS: ""
       HOME: /tmp/home
       XDG_CACHE_HOME: /tmp/home/.cache
       XDG_CONFIG_HOME: /tmp/home/.config

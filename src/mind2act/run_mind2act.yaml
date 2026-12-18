@@ -1,24 +1,16 @@
-## Start in the adapter directory. See README for host.yaml and the oracle-only variables.
+# From the adapter directory, after generating the oracle-only overlay in the README.
 datasets:
   - path: datasets/mind2act
 agents:
   - name: oracle
-# Replace the oracle entry for an approved model run. Never use the oracle
-# budget or joint endpoint in this mode. Also restrict egress to the model host.
-#   - name: claude-code
-#     model_name: <approved-provider>/<dated-deployment>
-#     kwargs:
-#       version: "2.1.332"
-#       skip_install: true
-#       disable_web_search: true
-#       allowed_tools: "Bash,Read,Write,Edit"
-#       max_turns: 150
 environment:
   type: docker
   delete: true
   extra_docker_compose:
-    - host.yaml
+    - host-oracle.yaml
 orchestrator:
   type: local
   n_concurrent_trials: 1
+  retry:
+    max_retries: 0
 n_attempts: 1
