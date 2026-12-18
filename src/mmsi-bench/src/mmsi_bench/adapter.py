@@ -128,3 +128,24 @@ def generate(
         if wanted is not None and selected == len(wanted):
             break
     return written
+
+
+class MMSIBenchAdapter:
+    """Generate Harbor tasks from a verified copy of the official TSV."""
+
+    def __init__(
+        self,
+        output_dir: Path,
+        tsv: Path,
+        limit: int | None = None,
+        overwrite: bool = False,
+        task_ids: Sequence[str] | None = None,
+    ):
+        self.output_dir = Path(output_dir)
+        self.tsv = Path(tsv)
+        self.limit = limit
+        self.overwrite = overwrite
+        self.task_ids = task_ids
+
+    def run(self) -> list[str]:
+        return generate(self.tsv, self.output_dir, self.task_ids, self.limit, self.overwrite)

@@ -11,7 +11,7 @@ from pathlib import Path
 from unittest import mock
 
 from mmsi_bench import data
-from mmsi_bench.adapter import generate, toml_str
+from mmsi_bench.adapter import MMSIBenchAdapter, generate, toml_str
 from mmsi_bench.main import main
 from mmsi_bench.prompt import render_instruction
 from tests.fixtures import JPEG, PNG, write_fixture_tsv
@@ -156,6 +156,11 @@ class AdapterTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, bad[0]):
                     generate(self.tsv, self.tmp / "c", task_ids=bad)
                 self.assertFalse((self.tmp / "c").exists() and any((self.tmp / "c").iterdir()))
+
+    def test_adapter_class_runs_selected_tasks(self):
+        adapter = MMSIBenchAdapter(output_dir=self.out, tsv=self.tsv, task_ids=["1"])
+        self.assertEqual(adapter.run(), ["mmsi-bench-1"])
+        self.assertEqual(sorted(p.name for p in self.out.iterdir()), ["mmsi-bench-1"])
 
     def test_toml_str(self):
         for s in ('say "hi"', "back\\slash", "new\nline", "tab\there", "nul\x00", "del\x7f", "Obj.–Obj.", "emoji \U0001F600"):

@@ -3,7 +3,7 @@
 import argparse
 from pathlib import Path
 
-from .adapter import generate
+from .adapter import MMSIBenchAdapter
 from .data import ensure_tsv
 
 
@@ -20,7 +20,14 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         tsv = ensure_tsv(args.tsv, args.cache_dir)
-        written = generate(tsv, args.output_dir, args.task_ids, args.limit, args.overwrite)
+        adapter = MMSIBenchAdapter(
+            output_dir=args.output_dir,
+            tsv=tsv,
+            limit=args.limit,
+            overwrite=args.overwrite,
+            task_ids=args.task_ids,
+        )
+        written = adapter.run()
     except ValueError as exc:
         parser.error(str(exc))
     print(f"Wrote {len(written)} task(s) to {args.output_dir}")
