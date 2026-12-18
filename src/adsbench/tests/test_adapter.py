@@ -1,0 +1,203 @@
+"""Conversion and verifier checks against the pinned release, without an agent."""
+
+import hashlib
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import tomllib
+import unittest
+from decimal import Decimal
+from pathlib import Path
+
+from adsbench import adapter
+
+
+class AdapterTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        # Fetch once, or use a local checkout for fully offline tests.
+        cls.source = Path(cls.enterClassContext(tempfile.TemporaryDirectory()))
+        checkout = os.environ.get("ADSBENCH_SOURCE_DIR")
+        for name in adapter.SHA256:
+            path = cls.source / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(
+                adapter.read_source(name, Path(checkout) if checkout else None)
+            )
+
+    def setUp(self):
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.output = self.root / "dataset"
+
+    def generate(self, **kwargs):
+        return adapter.AdsBenchAdapter(
+            self.output, source_dir=self.source, **kwargs
+        ).run()
+
+    def test_frozen_split(self):
+        self.assertEqual(self.generate(), (25, 0))
+        tasks = json.loads((self.source / adapter.TASKS).read_bytes())["tasks"]
+        answers = json.loads(
+            (self.source / adapter.GOLD).read_bytes(), parse_float=Decimal
+        )["answers"]
+        prompts = hashlib.sha256()
+        for task in tasks:
+            name = f"adsbench-{task['id'].lower()}"
+            directory = self.output / name
+            config = tomllib.loads((directory / "task.toml").read_text())
+            self.assertEqual(config["task"]["name"], f"parallel-ai/{name}")
+            self.assertEqual(config["environment"]["network_mode"], "no-network")
+            self.assertEqual(config["agent"]["user"], "solver")
+            self.assertEqual(config["artifacts"], ["/workspace/answer.json"])
+            self.assertEqual(config["verifier"]["environment_mode"], "separate")
+            text = (directory / "instruction.md").read_text()
+            prompt, _, suffix = text.rpartition("\n\n")
+            self.assertIn("/workspace/answer.json", suffix)
+            prompts.update(prompt.encode())
+
+            env = directory / "environment"
+            self.assertEqual({p.name for p in env.iterdir()}, {"Dockerfile", "inputs"})
+            self.assertEqual(
+                {p.name for p in (env / "inputs").iterdir()}, set(task["files"])
+            )
+            for key, content in task["files"].items():
+                self.assertEqual((env / "inputs" / key).read_bytes(), content.encode())
+            self.assertEqual(
+                (directory / "tests/grader.py").read_bytes(),
+                (self.source / adapter.GRADER).read_bytes(),
+            )
+
+            # Compare the serialized values to the original decimals, including trap signatures.
+            gold = answers[task["id"]]
+            case = json.loads(
+                (directory / "tests/case.json").read_bytes(), parse_float=Decimal
+            )
+            self.assertEqual(
+                case["task"], {key: task[key] for key in ("id", "track", "category")}
+            )
+            self.assertEqual(
+                case["gold"],
+                {
+                    key: gold[key]
+                    for key in (
+                        "category",
+                        "expected",
+                        "output_schema",
+                        "trap_signatures",
+                    )
+                },
+            )
+            oracle = json.loads(
+                (directory / "solution/answer.json").read_bytes(), parse_float=Decimal
+            )
+            self.assertEqual(oracle, gold["expected"])
+
+        # Concatenated build_prompt_for_mode("workspace_files", task) from upstream taskset.py.
+        self.assertEqual(
+            prompts.hexdigest(),
+            "ca7f45bf6f0f383491de297bc99422511df29dda7529f66ffcf31bf404f5c119",
+        )
+
+    def test_selection_and_overwrite(self):
+        self.assertEqual(
+            self.generate(task_ids=["adsbench-t25", "adsbench-t07"], limit=1), (1, 0)
+        )
+        self.assertEqual([p.name for p in self.output.iterdir()], ["adsbench-t07"])
+        existing = self.output / "adsbench-t07/instruction.md"
+        original = existing.read_bytes()
+        existing.write_text("edited")
+        self.assertEqual(
+            self.generate(task_ids=["adsbench-t07", "adsbench-t01"]), (1, 1)
+        )
+        self.assertEqual(existing.read_text(), "edited")
+        unrelated = self.output / "adsbench-t01/instruction.md"
+        unrelated.write_text("unchanged")
+        self.assertEqual(
+            self.generate(task_ids=["adsbench-t07"], overwrite=True), (1, 0)
+        )
+        self.assertEqual(existing.read_bytes(), original)
+        self.assertEqual(unrelated.read_text(), "unchanged")
+
+    def test_invalid_selection(self):
+        with self.assertRaisesRegex(ValueError, "Unknown task IDs"):
+            self.generate(task_ids=["adsbench-t01", "adsbench-b01"])
+        with self.assertRaisesRegex(ValueError, "positive"):
+            self.generate(limit=0)
+        self.assertFalse(self.output.exists())
+
+    def test_corrupt_source(self):
+        for name in adapter.SHA256:
+            path = self.root / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(b"tampered")
+            with self.assertRaisesRegex(ValueError, "SHA-256 mismatch"):
+                adapter.read_source(name, self.root)
+
+    def test_strict_verifier(self):
+        self.generate(limit=1)
+        directory = self.output / "adsbench-t01"
+        response = self.root / "answer.json"
+        reward = self.root / "reward.txt"
+        script = (directory / "tests/test.sh").read_text()
+        script = script.replace("/usr/local/bin/python3", '"' + sys.executable + '"')
+        script = script.replace(
+            "/tests/verify.py", '"' + str(directory / "tests/verify.py") + '"'
+        )
+        script = script.replace("/workspace/answer.json", "answer.json")
+        script = script.replace("/logs/verifier/reward.txt", "reward.txt")
+        answer = (directory / "solution/answer.json").read_bytes()
+
+        def check(expected):
+            reward.unlink(missing_ok=True)
+            result = subprocess.run(
+                ["bash", "-c", script],
+                cwd=self.root,
+                check=False,
+                capture_output=True,
+                timeout=5,
+            )
+            self.assertEqual(result.stderr, b"")
+            self.assertEqual(result.returncode, expected)
+            self.assertEqual(reward.read_text(), f"{1 - expected}\n")
+
+        check(1)  # Missing file.
+        response.write_bytes(answer)
+        check(0)
+        obj = json.loads(answer)
+        key = next(iter(obj))
+        for invalid in (
+            b"",
+            b"\xff",
+            b"{}",
+            b"```json\n" + answer + b"```",
+            b"Answer: " + answer,
+            json.dumps({**obj, "extra": 1}).encode(),
+            json.dumps({**obj, key: str(obj[key])}).encode(),
+            json.dumps({**obj, key: obj[key] + 0.001}).encode(),
+            b'{"' + key.encode() + b'":0,' + answer[1:],
+            answer + b" " * 65536,
+        ):
+            with self.subTest(raw=invalid[:50]):
+                response.write_bytes(invalid)
+                check(1)
+        response.unlink()
+        response.symlink_to(directory / "solution/answer.json")
+        check(1)
+        response.unlink()
+        os.mkfifo(response)
+        check(1)
+
+        response.unlink()
+        response.write_bytes(answer)
+        reward.unlink()
+        (directory / "tests/grader.py").write_text(
+            "def grade_attempt(*args): raise ValueError('broken grader')"
+        )
+        result = subprocess.run(
+            ["bash", "-c", script], cwd=self.root, capture_output=True, check=False
+        )
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn(b"broken grader", result.stderr)
+        self.assertFalse(reward.exists())

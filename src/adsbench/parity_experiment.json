@@ -1,0 +1,26 @@
+[
+  {
+    "adapter_name": "adsbench",
+    "agent": null,
+    "model": null,
+    "date": null,
+    "adapted_benchmark_size": 25,
+    "parity_benchmark_size": 0,
+    "number_of_runs": 0,
+    "notes": "Pending coordination with Harbor. No model evaluations have been run.",
+    "original_parity_repo": null,
+    "adapter_pr": ["https://github.com/harbor-index/adapters/pull/127"],
+    "dataset_pr": null,
+    "parity_pr": null,
+    "metrics": [
+      {
+        "benchmark_name": "AdsBench",
+        "metric": "pass@1",
+        "original": null,
+        "harbor": null,
+        "original_runs": [],
+        "harbor_runs": []
+      }
+    ]
+  }
+]
