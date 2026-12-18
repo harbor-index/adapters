@@ -1,0 +1,62 @@
+{
+  "date": "2026-12-18",
+  "timezone": "UTC+08:00",
+  "harbor": "0.29.0",
+  "docker": "28.5.2",
+  "compose": "2.40.3",
+  "blender": "5.2.1 LTS",
+  "build": "portable",
+  "platform": "linux/amd64",
+  "concurrency": 12,
+  "attempts_per_task": 1,
+  "agent_network": "no-network",
+  "verifier": "separate, no-network",
+  "dataset_revision": "2cb931214415061ad61e97ff53bd359b3a6c7e2a",
+  "upstream_revision": "20d8db469da1b7aff4e9f3b5854f3c92da025d8a",
+  "jobs": {
+    "oracle": {
+      "job": "bfb-029-full-oracle",
+      "started_at": "2026-12-18T16:40:34.186885",
+      "finished_at": "2026-12-18T17:14:04.852823",
+      "first_pass_valid": 259,
+      "first_pass_errors": 1,
+      "automatic_retries": 0,
+      "manual_replacements": [
+        {
+          "task": "blenderfacebench/flame-001",
+          "reason": "Ubuntu package index size mismatch during verifier build"
+        }
+      ],
+      "final_valid": 260,
+      "final_errors": 0
+    },
+    "nop": {
+      "job": "bfb-029-full-nop",
+      "started_at": "2026-12-18T17:14:33.645530",
+      "finished_at": "2026-12-18T18:01:00.395830",
+      "first_pass_valid": 259,
+      "first_pass_errors": 1,
+      "automatic_retries": 0,
+      "manual_replacements": [
+        {
+          "task": "blenderfacebench/easy-ict-032",
+          "reason": "Ubuntu package index timeout during verifier build"
+        }
+      ],
+      "final_valid": 260,
+      "final_errors": 0
+    }
+  },
+  "oracle_hidden_views": 2600,
+  "oracle_min_f005": 0.999994999975,
+  "nop": {
+    "default_zero_reward": 130,
+    "easy_max_abs_oracle_baseline_delta": 0.0,
+    "easy_mean_f005": 0.22052586944963626,
+    "easy_mean_hidden_iou": 0.8671622699105271,
+    "easy_mean_reward": 0.6871362382379008,
+    "easy_zero_gain": 130,
+    "full_rewards": 0
+  },
+  "table": "docker-029.csv"
+}

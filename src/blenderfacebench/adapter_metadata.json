@@ -1,0 +1,50 @@
+[
+  {
+    "adapter_name": "blenderfacebench",
+    "adapter_builders": ["Haochen Zhao (e1553606@u.nus.edu)"],
+    "original_benchmark": [
+      {
+        "split": "default",
+        "size": 130,
+        "harness": "agent",
+        "supported_agents": ["terminus-2-vision@2.0.0", "codex@0.162.1", "opencode@1.18.35", "hermes@0.21.6"],
+        "adaptable": true,
+        "notes": "Empty scene; 100 ICT, 10 FaceScape, 10 FLAME and 10 MPFB targets."
+      },
+      {
+        "split": "easy",
+        "size": 130,
+        "harness": "agent",
+        "supported_agents": ["terminus-2-vision@2.0.0", "codex@0.162.1", "opencode@1.18.35", "hermes@0.21.6"],
+        "adaptable": true,
+        "notes": "Same targets, initialized with the ICT mean face (leave-one-out on ICT)."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "default",
+        "adapted_benchmark_size": 130,
+        "parity_benchmark_size": 0,
+        "parity_sampling_rate": 0,
+        "registry_benchmark_size": 0,
+        "added_agents": ["None"],
+        "parity_matching_agents": [],
+        "parity_unmatching_agents": [],
+        "parity_costs": "$0",
+        "notes": "No model parity planned on default. Registry candidate: 120 non-FaceScape tasks. No published registry count yet."
+      },
+      {
+        "split": "easy",
+        "adapted_benchmark_size": 130,
+        "parity_benchmark_size": 0,
+        "parity_sampling_rate": 0,
+        "registry_benchmark_size": 0,
+        "added_agents": ["None"],
+        "parity_matching_agents": [],
+        "parity_unmatching_agents": [],
+        "parity_costs": "$134",
+        "notes": "Proposed parity: codex@0.162.1 with DeepSeek-V4.1-Flash-1017 on 10 easy ICT targets, one per block of ten. No scored parity runs yet. Cost is a planning proxy for 60 trials at peak API rates (6.47M tokens/trial, 95% uncached input, 5% output). Planned self-hosting has no external API bill; GPU costs, pilots, sanity and retries excluded. Registry candidate: 120 non-FaceScape tasks. No published registry count yet."
+      }
+    ]
+  }
+]
