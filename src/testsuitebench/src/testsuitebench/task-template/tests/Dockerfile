@@ -60,6 +60,13 @@ RUN mkdir -p /opt/tsb/pristine-workspace \
  && rm -rf /opt/tsb/pristine-workspace/executable /opt/tsb/pristine-workspace/eval \
  && find /workspace -mindepth 1 -maxdepth 1 -exec rm -rf {} +
 
+# eval/run.sh runs as this unprivileged user, so the suite cannot read the
+# reference executable or the mutants baked below, nor leave state behind that
+# outlives a run. Its home directory is root's ($HOME stays /root, as upstream).
+RUN getent passwd tsbrun >/dev/null \
+ || useradd --uid 4242 --user-group --home-dir /root --no-create-home --shell /bin/bash tsbrun \
+ || useradd --user-group --home-dir /root --no-create-home --shell /bin/bash tsbrun
+
 COPY . /tests/
 RUN chmod +x /tests/test.sh && rm -f /tests/Dockerfile && rm -rf /tests/runtime
 

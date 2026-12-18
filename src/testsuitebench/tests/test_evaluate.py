@@ -134,3 +134,97 @@ def test_reference_trials_round_trip():
     assert loaded == gt
     mutant = [br("m1", "candidate", {"a": "failure", "b": "failure"})]
     assert ev.score(loaded, mutant) == ev.score(gt, mutant)
+
+
+def test_unpack_mutant_rejects_checksum_mismatch(tmp_path):
+    import gzip
+    import hashlib
+
+    blob = tmp_path / "m.gz"
+    blob.write_bytes(gzip.compress(b"mutant"))
+    good = hashlib.sha256(b"mutant").hexdigest()
+    ev.unpack_mutant("repo_1", blob, good, tmp_path / "ok" / "executable")
+    assert (tmp_path / "ok" / "executable").read_bytes() == b"mutant"
+    with pytest.raises(ev.ChecksumError):
+        ev.unpack_mutant("repo_2", blob, hashlib.sha256(b"other").hexdigest(), tmp_path / "bad" / "executable")
+    assert not (tmp_path / "bad" / "executable").exists()
+
+
+def test_fetch_assets_fails_closed_on_damaged_payload(tmp_path, monkeypatch):
+    import gzip
+    import hashlib
+    import json
+
+    baked = tmp_path / "baked"
+    (baked / "mutants" / ".artifacts").mkdir(parents=True)
+    (baked / "executable").write_bytes(b"reference")
+    (baked / "support_resolved").touch()
+    manifest = {"mutants": [
+        {"id": "repo_1", "artifact": {"compression": "gzip", "path": ".artifacts/a.gz",
+                                      "sha256": hashlib.sha256(b"expected").hexdigest()}},
+        {"id": "repo_2"},  # no payload in the manifest: an errored mutant, as upstream
+    ]}
+    (baked / "mutants" / "mutants.json").write_text(json.dumps(manifest))
+    (baked / "mutants" / ".artifacts" / "a.gz").write_bytes(gzip.compress(b"different"))
+    monkeypatch.setattr(ev, "BAKED", baked)
+    monkeypatch.setattr(ev, "ASSETS", tmp_path / "assets")
+    meta = {"instance_id": "x", "hf": {"mutants_repo": "r", "mutants_revision": "v"}}
+    with pytest.raises(ev.ChecksumError):
+        ev.fetch_assets(meta)
+
+    (baked / "mutants" / ".artifacts" / "a.gz").write_bytes(gzip.compress(b"expected"))
+    _, mutants, _ = ev.fetch_assets(meta)
+    assert [(m.id, m.payload is not None) for m in mutants] == [("repo_1", True), ("repo_2", False)]
+
+
+def test_lock_down_and_reset_shared(tmp_path):
+    import os
+    import stat
+
+    uid = os.getuid()
+    open_dir = tmp_path / "open"
+    open_dir.mkdir()
+    open_dir.chmod(0o777)
+    open_file = tmp_path / "shared.txt"
+    open_file.write_text("x")
+    open_file.chmod(0o666)
+    closed = tmp_path / "closed"
+    closed.mkdir()
+    closed.chmod(0o755)
+    skipped = tmp_path / "skipped"
+    skipped.mkdir()
+    skipped.chmod(0o777)
+
+    other = uid + 12345  # a run user that owns nothing here
+    shared = ev.lock_down(tmp_path, {skipped}, other)
+
+    assert shared == [open_dir]  # only the world-writable directory, not skipped/closed ones
+    assert open_dir.stat().st_mode & stat.S_ISVTX
+    assert not open_file.stat().st_mode & stat.S_IWOTH
+    assert ev.lock_down(tmp_path, {skipped}, uid).count(closed) == 1  # owned and writable counts
+
+    (open_dir / "note").write_text("left for a later run")
+    (open_dir / "sub").mkdir()
+    ev.reset_shared([open_dir], other)  # not that user's entries: kept
+    assert sorted(p.name for p in open_dir.iterdir()) == ["note", "sub"]
+    ev.reset_shared([open_dir], uid)
+    assert list(open_dir.iterdir()) == []
+
+
+def test_infrastructure_errors_propagate_but_suite_errors_score(monkeypatch, tmp_path):
+    runner = object.__new__(ev.Runner)
+    runner.run_timeout = 5
+
+    def broken(binary):
+        raise OSError("No space left on device")
+
+    monkeypatch.setattr(runner, "prepare_workspace", broken, raising=False)
+    with pytest.raises(ev.InfraError):
+        runner.run("ground_truth", "ground_truth", tmp_path / "executable")
+
+    def no_run_sh(binary):
+        raise ev.StepError("check_run_sh_failed", "eval/run.sh does not exist")
+
+    monkeypatch.setattr(runner, "prepare_workspace", no_run_sh, raising=False)
+    result = runner.run("ground_truth", "ground_truth", tmp_path / "executable")
+    assert result.error_code == "check_run_sh_failed"

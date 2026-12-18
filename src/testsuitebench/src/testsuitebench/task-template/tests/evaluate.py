@@ -7,6 +7,12 @@ workspace, the home directory and the scratch dirs (/tmp, /var/tmp, /dev/shm),
 and kills processes left behind by the previous run, so all runs see the same
 starting state.
 
+Because every executable is graded in the same container, the suite runs as an
+unprivileged user (RUN_USER) rather than root. It cannot read the grader's
+files (the reference executable, the mutants, earlier runs' logs) and can write
+only to the workspace, the home directory and shared scratch dirs, all of which
+are reset before every run, so no run can leave information for a later one.
+
 Scoring follows ``TestSuiteEvaluationResult`` exactly:
 
 * The suite runs ``reference_trials`` times against the reference executable
@@ -26,7 +32,9 @@ import gzip
 import hashlib
 import json
 import os
+import pwd
 import re
+import stat
 import shutil
 import signal
 import subprocess
@@ -55,6 +63,13 @@ ASSETS = STATE / "assets"
 BAKED = Path("/opt/tsb/baked")
 HOME = Path(os.environ.get("HOME") or "/root")
 HOME_BASELINE = STATE / "home-baseline"
+# Per-run diagnostics are kept here (unreadable to the suite) during grading and
+# copied to LOG_DIR only after the last run.
+PENDING_LOGS = STATE / "pending-logs"
+# Unprivileged account that runs eval/run.sh (created in tests/Dockerfile).
+RUN_USER = "tsbrun"
+# Paths the suite must not read: the grader, its assets and its state.
+PRIVATE_PATHS = (Path("/opt/tsb"), TESTS_DIR)
 WATCHDOG = TESTS_DIR / "pytest_watchdog.py"
 
 MAX_JUNIT_XML_BYTES = 16 * 1024 * 1024
@@ -66,10 +81,19 @@ INVALID_XML_CHAR_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\ud800-\udfffï¿¾ï¿
 LOG_LINES: list[str] = []
 
 
-def log(message: str) -> None:
+def log(message: str, *, live: bool = True) -> None:
+    """Record a log line. Harbor streams stdout into /logs/verifier, which the
+    suite can read, so lines with run results (test counts, timings) pass
+    live=False and are printed only after grading ends."""
     line = f"[{time.strftime('%H:%M:%S')}] {message}"
     LOG_LINES.append(line)
-    print(line, flush=True)
+    if live:
+        print(line, flush=True)
+
+
+def flush_log() -> None:
+    """Print the lines held back by log(live=False) once no more runs follow."""
+    print("--- full log ---\n" + "\n".join(LOG_LINES), flush=True)
 
 
 # ---------------------------------------------------------------------------
@@ -108,8 +132,16 @@ def sha256_of(path: Path) -> str:
 
 def save_log(name: str | None, suffix: str, data: bytes | None, limit: int = 20 * 1024 * 1024) -> None:
     if name and data:
+        PENDING_LOGS.mkdir(parents=True, exist_ok=True)
+        (PENDING_LOGS / f"{name}{suffix}").write_bytes(data[-limit:])
+
+
+def publish_logs() -> None:
+    """Move the per-run diagnostics into LOG_DIR once grading is over."""
+    if PENDING_LOGS.is_dir():
         LOG_DIR.mkdir(parents=True, exist_ok=True)
-        (LOG_DIR / f"{name}{suffix}").write_bytes(data[-limit:])
+        for path in PENDING_LOGS.iterdir():
+            shutil.copyfile(path, LOG_DIR / path.name)
 
 
 SYMLINK_MANIFEST = ".tsb_symlinks.json"
@@ -155,6 +187,22 @@ class Mutant:
     error: str | None = None
 
 
+class ChecksumError(Exception):
+    pass
+
+
+def unpack_mutant(mid: str, blob: Path, sha256: str, target: Path) -> None:
+    """Decompress a gzip mutant payload to target and check its SHA-256."""
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with gzip.open(blob, "rb") as src, target.open("wb") as dst:
+        shutil.copyfileobj(src, dst)
+    actual = sha256_of(target)
+    if actual != sha256:
+        target.unlink()
+        raise ChecksumError(f"hash mismatch for {mid}: expected {sha256}, got {actual}")
+    target.chmod(0o755)
+
+
 def fetch_assets(meta: dict) -> tuple[Path, list[Mutant], list[Path]]:
     iid = meta["instance_id"]
     hf = meta["hf"]
@@ -185,27 +233,25 @@ def fetch_assets(meta: dict) -> tuple[Path, list[Mutant], list[Path]]:
             continue
         target = ASSETS / "mutant-bin" / mid / "executable"
         artifact = entry.get("artifact") or {}
-        try:
-            if not artifact:
-                raise FileNotFoundError(f"mutant {mid} has no compact artifact")
-            if artifact.get("compression") != "gzip":
-                raise ValueError(f"unsupported mutant compression {artifact.get('compression')!r}")
-            blob = mutants_root / artifact["path"]
-            if not blob.is_file():
-                blob = download(
-                    hf_url(hf["mutants_repo"], hf["mutants_revision"], f"{iid}/{artifact['path']}"),
-                    ASSETS / "mutants" / artifact["path"],
-                )
-            target.parent.mkdir(parents=True, exist_ok=True)
-            with gzip.open(blob, "rb") as src, target.open("wb") as dst:
-                shutil.copyfileobj(src, dst)
-            actual = sha256_of(target)
-            if actual != artifact["sha256"]:
-                raise ValueError(f"hash mismatch for {mid}: expected {artifact['sha256']}, got {actual}")
-            target.chmod(0o755)
-            mutants.append(Mutant(mid, target))
-        except Exception as exc:  # upstream: invalid/missing payload is an errored (unkilled) mutant
-            mutants.append(Mutant(mid, None, f"{type(exc).__name__}: {exc}"))
+        # Upstream: a mutant whose manifest entry has no usable payload is an
+        # errored (unkilled) mutant that stays in the denominator.
+        if not artifact:
+            mutants.append(Mutant(mid, None, f"FileNotFoundError: mutant {mid} has no compact artifact"))
+            continue
+        if artifact.get("compression") != "gzip":
+            mutants.append(Mutant(mid, None, f"ValueError: unsupported mutant compression {artifact.get('compression')!r}"))
+            continue
+        # A payload that the manifest describes but that cannot be fetched or
+        # does not match its checksum is an infrastructure failure: it raises,
+        # so the verifier records no reward rather than an unkilled mutant.
+        blob = mutants_root / artifact["path"]
+        if not blob.is_file():
+            blob = download(
+                hf_url(hf["mutants_repo"], hf["mutants_revision"], f"{iid}/{artifact['path']}"),
+                ASSETS / "mutants" / artifact["path"],
+            )
+        unpack_mutant(mid, blob, artifact["sha256"], target)
+        mutants.append(Mutant(mid, target))
 
     support = sorted((bundled / "support").glob("*")) if (bundled / "support").is_dir() else []
     if not support and not meta.get("support_executables_resolved", False) \
@@ -412,12 +458,102 @@ def parse_results(raw_xml: str) -> list[TestResult]:
     return list(by_name.values())
 
 
+class InfraError(Exception):
+    """A grader-side failure while preparing or starting a run. It is not the
+    suite's fault, so it propagates and the verifier records no reward."""
+
+
+# Mount points the lockdown never walks; shared memory and message queues under
+# /dev are added back explicitly.
+NO_WALK = (Path("/proc"), Path("/sys"), Path("/dev"))
+DEV_SHARED = (Path("/dev/shm"), Path("/dev/mqueue"))
+
+
+def lock_down(root: Path, skip: set[Path], uid: int, extra: tuple[Path, ...] = ()) -> list[Path]:
+    """Prepare the filesystem for unprivileged runs and list where they can write.
+
+    World-writable directories get the sticky bit, so the run user cannot
+    delete or rename entries it does not own, and world-writable files lose
+    their write bit. Returns every directory (outside ``skip``) that the run
+    user can create entries in; reset_shared() empties those of its entries
+    before each run.
+    """
+    shared: list[Path] = []
+    seen: set[tuple[int, int]] = set()
+    stack = [root, *[p for p in extra if p.is_dir()]]
+    while stack:
+        directory = stack.pop()
+        try:
+            st = os.lstat(directory)
+        except OSError:
+            continue
+        if (st.st_dev, st.st_ino) in seen or not stat.S_ISDIR(st.st_mode):
+            continue
+        seen.add((st.st_dev, st.st_ino))
+        if st.st_mode & stat.S_IWOTH:
+            if not st.st_mode & stat.S_ISVTX:
+                os.chmod(directory, stat.S_IMODE(st.st_mode) | stat.S_ISVTX)
+            shared.append(directory)
+        elif st.st_uid == uid and st.st_mode & stat.S_IWUSR:
+            shared.append(directory)
+        try:
+            entries = list(os.scandir(directory))
+        except OSError:
+            continue
+        for entry in entries:
+            path = Path(entry.path)
+            if path in skip:
+                continue
+            try:
+                est = entry.stat(follow_symlinks=False)
+            except OSError:
+                continue
+            if stat.S_ISDIR(est.st_mode):
+                stack.append(path)
+            elif stat.S_ISREG(est.st_mode) and est.st_mode & stat.S_IWOTH:
+                os.chmod(path, stat.S_IMODE(est.st_mode) & ~stat.S_IWOTH)
+    return shared
+
+
+def reset_shared(directories: list[Path], uid: int) -> None:
+    """Remove everything the run user created in the shared directories."""
+    for directory in directories:
+        try:
+            entries = list(os.scandir(directory))
+        except OSError:
+            continue
+        for entry in entries:
+            try:
+                if entry.stat(follow_symlinks=False).st_uid != uid:
+                    continue
+                if entry.is_dir(follow_symlinks=False):
+                    shutil.rmtree(entry.path, ignore_errors=True)
+                else:
+                    os.unlink(entry.path)
+            except OSError:
+                pass
+
+
 class Runner:
     def __init__(self, meta: dict, support: list[Path]):
         self.meta = meta
         self.support = support
         self.run_timeout = int(meta.get("run_timeout_sec", 3600))
         self.subprocess_timeout = int(meta.get("subprocess_timeout_sec", 300))
+        # The suite runs as RUN_USER: the grader's files are root-only, the home
+        # directory belongs to RUN_USER (so it behaves like root's own home),
+        # and every other place it can write is listed and reset before each run.
+        account = pwd.getpwnam(RUN_USER)
+        self.uid, self.gid = account.pw_uid, account.pw_gid
+        for private in PRIVATE_PATHS:
+            if private.exists():
+                os.chown(private, 0, 0)
+                os.chmod(private, 0o700)
+        if HOME.is_dir():
+            subprocess.run(["chown", "-R", "-h", f"{self.uid}:{self.gid}", str(HOME)], check=True)
+        self.shared_dirs = lock_down(
+            Path("/"), {*NO_WALK, WORKSPACE, HOME, *PRIVATE_PATHS}, self.uid, DEV_SHARED
+        )
         self.tmp_baseline = {p.name for p in Path("/tmp").iterdir()}
         BASELINE_PIDS.update(pid1_children())
         # Upstream runs every executable in a fresh container. Snapshot the
@@ -437,6 +573,9 @@ class Runner:
 
     def prepare_workspace(self, binary: Path) -> None:
         kill_strays()
+        reset_shared(self.shared_dirs, self.uid)
+        if shutil.which("ipcrm"):  # System V shared memory, semaphores, queues
+            subprocess.run(["ipcrm", "--all"], check=False, capture_output=True)
         clear_dir(WORKSPACE)
         reset_tmp(self.tmp_baseline)
         for scratch, baseline in self.scratch_baselines.items():
@@ -470,11 +609,14 @@ class Runner:
         run_sh = WORKSPACE / "eval" / "run.sh"
         if not run_sh.is_file():
             raise StepError("check_run_sh_failed", "eval/run.sh does not exist")
-        text = run_sh.read_text(errors="surrogateescape")
-        if "--timeout-method=thread" in text:
-            run_sh.write_text(text.replace("--timeout-method=thread", "--timeout-method=signal"), errors="surrogateescape")
+        if run_sh.resolve().is_relative_to(WORKSPACE):  # never rewrite a file outside the workspace
+            text = run_sh.read_text(errors="surrogateescape")
+            if "--timeout-method=thread" in text:
+                run_sh.write_text(text.replace("--timeout-method=thread", "--timeout-method=signal"),
+                                  errors="surrogateescape")
         for stale in (WORKSPACE / "eval" / "results.xml", WORKSPACE / "results.xml"):
             stale.unlink(missing_ok=True)
+        subprocess.run(["chown", "-R", "-h", f"{self.uid}:{self.gid}", str(WORKSPACE)], check=True)
 
     def run(self, binary_id: str, role: str, binary: Path | None, *, cpu_limit: int | None = None,
             error: str | None = None, save_as: str | None = None) -> BinaryResult:
@@ -485,8 +627,16 @@ class Runner:
         try:
             if binary is None:
                 raise StepError("invalid_mutant_artifact", error or "missing payload")
-            self.prepare_workspace(binary)
+            try:
+                self.prepare_workspace(binary)
+            except StepError:
+                raise
+            except Exception as exc:
+                raise InfraError(f"preparing the workspace for {binary_id} failed: {exc}") from exc
             env = dict(os.environ)
+            for name in ("USER", "LOGNAME"):
+                if name in env:
+                    env[name] = RUN_USER
             env["OMP_NUM_THREADS"] = "1"
             env["PROGRAMBENCH_SUBPROCESS_TIMEOUT"] = str(self.subprocess_timeout)
             env["PYTEST_PLUGINS"] = "pytest_watchdog" + (f",{env['PYTEST_PLUGINS']}" if env.get("PYTEST_PLUGINS") else "")
@@ -496,10 +646,14 @@ class Runner:
             if cpu_limit and shutil.which("taskset"):
                 cpus = ",".join(str(c) for c in sorted(os.sched_getaffinity(0))[:cpu_limit])
                 command = ["taskset", "-c", cpus, *command]
-            proc = subprocess.Popen(
-                command, cwd=WORKSPACE, env=env, stdin=subprocess.DEVNULL,
-                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, start_new_session=True,
-            )
+            try:
+                proc = subprocess.Popen(
+                    command, cwd=WORKSPACE, env=env, stdin=subprocess.DEVNULL,
+                    stdout=subprocess.PIPE, stderr=subprocess.STDOUT, start_new_session=True,
+                    user=self.uid, group=self.gid, extra_groups=[],
+                )
+            except OSError as exc:
+                raise InfraError(f"starting run.sh for {binary_id} failed: {exc}") from exc
             try:
                 output, _ = proc.communicate(timeout=self.run_timeout)
             except subprocess.TimeoutExpired:
@@ -529,7 +683,9 @@ class Runner:
         except StepError as exc:
             result.error_code = exc.code
             result.error_details = exc.details[-4000:] if exc.details else None
-        except Exception as exc:
+        except InfraError:
+            raise
+        except Exception as exc:  # raised while reading the suite's own output
             result.error_code = type(exc).__name__
             result.error_details = str(exc)[-4000:]
         result.seconds = round(time.monotonic() - start, 1)
@@ -633,10 +789,14 @@ def prefetch(meta: dict) -> None:
     skipped = set(meta.get("skipped_mutants", []))
     n = 0
     for entry in json.loads(manifest.read_text()).get("mutants", []):
-        path = (entry.get("artifact") or {}).get("path")
-        if entry["id"] in skipped or not path:
-            continue  # fetch_assets reports a missing artifact as an errored mutant
-        download(hf_url(hf["mutants_repo"], hf["mutants_revision"], f"{iid}/{path}"), BAKED / "mutants" / path)
+        artifact = entry.get("artifact") or {}
+        path = artifact.get("path")
+        if entry["id"] in skipped or not path or artifact.get("compression") != "gzip":
+            continue  # fetch_assets reports these as errored mutants, as upstream does
+        blob = download(hf_url(hf["mutants_repo"], hf["mutants_revision"], f"{iid}/{path}"), BAKED / "mutants" / path)
+        # Fail the image build on a damaged payload instead of grading with it.
+        with tempfile.TemporaryDirectory() as tmp:
+            unpack_mutant(entry["id"], blob, artifact["sha256"], Path(tmp) / "executable")
         n += 1
     support = [] if meta.get("support_executables_resolved", False) else \
         fetch_support_executables(meta, BAKED / "support")
@@ -674,9 +834,8 @@ def main() -> int:
     clear_dir(SUBMISSION)
     if submitted.is_dir():
         subprocess.run(["cp", "-a", str(submitted), f"{SUBMISSION}/eval"], check=True)
-        # Files written by the agent in its container are root-owned there, but
-        # the artifact transfer can hand them over with the host user's uid.
-        # Restore root ownership so tests that list owners see what upstream sees.
+        # The artifact transfer can hand files over with the host user's uid.
+        # Keep the grader's copy root-owned; each run's copy belongs to RUN_USER.
         subprocess.run(["chown", "-R", "-h", "0:0", f"{SUBMISSION}/eval"], check=False)
     if not (SUBMISSION / "eval" / "run.sh").is_file():
         log("No eval/run.sh was submitted; mutation score is 0.")
@@ -703,17 +862,23 @@ def main() -> int:
     cached = TESTS_DIR / REFERENCE_TRIALS
     if cached.is_file():
         gt_trials = load_trials(json.loads(cached.read_text()))
-        log(f"loaded {len(gt_trials)} reference trials from tests/{REFERENCE_TRIALS} (not rerun)")
-    for trial in range(0 if cached.is_file() else trials):
+        # One fresh full-CPU trial on this machine joins the cached ones, so a
+        # test that fails here (but passed where the cache was made) is not
+        # valid, rather than failing for every mutant and counting as a kill.
+        trials = 1
+        log(f"loaded {len(gt_trials)} reference trials from tests/{REFERENCE_TRIALS}; "
+            "running 1 more on this machine")
+    for trial in range(trials):
         cpu_limit = max(1, docker_cpus // 4) if trial == 1 else None
+        log(f"running reference trial {trial + 1}/{trials}")
         res = filter_ignored(runner.run("ground_truth", "ground_truth", gt, cpu_limit=cpu_limit,
                                          save_as=f"reference_trial_{trial + 1}"), ignored)
         gt_trials.append(res)
         passed = sum(t.status == "passed" for t in res.test_results)
         log(f"reference trial {trial + 1}/{trials}: {passed}/{len(res.test_results)} passed"
-            + (f", error={res.error_code}" if res.error_code else "") + f" ({res.seconds}s)")
+            + (f", error={res.error_code}" if res.error_code else "") + f" ({res.seconds}s)", live=False)
 
-    (LOG_DIR / REFERENCE_TRIALS).write_text(json.dumps(dump_trials(gt_trials)))
+    save_log(REFERENCE_TRIALS.removesuffix(".json"), ".json", json.dumps(dump_trials(gt_trials)).encode())
 
     partial = score(gt_trials, [])
     mutant_results: list[BinaryResult] = []
@@ -724,6 +889,7 @@ def main() -> int:
         mutant_results = [BinaryResult(m.id, "candidate", error_code="skipped_no_valid_tests") for m in mutants]
     else:
         for index, mutant in enumerate(mutants, 1):
+            log(f"running mutant {index}/{len(mutants)}")
             res = filter_ignored(
                 runner.run(mutant.id, "candidate", mutant.payload, error=mutant.error), ignored
             )
@@ -731,14 +897,14 @@ def main() -> int:
             log(f"mutant {index}/{len(mutants)} {mutant.id}: "
                 + (f"error={res.error_code}" if res.error_code else
                    f"{sum(t.status == 'passed' for t in res.test_results)}/{len(res.test_results)} passed")
-                + f" ({res.seconds}s)")
+                + f" ({res.seconds}s)", live=False)
 
     summary = score(gt_trials, mutant_results)
     log(f"mutation_score={summary['mutation_score']} validity_rate={summary['validity_rate']:.3f} "
         f"killed={summary['n_mutants_killed']}/{summary['n_mutants']}")
     details = {
         "instance_id": meta["instance_id"],
-        "reference_trials_source": "cached" if cached.is_file() else "run",
+        "reference_trials_source": "cached+1" if cached.is_file() else "run",
         "ground_truth_trials": [
             {"error_code": t.error_code, "error_details": t.error_details, "seconds": t.seconds,
              "n_tests": len(t.test_results), "n_passed": sum(x.status == "passed" for x in t.test_results)}
@@ -758,6 +924,8 @@ def main() -> int:
         ],
     }
     write_outputs(summary, details)
+    publish_logs()
+    flush_log()
     return 0
 
 
@@ -771,6 +939,8 @@ if __name__ == "__main__":
         # Infrastructure failure (e.g. an asset download): write diagnostics but
         # no reward, so Harbor records a verifier error instead of a 0 score.
         log("Verifier crashed:\n" + traceback.format_exc())
+        publish_logs()
+        flush_log()
         LOG_DIR.mkdir(parents=True, exist_ok=True)
         (LOG_DIR / "testsuitebench_eval.log").write_text("\n".join(LOG_LINES) + "\n")
         sys.exit(1)
