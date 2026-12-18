@@ -1,0 +1,80 @@
+[
+  {
+    "adapter_name": "tabarena",
+    "agent": "claude-code@2.1.333",
+    "model": "claude-haiku-5-5",
+    "date": "2026-12-04",
+    "adapted_benchmark_size": 51,
+    "parity_benchmark_size": 12,
+    "number_of_runs": 9,
+    "notes": "Claude Haiku 5.5 is a fixed model ID without a date suffix. Both sides used Bedrock profile us.anthropic.claude-haiku-5-5 (us-east-1), Harbor 0.26.0 and Modal. Same agent, instructions, image and limits (3600 s, 2 CPU, 4 GiB, no web tools). Seed 42 stratified subset of 5 binary, 3 multiclass and 4 regression tasks. TabArena has no agent harness. The adapter author added a wrapper in the pinned fork using ExternalSystemModel.fit_custom and experiment_runner.evaluate. Mean reward was derived offline from the same 216 published native errors as mean improvability. For a valid submission, reward is 1 at or below the best of eight published fold-0 defaults, otherwise best / error. Invalid submissions earn zero. Only secondary improvability uses RandomForest imputation. All reported trials scored without imputation.",
+    "original_parity_repo": "https://github.com/joebaumann/tabarena/tree/154760f69bda306c9ffa807f8ab66b721171dcc0",
+    "adapter_pr": [
+      "https://github.com/harbor-index/adapters/pull/9"
+    ],
+    "dataset_pr": [
+      "https://huggingface.co/datasets/harborframework/harbor-datasets/discussions/74"
+    ],
+    "parity_pr": [
+      "https://huggingface.co/datasets/harborframework/parity-experiments/discussions/345"
+    ],
+    "metrics": [
+      {
+        "benchmark_name": "TabArena-Lite v0.1",
+        "metric": "mean reference-relative reward",
+        "original": "0.9627 ± 0.0037",
+        "harbor": "0.9636 ± 0.0039",
+        "original_runs": [
+          0.9607685059872688,
+          0.970207522482331,
+          0.953998704446326,
+          0.9611326719763363,
+          0.9443736036637498,
+          0.9562166767822383,
+          0.9803164282602705,
+          0.9624451763022029,
+          0.9748586647211138
+        ],
+        "harbor_runs": [
+          0.9750171971881018,
+          0.9594573339831811,
+          0.9741930958811431,
+          0.9635639176457049,
+          0.9464438538368278,
+          0.9791230095692963,
+          0.963053555731168,
+          0.9466023972395531,
+          0.964968374667348
+        ]
+      },
+      {
+        "benchmark_name": "TabArena-Lite v0.1",
+        "metric": "mean improvability (%)",
+        "original": "3.7298 ± 0.3679",
+        "harbor": "3.6397 ± 0.3884",
+        "original_runs": [
+          3.923149401273113,
+          2.9792477517669074,
+          4.600129555367416,
+          3.8867328023663625,
+          5.562639633625024,
+          4.378332321776172,
+          1.9683571739729457,
+          3.7554823697797026,
+          2.5141335278886245
+        ],
+        "harbor_runs": [
+          2.4982802811898135,
+          4.054266601681893,
+          2.580690411885683,
+          3.6436082354295025,
+          5.355614616317216,
+          2.0876990430703772,
+          3.694644426883198,
+          5.339760276044697,
+          3.5031625332652045
+        ]
+      }
+    ]
+  }
+]
