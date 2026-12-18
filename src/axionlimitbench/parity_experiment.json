@@ -1,0 +1,41 @@
+[
+  {
+    "adapter_name": "axionlimitbench",
+    "agent": "claude-code@2.1.346",
+    "model": "devin/deepseek-v4-1-flash-1017",
+    "date": "2026-12-14",
+    "adapted_benchmark_size": 279,
+    "parity_benchmark_size": 29,
+    "number_of_runs": 3,
+    "notes": "Percentages on the same 29 papers after applying the dataset-wide reference coverage filter to the original sample of 30 (stratified by coupling type, seed 20261125). Only 2002.01796 was removed from the sample, with three zero rewards per side. The ranges overlap at 41.38–44.83%. All 87 Harbor rewards agree with upstream rescoring. See README for Modal settings and original results. The pinned launcher reconstructs the upstream driver with its API environment patch. The available CLI tools differed. All recorded calls were within the upstream set.",
+    "original_parity_repo": "https://github.com/jianghao-zhang/harbor-index-adapters/tree/5c646c7f390e9353b98e9e42bb364ae1c69c07c0/src/axionlimitbench/parity",
+    "adapter_pr": [
+      "https://github.com/harbor-index/adapters/pull/105",
+      "https://github.com/harbor-framework/adapters/pull/155"
+    ],
+    "dataset_pr": [
+      "https://github.com/harbor-framework/harbor-datasets/pull/368"
+    ],
+    "parity_pr": [
+      "https://huggingface.co/datasets/harborframework/parity-experiments/discussions/365"
+    ],
+    "metrics": [
+      {
+        "benchmark_name": "axionlimitbench",
+        "metric": "success rate at 10%",
+        "original": "43.68 ± 1.15",
+        "harbor": "39.08 ± 4.14",
+        "original_runs": [
+          44.82758621,
+          41.37931034,
+          44.82758621
+        ],
+        "harbor_runs": [
+          31.03448276,
+          41.37931034,
+          44.82758621
+        ]
+      }
+    ]
+  }
+]
