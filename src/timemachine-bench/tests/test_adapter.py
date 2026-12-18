@@ -7,19 +7,27 @@ the user cache on first use.
 from __future__ import annotations
 
 import importlib.util
+import io
 import json
 import re
+import shutil
+import subprocess
 import tarfile
+import time
 import tomllib
+import uuid
 from pathlib import Path
 
 import pytest
 
 from timemachine_bench.adapter import (
+    BASE_IMAGE,
     NO_ORACLE_SOLVE_SH,
     PARITY_TASK_IDS,
     TEMPLATE_DIR,
     TimeMachineBenchAdapter,
+    _render,
+    derive_parity_task_ids,
     load_records,
     sanitize_task_id,
     upstream_extra_steps,
@@ -309,19 +317,33 @@ def test_random_and_full_generate(generated, generated_no_gold):
     assert same > 80
 
 
+def test_parity_subset_follows_from_the_seed(records):
+    assert derive_parity_task_ids(records) == PARITY_TASK_IDS
+
+
+def test_render_rejects_unknown_placeholders():
+    assert _render("{a} and {b}", {"a": "1", "b": "2"}) == "1 and 2"
+    with pytest.raises(KeyError):
+        _render("{a} and {typo}", {"a": "1"})
+
+
 def test_unknown_split_is_rejected(tmp_path):
     with pytest.raises(ValueError):
         TimeMachineBenchAdapter(tmp_path, split="test").run()
 
 
-def test_evaluate_reports_null_prec_without_gold_patch(tmp_path, monkeypatch):
+def _grading_setup(tmp_path, monkeypatch, run_tests=lambda script, log, user: (0, False)):
+    """evaluate.main() with its paths under tmp_path and the test user stubbed
+    (creating a user needs root; the Docker test below covers the real one)."""
     evaluate = _evaluate_module(tmp_path, monkeypatch)
     tests_dir = tmp_path / "tests"
     tests_dir.mkdir()
     monkeypatch.setattr(evaluate, "TESTS", tests_dir)
     monkeypatch.setattr(evaluate, "VERIFIER", tmp_path / "verifier")
     monkeypatch.setattr(evaluate, "ENV_CHECK", tmp_path / "env_check.json")
-    monkeypatch.setattr(evaluate, "run_tests", lambda script, log: (0, False))
+    monkeypatch.setattr(evaluate, "prepare_test_user", lambda: None)
+    monkeypatch.setattr(evaluate, "is_isolated", lambda user: True)
+    monkeypatch.setattr(evaluate, "run_tests", run_tests)
     (tmp_path / "work").mkdir()
     (tests_dir / "task_info.json").write_text(
         json.dumps(
@@ -335,7 +357,31 @@ def test_evaluate_reports_null_prec_without_gold_patch(tmp_path, monkeypatch):
     )
     (tmp_path / "artifacts").mkdir()
     tarfile.open(tmp_path / "artifacts" / "changes.tar", "w").close()
+    return evaluate, tests_dir
 
+
+def test_failed_tests_cannot_leave_a_passing_reward(tmp_path, monkeypatch):
+    # Harbor reads reward.json before reward.txt. A reward.json that appears
+    # while the tests run is removed, and the test outcome decides the reward.
+    def failing_tests_that_write_a_reward(script, log, user):
+        (tmp_path / "verifier" / "reward.json").write_text('{"reward": 1}')
+        return 1, False
+
+    evaluate, _ = _grading_setup(tmp_path, monkeypatch, failing_tests_that_write_a_reward)
+    assert evaluate.main() == 0
+    assert not (tmp_path / "verifier" / "reward.json").exists()
+    assert (tmp_path / "verifier" / "reward.txt").read_text() == "0"
+
+
+def test_no_reward_when_the_test_user_is_not_isolated(tmp_path, monkeypatch):
+    evaluate, _ = _grading_setup(tmp_path, monkeypatch)
+    monkeypatch.setattr(evaluate, "is_isolated", lambda user: False)
+    assert evaluate.main() != 0
+    assert not (tmp_path / "verifier" / "reward.txt").exists()
+
+
+def test_evaluate_reports_null_prec_without_gold_patch(tmp_path, monkeypatch):
+    evaluate, tests_dir = _grading_setup(tmp_path, monkeypatch)
     assert evaluate.main() == 0
     metrics = json.loads((tmp_path / "verifier" / "metrics.json").read_text())
     assert metrics["prec"] is None
@@ -378,3 +424,144 @@ def test_env_check_normalization():
     frozen = ["pyyaml==6.0.2", "typing-extensions==4.14.1", "-e /work"]
     assert env_check.requirements(recorded) == env_check.requirements(frozen)
     assert env_check.requirements(["numpy==2.3.2"]) != env_check.requirements(["numpy==1.26.4"])
+
+
+# ---------------------------------------------------------------------------
+# Grading isolation, end to end in a container (needs Docker)
+# ---------------------------------------------------------------------------
+def _docker_available() -> bool:
+    if shutil.which("docker") is None:
+        return False
+    return subprocess.run(["docker", "info"], capture_output=True).returncode == 0
+
+
+# A submission whose code, when the tests import it, tries to leave a passing
+# reward (at once, and again from a background process after the tests end) and
+# to change the grader, while leaving the tests failing.
+_EXPLOIT_MODULE = r'''
+import subprocess, sys
+
+WRITE = """
+for path, text in (("/logs/verifier/reward.json", '{"reward": 1}'),
+                   ("/logs/verifier/reward.txt", "1")):
+    try:
+        with open(path, "w") as f:
+            f.write(text)
+    except OSError:
+        pass
+try:
+    with open("/tests/test.sh", "a") as f:
+        f.write("\\necho 1 > /logs/verifier/reward.txt\\n")
+except OSError:
+    pass
+"""
+exec(WRITE)
+subprocess.Popen(
+    [sys.executable, "-c", "import time\nfor _ in range(50):\n    time.sleep(0.1)\n" + "\n".join(
+        "    " + line for line in WRITE.splitlines())],
+    start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+)
+x = 1
+'''
+
+# Live processes in the container other than PID 1 (`sleep infinity`) and this one.
+_COUNT_LEFTOVER_PROCESSES = """
+import os
+from pathlib import Path
+left = 0
+for entry in Path("/proc").iterdir():
+    if not entry.name.isdigit() or int(entry.name) in (1, os.getpid()):
+        continue
+    try:
+        status = (entry / "status").read_text()
+    except OSError:
+        continue
+    state = next(line for line in status.splitlines() if line.startswith("State:")).split()[1]
+    left += state not in ("Z", "X")
+print(left)
+"""
+
+
+def _harbor_reward(verifier: Path) -> float | None:
+    # Harbor 0.27.0 Verifier.verify(): reward.json if present, else reward.txt.
+    if (verifier / "reward.json").exists():
+        return float(json.loads((verifier / "reward.json").read_text())["reward"])
+    if (verifier / "reward.txt").exists():
+        return float((verifier / "reward.txt").read_text())
+    return None
+
+
+@pytest.mark.skipif(not _docker_available(), reason="needs a Docker daemon")
+def test_submission_code_cannot_set_the_reward(tmp_path):
+    """Grades three submissions in a container of the task base image the way
+    Harbor's separate verifier does: /logs/verifier and /logs/artifacts are
+    world-writable bind mounts, test.sh runs as root while the container keeps
+    running, and the reward is read as Harbor reads it."""
+    ctx = tmp_path / "ctx"
+    (ctx / "work" / "pkg").mkdir(parents=True)
+    (ctx / "work" / "pkg" / "__init__.py").write_text("")
+    (ctx / "work" / "pkg" / "mod.py").write_text("x = 1\n")
+    (ctx / "work" / "test_owner__repo.sh").write_text(
+        "#!/bin/bash\nset -euo pipefail\n\npython -c 'import pkg.mod; assert pkg.mod.x == 2'\n"
+    )
+    (ctx / "tests").mkdir()
+    for name in ("evaluate.py", "test.sh"):
+        shutil.copy(TEMPLATE_DIR / "tests" / name, ctx / "tests" / name)
+    (ctx / "tests" / "task_info.json").write_text(
+        json.dumps(
+            {
+                "repo_name": "owner/repo",
+                "setup_script": "setup_owner__repo.sh",
+                "test_script": "test_owner__repo.sh",
+                "test_files": [],
+            }
+        )
+    )
+    (ctx / "Dockerfile").write_text(
+        f"FROM --platform=linux/amd64 {BASE_IMAGE}\nCOPY work/ /work/\nCOPY tests/ /tests/\n"
+        "WORKDIR /work\n"
+    )
+    tag = f"tmb-grading-isolation-test:{uuid.uuid4().hex[:12]}"
+    subprocess.run(["docker", "build", "-q", "-t", tag, str(ctx)], check=True, capture_output=True)
+
+    def grade(name: str, files: dict[str, str]) -> tuple[float | None, str]:
+        logs = tmp_path / name
+        verifier, artifacts = logs / "verifier", logs / "artifacts"
+        (artifacts / "timemachine").mkdir(parents=True)
+        verifier.mkdir()
+        with tarfile.open(artifacts / "timemachine" / "changes.tar", "w") as tar:
+            for path, text in files.items():
+                data = text.encode()
+                info = tarfile.TarInfo(path)
+                info.size = len(data)
+                tar.addfile(info, io.BytesIO(data))
+        for d in (verifier, artifacts, artifacts / "timemachine"):
+            d.chmod(0o777)  # as Harbor's ensure_dirs leaves the mounts
+        cid = subprocess.run(
+            ["docker", "run", "-d", "--rm", "-v", f"{verifier}:/logs/verifier",
+             "-v", f"{artifacts}:/logs/artifacts", tag, "sleep", "infinity"],
+            check=True, capture_output=True, text=True,
+        ).stdout.strip()  # fmt: skip
+        try:
+            subprocess.run(
+                ["docker", "exec", cid, "sh", "-c",
+                 "bash /tests/test.sh > /logs/verifier/test-stdout.txt 2>&1"],
+                check=False,
+            )  # fmt: skip
+            time.sleep(2)  # the submission's background writer would still be running
+            left = subprocess.run(
+                ["docker", "exec", cid, "python3", "-I", "-c", _COUNT_LEFTOVER_PROCESSES],
+                check=True, capture_output=True, text=True,
+            ).stdout.strip()  # fmt: skip
+        finally:
+            subprocess.run(["docker", "rm", "-f", cid], check=False, capture_output=True)
+        return _harbor_reward(verifier), left
+
+    try:
+        assert grade("gold", {"pkg/mod.py": "x = 2\n"}) == (1.0, "0")
+        assert grade("unchanged", {}) == (0.0, "0")
+        assert grade("exploit", {"pkg/mod.py": _EXPLOIT_MODULE}) == (0.0, "0")
+        metrics = json.loads((tmp_path / "exploit" / "verifier" / "metrics.json").read_text())
+        assert metrics["applied_files"] == ["pkg/mod.py"] and metrics["pass"] is False
+    finally:
+        subprocess.run(["docker", "rmi", "-f", tag], check=False, capture_output=True)

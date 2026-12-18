@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import random
 import re
 import shutil
 import urllib.request
@@ -45,10 +46,12 @@ BASE_IMAGE = (
     f"{UPSTREAM_BASE_IMAGE}@sha256:c1a5d356638cc86bd865d9019efbc34a6b0c3ad15a21e5ab4eb57bd2d1c3f7ce"
 )
 
-# Parity subset: 10 of the 100 Verified records (10%), sampled once with
-# random.Random(2026) within each difficulty level in proportion to its size
-# (Easy 64 -> 6, Medium 30 -> 3, Hard 6 -> 1). Kept as a literal so the split
-# never changes.
+# Parity subset: 10 of the 100 Verified records (10%), sampled once within each
+# difficulty level in proportion to its size (Easy 64 -> 6, Medium 30 -> 3,
+# Hard 6 -> 1). derive_parity_task_ids() below is the procedure; it is kept as a
+# literal so the split never changes, and a unit test checks the two agree.
+PARITY_SEED = 2026
+PARITY_SAMPLE_SIZES = {"easy": 6, "medium": 3, "hard": 1}
 PARITY_TASK_IDS = [
     # Easy
     "demorest__sdmpy",
@@ -152,6 +155,18 @@ def load_records(
     return records
 
 
+def derive_parity_task_ids(records: list[Record]) -> list[str]:
+    """How PARITY_TASK_IDS was drawn: one random.Random(PARITY_SEED) samples the
+    Easy, Medium and Hard records in that order, each level's task ids (the
+    lowercase sanitized names) sorted first; the result is sorted per level."""
+    rng = random.Random(PARITY_SEED)
+    selected: list[str] = []
+    for level, k in PARITY_SAMPLE_SIZES.items():
+        ids = sorted(r.task_id for r in records if r.raw["difficulty"].lower() == level)
+        selected += sorted(rng.sample(ids, k))
+    return selected
+
+
 def _toml_str(value: str) -> str:
     return value.replace("\\", "\\\\").replace('"', '\\"').replace("\n", " ")
 
@@ -159,7 +174,9 @@ def _toml_str(value: str) -> str:
 def _render(template: str, values: dict[str, str]) -> str:
     def sub(match: re.Match) -> str:
         key = match.group(1)
-        return values[key] if key in values else match.group(0)
+        if key not in values:
+            raise KeyError(f"template placeholder {{{key}}} has no value")
+        return values[key]
 
     return _PLACEHOLDER.sub(sub, template)
 

@@ -10,9 +10,22 @@ from pathlib import Path
 
 from .adapter import TimeMachineBenchAdapter
 
-# Default output dir: <repo>/datasets/<adapter_id> for the Verified split,
-# <repo>/datasets/<adapter_id>-<split> for the others.
-DEFAULT_OUTPUT_DIR = Path(__file__).resolve().parents[4] / "datasets" / "timemachine-bench"
+
+def _datasets_root() -> Path:
+    """<repo>/datasets when run from a checkout of the adapters repository
+    (this file is <repo>/src/timemachine-bench/src/timemachine_bench/main.py),
+    else ./datasets (for example when the package is installed elsewhere)."""
+    here = Path(__file__).resolve()
+    if len(here.parents) > 4:
+        repo = here.parents[4]
+        if (repo / "src" / "timemachine-bench" / "pyproject.toml").is_file():
+            return repo / "datasets"
+    return Path.cwd() / "datasets"
+
+
+# Default output dir: <datasets>/<adapter_id> for the Verified split,
+# <datasets>/<adapter_id>-<split> for the others.
+DEFAULT_OUTPUT_DIR = _datasets_root() / "timemachine-bench"
 
 
 def default_output_dir(split: str) -> Path:
