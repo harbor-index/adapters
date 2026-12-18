@@ -1,0 +1,42 @@
+[
+  {
+    "adapter_name": "foresight-swe",
+    "adapter_builders": [
+      "Yifei Liu (yfliu702@mail.ustc.edu.cn)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "verified",
+        "size": 212,
+        "harness": "agent",
+        "supported_agents": [
+          "codex",
+          "claude-code",
+          "mini-swe-agent@5c0f148"
+        ],
+        "adaptable": true,
+        "notes": "Foresight-SWE Verified (arXiv:2611.01181, HF shaswat123/Foresight-SWE revision a374e3873e947325ddceea703914b48f9731bf08) contains 212 dual-PR software engineering instances across 35 repositories, 4 languages (Python, JavaScript, TypeScript, Go), and 4 runners (pytest, node, django, go)."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "verified",
+        "adapted_benchmark_size": 121,
+        "parity_benchmark_size": 12,
+        "parity_sampling_rate": 0.0992,
+        "registry_benchmark_size": 121,
+        "added_agents": [
+          "None"
+        ],
+        "parity_matching_agents": [
+          "codex@0.177.4+openai/deepseek-flash"
+        ],
+        "parity_unmatching_agents": [
+          "None"
+        ],
+        "parity_costs": "$10",
+        "notes": "Default --split full adapts the 121 strictly offline-verified tasks (out of 212 raw upstream verified.jsonl instances, audited 100% live in Docker: 121/121 offline Oracle FRR=1.0, 0/121 No-op FP across 30/35 repos and all 4 languages/runners; 4 online-only FRR=1.0 tasks via --split verified125; all 212 raw via --split raw212; 87 excluded upstream-unsatisfiable/drifted/nop-FP tasks documented in sweep_all212_v32_summary.json). Primary parity uses zero-Python-overlap CLI agent codex@0.177.4 + openai/deepseek-flash (DeepSeek-V4.1-Flash via Responses API, reasoning_effort=low, web_search=disabled, symmetric 600s agent timeout, 3 runs/side = 72 valid trials, 0 infra/setup errors, ~$10 USD / 71.84 CNY) on --split parity (12 tasks = 9.92% of 121, 10 unique repos, all 4 languages/runners). Both sides ran behind identical container-ID phase-gated zero-PyPI / zero-GitHub egress proxy (scripts/codex_egress_proxy.py; 0/15,268 non-DeepSeek agent-phase allows; 200 pypi.org and 454 GitHub attempts blocked). All 36/36 Harbor submissions were verified under shipped Frozen Verifier v3.4 (verifier core SHA-256 974cd4898fb359571c0868e1ce4728f347af9b8e88aa7648189e17f6a9204436; run_1 regraded via harbor jobs regrade with 0 FRR/PR1 delta; runs 2-3 native on v3.4; 12/12 live v3.4 Oracle FRR=1.0 and 12/12 v3.4 No-op 0.0/0.0/0.0): FRR 13.89 +/- 2.78% Original vs 13.89 +/- 2.78% Harbor (+0.00 pp delta, exact range match 8.33-16.67%), PR1 38.89 +/- 2.78% vs 44.44 +/- 2.78% (overlap), Anticipation 30.56 +/- 5.56% vs 27.78 +/- 5.56% (overlap). Resolving B3 permanently eliminated the earlier mini-swe-agent@2.4.6 in-container agent-venv aiohttp leak (aiohttp 0/3 vs 0/3 under codex@0.177.4; earlier diagnostic cohort archived transparently in README and HF mirror). Frozen Verifier v3.4 adds fail-closed root-isolation checks (refuses to run untrusted code as uid 0 if unprivileged UID mapping fails) and upstream foresight.py:309 EMPTY_PATCH short-circuiting on top of v3.2 uid-3100 isolation, atomic UID process cleanup, and absent reward files on INFRA_INSTALL_FAILED/exceptions. Published tasks enforce [agent] network_mode = \"no-network\" (keeping [environment] agent setup and the separate [verifier] container public; Harbor >= 0.28.0 auto-allowlists the agent's inference host and disables Codex/Claude Code web tools). Because upstream Foresight-SWE 5c0f148 leaves _NET_ISOLATE_REPOS empty, restricting agent-phase egress is a deliberate anti-leakage choice matching parity and requires an environment supporting dynamic post-start network policy switching (Docker nf_tables egress-control sidecar, Daytona, Modal, E2B)."
+      }
+    ]
+  }
+]
