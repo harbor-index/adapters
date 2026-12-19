@@ -14,9 +14,9 @@ from unittest.mock import patch
 
 import pyarrow as pa
 import pyarrow.parquet as pq
+from beyondaime.main import main
 
 from beyondaime import adapter
-from beyondaime.main import main
 
 
 class AdapterTests(unittest.TestCase):
@@ -98,13 +98,82 @@ class AdapterTests(unittest.TestCase):
         expected = first.read_bytes()
         first.write_text("edited")
         second.write_text("unrelated")
-        self.assertEqual(self.generate(limit=2), (0, 2))
+        with self.assertRaisesRegex(ValueError, "--overwrite"):
+            self.generate(limit=2)
         self.assertEqual(first.read_text(), "edited")
         self.assertEqual(
             self.generate(task_ids=["beyondaime-001"], overwrite=True), (1, 0)
         )
         self.assertEqual(first.read_bytes(), expected)
         self.assertEqual(second.read_text(), "unrelated")
+
+    def test_selection_is_transactional(self):
+        self.generate(limit=2)
+        first, second, third = [
+            self.output / n
+            for n in ["beyondaime-001", "beyondaime-002", "beyondaime-003"]
+        ]
+        # A failed installation or a stale second target must leave the first untouched.
+        original = second / "instruction.md"
+        original.write_bytes(b"x" * original.stat().st_size)
+        with self.assertRaisesRegex(ValueError, "--overwrite"):
+            self.generate(limit=3)
+        self.assertFalse(third.exists())
+        self.assertEqual(original.read_bytes()[:1], b"x")
+        (first / "instruction.md").write_text("keep this edit")
+        rename = Path.rename
+
+        def fail_install(path, target):
+            if target == second and not path.parent.name.startswith(".previous-"):
+                raise OSError("injected install failure")
+            return rename(path, target)
+
+        with (
+            patch.object(Path, "rename", fail_install),
+            self.assertRaisesRegex(OSError, "install failure"),
+        ):
+            self.generate(limit=3, overwrite=True)
+        self.assertEqual((first / "instruction.md").read_text(), "keep this edit")
+        self.assertEqual(original.read_bytes()[:1], b"x")
+        self.assertEqual(set(self.output.iterdir()), {first, second})
+
+    def test_incomplete_or_unrelated_directories(self):
+        target = self.output / "beyondaime-001"
+        target.mkdir(parents=True)
+        with self.assertRaisesRegex(ValueError, "differs"):
+            self.generate(limit=1)
+        with self.assertRaisesRegex(ValueError, "non-task"):
+            self.generate(limit=1, overwrite=True)
+        (target / "task.toml").write_text('[task]\nname = "other/project"\n')
+        with self.assertRaisesRegex(ValueError, "different task"):
+            self.generate(limit=1, overwrite=True)
+        target.rename(self.output / "other")
+        with self.assertRaisesRegex(ValueError, "Unexpected task"):
+            self.generate(overwrite=True)
+        self.assertFalse(target.exists())
+        with self.assertRaisesRegex(ValueError, "Duplicate"):
+            self.generate(task_ids=[target.name, target.name])
+
+    def test_reuse_requires_identical_files_and_modes(self):
+        self.generate(limit=1)
+        self.assertEqual(self.generate(limit=1), (0, 1))
+        task = self.output / "beyondaime-001"
+        script = task / "tests/test.sh"
+        script.chmod(0o644)
+        with self.assertRaisesRegex(ValueError, "differs"):
+            self.generate(limit=1)
+        script.chmod(0o755)
+        extra = task / "environment/unexpected.txt"
+        extra.write_text("stale input")
+        with self.assertRaisesRegex(ValueError, "differs"):
+            self.generate(limit=1)
+        self.assertEqual(self.generate(limit=1, overwrite=True), (1, 0))
+        self.assertFalse(extra.exists())
+        # A link to identical bytes is still a different task.
+        saved = script.rename(self.root / "saved")
+        script.symlink_to(saved)
+        with self.assertRaisesRegex(ValueError, "differs"):
+            self.generate(limit=1)
 
     def test_cli_default_output(self):
         args = ["beyondaime", "--source", str(self.source), "--limit", "1"]

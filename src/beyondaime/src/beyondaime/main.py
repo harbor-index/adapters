@@ -33,7 +33,7 @@ def main() -> None:
     except (OSError, ValueError) as exc:
         parser.error(str(exc))
     print(
-        f"Generated {generated} tasks, skipped {skipped} existing tasks in {args.output_dir}."
+        f"Generated {generated} tasks, skipped {skipped} identical tasks in {args.output_dir}."
     )
 
 

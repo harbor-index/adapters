@@ -9,6 +9,8 @@ from urllib.request import urlopen
 import pyarrow as pa
 import pyarrow.parquet as pq
 
+from .output import install_tasks
+
 REVISION = "c705198ae1043810b1e1693bd879250b51a7a523"
 SOURCE = f"https://huggingface.co/datasets/ByteDance-Seed/BeyondAIME/resolve/{REVISION}/data/test.parquet"
 SHA256 = "969750458ae4796e783b6b5ae004cf48587f10683bd5b5ac00220c50561e1df6"
@@ -81,6 +83,8 @@ class BeyondAIMEAdapter:
         problems = load_problems(self.source)
         selected = list(problems)
         if self.task_ids is not None:
+            if len(set(self.task_ids)) != len(self.task_ids):
+                raise ValueError("Duplicate task IDs")
             unknown = set(self.task_ids) - problems.keys()
             if unknown:
                 raise ValueError(f"Unknown task IDs: {', '.join(sorted(unknown))}")
@@ -88,21 +92,13 @@ class BeyondAIMEAdapter:
         selected = selected[: self.limit]
 
         self.output_dir.mkdir(parents=True, exist_ok=True)
-        generated = 0
-        for task_id in selected:
-            target = self.output_dir / task_id
-            if target.is_symlink() or (target.exists() and not target.is_dir()):
-                raise ValueError(f"Expected a task directory at {target}")
-            if target.exists() and not self.overwrite:
-                continue
-            if target.exists() and not (target / "task.toml").is_file():
-                raise ValueError(f"Refusing to replace a non-task directory: {target}")
-            # Finish rendering before replacing the selected task. Never clear the dataset.
-            with tempfile.TemporaryDirectory(dir=self.output_dir) as temp:
-                staged = Path(temp) / task_id
-                render_task(staged, task_id, *problems[task_id])
-                if target.exists():
-                    target.rename(Path(temp) / "previous")
-                staged.rename(target)
-            generated += 1
-        return generated, len(selected) - generated
+        with tempfile.TemporaryDirectory(dir=self.output_dir) as temp:
+            staged = Path(temp)
+            for task_id in selected:
+                render_task(staged / task_id, task_id, *problems[task_id])
+            return install_tasks(
+                staged,
+                self.output_dir,
+                overwrite=self.overwrite,
+                full_split=self.task_ids is None and self.limit is None,
+            )
