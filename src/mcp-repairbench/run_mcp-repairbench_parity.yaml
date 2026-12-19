@@ -1,0 +1,47 @@
+# PROPOSED Harbor-side parity run for MCP-RepairBench. Not final: the agent, exact model ID,
+# agent version and API host must be confirmed by the maintainers before any run (Step 4 of the
+# adapter guide). Values marked TODO are placeholders, not decisions.
+#
+# Generate the 16-task parity subset first (stratified: all 8 fault groups, 16 of 25 repos):
+#   cd src/mcp-repairbench
+#   uv run mcp-repairbench --split parity --output-dir ../../datasets/mcp-repairbench-parity
+#
+# Required order (both sides): 5-10 task sanity check -> 1 full run -> 3 runs. Run the same
+# commands on the original side with identical agent, model, prompt, limits and timeouts.
+#
+# Sanity check on a few tasks:
+#   harbor run -c src/mcp-repairbench/run_mcp-repairbench_parity.yaml -i 'case-0001-*' -i 'case-0031-*'
+# Full runs (repeat 3 times, one jobs_dir per run):
+#   harbor run -c src/mcp-repairbench/run_mcp-repairbench_parity.yaml
+
+schema_version: 2
+jobs_dir: jobs/parity          # use jobs/parity-run1, parity-run2, parity-run3 for the three runs
+n_samples: 1                   # one attempt per task; repeat the whole job for the 3 runs
+timeout_multiplier: 1.0
+n_concurrent_trials: 4
+quiet: false
+
+environment:
+  type: docker                 # use `daytona` once keys are provided
+  force_build: true
+  delete: true
+  env:
+    # TODO: confirm with maintainers how the parity API is exposed (base URL and key variable).
+    ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}
+    ANTHROPIC_BASE_URL: ${ANTHROPIC_BASE_URL}
+    # DAYTONA_API_KEY: ${DAYTONA_API_KEY}
+
+agents:
+  # TODO: agent and model are the recommended defaults, pending approval. Pin the agent version
+  # (avoid "latest") and use the exact dated model ID, identical on both sides.
+  - name: claude-code
+    model_name: TODO-exact-deepseek-v4.1-flash-model-id
+    kwargs:
+      version: TODO-pinned-claude-code-version
+    # The agent phase only reaches api.anthropic.com and api.openai.com by default (task.toml).
+    # Add the parity API host here once known, for example the 2077ai endpoint.
+    extra_allowed_hosts:
+      - TODO-parity-api-host
+
+datasets:
+  - path: datasets/mcp-repairbench-parity

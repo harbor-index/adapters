@@ -1,0 +1,40 @@
+[
+  {
+    "adapter_name": "mcp-repairbench",
+    "adapter_builders": [
+      "Xiangnan He (hexiangnan@gmail.com)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "full",
+        "size": 60,
+        "harness": "agent",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "Release v1.0.0 (60 cases from 25 repositories). The paper evaluates repair agents with its own MCP-aware repair agent; the benchmark repository ships only the per-case evaluators and does not bundle an agent harness."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "full",
+        "adapted_benchmark_size": 60,
+        "parity_benchmark_size": 16,
+        "parity_sampling_rate": 0.2667,
+        "registry_benchmark_size": 60,
+        "added_agents": [
+          "None"
+        ],
+        "parity_matching_agents": [
+          "None"
+        ],
+        "parity_unmatching_agents": [
+          "None"
+        ],
+        "parity_costs": null,
+        "notes": "Parity not yet run. Planned: 16-task stratified subset (--split parity), 3 runs per side. Oracle passed 60/60 on the first design; re-verifying after moving to a patch-based oracle and a separate offline verifier."
+      }
+    ]
+  }
+]

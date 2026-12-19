@@ -1,0 +1,30 @@
+[
+  {
+    "adapter_name": "mcp-repairbench",
+    "agent": "<agent>@<version>",
+    "model": "<model>",
+    "date": "YYYY-MM-DD",
+    "adapted_benchmark_size": 60,
+    "parity_benchmark_size": 16,
+    "number_of_runs": null,
+    "notes": null,
+    "original_parity_repo": null,
+    "adapter_pr": [
+      "https://github.com/harbor-index/adapters/pull/120"
+    ],
+    "dataset_pr": [
+      "https://github.com/harbor-framework/harbor-datasets/pull/381"
+    ],
+    "parity_pr": [],
+    "metrics": [
+      {
+        "benchmark_name": "MCP-RepairBench",
+        "metric": "<metric_name>",
+        "original": "<mean +/- sample_SEM, e.g. 45.2% +/- 1.3%>",
+        "harbor": "<mean +/- sample_SEM, e.g. 44.8% +/- 1.1%>",
+        "original_runs": [],
+        "harbor_runs": []
+      }
+    ]
+  }
+]
