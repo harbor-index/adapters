@@ -1,0 +1,36 @@
+[
+  {
+    "adapter_name": "testsuitebench",
+    "adapter_builders": ["Rongwen Zhao"],
+    "original_benchmark": [
+      {
+        "split": "full",
+        "size": 165,
+        "harness": "agent",
+        "supported_agents": [
+          "codex@0.160.0",
+          "claude-code@2.1.280",
+          "gemini-cli@0.60.0",
+          "qwen-code@0.24.0",
+          "mini-swe-agent"
+        ],
+        "adaptable": true,
+        "notes": "Test-generation part (spec-only) of TestSuiteBench at eth-sri/testsuitebench@583d2eb. 165 tasks from ProgramBench, 12,352 mutants in total before skip lists. The code-generation part (agent reimplements the program, scored by the reference tests) is out of scope; it is ProgramBench, which has its own adapter."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "full",
+        "adapted_benchmark_size": 165,
+        "parity_benchmark_size": 18,
+        "parity_sampling_rate": 0.109,
+        "registry_benchmark_size": 165,
+        "added_agents": ["None"],
+        "parity_matching_agents": [],
+        "parity_unmatching_agents": null,
+        "parity_costs": null,
+        "notes": "Parity subset: 18 tasks, language-stratified 10% sample (parity_task_ids.txt). Parity plan pending agreement with the Harbor-Index team."
+      }
+    ]
+  }
+]

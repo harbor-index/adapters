@@ -1,0 +1,26 @@
+# Reference config for the full TestSuiteBench dataset.
+# Generate tasks first:  cd src/testsuitebench && uv run testsuitebench --output-dir ../../datasets/testsuitebench
+# Run:                   harbor run -c src/testsuitebench/run_testsuitebench.yaml
+jobs_dir: jobs
+n_attempts: 1
+timeout_multiplier: 1.0
+orchestrator:
+  type: local
+  n_concurrent_trials: 2
+  quiet: false
+environment:
+  type: docker
+  # type: daytona
+  delete: true
+# Default: oracle (submits the upstream reference test suite; expected mutation score 1.0)
+agents:
+  - name: oracle
+# Uncomment to run an agent instead (spec-only test generation):
+# agents:
+#   - name: claude-code
+#     model_name: anthropic/claude-sonnet-4-5
+# agents:
+#   - name: codex
+#     model_name: openai/gpt-5-mini
+datasets:
+  - path: datasets/testsuitebench
