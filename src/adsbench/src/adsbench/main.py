@@ -31,7 +31,7 @@ def main() -> None:
         generated, skipped = AdsBenchAdapter(**vars(parser.parse_args())).run()
     except (OSError, ValueError) as exc:
         parser.error(str(exc))
-    print(f"Generated {generated} tasks, skipped {skipped} existing tasks.")
+    print(f"Generated {generated} tasks, skipped {skipped} identical tasks.")
 
 
 if __name__ == "__main__":

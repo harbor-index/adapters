@@ -13,8 +13,9 @@ from decimal import Decimal
 from pathlib import Path
 from unittest.mock import patch
 
-from adsbench import adapter
 from adsbench.main import main
+
+from adsbench import adapter
 
 
 class AdapterTests(unittest.TestCase):
@@ -143,10 +144,11 @@ class AdapterTests(unittest.TestCase):
         existing = self.output / "adsbench-t07/instruction.md"
         original = existing.read_bytes()
         existing.write_text("edited")
-        self.assertEqual(
-            self.generate(task_ids=["adsbench-t07", "adsbench-t01"]), (1, 1)
-        )
+        with self.assertRaisesRegex(ValueError, "--overwrite"):
+            self.generate(task_ids=["adsbench-t07", "adsbench-t01"])
         self.assertEqual(existing.read_text(), "edited")
+        self.assertFalse((self.output / "adsbench-t01").exists())
+        self.generate(limit=1)
         unrelated = self.output / "adsbench-t01/instruction.md"
         unrelated.write_text("unchanged")
         self.assertEqual(
@@ -154,6 +156,73 @@ class AdapterTests(unittest.TestCase):
         )
         self.assertEqual(existing.read_bytes(), original)
         self.assertEqual(unrelated.read_text(), "unchanged")
+
+    def test_selection_is_transactional(self):
+        self.generate(limit=2)
+        first, second, third = [
+            self.output / n for n in ["adsbench-t01", "adsbench-t02", "adsbench-t03"]
+        ]
+        # A failed installation or a stale second target must leave the first untouched.
+        original = second / "instruction.md"
+        original.write_bytes(b"x" * original.stat().st_size)
+        with self.assertRaisesRegex(ValueError, "--overwrite"):
+            self.generate(limit=3)
+        self.assertFalse(third.exists())
+        self.assertEqual(original.read_bytes()[:1], b"x")
+        (first / "instruction.md").write_text("keep this edit")
+        rename = Path.rename
+
+        def fail_install(path, target):
+            if target == second and not path.parent.name.startswith(".previous-"):
+                raise OSError("injected install failure")
+            return rename(path, target)
+
+        with (
+            patch.object(Path, "rename", fail_install),
+            self.assertRaisesRegex(OSError, "install failure"),
+        ):
+            self.generate(limit=3, overwrite=True)
+        self.assertEqual((first / "instruction.md").read_text(), "keep this edit")
+        self.assertEqual(original.read_bytes()[:1], b"x")
+        self.assertEqual(set(self.output.iterdir()), {first, second})
+
+    def test_incomplete_or_unrelated_directories(self):
+        target = self.output / "adsbench-t01"
+        target.mkdir(parents=True)
+        with self.assertRaisesRegex(ValueError, "differs"):
+            self.generate(limit=1)
+        with self.assertRaisesRegex(ValueError, "non-task"):
+            self.generate(limit=1, overwrite=True)
+        (target / "task.toml").write_text('[task]\nname = "other/project"\n')
+        with self.assertRaisesRegex(ValueError, "different task"):
+            self.generate(limit=1, overwrite=True)
+        target.rename(self.output / "other")
+        with self.assertRaisesRegex(ValueError, "Unexpected task"):
+            self.generate(overwrite=True)
+        self.assertFalse(target.exists())
+        with self.assertRaisesRegex(ValueError, "Duplicate"):
+            self.generate(task_ids=[target.name, target.name])
+
+    def test_reuse_requires_identical_files_and_modes(self):
+        self.generate(limit=1)
+        self.assertEqual(self.generate(limit=1), (0, 1))
+        task = self.output / "adsbench-t01"
+        script = task / "tests/test.sh"
+        script.chmod(0o644)
+        with self.assertRaisesRegex(ValueError, "differs"):
+            self.generate(limit=1)
+        script.chmod(0o755)
+        extra = task / "environment/unexpected.txt"
+        extra.write_text("stale input")
+        with self.assertRaisesRegex(ValueError, "differs"):
+            self.generate(limit=1)
+        self.assertEqual(self.generate(limit=1, overwrite=True), (1, 0))
+        self.assertFalse(extra.exists())
+        # A link to identical bytes is still a different task.
+        saved = script.rename(self.root / "saved")
+        script.symlink_to(saved)
+        with self.assertRaisesRegex(ValueError, "differs"):
+            self.generate(limit=1)
 
     def test_cli_default_output(self):
         args = ["adsbench", "--source-dir", str(self.source), "--limit", "1"]

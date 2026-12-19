@@ -9,6 +9,8 @@ from urllib.request import urlopen
 
 import simplejson as json
 
+from .output import install_tasks
+
 REVISION = "8f932be1c5824300170811299b5b64df7c0cdba3"
 BASE_URL = f"https://raw.githubusercontent.com/parallel-ai-inc/google-ads-ai-agent-benchmark/{REVISION}"
 TASKS = "tasks-v1.3/benchmark-v1.3.json"
@@ -126,6 +128,8 @@ class AdsBenchAdapter:
         tasks = {f"adsbench-{task['id'].lower()}": task for task in bundle["tasks"]}
         selected = list(tasks)
         if self.task_ids is not None:
+            if len(set(self.task_ids)) != len(self.task_ids):
+                raise ValueError("Duplicate task IDs")
             unknown = set(self.task_ids) - tasks.keys()
             if unknown:
                 raise ValueError(f"Unknown task IDs: {', '.join(sorted(unknown))}")
@@ -134,21 +138,14 @@ class AdsBenchAdapter:
 
         grader = read_source(GRADER, self.source_dir)
         self.output_dir.mkdir(parents=True, exist_ok=True)
-        generated = 0
-        for name in selected:
-            target = self.output_dir / name
-            if target.is_symlink() or (target.exists() and not target.is_dir()):
-                raise ValueError(f"Expected a task directory at {target}")
-            if target.exists() and not self.overwrite:
-                continue
-            if target.exists() and not (target / "task.toml").is_file():
-                raise ValueError(f"Refusing to replace a non-task directory: {target}")
-            task = tasks[name]
-            with tempfile.TemporaryDirectory(dir=self.output_dir) as temp:
-                staged = Path(temp) / name
-                render_task(staged, task, gold["answers"][task["id"]], grader)
-                if target.exists():
-                    target.rename(Path(temp) / "previous")
-                staged.rename(target)
-            generated += 1
-        return generated, len(selected) - generated
+        with tempfile.TemporaryDirectory(dir=self.output_dir) as temp:
+            staged = Path(temp)
+            for task_id in selected:
+                task = tasks[task_id]
+                render_task(staged / task_id, task, gold["answers"][task["id"]], grader)
+            return install_tasks(
+                staged,
+                self.output_dir,
+                overwrite=self.overwrite,
+                full_split=self.task_ids is None and self.limit is None,
+            )
