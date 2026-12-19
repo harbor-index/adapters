@@ -1,0 +1,68 @@
+{
+  "completed_at": "2026-12-18T16:24:41+08:00",
+  "adapter_commit": "75023bccc37fce82bfa5f2f2b59aacdd3e5ecca7",
+  "benchmark_commit": "3f7e121301e0ea4565e20d8ee0660e799686c194",
+  "harbor_commit": "96c86af3bc6d7e92f21fc771d21273be4714c8e9",
+  "backend": "Docker on Linux/amd64",
+  "registry_scope": "Temporary loopback registry on the compute host",
+  "image_validation": "Both registry manifests and all layers were validated without registry credentials. Docker pulled each reference by manifest digest. Both image configurations matched the measured runs.",
+  "images": {
+    "solver": {
+      "registry_manifest": "sha256:1afee73a87ebad7392ba25155373dd3981d1e8cb314bcfb5fa7d2c6d935b698c",
+      "config_digest": "sha256:e2a8e21ab8dec3f58e0345e0f5419f89f40c5dd55641b83eeef760c3f4aab67a"
+    },
+    "verifier": {
+      "registry_manifest": "sha256:112ae192423abd49c7c03d872b731a2b169c3b69a2c737ae35178efa2784cb85",
+      "config_digest": "sha256:42b214a1d5e6e57a5a3b7ec017eaf0b0ecb647e4ab7579872c839ed5bacb28ba"
+    }
+  },
+  "inner_solver_archive_sha256": "c7d22d0f757e71329602732d041feaf7406ab8371cea250e4d25ef9c3f976be2",
+  "task": "sudoku",
+  "agent": "oracle",
+  "model": null,
+  "seed": null,
+  "force_build": true,
+  "max_retries": 0,
+  "verifier_environment_mode": "separate",
+  "trial_started_at": "2026-12-18T08:23:30.470342Z",
+  "trial_finished_at": "2026-12-18T08:24:23.817479Z",
+  "reward": 1.0,
+  "trial_exception": null,
+  "instance_verdicts": [
+    {
+      "id": "example",
+      "accepted": true,
+      "reason": "accepted"
+    },
+    {
+      "id": "json:1",
+      "accepted": true,
+      "reason": "accepted"
+    },
+    {
+      "id": "json:2",
+      "accepted": true,
+      "reason": "accepted"
+    },
+    {
+      "id": "json:3",
+      "accepted": true,
+      "reason": "accepted"
+    },
+    {
+      "id": "json:4",
+      "accepted": true,
+      "reason": "accepted"
+    }
+  ],
+  "native_limits": {
+    "execution_timeout": 60,
+    "reference_timeout": 60,
+    "compilation_timeout": 120,
+    "memory_mb": 2048,
+    "cpus": 1
+  },
+  "allocated_cpus": 6,
+  "allocated_memory_gib": 18,
+  "model_cost_usd": 0
+}

@@ -1,0 +1,40 @@
+[
+  {
+    "adapter_name": "dcp-bench-open",
+    "adapter_builders": [
+      "Baojian Zhou (baojian.zh@gmail.com)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "full",
+        "size": 164,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "DCP-Bench-Open v0.3.0, Python/CPMpy, 634 distinct native instances."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "full",
+        "adapted_benchmark_size": 164,
+        "parity_benchmark_size": 12,
+        "parity_sampling_rate": 0.07317073170731707,
+        "registry_benchmark_size": 0,
+        "added_agents": [
+          "None"
+        ],
+        "parity_matching_agents": [
+          "terminus-2@2.0.0+deepseek/deepseek-v4.1-flash-1017"
+        ],
+        "parity_unmatching_agents": [
+          "None"
+        ],
+        "parity_costs": "$0.230307335",
+        "notes": "Full v0.3.0 Python/CPMpy release. Three measured repetitions per workflow on 12 problems and 46 instances. Posted model cost includes smoke. The original integration uses stock Terminus 2 on the native evaluator. Dataset registration is pending."
+      }
+    ]
+  }
+]

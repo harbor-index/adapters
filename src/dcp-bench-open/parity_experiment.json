@@ -1,0 +1,72 @@
+[
+  {
+    "adapter_name": "dcp-bench-open",
+    "agent": "terminus-2@2.0.0",
+    "model": "deepseek/deepseek-v4.1-flash-1017",
+    "date": "2026-12-18",
+    "adapted_benchmark_size": 164,
+    "parity_benchmark_size": 12,
+    "number_of_runs": 3,
+    "original_parity_repo": "https://github.com/baojian/DCP-Bench-Open/tree/73bdb2f789d31cf2dc2c154b5cf32b792c0fd957",
+    "adapter_pr": [
+      "https://github.com/harbor-index/adapters/pull/48"
+    ],
+    "dataset_pr": [
+      "https://github.com/harbor-framework/harbor-datasets/pull/378"
+    ],
+    "parity_pr": [
+      "https://huggingface.co/datasets/harborframework/parity-experiments/discussions/375"
+    ],
+    "notes": "Native v0.3.0 and Harbor 0.27.0 (96c86af3bc6d7e92f21fc771d21273be4714c8e9) used fresh independent sessions, identical public problem inputs, Terminus 2 settings and solver limits. Both request the dated OpenRouter model from DeepInfra FP8 with provider fallbacks off, thinking off, temperature 0.2, 20 turns, 600 seconds and no seed override. Five matched smoke pairs are excluded. Each of three measured passes covers 12 tasks and 46 distinct instances. The primary metric requires every instance of a multi-instance task to pass. Scores are proportions on [0,1]. The single-instance abbots_puzzle pass indicators are [1, 1, 1] (native) and [1, 1, 1] (Harbor). MSE between the two three-run pass rates over the 11 multi-instance problems is 0.050505. The linked benchmark fork contains the original-side runner, 72 per-trial records, six run summaries and the full oracle results in harbor_parity/. The attempt ledger verifies setup on all 72 trials, solver archive loading on all 36 Harbor trials, 71 evaluated programs, and one Harbor agent timeout without a program. The measured run preceded the offline-agent configuration. On the revised public package the Docker oracle subsequently verified 164/164 tasks and 634/634 instances with no trial exceptions or retries. The evidence fork retains the first packaging pass and both previously unscored cases. The official Hugging Face PR links all 94 evidence files in a pinned contributor mirror because the shared dataset exceeded its file-count limit. Verified mirror: https://huggingface.co/datasets/baojian-zh/dcp-bench-open-parity-experiments/tree/6a37b0a62b37125d3ee01ba69994cabb55246307/adapters/dcp-bench-open.",
+    "metrics": [
+      {
+        "benchmark_name": "DCP-Bench-Open v0.3.0 (Python/CPMpy)",
+        "metric": "Strict multi-instance accuracy (11 problems)",
+        "original": "0.81818 ± 0.05249",
+        "original_runs": [
+          0.7272727272727273,
+          0.9090909090909091,
+          0.8181818181818182
+        ],
+        "harbor": "0.84848 ± 0.03030",
+        "harbor_runs": [
+          0.9090909090909091,
+          0.8181818181818182,
+          0.8181818181818182
+        ]
+      },
+      {
+        "benchmark_name": "DCP-Bench-Open v0.3.0 (Python/CPMpy)",
+        "metric": "Embedded-example accuracy (12 problems)",
+        "original": "0.91667 ± 0.04811",
+        "original_runs": [
+          0.8333333333333334,
+          1,
+          0.9166666666666666
+        ],
+        "harbor": "0.94444 ± 0.02778",
+        "harbor_runs": [
+          0.9166666666666666,
+          0.9166666666666666,
+          1
+        ]
+      },
+      {
+        "benchmark_name": "DCP-Bench-Open v0.3.0 (Python/CPMpy)",
+        "metric": "Strict task accuracy (12 problems)",
+        "original": "0.83333 ± 0.04811",
+        "original_runs": [
+          0.75,
+          0.9166666666666666,
+          0.8333333333333334
+        ],
+        "harbor": "0.86111 ± 0.02778",
+        "harbor_runs": [
+          0.9166666666666666,
+          0.8333333333333334,
+          0.8333333333333334
+        ]
+      }
+    ]
+  }
+]
