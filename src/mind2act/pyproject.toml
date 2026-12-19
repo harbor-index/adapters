@@ -1,0 +1,27 @@
+[build-system]
+requires = ["hatchling==1.27.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "harbor-mind2act-adapter"
+version = "0.1.0"
+description = "Public Mind2Act training subset adapter for Harbor"
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [{name = "Jiazhen Huang", email = "huangjiazhen1125@gmail.com"}]
+dependencies = []
+
+[project.scripts]
+mind2act = "mind2act.main:main"
+mind2act-prepare = "mind2act.prepare:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/mind2act"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"NOTICE.md" = "mind2act/NOTICE.md"
+"PROVENANCE.md" = "mind2act/PROVENANCE.md"
+"LICENSE.Apache-2.0" = "mind2act/LICENSE.Apache-2.0"
+
+[tool.hatch.build.targets.sdist]
+include = ["src/mind2act", "README.md", "PROVENANCE.md", "NOTICE.md", "LICENSE.Apache-2.0", "pyproject.toml", "uv.lock", "adapter_metadata.json", "parity_experiment.json", "run_mind2act.yaml", ".gitattributes", ".gitignore"]

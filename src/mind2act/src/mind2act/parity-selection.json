@@ -1,0 +1,35 @@
+{
+  "scope": "Five public training instances for the revised diagnostic comparison",
+  "entries": [
+    {
+      "cell": "PR1/easy",
+      "instance_id": "PR1_easy_episode_0001",
+      "spec_sha256": "97e516728cca733a28349ba1832d92ea14e3cf2e2be896c2c76a1c8041cbb53b",
+      "runtime_spec_sha256": "97e516728cca733a28349ba1832d92ea14e3cf2e2be896c2c76a1c8041cbb53b"
+    },
+    {
+      "cell": "DR2/easy",
+      "instance_id": "FR2_easy_04b22660b7bed93b",
+      "spec_sha256": "79966442c987e5355fdfc847a0b3b5c7c491f209f599b805f906b149c9db4fd9",
+      "runtime_spec_sha256": "79966442c987e5355fdfc847a0b3b5c7c491f209f599b805f906b149c9db4fd9"
+    },
+    {
+      "cell": "DR2/hard",
+      "instance_id": "FR2_hard_1165832d61465a51",
+      "spec_sha256": "20fd0e52dda569e2d7471002bff9c0372cb202fcf9b60783267e0e41c6356a91",
+      "runtime_spec_sha256": "20fd0e52dda569e2d7471002bff9c0372cb202fcf9b60783267e0e41c6356a91"
+    },
+    {
+      "cell": "E2/easy",
+      "instance_id": "e2-arithmetic-easy-2003-d7bbc2e33a13",
+      "spec_sha256": "865c6ccdf27e4263074768b6fe23485d523e52decf0ace9a6ba6e1bb6c2db553",
+      "runtime_spec_sha256": "865c6ccdf27e4263074768b6fe23485d523e52decf0ace9a6ba6e1bb6c2db553"
+    },
+    {
+      "cell": "PR2/medium",
+      "instance_id": "PR2_medium_episode_0006",
+      "spec_sha256": "48d7a89468ec589713615e43ced72405aba347e126861b63575e3157f9f92976",
+      "runtime_spec_sha256": "48d7a89468ec589713615e43ced72405aba347e126861b63575e3157f9f92976"
+    }
+  ]
+}

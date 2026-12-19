@@ -1,0 +1,40 @@
+[
+  {
+    "adapter_name": "mind2act",
+    "adapter_builders": [
+      "Jiazhen Huang (huangjiazhen1125@gmail.com)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "public-train-selected90",
+        "size": 90,
+        "harness": "agent",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "One public training instance per task and difficulty. Omits 1,710 other training instances and all 900 validation instances. Standalone Mind2Act device interface."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "public-train-selected90",
+        "adapted_benchmark_size": 90,
+        "parity_benchmark_size": 5,
+        "parity_sampling_rate": 0.05555555555555555,
+        "registry_benchmark_size": 0,
+        "added_agents": [
+          "None"
+        ],
+        "parity_matching_agents": [
+          "claude-code@2.1.332+deepseek-v4.1-flash"
+        ],
+        "parity_unmatching_agents": [
+          "None"
+        ],
+        "parity_costs": "$4.01",
+        "notes": "Five public training instances with six retrospective paired repetitions and overlapping observed score ranges. Reported usage covers ten checks, 60 scored sessions and two attempts without outcomes. Registry publication is pending."
+      }
+    ]
+  }
+]

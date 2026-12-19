@@ -1,0 +1,1 @@
+FROM {{CLIENT_IMAGE}}

@@ -1,0 +1,46 @@
+[
+  {
+    "adapter_name": "mind2act",
+    "agent": "claude-code@2.1.332",
+    "model": "deepseek-v4.1-flash",
+    "date": "2026-12-17",
+    "adapted_benchmark_size": 90,
+    "parity_benchmark_size": 5,
+    "number_of_runs": 6,
+    "notes": "Scenario 2. Five public training instances selected retrospectively after reviewing outcomes and runner gaps. CP is absent. Use the first six valid pairs per instance in source order across five batches, matching the requested model and settings. Exclude ten checks. E2/easy includes batch 4 round 1 (0/0) after one standalone timeout without an outcome. The other unscored attempt was a PR2/medium standalone check. Reference cost includes reported usage on both attempts. Six sessions had one incomplete request each (batch-1-r2-dr2-easy-original-a01, batch-4-m4r1-dr2-hard-original-a01, batch-4-m4r1-dr2-hard-harbor-a01, batch-4-m4r1-e2-easy-harbor-a01, batch-5-m5r1-dr2-easy-harbor-a01, batch-5-m5r3-dr2-easy-harbor-a01). The DR2/hard job spanned 1,822.758 s, including a 1,753.634 s CLI session. All 70 valid sessions used the same requested service. Response suffix counts for 261017/260910/261214 were 22/5/3 standalone and 23/4/3 Harbor in scored sessions, plus five checks on 261017 per side. The returned model suffixes matched in 29 of 30 scored pairs. In E2/easy repetition 4 (batch 4, round 1), the standalone retry started 20,158.578 seconds (about 5 h 36 min) after the Harbor run and returned deepseek-v4-1-flash-260910, while Harbor returned deepseek-v4-1-flash-261017. Both scored zero, leaving the aggregate means and SEMs unchanged. Repetitions 1–3 gave 36.91 ± 12.12 vs 22.33 ± 6.61. Repetitions 4–6 gave 4.69 ± 1.82 vs 13.68 ± 6.32. Six-run raw ranges overlap at 2.85–30.65. SEM intervals overlap at 13.48–22.53. Model sessions predate simulator execution telemetry. On r2, two DR3/medium nop and one DR3/hard oracle health-check failures produced no outcome and were retried. On `r3`, one DR3/easy replay and two no-action starts (DR3/easy and DR3/hard) failed the health check without collected outcomes. The retries used staggered starts and each yielded one valid result. Results apply to the device SDK interface only.",
+    "original_parity_repo": "https://github.com/walawalagoose/Mind2Act_World/tree/6f6fe0f797790730842ee04d79b7120ae9721148/harbor-reference",
+    "adapter_pr": [
+      "https://github.com/harbor-index/adapters/pull/95"
+    ],
+    "dataset_pr": [
+      "https://github.com/harbor-framework/harbor-datasets/pull/379"
+    ],
+    "parity_pr": [
+      "https://huggingface.co/datasets/harborframework/parity-experiments/discussions/374"
+    ],
+    "metrics": [
+      {
+        "benchmark_name": "Mind2Act World",
+        "metric": "Mean official score (0-100)",
+        "original": "20.80307 ± 9.05314",
+        "original_runs": [
+          24.200002897365543,
+          25.4,
+          61.144844609529045,
+          2.8500000558793546,
+          2.8925468540029278,
+          8.331045726082902
+        ],
+        "harbor": "18.00485 ± 4.52210",
+        "harbor_runs": [
+          27.059409748597595,
+          30.647242101759065,
+          9.271387784562327,
+          1.0510549361912822,
+          20.000002897365544,
+          20.000002897365544
+        ]
+      }
+    ]
+  }
+]

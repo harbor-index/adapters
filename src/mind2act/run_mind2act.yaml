@@ -1,0 +1,15 @@
+# From the adapter directory, after generating the oracle-only overlay in the README.
+schema_version: 2
+datasets:
+  - path: datasets/mind2act
+agents:
+  - name: oracle
+environment:
+  type: docker
+  delete: true
+  extra_docker_compose:
+    - host-oracle.yaml
+n_concurrent_trials: 1
+n_samples: 1
+retry:
+  max_retries: 0
