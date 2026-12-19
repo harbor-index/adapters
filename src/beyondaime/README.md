@@ -42,28 +42,36 @@ beyondaime-001/
 
 ## Run Evaluation / Harness
 
-The proposed registry name is `bytedance-seed/beyondaime`. Once published, use
-`harbor run -d bytedance-seed/beyondaime -a oracle`.
+After publication, the proposed registry command for a model evaluation is
+`harbor run -d bytedance-seed/beyondaime -a terminus-2 -m "$MODEL"`.
+Set `MODEL` to a provider and model ID and configure the provider credentials.
+For a local evaluation, generate the split below and replace
+`-d bytedance-seed/beyondaime` with `-p datasets/beyondaime`.
 
-For local verification, start Docker and run from the adapters repository root.
-Use a new dataset directory so previous generations cannot enter either job.
+**Check the adapter without a model.** Start Docker and run these controls
+from the repository root in a fresh directory. The oracle writes the published
+answer. The nop agent submits nothing. Both exercise the same verifier.
 
 ```bash
 mkdir -p datasets
 root=$(mktemp -d "$PWD/datasets/check-XXXXXXXX")
-(cd src/beyondaime && uv run --locked beyondaime --output-dir "$root/beyondaime")
-harbor run -p "$root/beyondaime" -a oracle -n 5
-harbor run -p "$root/beyondaime" -a nop -n 5
+(cd src/beyondaime && uv run --locked beyondaime --output-dir "$root/source/beyondaime")
+uv run --python 3.12 src/beyondaime/tests/roundtrip.py "$root/source/beyondaime" "$root/beyondaime"
+harbor run -p "$root/beyondaime" -a oracle -n 5 --jobs-dir "$root/jobs" --job-name oracle
+harbor run -p "$root/beyondaime" -a nop -n 5 --jobs-dir "$root/jobs" --job-name nop
+python3 src/beyondaime/tests/check_artifacts.py "$root/jobs/oracle" --compare-with "$root/jobs/nop"
 ```
 
-The oracle writes the released answer. The nop agent submits nothing. Check for
-100 distinct tasks, 100 rewards, zero exceptions and matching task digests in
-the two job lock files. Each oracle reward should be 1 and each nop reward 0.
+The [archive check](tests/roundtrip.py) uses Harbor 0.30.0 to package and
+extract each task locally. It checks task hashes and flags conflicting Docker
+build inputs with the same path, size and permissions after timestamp normalization.
+Harbor uploads the tests to a fresh verifier at runtime, keeping the answers
+out of the image. Nothing is published.
 
-On December 19, 2026, Harbor 0.30.0 on macOS arm64 recorded 100 oracle rewards
-of 1 and 100 nop rewards of 0 in Docker. All 100 task digests matched across
-the two runs. Every oracle answer transferred successfully. Neither run had
-exceptions, retries or cancellations.
+Expect 100 distinct tasks with matching digests, 100 oracle rewards of 1 and
+100 nop rewards of 0. On December 19, 2026, both Docker controls produced
+these results on macOS arm64 with Harbor 0.30.0. All oracle answers transferred
+successfully. Neither run had exceptions, retries or cancellations.
 
 ## Usage: Create Task Directories
 
@@ -76,20 +84,26 @@ uv run --locked beyondaime --output-dir ../../datasets/beyondaime
 ```
 
 For an offline conversion, supply a local copy of the same `data/test.parquet`.
-Use a separate output directory for subsets so that previous tasks cannot enter a run.
 
 ```bash
 uv run --locked beyondaime --source /path/to/test.parquet \
   --task-ids beyondaime-001 beyondaime-042 --output-dir ../../tmp/beyondaime-subset
 ```
 
-Without `--output-dir`, the CLI writes to `datasets/beyondaime` relative to the
-current working directory. The full-split command sets the repository-level path.
-The generator applies `--limit N` after filtering in source order. Existing task
-directories are skipped by default. Use `--overwrite` to replace selected task
-directories including their contents. The convenience config
-`harbor run -c src/beyondaime/run_beyondaime.yaml` evaluates everything in
-`datasets/beyondaime` from the repository root.
+The default output is `datasets/beyondaime` relative to the current directory.
+The full-split command explicitly targets the repository root. Use distinct full task IDs
+such as `beyondaime-001`. The generator filters in source order before applying
+`--limit`.
+
+Rerunning the command skips identical tasks. If a task differs, generation stops
+before installing any changes. Use a fresh directory to keep edits, or pass
+`--overwrite` to replace only the selected tasks. If installation fails, the
+generator restores the previous tasks. A full conversion also rejects unexpected
+task directories. Always use a separate destination for a subset.
+
+From the repository root, `harbor run -c src/beyondaime/run_beyondaime.yaml`
+runs the oracle on everything in `datasets/beyondaime`. Run the full conversion
+first so it can catch stale files.
 
 ## Comparison with Original Benchmark (Parity)
 
@@ -125,19 +139,22 @@ After the team agrees on the protocol, check 5–10 tasks on each side, then
 one full run per side before scaling to three. Record each run's accuracy,
 the mean and sample standard error, and whether the run ranges overlap.
 
-Before reporting a Harbor parity score, check every answer transfer from the
-repository root. Set `JOB_DIR` to the completed job directory for each pilot
-and full run.
+**Audit each Harbor pass.** From the repository root, set `JOB_DIR` to a
+completed single-sample job. The default is the full split. For a pilot, append
+`--task-ids` and the exact IDs. Use `--compare-with` to check the same IDs and
+task digests against another job.
 
 ```bash
 python3 src/beyondaime/tests/check_artifacts.py "$JOB_DIR"
 ```
 
-The check requires one `status: "ok"` entry and a local answer file per trial.
-A missing submission and a failed download can both leave the verifier with
-no file. Investigate flagged trials before accepting a run. Keep genuine
-non-submissions as zeros and repeat a run affected by transfer failures.
-The nop control deliberately omits the answer, so it should fail this check.
+The checker matches each result to its lock and reward file. It flags retries,
+cancellations, unexplained errors and missing transfers. A solver timeout can
+still have a valid reward. Inspect the trial log for every missing answer.
+Only use `--confirmed-missing` with IDs independently confirmed to have made
+no submission. These keep their zero. Record transfer failures separately
+and rerun affected comparisons. The nop control intentionally fails the default
+transfer check.
 
 ## Notes & Caveats
 

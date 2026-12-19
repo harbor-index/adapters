@@ -10,7 +10,6 @@ from pathlib import Path
 from urllib.request import urlopen
 
 import pyarrow.parquet as pq
-
 from beyondaime.adapter import SOURCE, BeyondAIMEAdapter
 
 
