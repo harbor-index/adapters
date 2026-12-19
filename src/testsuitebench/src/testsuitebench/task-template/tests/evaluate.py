@@ -16,13 +16,20 @@ information for a later run:
   the grader holds open (``Vault``). The grader is not dumpable and runs the
   suite without CAP_SYS_PTRACE, CAP_DAC_READ_SEARCH or CAP_SYS_ADMIN, so the
   suite cannot reach that file or the grader's memory through /proc. The baked
-  copies, the downloads and /tests are deleted before the first run, and
-  per-run logs stay in memory until grading ends.
+  copies, the downloads and /tests are deleted before the first run. Per-run
+  logs stay in memory, and everything the grader prints is held in another
+  unnamed file (``HeldOutput``), until grading ends: Harbor writes the grader's
+  output to /logs/verifier, where a run could read it (or watch it grow) to
+  learn whether it grades the reference or a mutant.
 * After every run, everything the run created outside the workspace and the
   home directory is deleted and directory timestamps are restored
-  (``FsGuard``). A file that existed before grading cannot be put back if a
-  run changes it, so such a change (including to the grader's own log) stops
-  grading with no reward.
+  (``FsGuard``). Small files under /etc, /var, /tmp, /run and the top of
+  $CARGO_HOME are backed up before the first run and put back if a run
+  changes or deletes them; an empty file may be touched as long as it stays
+  empty (lock files). Any other change to something that existed before
+  grading cannot be undone and stops grading with no reward. Suite processes
+  are the OOM killer's first choice, so memory-hungry tests die before the
+  grader does.
 
 Scoring follows ``TestSuiteEvaluationResult`` exactly:
 
@@ -58,7 +65,7 @@ import urllib.request
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import BinaryIO
+from typing import BinaryIO, NamedTuple
 
 from junitparser import Error, Failure, JUnitXml, Skipped
 
@@ -92,9 +99,8 @@ LOG_LINES: list[str] = []
 
 
 def log(message: str, *, live: bool = True) -> None:
-    """Record a log line. Harbor streams stdout into /logs/verifier, which the
-    suite can read, so lines with run results (test counts, timings) pass
-    live=False and are printed only after grading ends."""
+    """Record a log line. Printed lines go to HeldOutput during grading;
+    live=False lines (run results) appear only in the full log at the end."""
     line = f"[{time.strftime('%H:%M:%S')}] {message}"
     LOG_LINES.append(line)
     if live:
@@ -238,16 +244,19 @@ class Vault:
     def add_gzip(self, key: str, blob: Path, sha256: str) -> None:
         self._store(key, lambda out: unpack_mutant(key, blob, sha256, out))
 
-    def extract(self, key: str, target: Path) -> None:
+    def write_to(self, key: str, out: BinaryIO) -> None:
         start, remaining = self.index[key]
         self.file.seek(start)
+        while remaining:
+            chunk = self.file.read(min(1024 * 1024, remaining))
+            if not chunk:
+                raise InfraError(f"vault entry {key} is truncated")
+            out.write(chunk)
+            remaining -= len(chunk)
+
+    def extract(self, key: str, target: Path) -> None:
         with target.open("wb") as out:
-            while remaining:
-                chunk = self.file.read(min(1024 * 1024, remaining))
-                if not chunk:
-                    raise InfraError(f"vault entry {key} is truncated")
-                out.write(chunk)
-                remaining -= len(chunk)
+            self.write_to(key, out)
         target.chmod(0o755)
 
 
@@ -561,62 +570,138 @@ def capabilities_to_drop() -> list[int]:
     return [cap for cap in DROPPED_CAPS if bounding >> cap & 1]
 
 
-def drop_capabilities(caps: list[int]):
-    """preexec_fn for the suite: remove caps from its bounding set before exec
-    (root's capabilities after exec are limited to the bounding set)."""
-    def drop() -> None:
+def suite_preexec(caps: list[int]):
+    """preexec_fn for the suite: make it the OOM killer's first choice (raising
+    oom_score_adj needs no privilege; children inherit it), then remove caps
+    from its bounding set before exec (root's capabilities after exec are
+    limited to the bounding set)."""
+    def setup() -> None:
+        try:
+            with open("/proc/self/oom_score_adj", "w") as handle:
+                handle.write("1000")
+        except OSError:
+            pass
         for cap in caps:
             if prctl(PR_CAPBSET_DROP, cap):
                 os._exit(125)
-    return drop
+    return setup
 
 
-def grader_output_digest() -> list[str]:
-    """Hash the files behind the grader's stdout and stderr (Harbor redirects
-    both to /logs/verifier/test-stdout.txt, which a root suite could write)."""
-    sys.stdout.flush()
-    sys.stderr.flush()
-    digests = []
-    for fd in (1, 2):
-        try:
-            if not stat.S_ISREG(os.fstat(fd).st_mode):
-                continue
-            with open(f"/proc/self/fd/{fd}", "rb") as handle:
-                digests.append(hashlib.sha256(handle.read()).hexdigest())
-        except OSError:
-            continue
-    return digests
+class HeldOutput:
+    """Send everything the grader writes to stdout and stderr into an unnamed
+    file until ``release``. Harbor redirects both into
+    /logs/verifier/test-stdout.txt, which a root suite can read: its progress
+    lines, or just its growing size, would tell a run how many runs came
+    before it and so whether it grades the reference or a mutant."""
+
+    def __init__(self, directory: Path):
+        directory.mkdir(parents=True, exist_ok=True)
+        sys.stdout.flush()
+        sys.stderr.flush()
+        self.saved = (os.dup(1), os.dup(2))  # not inherited by child processes
+        self.buffer = tempfile.TemporaryFile(dir=directory)
+        # Helper commands the grader runs (cp, ipcrm) write here too; the
+        # suite gets its own pipes.
+        os.dup2(self.buffer.fileno(), 1)
+        os.dup2(self.buffer.fileno(), 2)
+
+    def release(self) -> None:
+        sys.stdout.flush()
+        sys.stderr.flush()
+        os.dup2(self.saved[0], 1)
+        os.dup2(self.saved[1], 2)
+        self.buffer.seek(0)
+        while chunk := self.buffer.read(1024 * 1024):
+            view = memoryview(chunk)
+            while view:
+                view = view[os.write(1, view):]
+
+
+class Entry(NamedTuple):
+    dev: int
+    ino: int
+    mode: int
+    uid: int
+    gid: int
+    size: int
+    mtime: int
+    ctime: int
+    rdev: int
+
+    @classmethod
+    def of(cls, st: os.stat_result) -> "Entry":
+        return cls(st.st_dev, st.st_ino, st.st_mode, st.st_uid, st.st_gid, st.st_size,
+                   st.st_mtime_ns, st.st_ctime_ns, st.st_rdev)
+
+    def same_object(self, other: "Entry") -> bool:
+        return self[:5] == other[:5]
+
+
+BACKUP_TREES = ("/etc", "/var", "/tmp", "/run")
+BACKUP_MAX_FILE = 1024 * 1024
+BACKUP_BUDGET = 256 * 1024 * 1024
 
 
 class FsGuard:
     """Undo what a run did to the filesystem outside the paths in ``skip``.
 
-    ``snapshot`` records every entry (lstat) before the first run. After each
-    run, entries that are new are deleted and directories get their mtime back.
-    A pre-existing entry that is gone, replaced (new inode), re-owned or
-    re-moded, or a non-directory whose ctime moved (content, metadata or link
-    count changed), cannot be restored and raises IsolationError. File access
-    times are not restored: resetting them would copy every file the run read
-    out of the image's lower layers.
+    ``snapshot`` records every entry (lstat) before the first run, and small
+    files under ``backup_trees`` and the top level of ``backup_dirs`` are
+    copied into ``vault``. After each run:
+
+    * entries that are new are deleted;
+    * backed-up entries that were changed, replaced or deleted are put back
+      (directories under ``backup_trees`` are recreated, symlinks re-pointed,
+      files rewritten);
+    * an empty file that is still empty is accepted (lock files);
+    * directories get their mtime back.
+
+    Any other change to an entry that existed before (content, owner, mode,
+    inode, deletion) cannot be undone and raises IsolationError. Access times
+    and ctimes are not restored: resetting atimes would copy every file the run
+    read out of the image's lower layers, and ctimes cannot be set.
     """
 
-    def __init__(self, root: str = "/", skip: set[str] = frozenset()):
+    def __init__(self, root: str = "/", skip: set[str] = frozenset(), *, vault: Vault | None = None,
+                 backup_trees: tuple[str, ...] = (), backup_dirs: tuple[str, ...] = (),
+                 max_file: int = BACKUP_MAX_FILE, budget: int = BACKUP_BUDGET):
         self.root = root
         self.skip = set(skip)
-        # The grader's own log changes between runs; it is checked by content.
-        self.own_output = set()
-        for fd in (1, 2):
+        self.vault = vault
+        self.trees = tuple(t.rstrip("/") for t in backup_trees)
+        self.dirs = {d.rstrip("/") for d in backup_dirs}
+        self.snapshot = self.scan()
+        self.files: dict[str, str] = {}  # path -> vault key
+        self.links: dict[str, str] = {}  # path -> link target
+        used = 0
+        for path in sorted(self.snapshot):
+            entry = self.snapshot[path]
+            if not self.backed_up_area(path):
+                continue
             try:
-                st = os.fstat(fd)
+                if stat.S_ISLNK(entry.mode):
+                    self.links[path] = os.readlink(path)
+                elif stat.S_ISREG(entry.mode) and vault is not None and entry.size <= max_file \
+                        and used + entry.size <= budget:
+                    vault.add_file(f"fs:{path}", Path(path))
+                    self.files[path] = f"fs:{path}"
+                    used += entry.size
             except OSError:
                 continue
-            if stat.S_ISREG(st.st_mode):
-                self.own_output.add((st.st_dev, st.st_ino))
-        self.snapshot = self.scan()
-        self.output_digest: list[str] = []
 
-    def scan(self) -> dict[str, os.stat_result]:
-        found: dict[str, os.stat_result] = {}
+    def in_tree(self, path: str) -> bool:
+        return any(path.startswith(t + "/") for t in self.trees)
+
+    def backed_up_area(self, path: str) -> bool:
+        return self.in_tree(path) or os.path.dirname(path) in self.dirs
+
+    def restorable(self, path: str, entry: Entry) -> bool:
+        if stat.S_ISDIR(entry.mode):
+            return self.in_tree(path)
+        return path in self.files or path in self.links
+
+    def scan(self) -> dict[str, Entry]:
+        found: dict[str, Entry] = {}
         stack = [self.root]
         while stack:
             try:
@@ -624,21 +709,47 @@ class FsGuard:
             except OSError:
                 continue
             with entries:
-                for entry in entries:
-                    if entry.path in self.skip:
+                for item in entries:
+                    if item.path in self.skip:
                         continue
                     try:
-                        st = entry.stat(follow_symlinks=False)
+                        entry = Entry.of(item.stat(follow_symlinks=False))
                     except OSError:
                         continue
-                    found[entry.path] = st
-                    if stat.S_ISDIR(st.st_mode):
-                        stack.append(entry.path)
+                    found[item.path] = entry
+                    if stat.S_ISDIR(entry.mode):
+                        stack.append(item.path)
         return found
 
-    def mark(self) -> None:
-        """Call right before a run starts."""
-        self.output_digest = grader_output_digest()
+    def _put_back(self, path: str, old: Entry) -> None:
+        """Recreate ``path`` as it was in the snapshot (contents of directories
+        are handled by the caller, parents first)."""
+        try:
+            st = os.lstat(path)
+        except FileNotFoundError:
+            st = None
+        if st is not None:
+            keep = stat.S_ISREG(old.mode) and stat.S_ISREG(st.st_mode) or \
+                stat.S_ISDIR(old.mode) and stat.S_ISDIR(st.st_mode)
+            if not keep:
+                if stat.S_ISDIR(st.st_mode):
+                    shutil.rmtree(path)
+                else:
+                    os.unlink(path)
+        if stat.S_ISDIR(old.mode):
+            os.makedirs(path, exist_ok=True)
+        elif stat.S_ISLNK(old.mode):
+            os.symlink(self.links[path], path)
+        else:
+            fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC | os.O_NOFOLLOW, 0o600)
+            with os.fdopen(fd, "wb") as out:
+                self.vault.write_to(self.files[path], out)
+        os.lchown(path, old.uid, old.gid)
+        if not stat.S_ISLNK(old.mode):
+            os.chmod(path, stat.S_IMODE(old.mode))
+            os.utime(path, ns=(old.mtime, old.mtime))
+        else:
+            os.utime(path, ns=(old.mtime, old.mtime), follow_symlinks=False)
 
     def restore(self) -> None:
         """Call right after a run's processes are gone."""
@@ -647,11 +758,10 @@ class FsGuard:
         removed: set[str] = set()
         touched_dirs: set[str] = set()
         for path in sorted(p for p in current if p not in self.snapshot):
-            parent = os.path.dirname(path)
             if any(a in removed for a in self._ancestors(path)):
                 continue
             try:
-                if stat.S_ISDIR(current[path].st_mode):
+                if stat.S_ISDIR(current[path].mode):
                     shutil.rmtree(path)
                 else:
                     os.unlink(path)
@@ -660,34 +770,46 @@ class FsGuard:
             except OSError as exc:
                 problems.append(f"cannot remove {path}: {exc}")
             removed.add(path)
-            touched_dirs.add(parent)
-        for path, old in self.snapshot.items():
+            touched_dirs.add(os.path.dirname(path))
+        for path in sorted(self.snapshot):
+            old = self.snapshot[path]
             cur = current.get(path)
-            if cur is None:
-                problems.append(f"deleted {path}")
-                continue
-            if (cur.st_dev, cur.st_ino, cur.st_mode, cur.st_uid, cur.st_gid) != \
-                    (old.st_dev, old.st_ino, old.st_mode, old.st_uid, old.st_gid):
-                problems.append(f"replaced or re-owned/re-moded {path}")
-            elif stat.S_ISDIR(old.st_mode):
-                if path in touched_dirs or cur.st_mtime_ns != old.st_mtime_ns:
-                    touched_dirs.add(path)
-            elif stat.S_ISREG(old.st_mode) or stat.S_ISLNK(old.st_mode):
-                if (old.st_dev, old.st_ino) not in self.own_output and cur.st_ctime_ns != old.st_ctime_ns:
-                    problems.append(f"modified {path}")
-            elif cur.st_rdev != old.st_rdev:
-                problems.append(f"changed device {path}")
-        for path in touched_dirs:
-            old = self.snapshot.get(path)
-            if old is None or not stat.S_ISDIR(old.st_mode):
+            if cur is not None and cur.same_object(old):
+                if stat.S_ISDIR(old.mode):
+                    if cur.mtime != old.mtime:
+                        touched_dirs.add(path)
+                    continue
+                if cur.ctime == old.ctime or (stat.S_ISREG(old.mode) and old.size == 0 and cur.size == 0):
+                    if cur.mtime != old.mtime:
+                        try:
+                            os.utime(path, ns=(os.lstat(path).st_atime_ns, old.mtime), follow_symlinks=False)
+                        except OSError as exc:
+                            problems.append(f"cannot restore the mtime of {path}: {exc}")
+                    continue
+                if not (stat.S_ISREG(old.mode) or stat.S_ISLNK(old.mode)):
+                    if cur.rdev != old.rdev:
+                        problems.append(f"changed device {path}")
+                    continue
+            if not self.restorable(path, old):
+                problems.append(f"deleted {path}" if cur is None else
+                                f"modified {path}" if cur.same_object(old) else
+                                f"replaced or re-owned/re-moded {path}")
                 continue
             try:
-                atime = os.lstat(path).st_atime_ns
-                os.utime(path, ns=(atime, old.st_mtime_ns), follow_symlinks=False)
+                self._put_back(path, old)
+                self.snapshot[path] = Entry.of(os.lstat(path))
+            except OSError as exc:
+                problems.append(f"cannot put back {path}: {exc}")
+                continue
+            touched_dirs.add(os.path.dirname(path))
+        for path in touched_dirs:
+            old = self.snapshot.get(path)
+            if old is None or not stat.S_ISDIR(old.mode):
+                continue
+            try:
+                os.utime(path, ns=(os.lstat(path).st_atime_ns, old.mtime), follow_symlinks=False)
             except OSError as exc:
                 problems.append(f"cannot restore the mtime of {path}: {exc}")
-        if self.output_digest and grader_output_digest() != self.output_digest:
-            problems.append("wrote to the grader's log")
         if problems:
             shown = "; ".join(problems[:20]) + (f"; and {len(problems) - 20} more" if len(problems) > 20 else "")
             raise IsolationError(f"the run changed files that existed before grading: {shown}")
@@ -719,7 +841,9 @@ class Runner:
         shutil.copy2(WATCHDOG, Path(purelib) / "pytest_watchdog.py")
         self.drop_caps = capabilities_to_drop()
         hide_grader_files()
-        self.guard = FsGuard("/", {"/proc", "/sys", "/dev/pts", str(WORKSPACE), str(HOME)})
+        cargo_home = os.environ.get("CARGO_HOME") or "/usr/local/cargo"
+        self.guard = FsGuard("/", {"/proc", "/sys", "/dev/pts", str(WORKSPACE), str(HOME)},
+                             vault=vault, backup_trees=BACKUP_TREES, backup_dirs=(cargo_home,))
 
     def prepare_workspace(self, key: str) -> None:
         kill_strays()
@@ -787,12 +911,11 @@ class Runner:
             if cpu_limit and shutil.which("taskset"):
                 cpus = ",".join(str(c) for c in sorted(os.sched_getaffinity(0))[:cpu_limit])
                 command = ["taskset", "-c", cpus, *command]
-            self.guard.mark()
             try:
                 proc = subprocess.Popen(
                     command, cwd=WORKSPACE, env=env, stdin=subprocess.DEVNULL,
                     stdout=subprocess.PIPE, stderr=subprocess.STDOUT, start_new_session=True,
-                    preexec_fn=drop_capabilities(self.drop_caps) if self.drop_caps else None,
+                    preexec_fn=suite_preexec(self.drop_caps),
                 )
             except OSError as exc:
                 raise InfraError(f"starting run.sh for {binary_id} failed: {exc}") from exc
@@ -968,7 +1091,6 @@ def write_outputs(summary: dict, details: dict) -> None:
 
 
 def main() -> int:
-    make_undumpable()  # before any secret is in memory or open
     meta = json.loads((TESTS_DIR / "task_meta.json").read_text())
     LOG_DIR.mkdir(parents=True, exist_ok=True)
     STATE.mkdir(parents=True, exist_ok=True)
@@ -1083,8 +1205,11 @@ if __name__ == "__main__":
     if sys.argv[1:] == ["--prefetch"]:
         prefetch(json.loads((TESTS_DIR / "task_meta.json").read_text()))
         sys.exit(0)
+    make_undumpable()  # before any secret is in memory or open
+    held = HeldOutput(STATE)
+    code = 1
     try:
-        sys.exit(main())
+        code = main()
     except Exception:
         # Infrastructure failure (e.g. an asset download): write diagnostics but
         # no reward, so Harbor records a verifier error instead of a 0 score.
@@ -1093,4 +1218,6 @@ if __name__ == "__main__":
         flush_log()
         LOG_DIR.mkdir(parents=True, exist_ok=True)
         (LOG_DIR / "testsuitebench_eval.log").write_text("\n".join(LOG_LINES) + "\n")
-        sys.exit(1)
+    finally:
+        held.release()
+    sys.exit(code)

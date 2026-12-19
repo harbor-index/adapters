@@ -1,6 +1,7 @@
 """Unit tests for the verifier's port of TestSuiteBench scoring."""
 
 import importlib.util
+import shutil
 import sys
 from pathlib import Path
 
@@ -223,6 +224,73 @@ def test_fs_guard_cleans_new_entries_and_rejects_changes(tmp_path):
     (root / "etc" / "gone").unlink()
     with pytest.raises(ev.IsolationError, match="deleted .*gone"):
         guard.restore()
+
+
+def test_fs_guard_puts_back_backed_up_files_and_allows_lock_files(tmp_path):
+    import os
+    import time
+
+    root = tmp_path / "root"
+    var, cargo, usr = root / "var", root / "cargo", root / "usr"
+    for d in (var / "lib" / "state", cargo / "registry", usr):
+        d.mkdir(parents=True)
+    (var / "lib" / "state" / "db").write_text("original")
+    (var / "lib" / "state" / "link").symlink_to("db")
+    (var / "lock").write_text("")
+    (cargo / ".global-cache").write_text("sqlite")
+    (cargo / "registry" / "index").write_text("big")  # below the top level: not backed up
+    (usr / "lock").write_text("")
+    (usr / "data").write_text("x")
+    db_mtime = (var / "lib" / "state" / "db").stat().st_mtime_ns
+    state_mtime = (var / "lib" / "state").stat().st_mtime_ns
+    guard = ev.FsGuard(str(root), vault=ev.Vault(tmp_path / "vault"),
+                       backup_trees=(str(var),), backup_dirs=(str(cargo),))
+    time.sleep(0.02)
+
+    (var / "lib" / "state" / "db").write_text("note for a later run")
+    (cargo / ".global-cache").write_text("updated")
+    (var / "lock").write_text("")  # truncated again: ctime moves, still empty
+    os.utime(usr / "lock")
+    guard.restore()
+    assert (var / "lib" / "state" / "db").read_text() == "original"
+    assert (var / "lib" / "state" / "db").stat().st_mtime_ns == db_mtime
+    assert (cargo / ".global-cache").read_text() == "sqlite"
+
+    shutil.rmtree(var / "lib")  # `rm -rf` of a whole backed-up tree
+    guard.restore()
+    assert (var / "lib" / "state" / "db").read_text() == "original"
+    assert os.readlink(var / "lib" / "state" / "link") == "db"
+    assert (var / "lib" / "state").stat().st_mtime_ns == state_mtime
+
+    (usr / "lock").write_text("not empty any more")
+    with pytest.raises(ev.IsolationError, match="modified .*usr/lock"):
+        guard.restore()
+    (usr / "lock").write_text("")
+    (cargo / "registry" / "index").write_text("changed")
+    with pytest.raises(ev.IsolationError, match="modified .*registry/index"):
+        guard.restore()
+
+
+def test_held_output_hides_grader_output_until_release(tmp_path):
+    import os
+    import subprocess
+
+    script = f"""
+import importlib.util, os, sys
+spec = importlib.util.spec_from_file_location("ev", {str(EVALUATE)!r})
+ev = importlib.util.module_from_spec(spec); sys.modules["ev"] = ev; spec.loader.exec_module(ev)
+held = ev.HeldOutput(ev.Path({str(tmp_path / "state")!r}))
+print("running mutant 1/3", flush=True)
+size = os.path.getsize({str(tmp_path / "out.txt")!r})
+held.release()
+print("visible size during grading:", size)
+"""
+    with open(tmp_path / "out.txt", "wb") as out:
+        subprocess.run([sys.executable, "-c", script], stdout=out, stderr=subprocess.STDOUT, check=True)
+    text = (tmp_path / "out.txt").read_text()
+    assert "visible size during grading: 0" in text
+    assert text.index("running mutant 1/3") < text.index("visible size")
+    assert os.listdir(tmp_path / "state") == []  # the buffer has no name
 
 
 def test_infrastructure_errors_propagate_but_suite_errors_score(monkeypatch, tmp_path):
