@@ -46,11 +46,12 @@ ENV IS_SANDBOX=1
 
 # Spec-only staging (upstream reference_isolation.solve_workspace_setup with
 # mode="spec-only"): remove every reference artifact and the cleanroom
-# workspace, then stage only the final specification.
+# workspace, then stage the task's specification directory (spec.md and any
+# fixtures it references), as upstream's --spec-dir staging does.
 RUN rm -rf /workspace/executable /workspace/executable_cov /workspace/executable_nocov \
       /workspace/_inject_exe /workspace/.git /workspace/programbench_reference_executable* \
       /tmp/programbench_cleanroom /tmp/_inject_exe /tmp/programbench-executable-under-test \
   && mkdir -p /workspace \
   && find /workspace -mindepth 1 -maxdepth 1 -exec rm -rf {} +
-COPY spec.md /workspace/spec.md
+COPY spec/ /workspace/
 WORKDIR /workspace

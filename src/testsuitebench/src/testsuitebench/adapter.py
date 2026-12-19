@@ -318,8 +318,10 @@ class TestSuiteBenchAdapter:
             path = task_dir / rel
             path.write_text(self._render(path.read_text(), values))
 
-        # Agent environment: spec only, plus the shared runtime layer.
-        shutil.copy2(source.spec_path, task_dir / "environment" / "spec.md")
+        # Agent environment: the whole ground_truth/spec/<task>/ directory (upstream
+        # stages it as the cleanroom via --spec-dir; some specs reference fixture
+        # files next to spec.md), plus the shared runtime layer.
+        shutil.copytree(source.spec_path.parent, task_dir / "environment" / "spec", symlinks=True)
         if source.eval_deps is not None:
             shutil.copy2(source.eval_deps, task_dir / "environment" / "runtime" / "eval_deps.sh")
         # The verifier image applies the same runtime layer.

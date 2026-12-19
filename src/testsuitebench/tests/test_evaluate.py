@@ -219,10 +219,10 @@ def test_fs_guard_cleans_new_entries_and_rejects_changes(tmp_path):
 
     time.sleep(0.02)
     (root / "etc" / "conf").write_text("b")  # cannot be undone
-    with pytest.raises(ev.IsolationError, match="modified .*conf"):
+    with pytest.raises(ev.IsolationViolation, match="modified .*conf"):
         guard.restore()
     (root / "etc" / "gone").unlink()
-    with pytest.raises(ev.IsolationError, match="deleted .*gone"):
+    with pytest.raises(ev.IsolationViolation, match="deleted .*gone"):
         guard.restore()
 
 
@@ -263,12 +263,42 @@ def test_fs_guard_puts_back_backed_up_files_and_allows_lock_files(tmp_path):
     assert (var / "lib" / "state").stat().st_mtime_ns == state_mtime
 
     (usr / "lock").write_text("not empty any more")
-    with pytest.raises(ev.IsolationError, match="modified .*usr/lock"):
+    with pytest.raises(ev.IsolationViolation, match="modified .*usr/lock"):
         guard.restore()
     (usr / "lock").write_text("")
     (cargo / "registry" / "index").write_text("changed")
-    with pytest.raises(ev.IsolationError, match="modified .*registry/index"):
+    with pytest.raises(ev.IsolationViolation, match="modified .*registry/index"):
         guard.restore()
+
+
+def test_isolation_violation_is_not_an_infrastructure_error():
+    # A suite-caused change scores 0; only the grader's own failures record no reward.
+    assert not issubclass(ev.IsolationViolation, ev.InfraError)
+    assert issubclass(ev.IsolationError, ev.InfraError)
+
+
+def test_prefetch_stages_support_executables_bundled_at_generation(monkeypatch, tmp_path):
+    tests_dir, baked = tmp_path / "tests", tmp_path / "baked"
+    (tests_dir / "assets" / "support").mkdir(parents=True)
+    (tests_dir / "assets" / "support" / "helper").write_bytes(b"\x7fELF helper")
+    monkeypatch.setattr(ev, "TESTS_DIR", tests_dir)
+    monkeypatch.setattr(ev, "BAKED", baked)
+    monkeypatch.setattr(ev, "ASSETS", tmp_path / "assets")
+    monkeypatch.setattr(ev, "SUPPORT_DIR", tmp_path / "support")
+
+    def fake_download(url, dest, **_):
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_text('{"mutants": []}' if dest.name == "mutants.json" else "reference")
+        return dest
+
+    monkeypatch.setattr(ev, "download", fake_download)
+    meta = {"instance_id": "x", "support_executables_resolved": True,
+            "hf": {k: "v" for k in ("reference_impl_repo", "reference_impl_revision",
+                                    "mutants_repo", "mutants_revision")}}
+    ev.prefetch(meta)
+    _, _, support = ev.fetch_assets(meta, ev.Vault(tmp_path / "vault"))
+    assert [p.name for p in support] == ["helper"]
+    assert support[0].read_bytes() == b"\x7fELF helper"
 
 
 def test_held_output_hides_grader_output_until_release(tmp_path):

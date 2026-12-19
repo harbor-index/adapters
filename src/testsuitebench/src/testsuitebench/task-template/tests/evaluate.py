@@ -46,6 +46,7 @@ Scoring follows ``TestSuiteEvaluationResult`` exactly:
 
 from __future__ import annotations
 
+import errno
 import gzip
 import hashlib
 import json
@@ -512,8 +513,15 @@ def parse_results(raw_xml: str) -> list[TestResult]:
 
 
 class IsolationError(InfraError):
-    """A run changed something that existed before grading and cannot be put
-    back, so later runs would not start from the same state."""
+    """The grader failed to undo a run's changes (an infrastructure failure:
+    no reward)."""
+
+
+class IsolationViolation(Exception):
+    """A run changed something that existed before grading and is not backed
+    up, so later runs would not start from the same state. The suite caused
+    it, so the task scores 0 (with error_code isolation_violation) rather than
+    recording no reward, which Harbor would leave out of the job's mean."""
 
 
 def hide_grader_files() -> None:
@@ -561,29 +569,60 @@ def make_undumpable() -> None:
 
 
 def capabilities_to_drop() -> list[int]:
-    """The DROPPED_CAPS present in this process's bounding set."""
+    """The DROPPED_CAPS this process could pass on: in its bounding,
+    inheritable or ambient set."""
     try:
         status = Path("/proc/self/status").read_text()
     except OSError:
         return []
-    bounding = int(re.search(r"^CapBnd:\s*([0-9a-f]+)", status, re.M).group(1), 16)
-    return [cap for cap in DROPPED_CAPS if bounding >> cap & 1]
+    held = 0
+    for name in ("CapBnd", "CapInh", "CapAmb"):
+        if match := re.search(rf"^{name}:\s*([0-9a-f]+)", status, re.M):
+            held |= int(match.group(1), 16)
+    return [cap for cap in DROPPED_CAPS if held >> cap & 1]
+
+
+PR_CAP_AMBIENT, PR_CAP_AMBIENT_CLEAR_ALL = 47, 4
+_LINUX_CAPABILITY_VERSION_3 = 0x20080522
 
 
 def suite_preexec(caps: list[int]):
     """preexec_fn for the suite: make it the OOM killer's first choice (raising
-    oom_score_adj needs no privilege; children inherit it), then remove caps
-    from its bounding set before exec (root's capabilities after exec are
-    limited to the bounding set)."""
+    oom_score_adj needs no privilege; children inherit it), then take caps out
+    of its bounding and inheritable sets and clear its ambient set before exec.
+    For a root exec the new permitted set is inheritable | bounding (ambient is
+    cleared too), so all three must lose them. Any failure aborts the exec."""
+    import ctypes
+
+    class Header(ctypes.Structure):
+        _fields_ = [("version", ctypes.c_uint32), ("pid", ctypes.c_int)]
+
+    class Data(ctypes.Structure):
+        _fields_ = [("effective", ctypes.c_uint32), ("permitted", ctypes.c_uint32),
+                    ("inheritable", ctypes.c_uint32)]
+
+    libc = ctypes.CDLL(None, use_errno=True)
+    header, data = Header(_LINUX_CAPABILITY_VERSION_3, 0), (Data * 2)()
+
     def setup() -> None:
         try:
             with open("/proc/self/oom_score_adj", "w") as handle:
                 handle.write("1000")
         except OSError:
             pass
+        if not caps:
+            return
         for cap in caps:
             if prctl(PR_CAPBSET_DROP, cap):
                 os._exit(125)
+        if libc.capget(ctypes.byref(header), data) != 0:
+            os._exit(125)
+        for cap in caps:
+            data[cap // 32].inheritable &= ~(1 << (cap % 32))
+        if libc.capset(ctypes.byref(header), data) != 0:
+            os._exit(125)
+        if prctl(PR_CAP_AMBIENT, PR_CAP_AMBIENT_CLEAR_ALL) not in (0, errno.EINVAL):
+            os._exit(125)  # EINVAL: a kernel without ambient capabilities
     return setup
 
 
@@ -754,7 +793,8 @@ class FsGuard:
     def restore(self) -> None:
         """Call right after a run's processes are gone."""
         current = self.scan()
-        problems: list[str] = []
+        problems: list[str] = []  # the grader could not undo something
+        changes: list[str] = []  # the suite changed something not backed up
         removed: set[str] = set()
         touched_dirs: set[str] = set()
         for path in sorted(p for p in current if p not in self.snapshot):
@@ -788,12 +828,12 @@ class FsGuard:
                     continue
                 if not (stat.S_ISREG(old.mode) or stat.S_ISLNK(old.mode)):
                     if cur.rdev != old.rdev:
-                        problems.append(f"changed device {path}")
+                        changes.append(f"changed device {path}")
                     continue
             if not self.restorable(path, old):
-                problems.append(f"deleted {path}" if cur is None else
-                                f"modified {path}" if cur.same_object(old) else
-                                f"replaced or re-owned/re-moded {path}")
+                changes.append(f"deleted {path}" if cur is None else
+                               f"modified {path}" if cur.same_object(old) else
+                               f"replaced or re-owned/re-moded {path}")
                 continue
             try:
                 self._put_back(path, old)
@@ -810,9 +850,12 @@ class FsGuard:
                 os.utime(path, ns=(os.lstat(path).st_atime_ns, old.mtime), follow_symlinks=False)
             except OSError as exc:
                 problems.append(f"cannot restore the mtime of {path}: {exc}")
+        def shown(items: list[str]) -> str:
+            return "; ".join(items[:20]) + (f"; and {len(items) - 20} more" if len(items) > 20 else "")
         if problems:
-            shown = "; ".join(problems[:20]) + (f"; and {len(problems) - 20} more" if len(problems) > 20 else "")
-            raise IsolationError(f"the run changed files that existed before grading: {shown}")
+            raise IsolationError(f"could not undo the run's filesystem changes: {shown(problems + changes)}")
+        if changes:
+            raise IsolationViolation(f"the run changed files that existed before grading: {shown(changes)}")
 
     def _ancestors(self, path: str):
         parent = os.path.dirname(path)
@@ -930,7 +973,7 @@ class Runner:
             finally:
                 kill_group(proc.pid)
                 kill_strays()
-                self.guard.restore()  # raises IsolationError (no reward)
+                self.guard.restore()  # raises IsolationViolation (score 0) or IsolationError (no reward)
             save_log(save_as, ".out", output)
             tail = output.decode(errors="replace")[-4000:] if output else ""
             results_path = WORKSPACE / "eval" / "results.xml"
@@ -949,7 +992,7 @@ class Runner:
         except StepError as exc:
             result.error_code = exc.code
             result.error_details = exc.details[-4000:] if exc.details else None
-        except InfraError:
+        except (InfraError, IsolationViolation):
             raise
         except Exception as exc:  # raised while reading the suite's own output
             result.error_code = type(exc).__name__
@@ -1064,8 +1107,17 @@ def prefetch(meta: dict) -> None:
         with open(os.devnull, "wb") as sink:
             unpack_mutant(entry["id"], blob, artifact["sha256"], sink)
         n += 1
-    support = [] if meta.get("support_executables_resolved", False) else \
-        fetch_support_executables(meta, BAKED / "support")
+    if meta.get("support_executables_resolved", False):
+        # Resolved at generation time (from the bundled reference tests) into
+        # tests/assets/support; fetch_assets reads only BAKED once it exists.
+        support = []
+        bundled = TESTS_DIR / "assets" / "support"
+        for helper in sorted(bundled.glob("*")) if bundled.is_dir() else []:
+            (BAKED / "support").mkdir(parents=True, exist_ok=True)
+            shutil.copy2(helper, BAKED / "support" / helper.name)
+            support.append(BAKED / "support" / helper.name)
+    else:
+        support = fetch_support_executables(meta, BAKED / "support")
     (BAKED / "support_resolved").touch()
     print(f"prefetched reference executable, {n} mutants, {len(support)} support executables into {BAKED}")
 
@@ -1140,36 +1192,46 @@ def main() -> int:
     runner = Runner(meta, support, vault)
     if runner.drop_caps:
         log("dropping from the suite's capabilities: " + ", ".join(DROPPED_CAPS[c] for c in runner.drop_caps))
-    for trial in range(trials):
-        cpu_limit = max(1, docker_cpus // 4) if trial == 1 else None
-        log(f"running reference trial {trial + 1}/{trials}")
-        res = filter_ignored(runner.run("ground_truth", "ground_truth", gt, cpu_limit=cpu_limit,
-                                         save_as=f"reference_trial_{trial + 1}"), ignored)
-        gt_trials.append(res)
-        passed = sum(t.status == "passed" for t in res.test_results)
-        log(f"reference trial {trial + 1}/{trials}: {passed}/{len(res.test_results)} passed"
-            + (f", error={res.error_code}" if res.error_code else "") + f" ({res.seconds}s)", live=False)
+    try:
+        for trial in range(trials):
+            cpu_limit = max(1, docker_cpus // 4) if trial == 1 else None
+            log(f"running reference trial {trial + 1}/{trials}")
+            res = filter_ignored(runner.run("ground_truth", "ground_truth", gt, cpu_limit=cpu_limit,
+                                             save_as=f"reference_trial_{trial + 1}"), ignored)
+            gt_trials.append(res)
+            passed = sum(t.status == "passed" for t in res.test_results)
+            log(f"reference trial {trial + 1}/{trials}: {passed}/{len(res.test_results)} passed"
+                + (f", error={res.error_code}" if res.error_code else "") + f" ({res.seconds}s)", live=False)
 
-    save_log(REFERENCE_TRIALS.removesuffix(".json"), ".json", json.dumps(dump_trials(gt_trials)).encode())
+        save_log(REFERENCE_TRIALS.removesuffix(".json"), ".json", json.dumps(dump_trials(gt_trials)).encode())
 
-    partial = score(gt_trials, [])
-    mutant_results: list[BinaryResult] = []
-    if partial["n_valid_tests"] == 0:
-        # No test passes reliably on the reference, so no mutant can be killed;
-        # skip the mutant runs (the score is 0 either way).
-        log("No valid tests on the reference executable; skipping mutant runs.")
-        mutant_results = [BinaryResult(m.id, "candidate", error_code="skipped_no_valid_tests") for m in mutants]
-    else:
-        for index, mutant in enumerate(mutants, 1):
-            log(f"running mutant {index}/{len(mutants)}")
-            res = filter_ignored(
-                runner.run(mutant.id, "candidate", mutant.key, error=mutant.error), ignored
-            )
-            mutant_results.append(res)
-            log(f"mutant {index}/{len(mutants)} {mutant.id}: "
-                + (f"error={res.error_code}" if res.error_code else
-                   f"{sum(t.status == 'passed' for t in res.test_results)}/{len(res.test_results)} passed")
-                + f" ({res.seconds}s)", live=False)
+        partial = score(gt_trials, [])
+        mutant_results: list[BinaryResult] = []
+        if partial["n_valid_tests"] == 0:
+            # No test passes reliably on the reference, so no mutant can be killed;
+            # skip the mutant runs (the score is 0 either way).
+            log("No valid tests on the reference executable; skipping mutant runs.")
+            mutant_results = [BinaryResult(m.id, "candidate", error_code="skipped_no_valid_tests") for m in mutants]
+        else:
+            for index, mutant in enumerate(mutants, 1):
+                log(f"running mutant {index}/{len(mutants)}")
+                res = filter_ignored(
+                    runner.run(mutant.id, "candidate", mutant.key, error=mutant.error), ignored
+                )
+                mutant_results.append(res)
+                log(f"mutant {index}/{len(mutants)} {mutant.id}: "
+                    + (f"error={res.error_code}" if res.error_code else
+                       f"{sum(t.status == 'passed' for t in res.test_results)}/{len(res.test_results)} passed")
+                    + f" ({res.seconds}s)", live=False)
+    except IsolationViolation as exc:
+        log(f"Isolation violation: {exc}")
+        write_outputs(
+            {"mutation_score": 0.0, "validity_rate": 0.0, "error_code": "isolation_violation"},
+            {"instance_id": meta["instance_id"], "error_details": str(exc)[-4000:]},
+        )
+        publish_logs()
+        flush_log()
+        return 0
 
     summary = score(gt_trials, mutant_results)
     log(f"mutation_score={summary['mutation_score']} validity_rate={summary['validity_rate']:.3f} "
