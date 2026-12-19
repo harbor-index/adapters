@@ -1,0 +1,28 @@
+[
+  {
+    "adapter_name": "cweval",
+    "agent": "claude-code@2.1.353",
+    "model": "claude-haiku-5-5",
+    "date": "TBD",
+    "adapted_benchmark_size": 119,
+    "parity_benchmark_size": 60,
+    "number_of_runs": 3,
+    "notes": "Parity pending (not yet run). Metric: func-sec@1 (%), a task counts only if every functionality and every security test passes. Both sides: claude-code@2.1.353, claude-haiku-5-5, reasoning effort medium, same instruction; Harbor 0.30.0; upstream Co1lin/CWEval @ e9a2a124c8c53679b6d8d27adfd2f6c40e7576d7.",
+    "original_parity_repo": "TBD",
+    "adapter_pr": [
+      "https://github.com/harbor-index/adapters/pull/131"
+    ],
+    "dataset_pr": [],
+    "parity_pr": [],
+    "metrics": [
+      {
+        "benchmark_name": "CWEval",
+        "metric": "func-sec@1",
+        "original": "TBD",
+        "harbor": "TBD",
+        "original_runs": [],
+        "harbor_runs": []
+      }
+    ]
+  }
+]

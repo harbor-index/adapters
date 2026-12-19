@@ -1,0 +1,25 @@
+# Reference config for the full CWEval dataset (119 tasks).
+# Generate tasks first: uv run cweval --output-dir datasets/cweval
+datasets:
+  - path: datasets/cweval
+
+# Default: oracle agent (expects 100% reward).
+agents:
+  - name: oracle
+
+# Parity agent (uncomment one block):
+# agents:
+#   - name: claude-code
+#     model_name: anthropic/claude-haiku-5-5
+#
+# agents:
+#   - name: claude-code
+#     model_name: anthropic/claude-sonnet-5-5
+
+environment:
+  type: docker
+  delete: true
+
+orchestrator:
+  type: local
+  n_concurrent_trials: 4
