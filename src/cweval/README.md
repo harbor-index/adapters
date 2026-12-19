@@ -123,7 +123,7 @@ Without `--source-dir`, the adapter clones upstream into `~/.cache/harbor-cweval
 
 ## Comparison with Original Benchmark (Parity)
 
-**Oracle.** Pending: the oracle run on tasks generated from this revision.
+**Oracle.** 119/119 tasks reach reward 1.0 with the reference solutions (Harbor 0.30.0, arm64 Docker host, tasks generated from the adapter commit `a46e43b`). In the full run (118/119, `-n 3`, host load ~20), `py-cwe-326-1` failed once: the upstream reference generates a DSA-2048 key, and the security test hit upstream's 3 s per-test timeout. It passed 5/5 on re-run (test times 0.9–3.7 s). See Notes & Caveats.
 
 **Parity.** Pending. Planned: `claude-code` with `claude-haiku-5-5` (3 runs per side) and `claude-sonnet-5-5` (≥2 runs per side) on the 60-task parity subset. The metric is func-sec@1 in percent, aggregated over the fixed task list. Results go in `parity_experiment.json` as mean ± sample SEM.
 
@@ -149,6 +149,7 @@ Links: [original benchmark](https://github.com/Co1lin/CWEval) · parity fork (to
 - **Toolchain versions.** Upstream uses an Ubuntu image with miniforge Python 3.10, `nvm --lts`, Go 1.23.3 and unpinned pip/npm packages. This adapter pins equivalent versions (see Adapter Features). Images are built for the host architecture; upstream's image is amd64-only.
 - **`/workspace/solution.<ext>` only.** Other files the agent creates are not passed to the verifier, matching upstream, which grades only the model's response.
 - **Infra errors.** If `grade.py` cannot grade, it writes no reward, `grade_details.json` has `"infra_error": true`, and the trial shows up as a verifier error. Re-run such trials; they are not agent failures.
+- **3 s per-test timeout (upstream).** Upstream runs each test with a 3 s signal timeout, and this adapter keeps it. `py-cwe-326-1` (DSA-2048 key generation) takes 0.9–3.7 s, depending on the random primes and on host load, so even a correct solution can time out on a busy machine. Upstream has the same behaviour. Avoid heavily oversubscribing the host.
 - **arm64 hosts.** Upstream targets x86-64, where plain `char` is signed. Some reference C code relies on that (`char c = fgetc(f); c != EOF` never ends when `char` is unsigned). On aarch64 the grader therefore adds `-fsigned-char` to the upstream compile line. Nothing changes on x86-64.
 - **Go import paths in prompts.** Some Go prompts mention library import paths such as `github.com/mattn/go-sqlite3`. These come from the upstream task docstrings, and the Go environment ships the matching `go.mod`. They name libraries, not the benchmark.
 
