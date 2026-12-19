@@ -1,0 +1,59 @@
+[
+  {
+    "receipt": {
+      "atom_hitstun_recovery.original.log": {
+        "host_created": "2026-12-14T07:45:48.112087+00:00",
+        "sha256": "0085f5b009c40e3dbe1555fc05ba616e880adbb003cd51cd72df700e423b011e"
+      },
+      "observation": "Guest date lagged the host by 69-70 seconds. Four other concurrent native status files had host minus guest timestamps between 69.9 and 70.6 seconds.",
+      "offset_seconds": 70,
+      "prompt.txt": {
+        "host_created": "2026-12-14T07:45:51.055026+00:00",
+        "sha256": "d9539689efb321d395d3586f2fc43b3e6bfbad6bf042e1e3a90edd047341d98b"
+      },
+      "status.json": {
+        "host_created": "2026-12-14T07:46:32.599243+00:00",
+        "sha256": "2818386c2a9c3d87fb4c374d52aabab1482d0b83c3aa224f700b7473f7885536"
+      },
+      "trajectory.jsonl": {
+        "host_created": "2026-12-14T07:45:51.293954+00:00",
+        "sha256": "f2927fe4e09ef08eed1886a065955139975b5fd8ba3abaed344e3853650df779"
+      }
+    },
+    "receipt_sha256": "7ea3d3c8c1897a4eb19badbd1069d813a7d2c5137722305af179801c80fce67f",
+    "stage": "round-1",
+    "task": "atom_hitstun_recovery"
+  },
+  {
+    "receipt": {
+      "atom_hitstun_recovery.original.log": {
+        "host_created": "2026-12-14T08:16:16.528555+00:00",
+        "sha256": "88e3f3e455d0b37cdb2bb7d5adb4f8079599d282e19be706d53c853ecaa8d956"
+      },
+      "observation": "Host and guest clock readings differ by approximately 70 seconds. Peer offsets are measured at status file creation.",
+      "offset_seconds": 70,
+      "peer_offsets_seconds": [
+        70.07,
+        70.02,
+        69.9,
+        70.42,
+        70.67
+      ],
+      "prompt.txt": {
+        "host_created": "2026-12-14T08:16:20.644965+00:00",
+        "sha256": "d9539689efb321d395d3586f2fc43b3e6bfbad6bf042e1e3a90edd047341d98b"
+      },
+      "status.json": {
+        "host_created": "2026-12-14T08:17:14.017904+00:00",
+        "sha256": "8b7086dcb8da609a7ccaf2bc388c913a73eeb5b2ed305e4f571054aaeaa2a363"
+      },
+      "trajectory.jsonl": {
+        "host_created": "2026-12-14T08:16:20.990668+00:00",
+        "sha256": "38d76dcd490475fbea9378e672203fbd90ad45f14f429b10a64a799143b5eadc"
+      }
+    },
+    "receipt_sha256": "f7da1b24ed1c28ac5739cb2574722a02418a7607670a1d2525aac201c73722f8",
+    "stage": "round-2",
+    "task": "atom_hitstun_recovery"
+  }
+]

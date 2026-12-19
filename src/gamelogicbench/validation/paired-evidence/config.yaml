@@ -1,0 +1,17 @@
+actual_billed_cost_usd: null
+adapter_commit: f7986621d2d5d43377412d495587ea9b42b4fd65
+cells_per_round_per_side: 507
+codex: 0.144.1
+driver_sha256: dd77a61100230aad5ad75aed4ffcaf04c8201c462dbeebbd40fbde662127d9f2
+endpoint_host: app.ppapi.ai
+harbor_commit: 956fcb575dcc0cc21810c18445f68f38a4efb22a
+harness: 979cd919689c8bba021ef56808887bc58e49f3db
+image_digest: sha256:0436911ba9d137507fbacff10d15a072375355497114ec70fa0450e08f1f6862
+model: gpt-5-mini
+model_snapshot_verified: false
+pilot_included: false
+reasoning_effort: high
+rounds_per_side: 3
+solve_timeout_seconds: 3600
+tasks: fcc0b01fcc2fd2d95998478152222e6ab916fcdf
+tasks_per_side: 24

@@ -1,0 +1,650 @@
+{
+  "atom_dice_read": {
+    "effort": "high",
+    "finished_at": "2026-12-14T07:45:55+00:00",
+    "model": "gpt-5-mini",
+    "outcome": "completed",
+    "passing_cells": 10,
+    "produced": true,
+    "raw_record_sha256": "a3aace5c79f557d008cb8187141a071c3625f6658d54f484728371948e48b3f8",
+    "reward": 0,
+    "sample": 0,
+    "scaffold": "codex",
+    "session": {
+      "cost_usd": null,
+      "duration_ms": null,
+      "num_turns": 5,
+      "rc": 0,
+      "usage": {
+        "cached_input_tokens": 95104,
+        "input_tokens": 108910,
+        "output_tokens": 3252,
+        "reasoning_output_tokens": 1152
+      }
+    },
+    "tasks_commit": "fcc0b01",
+    "total_cells": 20,
+    "usable": true
+  },
+  "atom_dodge_hold": {
+    "effort": "high",
+    "finished_at": "2026-12-14T07:47:57+00:00",
+    "model": "gpt-5-mini",
+    "outcome": "completed",
+    "passing_cells": 15,
+    "produced": true,
+    "raw_record_sha256": "2a7d1141cdf0ef698361cd606c65c102de9fec52e2bc11df2de5bcba0b6ff5f1",
+    "reward": 1,
+    "sample": 0,
+    "scaffold": "codex",
+    "session": {
+      "cost_usd": null,
+      "duration_ms": null,
+      "num_turns": 4,
+      "rc": 0,
+      "usage": {
+        "cached_input_tokens": 224768,
+        "input_tokens": 246098,
+        "output_tokens": 6784,
+        "reasoning_output_tokens": 3776
+      }
+    },
+    "tasks_commit": "fcc0b01",
+    "total_cells": 15,
+    "usable": true
+  },
+  "atom_hitstun_recovery": {
+    "effort": "high",
+    "finished_at": "2026-12-14T07:45:22+00:00",
+    "model": "gpt-5-mini",
+    "outcome": "completed",
+    "passing_cells": 18,
+    "produced": true,
+    "raw_record_sha256": "2818386c2a9c3d87fb4c374d52aabab1482d0b83c3aa224f700b7473f7885536",
+    "reward": 0,
+    "sample": 0,
+    "scaffold": "codex",
+    "session": {
+      "cost_usd": null,
+      "duration_ms": null,
+      "num_turns": 4,
+      "rc": 0,
+      "usage": {
+        "cached_input_tokens": 64640,
+        "input_tokens": 76571,
+        "output_tokens": 1635,
+        "reasoning_output_tokens": 896
+      }
+    },
+    "tasks_commit": "fcc0b01",
+    "total_cells": 19,
+    "usable": true
+  },
+  "atom_jump_landing": {
+    "effort": "high",
+    "finished_at": "2026-12-14T07:47:15+00:00",
+    "model": "gpt-5-mini",
+    "outcome": "completed",
+    "passing_cells": 10,
+    "produced": true,
+    "raw_record_sha256": "59e8e5e481345b17d79d0eef343af54d8d9e5a91d5045019c5d991199910ce22",
+    "reward": 0,
+    "sample": 0,
+    "scaffold": "codex",
+    "session": {
+      "cost_usd": null,
+      "duration_ms": null,
+      "num_turns": 3,
+      "rc": 0,
+      "usage": {
+        "cached_input_tokens": 289152,
+        "input_tokens": 319025,
+        "output_tokens": 5772,
+        "reasoning_output_tokens": 2496
+      }
+    },
+    "tasks_commit": "fcc0b01",
+    "total_cells": 15,
+    "usable": true
+  },
+  "atom_light_occlusion": {
+    "effort": "high",
+    "finished_at": "2026-12-14T07:50:13+00:00",
+    "model": "gpt-5-mini",
+    "outcome": "completed",
+    "passing_cells": 0,
+    "produced": true,
+    "raw_record_sha256": "9989b01e3b44a20033670905b1ba8e496210ec2ce1ae970a747d68efba8bd57e",
+    "reward": 0,
+    "sample": 0,
+    "scaffold": "codex",
+    "session": {
+      "cost_usd": null,
+      "duration_ms": null,
+      "num_turns": 4,
+      "rc": 0,
+      "usage": {
+        "cached_input_tokens": 1126784,
+        "input_tokens": 1160187,
+        "output_tokens": 17245,
+        "reasoning_output_tokens": 8640
+      }
+    },
+    "tasks_commit": "fcc0b01",
+    "total_cells": 17,
+    "usable": true
+  },
+  "atom_move_slide_3d": {
+    "effort": "high",
+    "finished_at": "2026-12-14T07:46:21+00:00",
+    "model": "gpt-5-mini",
+    "outcome": "completed",
+    "passing_cells": 11,
+    "produced": true,
+    "raw_record_sha256": "c7c4b3d138c7f3aee49d5b13272e888a51866808e6c237d3632e0f61af1f4fb1",
+    "reward": 0,
+    "sample": 0,
+    "scaffold": "codex",
+    "session": {
+      "cost_usd": null,
+      "duration_ms": null,
+      "num_turns": 4,
+      "rc": 0,
+      "usage": {
+        "cached_input_tokens": 172800,
+        "input_tokens": 193355,
+        "output_tokens": 4280,
+        "reasoning_output_tokens": 1152
+      }
+    },
+    "tasks_commit": "fcc0b01",
+    "total_cells": 17,
+    "usable": true
+  },
+  "atom_plan_orchestrator": {
+    "effort": "high",
+    "finished_at": "2026-12-14T07:46:36+00:00",
+    "model": "gpt-5-mini",
+    "outcome": "completed",
+    "passing_cells": 17,
+    "produced": true,
+    "raw_record_sha256": "944130e14cec02c52f298c656063403bf4120965daca2001591ccd2e0be9faa4",
+    "reward": 0,
+    "sample": 0,
+    "scaffold": "codex",
+    "session": {
+      "cost_usd": null,
+      "duration_ms": null,
+      "num_turns": 5,
+      "rc": 0,
+      "usage": {
+        "cached_input_tokens": 210048,
+        "input_tokens": 233094,
+        "output_tokens": 5061,
+        "reasoning_output_tokens": 2112
+      }
+    },
+    "tasks_commit": "fcc0b01",
+    "total_cells": 23,
+    "usable": true
+  },
+  "atom_platform_ride": {
+    "effort": "high",
+    "finished_at": "2026-12-14T07:52:08+00:00",
+    "model": "gpt-5-mini",
+    "outcome": "completed",
+    "passing_cells": 5,
+    "produced": true,
+    "raw_record_sha256": "cf8268dd1015612fa50cfd411986c0860cfd926119547985bd8acdb1ddc96f3e",
+    "reward": 0,
+    "sample": 0,
+    "scaffold": "codex",
+    "session": {
+      "cost_usd": null,
+      "duration_ms": null,
+      "num_turns": 3,
+      "rc": 0,
+      "usage": {
+        "cached_input_tokens": 339456,
+        "input_tokens": 351187,
+        "output_tokens": 6467,
+        "reasoning_output_tokens": 2880
+      }
+    },
+    "tasks_commit": "fcc0b01",
+    "total_cells": 15,
+    "usable": true
+  },
+  "atom_production_queue": {
+    "effort": "high",
+    "finished_at": "2026-12-14T07:52:11+00:00",
+    "model": "gpt-5-mini",
+    "outcome": "completed",
+    "passing_cells": 13,
+    "produced": true,
+    "raw_record_sha256": "bb0e66d78507fdc9bbdf9299e68b602b4787e966c4d6465d034cf9fe2e48d9d9",
+    "reward": 0,
+    "sample": 0,
+    "scaffold": "codex",
+    "session": {
+      "cost_usd": null,
+      "duration_ms": null,
+      "num_turns": 4,
+      "rc": 0,
+      "usage": {
+        "cached_input_tokens": 263808,
+        "input_tokens": 275282,
+        "output_tokens": 6744,
+        "reasoning_output_tokens": 3008
+      }
+    },
+    "tasks_commit": "fcc0b01",
+    "total_cells": 17,
+    "usable": true
+  },
+  "atom_root_motion_3d": {
+    "effort": "high",
+    "finished_at": "2026-12-14T07:50:39+00:00",
+    "model": "gpt-5-mini",
+    "outcome": "completed",
+    "passing_cells": 11,
+    "produced": true,
+    "raw_record_sha256": "838536b90f968c8aeb7fa2d87f56f2877c0b8d91c9d4e657f0735bfee9a9ee73",
+    "reward": 1,
+    "sample": 0,
+    "scaffold": "codex",
+    "session": {
+      "cost_usd": null,
+      "duration_ms": null,
+      "num_turns": 5,
+      "rc": 0,
+      "usage": {
+        "cached_input_tokens": 88832,
+        "input_tokens": 94636,
+        "output_tokens": 2291,
+        "reasoning_output_tokens": 896
+      }
+    },
+    "tasks_commit": "fcc0b01",
+    "total_cells": 11,
+    "usable": true
+  },
+  "combo_alert_escalation_loop": {
+    "effort": "high",
+    "finished_at": "2026-12-14T07:53:36+00:00",
+    "model": "gpt-5-mini",
+    "outcome": "completed",
+    "passing_cells": 1,
+    "produced": true,
+    "raw_record_sha256": "a1ec13418043fab624fd3325c888093cf632578e8af7bb350513d85379e74689",
+    "reward": 0,
+    "sample": 0,
+    "scaffold": "codex",
+    "session": {
+      "cost_usd": null,
+      "duration_ms": null,
+      "num_turns": 4,
+      "rc": 0,
+      "usage": {
+        "cached_input_tokens": 683264,
+        "input_tokens": 713553,
+        "output_tokens": 10503,
+        "reasoning_output_tokens": 4160
+      }
+    },
+    "tasks_commit": "fcc0b01",
+    "total_cells": 30,
+    "usable": true
+  },
+  "combo_chaser": {
+    "effort": "high",
+    "finished_at": "2026-12-14T07:57:30+00:00",
+    "model": "gpt-5-mini",
+    "outcome": "completed",
+    "passing_cells": 21,
+    "produced": true,
+    "raw_record_sha256": "41ef4cd4e25bd1aa552ff5b4c0c8f092f36a5b8e9a1f534a6160bae3579a6bbc",
+    "reward": 1,
+    "sample": 0,
+    "scaffold": "codex",
+    "session": {
+      "cost_usd": null,
+      "duration_ms": null,
+      "num_turns": 4,
+      "rc": 0,
+      "usage": {
+        "cached_input_tokens": 997248,
+        "input_tokens": 1024257,
+        "output_tokens": 11920,
+        "reasoning_output_tokens": 5376
+      }
+    },
+    "tasks_commit": "fcc0b01",
+    "total_cells": 21,
+    "usable": true
+  },
+  "combo_escort_tow": {
+    "effort": "high",
+    "finished_at": "2026-12-14T07:51:50+00:00",
+    "model": "gpt-5-mini",
+    "outcome": "completed",
+    "passing_cells": 5,
+    "produced": true,
+    "raw_record_sha256": "92468909228493e6dbc8d1b5cbf33b08056dda41b06bc0d5b92fba6ef5cb9458",
+    "reward": 0,
+    "sample": 0,
+    "scaffold": "codex",
+    "session": {
+      "cost_usd": null,
+      "duration_ms": null,
+      "num_turns": 4,
+      "rc": 0,
+      "usage": {
+        "cached_input_tokens": 246144,
+        "input_tokens": 278641,
+        "output_tokens": 5996,
+        "reasoning_output_tokens": 1920
+      }
+    },
+    "tasks_commit": "fcc0b01",
+    "total_cells": 15,
+    "usable": true
+  },
+  "combo_formation_commit": {
+    "effort": "high",
+    "finished_at": "2026-12-14T07:53:04+00:00",
+    "model": "gpt-5-mini",
+    "outcome": "completed",
+    "passing_cells": 6,
+    "produced": true,
+    "raw_record_sha256": "c168724beb3cc6b7bb1f299a4896b3a70c19641282a0f4c5c97914927c58f017",
+    "reward": 0,
+    "sample": 0,
+    "scaffold": "codex",
+    "session": {
+      "cost_usd": null,
+      "duration_ms": null,
+      "num_turns": 4,
+      "rc": 0,
+      "usage": {
+        "cached_input_tokens": 486272,
+        "input_tokens": 508222,
+        "output_tokens": 7568,
+        "reasoning_output_tokens": 2624
+      }
+    },
+    "tasks_commit": "fcc0b01",
+    "total_cells": 20,
+    "usable": true
+  },
+  "combo_interest_ledger": {
+    "effort": "high",
+    "finished_at": "2026-12-14T07:57:05+00:00",
+    "model": "gpt-5-mini",
+    "outcome": "completed",
+    "passing_cells": 8,
+    "produced": true,
+    "raw_record_sha256": "07fd0839edbcaa2f2d0b94b9a09746fcc4f8ccb733bfd6db9b5ea2ef705494d4",
+    "reward": 0,
+    "sample": 0,
+    "scaffold": "codex",
+    "session": {
+      "cost_usd": null,
+      "duration_ms": null,
+      "num_turns": 3,
+      "rc": 0,
+      "usage": {
+        "cached_input_tokens": 511872,
+        "input_tokens": 561832,
+        "output_tokens": 11743,
+        "reasoning_output_tokens": 4736
+      }
+    },
+    "tasks_commit": "fcc0b01",
+    "total_cells": 20,
+    "usable": true
+  },
+  "combo_kite": {
+    "effort": "high",
+    "finished_at": "2026-12-14T07:57:27+00:00",
+    "model": "gpt-5-mini",
+    "outcome": "completed",
+    "passing_cells": 15,
+    "produced": true,
+    "raw_record_sha256": "14bb55943ef87fa452ad1142c1dfa2abfdb5cdb0b6c44d17464d8633858f7f28",
+    "reward": 0,
+    "sample": 0,
+    "scaffold": "codex",
+    "session": {
+      "cost_usd": null,
+      "duration_ms": null,
+      "num_turns": 3,
+      "rc": 0,
+      "usage": {
+        "cached_input_tokens": 343168,
+        "input_tokens": 361329,
+        "output_tokens": 7080,
+        "reasoning_output_tokens": 2112
+      }
+    },
+    "tasks_commit": "fcc0b01",
+    "total_cells": 26,
+    "usable": true
+  },
+  "combo_search_last_known": {
+    "effort": "high",
+    "finished_at": "2026-12-14T07:57:35+00:00",
+    "model": "gpt-5-mini",
+    "outcome": "completed",
+    "passing_cells": 5,
+    "produced": true,
+    "raw_record_sha256": "dab517e737f83439bf46d810e44f8f350ae52b8c3317c98bd902c9b6018550a6",
+    "reward": 0,
+    "sample": 0,
+    "scaffold": "codex",
+    "session": {
+      "cost_usd": null,
+      "duration_ms": null,
+      "num_turns": 3,
+      "rc": 0,
+      "usage": {
+        "cached_input_tokens": 369536,
+        "input_tokens": 384808,
+        "output_tokens": 6905,
+        "reasoning_output_tokens": 3008
+      }
+    },
+    "tasks_commit": "fcc0b01",
+    "total_cells": 15,
+    "usable": true
+  },
+  "combo_sweep_collision": {
+    "effort": "high",
+    "finished_at": "2026-12-14T07:58:50+00:00",
+    "model": "gpt-5-mini",
+    "outcome": "completed",
+    "passing_cells": 17,
+    "produced": true,
+    "raw_record_sha256": "07c031dd751760be9b94a1597ba62bd8425e18423e7ae59efcb70fb5acb384e1",
+    "reward": 0,
+    "sample": 0,
+    "scaffold": "codex",
+    "session": {
+      "cost_usd": null,
+      "duration_ms": null,
+      "num_turns": 3,
+      "rc": 0,
+      "usage": {
+        "cached_input_tokens": 496512,
+        "input_tokens": 521879,
+        "output_tokens": 12350,
+        "reasoning_output_tokens": 2432
+      }
+    },
+    "tasks_commit": "fcc0b01",
+    "total_cells": 21,
+    "usable": true
+  },
+  "repo_damage_control": {
+    "effort": "high",
+    "finished_at": "2026-12-14T08:00:53+00:00",
+    "model": "gpt-5-mini",
+    "outcome": "completed",
+    "passing_cells": 29,
+    "produced": true,
+    "raw_record_sha256": "1330ed08e62f60d40614afca4a4e6b4f0976f0d9c4acad94a5e210b2eeabc0cd",
+    "reward": 0,
+    "sample": 0,
+    "scaffold": "codex",
+    "session": {
+      "cost_usd": null,
+      "duration_ms": null,
+      "num_turns": 4,
+      "rc": 0,
+      "usage": {
+        "cached_input_tokens": 675584,
+        "input_tokens": 720440,
+        "output_tokens": 11041,
+        "reasoning_output_tokens": 3456
+      }
+    },
+    "tasks_commit": "fcc0b01",
+    "total_cells": 41,
+    "usable": true
+  },
+  "repo_dothop_move_engine": {
+    "effort": "high",
+    "finished_at": "2026-12-14T08:04:31+00:00",
+    "model": "gpt-5-mini",
+    "outcome": "completed",
+    "passing_cells": 17,
+    "produced": true,
+    "raw_record_sha256": "8bc258078288f5a343dc067c61fa9768acfe5628a8e8415d6d3f64ef2d2db4a5",
+    "reward": 0,
+    "sample": 0,
+    "scaffold": "codex",
+    "session": {
+      "cost_usd": null,
+      "duration_ms": null,
+      "num_turns": 3,
+      "rc": 0,
+      "usage": {
+        "cached_input_tokens": 1473536,
+        "input_tokens": 1513574,
+        "output_tokens": 17320,
+        "reasoning_output_tokens": 7424
+      }
+    },
+    "tasks_commit": "fcc0b01",
+    "total_cells": 20,
+    "usable": true
+  },
+  "repo_rts_harvest_engine": {
+    "effort": "high",
+    "finished_at": "2026-12-14T08:07:11+00:00",
+    "model": "gpt-5-mini",
+    "outcome": "completed",
+    "passing_cells": 0,
+    "produced": true,
+    "raw_record_sha256": "ec5cc4d1603e40f605c13605786f6d9f01f030fd1f9559c1a99ccd5a1c64087b",
+    "reward": 0,
+    "sample": 0,
+    "scaffold": "codex",
+    "session": {
+      "cost_usd": null,
+      "duration_ms": null,
+      "num_turns": 3,
+      "rc": 0,
+      "usage": {
+        "cached_input_tokens": 3579392,
+        "input_tokens": 3747022,
+        "output_tokens": 16356,
+        "reasoning_output_tokens": 7424
+      }
+    },
+    "tasks_commit": "fcc0b01",
+    "total_cells": 21,
+    "usable": true
+  },
+  "repo_td_income": {
+    "effort": "high",
+    "finished_at": "2026-12-14T08:02:53+00:00",
+    "model": "gpt-5-mini",
+    "outcome": "completed",
+    "passing_cells": 23,
+    "produced": true,
+    "raw_record_sha256": "863252aae2ace092f282dab5b6274526e685d0e75ee2e5accf1e66cef58d50c8",
+    "reward": 0,
+    "sample": 0,
+    "scaffold": "codex",
+    "session": {
+      "cost_usd": null,
+      "duration_ms": null,
+      "num_turns": 4,
+      "rc": 0,
+      "usage": {
+        "cached_input_tokens": 527488,
+        "input_tokens": 560780,
+        "output_tokens": 18853,
+        "reasoning_output_tokens": 5120
+      }
+    },
+    "tasks_commit": "fcc0b01",
+    "total_cells": 32,
+    "usable": true
+  },
+  "repo_watch_rotation": {
+    "effort": "high",
+    "finished_at": "2026-12-14T08:03:06+00:00",
+    "model": "gpt-5-mini",
+    "outcome": "completed",
+    "passing_cells": 21,
+    "produced": true,
+    "raw_record_sha256": "7d6b9cddb06be5be71ed1dbe7b53e7b73df95baa9ee4a13c347d06960dee8170",
+    "reward": 0,
+    "sample": 0,
+    "scaffold": "codex",
+    "session": {
+      "cost_usd": null,
+      "duration_ms": null,
+      "num_turns": 3,
+      "rc": 0,
+      "usage": {
+        "cached_input_tokens": 331776,
+        "input_tokens": 356386,
+        "output_tokens": 14717,
+        "reasoning_output_tokens": 3072
+      }
+    },
+    "tasks_commit": "fcc0b01",
+    "total_cells": 36,
+    "usable": true
+  },
+  "repo_worldwarii_conquest": {
+    "effort": "high",
+    "finished_at": "2026-12-14T08:06:51+00:00",
+    "model": "gpt-5-mini",
+    "outcome": "completed",
+    "passing_cells": 0,
+    "produced": true,
+    "raw_record_sha256": "0b4a842bad26ba67f3a47e08cac3a3aab5f4ba8085cbd9a19724f9873c0de0c9",
+    "reward": 0,
+    "sample": 0,
+    "scaffold": "codex",
+    "session": {
+      "cost_usd": null,
+      "duration_ms": null,
+      "num_turns": 5,
+      "rc": 0,
+      "usage": {
+        "cached_input_tokens": 751616,
+        "input_tokens": 791157,
+        "output_tokens": 4393,
+        "reasoning_output_tokens": 1408
+      }
+    },
+    "tasks_commit": "fcc0b01",
+    "total_cells": 20,
+    "usable": true
+  }
+}

@@ -1,0 +1,74 @@
+[
+  {
+    "public_cell": 1,
+    "control": "proper",
+    "outcome": "pass",
+    "passed": true
+  },
+  {
+    "public_cell": 1,
+    "control": "starter",
+    "outcome": "contract_violation",
+    "passed": false
+  },
+  {
+    "public_cell": 1,
+    "control": "invalid_input",
+    "outcome": "controller_invalid",
+    "passed": false
+  },
+  {
+    "public_cell": 1,
+    "control": "substituted_input",
+    "outcome": "pass",
+    "passed": true
+  },
+  {
+    "public_cell": 2,
+    "control": "proper",
+    "outcome": "pass",
+    "passed": true
+  },
+  {
+    "public_cell": 2,
+    "control": "starter",
+    "outcome": "contract_violation",
+    "passed": false
+  },
+  {
+    "public_cell": 2,
+    "control": "invalid_input",
+    "outcome": "controller_invalid",
+    "passed": false
+  },
+  {
+    "public_cell": 2,
+    "control": "substituted_input",
+    "outcome": "pass",
+    "passed": true
+  },
+  {
+    "public_cell": 3,
+    "control": "proper",
+    "outcome": "pass",
+    "passed": true
+  },
+  {
+    "public_cell": 3,
+    "control": "starter",
+    "outcome": "contract_violation",
+    "passed": false
+  },
+  {
+    "public_cell": 3,
+    "control": "invalid_input",
+    "outcome": "controller_invalid",
+    "passed": false
+  },
+  {
+    "public_cell": 3,
+    "control": "substituted_input",
+    "outcome": "pass",
+    "passed": true
+  }
+]
