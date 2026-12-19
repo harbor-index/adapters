@@ -8,6 +8,7 @@ import sys
 import tempfile
 import tomllib
 import unittest
+from contextlib import chdir
 from pathlib import Path
 from unittest.mock import patch
 
@@ -49,7 +50,12 @@ class AdapterTests(unittest.TestCase):
             self.assertEqual(config["task"]["authors"], [{"name": "ByteDance-Seed"}])
             self.assertEqual(config["artifacts"], ["/app/answer.txt"])
             self.assertEqual(config["verifier"]["environment_mode"], "separate")
-            self.assertEqual(config["environment"]["network_mode"], "no-network")
+            self.assertEqual(config["environment"]["network_mode"], "public")
+            self.assertEqual(config["agent"]["network_mode"], "no-network")
+            self.assertEqual(config["verifier"]["network_mode"], "no-network")
+            self.assertEqual(
+                config["verifier"]["environment"]["network_mode"], "no-network"
+            )
             self.assertEqual(config["agent"]["user"], "solver")
             prompt = (task / "instruction.md").read_text()
             self.assertTrue(prompt.startswith(problem + "\n\n"))
@@ -100,6 +106,13 @@ class AdapterTests(unittest.TestCase):
         self.assertEqual(first.read_bytes(), expected)
         self.assertEqual(second.read_text(), "unrelated")
 
+    def test_cli_default_output(self):
+        args = ["beyondaime", "--source", str(self.source), "--limit", "1"]
+        with chdir(self.root), patch.object(sys, "argv", args):
+            main()
+        task = self.root / "datasets/beyondaime/beyondaime-001"
+        self.assertTrue((task / "task.toml").is_file())
+
     def test_invalid_selection_writes_nothing(self):
         with self.assertRaisesRegex(ValueError, "Unknown task IDs"):
             self.generate(task_ids=["beyondaime-001", "../elsewhere"])
@@ -130,13 +143,13 @@ class AdapterTests(unittest.TestCase):
             "/tests/verify.py", '"' + str(checks / "verify.py") + '"'
         )
         script = script.replace("/app/answer.txt", "answer.txt").replace(
-            "/logs/verifier/", ""
+            "/logs/verifier", "verifier"
         )
         for value, reward in ((None, 0), ("", 0), ("9002", 0), ("9001\n", 1)):
             with self.subTest(value=value):
                 if value is not None:
                     (self.root / "answer.txt").write_text(value)
-                reward_file = self.root / "reward.txt"
+                reward_file = self.root / "verifier/reward.txt"
                 reward_file.unlink(missing_ok=True)
                 result = subprocess.run(
                     ["bash", "-c", script], check=False, cwd=self.root
@@ -145,7 +158,9 @@ class AdapterTests(unittest.TestCase):
                 self.assertEqual(reward_file.read_text(), f"{reward}\n")
 
         # A broken checker must surface as an infrastructure error, even when Python exits 1.
-        reward_file.unlink()
+        reward_file.write_text("1")
+        json_reward = reward_file.with_suffix(".json")
+        json_reward.write_text('{"reward": 1}')
         (checks / "verify.py").write_text("raise RuntimeError('broken grader')")
         result = subprocess.run(
             ["bash", "-c", script], cwd=self.root, capture_output=True, check=False
@@ -153,6 +168,7 @@ class AdapterTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn(b"broken grader", result.stderr)
         self.assertFalse(reward_file.exists())
+        self.assertFalse(json_reward.exists())
 
 
 class VerifierTests(unittest.TestCase):

@@ -11,15 +11,21 @@ difficulty = "hard"
 category = "mathematics"
 
 [agent]
+network_mode = "no-network"
 user = "solver"
 timeout_sec = 1800.0
 
 [verifier]
+network_mode = "no-network"
 environment_mode = "separate"
 timeout_sec = 30.0
 
-[environment]
+[verifier.environment]
 network_mode = "no-network"
+
+# Allow installation during setup. The two execution phases are restricted above.
+[environment]
+network_mode = "public"
 build_timeout_sec = 600.0
 cpus = 1
 memory_mb = 2048

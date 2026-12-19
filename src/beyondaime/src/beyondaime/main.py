@@ -9,7 +9,10 @@ def main() -> None:
         description="Generate Harbor tasks for BeyondAIME."
     )
     parser.add_argument(
-        "--output-dir", required=True, type=Path, help="Destination dataset directory"
+        "--output-dir",
+        type=Path,
+        default=Path("datasets/beyondaime"),
+        help="Destination dataset directory (default: %(default)s)",
     )
     parser.add_argument(
         "--source", type=Path, help="Local copy of the pinned test.parquet"

@@ -24,7 +24,7 @@ def check_release(source: Path, root: Path) -> None:
 
     counts = Counter()
     submission = root / "answer.txt"
-    reward = root / "reward.txt"
+    reward = root / "verifier/reward.txt"
     for index, row in enumerate(rows, 1):
         task = dataset / f"beyondaime-{index:03d}"
         answer = row["answer"]
@@ -41,7 +41,7 @@ def check_release(source: Path, root: Path) -> None:
             "/tests/verify.py", shlex.quote(str(task / "tests/verify.py"))
         )
         script = script.replace("/app/answer.txt", "answer.txt").replace(
-            "/logs/verifier/", ""
+            "/logs/verifier", "verifier"
         )
         for kind, value in {
             "reference": str(answer),
