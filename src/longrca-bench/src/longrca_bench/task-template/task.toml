@@ -1,0 +1,23 @@
+version = "1.0"
+
+[task]
+name = "longrca-bench/@NAME@"
+authors = [{name="Yunfei Zhang"}, {name="Boyu Feng"}, {name="Changhua Pei"}, {name="Zexin Wang"}, {name="Zhihuang Peng"}, {name="Xinlong Liu"}, {name="Hengyue Jiang"}, {name="Difeng Ma"}, {name="Jiayi Zhang"}, {name="Yongzhou Yao"}, {name="Yanan Zhao"}, {name="Fei Sun"}, {name="Yintong Huo"}, {name="Zhaoyang Liu"}, {name="Jingjing Li"}, {name="Gaogang Xie"}, {name="Dan Pei"}]
+
+[metadata]
+question_id = "@ID@"
+category = "failure-analysis"
+difficulty = "hard"
+tags = ["agent-trajectories", "root-cause-analysis"]
+
+[environment]
+cpus = 1
+memory_mb = 1024
+
+[agent]
+timeout_sec = 1800.0
+user = "analyst"
+
+[verifier]
+timeout_sec = 120.0
+user = "root"
