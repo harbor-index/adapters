@@ -55,16 +55,26 @@ COPY --from=ghcr.io/astral-sh/uv:0.7.13 /uv /usr/local/bin/uv
 RUN UV_PYTHON_INSTALL_DIR=/opt/tsb/python uv venv --python 3.12 /opt/tsb/venv \
  && uv pip install --python /opt/tsb/venv/bin/python 'junitparser==5.0.3'
 
-# Delete every copy of the reference executable the cleanroom image may carry
-# (the names upstream's reference_isolation.REFERENCE_NAMES lists; the agent's
-# image is cleaned the same way). None is needed to grade, and a suite could
-# compare ./executable against one to tell the reference from a mutant.
-RUN rm -rf /tmp/_inject_exe /tmp/programbench-executable-under-test /tmp/programbench_reference_executable* \
- && for d in /workspace /tmp/programbench_cleanroom; do \
-      for n in executable executable_cov executable_nocov _inject_exe .programbench-ground-truth \
-               .programbench-ground-truth-executable .programbench-mutant-executable \
-               programbench-executable-under-test; do rm -rf "$d/$n"; done; \
-      rm -rf "$d"/programbench_reference_executable*; \
+# Empty every copy of the reference executable the cleanroom image may carry
+# (the names upstream's reference_isolation.REFERENCE_NAMES lists). A suite
+# could otherwise compare ./executable against one to tell the reference from
+# a mutant. Each is replaced by an empty file or directory of the same name, so
+# directory listings stay as in upstream's image (some suites act on entries
+# of /tmp).
+RUN for p in /tmp/_inject_exe /tmp/programbench-executable-under-test /tmp/programbench_reference_executable* \
+             /tmp/programbench_cleanroom/executable /tmp/programbench_cleanroom/executable_cov \
+             /tmp/programbench_cleanroom/executable_nocov /tmp/programbench_cleanroom/_inject_exe \
+             /tmp/programbench_cleanroom/.programbench-ground-truth \
+             /tmp/programbench_cleanroom/.programbench-ground-truth-executable \
+             /tmp/programbench_cleanroom/.programbench-mutant-executable \
+             /tmp/programbench_cleanroom/programbench-executable-under-test \
+             /tmp/programbench_cleanroom/programbench_reference_executable* \
+             /workspace/executable_cov /workspace/executable_nocov /workspace/_inject_exe \
+             /workspace/.programbench-ground-truth /workspace/.programbench-ground-truth-executable \
+             /workspace/.programbench-mutant-executable /workspace/programbench-executable-under-test \
+             /workspace/programbench_reference_executable*; do \
+      if [ -d "$p" ] && [ ! -L "$p" ]; then find "$p" -mindepth 1 -delete; \
+      elif [ -e "$p" ] || [ -L "$p" ]; then rm -f "$p" && : > "$p"; fi; \
     done
 
 # Snapshot the cleanroom workspace (docs and supporting files; ./executable is
