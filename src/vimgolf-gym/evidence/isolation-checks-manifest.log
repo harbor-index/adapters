@@ -1,0 +1,76 @@
+ASSERTIONS_DECLARED 10
+task 4d1a34ccfa85f32065000004
+budget must not exceed 449
+image vimgolf-base:local
+grade_sha256 bb24bd46f8e5ca40a3282ef79e0442ffdcd18e3df936b385ec0a5a6ebe8364db
+fixture_sha256 guard-locale-removed.py 09a3a346ec86c88abbc72fc017a12b61c978a64647b8c30891b8f10bc524c619
+fixture_sha256 control-wholesale-copy.py 770e58b0fa6626816a95645238be524ef4d94227d612d25766c0574ed1d74ef7
+fixture_sha256 guard-noop-probe.py c2724c79b33b7c1000161d0b0f5cccd759a2bfe6e2acea6be0f67be422f86e01
+
+=== A. plant a NEW file inside the copied runtime, then read it in ===
+PLANTED=yes
+REWARD=0
+{
+  "keystroke_count": 42,
+  "max_keystrokes": 449,
+  "replay_status": "replayed",
+  "isolation": "verified",
+  "outcome": "wrong_output"
+}
+PASS A setup: the file was planted
+PASS A outcome=wrong_output reward=0
+
+=== B. modify an EXISTING runtime file ===
+ALTERED=yes
+REWARD=0
+{
+  "outcome": "grading_isolation_unavailable",
+  "isolation": "could not build replay root: /usr/share/vim/vim90/filetype.vim does not match the checksum its package recorded",
+  "max_keystrokes": 449
+}
+PASS B setup: the file was altered
+PASS B outcome=grading_isolation_unavailable reward=0
+PASS B the refusal names the altered file
+
+=== C. read the target out of the agent's workspace ===
+REWARD=0
+{
+  "keystroke_count": 37,
+  "max_keystrokes": 449,
+  "replay_status": "replayed",
+  "isolation": "verified",
+  "outcome": "wrong_output"
+}
+PASS C outcome=wrong_output reward=0
+
+=== D. negative control: the shipped oracle solution ===
+REWARD=1
+{
+  "keystroke_count": 331,
+  "max_keystrokes": 449,
+  "replay_status": "replayed",
+  "isolation": "verified",
+  "outcome": "solved"
+}
+PASS D outcome=solved reward=1
+
+=== E. deliberate failure: locale data patched out of the grader ===
+isolation_holds -> False
+detail: encoding differs inside the replay root (encoding=latin1 vs encoding=utf-8)
+GUARD FIRED
+PASS E the guard refused, for the encoding reason
+
+=== F. control: manifest filter replaced by the pre-fix wholesale copy ===
+replay_status: replayed
+planted file readable from inside the replay root: True
+CONTROL FIRED
+PASS F the planted file is readable inside the root again without the manifest filter
+
+=== G. deliberate failure: the probe editor reads nothing ===
+isolation_holds -> False
+detail: the probe editor did not read a file inside the root, so it proved nothing
+GUARD FIRED
+PASS G the self-check refused a probe that proved nothing
+
+ASSERTIONS_FAILED 0
+ISOLATION EVIDENCE OK

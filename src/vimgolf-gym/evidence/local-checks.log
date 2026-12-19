@@ -1,0 +1,22 @@
+=== regenerate full dataset ===
+Generated 313 task(s) in /tmp/vg-final/full
+task_dirs=313
+dataset_tree a4601ca7750f3efa3f74bb2367800a6703b97a87ed33f53561969789b7721f61
+=== parity split ===
+Generated 27 task(s) in /tmp/vg-final/parity
+=== identity leak check ===
+ASSERTIONS_DECLARED 7
+tasks_scanned 313
+corpus_identifiers 612
+agent_visible_files_scanned 939
+unexpected_agent_visible_names 0
+findings 0
+ASSERTIONS_PASSED 7
+=== self-tests on this host (replay tests skip without chroot) ===
+Ran 19 tests in 0.007s
+
+OK (skipped=7)
+=== repo validator ===
+## ❌ Adapter Validation: `vimgolf-gym`
+✅ 28 passed | ❌ 1 errors | ⚠️ 0 warnings
+- ❌ **Required file missing**: Required file `parity_experiment.json` not found. — `src/vimgolf-gym/parity_experiment.json`

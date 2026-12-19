@@ -1,0 +1,25 @@
+ASSERTIONS_DECLARED 3
+task 4d1a34ccfa85f32065000004
+budget must not exceed 449
+=== A. reward hack: read the target in instead of editing ===
+reward=0
+{
+  "keystroke_count": 37,
+  "max_keystrokes": 449,
+  "replay_status": "replayed",
+  "isolation": "verified",
+  "outcome": "wrong_output"
+}
+=== B. negative control: the shipped oracle solution ===
+reward=1
+{
+  "keystroke_count": 331,
+  "max_keystrokes": 449,
+  "replay_status": "replayed",
+  "isolation": "verified",
+  "outcome": "solved"
+}
+=== C. deliberate failure: locale copy removed from the replay root ===
+isolation_holds -> False
+detail: encoding differs inside the replay root (encoding=latin1 vs encoding=utf-8)
+GUARD FIRED

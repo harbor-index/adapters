@@ -1,0 +1,32 @@
+image vimgolf-base:local
+test_grading_sha256 0f3427b973dc127a70f8f13a419ffbb4eaea353109b7f29386d3f692221facfe
+grade_sha256 bb24bd46f8e5ca40a3282ef79e0442ffdcd18e3df936b385ec0a5a6ebe8364db
+test_self_check_reports_unavailable_rather_than_grading_unisolated (test_grading.IsolationUnavailableTest.test_self_check_reports_unavailable_rather_than_grading_unisolated) ... skipped 'this asserts the behaviour where chroot is unavailable'
+test_a_file_planted_in_the_runtime_is_not_copied_in (test_grading.ReplayTest.test_a_file_planted_in_the_runtime_is_not_copied_in)
+The second bypass: adding a file to a copied directory, altering nothing existing. ... ok
+test_an_altered_runtime_file_refuses_to_grade (test_grading.ReplayTest.test_an_altered_runtime_file_refuses_to_grade)
+A modified support file fails its recorded checksum rather than being trusted. ... ok
+test_correct_keystrokes_reproduce_the_target (test_grading.ReplayTest.test_correct_keystrokes_reproduce_the_target) ... ok
+test_isolation_self_check_passes_where_chroot_works (test_grading.ReplayTest.test_isolation_self_check_passes_where_chroot_works) ... ok
+test_keystrokes_that_never_save_leave_the_file_untouched (test_grading.ReplayTest.test_keystrokes_that_never_save_leave_the_file_untouched) ... ok
+test_replay_cannot_read_a_file_outside_it (test_grading.ReplayTest.test_replay_cannot_read_a_file_outside_it)
+The exploit this isolation exists to stop: answer the task by reading a file in. ... ok
+test_wrong_keystrokes_do_not_reproduce_the_target (test_grading.ReplayTest.test_wrong_keystrokes_do_not_reproduce_the_target)
+Negative control: without it, a replay that silently does nothing would look like a pass. ... ok
+test_first_non_empty_line_of_blank_text_is_empty (test_grading.TextHelperTest.test_first_non_empty_line_of_blank_text_is_empty) ... ok
+test_first_non_empty_line_skips_blank_lines (test_grading.TextHelperTest.test_first_non_empty_line_skips_blank_lines) ... ok
+test_normalize_converts_line_endings_and_adds_trailing_newline (test_grading.TextHelperTest.test_normalize_converts_line_endings_and_adds_trailing_newline) ... ok
+test_normalize_leaves_normalized_text_alone (test_grading.TextHelperTest.test_normalize_leaves_normalized_text_alone) ... ok
+test_plain_characters_are_one_keystroke_each (test_grading.TokenizeTest.test_plain_characters_are_one_keystroke_each) ... ok
+test_shortest_match_wins (test_grading.TokenizeTest.test_shortest_match_wins) ... ok
+test_special_key_matching_is_case_insensitive (test_grading.TokenizeTest.test_special_key_matching_is_case_insensitive) ... ok
+test_special_keys_are_single_keystrokes (test_grading.TokenizeTest.test_special_keys_are_single_keystrokes) ... ok
+test_unknown_angle_bracket_text_is_not_collapsed (test_grading.TokenizeTest.test_unknown_angle_bracket_text_is_not_collapsed) ... ok
+test_a_file_not_deliberately_placed_is_reported (test_grading.UnexpectedFilesTest.test_a_file_not_deliberately_placed_is_reported) ... ok
+test_nothing_is_reported_when_only_placed_files_are_present (test_grading.UnexpectedFilesTest.test_nothing_is_reported_when_only_placed_files_are_present) ... ok
+
+----------------------------------------------------------------------
+Ran 19 tests in 20.871s
+
+OK (skipped=1)
+unittest_exit=0

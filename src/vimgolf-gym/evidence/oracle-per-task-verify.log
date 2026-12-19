@@ -1,0 +1,10 @@
+ASSERTIONS_DECLARED 7
+trials 313
+reward_1 313
+outcome_solved 313
+isolation_verified 313
+replay_replayed 313
+within_budget 313
+distinct_tasks 313
+ASSERTIONS_FAILED 0
+JOB VERIFICATION OK

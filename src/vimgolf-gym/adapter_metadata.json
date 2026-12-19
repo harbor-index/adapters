@@ -1,0 +1,30 @@
+[
+  {
+    "adapter_name": "vimgolf-gym",
+    "adapter_builders": ["Ruoke Zhang (jaade1107@gmail.com)"],
+    "original_benchmark": [
+      {
+        "split": "full",
+        "size": 612,
+        "harness": "llm",
+        "supported_agents": ["None"],
+        "adaptable": true,
+        "notes": "612 challenges in the pinned corpus revision. Upstream's runner is a single-shot LLM completion loop with no tool use, so no Harbor-compatible agent exists upstream yet; parity will need a fork that adds one."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "full",
+        "adapted_benchmark_size": 313,
+        "parity_benchmark_size": 27,
+        "parity_sampling_rate": 0.0863,
+        "registry_benchmark_size": 313,
+        "added_agents": ["None"],
+        "parity_matching_agents": ["None"],
+        "parity_unmatching_agents": ["None"],
+        "parity_costs": "$25",
+        "notes": "Parity not yet run; agents, models and run counts pending agreement with the Harbor team, so parity_experiment.json is absent and parity_costs is unknown. 299 of 612 challenges excluded: 218 because the corpus ships only each challenge's worst accepted human solution and it exceeds the keystroke budget the benchmark imposes, 52 because that solution did not reproduce the target on replay, 5 because it left the editor waiting past the 10 s replay limit, 23 because the text being edited names the benchmark, and 1 because the text being edited is the benchmark's own leaderboard and carries other challenges' identifiers. Per-challenge reasons are recorded in src/vimgolf_gym/oracle_solutions.json. The parity subset is every 12th task of the verified set sorted by challenge id. parity_costs is an estimate, not a measurement: 27 tasks x 3 runs x 2 sides = 162 trials, with a mean task prompt of about 682 tokens; per-trial agent loop usage is unmeasured because the oracle agent consumes no tokens, so the figure is a deliberately generous upper bound and should be replaced with the real spend once parity runs."
+      }
+    ]
+  }
+]

@@ -1,0 +1,21 @@
+[project]
+name = "harbor-vimgolf-gym-adapter"
+version = "0.1.0"
+description = "Harbor adapter for the VimGolf-Gym benchmark"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+vimgolf-gym = "vimgolf_gym.main:main"
+
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["vimgolf_gym", "vimgolf_gym.*"]
+
+[tool.setuptools.package-data]
+vimgolf_gym = ["task-template/**/*", "oracle_solutions.json", "grade.py", "keystrokes.py"]

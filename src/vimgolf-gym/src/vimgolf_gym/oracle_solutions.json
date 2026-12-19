@@ -1,0 +1,4343 @@
+[
+  {
+    "challenge_id": "4d1a1c36567bac34a9000002",
+    "keystroke_count": 123,
+    "max_keystrokes": 76,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "4d1a34ccfa85f32065000004",
+    "keystroke_count": 331,
+    "max_keystrokes": 449,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "4d1a4d82a860b7447200008d",
+    "keystroke_count": 131,
+    "max_keystrokes": 84,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "4d1a4f2ba860b744720000bf",
+    "keystroke_count": 189,
+    "max_keystrokes": 142,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "4d1a522ea860b7447200010b",
+    "keystroke_count": 523,
+    "max_keystrokes": 178,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "4d1a5275a860b74472000110",
+    "keystroke_count": 80,
+    "max_keystrokes": 2624,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "4d1a6a8eb8cb34093200007a",
+    "keystroke_count": 175,
+    "max_keystrokes": 91,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "4d1a6bafb8cb34093200008e",
+    "keystroke_count": 213,
+    "max_keystrokes": 1120,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "4d1a6ed2b8cb3409320000c9",
+    "keystroke_count": 126,
+    "max_keystrokes": 745,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "4d1a71b5b8cb340932000109",
+    "keystroke_count": 69,
+    "max_keystrokes": 60,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "4d1a71c0b8cb34093200010b",
+    "keystroke_count": 1106,
+    "max_keystrokes": 551,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "4d1a790fb8cb3409320001a8",
+    "keystroke_count": 295,
+    "max_keystrokes": 99,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "4d1a7a05b8cb3409320001b4",
+    "keystroke_count": 189,
+    "max_keystrokes": 1732,
+    "oracle_matches": false,
+    "replay_status": "replayed",
+    "exclusion_reason": "shipped solution did not reproduce the target (replayed)"
+  },
+  {
+    "challenge_id": "4d1a87fcb8cb340932000290",
+    "keystroke_count": 83,
+    "max_keystrokes": 2043,
+    "oracle_matches": false,
+    "replay_status": "replayed",
+    "exclusion_reason": "shipped solution did not reproduce the target (replayed)"
+  },
+  {
+    "challenge_id": "4d1a8bf2b8cb3409320002c4",
+    "keystroke_count": 140,
+    "max_keystrokes": 90,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "4d1aa1d9b8cb34093200039f",
+    "keystroke_count": 54,
+    "max_keystrokes": 532,
+    "oracle_matches": false,
+    "replay_status": "replayed",
+    "exclusion_reason": "shipped solution did not reproduce the target (replayed)"
+  },
+  {
+    "challenge_id": "4d1aaf2fb11838287d000036",
+    "keystroke_count": 191,
+    "max_keystrokes": 27,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "4d1ac1800a045132c0000011",
+    "keystroke_count": 126,
+    "max_keystrokes": 79,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "4d1ace6c142cca7133000033",
+    "keystroke_count": 125,
+    "max_keystrokes": 61,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "4d1b1b97c58eaa2a8a0002fc",
+    "keystroke_count": 87,
+    "max_keystrokes": 105,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "4d1b3d57c58eaa2a8a000510",
+    "keystroke_count": 600,
+    "max_keystrokes": 1492,
+    "oracle_matches": false,
+    "replay_status": "replayed",
+    "exclusion_reason": "shipped solution did not reproduce the target (replayed)"
+  },
+  {
+    "challenge_id": "4d1b4ac3c58eaa2a8a0005c2",
+    "keystroke_count": 71,
+    "max_keystrokes": 243,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "4d1b76d9c58eaa2a8a000866",
+    "keystroke_count": 21,
+    "max_keystrokes": 4474,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "4d1b78e281502541ad000009",
+    "keystroke_count": 5872,
+    "max_keystrokes": 5865,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "4d1b795a81502541ad00000f",
+    "keystroke_count": 78,
+    "max_keystrokes": 180,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "4d1b9703c8bb5704eb000081",
+    "keystroke_count": 36,
+    "max_keystrokes": 57,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "4d1ba304c8bb5704eb00012d",
+    "keystroke_count": 140,
+    "max_keystrokes": 217,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "4d1bdde3b2c3e0646800007f",
+    "keystroke_count": 84,
+    "max_keystrokes": 392,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "4d1be79bb2c3e064680000c6",
+    "keystroke_count": 114,
+    "max_keystrokes": 69,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "4d1bfa8fb2c3e06468000127",
+    "keystroke_count": 204,
+    "max_keystrokes": 86,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "4d1bfc7ab2c3e06468000137",
+    "keystroke_count": 319,
+    "max_keystrokes": 272,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "4d1c1a3cf655cd081000000d",
+    "keystroke_count": 25,
+    "max_keystrokes": 10,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "4d1c27940e3d7832db000010",
+    "keystroke_count": 387,
+    "max_keystrokes": 371,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "4d1c5e6035b40650b8000111",
+    "keystroke_count": 126,
+    "max_keystrokes": 71,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "4d1c6d0535b40650b800017e",
+    "keystroke_count": 151,
+    "max_keystrokes": 104,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "4d1c7ee635b40650b8000203",
+    "keystroke_count": 126,
+    "max_keystrokes": 89,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "4d1cc35a35b40650b800043a",
+    "keystroke_count": 191,
+    "max_keystrokes": 66,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "4d1ccfde35b40650b80004ae",
+    "keystroke_count": 38,
+    "max_keystrokes": 18,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "4d1cdb0635b40650b8000527",
+    "keystroke_count": 75,
+    "max_keystrokes": 228,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "4d1d0d5e35b40650b8000711",
+    "keystroke_count": 392,
+    "max_keystrokes": 9728,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "4d1da368de2f897c2a000114",
+    "keystroke_count": 215,
+    "max_keystrokes": 182,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "4d1db1b8de2f897c2a00014a",
+    "keystroke_count": 59,
+    "max_keystrokes": 52,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "4d1df910de2f897c2a0003c0",
+    "keystroke_count": 397,
+    "max_keystrokes": 755,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "4d1dfe2cde2f897c2a0003e3",
+    "keystroke_count": 169,
+    "max_keystrokes": 166,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "4d1e037dde2f897c2a000417",
+    "keystroke_count": 111,
+    "max_keystrokes": 86,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "4d1e29fda93ce03311000066",
+    "keystroke_count": 39,
+    "max_keystrokes": 27,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "4d1e634e509d6e19d8000081",
+    "keystroke_count": 244,
+    "max_keystrokes": 43,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "4d1e93e825ba287b2a0000ed",
+    "keystroke_count": 2789,
+    "max_keystrokes": 22,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "4d1eaf7225ba287b2a00018b",
+    "keystroke_count": 75,
+    "max_keystrokes": 201,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "4d1ed78425ba287b2a000227",
+    "keystroke_count": 395,
+    "max_keystrokes": 170,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "4d2061daf1a3f252f4000087",
+    "keystroke_count": 53,
+    "max_keystrokes": 176,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "4d22038df74d0b11490000fb",
+    "keystroke_count": 181,
+    "max_keystrokes": 425,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "4d22bb117f75b01e070000fb",
+    "keystroke_count": 170,
+    "max_keystrokes": 100,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "4d22dcfa7f75b01e0700010e",
+    "keystroke_count": 354,
+    "max_keystrokes": 486,
+    "oracle_matches": false,
+    "exclusion_reason": "the text being edited names the benchmark"
+  },
+  {
+    "challenge_id": "4d23054b7f75b01e0700014a",
+    "keystroke_count": 33,
+    "max_keystrokes": 1106,
+    "oracle_matches": false,
+    "replay_status": "replay_timeout",
+    "exclusion_reason": "shipped solution did not reproduce the target (replay_timeout)"
+  },
+  {
+    "challenge_id": "4d2478e20947c63e2600009c",
+    "keystroke_count": 85,
+    "max_keystrokes": 221,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "4d247aa50947c63e260000a4",
+    "keystroke_count": 445,
+    "max_keystrokes": 442,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "4d2482950947c63e260000b1",
+    "keystroke_count": 1291,
+    "max_keystrokes": 1281,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "4d2513c10947c63e2600019f",
+    "keystroke_count": 1834,
+    "max_keystrokes": 1824,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "4d26f42298e8d72471000025",
+    "keystroke_count": 83,
+    "max_keystrokes": 52,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "4d28637c4bcd032f1c00003d",
+    "keystroke_count": 50,
+    "max_keystrokes": 194,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "4d28aef94bcd032f1c0000dc",
+    "keystroke_count": 193,
+    "max_keystrokes": 171,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "4d29ae2107e0177c7e000036",
+    "keystroke_count": 1754,
+    "max_keystrokes": 1749,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "4d2c9d06eda6262e4e00007a",
+    "keystroke_count": 363,
+    "max_keystrokes": 179,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "4d2fb20e63b08b08b0000075",
+    "keystroke_count": 74,
+    "max_keystrokes": 4,
+    "oracle_matches": false,
+    "exclusion_reason": "the text being edited names the benchmark"
+  },
+  {
+    "challenge_id": "4d34af20e747f561b3000081",
+    "keystroke_count": 170,
+    "max_keystrokes": 220,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "4d3c51f1aabf526ed6000030",
+    "keystroke_count": 141,
+    "max_keystrokes": 65,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "4d42cde1e6dc010cb7000024",
+    "keystroke_count": 146,
+    "max_keystrokes": 61,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "4d4ab047795d626036000034",
+    "keystroke_count": 91,
+    "max_keystrokes": 150,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "4d665abd7d73e02a55000009",
+    "keystroke_count": 269,
+    "max_keystrokes": 215,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "4d6f45b938c0aa691b000003",
+    "keystroke_count": 122,
+    "max_keystrokes": 64,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "4d716c76919202611400002b",
+    "keystroke_count": 276,
+    "max_keystrokes": 104,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "4dab05bff1161c5a78000011",
+    "keystroke_count": 176,
+    "max_keystrokes": 148,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "4db0b1c8e8eb0f564b00001c",
+    "keystroke_count": 71,
+    "max_keystrokes": 117,
+    "oracle_matches": false,
+    "replay_status": "replayed",
+    "exclusion_reason": "shipped solution did not reproduce the target (replayed)"
+  },
+  {
+    "challenge_id": "4db2c9272a007d1ee7000015",
+    "keystroke_count": 1828,
+    "max_keystrokes": 1610,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "4dcd7b572c8e510001000005",
+    "keystroke_count": 47,
+    "max_keystrokes": 70,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "4dd3e19aec9eb6000100000d",
+    "keystroke_count": 36,
+    "max_keystrokes": 1594,
+    "oracle_matches": false,
+    "replay_status": "replayed",
+    "exclusion_reason": "shipped solution did not reproduce the target (replayed)"
+  },
+  {
+    "challenge_id": "4ddbd92898957e0001000016",
+    "keystroke_count": 142,
+    "max_keystrokes": 438,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "4dddc7c1ed7380000100000d",
+    "keystroke_count": 410,
+    "max_keystrokes": 393,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "4de6287b17a57a000100003f",
+    "keystroke_count": 98,
+    "max_keystrokes": 645,
+    "oracle_matches": false,
+    "replay_status": "replayed",
+    "exclusion_reason": "shipped solution did not reproduce the target (replayed)"
+  },
+  {
+    "challenge_id": "4e31627b74ab580001000007",
+    "keystroke_count": 465,
+    "max_keystrokes": 289,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "4e379f2fdfb67a000100002e",
+    "keystroke_count": 227,
+    "max_keystrokes": 325,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "4e5ec5851836e0000100003e",
+    "keystroke_count": 1030,
+    "max_keystrokes": 1032,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "4e7dedb4f447090001000002",
+    "keystroke_count": 855,
+    "max_keystrokes": 861,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "4e9edef5cef4c50001000007",
+    "keystroke_count": 246,
+    "max_keystrokes": 305,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "4ea9bc988b36f70001000008",
+    "keystroke_count": 80,
+    "max_keystrokes": 257,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "4ed3d247a745c1000100002a",
+    "keystroke_count": 170,
+    "max_keystrokes": 24,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "4ef209ef78702b0001000019",
+    "keystroke_count": 93,
+    "max_keystrokes": 590,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "4f026d9b50582b000100002e",
+    "keystroke_count": 55,
+    "max_keystrokes": 1072,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "4f0720c8f037090001000007",
+    "keystroke_count": 633,
+    "max_keystrokes": 30,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "4f081a4ef037090001000074",
+    "keystroke_count": 392,
+    "max_keystrokes": 951,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "4f2be242779cbc000100000c",
+    "keystroke_count": 337,
+    "max_keystrokes": 245,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "4f438739f5a8d70001000019",
+    "keystroke_count": 75,
+    "max_keystrokes": 746,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "4f6144f46938f20001000061",
+    "keystroke_count": 15,
+    "max_keystrokes": 66,
+    "oracle_matches": false,
+    "replay_status": "replayed",
+    "exclusion_reason": "shipped solution did not reproduce the target (replayed)"
+  },
+  {
+    "challenge_id": "4f99b09353e306000100003f",
+    "keystroke_count": 33,
+    "max_keystrokes": 26,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "4fa085222037000001000045",
+    "keystroke_count": 77,
+    "max_keystrokes": 271,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "4fa0d2fa2037000001000057",
+    "keystroke_count": 87,
+    "max_keystrokes": 149,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "4fbf8e303be58b0001000024",
+    "keystroke_count": 128,
+    "max_keystrokes": 1023,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "4fc9d767d3a0d4000100000e",
+    "keystroke_count": 38,
+    "max_keystrokes": 73,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "4fca29ddd3a0d40001000038",
+    "keystroke_count": 15,
+    "max_keystrokes": 69,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "4fca701fd3a0d40001000074",
+    "keystroke_count": 500,
+    "max_keystrokes": 234,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "4fca76aad3a0d4000100007e",
+    "keystroke_count": 200,
+    "max_keystrokes": 1081,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "4fcccb70024f950001000026",
+    "keystroke_count": 116,
+    "max_keystrokes": 37,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "4fcd8dc2ff37f20001000020",
+    "keystroke_count": 84,
+    "max_keystrokes": 256,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "4fdb12a383de630001000005",
+    "keystroke_count": 89,
+    "max_keystrokes": 378,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "4fe354e8f73248000100002d",
+    "keystroke_count": 254,
+    "max_keystrokes": 186,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "4fe3d2c2f73248000100004b",
+    "keystroke_count": 432,
+    "max_keystrokes": 1816,
+    "oracle_matches": false,
+    "replay_status": "replayed",
+    "exclusion_reason": "shipped solution did not reproduce the target (replayed)"
+  },
+  {
+    "challenge_id": "4fe62f8a8b2f800001000043",
+    "keystroke_count": 88,
+    "max_keystrokes": 257,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "4fe9ab8b5089660001000002",
+    "keystroke_count": 68,
+    "max_keystrokes": 50,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "50048db8cdc4060002000004",
+    "keystroke_count": 226,
+    "max_keystrokes": 69,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "500855e60599d90002000073",
+    "keystroke_count": 69,
+    "max_keystrokes": 939,
+    "oracle_matches": false,
+    "replay_status": "replayed",
+    "exclusion_reason": "shipped solution did not reproduce the target (replayed)"
+  },
+  {
+    "challenge_id": "50127eba201f450002000024",
+    "keystroke_count": 89,
+    "max_keystrokes": 283,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "50128129201f450002000027",
+    "keystroke_count": 117,
+    "max_keystrokes": 1195,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5014b2156318a4000200000b",
+    "keystroke_count": 106,
+    "max_keystrokes": 3184,
+    "oracle_matches": false,
+    "replay_status": "replayed",
+    "exclusion_reason": "shipped solution did not reproduce the target (replayed)"
+  },
+  {
+    "challenge_id": "502f2e628f37220002000031",
+    "keystroke_count": 568,
+    "max_keystrokes": 2106,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5035e5b3838d9e000200006d",
+    "keystroke_count": 99,
+    "max_keystrokes": 158,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5039216a1eb07a0002000026",
+    "keystroke_count": 3411,
+    "max_keystrokes": 1552,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "50406e76badccf000200003b",
+    "keystroke_count": 133,
+    "max_keystrokes": 4453,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "504e43017890650002000019",
+    "keystroke_count": 65,
+    "max_keystrokes": 810,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "50502d985cfbf50002000022",
+    "keystroke_count": 62,
+    "max_keystrokes": 267,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "50519ca330c82d0002000035",
+    "keystroke_count": 62,
+    "max_keystrokes": 8,
+    "oracle_matches": false,
+    "exclusion_reason": "the text being edited names the benchmark"
+  },
+  {
+    "challenge_id": "50525d0730c82d0002000077",
+    "keystroke_count": 301,
+    "max_keystrokes": 109,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "5052dd5c2a8bfe000200001c",
+    "keystroke_count": 47,
+    "max_keystrokes": 63,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5054b8c6fa0b39000200001e",
+    "keystroke_count": 98,
+    "max_keystrokes": 45,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "5054b935fa0b390002000020",
+    "keystroke_count": 91,
+    "max_keystrokes": 328,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5054ba0cfa0b390002000023",
+    "keystroke_count": 34,
+    "max_keystrokes": 2409,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5054ba5efa0b390002000026",
+    "keystroke_count": 54,
+    "max_keystrokes": 4293,
+    "oracle_matches": false,
+    "replay_status": "replayed",
+    "exclusion_reason": "shipped solution did not reproduce the target (replayed)"
+  },
+  {
+    "challenge_id": "5054baaafa0b390002000029",
+    "keystroke_count": 43,
+    "max_keystrokes": 104,
+    "oracle_matches": false,
+    "replay_status": "replayed",
+    "exclusion_reason": "shipped solution did not reproduce the target (replayed)"
+  },
+  {
+    "challenge_id": "5054bb26fa0b39000200002b",
+    "keystroke_count": 34,
+    "max_keystrokes": 380,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "505cb13a52512d000200002b",
+    "keystroke_count": 96,
+    "max_keystrokes": 325,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5078889ceedfc90002000047",
+    "keystroke_count": 67,
+    "max_keystrokes": 67,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "508fe9f57acca60002000037",
+    "keystroke_count": 69,
+    "max_keystrokes": 76,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "50a1b172c654360002000033",
+    "keystroke_count": 104,
+    "max_keystrokes": 977,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "50a2bdd4f0ea8a0002000055",
+    "keystroke_count": 111,
+    "max_keystrokes": 2838,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "50a9cedcf54bf60002000028",
+    "keystroke_count": 19,
+    "max_keystrokes": 752,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "50ab5251aeb26e0002000033",
+    "keystroke_count": 59,
+    "max_keystrokes": 599,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "50ad2cb165b8db0002000029",
+    "keystroke_count": 37,
+    "max_keystrokes": 1108,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "50ae009b65b8db0002000047",
+    "keystroke_count": 63,
+    "max_keystrokes": 151,
+    "oracle_matches": false,
+    "exclusion_reason": "the text being edited names the benchmark"
+  },
+  {
+    "challenge_id": "50af864132b7ed0002000075",
+    "keystroke_count": 308,
+    "max_keystrokes": 46,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "50b1517e9aad890002000004",
+    "keystroke_count": 50,
+    "max_keystrokes": 190,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "50b1d7239aad89000200002d",
+    "keystroke_count": 229,
+    "max_keystrokes": 34,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "50b375efd028d90002000050",
+    "keystroke_count": 71,
+    "max_keystrokes": 162,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "50b4b5e6448d77000200004d",
+    "keystroke_count": 94,
+    "max_keystrokes": 71,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "50b5266f448d770002000106",
+    "keystroke_count": 104,
+    "max_keystrokes": 27,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "50b746da523acc0002000018",
+    "keystroke_count": 51,
+    "max_keystrokes": 73,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "50ba20af5b346c0002000035",
+    "keystroke_count": 36,
+    "max_keystrokes": 546,
+    "oracle_matches": false,
+    "exclusion_reason": "the text being edited names the benchmark"
+  },
+  {
+    "challenge_id": "50bda7a73645b3000200004b",
+    "keystroke_count": 121,
+    "max_keystrokes": 471,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "50be61aea748a30002000047",
+    "keystroke_count": 27,
+    "max_keystrokes": 3302,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "50c13afab855760002000049",
+    "keystroke_count": 414,
+    "max_keystrokes": 8448,
+    "oracle_matches": false,
+    "replay_status": "replay_timeout",
+    "exclusion_reason": "shipped solution did not reproduce the target (replay_timeout)"
+  },
+  {
+    "challenge_id": "50c195c1b85576000200005b",
+    "keystroke_count": 33,
+    "max_keystrokes": 489,
+    "oracle_matches": false,
+    "replay_status": "replayed",
+    "exclusion_reason": "shipped solution did not reproduce the target (replayed)"
+  },
+  {
+    "challenge_id": "50c2c246b0544c000200003f",
+    "keystroke_count": 484,
+    "max_keystrokes": 891,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "50d0c33daa503f000200000f",
+    "keystroke_count": 21,
+    "max_keystrokes": 27,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "50d0d80eaa503f000200001b",
+    "keystroke_count": 101,
+    "max_keystrokes": 100,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "50d42c56dffb94000200000c",
+    "keystroke_count": 47,
+    "max_keystrokes": 244,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "50d62c51162fd30002000052",
+    "keystroke_count": 43,
+    "max_keystrokes": 123,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "50d76e775539af000200006f",
+    "keystroke_count": 97,
+    "max_keystrokes": 521,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "50d8b2039d73b70002000046",
+    "keystroke_count": 1521,
+    "max_keystrokes": 269,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "50e32889d5e627000200000d",
+    "keystroke_count": 105,
+    "max_keystrokes": 137,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "50ea3ca82bf6290002000040",
+    "keystroke_count": 288,
+    "max_keystrokes": 3475,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "50ed6ac0c0e3aa0002000003",
+    "keystroke_count": 56,
+    "max_keystrokes": 22,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "50ee7504c0e3aa0002000040",
+    "keystroke_count": 206,
+    "max_keystrokes": 181,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "50ef5caf767623000200004b",
+    "keystroke_count": 92,
+    "max_keystrokes": 302,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "50f1b2e316e0bb0002000051",
+    "keystroke_count": 101,
+    "max_keystrokes": 552,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "50f3c2d55c891f0002000002",
+    "keystroke_count": 158,
+    "max_keystrokes": 167,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5100ce70326e09000200004a",
+    "keystroke_count": 106,
+    "max_keystrokes": 1649,
+    "oracle_matches": false,
+    "exclusion_reason": "the text being edited names the benchmark"
+  },
+  {
+    "challenge_id": "5107179a44d65e0002000048",
+    "keystroke_count": 152,
+    "max_keystrokes": 160,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "51093f4c6db41b0002000003",
+    "keystroke_count": 291,
+    "max_keystrokes": 275,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "510a052c6db41b0002000028",
+    "keystroke_count": 144,
+    "max_keystrokes": 1457,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "510b1c61e48b7e0002000028",
+    "keystroke_count": 687,
+    "max_keystrokes": 304,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "51103ad8041832000200003f",
+    "keystroke_count": 402,
+    "max_keystrokes": 1393,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "511991607729fb0002000003",
+    "keystroke_count": 255,
+    "max_keystrokes": 187,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "511d618c094242000200001a",
+    "keystroke_count": 117,
+    "max_keystrokes": 8557,
+    "oracle_matches": false,
+    "replay_status": "replayed",
+    "exclusion_reason": "shipped solution did not reproduce the target (replayed)"
+  },
+  {
+    "challenge_id": "5123331bb2bc340002000003",
+    "keystroke_count": 66,
+    "max_keystrokes": 8010,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "512eda055d6ed80002000025",
+    "keystroke_count": 42,
+    "max_keystrokes": 38,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "51330725b051320002000042",
+    "keystroke_count": 117,
+    "max_keystrokes": 2346,
+    "oracle_matches": false,
+    "replay_status": "replayed",
+    "exclusion_reason": "shipped solution did not reproduce the target (replayed)"
+  },
+  {
+    "challenge_id": "513b1dcd2d1ae10002000010",
+    "keystroke_count": 73,
+    "max_keystrokes": 443,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "51459ef6b94aa50002000002",
+    "keystroke_count": 150,
+    "max_keystrokes": 144,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "518360f3fa5db2000200001a",
+    "keystroke_count": 27,
+    "max_keystrokes": 717,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5192f96ad8df110002000002",
+    "keystroke_count": 143,
+    "max_keystrokes": 20,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "519cb48135fc71000200004a",
+    "keystroke_count": 747,
+    "max_keystrokes": 742,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "51a115429bada1000200001b",
+    "keystroke_count": 88,
+    "max_keystrokes": 633,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "51a388ac06f7d20002000006",
+    "keystroke_count": 60,
+    "max_keystrokes": 772,
+    "oracle_matches": false,
+    "replay_status": "replayed",
+    "exclusion_reason": "shipped solution did not reproduce the target (replayed)"
+  },
+  {
+    "challenge_id": "51b4e3b920faf70002000001",
+    "keystroke_count": 130,
+    "max_keystrokes": 364,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "51bd468414b59a0002000012",
+    "keystroke_count": 68,
+    "max_keystrokes": 240,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "51cd1be19f3290000200000e",
+    "keystroke_count": 73,
+    "max_keystrokes": 114,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "51cf1fae5e439e0002000001",
+    "keystroke_count": 88,
+    "max_keystrokes": 98,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "51d6ddf4b0c5d6000200002e",
+    "keystroke_count": 376,
+    "max_keystrokes": 252,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "51dfe1d12b2f6d0002000046",
+    "keystroke_count": 57,
+    "max_keystrokes": 102,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "51e023f92b2f6d0002000066",
+    "keystroke_count": 43,
+    "max_keystrokes": 156,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "51e3f82a0754780002000078",
+    "keystroke_count": 29,
+    "max_keystrokes": 670,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "51ed21c65b7a9c0002000012",
+    "keystroke_count": 115,
+    "max_keystrokes": 80,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "51f4a64c6813e30002000018",
+    "keystroke_count": 189,
+    "max_keystrokes": 121,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "521c805d860021000200007d",
+    "keystroke_count": 146,
+    "max_keystrokes": 13,
+    "oracle_matches": false,
+    "exclusion_reason": "the text being edited names the benchmark"
+  },
+  {
+    "challenge_id": "521df209452feb000200012d",
+    "keystroke_count": 80,
+    "max_keystrokes": 618,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "52222f6ea98cbe0002000078",
+    "keystroke_count": 45,
+    "max_keystrokes": 26,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "52232097e52582000200002c",
+    "keystroke_count": 21,
+    "max_keystrokes": 296,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5223a618e52582000200005c",
+    "keystroke_count": 144,
+    "max_keystrokes": 223,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "52409a089e26e1000200006d",
+    "keystroke_count": 77,
+    "max_keystrokes": 293,
+    "oracle_matches": false,
+    "exclusion_reason": "the text being edited names the benchmark"
+  },
+  {
+    "challenge_id": "524e1a20b81fe50002000008",
+    "keystroke_count": 134,
+    "max_keystrokes": 176,
+    "oracle_matches": false,
+    "replay_status": "replayed",
+    "exclusion_reason": "shipped solution did not reproduce the target (replayed)"
+  },
+  {
+    "challenge_id": "52552abfb089a00002000007",
+    "keystroke_count": 127,
+    "max_keystrokes": 281,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "525ee6a5de92470002000039",
+    "keystroke_count": 91,
+    "max_keystrokes": 95,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5287aac7bba8eb0002000002",
+    "keystroke_count": 82,
+    "max_keystrokes": 120,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5293b3574f09ff0002000033",
+    "keystroke_count": 73,
+    "max_keystrokes": 667,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "52bc9404cbab90000200001c",
+    "keystroke_count": 59,
+    "max_keystrokes": 95,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "52c3cb0d9b8634000200000e",
+    "keystroke_count": 161,
+    "max_keystrokes": 24,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "5301e83c0cb38c0002000008",
+    "keystroke_count": 79,
+    "max_keystrokes": 323,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "530d2148f78def0002660c96",
+    "keystroke_count": 262,
+    "max_keystrokes": 555,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5314fc4e6e902e00027b74d1",
+    "keystroke_count": 88,
+    "max_keystrokes": 488,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "53159f5d33b3f800023aa880",
+    "keystroke_count": 258,
+    "max_keystrokes": 530,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5325695c6092800002072d06",
+    "keystroke_count": 95,
+    "max_keystrokes": 212,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "532bdb79fbefce0002650940",
+    "keystroke_count": 49,
+    "max_keystrokes": 34,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "53369b712a09c1000223fb57",
+    "keystroke_count": 123,
+    "max_keystrokes": 594,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "536cfa23fcccd100025678bd",
+    "keystroke_count": 30,
+    "max_keystrokes": 37,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "537a553282aa3e000222048a",
+    "keystroke_count": 227,
+    "max_keystrokes": 363,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "539c50b188b4e20002053e38",
+    "keystroke_count": 15,
+    "max_keystrokes": 44,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "53ab5ade4367c700025ce66a",
+    "keystroke_count": 28,
+    "max_keystrokes": 24,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "53b473a3ac0ceb00022303bd",
+    "keystroke_count": 48,
+    "max_keystrokes": 34,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "53bddd87dbd3db0002c48c0f",
+    "keystroke_count": 79,
+    "max_keystrokes": 58,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "53c66c482b4166000226bbee",
+    "keystroke_count": 75,
+    "max_keystrokes": 28,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "53cee5e1c5f4b4000208b285",
+    "keystroke_count": 20,
+    "max_keystrokes": 19,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "53d1f9344ab5290002ab30e0",
+    "keystroke_count": 68,
+    "max_keystrokes": 484,
+    "oracle_matches": false,
+    "replay_status": "replayed",
+    "exclusion_reason": "shipped solution did not reproduce the target (replayed)"
+  },
+  {
+    "challenge_id": "53d93fc3768e280002124f23",
+    "keystroke_count": 23,
+    "max_keystrokes": 101,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "53e1d5a0f201bc0002226501",
+    "keystroke_count": 69,
+    "max_keystrokes": 26,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "53eac8a559e21500021ee41b",
+    "keystroke_count": 46,
+    "max_keystrokes": 38,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "53eb4ac3f690b50002f871b6",
+    "keystroke_count": 30,
+    "max_keystrokes": 22,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "53f388dfb2a65900028494ae",
+    "keystroke_count": 63,
+    "max_keystrokes": 139,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "53f44761ba79e3000235fc6f",
+    "keystroke_count": 67,
+    "max_keystrokes": 1091,
+    "oracle_matches": false,
+    "exclusion_reason": "the text being edited contains upstream task identifiers"
+  },
+  {
+    "challenge_id": "53fdb108658ede0002599a8f",
+    "keystroke_count": 73,
+    "max_keystrokes": 150,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "540629666a1e4000020d9e5a",
+    "keystroke_count": 81,
+    "max_keystrokes": 28,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "541022801a2d8b0002238a17",
+    "keystroke_count": 55,
+    "max_keystrokes": 114,
+    "oracle_matches": false,
+    "replay_status": "replayed",
+    "exclusion_reason": "shipped solution did not reproduce the target (replayed)"
+  },
+  {
+    "challenge_id": "54180e031079d30002383ee5",
+    "keystroke_count": 67,
+    "max_keystrokes": 80,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5421e49fdbded100021e4934",
+    "keystroke_count": 270,
+    "max_keystrokes": 108,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "542c8cb02da21600022c7477",
+    "keystroke_count": 63,
+    "max_keystrokes": 18,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "542eff6588fc4d00021aa9cd",
+    "keystroke_count": 289,
+    "max_keystrokes": 108,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "54345d14d529ef0002227d4c",
+    "keystroke_count": 55,
+    "max_keystrokes": 54,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "543e53c037ba3a00022b3ec7",
+    "keystroke_count": 216,
+    "max_keystrokes": 182,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "5447b459380e8b0002000db3",
+    "keystroke_count": 40,
+    "max_keystrokes": 44,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "544bcdd93cafc700021ee30e",
+    "keystroke_count": 17,
+    "max_keystrokes": 12,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "54514fd7238fe900021e7c42",
+    "keystroke_count": 67,
+    "max_keystrokes": 92,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "54595b13128576000257a3c1",
+    "keystroke_count": 72,
+    "max_keystrokes": 136,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "545baafb7974800002353443",
+    "keystroke_count": 51,
+    "max_keystrokes": 677,
+    "oracle_matches": false,
+    "replay_status": "replayed",
+    "exclusion_reason": "shipped solution did not reproduce the target (replayed)"
+  },
+  {
+    "challenge_id": "5462e3f41198b80002512673",
+    "keystroke_count": 216,
+    "max_keystrokes": 33,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "54698da795f6da00020d85ed",
+    "keystroke_count": 46,
+    "max_keystrokes": 65,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "546a627195f6da000265742d",
+    "keystroke_count": 31,
+    "max_keystrokes": 146,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5474ef0bcf59b600024c64de",
+    "keystroke_count": 103,
+    "max_keystrokes": 375,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "547dae4372572300022c560e",
+    "keystroke_count": 1000,
+    "max_keystrokes": 37,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "54862fbb3f90ac0002904cf5",
+    "keystroke_count": 120,
+    "max_keystrokes": 21,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "5486c522908f4600023c53fa",
+    "keystroke_count": 83,
+    "max_keystrokes": 2701,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "548879e3844403000250b6aa",
+    "keystroke_count": 42,
+    "max_keystrokes": 259,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "548c6254c3fe990002bb28f7",
+    "keystroke_count": 75,
+    "max_keystrokes": 522,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5490a40f6571cc0002bc6920",
+    "keystroke_count": 59,
+    "max_keystrokes": 30,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "5491377167afde00024ba4cf",
+    "keystroke_count": 113,
+    "max_keystrokes": 470,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "549fc5c05874e9000220eb54",
+    "keystroke_count": 71,
+    "max_keystrokes": 216,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "54a480bb5db1600002939b54",
+    "keystroke_count": 49,
+    "max_keystrokes": 281,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "54a5b367b5be62000263f9ef",
+    "keystroke_count": 24,
+    "max_keystrokes": 200,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "54a8fb2ff4048c0002479f12",
+    "keystroke_count": 46,
+    "max_keystrokes": 29,
+    "oracle_matches": false,
+    "exclusion_reason": "the text being edited names the benchmark"
+  },
+  {
+    "challenge_id": "54a94976f4048c00026d8ed6",
+    "keystroke_count": 51,
+    "max_keystrokes": 182,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "54aa4898e87aa400023e3a19",
+    "keystroke_count": 38,
+    "max_keystrokes": 398,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "54bd44d755bd48000310c6e0",
+    "keystroke_count": 61,
+    "max_keystrokes": 430,
+    "oracle_matches": false,
+    "replay_status": "replayed",
+    "exclusion_reason": "shipped solution did not reproduce the target (replayed)"
+  },
+  {
+    "challenge_id": "54c392acbd7cbe0003329b7c",
+    "keystroke_count": 104,
+    "max_keystrokes": 99,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "54cb9296b2df9e000307809a",
+    "keystroke_count": 42,
+    "max_keystrokes": 80,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "54d5f51d20b05716be00036d",
+    "keystroke_count": 85,
+    "max_keystrokes": 139,
+    "oracle_matches": false,
+    "exclusion_reason": "the text being edited names the benchmark"
+  },
+  {
+    "challenge_id": "54d6ed13bb73ec0688000001",
+    "keystroke_count": 145,
+    "max_keystrokes": 142,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "54ddd1d261cec11d1b01707c",
+    "keystroke_count": 54,
+    "max_keystrokes": 141,
+    "oracle_matches": false,
+    "replay_status": "replayed",
+    "exclusion_reason": "shipped solution did not reproduce the target (replayed)"
+  },
+  {
+    "challenge_id": "54df95a4a4b28331e9000003",
+    "keystroke_count": 166,
+    "max_keystrokes": 94,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "54e05c0e3da7a40ce4002226",
+    "keystroke_count": 56,
+    "max_keystrokes": 90,
+    "oracle_matches": false,
+    "exclusion_reason": "the text being edited names the benchmark"
+  },
+  {
+    "challenge_id": "54e2169fb89efb2ab10012e6",
+    "keystroke_count": 36,
+    "max_keystrokes": 90,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "54f6e85d8dca0315e1010de1",
+    "keystroke_count": 89,
+    "max_keystrokes": 132,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "54f8cc2718a13f0a630041e5",
+    "keystroke_count": 64,
+    "max_keystrokes": 334,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "54fb143d91984a0e75007579",
+    "keystroke_count": 118,
+    "max_keystrokes": 136,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "55007a7412685a180e000005",
+    "keystroke_count": 99,
+    "max_keystrokes": 80,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "5501297312685a3ca601d3d8",
+    "keystroke_count": 85,
+    "max_keystrokes": 161,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "55054f0ac64edd79b00265ac",
+    "keystroke_count": 104,
+    "max_keystrokes": 120,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5508d1ded05c5e2a710d7e93",
+    "keystroke_count": 45,
+    "max_keystrokes": 55,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5518cd2bfb03aa1d9402a6a3",
+    "keystroke_count": 125,
+    "max_keystrokes": 161,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "55213dc25709ea0851015904",
+    "keystroke_count": 28,
+    "max_keystrokes": 381,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5521ef575709ea270a00ce69",
+    "keystroke_count": 51,
+    "max_keystrokes": 2895,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "55250aff5eba2c043f0318f5",
+    "keystroke_count": 67,
+    "max_keystrokes": 495,
+    "oracle_matches": false,
+    "replay_status": "replayed",
+    "exclusion_reason": "shipped solution did not reproduce the target (replayed)"
+  },
+  {
+    "challenge_id": "5526aef5814f89118e00f23c",
+    "keystroke_count": 55,
+    "max_keystrokes": 139,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "55358965015b7c2d46000001",
+    "keystroke_count": 184,
+    "max_keystrokes": 279,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "55389fb1d6367c11201571d1",
+    "keystroke_count": 36,
+    "max_keystrokes": 326,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "553b97364ba96c319d0296eb",
+    "keystroke_count": 53,
+    "max_keystrokes": 76,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "555b647e6337c25795003d2c",
+    "keystroke_count": 210,
+    "max_keystrokes": 200,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "556d7209f6d1a10ee6000001",
+    "keystroke_count": 32,
+    "max_keystrokes": 210,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "55771cc4750ef86573003b83",
+    "keystroke_count": 85,
+    "max_keystrokes": 205,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "558aef9a9b964426b5010562",
+    "keystroke_count": 72,
+    "max_keystrokes": 70,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "55926044bbcb9851bc000001",
+    "keystroke_count": 18,
+    "max_keystrokes": 14,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "5598ef76c0132f45c9005238",
+    "keystroke_count": 26,
+    "max_keystrokes": 694,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "559c30948ef59c0eb7000002",
+    "keystroke_count": 89,
+    "max_keystrokes": 30,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "559e6360b6f8bd0f17010b61",
+    "keystroke_count": 208,
+    "max_keystrokes": 91,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "55b18bbea9c2c30d04000001",
+    "keystroke_count": 433,
+    "max_keystrokes": 366,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "55b35f751b16ea1bc100a0e2",
+    "keystroke_count": 271,
+    "max_keystrokes": 3541,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "55bcdc3ef4219f456102374f",
+    "keystroke_count": 283,
+    "max_keystrokes": 45,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "55d7692d134b34420f05ac0b",
+    "keystroke_count": 21,
+    "max_keystrokes": 193,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "55e704665f560803fa000001",
+    "keystroke_count": 84,
+    "max_keystrokes": 63,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "55e814a35f5608403d000001",
+    "keystroke_count": 154,
+    "max_keystrokes": 268,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "55f9720b4a665c2acf0008c8",
+    "keystroke_count": 107,
+    "max_keystrokes": 172,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "55faae943e9b67549b000001",
+    "keystroke_count": 92,
+    "max_keystrokes": 345,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "55ff7ea45a2b52043e06dee2",
+    "keystroke_count": 49,
+    "max_keystrokes": 1750,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "563368fc3a2bb61edd0128f5",
+    "keystroke_count": 191,
+    "max_keystrokes": 237,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "56421fb1603ec626ec000003",
+    "keystroke_count": 41,
+    "max_keystrokes": 73,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "56462467f20fe74c93000001",
+    "keystroke_count": 68,
+    "max_keystrokes": 281,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "565bb80fceffe53baa038f0c",
+    "keystroke_count": 81,
+    "max_keystrokes": 459,
+    "oracle_matches": false,
+    "replay_status": "replayed",
+    "exclusion_reason": "shipped solution did not reproduce the target (replayed)"
+  },
+  {
+    "challenge_id": "5666943bac55c907fd02066f",
+    "keystroke_count": 68,
+    "max_keystrokes": 144,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "56680033ac11043d6306aa07",
+    "keystroke_count": 74,
+    "max_keystrokes": 201,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "56704157109fb85a6d017d08",
+    "keystroke_count": 53,
+    "max_keystrokes": 419,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5675405ac5936f0ba3000002",
+    "keystroke_count": 125,
+    "max_keystrokes": 1376,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "56a260eedb173f2f5d00f6f8",
+    "keystroke_count": 78,
+    "max_keystrokes": 130,
+    "oracle_matches": false,
+    "replay_status": "replayed",
+    "exclusion_reason": "shipped solution did not reproduce the target (replayed)"
+  },
+  {
+    "challenge_id": "56add9a16518ef02c001af3d",
+    "keystroke_count": 82,
+    "max_keystrokes": 275,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "56d30b70a365ed316105641b",
+    "keystroke_count": 10,
+    "max_keystrokes": 96,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "56d70389bbbe462aff01d42a",
+    "keystroke_count": 354,
+    "max_keystrokes": 32,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "56e36925d64dfc4d28000001",
+    "keystroke_count": 21,
+    "max_keystrokes": 12,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "56e3697dd64dfc4d1800a774",
+    "keystroke_count": 13,
+    "max_keystrokes": 12,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "56e4fe988cf590220106e9bb",
+    "keystroke_count": 14,
+    "max_keystrokes": 50,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "56e59ff88cf5905fe501ce5b",
+    "keystroke_count": 18,
+    "max_keystrokes": 3160,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "56e69da07b3d84520a000001",
+    "keystroke_count": 68,
+    "max_keystrokes": 61,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "56eb0843251cf25ae40963de",
+    "keystroke_count": 35,
+    "max_keystrokes": 662,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "56ef78d9f604b51ec4007b8d",
+    "keystroke_count": 61,
+    "max_keystrokes": 64,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "56f8745e27bf6e0006010ec1",
+    "keystroke_count": 116,
+    "max_keystrokes": 1511,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "56fb2e75ccffcc0009026473",
+    "keystroke_count": 321,
+    "max_keystrokes": 26,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "56fcc3204a7725120c00c91c",
+    "keystroke_count": 143,
+    "max_keystrokes": 489,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "571028960c64c90990000003",
+    "keystroke_count": 42,
+    "max_keystrokes": 18,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "571808767dd9d30009000001",
+    "keystroke_count": 77,
+    "max_keystrokes": 85,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "57343555fd77ad227900df4a",
+    "keystroke_count": 100,
+    "max_keystrokes": 144,
+    "oracle_matches": false,
+    "exclusion_reason": "the text being edited names the benchmark"
+  },
+  {
+    "challenge_id": "576c778ea4896a561b01b4f2",
+    "keystroke_count": 114,
+    "max_keystrokes": 344,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "57786c012ec4a10d2e000001",
+    "keystroke_count": 49,
+    "max_keystrokes": 1600,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "57959f8a083a7e0c45000001",
+    "keystroke_count": 78,
+    "max_keystrokes": 88,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5796493277f1fc12b1002044",
+    "keystroke_count": 89,
+    "max_keystrokes": 101,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "57a021b0d938573add00bcd0",
+    "keystroke_count": 63,
+    "max_keystrokes": 1944,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "57a208ce38e7e83a43000003",
+    "keystroke_count": 53,
+    "max_keystrokes": 51,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "57a4ec036f04c40bf8000001",
+    "keystroke_count": 66,
+    "max_keystrokes": 1640,
+    "oracle_matches": false,
+    "replay_status": "replayed",
+    "exclusion_reason": "shipped solution did not reproduce the target (replayed)"
+  },
+  {
+    "challenge_id": "57a87f444f1a8e3c4000ff8c",
+    "keystroke_count": 130,
+    "max_keystrokes": 443,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "57ab8b6f621d160fcd000001",
+    "keystroke_count": 156,
+    "max_keystrokes": 365,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "57cf3e398c660c1f8f014717",
+    "keystroke_count": 52,
+    "max_keystrokes": 35,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "57d7d06d9ce5640f6f000001",
+    "keystroke_count": 83,
+    "max_keystrokes": 40,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "57fbb753ab6108077204f440",
+    "keystroke_count": 41,
+    "max_keystrokes": 134,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "580c21b5c177c54b0d067069",
+    "keystroke_count": 29,
+    "max_keystrokes": 20,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "583112d0215b7c3ed2016bdb",
+    "keystroke_count": 71,
+    "max_keystrokes": 28,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "58409414770f4b474601384c",
+    "keystroke_count": 50,
+    "max_keystrokes": 229,
+    "oracle_matches": false,
+    "exclusion_reason": "the text being edited names the benchmark"
+  },
+  {
+    "challenge_id": "584dd156842bd00769000001",
+    "keystroke_count": 62,
+    "max_keystrokes": 910,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5853f052854f48716101cc70",
+    "keystroke_count": 26,
+    "max_keystrokes": 111,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "58753af0f5ef5c0006000006",
+    "keystroke_count": 75,
+    "max_keystrokes": 235,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "587cab5a0740c90006000006",
+    "keystroke_count": 18,
+    "max_keystrokes": 35,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "587e0a9d5944680006000007",
+    "keystroke_count": 20,
+    "max_keystrokes": 37,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "58860440c57fb30006000004",
+    "keystroke_count": 52,
+    "max_keystrokes": 197,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "58c88ae7229d3b000600001f",
+    "keystroke_count": 73,
+    "max_keystrokes": 91,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "58e30bf5a570cf043d000002",
+    "keystroke_count": 57,
+    "max_keystrokes": 148,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "591074530b52f5000c000005",
+    "keystroke_count": 26,
+    "max_keystrokes": 91,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "591903ff3060ed0b32000007",
+    "keystroke_count": 55,
+    "max_keystrokes": 334,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "59265921e633730ce0000016",
+    "keystroke_count": 35,
+    "max_keystrokes": 167,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "592e0f555b60ba0009000001",
+    "keystroke_count": 25,
+    "max_keystrokes": 11,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "59381bd3652ee10dec000005",
+    "keystroke_count": 67,
+    "max_keystrokes": 105,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "59384eb3652ee111a0000001",
+    "keystroke_count": 81,
+    "max_keystrokes": 98,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "594ae5d6776ef706ab000009",
+    "keystroke_count": 25,
+    "max_keystrokes": 114,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "594ce764409e11000b00001b",
+    "keystroke_count": 23,
+    "max_keystrokes": 14,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "594db7f41ba5d60135000005",
+    "keystroke_count": 86,
+    "max_keystrokes": 263,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "59553bd164628d0009000038",
+    "keystroke_count": 115,
+    "max_keystrokes": 1232,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5956673d1a25ba1035000003",
+    "keystroke_count": 111,
+    "max_keystrokes": 110,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "5957c3356f7e17045b00002c",
+    "keystroke_count": 106,
+    "max_keystrokes": 164,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "595a5dd1b9304b000c000011",
+    "keystroke_count": 66,
+    "max_keystrokes": 727,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "595cf3b0e9c7a8083500001b",
+    "keystroke_count": 64,
+    "max_keystrokes": 432,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "596ba8373e3dd71412000004",
+    "keystroke_count": 53,
+    "max_keystrokes": 115,
+    "oracle_matches": false,
+    "replay_status": "replayed",
+    "exclusion_reason": "shipped solution did not reproduce the target (replayed)"
+  },
+  {
+    "challenge_id": "596dd9ca448256000c000011",
+    "keystroke_count": 227,
+    "max_keystrokes": 42,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "59713ae5bb056f16b6000002",
+    "keystroke_count": 137,
+    "max_keystrokes": 82,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "5986374af5ca4f000c00001c",
+    "keystroke_count": 92,
+    "max_keystrokes": 17,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "5986e7e8d6a38f049d000005",
+    "keystroke_count": 92,
+    "max_keystrokes": 58,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "598728b4d6a38f049d00000f",
+    "keystroke_count": 102,
+    "max_keystrokes": 846,
+    "oracle_matches": false,
+    "exclusion_reason": "the text being edited names the benchmark"
+  },
+  {
+    "challenge_id": "59a2167bd6550c0006000005",
+    "keystroke_count": 85,
+    "max_keystrokes": 418,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "59a95b5a3e0a8d01da000004",
+    "keystroke_count": 28,
+    "max_keystrokes": 1156,
+    "oracle_matches": false,
+    "replay_status": "replayed",
+    "exclusion_reason": "shipped solution did not reproduce the target (replayed)"
+  },
+  {
+    "challenge_id": "59e19a18396b000053000013",
+    "keystroke_count": 87,
+    "max_keystrokes": 157,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5a0c38cd2e62f404f000001b",
+    "keystroke_count": 99,
+    "max_keystrokes": 20,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "5a0f4f6591974a039c000007",
+    "keystroke_count": 201,
+    "max_keystrokes": 287,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5a19a46019128f000900001e",
+    "keystroke_count": 38,
+    "max_keystrokes": 538,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5a19a6be19128f03c2000010",
+    "keystroke_count": 49,
+    "max_keystrokes": 420,
+    "oracle_matches": false,
+    "replay_status": "replayed",
+    "exclusion_reason": "shipped solution did not reproduce the target (replayed)"
+  },
+  {
+    "challenge_id": "5a218cccc0ed6d04af000004",
+    "keystroke_count": 31,
+    "max_keystrokes": 81,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5a2808ee8e67cc0006000002",
+    "keystroke_count": 26,
+    "max_keystrokes": 817,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5a33022f2de3f1021300000d",
+    "keystroke_count": 100,
+    "max_keystrokes": 160,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5a390183530db00e38000001",
+    "keystroke_count": 91,
+    "max_keystrokes": 298,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5a49efee4917e00385000001",
+    "keystroke_count": 47,
+    "max_keystrokes": 857,
+    "oracle_matches": false,
+    "exclusion_reason": "the text being edited names the benchmark"
+  },
+  {
+    "challenge_id": "5a4c89ccf061980006000003",
+    "keystroke_count": 36,
+    "max_keystrokes": 2468,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5aa68c3b81f0830009000005",
+    "keystroke_count": 169,
+    "max_keystrokes": 488,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5aa7e13aa19abd00c800000b",
+    "keystroke_count": 75,
+    "max_keystrokes": 1744,
+    "oracle_matches": false,
+    "replay_status": "replayed",
+    "exclusion_reason": "shipped solution did not reproduce the target (replayed)"
+  },
+  {
+    "challenge_id": "5abb80fc40f4d919b6000002",
+    "keystroke_count": 535,
+    "max_keystrokes": 238,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "5b07e46e497a8a000c00000f",
+    "keystroke_count": 58,
+    "max_keystrokes": 963,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5b0ba8a4dd701305aeb59201",
+    "keystroke_count": 100,
+    "max_keystrokes": 1941,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5b6e21c9a893790006232531",
+    "keystroke_count": 63,
+    "max_keystrokes": 256,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5b6f0fcba89379000c2328a4",
+    "keystroke_count": 154,
+    "max_keystrokes": 298,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5b71fa9105b5ca000ce4a7a1",
+    "keystroke_count": 90,
+    "max_keystrokes": 121,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5b7d2a7a55b986000cd6e00f",
+    "keystroke_count": 90,
+    "max_keystrokes": 637,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5b9131545c53aa000ca952f6",
+    "keystroke_count": 129,
+    "max_keystrokes": 42,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "5ba020f91abf2d000951055c",
+    "keystroke_count": 208,
+    "max_keystrokes": 200,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "5ba4962fbbac05000bc2ddec",
+    "keystroke_count": 63,
+    "max_keystrokes": 110,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5bbb82f969a25f0009541350",
+    "keystroke_count": 433,
+    "max_keystrokes": 182,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "5bf26adb9a198b0009ce0a87",
+    "keystroke_count": 53,
+    "max_keystrokes": 146,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5bff6e560d5dc0000ca3485b",
+    "keystroke_count": 74,
+    "max_keystrokes": 180,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5c07cf85207a850009268546",
+    "keystroke_count": 68,
+    "max_keystrokes": 50,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "5c1db460c5949f000990a2f1",
+    "keystroke_count": 189,
+    "max_keystrokes": 312,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5c221a61dd9c0e0006c8e15f",
+    "keystroke_count": 93,
+    "max_keystrokes": 398,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5c26181de8c649000cfcac17",
+    "keystroke_count": 26,
+    "max_keystrokes": 87,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5c26476de8c6490009fcad3e",
+    "keystroke_count": 138,
+    "max_keystrokes": 120,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "5c264e64e8c64916d7fca650",
+    "keystroke_count": 92,
+    "max_keystrokes": 86,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "5c2fdc20327666000cd05aac",
+    "keystroke_count": 84,
+    "max_keystrokes": 86,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5c393a580a5a300009888e2a",
+    "keystroke_count": 95,
+    "max_keystrokes": 31,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "5c4d042acfafb4000c9f06c2",
+    "keystroke_count": 67,
+    "max_keystrokes": 21,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "5c52df3ff6983b0006c69e80",
+    "keystroke_count": 78,
+    "max_keystrokes": 321,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5c5f20c1e2dcab0009c10530",
+    "keystroke_count": 84,
+    "max_keystrokes": 66,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "5c645526fa8ae200061757ad",
+    "keystroke_count": 67,
+    "max_keystrokes": 18,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "5c6c5d89eba29c00068b77f8",
+    "keystroke_count": 657,
+    "max_keystrokes": 639,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "5c6eaefc69134b000675f4eb",
+    "keystroke_count": 11,
+    "max_keystrokes": 1320,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5c742a5a50bdf70006d43280",
+    "keystroke_count": 198,
+    "max_keystrokes": 96,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "5c75b4246c2f8300092b8d97",
+    "keystroke_count": 68,
+    "max_keystrokes": 376,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5c7b244ae74665000c0598a9",
+    "keystroke_count": 159,
+    "max_keystrokes": 98,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "5c82a157c82f3900064c82d7",
+    "keystroke_count": 52,
+    "max_keystrokes": 240,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5c880211ab65cb00065c74eb",
+    "keystroke_count": 117,
+    "max_keystrokes": 114,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "5c93945c9caf21000ca842f7",
+    "keystroke_count": 113,
+    "max_keystrokes": 45,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "5c95672f291e16000684a2d8",
+    "keystroke_count": 44,
+    "max_keystrokes": 52,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5c9f68afe73f870006154904",
+    "keystroke_count": 55,
+    "max_keystrokes": 348,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5c9f6f52e73f87000c1548f8",
+    "keystroke_count": 72,
+    "max_keystrokes": 187,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5ca2bc786b547e000c77fd52",
+    "keystroke_count": 45,
+    "max_keystrokes": 503,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5cace3ba888961000986ec8d",
+    "keystroke_count": 479,
+    "max_keystrokes": 518,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5caf08f4a1c3e10009f19429",
+    "keystroke_count": 183,
+    "max_keystrokes": 1985,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5cb9d07d716c1b0009f69a40",
+    "keystroke_count": 133,
+    "max_keystrokes": 311,
+    "oracle_matches": false,
+    "exclusion_reason": "the text being edited names the benchmark"
+  },
+  {
+    "challenge_id": "5cc31feaffd607000ccf6ea7",
+    "keystroke_count": 158,
+    "max_keystrokes": 168,
+    "oracle_matches": false,
+    "replay_status": "replayed",
+    "exclusion_reason": "shipped solution did not reproduce the target (replayed)"
+  },
+  {
+    "challenge_id": "5cf62aa56c09760009d6b2f3",
+    "keystroke_count": 183,
+    "max_keystrokes": 225,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5cf8aa1281437e000c4df724",
+    "keystroke_count": 137,
+    "max_keystrokes": 151,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5cf9c4c46db575000607ed25",
+    "keystroke_count": 20,
+    "max_keystrokes": 85,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5cf9ca1c6db575000607ed58",
+    "keystroke_count": 13,
+    "max_keystrokes": 48,
+    "oracle_matches": false,
+    "replay_status": "replayed",
+    "exclusion_reason": "shipped solution did not reproduce the target (replayed)"
+  },
+  {
+    "challenge_id": "5cfc4d8b83772700093ebbc0",
+    "keystroke_count": 103,
+    "max_keystrokes": 102,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "5cfd02e3837727000c3ebe53",
+    "keystroke_count": 40,
+    "max_keystrokes": 63,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5d00ed30cb4b5c000627f371",
+    "keystroke_count": 19,
+    "max_keystrokes": 124,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5d010a4fcb4b5c000927f42a",
+    "keystroke_count": 56,
+    "max_keystrokes": 227,
+    "oracle_matches": false,
+    "exclusion_reason": "the text being edited names the benchmark"
+  },
+  {
+    "challenge_id": "5d01c60354ee2200067df987",
+    "keystroke_count": 37,
+    "max_keystrokes": 194,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5d1a0c57da55f00009f75842",
+    "keystroke_count": 23,
+    "max_keystrokes": 2018,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5d2eb22d2fdc4f0009d79444",
+    "keystroke_count": 44,
+    "max_keystrokes": 86,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5d3122ace2e18c0006b8bc4d",
+    "keystroke_count": 203,
+    "max_keystrokes": 77,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "5d4384d8654b7b00065af0de",
+    "keystroke_count": 36,
+    "max_keystrokes": 63,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5d4cb5ed5f97770009e52f52",
+    "keystroke_count": 52,
+    "max_keystrokes": 136,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5d59205be4bef300096bc66b",
+    "keystroke_count": 109,
+    "max_keystrokes": 331,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5d5c4f742eb5c3000624f668",
+    "keystroke_count": 157,
+    "max_keystrokes": 274,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5d6aa7f288ff50000c123d49",
+    "keystroke_count": 63,
+    "max_keystrokes": 108,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5d6b72521c6d070006bded72",
+    "keystroke_count": 66,
+    "max_keystrokes": 151,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5d7259d2c0248a000c157f9f",
+    "keystroke_count": 206,
+    "max_keystrokes": 156,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "5d74185598328b0009ba471e",
+    "keystroke_count": 9,
+    "max_keystrokes": 14,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5d74187d98328b0006ba474e",
+    "keystroke_count": 23,
+    "max_keystrokes": 14,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "5d7418b198328b0006ba4750",
+    "keystroke_count": 5,
+    "max_keystrokes": 6,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5d7418d098328b000bba4741",
+    "keystroke_count": 22,
+    "max_keystrokes": 42,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5d7418f898328b0009ba4721",
+    "keystroke_count": 10,
+    "max_keystrokes": 41,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5d74192998328b000bba4743",
+    "keystroke_count": 6,
+    "max_keystrokes": 14,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5d745e0e9a72d6000c5eb78d",
+    "keystroke_count": 123,
+    "max_keystrokes": 619,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5d745e309a72d6000c5eb78e",
+    "keystroke_count": 46,
+    "max_keystrokes": 516,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5d745e539a72d600095eb7ad",
+    "keystroke_count": 78,
+    "max_keystrokes": 921,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5d745e799a72d600095eb7af",
+    "keystroke_count": 77,
+    "max_keystrokes": 647,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5d745ea09a72d600095eb7b0",
+    "keystroke_count": 66,
+    "max_keystrokes": 645,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5d745ebe9a72d6000c5eb793",
+    "keystroke_count": 73,
+    "max_keystrokes": 1184,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5d745f6f9a72d600065eb79f",
+    "keystroke_count": 59,
+    "max_keystrokes": 449,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5d78aa6071f751000cfc0bfc",
+    "keystroke_count": 183,
+    "max_keystrokes": 239,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5d7f565deac0df000cfc2154",
+    "keystroke_count": 133,
+    "max_keystrokes": 48,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "5d7fad5deac0df0006fc224a",
+    "keystroke_count": 128,
+    "max_keystrokes": 44,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "5da1fae264d6990006137c21",
+    "keystroke_count": 53,
+    "max_keystrokes": 2423,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5dd30310d8d0f900069f675f",
+    "keystroke_count": 208,
+    "max_keystrokes": 2114,
+    "oracle_matches": false,
+    "replay_status": "replayed",
+    "exclusion_reason": "shipped solution did not reproduce the target (replayed)"
+  },
+  {
+    "challenge_id": "5dd7ed687a0c210006a6820f",
+    "keystroke_count": 42,
+    "max_keystrokes": 162,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5e2786a9ee9d370009f72c0a",
+    "keystroke_count": 614,
+    "max_keystrokes": 238,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "5e319945224f4100097c9609",
+    "keystroke_count": 271,
+    "max_keystrokes": 241,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "5e342153e78957000c248a55",
+    "keystroke_count": 76,
+    "max_keystrokes": 219,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5e3c8d176ea90a00096b2e63",
+    "keystroke_count": 131,
+    "max_keystrokes": 120,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "5e3c99466ea90a00096b2efb",
+    "keystroke_count": 47,
+    "max_keystrokes": 215,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5e3ca51e6ea90a00096b3007",
+    "keystroke_count": 115,
+    "max_keystrokes": 135,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5e4dfcccaa2db400090b66c3",
+    "keystroke_count": 421,
+    "max_keystrokes": 72,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "5e61b4796c11b6000c1b4069",
+    "keystroke_count": 81,
+    "max_keystrokes": 179,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5e8c9b281f927300062d9802",
+    "keystroke_count": 55,
+    "max_keystrokes": 55,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5e9c7dbf3ed8dd00067708e3",
+    "keystroke_count": 64,
+    "max_keystrokes": 700,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5ea82da50a8bcc00091923e4",
+    "keystroke_count": 56,
+    "max_keystrokes": 646,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5ebe8a63d8085e000c2f5bd5",
+    "keystroke_count": 90,
+    "max_keystrokes": 702,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5ec18a61827ca60009087755",
+    "keystroke_count": 134,
+    "max_keystrokes": 115,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "5ed1805d1e2d61000670078f",
+    "keystroke_count": 119,
+    "max_keystrokes": 200,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5ed25358070f0e0006193c04",
+    "keystroke_count": 160,
+    "max_keystrokes": 357,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5ed4f6a27d1dd8000c27e2f6",
+    "keystroke_count": 232,
+    "max_keystrokes": 13,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "5ed621c31a86b700094a80ec",
+    "keystroke_count": 156,
+    "max_keystrokes": 587,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5ed8b30ea3ee880009111013",
+    "keystroke_count": 80,
+    "max_keystrokes": 161,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5ee9ae243a035f000c6141d7",
+    "keystroke_count": 56,
+    "max_keystrokes": 335,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5eee3ddb30b4450009b4080a",
+    "keystroke_count": 255,
+    "max_keystrokes": 1374,
+    "oracle_matches": false,
+    "exclusion_reason": "the text being edited names the benchmark"
+  },
+  {
+    "challenge_id": "5f0890dbb409320009a38274",
+    "keystroke_count": 106,
+    "max_keystrokes": 29,
+    "oracle_matches": false,
+    "exclusion_reason": "the text being edited names the benchmark"
+  },
+  {
+    "challenge_id": "5f0f5fbe280fbf000c233304",
+    "keystroke_count": 47,
+    "max_keystrokes": 151,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5f1063aa8361810006e73210",
+    "keystroke_count": 145,
+    "max_keystrokes": 82,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "5f1310bd3cc9f3000bef87ed",
+    "keystroke_count": 48,
+    "max_keystrokes": 40,
+    "oracle_matches": false,
+    "exclusion_reason": "the text being edited names the benchmark"
+  },
+  {
+    "challenge_id": "5f1e0217becb80000692b9c4",
+    "keystroke_count": 349,
+    "max_keystrokes": 40,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "5f1e93e8becb80000992ba98",
+    "keystroke_count": 80,
+    "max_keystrokes": 3914,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5f20aac693f19c000630d51e",
+    "keystroke_count": 39,
+    "max_keystrokes": 38,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "5f23f29e1e8861000c3105c5",
+    "keystroke_count": 32,
+    "max_keystrokes": 21,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "5f2479f81e886100063106fe",
+    "keystroke_count": 75,
+    "max_keystrokes": 203,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5f316d5c8d826b000640670e",
+    "keystroke_count": 228,
+    "max_keystrokes": 169,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "5f4d8ba936f38a000c89afa6",
+    "keystroke_count": 58,
+    "max_keystrokes": 480,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5f7337a3a22d0c0009268605",
+    "keystroke_count": 500,
+    "max_keystrokes": 403,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "5f8fd2f33dc797000ce6d784",
+    "keystroke_count": 91,
+    "max_keystrokes": 267,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5f98332996f92c000c0095e1",
+    "keystroke_count": 253,
+    "max_keystrokes": 303,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5fa53808a4d481000c3f114d",
+    "keystroke_count": 482,
+    "max_keystrokes": 162,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "5fa95fbdd285680008e41e4b",
+    "keystroke_count": 120,
+    "max_keystrokes": 46,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "5fad35a736518b000960caef",
+    "keystroke_count": 52,
+    "max_keystrokes": 72,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5fbfabbbfdf6c50009749916",
+    "keystroke_count": 119,
+    "max_keystrokes": 270,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5fc320b30575c20009ac2527",
+    "keystroke_count": 331,
+    "max_keystrokes": 4038,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5fcaaf0e2529cd000c9304ce",
+    "keystroke_count": 49,
+    "max_keystrokes": 702,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "5fd1ea4cf90da80006545d46",
+    "keystroke_count": 261,
+    "max_keystrokes": 49,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "5fd623f3cf017601b2b63cbc",
+    "keystroke_count": 2084,
+    "max_keystrokes": 70,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "5fe050e596c8f7000cda4ddc",
+    "keystroke_count": 188,
+    "max_keystrokes": 191,
+    "oracle_matches": false,
+    "replay_status": "replayed",
+    "exclusion_reason": "shipped solution did not reproduce the target (replayed)"
+  },
+  {
+    "challenge_id": "5fe14618f5abb00009be3ace",
+    "keystroke_count": 75,
+    "max_keystrokes": 3204,
+    "oracle_matches": false,
+    "replay_status": "replayed",
+    "exclusion_reason": "shipped solution did not reproduce the target (replayed)"
+  },
+  {
+    "challenge_id": "5fe326eb11ba250006cbf2cd",
+    "keystroke_count": 269,
+    "max_keystrokes": 658,
+    "oracle_matches": false,
+    "replay_status": "replayed",
+    "exclusion_reason": "shipped solution did not reproduce the target (replayed)"
+  },
+  {
+    "challenge_id": "5fe3ddcb8a967b00099d7e59",
+    "keystroke_count": 929,
+    "max_keystrokes": 366,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "6010dc493e0f8d0009eddcf9",
+    "keystroke_count": 245,
+    "max_keystrokes": 1037,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "6013804df3308e0009368f1c",
+    "keystroke_count": 227,
+    "max_keystrokes": 165,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "6019f1c4642668000cee11e8",
+    "keystroke_count": 351,
+    "max_keystrokes": 451,
+    "oracle_matches": false,
+    "replay_status": "replayed",
+    "exclusion_reason": "shipped solution did not reproduce the target (replayed)"
+  },
+  {
+    "challenge_id": "6030936d3f9325000c6aa0aa",
+    "keystroke_count": 423,
+    "max_keystrokes": 162,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "60340000c06738000924d803",
+    "keystroke_count": 73,
+    "max_keystrokes": 180,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "603ba26a01b4d00009c10a49",
+    "keystroke_count": 303,
+    "max_keystrokes": 635,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "608d040766cd0a0007f52b0d",
+    "keystroke_count": 189,
+    "max_keystrokes": 429,
+    "oracle_matches": false,
+    "replay_status": "replayed",
+    "exclusion_reason": "shipped solution did not reproduce the target (replayed)"
+  },
+  {
+    "challenge_id": "9v0060943bdb000000000203",
+    "keystroke_count": 90,
+    "max_keystrokes": 32,
+    "oracle_matches": false,
+    "exclusion_reason": "the text being edited names the benchmark"
+  },
+  {
+    "challenge_id": "9v0060a1b5ed000000000204",
+    "keystroke_count": 701,
+    "max_keystrokes": 722,
+    "oracle_matches": false,
+    "replay_status": "replayed",
+    "exclusion_reason": "shipped solution did not reproduce the target (replayed)"
+  },
+  {
+    "challenge_id": "9v0060a458ec000000000205",
+    "keystroke_count": 254,
+    "max_keystrokes": 252,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "9v0060b0a374000000000206",
+    "keystroke_count": 79,
+    "max_keystrokes": 214,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "9v0060b47a55000000000207",
+    "keystroke_count": 307,
+    "max_keystrokes": 290,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "9v0060b82e38000000000208",
+    "keystroke_count": 316,
+    "max_keystrokes": 67,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "9v0060da5177000000000209",
+    "keystroke_count": 181,
+    "max_keystrokes": 248,
+    "oracle_matches": false,
+    "replay_status": "replayed",
+    "exclusion_reason": "shipped solution did not reproduce the target (replayed)"
+  },
+  {
+    "challenge_id": "9v0060fb2aa900000000020b",
+    "keystroke_count": 177,
+    "max_keystrokes": 453,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "9v006115f6d000000000020c",
+    "keystroke_count": 444,
+    "max_keystrokes": 233,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "9v00611f700a00000000020d",
+    "keystroke_count": 609,
+    "max_keystrokes": 485,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "9v00612800cb000000000210",
+    "keystroke_count": 1203,
+    "max_keystrokes": 1184,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "9v00612c165c000000000211",
+    "keystroke_count": 37,
+    "max_keystrokes": 159,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "9v0061478032000000000212",
+    "keystroke_count": 491,
+    "max_keystrokes": 141,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "9v0061699fee000000000213",
+    "keystroke_count": 182,
+    "max_keystrokes": 256,
+    "oracle_matches": false,
+    "replay_status": "replayed",
+    "exclusion_reason": "shipped solution did not reproduce the target (replayed)"
+  },
+  {
+    "challenge_id": "9v00618f9423000000000215",
+    "keystroke_count": 212,
+    "max_keystrokes": 142,
+    "oracle_matches": false,
+    "exclusion_reason": "the text being edited names the benchmark"
+  },
+  {
+    "challenge_id": "9v00619554dd000000000216",
+    "keystroke_count": 155,
+    "max_keystrokes": 1910,
+    "oracle_matches": false,
+    "replay_status": "replayed",
+    "exclusion_reason": "shipped solution did not reproduce the target (replayed)"
+  },
+  {
+    "challenge_id": "9v006198e264000000000217",
+    "keystroke_count": 286,
+    "max_keystrokes": 75,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "9v00622ded15000000000218",
+    "keystroke_count": 279,
+    "max_keystrokes": 98,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "9v006233d72d000000000219",
+    "keystroke_count": 246,
+    "max_keystrokes": 72,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "9v0062396e6f00000000021a",
+    "keystroke_count": 711,
+    "max_keystrokes": 449,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "9v006283b31d00000000021d",
+    "keystroke_count": 112,
+    "max_keystrokes": 8,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "9v006288572c00000000021e",
+    "keystroke_count": 401,
+    "max_keystrokes": 335,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "9v006289c03700000000021f",
+    "keystroke_count": 506,
+    "max_keystrokes": 924,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "9v00628a9b2f000000000220",
+    "keystroke_count": 199,
+    "max_keystrokes": 481,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "9v0062b13366000000000221",
+    "keystroke_count": 197,
+    "max_keystrokes": 1877,
+    "oracle_matches": false,
+    "replay_status": "replayed",
+    "exclusion_reason": "shipped solution did not reproduce the target (replayed)"
+  },
+  {
+    "challenge_id": "9v0062b2cb5d000000000222",
+    "keystroke_count": 332,
+    "max_keystrokes": 484,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "9v0062cda991000000000223",
+    "keystroke_count": 904,
+    "max_keystrokes": 413,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "9v0062d0773d000000000225",
+    "keystroke_count": 202,
+    "max_keystrokes": 82,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "9v0062e3e96a000000000226",
+    "keystroke_count": 1138,
+    "max_keystrokes": 429,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "9v0063624a2a000000000227",
+    "keystroke_count": 1697,
+    "max_keystrokes": 1691,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "9v0063cb8c9c000000000248",
+    "keystroke_count": 111,
+    "max_keystrokes": 99,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "9v0063d76854000000000249",
+    "keystroke_count": 275,
+    "max_keystrokes": 82,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "9v00641896b600000000024b",
+    "keystroke_count": 773,
+    "max_keystrokes": 427,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "9v00647402cb000000000251",
+    "keystroke_count": 85,
+    "max_keystrokes": 14,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "9v0064903c5d000000000253",
+    "keystroke_count": 661,
+    "max_keystrokes": 906,
+    "oracle_matches": false,
+    "replay_status": "replayed",
+    "exclusion_reason": "shipped solution did not reproduce the target (replayed)"
+  },
+  {
+    "challenge_id": "9v0064a68333000000000254",
+    "keystroke_count": 240,
+    "max_keystrokes": 357,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "9v0064f211df000000000255",
+    "keystroke_count": 157,
+    "max_keystrokes": 465,
+    "oracle_matches": false,
+    "replay_status": "replayed",
+    "exclusion_reason": "shipped solution did not reproduce the target (replayed)"
+  },
+  {
+    "challenge_id": "9v0064f8b8dc000000000256",
+    "keystroke_count": 262,
+    "max_keystrokes": 120,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "9v0064f9f6ea000000000257",
+    "keystroke_count": 108,
+    "max_keystrokes": 1574,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "9v006501ab56000000000258",
+    "keystroke_count": 352,
+    "max_keystrokes": 182,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "9v006519507c00000000025a",
+    "keystroke_count": 123,
+    "max_keystrokes": 251,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "9v00651eb20100000000025b",
+    "keystroke_count": 434,
+    "max_keystrokes": 568,
+    "oracle_matches": false,
+    "replay_status": "replayed",
+    "exclusion_reason": "shipped solution did not reproduce the target (replayed)"
+  },
+  {
+    "challenge_id": "9v006596bb0c00000000025f",
+    "keystroke_count": 197,
+    "max_keystrokes": 347,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "9v0065c7bf44000000000261",
+    "keystroke_count": 213,
+    "max_keystrokes": 232,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "9v0065ca53dd000000000264",
+    "keystroke_count": 102,
+    "max_keystrokes": 532,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "9v00660ce706000000000267",
+    "keystroke_count": 336,
+    "max_keystrokes": 372,
+    "oracle_matches": false,
+    "replay_status": "replay_timeout",
+    "exclusion_reason": "shipped solution did not reproduce the target (replay_timeout)"
+  },
+  {
+    "challenge_id": "9v006621a9a900000000026b",
+    "keystroke_count": 146,
+    "max_keystrokes": 139,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "9v006628b86200000000026c",
+    "keystroke_count": 394,
+    "max_keystrokes": 186,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "9v00662cd3cb00000000026d",
+    "keystroke_count": 118,
+    "max_keystrokes": 4964,
+    "oracle_matches": false,
+    "replay_status": "replay_timeout",
+    "exclusion_reason": "shipped solution did not reproduce the target (replay_timeout)"
+  },
+  {
+    "challenge_id": "9v006637d03a00000000026f",
+    "keystroke_count": 418,
+    "max_keystrokes": 713,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "9v00663ab20e000000000270",
+    "keystroke_count": 122,
+    "max_keystrokes": 4966,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "9v00663b9c09000000000271",
+    "keystroke_count": 364,
+    "max_keystrokes": 345,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "9v006648ce61000000000274",
+    "keystroke_count": 491,
+    "max_keystrokes": 467,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "9v00664f0099000000000275",
+    "keystroke_count": 335,
+    "max_keystrokes": 587,
+    "oracle_matches": false,
+    "replay_status": "replayed",
+    "exclusion_reason": "shipped solution did not reproduce the target (replayed)"
+  },
+  {
+    "challenge_id": "9v006652ccab000000000276",
+    "keystroke_count": 64,
+    "max_keystrokes": 3224,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "9v0066567c28000000000277",
+    "keystroke_count": 229,
+    "max_keystrokes": 207,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "9v00665943dc000000000278",
+    "keystroke_count": 98,
+    "max_keystrokes": 639,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "9v00665bf61b000000000279",
+    "keystroke_count": 124,
+    "max_keystrokes": 309,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "9v006661427f00000000027a",
+    "keystroke_count": 237,
+    "max_keystrokes": 1170,
+    "oracle_matches": false,
+    "replay_status": "replayed",
+    "exclusion_reason": "shipped solution did not reproduce the target (replayed)"
+  },
+  {
+    "challenge_id": "9v006669bab200000000027d",
+    "keystroke_count": 4650,
+    "max_keystrokes": 4646,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "9v00666fa2e300000000027e",
+    "keystroke_count": 1666,
+    "max_keystrokes": 42,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "9v00668b48dc00000000027f",
+    "keystroke_count": 111,
+    "max_keystrokes": 98,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "9v00668c77cf0000000002a0",
+    "keystroke_count": 142,
+    "max_keystrokes": 429,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "9v00668dd8a80000000002c1",
+    "keystroke_count": 1221,
+    "max_keystrokes": 360,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "9v006694339a0000000002e2",
+    "keystroke_count": 238,
+    "max_keystrokes": 213,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "9v00669b3ff1000000000303",
+    "keystroke_count": 670,
+    "max_keystrokes": 59,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "9v0066c85bd8000000000324",
+    "keystroke_count": 74,
+    "max_keystrokes": 140,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "9v0066cbb6a1000000000345",
+    "keystroke_count": 194,
+    "max_keystrokes": 44,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "9v0066d8266e000000000367",
+    "keystroke_count": 68,
+    "max_keystrokes": 87,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "9v0066d89856000000000388",
+    "keystroke_count": 30,
+    "max_keystrokes": 1284,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "9v0066daede50000000003a8",
+    "keystroke_count": 633,
+    "max_keystrokes": 212,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "9v0066dd4c360000000003c9",
+    "keystroke_count": 182,
+    "max_keystrokes": 134,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "9v0066f44ec20000000003ea",
+    "keystroke_count": 96,
+    "max_keystrokes": 478,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "9v0066f4e39400000000040b",
+    "keystroke_count": 64,
+    "max_keystrokes": 571,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "9v0066fbf17000000000042c",
+    "keystroke_count": 107,
+    "max_keystrokes": 694,
+    "oracle_matches": false,
+    "replay_status": "replay_timeout",
+    "exclusion_reason": "shipped solution did not reproduce the target (replay_timeout)"
+  },
+  {
+    "challenge_id": "9v0066fd18cf00000000044d",
+    "keystroke_count": 89,
+    "max_keystrokes": 1454,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "9v0066fde7b000000000046f",
+    "keystroke_count": 91,
+    "max_keystrokes": 1101,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "9v0066fe482500000000048f",
+    "keystroke_count": 77,
+    "max_keystrokes": 39,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "9v00670015fe0000000004b1",
+    "keystroke_count": 467,
+    "max_keystrokes": 1080,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "9v0067006cf50000000004d1",
+    "keystroke_count": 122,
+    "max_keystrokes": 1432,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "9v0067037b1c0000000004f3",
+    "keystroke_count": 863,
+    "max_keystrokes": 254,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "9v006705493c000000000513",
+    "keystroke_count": 287,
+    "max_keystrokes": 459,
+    "oracle_matches": false,
+    "replay_status": "replayed",
+    "exclusion_reason": "shipped solution did not reproduce the target (replayed)"
+  },
+  {
+    "challenge_id": "9v0067056336000000000514",
+    "keystroke_count": 395,
+    "max_keystrokes": 467,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "9v006715b7d2000000000535",
+    "keystroke_count": 52,
+    "max_keystrokes": 222,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "9v00671803aa000000000555",
+    "keystroke_count": 1045,
+    "max_keystrokes": 231,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "9v006722bece000000000576",
+    "keystroke_count": 301,
+    "max_keystrokes": 313,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "9v0067255515000000000597",
+    "keystroke_count": 161,
+    "max_keystrokes": 1422,
+    "oracle_matches": false,
+    "replay_status": "replayed",
+    "exclusion_reason": "shipped solution did not reproduce the target (replayed)"
+  },
+  {
+    "challenge_id": "9v00672c1db90000000005ba",
+    "keystroke_count": 771,
+    "max_keystrokes": 572,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "9v006733c56b0000000005d9",
+    "keystroke_count": 415,
+    "max_keystrokes": 2016,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "9v00673faf4c0000000005fb",
+    "keystroke_count": 323,
+    "max_keystrokes": 798,
+    "oracle_matches": false,
+    "replay_status": "replayed",
+    "exclusion_reason": "shipped solution did not reproduce the target (replayed)"
+  },
+  {
+    "challenge_id": "9v0067401f2500000000061b",
+    "keystroke_count": 679,
+    "max_keystrokes": 166,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "9v00674f1bfb00000000063d",
+    "keystroke_count": 124,
+    "max_keystrokes": 70,
+    "oracle_matches": false,
+    "exclusion_reason": "the text being edited names the benchmark"
+  },
+  {
+    "challenge_id": "9v00674fdf8000000000065d",
+    "keystroke_count": 1141,
+    "max_keystrokes": 560,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "9v006763eed900000000067e",
+    "keystroke_count": 528,
+    "max_keystrokes": 499,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "9v0067a47b9200000000069f",
+    "keystroke_count": 242,
+    "max_keystrokes": 423,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  },
+  {
+    "challenge_id": "9v00680e54330000000006c0",
+    "keystroke_count": 1250,
+    "max_keystrokes": 1083,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "9v0068583e17000000000702",
+    "keystroke_count": 1271,
+    "max_keystrokes": 1203,
+    "oracle_matches": false,
+    "exclusion_reason": "shipped solution exceeds the keystroke budget"
+  },
+  {
+    "challenge_id": "9v00686695ea000000000723",
+    "keystroke_count": 104,
+    "max_keystrokes": 273,
+    "oracle_matches": true,
+    "replay_status": "replayed"
+  }
+]

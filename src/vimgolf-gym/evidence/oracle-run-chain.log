@@ -1,0 +1,71 @@
+PREREGISTERED tasks=313 oracle_mean_reward=1.000 exceptions=0 per_task_assertions_failed=0 isolation_assertions_failed=0 selftests=19_run_1_skipped_0_failed
+source_grade_sha256 bb24bd46f8e5ca40a3282ef79e0442ffdcd18e3df936b385ec0a5a6ebe8364db
+source_test_grading_sha256 0f3427b973dc127a70f8f13a419ffbb4eaea353109b7f29386d3f692221facfe
+=== 1/6 regenerate tasks ===
+Generated 313 task(s) in /home/ruoke/vimgolf-work/datasets/vimgolf-gym
+task_dirs=313
+dataset_tree a4601ca7750f3efa3f74bb2367800a6703b97a87ed33f53561969789b7721f61
+distinct_grade_sha256_in_dataset bb24bd46f8e5ca40a3282ef79e0442ffdcd18e3df936b385ec0a5a6ebe8364db 
+=== 2/6 identity leak check ===
+ASSERTIONS_DECLARED 7
+tasks_scanned 313
+corpus_identifiers 612
+agent_visible_files_scanned 939
+unexpected_agent_visible_names 0
+findings 0
+ASSERTIONS_PASSED 7
+=== 3/6 full oracle run ===
+oracle exit=0
+job=jobs/2026-12-19__10-32-50
+vimgolf-gym • oracle
+┏━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━┓
+┃ Trials ┃ Exceptions ┃  Mean ┃
+┡━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━┩
+│    313 │          0 │ 1.000 │
+└────────┴────────────┴───────┘
+┏━━━━━━━━┳━━━━━━━┓
+┃ Reward ┃ Count ┃
+┡━━━━━━━━╇━━━━━━━┩
+│ 1.0    │   313 │
+└────────┴───────┘
+Job Info
+Total runtime: 40m 16s
+Results written to jobs/2026-12-19__10-32-50/result.json
+Inspect results by running `harbor view jobs`
+Share results by running `harbor upload jobs/2026-12-19__10-32-50`
+=== 4/6 per-task verification, scoped to jobs/2026-12-19__10-32-50 ===
+ASSERTIONS_DECLARED 7
+trials 313
+reward_1 313
+outcome_solved 313
+isolation_verified 313
+replay_replayed 313
+within_budget 313
+distinct_tasks 313
+ASSERTIONS_FAILED 0
+JOB VERIFICATION OK
+=== 5/6 isolation checks A-G ===
+ASSERTIONS_DECLARED 10
+grade_sha256 bb24bd46f8e5ca40a3282ef79e0442ffdcd18e3df936b385ec0a5a6ebe8364db
+fixture_sha256 guard-locale-removed.py 09a3a346ec86c88abbc72fc017a12b61c978a64647b8c30891b8f10bc524c619
+fixture_sha256 control-wholesale-copy.py 770e58b0fa6626816a95645238be524ef4d94227d612d25766c0574ed1d74ef7
+fixture_sha256 guard-noop-probe.py c2724c79b33b7c1000161d0b0f5cccd759a2bfe6e2acea6be0f67be422f86e01
+PASS A setup: the file was planted
+PASS A outcome=wrong_output reward=0
+PASS B setup: the file was altered
+PASS B outcome=grading_isolation_unavailable reward=0
+PASS B the refusal names the altered file
+PASS C outcome=wrong_output reward=0
+PASS D outcome=solved reward=1
+PASS E the guard refused, for the encoding reason
+PASS F the planted file is readable inside the root again without the manifest filter
+PASS G the self-check refused a probe that proved nothing
+ASSERTIONS_FAILED 0
+ISOLATION EVIDENCE OK
+=== 6/6 self-tests in the task image ===
+Ran 19 tests in 20.871s
+
+OK (skipped=1)
+unittest_exit=0
+STAMP=20261219-103248
+=== CHAIN DONE ===

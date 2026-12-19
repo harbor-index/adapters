@@ -1,0 +1,29 @@
+=== generate 12-task sample ===
+INFO: Wrote 12 task(s) to /tmp/vg-leakcheck/tasks
+Generated 12 task(s) in /tmp/vg-leakcheck/tasks
+
+=== A. clean ===
+ASSERTIONS_DECLARED 7
+tasks_scanned 12
+corpus_identifiers 612
+agent_visible_files_scanned 36
+unexpected_agent_visible_names 0
+findings 0
+ASSERTIONS_PASSED 7
+exit=0
+
+=== B. seeded with a REAL corpus id (must throw) ===
+    sys.exit(main())
+             ~~~~^^
+  File "/Users/ruoke/Documents/RESEARCH/harbor/adapters/src/vimgolf-gym/check_no_identity_leak.py", line 108, in main
+    assert not hits, f"{label}: {len(hits)} agent-visible file(s) leak, first is {hits[0][1]}"
+           ^^^^^^^^
+AssertionError: upstream identifier: 1 agent-visible file(s) leak, first is 4d1a34ccfa85f32065000004/instruction.md
+exit=
+
+=== C. seeded with 24 hex-shaped chars that are NOT corpus ids (must pass) ===
+agent_visible_files_scanned 36
+unexpected_agent_visible_names 0
+findings 0
+ASSERTIONS_PASSED 7
+exit=0

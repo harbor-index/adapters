@@ -1,0 +1,17 @@
+  313/313 Mean: 1.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:40:15 0:00:00
+vimgolf-gym • oracle
+┏━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━┓
+┃ Trials ┃ Exceptions ┃  Mean ┃
+┡━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━┩
+│    313 │          0 │ 1.000 │
+└────────┴────────────┴───────┘
+┏━━━━━━━━┳━━━━━━━┓
+┃ Reward ┃ Count ┃
+┡━━━━━━━━╇━━━━━━━┩
+│ 1.0    │   313 │
+└────────┴───────┘
+Job Info
+Total runtime: 40m 16s
+Results written to jobs/2026-12-19__10-32-50/result.json
+Inspect results by running `harbor view jobs`
+Share results by running `harbor upload jobs/2026-12-19__10-32-50`
