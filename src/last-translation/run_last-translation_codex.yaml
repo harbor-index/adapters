@@ -1,0 +1,48 @@
+# Parity, Harbor side: Codex on the 70-item parity split, local Docker.
+# The original side runs the same Codex version, model and settings through the
+# fork's agents/ runner (https://github.com/gloriaowowo/last-translation-benchmark/tree/c90784bbd283d73901aceefadffc2ce3ecdf19b3, branch harbor-parity).
+#
+#   (from src/last-translation)  uv run last-translation --split parity --output-dir ../../datasets/last-translation-parity
+#   (from the repository root)
+#   export OPENAI_API_KEY=...                          # the judge's key
+#   export OPENAI_BASE_URL=https://openrouter.ai/api/v1
+#   export LTB_JUDGE_MODEL=google/gemini-3.8-flash     # upstream's judge model and provider
+#   export LTB_AGENT_API_KEY=...                       # the agent's own key: the relay's run token
+#   uv run --project src/last-translation --extra parity harbor run -y \
+#     -c src/last-translation/run_last-translation_codex.yaml \
+#     --base-url http://<relay host>:8787/v1 --api-key-name LTB_AGENT_API_KEY --job-name codex-relay-run1
+#
+# The agent gets its own endpoint and key (--base-url, --api-key-name): a relay
+# that serves only the agent's model. An installed agent can read the key it
+# runs with, so it must hold no key that can call other models
+# (harbor-framework/harbor#4838); the README describes the relay.
+# The agent phase has no network except that endpoint, which the harness
+# allows for an installed agent; the reference translations are public online.
+# Web search is off.
+# Codex install can take several minutes on a cold image, hence the setup
+# multiplier (the fork's runner uses the same 1,800 s limit).
+jobs_dir: jobs
+n_attempts: 1
+n_concurrent_trials: 2
+agent_setup_timeout_multiplier: 5
+# An attempt that fails for a reason outside the agent (API, network, sandbox)
+# has no score and the task is tried again, up to three attempts in all. The
+# original side uses the same rule (`--max-attempts 3`). RuntimeError is what
+# the sandbox backends raise when a container or network step fails.
+retry:
+  max_retries: 2
+override_error_policy:
+  RuntimeError:
+    should_retry: true
+    has_valid_reward: false
+environment:
+  type: docker
+  delete: true
+agents:
+  - name: codex
+    model_name: openai/deepseek-v4.1-flash
+    kwargs:
+      version: "0.171.0"
+      reasoning_effort: high
+datasets:
+  - path: datasets/last-translation-parity
