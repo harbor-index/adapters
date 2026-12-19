@@ -52,28 +52,36 @@ adsbench-t01/
 
 ## Run Evaluation / Harness
 
-After registry publication, the proposed command is
-`harbor run -d parallel-ai/adsbench -a oracle`.
+After publication, the proposed registry command for a model evaluation is
+`harbor run -d parallel-ai/adsbench -a terminus-2 -m "$MODEL"`.
+Set `MODEL` to a provider and model ID and configure the provider credentials.
+For a local evaluation, generate the split below and replace
+`-d parallel-ai/adsbench` with `-p datasets/adsbench`.
 
-Start Docker and run these commands from the adapters repository root to
-verify both controls on a fresh copy of the split.
+**Check the adapter without a model.** Start Docker and run these controls
+from the repository root in a fresh directory. The oracle writes the published
+answer. The nop agent submits nothing. Both exercise the same verifier.
 
 ```bash
 mkdir -p datasets
 root=$(mktemp -d "$PWD/datasets/check-XXXXXXXX")
-(cd src/adsbench && uv run --locked adsbench --output-dir "$root/adsbench")
-harbor run -p "$root/adsbench" -a oracle -n 5
-harbor run -p "$root/adsbench" -a nop -n 5
+(cd src/adsbench && uv run --locked adsbench --output-dir "$root/source/adsbench")
+uv run --python 3.12 src/adsbench/tests/roundtrip.py "$root/source/adsbench" "$root/adsbench"
+harbor run -p "$root/adsbench" -a oracle -n 5 --jobs-dir "$root/jobs" --job-name oracle
+harbor run -p "$root/adsbench" -a nop -n 5 --jobs-dir "$root/jobs" --job-name nop
+python3 src/adsbench/tests/check_artifacts.py "$root/jobs/oracle" --compare-with "$root/jobs/nop"
 ```
 
-The oracle copies the published answer to `/workspace/answer.json`. The nop
-agent submits nothing. Expect 25 individual rewards of 1 for the oracle and
-25 rewards of 0 for nop, with identical task digests and zero exceptions.
+The [archive check](tests/roundtrip.py) uses Harbor 0.30.0 to package and
+extract each task locally. It checks task hashes and flags conflicting Docker
+build inputs with the same path, size and permissions after timestamp normalization.
+Harbor uploads the tests to a fresh verifier at runtime, keeping the answers
+out of the image. Nothing is published.
 
-On December 19, 2026, Harbor 0.30.0 on macOS arm64 recorded 25 oracle rewards
-of 1 and 25 nop rewards of 0 in Docker. All 25 task digests matched across
-the two runs. Every oracle answer transferred successfully. Neither run had
-exceptions, retries or cancellations.
+Expect 25 distinct tasks with matching digests, 25 oracle rewards of 1 and
+25 nop rewards of 0. On December 19, 2026, both Docker controls produced
+these results on macOS arm64 with Harbor 0.30.0. All oracle answers transferred
+successfully. Neither run had exceptions, retries or cancellations.
 
 ## Usage: Create Task Directories
 
@@ -85,19 +93,27 @@ uv sync --locked
 uv run --locked adsbench --output-dir ../../datasets/adsbench
 ```
 
-For offline conversion, use a local checkout of the pinned release. Give subsets
-their own directories so unrelated tasks cannot enter the run.
+For offline conversion, use a local checkout of the pinned release.
 
 ```bash
 uv run --locked adsbench --source-dir /path/to/google-ads-ai-agent-benchmark \
   --task-ids adsbench-t01 adsbench-t25 --output-dir ../../tmp/adsbench-subset
 ```
 
-Without `--output-dir`, the CLI writes to `datasets/adsbench` relative to the
-current working directory. Use the full IDs `adsbench-t01` through `adsbench-t25`
-with `--task-ids`. Bare upstream IDs such as `T01` are rejected. The generator applies
-`--limit N` in source order after filtering. It skips existing task directories
-unless `--overwrite` is set, which replaces the selected tasks and their contents.
+The default output is `datasets/adsbench` relative to the current directory.
+The full-split command explicitly targets the repository root. Use distinct full task IDs
+such as `adsbench-t01`. The generator filters in source order before applying
+`--limit`.
+
+Rerunning the command skips identical tasks. If a task differs, generation stops
+before installing any changes. Use a fresh directory to keep edits, or pass
+`--overwrite` to replace only the selected tasks. If installation fails, the
+generator restores the previous tasks. A full conversion also rejects unexpected
+task directories. Always use a separate destination for a subset.
+
+From the repository root, `harbor run -c src/adsbench/run_adsbench.yaml`
+runs the oracle on everything in `datasets/adsbench`. Run the full conversion
+first so it can catch stale files.
 
 ## Comparison with Original Benchmark (Parity)
 
@@ -109,40 +125,65 @@ with strict scoring and thinking-tag stripping disabled.
 |-------|-------|--------|------|--------------|-----------------------|---------------------|
 | Pending | Pending | pass@1 | 0 | 25 available | Pending | Pending |
 
-These commands check configuration without launching model evaluations. Run the
-first from the pinned upstream `environments/adsbench` directory with `vf-run`
-installed and the second from the adapters repository root.
+From the repository root, set `UPSTREAM` to a clean checkout of the [pinned
+benchmark](https://github.com/parallel-ai-inc/google-ads-ai-agent-benchmark/tree/8f932be1c5824300170811299b5b64df7c0cdba3).
+Generate `datasets/adsbench` first. Run the reference in a separate Python
+environment because both projects use the package name `adsbench`.
 
 ```bash
-vf-run adsbench @ configs/workspace-files.toml --dry-run
+repo="$PWD"
+parity="$repo/src/adsbench/parity"
+upstream=$(cd "$UPSTREAM" && pwd)
+(
+  set -e
+  test "$(git -C "$upstream" rev-parse HEAD)" = 8f932be1c5824300170811299b5b64df7c0cdba3
+  cd "$(mktemp -d)"
+  export PYTHONPATH="$parity:$upstream/environments/adsbench"
+  uv run --python 3.12 --with verifiers==0.4.1 vf-run adsbench_files @ "$parity/workspace-files.toml" --dry-run
+  uv run --python 3.12 --with verifiers==0.4.1 python "$parity/check_reference.py" "$repo/datasets/adsbench"
+)
 harbor run -c src/adsbench/run_adsbench.yaml --dry-run
 ```
 
-For parity, use the same agent, dated model, tools, sampling settings and one
-attempt per task. Both sides must use the [upstream 600-second agent budget](https://github.com/parallel-ai-inc/google-ads-ai-agent-benchmark/blob/8f932be1c5824300170811299b5b64df7c0cdba3/environments/adsbench/adsbench/taskset.py#L459).
-The upstream harness normally grades the final message. For a paired run,
-append the same file instruction from [the template](src/adsbench/task-template/instruction.md)
-to both prompts and pass the raw contents of `/workspace/answer.json` to the
-same strict grader on both sides. Confirm this protocol before starting.
-Check five paired tasks, then one full pass on each side before extending to
-three independent passes per side. Report each score, the mean and sample SEM,
-and whether the ranges overlap.
+The [reference taskset](parity/adsbench_files.py) uses the upstream loader,
+prompt, workspace setup, metrics and strict grader. The [offline check](parity/check_reference.py)
+compares all 25 prompts, 48 inputs and grader files. It checks 132 responses
+on both sides, including cases where the final message and file disagree.
+The dry runs resolve configurations without calling a model. The reference
+selects Bash and Harbor selects the oracle for these checks.
 
-Before reporting a Harbor parity score, check every answer transfer from the
-repository root. Set `JOB_DIR` to the completed job directory for each pilot
-and full run.
+Before model evaluation, agree on a common agent and version, dated model,
+tools, sampling settings and the [600-second agent budget](https://github.com/parallel-ai-inc/google-ads-ai-agent-benchmark/blob/8f932be1c5824300170811299b5b64df7c0cdba3/environments/adsbench/adsbench/taskset.py#L459).
+Check five paired tasks, then one full pass on each side before extending
+to three independent passes. Use one attempt per task per pass. Report each
+score, the mean and sample SEM, and whether the ranges overlap.
+
+**Audit each Harbor pass.** From the repository root, set `JOB_DIR` to a
+completed single-sample job. The default is the full split. For a pilot, append
+`--task-ids` and the exact IDs. Use `--compare-with` to check the same IDs and
+task digests against another job.
 
 ```bash
 python3 src/adsbench/tests/check_artifacts.py "$JOB_DIR"
 ```
 
-The check requires one `status: "ok"` entry and a local answer file per trial.
-A missing submission and a failed download can both leave the verifier with
-no file. Investigate flagged trials before accepting a run. Keep genuine
-non-submissions as zeros and repeat a run affected by transfer failures.
-The nop control deliberately omits the answer, so it should fail this check.
+The checker matches each result to its lock and reward file. It flags retries,
+cancellations, unexplained errors and missing transfers. A solver timeout can
+still have a valid reward. Inspect the trial log for every missing answer.
+Only use `--confirmed-missing` with IDs independently confirmed to have made
+no submission. These keep their zero. Record transfer failures separately
+and rerun affected comparisons. The nop control intentionally fails the default
+transfer check.
 
 ## Notes & Caveats
+
+The original harness grades the final message and requests three rollouts.
+Harbor grades a file in a separate verifier. For the proposed comparison,
+both sides append the same request to save the JSON response to
+`/workspace/answer.json` and score only that file. The reference keeps the
+final message in the trace and collects the file before scoring. A failed
+collection raises an error. The [comparison config](parity/workspace-files.toml)
+sets one rollout per pass to measure strict pass@1.
 
 The pinned revision is `8f932be1c5824300170811299b5b64df7c0cdba3`. The adapter
 uses the test split only. It excludes the older v1.2 development tasks.

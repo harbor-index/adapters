@@ -1,0 +1,15 @@
+# One attempt per task and pass. No model or provider is selected here.
+num_rollouts = 1
+
+[env.taskset]
+id = "adsbench_files"
+split = "test"
+mode = "workspace_files"
+enforce_offline = true
+
+[env.taskset.task]
+scoring_mode = "strict"
+strip_thinking_tags = false
+
+[env.agent.harness]
+id = "bash"
