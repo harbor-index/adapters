@@ -1,0 +1,52 @@
+[
+  {
+    "adapter_name": "roboescape",
+    "agent": "roboescape-responses@0.1.0",
+    "model": "gpt-6.2-sol",
+    "date": "2026-12-18",
+    "adapted_benchmark_size": 100,
+    "parity_benchmark_size": 5,
+    "number_of_runs": 2,
+    "metrics": [
+      {
+        "benchmark_name": "RoboEscape",
+        "metric": "Escape rate",
+        "original": "80.00% ± 0.00%",
+        "original_runs": [
+          80.0,
+          80.0
+        ],
+        "harbor": "70.00% ± 10.00%",
+        "harbor_runs": [
+          80.0,
+          60.0
+        ]
+      },
+      {
+        "benchmark_name": "RoboEscape",
+        "metric": "Mean progress",
+        "original": "80.00% ± 0.00%",
+        "original_runs": [
+          80.0,
+          80.0
+        ],
+        "harbor": "70.00% ± 10.00%",
+        "harbor_runs": [
+          80.0,
+          60.0
+        ]
+      }
+    ],
+    "notes": "Live evaluation on adapter 6ad901ac114436f24cc0cdc3890d9e0f32bfddc3 and tasks 5b6ae7403cfc3076dc75f39b7d0fe7727b151c01, 18 December UTC. Two rounds per side on five Basic levels selected by ascending SHA-256 of release-relative paths. Nine of ten paired outcomes match. The ranges touch at 80% for both metrics. The two scorers agree on all 20 recorded trajectories. Eight interrupted episodes and a separate installed Codex check are excluded. Both sides used the same Responses controller. The transport switched from HTTPS to WebSocket after the first two pairs. Earlier results are archived separately. Evidence https://huggingface.co/datasets/Zzz0918/roboescape-parity-experiments/tree/dfed25aab6ac3cb6bcf8a3039706b2909eb9a239/adapters/roboescape/live-6ad901a The transport archive is under harbor_parity/transport. Interrupted traces and provisional-score sensitivity check https://huggingface.co/datasets/Zzz0918/roboescape-parity-experiments/tree/21e6fddfb7bdcf6c3d30d8dbe0327c55774e5678/adapters/roboescape/live-6ad901a/interrupted. The subsequent legacy cleanup change was verified offline.",
+    "original_parity_repo": "https://github.com/ZZongzheng0918/RoboEscape/tree/7366446692a1a48797d5a3dfcceac7ea259b740a/harbor_parity",
+    "adapter_pr": [
+      "https://github.com/harbor-index/adapters/pull/104"
+    ],
+    "dataset_pr": [
+      "https://github.com/harbor-framework/harbor-datasets/pull/367"
+    ],
+    "parity_pr": [
+      "https://huggingface.co/datasets/harborframework/parity-experiments/discussions/364"
+    ]
+  }
+]

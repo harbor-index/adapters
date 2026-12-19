@@ -1,0 +1,14 @@
+datasets:
+  - path: datasets/roboescape
+agents:
+  - name: oracle
+  # To run the Responses controller replace the oracle entry with both lines below.
+  # Build its offline shell first with docker build -f Dockerfile.shell -t roboescape-shell:0.1.0 .
+  # - import_path: roboescape.agent:Sol
+  #   model_name: openai/gpt-6.2-sol
+environment:
+  type: docker
+  delete: true
+orchestrator:
+  type: local
+  n_concurrent_trials: 1
