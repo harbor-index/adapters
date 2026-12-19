@@ -1,0 +1,26 @@
+[
+  {
+    "adapter_name": "cweval",
+    "agent": "claude-code@TBD",
+    "model": "claude-haiku-5-5",
+    "date": "TBD",
+    "adapted_benchmark_size": 119,
+    "parity_benchmark_size": 60,
+    "number_of_runs": 3,
+    "notes": "Parity pending (not yet run). Metric: func-sec@1 (%), a task counts only if every functionality and every security test passes.",
+    "original_parity_repo": "TBD",
+    "adapter_pr": [],
+    "dataset_pr": [],
+    "parity_pr": [],
+    "metrics": [
+      {
+        "benchmark_name": "CWEval",
+        "metric": "func-sec@1",
+        "original": "TBD",
+        "harbor": "TBD",
+        "original_runs": [],
+        "harbor_runs": []
+      }
+    ]
+  }
+]
