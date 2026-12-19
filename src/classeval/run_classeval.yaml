@@ -1,0 +1,15 @@
+# Run from the adapters repository root after generating datasets/classeval.
+jobs_dir: jobs
+n_attempts: 1
+orchestrator:
+  type: local
+  n_concurrent_trials: 2
+environment:
+  type: docker
+  force_build: false
+  delete: true
+agents:
+  - name: oracle
+# After team approval, substitute the identical pinned CLI agent and model on both sides.
+datasets:
+  - path: datasets/classeval
