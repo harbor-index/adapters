@@ -1,0 +1,126 @@
+{
+  "model": "gpt-6-luna",
+  "effort": "low",
+  "max_output_tokens": 32768,
+  "n": 396,
+  "rounds": 2,
+  "unique_receipts": 1584,
+  "prompt_hash_matches": 792,
+  "same_response_scorer_matches": 792,
+  "correct_counts": {
+    "original": [
+      227,
+      205
+    ],
+    "harbor": [
+      215,
+      202
+    ]
+  },
+  "overlap": true,
+  "overlap_counts": [
+    205,
+    215
+  ],
+  "mean_pct": {
+    "original": 54.54545454545455,
+    "harbor": 52.65151515151515
+  },
+  "sem_pp": {
+    "original": 2.7777777777777777,
+    "harbor": 1.6414141414141414
+  },
+  "shards": [
+    {
+      "round": 1,
+      "shard": 0,
+      "original_correct": 56,
+      "harbor_correct": 50,
+      "original_capped_ids": [],
+      "harbor_capped_ids": [],
+      "artifact": "https://github.com/2018cx/adapters/actions/runs/50444051926/artifacts/17292657467"
+    },
+    {
+      "round": 1,
+      "shard": 1,
+      "original_correct": 60,
+      "harbor_correct": 59,
+      "original_capped_ids": [],
+      "harbor_capped_ids": [],
+      "artifact": "https://github.com/2018cx/adapters/actions/runs/50444051926/artifacts/17292309715"
+    },
+    {
+      "round": 1,
+      "shard": 2,
+      "original_correct": 59,
+      "harbor_correct": 58,
+      "original_capped_ids": [],
+      "harbor_capped_ids": [],
+      "artifact": "https://github.com/2018cx/adapters/actions/runs/50444051926/artifacts/17294105770"
+    },
+    {
+      "round": 1,
+      "shard": 3,
+      "original_correct": 52,
+      "harbor_correct": 48,
+      "original_capped_ids": [],
+      "harbor_capped_ids": [
+        "olymmath-hard-94-zh"
+      ],
+      "artifact": "https://github.com/2018cx/adapters/actions/runs/50444051926/artifacts/17293288241"
+    },
+    {
+      "round": 2,
+      "shard": 0,
+      "original_correct": 56,
+      "harbor_correct": 59,
+      "original_capped_ids": [],
+      "harbor_capped_ids": [],
+      "artifact": "https://github.com/2018cx/adapters/actions/runs/50444051926/artifacts/17294881517"
+    },
+    {
+      "round": 2,
+      "shard": 1,
+      "original_correct": 53,
+      "harbor_correct": 48,
+      "original_capped_ids": [],
+      "harbor_capped_ids": [],
+      "artifact": "https://github.com/2018cx/adapters/actions/runs/50444051926/artifacts/17294971573"
+    },
+    {
+      "round": 2,
+      "shard": 2,
+      "original_correct": 51,
+      "harbor_correct": 48,
+      "original_capped_ids": [],
+      "harbor_capped_ids": [],
+      "artifact": "https://github.com/2018cx/adapters/actions/runs/50444051926/artifacts/17295427246"
+    },
+    {
+      "round": 2,
+      "shard": 3,
+      "original_correct": 45,
+      "harbor_correct": 47,
+      "original_capped_ids": [],
+      "harbor_capped_ids": [],
+      "artifact": "https://github.com/2018cx/adapters/actions/runs/50444051926/artifacts/17295399665"
+    }
+  ],
+  "workflow": "https://github.com/2018cx/adapters/blob/c09db6befc9bf29783b8fe212daab7f6af08f6e1/.github/workflows/olymmath-luna-low-full396.yml",
+  "run": "https://github.com/2018cx/adapters/actions/runs/50444051926",
+  "adapter_commit": "b2e1c13382293011377851473ce6b4c4766739c5",
+  "upstream_commit": "94e19ffb8b7b7abe0f10f0015620c2e1eb57bf67",
+  "harbor_version": "0.29.0",
+  "scope": "396 released tasks, excluding EN/ZH of EASY-29 and HARD-96",
+  "observed_ranges_pct": {
+    "original": [
+      51.76767676767677,
+      57.323232323232325
+    ],
+    "harbor": [
+      51.01010101010101,
+      54.292929292929294
+    ]
+  },
+  "protocol_limit": "Returned model identifier is an undated alias. Contributor-run comparison; team protocol approval pending."
+}
