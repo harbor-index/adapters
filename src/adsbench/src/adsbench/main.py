@@ -9,7 +9,10 @@ def main() -> None:
         description="Generate offline AdsBench v1.3 Harbor tasks."
     )
     parser.add_argument(
-        "--output-dir", required=True, type=Path, help="Destination dataset directory"
+        "--output-dir",
+        type=Path,
+        default=Path("datasets/adsbench"),
+        help="Destination dataset directory (default: %(default)s)",
     )
     parser.add_argument(
         "--source-dir", type=Path, help="Local checkout of the pinned AdsBench release"

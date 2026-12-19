@@ -1,12 +1,13 @@
 """Convert Parallel AI's frozen AdsBench v1.3 test split to offline Harbor tasks."""
 
 import hashlib
-import json
 import shutil
 import tempfile
 from pathlib import Path
 from string import Template
 from urllib.request import urlopen
+
+import simplejson as json
 
 REVISION = "8f932be1c5824300170811299b5b64df7c0cdba3"
 BASE_URL = f"https://raw.githubusercontent.com/parallel-ai-inc/google-ads-ai-agent-benchmark/{REVISION}"
@@ -88,9 +89,11 @@ def render_task(directory: Path, task: dict, answer: dict, grader: bytes) -> Non
         },
     }
     (directory / "tests" / "grader.py").write_bytes(grader)
-    (directory / "tests" / "case.json").write_text(json.dumps(case) + "\n")
+    (directory / "tests" / "case.json").write_text(
+        json.dumps(case, use_decimal=True) + "\n"
+    )
     (directory / "solution" / "answer.json").write_text(
-        json.dumps(answer["expected"]) + "\n"
+        json.dumps(answer["expected"], use_decimal=True) + "\n"
     )
     for script in ("solution/solve.sh", "tests/test.sh"):
         (directory / script).chmod(0o755)
@@ -116,7 +119,8 @@ class AdsBenchAdapter:
         if self.limit is not None and self.limit < 1:
             raise ValueError("--limit must be positive")
         bundle = json.loads(read_source(TASKS, self.source_dir))
-        gold = json.loads(read_source(GOLD, self.source_dir))
+        # Preserve every decimal through both the case file and oracle JSON.
+        gold = json.loads(read_source(GOLD, self.source_dir), use_decimal=True)
         if gold["tasks_bundle_sha256"] != SHA256[TASKS]:
             raise ValueError("The answer key does not match the test split")
         tasks = {f"adsbench-{task['id'].lower()}": task for task in bundle["tasks"]}

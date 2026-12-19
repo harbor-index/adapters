@@ -8,10 +8,13 @@ import sys
 import tempfile
 import tomllib
 import unittest
+from contextlib import chdir
 from decimal import Decimal
 from pathlib import Path
+from unittest.mock import patch
 
 from adsbench import adapter
+from adsbench.main import main
 
 
 class AdapterTests(unittest.TestCase):
@@ -48,13 +51,20 @@ class AdapterTests(unittest.TestCase):
             directory = self.output / name
             config = tomllib.loads((directory / "task.toml").read_text())
             self.assertEqual(config["task"]["name"], f"parallel-ai/{name}")
-            self.assertEqual(config["environment"]["network_mode"], "no-network")
+            self.assertEqual(config["environment"]["network_mode"], "public")
+            self.assertEqual(config["agent"]["network_mode"], "no-network")
+            self.assertEqual(config["verifier"]["network_mode"], "no-network")
+            self.assertEqual(
+                config["verifier"]["environment"]["network_mode"], "no-network"
+            )
             self.assertEqual(config["agent"]["user"], "solver")
+            self.assertEqual(config["agent"]["timeout_sec"], 600)
             self.assertEqual(config["artifacts"], ["/workspace/answer.json"])
             self.assertEqual(config["verifier"]["environment_mode"], "separate")
             text = (directory / "instruction.md").read_text()
             prompt, _, suffix = text.rpartition("\n\n")
             self.assertIn("/workspace/answer.json", suffix)
+            self.assertNotIn("harbor", suffix.lower())
             prompts.update(prompt.encode())
 
             env = directory / "environment"
@@ -100,6 +110,31 @@ class AdapterTests(unittest.TestCase):
             "ca7f45bf6f0f383491de297bc99422511df29dda7529f66ffcf31bf404f5c119",
         )
 
+    def test_decimal_precision(self):
+        # Exercise a value binary floats cannot round-trip, without altering the release.
+        source = self.root / "source"
+        for filename in adapter.SHA256:
+            path = source / filename
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes((self.source / filename).read_bytes())
+        gold = source / adapter.GOLD
+        data = json.loads(gold.read_bytes())
+        expected = data["answers"]["T01"]["expected"]
+        key = next(iter(expected))
+        expected[key] = "replace_me"
+        number = "0.12345678901234567890123456789"
+        gold.write_text(json.dumps(data).replace('"replace_me"', number))
+        with patch.dict(
+            adapter.SHA256,
+            {adapter.GOLD: hashlib.sha256(gold.read_bytes()).hexdigest()},
+        ):
+            adapter.AdsBenchAdapter(self.output, source_dir=source, limit=1).run()
+        task = self.output / "adsbench-t01"
+        for path in ("tests/case.json", "solution/answer.json"):
+            content = json.loads((task / path).read_bytes(), parse_float=Decimal)
+            values = content["gold"]["expected"] if "gold" in content else content
+            self.assertEqual(values[key], Decimal(number))
+
     def test_selection_and_overwrite(self):
         self.assertEqual(
             self.generate(task_ids=["adsbench-t25", "adsbench-t07"], limit=1), (1, 0)
@@ -120,6 +155,13 @@ class AdapterTests(unittest.TestCase):
         self.assertEqual(existing.read_bytes(), original)
         self.assertEqual(unrelated.read_text(), "unchanged")
 
+    def test_cli_default_output(self):
+        args = ["adsbench", "--source-dir", str(self.source), "--limit", "1"]
+        with chdir(self.root), patch.object(sys, "argv", args):
+            main()
+        task = self.root / "datasets/adsbench/adsbench-t01"
+        self.assertTrue((task / "task.toml").is_file())
+
     def test_invalid_selection(self):
         with self.assertRaisesRegex(ValueError, "Unknown task IDs"):
             self.generate(task_ids=["adsbench-t01", "adsbench-b01"])
@@ -139,14 +181,14 @@ class AdapterTests(unittest.TestCase):
         self.generate(limit=1)
         directory = self.output / "adsbench-t01"
         response = self.root / "answer.json"
-        reward = self.root / "reward.txt"
+        reward = self.root / "verifier/reward.txt"
         script = (directory / "tests/test.sh").read_text()
         script = script.replace("/usr/local/bin/python3", '"' + sys.executable + '"')
         script = script.replace(
             "/tests/verify.py", '"' + str(directory / "tests/verify.py") + '"'
         )
         script = script.replace("/workspace/answer.json", "answer.json")
-        script = script.replace("/logs/verifier/reward.txt", "reward.txt")
+        script = script.replace("/logs/verifier", "verifier")
         answer = (directory / "solution/answer.json").read_bytes()
 
         def check(expected):
@@ -171,6 +213,7 @@ class AdapterTests(unittest.TestCase):
             b"",
             b"\xff",
             b"{}",
+            b'{"a":' + b"[" * 1000 + b"1" + b"]" * 1000 + b"}",
             b"```json\n" + answer + b"```",
             b"Answer: " + answer,
             json.dumps({**obj, "extra": 1}).encode(),
@@ -191,7 +234,9 @@ class AdapterTests(unittest.TestCase):
 
         response.unlink()
         response.write_bytes(answer)
-        reward.unlink()
+        reward.write_text("1")
+        json_reward = reward.with_suffix(".json")
+        json_reward.write_text('{"reward": 1}')
         (directory / "tests/grader.py").write_text(
             "def grade_attempt(*args): raise ValueError('broken grader')"
         )
@@ -201,3 +246,4 @@ class AdapterTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn(b"broken grader", result.stderr)
         self.assertFalse(reward.exists())
+        self.assertFalse(json_reward.exists())

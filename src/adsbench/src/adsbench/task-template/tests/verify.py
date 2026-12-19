@@ -35,7 +35,11 @@ def verify(path: str) -> bool:
         raw = data.decode("utf-8")
     except UnicodeDecodeError:
         return False
-    return grade_attempt(case["task"], case["gold"], raw)["passed_strict"]
+    try:
+        return grade_attempt(case["task"], case["gold"], raw)["passed_strict"]
+    except RecursionError:
+        # A deeply nested response can exhaust the grader's JSON traversal.
+        return False
 
 
 if __name__ == "__main__":

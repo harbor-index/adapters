@@ -7,7 +7,9 @@ authors = [
     { name = "Pratik Jayarao", email = "35214265+jayaraopratik@users.noreply.github.com" }
 ]
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "simplejson==4.3.0",
+]
 
 [project.scripts]
 adsbench = "adsbench.main:main"

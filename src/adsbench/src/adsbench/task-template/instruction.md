@@ -1,3 +1,3 @@
 {prompt}
 
-For Harbor, submit that JSON object by writing it to `/workspace/answer.json`. Only the contents of this file are graded.
+Save the same JSON object you return as your final response to `/workspace/answer.json`. Only this file is graded.
