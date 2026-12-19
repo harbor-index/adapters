@@ -8,7 +8,11 @@ from ppbench import Puzzle, load_dataset
 from ppbench.benchmarks import DirectAskStrategy
 from ppbench.benchmarks.strategies import direct_ask
 
-from ppbench_adapter.adapter import PencilPuzzleBenchAdapter, parity_task_names, task_name
+from ppbench_adapter.adapter import (
+    PencilPuzzleBenchAdapter,
+    parity_task_names,
+    task_name,
+)
 
 
 class AdapterTests(unittest.TestCase):
@@ -27,8 +31,9 @@ class AdapterTests(unittest.TestCase):
 
         system_start = b"<!-- PPBENCH_SYSTEM_PROMPT_BEGIN -->\n"
         self.assertTrue(instruction.startswith(system_start))
-        system, user_section = instruction[len(system_start):].split(
-            b"\n<!-- PPBENCH_SYSTEM_PROMPT_END -->\n<!-- PPBENCH_USER_PROMPT_BEGIN -->\n", 1
+        system, user_section = instruction[len(system_start) :].split(
+            b"\n<!-- PPBENCH_SYSTEM_PROMPT_END -->\n<!-- PPBENCH_USER_PROMPT_BEGIN -->\n",
+            1,
         )
         user, suffix = user_section.split(b"\n<!-- PPBENCH_USER_PROMPT_END -->\n", 1)
         self.assertEqual(system, system_prompt.encode("utf-8"))
@@ -38,6 +43,15 @@ class AdapterTests(unittest.TestCase):
             b"Write your final answer (the ```json code block with your list of moves) "
             b"to /app/answer.md.\n",
         )
+
+    def test_incomplete_generation_fails(self):
+        with tempfile.TemporaryDirectory() as output:
+            adapter = PencilPuzzleBenchAdapter(Path(output), limit=1)
+            with (
+                patch.object(adapter, "_generate"),
+                self.assertRaisesRegex(ValueError, "Task set mismatch"),
+            ):
+                adapter.run()
 
     def test_parity_manifest_matches_selection(self):
         manifest = Path(__file__).resolve().parents[1] / "parity_task_ids.json"

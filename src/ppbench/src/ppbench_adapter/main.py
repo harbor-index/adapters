@@ -1,6 +1,5 @@
 """Command-line entry point for generating PPBench tasks."""
 
-
 import argparse
 from pathlib import Path
 
@@ -27,7 +26,7 @@ def main() -> None:
     parser.add_argument(
         "--overwrite",
         action="store_true",
-        help="Overwrite existing tasks",
+        help="Replace existing PPBench tasks and remove unselected PPBench tasks",
     )
     parser.add_argument(
         "--task-ids",

@@ -25,16 +25,22 @@ def inject(fault):
             return puzzle
         if loads == 2:
             marker = Path("/tmp/fault-injected")
-            if fault == "pipe_always" or not marker.exists():
-                marker.touch()
-                if fault in ("pipe_once", "pipe_always"):
-                    raise BrokenPipeError("injected during extract_result")
-                if fault == "stall":
-                    puzzle = original(*args, **kwargs)
-                    node = connection.proc.pid
-                    os.kill(node, signal.SIGSTOP)
-                    threading.Timer(15, os.kill, (node, signal.SIGCONT)).start()
-                    return puzzle
+            attempt = int(marker.read_text()) + 1 if marker.exists() else 1
+            marker.write_text(str(attempt))
+            failures = {
+                "pipe_once": 1,
+                "pipe_twice": 2,
+                "pipe_thrice": 3,
+                "pipe_always": 4,
+            }
+            if attempt <= failures.get(fault, 0):
+                raise BrokenPipeError("injected during extract_result")
+            if fault == "stall" and attempt == 1:
+                puzzle = original(*args, **kwargs)
+                node = connection.proc.pid
+                os.kill(node, signal.SIGSTOP)
+                threading.Timer(15, os.kill, (node, signal.SIGCONT)).start()
+                return puzzle
         return original(*args, **kwargs)
 
     Puzzle.from_url = classmethod(from_url)
