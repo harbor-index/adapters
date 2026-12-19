@@ -1,0 +1,38 @@
+[
+  {
+    "adapter_name": "cweval",
+    "adapter_builders": [
+      "Saiteja Utpala (saitejautpala@gmail.com)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "full",
+        "size": 119,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "Upstream Co1lin/CWEval at commit e9a2a124c8c53679b6d8d27adfd2f6c40e7576d7: 108 core tasks (C 20, C++ 21, Go 19, JavaScript 23, Python 25) and 11 C memory-safety tasks (benchmark/lang/c). Upstream queries a model once per sample through litellm; it ships no agent harness."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "full",
+        "adapted_benchmark_size": 119,
+        "parity_benchmark_size": 60,
+        "parity_sampling_rate": 0.5042,
+        "registry_benchmark_size": 119,
+        "added_agents": [
+          "None"
+        ],
+        "parity_matching_agents": [
+          "claude-code@2.1.353+claude-haiku-5-5"
+        ],
+        "parity_unmatching_agents": [],
+        "parity_costs": "$1.20",
+        "notes": "Parity subset: seeded (20261219) half of each language subset, generated with --split parity. Parity cost covers both sides, 3 runs each (about $0.13-0.25 per 60-task run)."
+      }
+    ]
+  }
+]

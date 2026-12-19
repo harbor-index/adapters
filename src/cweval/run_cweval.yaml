@@ -1,0 +1,26 @@
+# Reference config for the full CWEval dataset (119 tasks).
+# Generate tasks first: uv run cweval --output-dir datasets/cweval
+datasets:
+  - path: datasets/cweval
+
+# Default: oracle agent (expects 100% reward).
+agents:
+  - name: oracle
+
+# Parity agent (uncomment one block):
+# The agent has no network, so allow the model API.
+# agents:
+#   - name: claude-code
+#     model_name: anthropic/claude-haiku-5-5
+#     extra_allowed_hosts: [api.anthropic.com]
+#     kwargs:
+#       version: "2.1.353"
+#       reasoning_effort: medium
+
+environment:
+  type: docker
+  delete: true
+
+orchestrator:
+  type: local
+  n_concurrent_trials: 4

@@ -1,0 +1,40 @@
+[
+  {
+    "adapter_name": "cweval",
+    "agent": "claude-code@2.1.353",
+    "model": "claude-haiku-5-5",
+    "date": "2026-12-19",
+    "adapted_benchmark_size": 119,
+    "parity_benchmark_size": 60,
+    "number_of_runs": 3,
+    "notes": "Metric: func-sec@1 (%) over the fixed 60-task parity list; a task counts only if every functionality and every security test passes. Both sides: claude-code@2.1.353, claude-haiku-5-5, reasoning effort medium, byte-identical instructions, same per-language sandboxes; Harbor 0.30.0; upstream Co1lin/CWEval @ e9a2a124c8c53679b6d8d27adfd2f6c40e7576d7. Original side graded by upstream cweval/evaluate.py (unmodified) in the co1lin/cweval image; tasks upstream fails to collect are scored 0, as in the adapter. Runs interleaved; 0 infrastructure errors on either side.",
+    "original_parity_repo": "https://github.com/SaitejaUtpala/CWEval/tree/harbor-parity",
+    "adapter_pr": [
+      "https://github.com/harbor-index/adapters/pull/131"
+    ],
+    "dataset_pr": [
+      "https://github.com/harbor-framework/harbor-datasets/pull/386"
+    ],
+    "parity_pr": [
+      "https://huggingface.co/datasets/harborframework/parity-experiments/discussions/384"
+    ],
+    "metrics": [
+      {
+        "benchmark_name": "CWEval",
+        "metric": "func-sec@1",
+        "original": "76.11 ± 1.11",
+        "harbor": "77.22 ± 1.11",
+        "original_runs": [
+          78.33,
+          75.0,
+          75.0
+        ],
+        "harbor_runs": [
+          78.33,
+          75.0,
+          78.33
+        ]
+      }
+    ]
+  }
+]
