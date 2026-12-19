@@ -10,6 +10,7 @@ import subprocess
 import textwrap
 from pathlib import Path
 
+from .pins import check_sources
 from .oracles import render_solve_sh
 from .registry import (
     SCENARIO_BY_TASK_ID,
@@ -35,8 +36,10 @@ class AgencyBenchAdapter:
         task_ids: list[str] | None = None,
         split: str = "implemented",
         upstream_dir: Path | None = None,
+        inner_agent: str | None = None,
         **kwargs,
     ) -> None:
+        self.inner_agent = inner_agent
         self.output_dir = Path(output_dir).resolve()
         self.limit = limit
         self.overwrite = overwrite
@@ -103,6 +106,12 @@ class AgencyBenchAdapter:
         )
         self.output_dir.mkdir(parents=True, exist_ok=True)
 
+        if self.split == "parity":
+            expected = {spec.task_id for spec in scenarios}
+            existing = {p.parent.name for p in self.output_dir.glob("*/task.toml")}
+            if existing - expected:
+                raise ValueError("Parity output contains unrelated tasks. Use a fresh directory.")
+
         generated: list[Path] = []
         for spec in scenarios:
             if not spec.implemented:
@@ -119,6 +128,12 @@ class AgencyBenchAdapter:
         task_dir = self.output_dir / spec.task_id
         if task_dir.exists():
             if not self.overwrite:
+                check_sources(spec.scenario_id, task_dir / "tests/upstream")
+                test = task_dir / "tests/run_verifier.py"
+                if (self.inner_agent or not test.is_file()
+                        or test.read_bytes() != VERIFIER_MODULE_PATH.read_bytes()
+                        or (task_dir / "task.toml").read_text() != self._render_task_toml(spec)):
+                    raise FileExistsError("Use a fresh directory or explicitly regenerate with --overwrite")
                 return task_dir
             shutil.rmtree(task_dir)
 
@@ -128,6 +143,7 @@ class AgencyBenchAdapter:
         if not desc_path.is_file() or not eval_path.is_file():
             raise FileNotFoundError(f"Missing upstream scenario files under {upstream_scenario}")
 
+        check_sources(spec.scenario_id, upstream_scenario)
         description = json.loads(desc_path.read_text(encoding="utf-8"))
 
         env_dir = task_dir / "environment"
@@ -147,6 +163,9 @@ class AgencyBenchAdapter:
 
         # 3. environment/Dockerfile + initial agent-visible assets ONLY
         self._populate_environment(spec, upstream_scenario, env_dir)
+        image = env_dir / "Dockerfile"
+        base = image.read_text() + "\nRUN mkdir -p /tmp/.agencybench_stages\n"
+        image.write_text(self._agent_image(base, self.inner_agent))
 
         # 4. solution/solve.sh (verified stage-by-stage oracle)
         solve_path = sol_dir / "solve.sh"
@@ -156,11 +175,12 @@ class AgencyBenchAdapter:
         # 5. tests/ (verifier-only: unaltered upstream eval_task.py + description.json + run_verifier.py + test.sh)
         shutil.copy2(eval_path, upstream_tests_dir / "eval_task.py")
         shutil.copy2(desc_path, upstream_tests_dir / "description.json")
-        if spec.runner_family == "code_loss_single":
-            pinned_ws = upstream_tests_dir / "workspace"
+        if spec.runner_family in ("code_loss_single", "code_mse_rubric"):
+            assets = "source" if spec.runner_family == "code_mse_rubric" else "workspace"
+            pinned_ws = upstream_tests_dir / assets
             pinned_ws.mkdir(parents=True, exist_ok=True)
             for fname in ("evaluate_equation.py", "equation.parquet"):
-                src_f = upstream_scenario / "workspace" / fname
+                src_f = upstream_scenario / assets / fname
                 if src_f.is_file():
                     shutil.copy2(src_f, pinned_ws / fname)
         shutil.copy2(VERIFIER_MODULE_PATH, tests_dir / "run_verifier.py")
@@ -170,6 +190,30 @@ class AgencyBenchAdapter:
         self._make_executable(test_sh)
 
         return task_dir
+
+    @staticmethod
+    def _agent_image(base: str, agent: str | None) -> str:
+        if agent is None:
+            return base
+        package = {
+            "sii": "@gair/sii-cli@0.0.74",
+            "codex": "@openai/codex@0.77.0",
+            "claude-code": "@anthropic-ai/claude-code@2.0.76",
+        }[agent]
+        tools = f"""FROM node:22.14.0-bookworm-slim AS inner_tools
+RUN npm install --prefix /opt/inner --no-audit --no-fund {package}
+"""
+        runtime = """
+COPY --from=inner_tools /usr/local/bin/node /usr/local/bin/node
+COPY --from=inner_tools /opt/inner /opt/inner
+ENV PATH="/opt/inner/node_modules/.bin:${PATH}"
+"""
+        if agent == "sii":
+            runtime += """RUN python3 -m venv /opt/agency-sii && /opt/agency-sii/bin/pip install --no-cache-dir sii-agent-sdk==0.1.5
+ENV PATH="/opt/agency-sii/bin:${PATH}"
+RUN command -v sii-bridge && python3 -c 'from sii_agent_sdk.session_state import ConversationTurn'
+"""
+        return tools + base + runtime
 
     @staticmethod
     def _make_executable(path: Path) -> None:
@@ -182,6 +226,7 @@ class AgencyBenchAdapter:
         return textwrap.dedent(
             f"""\
             version = "1.0"
+            artifacts = ["/workspace", "/tmp/.agencybench_stages"]
 
             [task]
             name = "{spec.registry_name}"
@@ -208,7 +253,13 @@ class AgencyBenchAdapter:
             timeout_sec = 3600.0
 
             [verifier]
+            environment_mode = "separate"
             timeout_sec = 600.0
+
+            [verifier.environment]
+            network_mode = "no-network"
+            memory_mb = 4096
+            cpus = 2
 
             [environment]
             build_timeout_sec = 600.0
@@ -235,6 +286,8 @@ class AgencyBenchAdapter:
                 "You are working in `/workspace`. Do not access outside paths.\n"
                 "Implement the solution in C++17 strictly following the specification below."
             )
+        elif spec.runner_family == "backend_java_rubric":
+            notice = "Work only in /workspace. Implement the solution in Java with entry point Main."
         elif spec.runner_family == "code_mse_rubric":
             notice = (
                 "You are working in `/workspace`. Do not access outside paths.\n"
@@ -282,7 +335,7 @@ class AgencyBenchAdapter:
                     g++=4:12.2.0-3 \\
                     make \\
                     libssl-dev \\
-                    python3 \\
+                    python3 python3-venv \\
                     ca-certificates \\
                     && rm -rf /var/lib/apt/lists/*
 
@@ -299,9 +352,9 @@ class AgencyBenchAdapter:
                 FROM python:3.12-slim
 
                 RUN pip install --no-cache-dir \\
-                    numpy==2.1.3 \\
-                    scipy==1.14.1 \\
-                    pandas==2.2.3 \\
+                    numpy==2.4.0 \\
+                    scipy==1.16.3 \\
+                    pandas==2.3.3 \\
                     pyarrow==18.1.0
 
                 WORKDIR /workspace
@@ -316,7 +369,7 @@ class AgencyBenchAdapter:
 
                 RUN apt-get update && apt-get install -y --no-install-recommends \\
                     openjdk-17-jdk-headless \\
-                    python3 \\
+                    python3 python3-venv \\
                     ca-certificates \\
                     && rm -rf /var/lib/apt/lists/*
 
@@ -342,9 +395,9 @@ class AgencyBenchAdapter:
                 FROM python:3.12-slim
 
                 RUN pip install --no-cache-dir \\
-                    numpy==2.1.3 \\
-                    scipy==1.14.1 \\
-                    pandas==2.2.3 \\
+                    numpy==2.4.0 \\
+                    scipy==1.16.3 \\
+                    pandas==2.3.3 \\
                     pyarrow==18.1.0
 
                 WORKDIR /workspace
@@ -378,7 +431,9 @@ class AgencyBenchAdapter:
 
             mkdir -p /logs/verifier
 
-            python3 /tests/run_verifier.py \\
+            chmod 700 /logs/verifier
+            cd /tests
+            python3 -I /tests/run_verifier.py \\
               --runner-family "{spec.runner_family}" \\
               --eval-script /tests/upstream/eval_task.py \\
               --description /tests/upstream/description.json \\

@@ -50,6 +50,8 @@ def main() -> None:
         default=None,
         help="Path to a local checkout of GAIR-NLP/AgencyBench.",
     )
+    parser.add_argument("--inner-agent", choices=("sii", "claude-code", "codex"),
+                        help="Install a pinned inner agent in generated task images.")
     args = parser.parse_args()
 
     adapter = AgencyBenchAdapter(
@@ -58,6 +60,7 @@ def main() -> None:
         limit=args.limit,
         task_ids=args.task_ids,
         split=args.split,
+        inner_agent=args.inner_agent,
         upstream_dir=args.upstream_dir,
     )
     generated = adapter.run()

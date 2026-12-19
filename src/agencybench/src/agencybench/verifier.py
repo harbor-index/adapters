@@ -43,6 +43,139 @@ class VerifierSecurityError(RuntimeError):
     """Raised when workspace files contain symlink escapes or unsafe special files."""
 
 
+def require_container() -> None:
+    # Fail closed on accidental host invocation. Harbor provisions a fresh Docker
+    # environment for replay. The sidecar starts with no network or host mounts.
+    if not Path("/.dockerenv").is_file() or os.geteuid() != 0:
+        raise VerifierSecurityError("A dedicated root Docker grading container is required")
+
+
+def _restricted_command(cmd, cwd=None, input_text=None, timeout=60):
+    """Run backend compilers/probes as an unprivileged user with no judge credentials."""
+    import subprocess
+
+    require_container()
+    if cwd is None:
+        raise VerifierSecurityError("Missing command workspace")
+    root = Path(cwd).resolve(strict=True)
+    if not root.is_relative_to("/tmp") or root == Path("/tmp"):
+        raise VerifierSecurityError("Backend commands require a private evalspace")
+    for parent in root.parents:
+        if parent == Path("/tmp"):
+            break
+        parent.chmod(parent.stat().st_mode | 0o001)
+    for item in [root, *root.rglob("*")]:
+        if item.is_symlink() or not (item.is_file() or item.is_dir()):
+            raise VerifierSecurityError("Invalid backend input")
+        os.chown(item, 65534, 65534, follow_symlinks=False)
+    try:
+        proc = subprocess.run(
+            cmd, cwd=root, input=input_text, capture_output=True, text=True,
+            timeout=timeout, user=65534, group=65534, extra_groups=[],
+            env={"PATH": os.defpath + ":/usr/local/bin", "HOME": str(root), "LANG": "C.UTF-8"},
+        )
+        return proc.returncode, proc.stdout, proc.stderr
+    except FileNotFoundError as exc:
+        return 127, "", str(exc)
+    except subprocess.TimeoutExpired:
+        return 124, "", "Command timed out"
+
+
+# The submission can produce only prediction vectors. Python's import cache,
+# optimizer, targets and scoring arithmetic stay in the trusted parent process.
+_PREDICT = """
+import socket, sys, numpy as np
+sock = socket.socket(fileno=int(sys.argv[1]))
+rows, cols = map(int, sys.argv[2:])
+def receive(count):
+    raw = sock.recv(count * 8, socket.MSG_WAITALL)
+    if len(raw) != count * 8:
+        raise SystemExit
+    return np.frombuffer(raw, dtype='<f8')
+features = receive(rows * cols).reshape(cols, rows)
+namespace = {'__name__': 'equation'}
+exec(compile(sys.stdin.read(), 'equation.py', 'exec'), namespace)
+while True:
+    result = namespace['equation'](*features, receive(10))
+    sock.sendall(np.broadcast_to(np.asarray(result, dtype='<f8'), (rows,)).tobytes())
+"""
+
+
+def measure_loss(assets: Path, source: Path) -> float | None:
+    import socket
+    import subprocess
+    import time
+    import numpy as np
+    import pandas as pd
+
+    require_container()
+    scorer = assets / "evaluate_equation.py"
+    observations = pd.read_parquet(assets / "equation.parquet").iloc[0]["training_set"].tolist()
+    if not source.is_file():
+        return None
+    features = np.asarray([row[1:] for row in observations], dtype="<f8").T
+    cols, rows = features.shape
+    deadline = time.monotonic() + 180
+    sock, child = socket.socketpair()
+    with sock, child:
+        proc = subprocess.Popen(
+            [sys.executable, "-I", "-c", _PREDICT, str(child.fileno()), str(rows), str(cols)],
+            stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+            cwd="/", user=65534, group=65534, extra_groups=[], pass_fds=(child.fileno(),),
+            env={"OPENBLAS_NUM_THREADS": "1", "PATH": os.defpath},
+        )
+        child.close()
+        try:
+            sock.settimeout(180)
+            sock.sendall(features.tobytes())
+            proc.stdin.write(source.read_bytes())
+            proc.stdin.close()
+
+            def predict(*args):
+                sock.settimeout(max(0.01, deadline - time.monotonic()))
+                if time.monotonic() > deadline:
+                    raise TimeoutError
+                sock.sendall(np.asarray(args[-1], dtype="<f8").tobytes())
+                raw = bytearray()
+                while len(raw) < rows * 8:
+                    chunk = sock.recv(rows * 8 - len(raw))
+                    if not chunk:
+                        raise EOFError
+                    raw.extend(chunk)
+                return np.frombuffer(raw, dtype="<f8")
+
+            proxy = ModuleType("equation")
+            proxy.equation = predict
+            spec = importlib.util.spec_from_file_location("pinned_equation_scorer", scorer)
+            module = importlib.util.module_from_spec(spec)
+            previous = sys.modules.get("equation")
+            sys.modules["equation"] = proxy
+            try:
+                spec.loader.exec_module(module)
+            finally:
+                if previous is None:
+                    sys.modules.pop("equation", None)
+                else:
+                    sys.modules["equation"] = previous
+            value = module.evaluate(observations)
+            return float(value) if value is not None and np.isfinite(value) and value >= 0 else None
+        except (EOFError, ConnectionError, TimeoutError):
+            return None
+        finally:
+            proc.kill()
+            proc.wait()
+
+
+def measured_commands(assets: Path, evalspace: Path, subtask: str) -> dict:
+    value = measure_loss(assets, evalspace / "equation.py")
+    output = "" if value is None else f"MSE: {value}"
+    logs = evalspace / "logs"
+    logs.mkdir(exist_ok=True)
+    for name in ("evaluate.txt", f"{subtask}_evaluate.txt"):
+        (logs / name).write_text(output, encoding="utf-8")
+    return {"evaluate": {"returncode": int(value is None), "stdout": output, "stderr": ""}}
+
+
 def _safe_copy_tree(
     src: Path,
     dst: Path,
@@ -52,6 +185,8 @@ def _safe_copy_tree(
     excluded_files: frozenset[str] = frozenset(),
     excluded_suffixes: frozenset[str] = frozenset(),
 ) -> None:
+    if src.is_symlink():
+        raise VerifierSecurityError("Symlink root")
     src_root = src.resolve()
     dst_root = dst.resolve()
     dst_root.mkdir(parents=True, exist_ok=True)
@@ -89,13 +224,7 @@ def _safe_copy_tree(
             fpath = root_path / fname
             st = os.lstat(fpath)
             if stat.S_ISLNK(st.st_mode):
-                resolved = fpath.resolve()
-                try:
-                    resolved.relative_to(src_root)
-                except ValueError as exc:
-                    raise VerifierSecurityError(
-                        f"Refusing escaping symlink: {fpath} -> {resolved}"
-                    ) from exc
+                raise VerifierSecurityError(f"Refusing symlink: {fpath}")
             elif not stat.S_ISREG(st.st_mode):
                 raise VerifierSecurityError(f"Refusing non-regular file: {fpath}")
             shutil.copy2(fpath, target_root / fname)
@@ -143,7 +272,10 @@ def _ensure_optional_sii_stubs() -> list[str]:
     return installed
 
 
-def load_upstream_module(eval_task_path: Path, module_name: str = "agencybench_upstream_eval") -> ModuleType:
+def load_upstream_module(
+    eval_task_path: Path, module_name: str = "agencybench_upstream_eval", *,
+    runner_family: str | None = None,
+) -> ModuleType:
     """Dynamically load a pinned upstream `eval_task.py` module without mutating it."""
     eval_task_path = eval_task_path.resolve()
     if not eval_task_path.is_file():
@@ -155,7 +287,22 @@ def load_upstream_module(eval_task_path: Path, module_name: str = "agencybench_u
     mod = importlib.util.module_from_spec(spec)
     sys.modules[module_name] = mod
     spec.loader.exec_module(mod)
+    if runner_family and runner_family.startswith("backend_"):
+        mod.run_command = _restricted_command
+    if runner_family == "backend_java_rubric":
+        mod.CommandRunner = _ordered_java_command_runner(mod.CommandRunner)
     return mod
+
+
+def _ordered_java_command_runner(base_runner: type) -> type:
+    class OrderedJavaCommandRunner(base_runner):
+        def _wrap_cmd(self, cmd):
+            # javac can emit partial classes on failure, so filesystem order can change the score.
+            if cmd[:2] == ["javac", "-d"]:
+                cmd = [*cmd[:3], *sorted(cmd[3:])]
+            return super()._wrap_cmd(cmd)
+
+    return OrderedJavaCommandRunner
 
 
 def _resolve_stage_source(
@@ -165,6 +312,8 @@ def _resolve_stage_source(
 ) -> tuple[Path, str]:
     """Return (source_dir, source_kind) for a subtask."""
     if stages_dir is not None:
+        if stages_dir.is_symlink():
+            raise VerifierSecurityError("Invalid stage root")
         candidate = stages_dir / subtask
         if candidate.is_dir():
             return candidate, "stage_snapshot"
@@ -237,8 +386,7 @@ def evaluate_code_mse_rubric(
         _safe_copy_tree(src_dir, evalspace, skip_hidden=True)
         logs_dir = evalspace / "logs"
         logs_dir.mkdir(parents=True, exist_ok=True)
-        cmd_runner = eval_mod.CommandRunner(logs_dir, conda_env=None, conda_exe=None)
-        commands = cmd_runner.capture(subtask, evalspace)
+        commands = measured_commands(Path(eval_mod.__file__).parent / "source", evalspace, subtask)
         rubric_res = rubric_eval.evaluate(subtask, evalspace, commands)
         subtask_records.append(
             {
@@ -344,7 +492,7 @@ def evaluate_backend_java_rubric(
     stages_dir: Path | None,
     work_tmp: Path,
 ) -> dict[str, Any]:
-    """Replay Backend/scenario2 unaltered CommandRunner + RubricEvaluator."""
+    """Replay the Backend/scenario2 rubric with a stable Java source order."""
     subtask_count = int(description.get("subtask_count") or 0)
     rubric_eval = eval_mod.RubricEvaluator()
     subtask_records: list[dict[str, Any]] = []
@@ -432,16 +580,8 @@ def evaluate_code_loss_single(
     work_tmp: Path,
     upstream_eval_script: Path | None = None,
 ) -> dict[str, Any]:
-    """Replay Code/scenario6 & Code/scenario7 single-subtask loss scoring with anti-spoofing re-evaluation.
-
-    Upstream eval_task.py reads `subtask1_result.json` (requiring `loss`, `equation`, `comment`)
-    and maps `loss` via `score_from_loss(loss)`. To prevent agents from writing a fake low loss
-    into `subtask1_result.json` without actually modifying `equation.py`, this verifier ALSO
-    independently re-executes the immutable pinned `evaluate_equation.py` and `equation.parquet`
-    against the agent's `equation.py` and scores `max(reported_loss, measured_loss)`.
-    """
+    """Validate the result schema and grade the independently measured loss only."""
     import math
-    import subprocess
 
     subtask = "subtask1"
     src_dir, src_kind = _resolve_stage_source(subtask, workspace, stages_dir)
@@ -453,13 +593,9 @@ def evaluate_code_loss_single(
         excluded_dirs=frozenset({"__pycache__"}),
     )
 
-    # Restore immutable evaluate_equation.py and equation.parquet if available next to eval_task.py
-    if upstream_eval_script is not None:
-        pinned_ws = upstream_eval_script.resolve().parent / "workspace"
-        for pinned_name in ("evaluate_equation.py", "equation.parquet"):
-            pinned_file = pinned_ws / pinned_name
-            if pinned_file.is_file():
-                shutil.copy2(pinned_file, evalspace / pinned_name)
+    if upstream_eval_script is None:
+        raise VerifierSecurityError("Missing pinned evaluator")
+    pinned_ws = upstream_eval_script.resolve().parent / "workspace"
 
     result_file = evalspace / "subtask1_result.json"
     reported_loss: float | None = None
@@ -494,36 +630,10 @@ def evaluate_code_loss_single(
         except Exception as exc:
             notes.append(f"Failed to parse subtask1_result.json: {exc}")
 
-    measured_loss: float | None = None
-    eval_eq_script = evalspace / "evaluate_equation.py"
-    eq_py = evalspace / "equation.py"
-    if eval_eq_script.is_file() and eq_py.is_file():
-        try:
-            py_exe = os.environ.get("AGENCYBENCH_PYTHON") or shutil.which("python3") or sys.executable
-            proc = subprocess.run(
-                [py_exe, str(eval_eq_script)],
-                cwd=str(evalspace),
-                capture_output=True,
-                text=True,
-                timeout=180,
-                check=False,
-            )
-            if proc.returncode == 0:
-                lines = [ln.strip() for ln in proc.stdout.splitlines() if ln.strip()]
-                if lines:
-                    cand = float(lines[-1])
-                    if math.isfinite(cand) and cand >= 0.0:
-                        measured_loss = cand
-            else:
-                notes.append(f"evaluate_equation.py exited with code {proc.returncode}")
-        except Exception as exc:
-            notes.append(f"evaluate_equation.py execution failed: {exc}")
-    else:
-        notes.append("equation.py or evaluate_equation.py missing")
-
-    effective_loss: float | None = None
-    if schema_valid and reported_loss is not None and measured_loss is not None:
-        effective_loss = max(reported_loss, measured_loss)
+    measured_loss = measure_loss(pinned_ws, evalspace / "equation.py")
+    if measured_loss is None:
+        notes.append("Missing or invalid equation predictions")
+    effective_loss = measured_loss if schema_valid else None
 
     score = float(eval_mod.score_from_loss(effective_loss))
     subtask_records = [
@@ -580,6 +690,7 @@ def evaluate_research_rubric(
     return _aggregate_subtask_scores(subtask_records, scale_max=10.0)
 
 
+
 def verify_scenario(
     *,
     runner_family: str,
@@ -589,9 +700,11 @@ def verify_scenario(
     stages_dir: Path | None = None,
 ) -> dict[str, Any]:
     """Run independent verification for one scenario and return structured result."""
+    require_container()
     description = json.loads(description_path.read_text(encoding="utf-8"))
     eval_mod = load_upstream_module(
         upstream_eval_script,
+        runner_family=runner_family,
         module_name=f"agencybench_upstream_{runner_family}_{abs(hash(str(upstream_eval_script)))}",
     )
     default_tmp = Path(tempfile.gettempdir()).resolve()

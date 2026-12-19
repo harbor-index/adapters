@@ -20,6 +20,7 @@ RunnerFamily = Literal[
     "code_loss_single",
     "code_dind_patch",
     "code_llm_judge",
+    "code_eval_utils_rubric",
     "code_mongo_service",
     "mcp_filesystem",
     "mcp_github",
@@ -155,7 +156,7 @@ SCENARIO_CATALOG: tuple[ScenarioSpec, ...] = (
         category="Code",
         scenario_num=4,
         subtask_count=5,
-        runner_family="code_llm_judge",
+        runner_family="code_eval_utils_rubric",
         difficulty="hard",
         default_max_attempts=2,
         early_break_rule="per_script",
@@ -163,7 +164,7 @@ SCENARIO_CATALOG: tuple[ScenarioSpec, ...] = (
         copy_mode="full",
         has_oracle=False,
         implemented=False,
-        external_requirements=("text_llm_judge",),
+        external_requirements=(),
     ),
     ScenarioSpec(
         scenario_id="Code/scenario5",
@@ -398,13 +399,10 @@ PILOT_TASK_IDS: tuple[str, ...] = (
 PROPOSED_PARITY_TASK_IDS: tuple[str, ...] = (
     "agencybench-backend-scenario-01",
     "agencybench-backend-scenario-02",
-    "agencybench-backend-scenario-03",
     "agencybench-code-scenario-01",
     "agencybench-code-scenario-06",
-    "agencybench-code-scenario-07",
     "agencybench-mcp-scenario-02",
     "agencybench-research-scenario-02",
-    "agencybench-research-scenario-03",
 )
 
 
@@ -436,6 +434,8 @@ def select_scenarios(
         missing = requested - {s.task_id for s in selected} - {s.scenario_id for s in selected}
         if missing:
             raise ValueError(f"Unknown task_ids: {sorted(missing)}")
+        if split == "parity" and any(spec not in pool for spec in selected):
+            raise ValueError("Requested tasks fall outside the parity selection")
         pool = selected
 
     if limit is not None:

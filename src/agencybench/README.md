@@ -2,12 +2,12 @@
 
 ## Overview
 
-This adapter converts **AgencyBench V2** (`GAIR-NLP/AgencyBench`, commit `ec65324be69e81bd4fe394ef6a86d48b8fa5da56`) into Harbor tasks using a **1 scenario = 1 Harbor task** mapping (32 scenarios covering 138 ordered subtasks in full V2; currently implementing all **9 deterministic offline-verifiable scenarios spanning 37 subtasks across 4 categories and 7 runner families**: `Backend/scenario1..3`, `Code/scenario1,6,7`, `MCP/scenario2`, and `Research/scenario2,3`).
+This adapter converts **AgencyBench V2** (`GAIR-NLP/AgencyBench`, commit `ec65324be69e81bd4fe394ef6a86d48b8fa5da56`) into Harbor tasks using a **1 scenario = 1 Harbor task** mapping (32 scenarios covering 138 ordered subtasks in full V2; currently implementing **9 deterministic offline-verifiable scenarios spanning 37 subtasks across 4 categories and 7 runner families**: `Backend/scenario1..3`, `Code/scenario1,6,7`, `MCP/scenario2`, and `Research/scenario2,3`).
 
 - **Upstream Repository:** https://github.com/GAIR-NLP/AgencyBench (`AgencyBench-v2/`, MIT License)
 - **Upstream Dataset:** https://huggingface.co/datasets/GAIR/AgencyBench (revision `ea9008235da1864d00380f56e48c18270e84518c`)
 - **Paper:** https://arxiv.org/html/2601.11044
-- **Harbor Contract Baseline:** `harbor-index/adapters@7b4df9deb2381ae32f26e6cebec06aaa2975dc56` (Contract v1), Harbor CLI `0.26.0`
+- **Harbor Contract Baseline:** `harbor-index/adapters@7b4df9deb2381ae32f26e6cebec06aaa2975dc56` (Contract v1), Harbor CLI `0.27.0`
 
 ## What is AgencyBench?
 
@@ -21,14 +21,14 @@ AgencyBench V2 evaluates autonomous agents on long-horizon, multi-stage real-wor
   - `agencybench-backend-scenario-02` (`backend_java_rubric`, 5 subtasks, Java 17 CLI task management system)
   - `agencybench-backend-scenario-03` (`backend_py_rubric`, 5 subtasks, Python event generator, WAL KV store, multi-worker orchestrator, DAG planner, and autorepair supervisor)
   - `agencybench-code-scenario-01` (`code_mse_rubric`, 5 subtasks, progressive reaction-kinetics symbolic discovery)
-  - `agencybench-code-scenario-06` (`code_loss_single`, 1 subtask, nonlinear harmonic oscillator equation discovery with anti-spoofing independent re-evaluation)
-  - `agencybench-code-scenario-07` (`code_loss_single`, 1 subtask, population growth rate equation discovery with anti-spoofing independent re-evaluation)
+  - `agencybench-code-scenario-06` (`code_loss_single`, 1 subtask, nonlinear harmonic oscillator equation discovery with independent measurement)
+  - `agencybench-code-scenario-07` (`code_loss_single`, 1 subtask, population growth rate equation discovery with independent measurement)
   - `agencybench-mcp-scenario-02` (`mcp_filesystem`, 5 subtasks, progressive filesystem reorganization)
   - `agencybench-research-scenario-02` (`research_rubric`, 5 subtasks, multi-hop NBA historical & trade fact verification)
   - `agencybench-research-scenario-03` (`research_rubric`, 5 subtasks, cross-sector corporate executive & strategic M&A research)
-- **Trusted Multi-Stage Controller (`AgencyBenchAgent`):** Implements Harbor `BaseAgent` (`agencybench.agent:AgencyBenchAgent`) on the trusted host side. Only the currently authorized stage prompt (`subtask_k`) is exposed to the evaluated agent; future queries, ground-truth `rubric` fields, and pinned `eval_task.py` evaluators remain outside the agent-writable container.
-- **Exact Per-Scenario Protocol Preservation:** Retains upstream per-scenario divergences verbatim—including `Backend/scenario1..2`'s `score == 10` break, `EXCLUDED_COPY_*` filter, and first-attempt `cache_workspace` retention; `Backend/scenario3`'s `score >= 0` break; `Code/scenario1`'s `score >= 9.9` break and highest-score carry-over; `Code/scenario6..7`'s `score_from_loss` threshold mapping; `MCP/scenario2`'s in-place desktop tree and halt-on-failure semantics; and `Research/scenario2..3`'s in-place deliverable accumulation.
-- **Independent Verifier Replay:** `tests/test.sh` never trusts agent-written scores or `meta_eval.json`; it re-executes the unaltered pinned upstream evaluator inside an isolated `/tmp` evalspace with allow-listed copying and symlink-escape rejection, emitting normalized `[0.0, 1.0]` reward to `/logs/verifier/reward.txt` and `/logs/verifier/reward.json`, and full per-subtask diagnostics to `/logs/verifier/agencybench_report.json`.
+- **Stage grading.** The host relays the current prompt and workspace archives between the agent container and a disposable Docker worker. Only the worker runs the stage controller. It gets no bind mounts, network, Docker socket or model credentials. A failed launch or incomplete handoff invalidates the trial.
+- **Stage selection.** Research/2–3 and Code/6–7 preserve an independent workspace for each attempt. The earliest attempt with the highest score supplies the snapshot. In-place tasks keep their working directory for subsequent edits.
+- **Final replay.** Harbor transfers `/workspace` and `/tmp/.agencybench_stages` as submissions into a separate, offline verifier. Generation checks upstream scoring files against the hashes in `pins.py`. The verifier uses the evaluator and data in `/tests/upstream` and recomputes the reward. Backend commands and equation predictions run as an unprivileged user.
 
 ## Generated Task Structure
 
@@ -48,7 +48,7 @@ agencybench/
         └── upstream/
             ├── eval_task.py           # Pinned unaltered upstream evaluator
             ├── description.json       # Verifier-only stage specifications
-            └── [workspace/]           # Immutable evaluate_equation.py & equation.parquet for code_loss_single
+            └── [source/ or workspace/] # Pinned equation scorer and dataset
 ```
 
 ## Run Evaluation / Harness
@@ -72,15 +72,22 @@ harbor run -p /path/to/generated/agencybench -a nop
 harbor run -c src/agencybench/run_agencybench.yaml
 ```
 
-### Option 4: Custom Multi-Stage Controller (Scenario 3)
+### Option 4: Multi-stage Docker control
+
+Run from the adapter directory with Docker available and the upstream checkout pinned to the revision above. Install the adapter and Harbor in the same environment. Use fresh directories when changing the runtime or split.
 
 ```bash
-harbor run -p /path/to/generated/agencybench \
-  --agent-import-path agencybench.agent:AgencyBenchAgent \
-  --agent-kwarg upstream_root=/path/to/AgencyBench \
-  --agent-kwarg inner_agent=sii \
-  -m <pinned-model-id>
+export AGENCYBENCH_UPSTREAM_ROOT=/path/to/AgencyBench
+uv sync
+uv pip install harbor==0.27.0
+. .venv/bin/activate
+agencybench --split implemented --output-dir ./controls
+harbor run -p ./controls/agencybench-research-scenario-02 --env docker \
+  -a agencybench.agent:AgencyBenchAgent --agent-kwarg inner_agent=fixture \
+  --agent-kwarg max_attempts=1 -m fixture/nop
 ```
+
+The original nine custom-agent Docker trials used `inner_agent=fixture` and `model_name=fixture/nop`. The default fixture runs `true`. Oracle and NOP are separate Harbor controls. These runs check orchestration and scoring without a model.
 
 ## Usage: Create Task Directories
 
@@ -91,6 +98,7 @@ uv run agencybench --output-dir /path/to/generated/agencybench --split implement
 ```
 
 Supported CLI flags:
+- `--inner-agent {sii,claude-code,codex}` installs the selected runtime in the task image. Omit it for Oracle, NOP and fixtures.
 - `--output-dir <path>`: Target directory outside adapter source tree.
 - `--split {pilot,parity,implemented,all}`: Scenario split selection (default: `implemented`, 9 scenarios / 37 subtasks).
 - `--task-ids <id ...>`: Generate specific Harbor task IDs or upstream scenario IDs.
@@ -100,38 +108,35 @@ Supported CLI flags:
 
 ## Comparison with Original Benchmark (Parity)
 
-Parity experiments are **pending Stage D maintainer approval** (scope, agent/model identifiers, API credentials, and budget). No paid runs have been executed.
+**Completed paired SII runs: 0.** The proposed parity split contains Backend/1, Backend/2, Code/1, Code/6, MCP/2 and Research/2 (26 stages). Code/4 appeared in an earlier proposal. Its offline rubric is outside this nine-task adapter and the parity split.
 
-| Agent | Model | Metric | Runs | Dataset Size | Original (mean ± SEM) | Harbor (mean ± SEM) |
-|-------|-------|--------|------|--------------|-----------------------|---------------------|
-| Pending Stage D approval | Pending | `S_avg` | 0 | 9 (implemented) | Pending | Pending |
+| Agent | Model | Metric | Number of Runs | Dataset Size | Original Performance | Harbor Performance |
+|---|---|---|---:|---|---|---|
+| SII SDK 0.1.5 (proposed) | gpt-4o-mini-2024-07-18 (proposed) | Mean scenario score | 0 | 6 proposed | Pending | Pending |
 
-### Reproduction Commands (Planned Symmetric Setup)
+### Reproduction after approval
+
+Confirm the subset, dated model, round count, credentials, Research/2 search access and budget before running. Match the upstream and Harbor task manifests, SDK and bridge versions, inference settings, history, timeouts and retry limits. Use the native runner in isolation with the same `SII_TARGET_MODEL` in its private environment. Check one paired smoke run before running the complete selection.
 
 ```bash
-# Original benchmark side (pinned GAIR-NLP/AgencyBench@ec65324be69e81bd4fe394ef6a86d48b8fa5da56)
-cd AgencyBench/AgencyBench-v2/Backend/scenario1
-python3 eval_task.py
-
-# Harbor side (matched agent/model/prompt/settings via AgencyBenchAgent)
-cd src/agencybench
-uv run agencybench --output-dir /path/to/generated/agencybench --split parity --overwrite
-harbor run -p /path/to/generated/agencybench \
-  --agent-import-path agencybench.agent:AgencyBenchAgent \
-  --agent-kwarg upstream_root=/path/to/AgencyBench \
-  --agent-kwarg inner_agent=sii \
-  -m <pinned-model-id>
+export SII_TARGET_MODEL=gpt-4o-mini-2024-07-18
+agencybench --split parity --inner-agent sii --output-dir ./paired
+harbor run -p ./paired/agencybench-backend-scenario-01 --env docker \
+  -a agencybench.agent:AgencyBenchAgent --agent-kwarg inner_agent=sii \
+  -m "$SII_TARGET_MODEL"
 ```
 
 ## Notes & Caveats
 
-- **Implemented Deterministic Scope (9 Scenarios / 37 Subtasks):** Covers 100% of `Backend` (`scenario1..3`, 15/15 subtasks), 3 deterministic `Code` scenarios (`scenario1,6,7`, 7 subtasks), `MCP/scenario2` (5 subtasks), and 2 deterministic `Research` scenarios (`scenario2,3`, 10 subtasks). Remaining scenarios requiring paid LLM/vision judges (`Code/4,5`, `Frontend/1..3`, `Game/1..10`, `Research/1,4,5`), nested Docker (`Code/2,3`), MongoDB service (`Code/8,9`), or live GitHub repo mutation (`MCP/1`) are cataloged in `src/agencybench/registry.py` (`SCENARIO_CATALOG`) and gated on Stage D approval.
+- **Implemented Deterministic Scope (9 Scenarios / 37 Subtasks):** Covers 100% of `Backend` (`scenario1..3`, 15/15 subtasks), 3 deterministic `Code` scenarios (`scenario1,6,7`, 7 subtasks), `MCP/scenario2` (5 subtasks), and 2 deterministic `Research` scenarios (`scenario2,3`, 10 subtasks). The other 23 scenarios are cataloged but unimplemented.
+- **Runtime pins.** Numeric images use upstream NumPy 2.4.0 and pandas 2.3.3. NumPy 2.4.0 is yanked and explicitly pinned for reproducibility. SciPy 1.16.3 and PyArrow 18.1.0 are adapter additions. The optional SII image uses Node 22.14.0, CLI 0.0.74 and SDK 0.1.5. Codex 0.77.0 and Claude Code 2.0.76 are optional. Live model calls remain unverified. OS packages and transitive dependencies may differ from upstream.
+- **Prompt and execution differences.** Backend and Research use the upstream notices and feedback, including the Research/2 previous-feedback heading. MCP/2 and Code/6–7 use upstream prompt builders with absolute container paths. Code/6–7 retries use measured feedback. SII session history persists between turns for the six proposed scenarios. The custom controller currently requires local Linux Docker containers.
 - **Paper-vs-Code Divergences & Upstream Quirks Preserved / Hardened:**
   - `Backend/scenario1..2/eval_task.py` break early on `score == 10` and retain attempt 1 in `cache_workspace` unless a later attempt scores 10, whereas `Code/scenario1/eval_task.py` breaks at `score >= 9.9` and forwards `max(attempts, key=score)`.
   - `Backend/scenario2/eval_task.py` (`CommandRunner.compile_java` L512) filters `not any(part.startswith(".") for part in path.parts)` on the full absolute path rather than the path relative to `evalspace`; `run_verifier.py` therefore places its temporary evaluation directory under `/tmp` so host `TMPDIR` values containing dot-directories (e.g. `~/.cache/tmp`) never mask Java sources.
   - `Backend/scenario3/eval_task.py` breaks early on `if rubric_result.score >= 0: break` (L1348, i.e., after attempt 1) and computes scheduling fairness via `1.0 - (sigma or math.inf) / 1.5` (L927), which treats exact `0.0` as falsy in Python and substitutes `math.inf`.
   - `Code/scenario1/eval_task.py` uses `THRESHOLDS` `(5e-1, 1e-1)` .. `(1e-2, 1e-3)` rather than the tighter prose numbers in `description.json`.
-  - `Code/scenario6..7/eval_task.py` read `subtask1_result.json["loss"]` directly without re-running `evaluate_equation.py`. To prevent reward spoofing, the Harbor verifier validates the `subtask1_result.json` schema AND independently re-executes the immutable pinned `evaluate_equation.py` and `equation.parquet` from `/tests/upstream/workspace/` against the agent's `equation.py`, scoring `max(reported_loss, measured_loss)`.
+  - Code/1, 6 and 7 load the pinned optimizer and dataset. The submitted equation receives input arrays and parameters and returns predictions through a separate process. Only the scorer computes loss. The submission's stdout and its copy of the scoring script do not supply scores. Helper modules from the submission directory are unavailable. Code/6–7 still require a valid JSON schema, including a finite nonnegative loss field, but score only the measured value.
   - `Code/scenario8/eval_task.py` (`SubtaskVerifier._check_criterion()`) leaves 6/31 acceptance criteria unreachable (`criterion_not_verifiable`, including backtick-wrapped `issues.assigned` and `issue_comment.created`), capping the maximum achievable score at `41.04/50` (`0.821`) under verbatim upstream grading in addition to requiring a local `mongod` service when `USE_MOCK=false`.
   - `Research/scenario2/description.json` stores ground-truth answers inside each subtask dict's `"rubric"` key; matching upstream `_build_prompt()` (L1218), the adapter exposes only `"query"` and `"deliverables"` in `instruction.md` and stage prompts.
   - Upstream ships zero verified reference solutions (`claude/meta_eval.json` contains partial evaluation runs only); stage-by-stage oracle solutions in `solution/solve.sh` were authored and independently verified (`reward = 1.000` on all 9 scenarios).
@@ -140,8 +145,8 @@ harbor run -p /path/to/generated/agencybench \
 ## Installation / Prerequisites
 
 - Python 3.11+ and `uv`
-- Harbor CLI (`harbor --version` >= 0.26.0)
-- Docker engine (or approved cloud sandbox such as Daytona) for container execution
+- Harbor CLI (`harbor --version` >= 0.27.0)
+- Docker Engine and Compose for Linux containers
 
 ## Troubleshooting
 

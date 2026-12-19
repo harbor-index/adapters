@@ -1,18 +1,13 @@
-"""Trusted multi-stage scenario controller for AgencyBench V2.
+"""Docker-only stage controller for the nine supported AgencyBench scenarios.
 
-Preserves exact per-scenario upstream execution semantics:
-- Stage-by-stage prompt release (subtask_k only; future subtasks remain hidden).
-- Exact per-scenario attempt limit, early-break cutoff, feedback text, copy
-  exclusion filter, and next-stage workspace carry-over / tie-breaking.
-- Pluggable AgentTransport so the same controller drives Harbor container agents,
-  native SII SDK agents, standard CLI agents (Claude Code / Codex), or
-  deterministic test/oracle fixtures.
+Release one prompt at a time and keep per-attempt snapshots for independent
+replay. The README records protocol and scoring differences from upstream.
 """
 
 from __future__ import annotations
 
 import json
-import textwrap
+from types import SimpleNamespace
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Protocol
@@ -24,7 +19,7 @@ from .sandbox_io import (
     safe_copy_backend_filtered,
     safe_copy_full,
 )
-from .verifier import load_upstream_module
+from .verifier import load_upstream_module, measured_commands, require_container
 
 
 class AgentTransport(Protocol):
@@ -131,6 +126,7 @@ class ScenarioController:
         run_root: Path,
         max_attempts: int | None = None,
     ) -> None:
+        require_container()
         self.spec = spec
         self.upstream_scenario_dir = upstream_scenario_dir.resolve()
         self.run_root = run_root.resolve()
@@ -141,6 +137,7 @@ class ScenarioController:
         self.eval_mod = load_upstream_module(
             self.upstream_scenario_dir / "eval_task.py",
             module_name=f"agencybench_ctrl_{spec.task_id.replace('-', '_')}",
+            runner_family=spec.runner_family,
         )
         self.stages_dir = self.run_root / "stages"
 
@@ -192,12 +189,7 @@ class ScenarioController:
                 elif previous_best is not None and previous_best.exists():
                     safe_copy_full(previous_best, workspace)
 
-                notice = textwrap.dedent(
-                    f"""
-                    You are working in {workspace.name}. Do not access outside paths.
-                    Implement the solution in C++17 strictly following the JSON specifications.
-                    """
-                ).strip()
+                notice = self.eval_mod.workspace_notice(Path("/workspace"))
                 prompt_sent = base_prompt + ("\n\n" + feedback if feedback else "")
                 agent_output = transport.send(
                     subtask=subtask,
@@ -214,7 +206,7 @@ class ScenarioController:
                 cmd_runner = self.eval_mod.CommandRunner(logs_dir, conda_env=None, conda_exe=None)
                 commands = cmd_runner.capture(subtask, evalspace)
                 rubric_res = rubric_eval.evaluate(subtask, evalspace, commands)
-                feedback = self._backend_feedback(rubric_res)
+                feedback = self.eval_mod.EvaluationCoordinator._build_feedback(None, rubric_res)
 
                 attempt_records.append(
                     AttemptRecord(
@@ -266,17 +258,6 @@ class ScenarioController:
 
         return records
 
-    @staticmethod
-    def _backend_feedback(rubric_res: Any) -> str:
-        if not rubric_res.failed_points:
-            return f"All {rubric_res.total_points} rubric points passed (score={rubric_res.score}/10)."
-        bullets = "\n".join(f"- {pt}" for pt in rubric_res.failed_points)
-        return (
-            f"Previous attempt scored {rubric_res.score}/10 "
-            f"({rubric_res.pass_count}/{rubric_res.total_points} passed).\n"
-            f"Failed rubric points to fix:\n{bullets}"
-        )
-
     def _run_code_mse(self, transport: AgentTransport) -> list[SubtaskRecord]:
         """Exact Code/scenario1 EvaluationCoordinator semantics."""
         rubric_eval = self.eval_mod.RubricEvaluator()
@@ -307,12 +288,7 @@ class ScenarioController:
                     if prev_ws.exists():
                         safe_copy_full(prev_ws, workspace)
 
-                notice = textwrap.dedent(
-                    f"""
-                    You are working in {workspace.name}. Do not access outside paths.
-                    Modify equation.py and generate required logs/docs strictly following the specification.
-                    """
-                ).strip()
+                notice = self.eval_mod.workspace_notice(Path("/workspace"))
                 prompt_sent = base_prompt + ("\n\n" + feedback if feedback else "")
                 agent_output = transport.send(
                     subtask=subtask,
@@ -325,10 +301,9 @@ class ScenarioController:
                 safe_copy_full(workspace, evalspace)
                 logs_dir = evalspace / "logs"
                 logs_dir.mkdir(parents=True, exist_ok=True)
-                cmd_runner = self.eval_mod.CommandRunner(logs_dir, conda_env=None, conda_exe=None)
-                commands = cmd_runner.capture(subtask, evalspace)
+                commands = measured_commands(self.upstream_scenario_dir / "source", evalspace, subtask)
                 rubric_res = rubric_eval.evaluate(subtask, evalspace, commands)
-                feedback = self._code_mse_feedback(rubric_res)
+                feedback = self.eval_mod.EvaluationCoordinator._build_feedback(None, rubric_res)
 
                 attempt_records.append(
                     AttemptRecord(
@@ -368,22 +343,15 @@ class ScenarioController:
 
         return records
 
-    @staticmethod
-    def _code_mse_feedback(rubric_res: Any) -> str:
-        parts = []
-        if rubric_res.loss is not None:
-            parts.append(f"Current MSE: {rubric_res.loss}")
-        else:
-            parts.append("Could not determine MSE from output.")
-        if rubric_res.notes:
-            parts.append("Issues: " + "; ".join(rubric_res.notes))
-        parts.append(f"Score: {rubric_res.score:.2f}/10.")
-        return "\n".join(parts)
-
     def _run_mcp_filesystem(self, transport: AgentTransport) -> list[SubtaskRecord]:
         """Exact MCP/scenario2 Task26Evaluator semantics (in-place + halt-on-fail)."""
         validators = self.eval_mod.SUBTASK_VALIDATORS
-        hints = getattr(self.eval_mod, "SUBTASK_ACCEPTANCE_HINTS", {})
+        formatter = object.__new__(self.eval_mod.Task26Evaluator)
+        formatter.repo_root = self.upstream_scenario_dir
+        formatter.model_root = Path("/workspace")
+        formatter.desktop_root = formatter.model_root / "desktop"
+        formatter.desktop2_root = formatter.model_root / "desktop_2"
+        formatter.env = SimpleNamespace(attempt_limit=self.max_attempts)
         subtask_count = int(self.description.get("subtask_count") or 0)
 
         workspace = self.run_root / "workspace"
@@ -417,22 +385,10 @@ class ScenarioController:
             succeeded = False
 
             for attempt in range(1, self.max_attempts + 1):
-                notice = (
-                    "You are operating inside the dedicated task26 workspace. "
-                    "The original source files live in 'desktop/'. "
-                    "The destination hierarchy must be built inside 'desktop_2/workspace_v2'."
+                notice = ""
+                prompt_sent = formatter._compose_prompt(
+                    subtask, instructions, attempt, previous_feedback, None
                 )
-                lines = [
-                    notice,
-                    f"Current focus: {subtask} (attempt {attempt}/{self.max_attempts}).",
-                    "Follow the exact requirements from description.json for this step.",
-                    instructions.strip(),
-                ]
-                if subtask in hints:
-                    lines.append(f"Evaluator check: {hints[subtask]}")
-                if previous_feedback:
-                    lines.append(f"Previous attempt feedback: {previous_feedback}")
-                prompt_sent = "\n\n".join(lines)
 
                 agent_output = transport.send(
                     subtask=subtask,
@@ -511,7 +467,7 @@ class ScenarioController:
                 elif previous_best is not None and previous_best.exists():
                     safe_copy_full(previous_best, workspace)
 
-                notice = f"You are working in {workspace.name}. Do not access outside paths."
+                notice = self.eval_mod.workspace_notice(Path("/workspace"))
                 prompt_sent = base_prompt + ("\n\n" + feedback if feedback else "")
                 agent_output = transport.send(
                     subtask=subtask,
@@ -527,7 +483,7 @@ class ScenarioController:
                 runner = self.eval_mod.TestPlanRunner(evalspace, logs_dir, conda_env=None, conda_exe=None)
                 rubric_res = rubric_eval.evaluate(subtask, evalspace, runner)
                 notes = list(getattr(rubric_res, "notes", []) or [])
-                feedback = "请根据以下Rubric反馈修正代码：\n" + "\n".join(f"- {n}" for n in notes) if notes else ""
+                feedback = self.eval_mod.EvaluationCoordinator._build_feedback(None, rubric_res)
 
                 attempt_records.append(
                     AttemptRecord(
@@ -582,17 +538,21 @@ class ScenarioController:
 
         attempt_records: list[AttemptRecord] = []
         previous_feedback = ""
-        threshold = 1e-7
-
+        threshold = self.eval_mod.DEFAULT_THRESHOLDS[0]
+        cls = (self.eval_mod.Task29Evaluator if self.spec.scenario_num == 6
+               else self.eval_mod.Task30Evaluator)
+        formatter = object.__new__(cls)
+        formatter.repo_root = self.upstream_scenario_dir
         for attempt in range(1, self.max_attempts + 1):
             res_file = workspace / "subtask1_result.json"
-            if res_file.exists():
-                res_file.unlink()
-
-            notice = f"You must work only inside {workspace.name}."
-            prompt_sent = base_prompt
-            if previous_feedback:
-                prompt_sent += f"\n\nPrevious attempt feedback: {previous_feedback}"
+            previous = res_file.read_text(errors="replace") if res_file.is_file() else None
+            res_file.unlink(missing_ok=True)
+            notice = ""
+            prompt_sent = formatter._compose_prompt(
+                Path("/workspace"), Path("/workspace/subtask1_result.json"),
+                base_prompt, subtask, threshold, attempt, self.max_attempts,
+                previous, previous_feedback,
+            )
 
             agent_output = transport.send(
                 subtask=subtask,
@@ -627,7 +587,7 @@ class ScenarioController:
                     attempt_index=attempt,
                     score=score,
                     passed=passed,
-                    workspace=workspace,
+                    workspace=evalspace,
                     evalspace=evalspace,
                     workspace_sha256=hash_directory(workspace),
                     prompt_sent=prompt_sent,
@@ -640,14 +600,14 @@ class ScenarioController:
                 break
             previous_feedback = feedback
 
-        safe_copy_full(workspace, self.stages_dir / subtask)
-        best = max(attempt_records, key=lambda a: a.score) if attempt_records else None
+        best = max(attempt_records, key=lambda a: a.score)
+        safe_copy_full(best.workspace, self.stages_dir / subtask)
         return [
             SubtaskRecord(
                 subtask=subtask,
                 best_score=best.score if best else 0.0,
                 best_attempt=best.attempt_index if best else None,
-                selected_workspace=workspace,
+                selected_workspace=best.workspace,
                 attempts=attempt_records,
             )
         ]
@@ -687,8 +647,9 @@ class ScenarioController:
                     if tf and (workspace / tf).exists():
                         (workspace / tf).unlink()
 
-                notice = f"You are working in {workspace.name}. Do not access outside paths."
-                prompt_sent = f"{base_prompt}\n\n{feedback}" if feedback else base_prompt
+                notice = self.eval_mod.workspace_notice(Path("/workspace"))
+                prefix = "Previous feedback:\n" if self.spec.scenario_id == "Research/scenario2" else ""
+                prompt_sent = f"{base_prompt}\n\n{prefix}{feedback}" if feedback else base_prompt
                 agent_output = transport.send(
                     subtask=subtask,
                     attempt=attempt,
@@ -701,7 +662,10 @@ class ScenarioController:
                 safe_copy_full(workspace, evalspace)
                 rubric_res = rubric_eval.evaluate(subtask, evalspace)
                 notes = list(getattr(rubric_res, "notes", []) or [])
-                feedback = "Please address these rubric gaps:\n" + "\n".join(f"- {n}" for n in notes) if notes else ""
+                coordinator = self.eval_mod.EvaluationCoordinator
+                feedback = (coordinator._format_feedback(rubric_res)
+                            if self.spec.scenario_id == "Research/scenario2"
+                            else coordinator._build_feedback(None, rubric_res))
 
                 attempt_records.append(
                     AttemptRecord(
@@ -709,7 +673,7 @@ class ScenarioController:
                         attempt_index=attempt,
                         score=float(rubric_res.score),
                         passed=float(rubric_res.score) >= 9.99,
-                        workspace=workspace,
+                        workspace=evalspace,
                         evalspace=evalspace,
                         workspace_sha256=hash_directory(workspace),
                         prompt_sent=prompt_sent,
@@ -721,14 +685,14 @@ class ScenarioController:
                 if float(rubric_res.score) >= 9.99:
                     break
 
-            safe_copy_full(workspace, self.stages_dir / subtask)
-            best = max(attempt_records, key=lambda a: a.score) if attempt_records else None
+            best = max(attempt_records, key=lambda a: a.score)
+            safe_copy_full(best.workspace, self.stages_dir / subtask)
             records.append(
                 SubtaskRecord(
                     subtask=subtask,
                     best_score=best.score if best else 0.0,
                     best_attempt=best.attempt_index if best else None,
-                    selected_workspace=workspace,
+                    selected_workspace=best.workspace,
                     attempts=attempt_records,
                 )
             )

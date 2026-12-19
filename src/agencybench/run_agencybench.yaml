@@ -13,7 +13,7 @@ agents:
   - name: oracle
   # Custom multi-stage AgencyBench controller (Scenario 3):
   # - import_path: agencybench.agent:AgencyBenchAgent
-  #   model_name: <pinned-model-id>
+  #   model_name: gpt-4o-mini-2024-07-18
   #   kwargs:
   #     upstream_root: /path/to/AgencyBench
   #     inner_agent: sii
