@@ -1,0 +1,40 @@
+[
+  {
+    "adapter_name": "whatworkedbench",
+    "adapter_builders": [
+      "Picrew (97456314+Picrew@users.noreply.github.com)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "full",
+        "size": 36,
+        "harness": "agent",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "All 36 code-visible conditions at one budget each. The B=4 runs and opaque-view ablation are excluded to keep one protocol per condition."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "full",
+        "adapted_benchmark_size": 36,
+        "parity_benchmark_size": 3,
+        "parity_sampling_rate": 0.08333333333333333,
+        "registry_benchmark_size": 0,
+        "added_agents": [
+          "None"
+        ],
+        "parity_matching_agents": [
+          "None"
+        ],
+        "parity_unmatching_agents": [
+          "None"
+        ],
+        "parity_costs": "$1.30",
+        "notes": "Docker Compose with an isolated measurements service. Oracle verified. Model calls must run outside the internal network. Proposed parity sample excludes the five sanity tasks. Cost is an estimate for scored rounds only. Approval, parity and publication are pending."
+      }
+    ]
+  }
+]
