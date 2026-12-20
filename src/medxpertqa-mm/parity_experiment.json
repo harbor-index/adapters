@@ -1,0 +1,28 @@
+[
+  {
+    "adapter_name": "medxpertqa-mm",
+    "agent": "medxpertqa-llm@0.1.0",
+    "model": "deepseek-v4.1-flash (exact served ID to be recorded)",
+    "date": "YYYY-MM-DD",
+    "adapted_benchmark_size": 2000,
+    "parity_benchmark_size": 100,
+    "number_of_runs": null,
+    "notes": "PENDING: parity experiments have not been run. Plan confirmed by the Harbor team on 2026-12-07: DeepSeek V4.1 Flash on 100 tasks, 3 runs per side. Tasks: the frozen 100-question parity set (src/medxpertqa_mm/parity_ids.txt, identical to eval/harbor_parity/parity_ids.txt in the fork; sha256 of the sorted IDs b2aa33ed94d321f5401e033658417fc4c2c629e73a223f34130ea397c54b7d39), stratified by medical_task x question_type: 11/7/41/19/21/1. Original side: https://github.com/anas-zafar/MedXpertQA branch harbor-parity at commit a9855c6 (upstream TsinghuaC3I/MedXpertQA at 5f1db16 plus the parity driver), openai==1.65.1. Both sides: dataset HuggingFace TsinghuaC3I/MedXpertQA at commit 7e7c465; upstream request parameters; up to 10 attempts per stage, each re-sent up to twice by the client on transient errors, 600 s per request; a question whose request keeps failing is run again up to twice and otherwise reported without a score.",
+    "original_parity_repo": "https://github.com/anas-zafar/MedXpertQA/tree/a9855c61799e3774899def8d914e0293baeca96d",
+    "adapter_pr": [
+      "https://github.com/harbor-index/adapters/pull/57"
+    ],
+    "dataset_pr": [],
+    "parity_pr": [],
+    "metrics": [
+      {
+        "benchmark_name": "MedXpertQA-MM",
+        "metric": "accuracy",
+        "original": "PENDING",
+        "harbor": "PENDING",
+        "original_runs": [],
+        "harbor_runs": []
+      }
+    ]
+  }
+]
