@@ -77,9 +77,11 @@ Scores are reported per category as a percentage; a missing prediction counts as
   predictions, so they could not be regraded (see Parity).
 - **Fixture errors are not scored.** `verify.py` loads and checks the trusted inputs first
   (reference-code label, label file, metadata, supported task type and variant, target and
-  identifier columns). If any of that fails, it exits 1 without writing a reward, so the trial
-  shows up as an exception and not a 0. Anything that goes wrong after that comes from the
-  prediction and scores 0, as upstream counts it.
+  identifier columns, and target values that can be scored: no missing class labels, finite
+  numbers for regression and time series, and at least two rows where the metric is R²). If any
+  of that fails, it exits 1 without writing a reward, so the trial shows up as an exception and
+  not a 0. A non-finite final reward is handled the same way. Anything that goes wrong after
+  that comes from the prediction and scores 0, as upstream counts it.
 - **Pinned runtime.** Python 3.10 with SandboxFusion's pins (scikit-learn 1.4.0, pandas 2.2.0,
   numpy 1.26.3, scipy 1.11.4, statsmodels, xgboost, lightgbm, catboost, pmdarima, torch CPU, …)
   plus pyarrow for the Parquet entries. BLAS threads are fixed to 1.

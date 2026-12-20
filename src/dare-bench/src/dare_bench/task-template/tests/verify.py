@@ -19,6 +19,7 @@ side of the parity fork.
 import argparse
 import hashlib
 import json
+import math
 import shutil
 import subprocess
 import sys
@@ -69,6 +70,31 @@ def duplicate_key_error(prediction_path: Path, id_columns: list[str]) -> str | N
     return None
 
 
+def label_value_check(ground_truth, targets: list[str], problem_type: str, variant: str) -> None:
+    """Raise if the label's target values cannot give a valid score.
+
+    Upstream's evaluator turns metric exceptions into 0 and lets NaN through, so a damaged label
+    would otherwise score a perfect prediction as 0 or NaN instead of failing as a fixture error.
+    """
+    import numpy as np
+    import pandas as pd
+
+    if ground_truth.empty:
+        raise ValueError("label has no rows")
+    for target in targets:
+        column = ground_truth[target]
+        if problem_type == "classification":
+            if column.isna().any():
+                raise ValueError(f"label target {target!r} has missing values")
+            continue
+        values = pd.to_numeric(column, errors="raise").to_numpy(dtype=float)
+        if not np.isfinite(values).all():
+            raise ValueError(f"label target {target!r} has non-finite values")
+    uses_r2 = problem_type == "time_series_analysis" or (problem_type == "regression" and variant == "v2")
+    if uses_r2 and len(ground_truth) < 2:
+        raise ValueError("R^2 needs at least two label rows")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--workspace", type=Path, required=True)
@@ -105,6 +131,7 @@ def main() -> int:
         id_columns = _datasci_alignment_id_columns(ground_truth, targets, problem_type, spec["variant"])
         if missing_targets or not id_columns:
             raise ValueError(f"label has missing targets {missing_targets} or no id columns")
+        label_value_check(ground_truth, targets, problem_type, spec["variant"])
     except Exception as exc:  # the fixture is broken, not the agent's output
         details["infrastructure_error"] = repr(exc)
         (args.logs / "verifier_result.json").write_text(json.dumps(details, indent=1))
@@ -126,6 +153,11 @@ def main() -> int:
 
     score = float(result["final_score"])
     details.update(result)
+    if not math.isfinite(score):  # labels were checked above, so this is not the agent's doing
+        details["infrastructure_error"] = f"non-finite reward {score}"
+        (args.logs / "verifier_result.json").write_text(json.dumps(details, indent=1, default=str))
+        print(f"Infrastructure error: non-finite reward {score}", file=sys.stderr)
+        return 1
     details["reward"] = score
     (args.logs / "verifier_result.json").write_text(json.dumps(details, indent=1, default=str))
     (args.logs / "reward.txt").write_text(f"{score}\n")

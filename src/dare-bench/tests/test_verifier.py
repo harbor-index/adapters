@@ -113,3 +113,46 @@ def test_broken_fixture_is_an_infrastructure_error(tmp_path, fixture):
         tmp_path, **task, prediction_rows="row_id,label\n1,A\n2,B\n", metadata=fixture.get("metadata")
     )
     assert code == 1 and not written and "infrastructure_error" in result
+
+
+@pytest.mark.parametrize(
+    "task, variant, label_rows",
+    [
+        ("regression", "v2", "row_id,y\n1,invalid\n2,2.5\n"),
+        ("regression", "v1", "row_id,y\n1,\n2,2.5\n"),
+        ("time_series_analysis", "v1", "date,y\n2024-01,inf\n2024-02,2.0\n"),
+        ("time_series_analysis", "v2", "date,y\n2024-01,1.0\n"),
+        ("classification", "v2", "row_id,y\n1,\n2,B\n"),
+    ],
+    ids=["text-in-numeric-target", "missing-numeric-value", "infinite-value", "one-row-for-r2", "missing-class"],
+)
+def test_damaged_label_is_an_infrastructure_error(tmp_path, task, variant, label_rows):
+    # The prediction is the label itself, so any score other than 1 would be the label's fault.
+    code, result, written = run_verifier(
+        tmp_path, task=task, variant=variant, target="y", label_rows=label_rows, prediction_rows=label_rows
+    )
+    assert code == 1 and not written and "infrastructure_error" in result
+
+
+@pytest.mark.parametrize(
+    "task, variant, label_rows",
+    [
+        ("regression", "v2", "row_id,y\n1,1.5\n2,2.5\n"),
+        ("time_series_analysis", "v2", "date,y\n2024-01,1.0\n2024-02,2.0\n"),
+        ("regression", "v1", "row_id,y\n1,1.5\n"),
+    ],
+    ids=["regression-v2", "time-series-v2", "one-row-regression-v1"],
+)
+def test_prediction_equal_to_a_valid_label_scores_one(tmp_path, task, variant, label_rows):
+    code, result, _ = run_verifier(
+        tmp_path, task=task, variant=variant, target="y", label_rows=label_rows, prediction_rows=label_rows
+    )
+    assert code == 0 and result["reward"] == 1.0
+
+
+def test_non_numeric_prediction_for_numeric_target_still_scores_zero(tmp_path):
+    label = "row_id,y\n1,1.5\n2,2.5\n"
+    code, result, written = run_verifier(
+        tmp_path, task="regression", variant="v2", target="y", label_rows=label, prediction_rows="row_id,y\n1,x\n2,2.5\n"
+    )
+    assert code == 0 and written and result["reward"] == 0.0
