@@ -2,13 +2,13 @@
   {
     "adapter_name": "agenticdatabench",
     "agent": "claude-code@2.1.311",
-    "model": "claude-haiku-4-5",
+    "model": "deepseek-v4.1-flash",
     "date": "YYYY-MM-DD",
     "adapted_benchmark_size": 230,
     "parity_benchmark_size": 50,
     "number_of_runs": 3,
     "notes": null,
-    "original_parity_repo": "https://github.com/Pranavv-dev/AgenticDataBench/tree/harbor-adapter-078b4f4",
+    "original_parity_repo": "https://github.com/Pranavv-dev/AgenticDataBench/tree/5a48f40c8963ea514c2335776a75eeb9edfb5507",
     "adapter_pr": [
       "https://github.com/harbor-index/adapters/pull/53"
     ],
