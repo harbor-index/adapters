@@ -14,6 +14,12 @@ The catalog covers 239 instructions across 38 scenes. All 239 have a Dexmate set
 
 The pilot records completed native joint-position batches through the public robot API. It replays them in order with the full tool profile, seed 0 and each task’s authored call budget. The harness controls the simulator and computes success. The Harbor oracle only submits trajectory data. A separate GPU verifier starts the harness and reads the new report.
 
+### Live agent integration
+
+During Harbor agent setup the wrapper starts an isolated session for the selected setup. The simulator has 1,200 seconds to become ready within the 1,800-second setup budget. A readiness failure is an infrastructure error. Environment builds allow 3,600 seconds. It gives the coding agent a Python client, the public API guide, an initial observation and local camera files. The initial observation consumes a native call. The client supports scene and robot state, camera deprojection, collision-world construction, IK, motion planning, stepping and completion through the public robot interface. Camera filenames are reused. Read the latest returned scene after stepping. The local upstream SDK, meshes and editable workspace are unavailable in this client. The wrapper adds usage instructions to the prompt. These differences need evaluation before formal parity.
+
+Call robot.done() to finish. A normal exit without it triggers upstream finalization. An evaluated missing_done failure scores zero. Empty live attempts receive their native score and skip diagnostic replay. Simulator failures remain errors. The recorder waits up to five minutes between commands. The host retains actions and a receipt in the private trial directory. The live harness determines the reward. The host checks the report, assignment and outcome under robowild-episode/. The verifier records independent replay agreement or a replay error in verifier/comparison.json. For the stock oracle the independent replay alone determines the reward. A passing replay leaves evidence under the trial's `verifier/native/` directory. Review the trajectory before importing it with `offline/import_native.py`. Model runs never update the bundled solutions automatically.
+
 ## Generated Task Structure
 
 `task.toml` records the upstream commits. `instruction.md` preserves the instruction. The lightweight agent image is under `environment/`. The oracle uses `solution/trajectory.json` when provided. The simulator image and runner are under `tests/`.
@@ -78,10 +84,6 @@ harbor run -p "$task" -n 1 -a live_agent:LiveClaudeCode -m "$CLAUDE_MODEL" --ver
 ```
 
 A scripted Docker fixture exercised the client with saved observations. Fresh GPU trials stopped before completion, so neither a live model result nor a Harbor oracle pass has been established.
-
-During Harbor agent setup the wrapper starts an isolated session for the selected setup. The simulator has 1,200 seconds to become ready within the 1,800-second setup budget. A readiness failure is an infrastructure error. Environment builds allow 3,600 seconds. It gives the coding agent a Python client, the public API guide, an initial observation and local camera files. The initial observation consumes a native call. The client supports scene and robot state, camera deprojection, collision-world construction, IK, motion planning, stepping and completion through the public robot interface. Camera filenames are reused. Read the latest returned scene after stepping. The local upstream SDK, meshes and editable workspace are unavailable in this client. The wrapper adds usage instructions to the prompt. These differences need evaluation before formal parity.
-
-Call robot.done() to finish. A normal exit without it triggers upstream finalization. An evaluated missing_done failure scores zero. Empty live attempts receive their native score and skip diagnostic replay. Simulator failures remain errors. The recorder waits up to five minutes between commands. The host retains actions and a receipt in the private trial directory. The live harness determines the reward. The host checks the report, assignment and outcome under robowild-episode/. The verifier records independent replay agreement or a replay error in verifier/comparison.json. For the stock oracle the independent replay alone determines the reward. A passing replay leaves evidence under the trial's `verifier/native/` directory. Review the trajectory before importing it with `offline/import_native.py`. Model runs never update the bundled solutions automatically.
 
 To run the offline integration tests, use the Python environment with Harbor installed. The tests use a simulated worker and require no Modal credentials.
 
@@ -186,6 +188,18 @@ Local parser and lint checks used Harbor 0.25.0. The separate verifier requires 
 
 The native harness completed a Modal L40S hold test on 2026-12-13. It returned three RGB views before and after one hold action and an expected zero reward. The planner subsequently produced a successful native replay of 95 actions and 10 settling steps. The ring stayed on the hook after release. The default all-Docker GPU verifier remains untested. The image checks out the pinned assets before running the upstream installer. The native command backend is intended for trusted local sessions. The verifier only consumes numeric action data. A missing trajectory, interrupted motion or incomplete evaluation is an error.
 
+### PR verification
+
+Run the report from the adapter directory using the Python environment that ran Harbor. Pass the dataset directory followed by completed Harbor oracle job directories, with exactly one trial per setup across the jobs. The optional native replay directories come last. They must contain the original trajectory and native reports.
+
+```bash
+"$(uv tool dir)/harbor/bin/python" offline/pr_check.py ../../datasets/robowild jobs/robowild-* --native /tmp/native-replays/*
+```
+
+The report counts generated tasks and packaged recordings separately. It checks trial completion, oracle identity, current task checksum and reward. It runs `harbor lint --select ALL` on the generated directories. It rejects repeated trials and incomplete jobs. With native evidence supplied, the replay scores and trajectory hashes must also match for every setup. Running without job directories gives a progress report and exits nonzero.
+
+For the PR, save a screenshot of the terminal command and complete PASS summary for all 341 setups. Retain the underlying job directories. Run lint separately on the exact parity subset and save that output too. The smaller parity experiment cannot establish full oracle coverage.
+
 ## Installation / Prerequisites
 
 The generator uses uv and Python 3.13. Simulation needs Linux x86-64, an Isaac Sim compatible NVIDIA GPU and driver, CUDA 12.8, Git LFS, uv, CMake and a C++ toolchain. Review the [upstream installation instructions](https://github.com/xlang-ai/RoboWild/tree/46ecbc348ae44e5399480493577f460fafdc24a8) and Isaac Sim terms first. Start from the adapter directory on that host and use a fresh workspace for the simulator.
@@ -228,15 +242,3 @@ Check the command logs and evaluation/report.json inside the run directory. Use 
 ## Authors & Contributions
 
 Adapter by [Mikael Nida](https://github.com/mnida). Benchmark by XLANG LAB and collaborators.
-
-## PR verification
-
-Run the report from the adapter directory using the Python environment that ran Harbor. Pass the dataset directory followed by completed Harbor oracle job directories, with exactly one trial per setup across the jobs. The optional native replay directories come last. They must contain the original trajectory and native reports.
-
-```bash
-"$(uv tool dir)/harbor/bin/python" offline/pr_check.py ../../datasets/robowild jobs/robowild-* --native /tmp/native-replays/*
-```
-
-The report counts generated tasks and packaged recordings separately. It checks trial completion, oracle identity, current task checksum and reward. It runs `harbor lint --select ALL` on the generated directories. It rejects repeated trials and incomplete jobs. With native evidence supplied, the replay scores and trajectory hashes must also match for every setup. Running without job directories gives a progress report and exits nonzero.
-
-For the PR, save a screenshot of the terminal command and complete PASS summary for all 341 setups. Retain the underlying job directories. Run lint separately on the exact parity subset and save that output too. The smaller parity experiment cannot establish full oracle coverage.
