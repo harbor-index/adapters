@@ -1,0 +1,45 @@
+# Refer to https://harborframework.com/docs/task-format for more details.
+
+schema_version = "1.0"
+
+[task]
+name = "{task_name}"
+description = "WildAGTEval ({setting_label}): continue a multi-domain smart-assistant conversation by calling simulated APIs (test point {target} of {conversation})."
+# Author list as shown on arXiv 2601.00268 (no emails are published there).
+authors = [
+    { name = "Doyoung Kim" },
+    { name = "Zhiwei Ren" },
+    { name = "Jie Hao" },
+    { name = "Zhongkai Sun" },
+    { name = "Lichao Wang" },
+    { name = "Xiyao Ma" },
+    { name = "Zack Ye" },
+    { name = "Xu Han" },
+    { name = "Jun Yin" },
+    { name = "Heng Ji" },
+    { name = "Wei Shen" },
+    { name = "Xing Fan" },
+    { name = "Benjamin Yao" },
+    { name = "Chenlei Guo" },
+]
+keywords = ["wildagteval", "tool-use", "api-calling", "multi-turn", "{setting_keyword}"]
+
+[metadata]
+difficulty = "medium"
+category = "tool-use"
+setting = "{setting}"
+conversation = "{conversation}"
+target_point = "{target}"
+upstream_commit = "{upstream_commit}"
+
+[verifier]
+timeout_sec = 300.0
+
+[agent]
+timeout_sec = 1800.0
+
+[environment]
+build_timeout_sec = 900.0
+cpus = 1
+memory_mb = 2048
+storage_mb = 10240

@@ -1,0 +1,24 @@
+services:
+  main:
+    depends_on:
+      wildagt-runtime:
+        condition: service_healthy
+
+  # Upstream WildAGTEval's API environments and evaluator, isolated from the
+  # agent's container. The image is the same for every task; the task is
+  # selected by the environment variables below.
+  wildagt-runtime:
+    build:
+      context: ./runtime
+    environment:
+      - WILDAGT_SETTING={setting}
+      - WILDAGT_CONVERSATION={conversation}
+      - WILDAGT_TARGET={target}
+    expose:
+      - "8000"
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=2)"]
+      interval: 2s
+      timeout: 5s
+      retries: 60
+      start_period: 5s
