@@ -1,0 +1,40 @@
+[
+  {
+    "adapter_name": "algoworlds",
+    "adapter_builders": [
+      "Zhengshuang Ren (zhengshuangren@gmail.com)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "full",
+        "size": 240,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "Upstream `algoworlds evaluate` drives one model through native function calling (OpenAI Responses, OpenAI-compatible Chat Completions, or Anthropic Messages) for up to 128 turns per world; the model cannot execute code. 240 worlds = 10 task families x 4 workload levels x 3 hidden instances x {direct, mediated} tool interfaces."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "full",
+        "adapted_benchmark_size": 216,
+        "parity_benchmark_size": 36,
+        "parity_sampling_rate": 0.1667,
+        "registry_benchmark_size": 216,
+        "added_agents": [
+          "algoworlds-llm-agent@1.0"
+        ],
+        "parity_matching_agents": [
+          "algoworlds-llm-agent@1.0+deepseek-ai/deepseek-v4.1-flash-1017"
+        ],
+        "parity_unmatching_agents": [
+          "None"
+        ],
+        "parity_costs": null,
+        "notes": "216 of upstream's 240 worlds: the 24 evidence_joined_routing worlds are excluded because their information tools raise an uncaught ImportError in the public release at the pinned commit (api.py imports canonical_source_documents, which checker.py does not define), so no agent can play them; reported upstream at https://github.com/xzx34/AlgoWorlds/issues/20. Parity subset: 36 worlds (instance 1 of every remaining family and level, interface alternating by level). Oracle: decisions reconstructed offline by exact solvers (oracle/solvers) and accepted by upstream score_decision."
+      }
+    ]
+  }
+]
