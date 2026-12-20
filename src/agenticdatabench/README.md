@@ -69,10 +69,12 @@ src/agenticdatabench/
 │   └── task-template/
 └── tests/
     ├── test_adapter.py           # Generation tests (no network)
+    ├── test_evaluate.py          # evaluate.py: paths, mean, missing output, crashing check, timeout, no reward
+    ├── test_grader_chart.py      # compare_image grades the chart file the task asks for
+    ├── test_grader_json.py       # compare_json_normalized scores NaN and infinity 0
+    ├── test_grader_model.py      # compare_model scores a failed metric 0
     ├── test_grader_npy.py        # The grader refuses code in an agent-written .npy
-    ├── test_grader_table.py      # compare_csv matches an infinity only with the same infinity
-    ├── test_evaluate.py          # evaluate.py: paths, mean, missing output, crash, timeout, no reward
-    └── test_grader_model.py      # compare_model scores a failed metric 0
+    └── test_grader_table.py      # compare_csv matches an infinity only with the same infinity
 ```
 
 ## Run Evaluation / Harness
@@ -187,12 +189,14 @@ Three tasks excluded at `e81dda8` are back, because upstream (since `078b4f4`) g
 
 **Model ID.** The guide asks for a dated model ID. Parity will run through the 2077AI API, which served only the alias `claude-haiku-4-5` for the WorkspaceBench and GDP.pdf adapters (the dated `claude-haiku-4-5-20251001` returned `model_not_found`). If it still does, both sides use the alias through the same API on the same days, the dated model name that the responses report is recorded for each run on both sides, and runs alternate between the sides (see Order).
 
+**Trials without a reward.** A check that fails, crashes or runs out of time scores 0 inside `evaluate.py`, as upstream does, so an agent's answer always gets a reward. `tests/test.sh` writes none only when the grader itself can't run: a task config it can't read, or the verifier container failing (for example running out of memory on an enormous output file). Such a trial ends with a verifier error. How Harbor's job mean treats it depends on the version: Harbor 0.25.0 (`aggregate_reward_dicts`) counts it as 0, and from 0.26.0 it is left out of the mean. Each parity run is checked to have a reward for all 50 tasks on the Harbor side, as on the original side.
+
 **Comparability.** The paper's numbers cover all 344 tasks, private ones included, so they can't be compared directly with scores on these 230 public tasks.
 
 ## Installation / Prerequisites
 
 - Docker, installed and running, with room for the images: about 4.6 GB of shared base layers plus each domain's data (17.3 GB for all 230 tasks).
-- Harbor 0.25.0 or later; tested with 0.27.0. The tasks grade in a separate container (`[verifier] environment_mode = "separate"` with the top-level `artifacts` list in `task.toml`), built from `environment/` because `tests/` has no Dockerfile. Harbor 0.22.0 and 0.23.0 build the separate verifier from `tests/` only, so every trial would fail there; 0.24.0 falls back to `environment/`, and 0.25.0 also drops symlinks that point outside an artifact when copying it into the verifier.
+- Harbor 0.27.0, the only version tested. The tasks grade in a separate container (`[verifier] environment_mode = "separate"` with the top-level `artifacts` list in `task.toml`), built from `environment/` because `tests/` has no Dockerfile. From Harbor's source, 0.25.0 and 0.26.x should work as well, but they have not been run: 0.22.0 and 0.23.0 build the separate verifier from `tests/` only, so every trial would fail there; 0.24.0 falls back to `environment/`, and 0.25.0 also drops symlinks that point outside an artifact when copying it into the verifier.
 - Python 3.12+ and `uv`. Install the adapter's dependencies with:
   ```bash
   cd src/agenticdatabench
