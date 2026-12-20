@@ -87,7 +87,32 @@ def execute(robot, batch):
     return result
 
 
-def record(robot, root):
+def live_call(robot, command, data, root):
+    tool = command["tool"]
+    if tool in (
+        "get_scene_state", "get_robot_state", "plan_motion", "solve_ik",
+        "get_camera_point_3d", "sensors_to_collision_world",
+    ):
+        return getattr(robot, tool)(**command.get("args", {}))
+    if tool != "step":
+        raise ValueError("Unsupported recording command")
+    batch = command["actions"]
+    validate({"spec": SPEC, "batches": [batch]})
+    result = robot.step(actions=batch)
+    count = result["executed_steps"]
+    status = result["execution_status"]
+    if (type(count) is not int or not 0 <= count <= len(batch)
+            or status not in {"completed", "safety_stop", "fallen", "task_time_limit",
+                              "simulation_horizon", "deadline"}
+            or (status == "completed" and count != len(batch))):
+        raise RuntimeError("Inconsistent motion feedback")
+    if count:
+        data["batches"].append(batch[:count])
+        save(root / "trajectory.json", data)
+    return result
+
+
+def record(robot, root, robot_error=()):
     # Only recording mode consumes public robot requests. Replay never reads these.
     data = {"spec": SPEC, "batches": []}
     (root / "workspace.txt").write_text(str(Path.cwd()))
@@ -102,23 +127,16 @@ def record(robot, root):
         if tool == "done":
             validate(data)
             break
-        if tool == "step":
-            batch = command["actions"]
-            validate({"spec": SPEC, "batches": [*data["batches"], batch]})
-            result = execute(robot, batch)
-            data["batches"].append(batch)
-            save(root / "trajectory.json", data)
-        elif tool in (
-            "get_scene_state", "get_robot_state", "plan_motion", "solve_ik",
-            "get_camera_point_3d", "sensors_to_collision_world",
-        ):
-            result = getattr(robot, tool)(**command.get("args", {}))
-        else:
-            raise ValueError("Unsupported recording command")
+        try:
+            result = live_call(robot, command, data, root)
+        except robot_error as exc:
+            if exc.code != "invalid_argument" or exc.execution_started is not False:
+                raise
+            result = {"rejection": {"message": str(exc), "details": exc.details, "code": exc.code}}
         save(root / "response.json", result)
 
 
-def worker(robot, root, mode):
+def worker(robot, root, mode, robot_error=()):
     if mode == "smoke":
         from PIL import Image
 
@@ -138,7 +156,7 @@ def worker(robot, root, mode):
                     im.save(root / f"{phase}-{index}.png")
                     print(phase, frame["name"], im.size, flush=True)
     elif mode == "record":
-        record(robot, root)
+        record(robot, root, robot_error)
     else:
         for batch in validate(json.loads((root / "trajectory.json").read_text())):
             execute(robot, batch)
@@ -255,7 +273,9 @@ if __name__ == "__main__":
         sys.path.insert(0, str(Path.cwd()))
         from robot import robot
 
-        worker(robot, Path(sys.argv[2]), sys.argv[3])
+        from robot_sdk import RobotError
+
+        worker(robot, Path(sys.argv[2]), sys.argv[3], RobotError)
     else:
         parser = argparse.ArgumentParser()
         parser.add_argument("mode", choices=["record", "replay", "smoke"])

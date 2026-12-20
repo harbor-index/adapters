@@ -131,6 +131,36 @@ class TestPilot(unittest.TestCase):
         self.assertTrue((self.root / "finished").exists())
         self.assertFalse((self.root / "score.txt").exists())
 
+    def test_live_rejection_and_safety_stop(self):
+        class Rejected(Exception):
+            code = "invalid_argument"
+            execution_started = False
+            details = {"action_row": 0}
+
+        robot = Mock()
+        robot.get_scene_state.return_value = {}
+        robot.step.side_effect = [
+            Rejected("joint delta"), dict(executed_steps=0, execution_status="safety_stop"),
+            dict(executed_steps=1, execution_status="safety_stop", scene_state={"sequence": 2}),
+            dict(executed_steps=2, execution_status="completed"),
+        ]
+        batch = [[0] * 25, [1] * 25]
+        step = dict(tool="step", actions=batch)
+        replies = []
+        commands = iter([step, step, step, dict(tool="done")])
+
+        def advance(_):
+            replies.append(json.loads((self.root / "response.json").read_text()))
+            pilot.save(self.root / "next.json", next(commands))
+
+        pilot.save(self.root / "next.json", step)
+        with patch.object(pilot.time, "sleep", advance):
+            pilot.worker(robot, self.root, "record", Rejected)
+        self.assertEqual(replies[0]["rejection"]["details"]["action_row"], 0)
+        self.assertEqual(replies[2]["scene_state"]["sequence"], 2)
+        trajectory = json.loads((self.root / "trajectory.json").read_text())
+        self.assertEqual(trajectory["batches"], [batch[:1], batch])
+
     def test_partial_motion(self):
         robot = Mock()
         robot.step.return_value = dict(executed_steps=0, execution_status="safety_stop")

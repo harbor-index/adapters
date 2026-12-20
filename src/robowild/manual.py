@@ -36,6 +36,8 @@ class Session:
                 )
             time.sleep(0.1)
         result = json.loads(response.read_text())
+        if isinstance(result, dict) and "rejection" in result:
+            return result
         if tool == "get_scene_state":
             self.scene = result
         elif tool == "step":

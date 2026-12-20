@@ -277,6 +277,8 @@ async def publish(env, folder, value, filename):
                 await env.upload_file(folder / name, target)
                 frame["path"] = target
     data = value if filename == "scene.json" else {"result": value}
+    if isinstance(value, dict) and "rejection" in value:
+        data = {"error": value["rejection"]}
     tmp = folder / "public.json"
     tmp.write_text(json.dumps(data, allow_nan=False))
     await env.upload_file(tmp, "/workspace/.robot-upload")

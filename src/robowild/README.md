@@ -203,7 +203,7 @@ The default local verifier additionally needs Docker with NVIDIA GPU support. Th
 
 ## Troubleshooting
 
-Check the command logs and evaluation/report.json inside the run directory. Use a new directory after a failed or timed-out session. A step interrupted by a safety stop invalidates the recording. Keep the original data for diagnosis.
+Check the command logs and evaluation/report.json inside the run directory. Use a new directory after a failed or timed-out session. A live safety stop returns feedback and records only executed rows. Rejected arguments raise RobotError with details so the agent can retry. Independent replay still requires complete execution. Keep the original data for diagnosis.
 
 ## Citation
 

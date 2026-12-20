@@ -8,6 +8,16 @@ import time
 ROOT = Path(__file__).parent
 
 
+class RobotError(ValueError):
+    def __init__(self, error):
+        if isinstance(error, str):
+            error = {"message": error}
+        self.details = error.get("details", {})
+        self.code = error.get("code", "invalid_argument")
+        self.execution_started = False
+        super().__init__(error["message"])
+
+
 class Robot:
     def _call(self, tool, **args):
         with (ROOT / ".robot.lock").open("a") as lock:
@@ -29,7 +39,7 @@ class Robot:
             result = json.loads(reply.read_text())
             reply.unlink()
             if "error" in result:
-                raise ValueError(result["error"])
+                raise RobotError(result["error"])
             return result["result"]
 
     def step(self, actions):
