@@ -45,7 +45,7 @@ class TestPilot(unittest.TestCase):
         batch = [[0.0] * 25]
         source = self.root / "candidate.json"
         pilot.save(source, dict(spec=pilot.SPEC, batches=[batch]))
-        RoboWildAdapter(self.root, trajectory=source).run()
+        RoboWildAdapter(self.root, task_ids=[TASK], trajectory=source).run()
         task = self.root / TASK
         self.assertEqual(
             (task / "solution/trajectory.json").read_bytes(), source.read_bytes()

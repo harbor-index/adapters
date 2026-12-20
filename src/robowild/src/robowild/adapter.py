@@ -59,11 +59,8 @@ class RoboWildAdapter:
         self.trajectory = trajectory
 
     def run(self):
-        ids = list(
-            dict.fromkeys(
-                f"{x}-dexmate" if x in INDEX else x for x in self.task_ids or [TASK]
-            )
-        )
+        selected = sorted(SETUPS) if self.task_ids is None else self.task_ids
+        ids = list(dict.fromkeys(f"{x}-dexmate" if x in INDEX else x for x in selected))
         if self.limit is not None and self.limit < 1:
             raise ValueError("--limit must be positive")
         ids = ids[: self.limit]

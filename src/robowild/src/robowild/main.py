@@ -10,7 +10,9 @@ DEFAULT_OUTPUT_DIR = Path(__file__).resolve().parents[4] / "datasets" / "robowil
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(
+        description="Export all 341 RoboWild setups by default."
+    )
     parser.add_argument(
         "--output-dir",
         type=Path,

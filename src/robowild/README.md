@@ -2,7 +2,7 @@
 
 **Early development draft.** Six setups have passed independent replay in the original RoboWild harness. Full Harbor oracle coverage, model trials and parity experiments are pending.
 
-The catalog covers 239 instructions across 38 scenes. All 239 have a Dexmate setup. Another 34 instructions each support Aloha, mobile Franka and G1Dex3, for 341 setups in total. The default pilot is `01-01-dexmate`. Use `--split full` to export all 341 setups without supplying trajectories. The six bundled recordings passed independent native replay.
+The catalog covers 239 instructions across 38 scenes. All 239 have a Dexmate setup. Another 34 instructions each support Aloha, mobile Franka and G1Dex3, for 341 setups in total. The default export includes all 341 setups, equivalent to `--split full`. Use `--task-ids 01-01-dexmate` for the single pilot. The six bundled recordings passed independent native replay.
 
 **Required Harbor flags** — Run from this adapter directory with `export PYTHONPATH="$PWD:$PWD/src"`. Model runs require `-a live_agent:LiveCodex` or `-a live_agent:LiveClaudeCode` with a configured Modal account. Stock agents lack the robot connection. Use `--verifier live_agent:DockerReplay` for the default GPU export or `--verifier live_agent:ModalReplay` for `--modal-verifier`. Wrapper-only support still needs maintainer approval.
 
@@ -136,10 +136,10 @@ harbor run -p ../../datasets/robowild -a oracle --verifier live_agent:DockerRepl
 ## Usage: Create Task Directories
 
 ```bash
-uv run --locked robowild --output-dir ../../datasets/robowild --task-ids 01-01
+uv run --locked robowild --output-dir ../../datasets/robowild
 uv run --locked python -m unittest discover -s tests
 # After a successful native replay
-uv run --locked robowild --output-dir ../../datasets/robowild --overwrite --trajectory "$RUN/trajectory.json"
+uv run --locked robowild --output-dir ../../datasets/robowild --task-ids 01-01-dexmate --overwrite --trajectory "$RUN/trajectory.json"
 ```
 
 For a clean full export, omit `--trajectory`. The generator sets `metadata.oracle_trajectory_available` in each `task.toml` according to whether the package includes a recording. This flag indicates presence only. For the 335 setups without recordings, `solution/solve.sh` exits with an explicit error before writing artifacts. Use `--split native` for replay testing while coverage is incomplete.

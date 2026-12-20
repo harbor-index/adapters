@@ -35,9 +35,7 @@ class InventoryTest(unittest.TestCase):
                 )
                 (root / f"{name}.json").write_text(json.dumps(data))
             with contextlib.redirect_stdout(io.StringIO()):
-                RoboWildAdapter(
-                    root / "out", task_ids=list(SETUPS), trajectory=root
-                ).run()
+                RoboWildAdapter(root / "out", trajectory=root).run()
             for name, (task, robot, mode) in SETUPS.items():
                 d = root / "out" / name
                 config = tomllib.loads((d / "task.toml").read_text())
