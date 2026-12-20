@@ -224,7 +224,13 @@ def asset_revision(assets):
     return actual
 
 
+def check_license():
+    if os.environ.get("OMNI_KIT_ACCEPT_EULA") != "YES":
+        raise RuntimeError("Explicit NVIDIA license acceptance required before simulation")
+
+
 def launch(mode, root, trajectory):
+    check_license()
     checkout = Path(os.environ["ROBOWILD_CHECKOUT"]).resolve()
     assets = Path(os.environ["ASSETS_DIR"]).resolve()
     curobo = Path(os.environ["CUROBO_SOURCE"]).resolve()

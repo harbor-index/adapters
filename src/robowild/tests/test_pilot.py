@@ -17,6 +17,16 @@ class TestPilot(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
 
+    def test_simulator_requires_explicit_license(self):
+        with patch.dict(pilot.os.environ, {}, clear=True):
+            for value in (None, "NO", "yes"):
+                if value:
+                    pilot.os.environ["OMNI_KIT_ACCEPT_EULA"] = value
+                with self.assertRaisesRegex(RuntimeError, "license"):
+                    pilot.launch("smoke", self.root, None)
+            pilot.os.environ["OMNI_KIT_ACCEPT_EULA"] = "YES"
+            pilot.check_license()
+
     def test_asset_pin(self):
         pin = (TEMPLATE / "tests/asset-revision").read_text().strip()
         marker = self.root / "revision"

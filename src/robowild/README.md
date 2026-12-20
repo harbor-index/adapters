@@ -34,6 +34,10 @@ Call robot.done() to finish. A normal exit without it triggers upstream finaliza
 
 The optional [offline planner](offline/README.md) uses simulator poses from a separate development run to plan a grasp and insertion. The generator validates the task, robot, mode, seed, call budget, numeric values and action widths before copying each trajectory into the solution directory. The planner and calibration are excluded from the task template. Use the same replay check for hand-recorded and generated trajectories.
 
+### NVIDIA license
+
+Review the [Isaac Sim installation terms](https://docs.isaacsim.omniverse.nvidia.com/6.0.1/installation/install_python.html) before simulation. Only after accepting them, run `export OMNI_KIT_ACCEPT_EULA=YES` in the launching shell. Native, Docker and Modal simulation require this explicit setting. Task generation and lint work without it.
+
 ### Modal
 
 From `adapters/src/robowild`, use the Modal CLI installed with Harbor's Modal extra. These commands incur cloud charges. The first populates the shared asset volume on CPU. Skip it once the pinned upload has completed. The second runs a bounded, one-step L4 check and saves RGB frames and the native report locally. A hold command should usually score zero.
@@ -221,6 +225,8 @@ git -C "$ASSETS_DIR" lfs pull
 bash robowild/scripts/install_simulator.sh .
 source activate_robowild.sh
 export ROBOWILD_CHECKOUT="$PWD/robowild"
+# Only after accepting the NVIDIA terms
+export OMNI_KIT_ACCEPT_EULA=YES
 python robowild/test.py --enable_cameras
 ```
 

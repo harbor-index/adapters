@@ -66,9 +66,9 @@ def execute(candidates, index, pilot, root, gpus, lanes):
     if gpus < 1 or lanes < 1:
         raise ValueError("Expected positive GPU and lane counts")
     root = root.resolve()
-    revision = runpy.run_path(str(pilot))["asset_revision"](
-        Path(os.environ["ASSETS_DIR"])
-    )
+    runtime = runpy.run_path(str(pilot))
+    runtime["check_license"]()
+    revision = runtime["asset_revision"](Path(os.environ["ASSETS_DIR"]))
     robot = prepare(candidates, index, pilot, root)
     (root / "asset-revision").write_text(revision)
     checkout = Path(os.environ["ROBOWILD_CHECKOUT"]).resolve()

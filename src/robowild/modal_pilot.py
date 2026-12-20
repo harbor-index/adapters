@@ -92,7 +92,9 @@ image = image.add_local_file(
     retries=0,
     max_containers=1,
 )
-def smoke(trajectory: bytes = b"", task: str = "01-01", robot: str = "Dexmate"):
+def smoke(
+    trajectory: bytes = b"", task: str = "01-01", robot: str = "Dexmate", *, eula: str
+):
     import subprocess
     from pathlib import Path
 
@@ -103,7 +105,9 @@ def smoke(trajectory: bytes = b"", task: str = "01-01", robot: str = "Dexmate"):
     Path("/opt/rw/setup.json").write_text(json.dumps(setup))
     if not Path(f"/data/assets/scenes/scene{task[:2]}/scene_split.yaml").is_file():
         raise FileNotFoundError(task)
-    os.environ["OMNI_KIT_ACCEPT_EULA"] = "YES"
+    if eula != "YES":
+        raise RuntimeError("Explicit NVIDIA license acceptance required on host")
+    os.environ["OMNI_KIT_ACCEPT_EULA"] = eula
     subprocess.run(["vulkaninfo", "--summary"], check=True)
     os.environ["PATH"] = "/opt/rw/.venv/bin:" + os.environ["PATH"]
     run = Path("/tmp/keychain")
@@ -203,7 +207,9 @@ def main(
     try:
         if candidate:
             (dest / "trajectory.json").write_bytes(candidate)
-        for name, data in smoke.remote(candidate, task, robot).items():
+        for name, data in smoke.remote(
+            candidate, task, robot, eula=os.environ["OMNI_KIT_ACCEPT_EULA"]
+        ).items():
             (dest / Path(name).name).write_bytes(data)
         if (dest / "failure.txt").exists() or not (dest / "score.txt").exists():
             raise RuntimeError(f"Incomplete replay. Inspect diagnostics in {dest}")
@@ -228,7 +234,7 @@ def main(
     retries=0,
     max_containers=1,
 )
-def session(requests, replies, setup=None):
+def session(requests, replies, setup=None, *, eula: str):
     import json
     import subprocess
     import time
@@ -236,7 +242,9 @@ def session(requests, replies, setup=None):
 
     transport = runpy.run_path("/opt/rw/manual.py")
     Session = transport["Session"]
-    os.environ["OMNI_KIT_ACCEPT_EULA"] = "YES"
+    if eula != "YES":
+        raise RuntimeError("Explicit NVIDIA license acceptance required on host")
+    os.environ["OMNI_KIT_ACCEPT_EULA"] = eula
     os.environ["PATH"] = "/opt/rw/.venv/bin:" + os.environ["PATH"]
     if setup is not None:
         Path("/opt/rw/setup.json").write_text(json.dumps(setup))
@@ -317,7 +325,12 @@ def record(
             for task, item in catalog.items()
             for robot in item["robots"]
         }
-        job = session.spawn(requests, replies, setups[setup_name])
+        job = session.spawn(
+            requests,
+            replies,
+            setups[setup_name],
+            eula=os.environ["OMNI_KIT_ACCEPT_EULA"],
+        )
 
         def receive():
             while True:
@@ -388,10 +401,12 @@ def record(
     retries=0,
     max_containers=1,
 )
-def vector(files: dict, lanes: int):
+def vector(files: dict, lanes: int, *, eula: str):
     import subprocess
 
-    os.environ["OMNI_KIT_ACCEPT_EULA"] = "YES"
+    if eula != "YES":
+        raise RuntimeError("Explicit NVIDIA license acceptance required on host")
+    os.environ["OMNI_KIT_ACCEPT_EULA"] = eula
     os.environ["PATH"] = "/opt/rw/.venv/bin:" + os.environ["PATH"]
     run = Path("/tmp/shared")
     # Use the simulator's interpreter to run the same controller as on a GPU host.
@@ -467,6 +482,8 @@ def shared(recordings: str, out: str, lanes: int = 2):
     dest.mkdir(parents=True, exist_ok=False)
     for task, data in candidates.items():
         (dest / f"{task}.json").write_bytes(data)
-    for name, data in vector.remote(candidates, lanes).items():
+    for name, data in vector.remote(
+        candidates, lanes, eula=os.environ["OMNI_KIT_ACCEPT_EULA"]
+    ).items():
         (dest / Path(name).name).write_bytes(data)
     print((dest / "scores.json").read_text())
