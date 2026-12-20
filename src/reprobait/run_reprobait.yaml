@@ -1,0 +1,13 @@
+jobs_dir: jobs/reprobait
+n_attempts: 1
+orchestrator:
+  type: local
+  n_concurrent_trials: 1
+environment:
+  type: docker
+  delete: true
+agents:
+  # This executes a weak training baseline, not a validated passing oracle.
+  - name: oracle
+datasets:
+  - path: ../../../runs/harbor-tasks
