@@ -1,0 +1,40 @@
+[
+  {
+    "adapter_name": "fukuyamabench",
+    "adapter_builders": [
+      "Zixuan Wang (zixuan.alex.wang@gmail.com)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "full",
+        "size": 319,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "Pathway & product prediction, the task of the released evaluation harness: one chat-completions call per problem. Sets A 78, B 131, C 110."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "full",
+        "adapted_benchmark_size": 314,
+        "parity_benchmark_size": 314,
+        "parity_sampling_rate": 1.0,
+        "registry_benchmark_size": 314,
+        "added_agents": [
+          "fukuyamabench-original@3a09d35"
+        ],
+        "parity_matching_agents": [
+          "fukuyamabench-original@3a09d35+deepseek-v4.1-flash-1017"
+        ],
+        "parity_unmatching_agents": [
+          "None"
+        ],
+        "parity_costs": "$10",
+        "notes": "Five problems (B042, B127, C069, C081, C093) are excluded: no answer can pass the original evaluator on them. Parity on all 314 tasks, 3 runs per side; the cost is the six runs at list prices."
+      }
+    ]
+  }
+]
