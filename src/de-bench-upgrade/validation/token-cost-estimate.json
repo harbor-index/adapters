@@ -1,0 +1,30 @@
+{
+  "runs": 372,
+  "tokens": {
+    "input_tokens": 175278622,
+    "cached_input_tokens": 166621696,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 1188930,
+    "reasoning_output_tokens": 148947,
+    "total_tokens": 176467552
+  },
+  "max_request_input_tokens": 73106,
+  "uncached_input_tokens": 8656926,
+  "estimated_usd": 312.637456,
+  "model": "gpt-6-astra",
+  "basis": "Standard API-equivalent token cost estimate, not an observed subscription charge",
+  "pricing_source": "https://developers.openai.com/api/docs/models/gpt-6-astra",
+  "rates_usd_per_million": {
+    "uncached_input": 10,
+    "cached_input": 1,
+    "cache_write": 12.5,
+    "output": 50
+  },
+  "reported_usd": "$312.64",
+  "excluded": [
+    "sanity runs",
+    "superseded attempts",
+    "infrastructure"
+  ],
+  "method": "Sum the final total_token_usage event once per formal rollout session (186 original + 186 Harbor). Input includes cached input; subtract cached input before pricing uncached input. Output includes reasoning tokens. Recorded cache writes are zero. Maximum observed request input is below the 272K long-context threshold."
+}

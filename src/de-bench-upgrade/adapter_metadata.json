@@ -1,0 +1,41 @@
+[
+  {
+    "adapter_name": "de-bench-upgrade",
+    "adapter_builders": [
+      "Billy1900 (billyrobertluo@gmail.com)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "upgrade-v2",
+        "size": 62,
+        "harness": "agent",
+        "supported_agents": [
+          "codex@0.146.1",
+          "claude-code@2.1.224",
+          "pi@0.84.1",
+          "opencode@1.18.14"
+        ],
+        "adaptable": true,
+        "notes": "Pinned upstream; local paired experiment uses Codex 0.163.0, gpt-6-astra, medium on both sides."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "upgrade-v2",
+        "adapted_benchmark_size": 62,
+        "parity_benchmark_size": 62,
+        "parity_sampling_rate": 1,
+        "registry_benchmark_size": 0,
+        "added_agents": [
+          "None"
+        ],
+        "parity_matching_agents": [
+          "codex@0.163.0+gpt-6-astra"
+        ],
+        "parity_unmatching_agents": [],
+        "parity_costs": "$312.64",
+        "notes": "Three full local Docker rounds complete; run-score ranges overlap. Estimated token cost for 372 formal runs: $312.64 at GPT-6 Astra Standard API rates; excludes sanity, superseded attempts and infrastructure. See validation/token-cost-estimate.json. Dataset registration PR #348 submitted. Sanitized artifacts published via GitHub LFS and linked from HF discussion #347; official HF upload is blocked by repository capacity. Maintainer acceptance of alternate storage, registry publication and reviewer acceptance pending."
+      }
+    ]
+  }
+]
