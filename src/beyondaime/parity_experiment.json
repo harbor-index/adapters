@@ -1,0 +1,26 @@
+[
+  {
+    "adapter_name": "beyondaime",
+    "agent": null,
+    "model": null,
+    "date": null,
+    "adapted_benchmark_size": 100,
+    "parity_benchmark_size": 0,
+    "number_of_runs": 0,
+    "notes": "The proposed reference builds prompts from raw Parquet and scores files independently. It shares Harbor 0.30.0's Terminus2 agent and DockerEnvironment. The reference design, model and budget await coordination with Harbor. No model evaluations have been run.",
+    "original_parity_repo": "https://github.com/jayaraopratik/adapters/tree/ba42b129937b9a35785085e79362db2f21523138/reference/beyondaime",
+    "adapter_pr": ["https://github.com/harbor-index/adapters/pull/126"],
+    "dataset_pr": null,
+    "parity_pr": null,
+    "metrics": [
+      {
+        "benchmark_name": "BeyondAIME",
+        "metric": "accuracy",
+        "original": null,
+        "harbor": null,
+        "original_runs": [],
+        "harbor_runs": []
+      }
+    ]
+  }
+]
