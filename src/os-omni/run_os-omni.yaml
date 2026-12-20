@@ -1,0 +1,17 @@
+jobs_dir: jobs
+n_attempts: 1
+environment:
+  type: docker
+  delete: true
+orchestrator:
+  type: local
+  n_concurrent_trials: 1
+agents:
+  - name: oracle
+# Other CLI agents require reading /workspace/AGENTS.md for guest tools.
+# Their runs must not be reported as parity with the upstream GUI agent.
+# agents:
+#   - name: codex
+#     model_name: <exact-model-id>
+datasets:
+  - path: datasets/os-omni
