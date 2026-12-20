@@ -1,0 +1,13 @@
+{
+  "upstream_id": "Backward_EnronFuse.1292",
+  "source": "rollouts/benchmark_enronfuse150/python/run1/Gpt52Reasoning_rollouts.jsonl",
+  "source_line": 74,
+  "recorded_cell_grade": 1.0,
+  "status": "Minimized successful public edits; final Harbor validation pending",
+  "codes": [
+    "import openpyxl\n\nwb = openpyxl.load_workbook('sheet.xlsx')\nws = wb['Total Bonus by Co (final)']\n\n# Ensure row 12 is available for TOTAL row (it appears blank in snapshot)\nws['A12'] = 'TOTAL'\nws['B12'] = '=SUM(B2:B11)'\nws['C12'] = '=SUM(C2:C11)'\nws['D12'] = '=SUM(D2:D11)'\n\n# Adjusted total row exists at row 13; set adjusted BVP/BNS total\nws['A13'] = ws['A13'].value or '***ADJUSTED TOTAL'\nws['B13'] = '=B12-25020-452900'\n\nwb.save('sheet.xlsx')\n\n# Verification: print key rows/columns\nfor r in range(1, 15):\n    row = [ws.cell(row=r, column=c).value for c in range(1, 5)]\n    print(r, row)\n\nprint('Done')"
+  ],
+  "retained_public_operation_indices": [
+    0
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "upstream_id": "Backward_EnronFuse.871",
+  "source": "rollouts/benchmark_enronfuse150/python/run3/Gpt52Reasoning_rollouts.jsonl",
+  "source_line": 116,
+  "recorded_cell_grade": 0.8235,
+  "status": "reference-developed editing operations; replay validation pending",
+  "codes": [
+    "import sys\nsys.path.insert(0, '/solution')\nfrom edit_workbook import apply_edits\napply_edits('sheet.xlsx', {'new_sheets': [], 'cells': [['Sheet1', 'E6', '=$F$6'], ['Sheet1', 'F6', '=F5-F4'], ['Sheet1', 'E7', '=$F$6'], ['Sheet1', 'E8', '=$F$6'], ['Sheet1', 'E9', '=$F$9'], ['Sheet1', 'E10', '=$F$9'], ['Sheet1', 'E11', '=$F$11'], ['Sheet1', 'E12', '=$F$11'], ['Sheet1', 'E13', '=$F$11'], ['Sheet1', 'E14', '=$F$11'], ['Sheet1', 'E15', '=$F$11'], ['Sheet1', 'E16', '=$F$9'], ['Sheet1', 'E17', '=$F$9'], ['Sheet1', 'E18', '=$F$9'], ['Sheet1', 'E19', '=$F$9'], ['Sheet1', 'E20', '=AVERAGE(E6:E19)'], ['Sheet1', 'F20', '=F4+E20']], 'charts': [], 'conditional_formatting': []})\n"
+  ],
+  "reference_development": "Formula expressions and artifact definitions from pinned target fixtures; no cached results or answer files"
+}

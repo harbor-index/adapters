@@ -1,0 +1,40 @@
+[
+  {
+    "adapter_name": "wtm-bench",
+    "adapter_builders": [
+      "Hongbo Du (59967441+HongboD@users.noreply.github.com)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "bench",
+        "size": 150,
+        "harness": "agent",
+        "supported_agents": [
+          "wtm-python@83d45ae"
+        ],
+        "adaptable": true,
+        "notes": "Public Level 5 split; unrevised upstream scoring."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "bench",
+        "adapted_benchmark_size": 150,
+        "parity_benchmark_size": 0,
+        "parity_sampling_rate": 0.0,
+        "registry_benchmark_size": 0,
+        "added_agents": [
+          "None"
+        ],
+        "parity_matching_agents": [
+          "None"
+        ],
+        "parity_unmatching_agents": [
+          "None"
+        ],
+        "parity_costs": "$0",
+        "notes": "WIP. All 150 tasks executed; 147 reward 1.0, two reward 0.8, one reward 0.0; no final exceptions. Three pinned upstream blockers remain, plus two prompt/reference caveats. No tasks excluded. Parity has not run and awaits team approval. No dataset publication."
+      }
+    ]
+  }
+]

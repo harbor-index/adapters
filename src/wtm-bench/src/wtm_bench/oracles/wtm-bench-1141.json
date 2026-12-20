@@ -1,0 +1,11 @@
+{
+  "upstream_id": "Backward_EnronFuse.1141",
+  "source": "rollouts/benchmark_enronfuse150/python/run2/Gpt54Mini_rollouts.jsonl",
+  "source_line": 128,
+  "recorded_cell_grade": 0.35,
+  "status": "reference-developed editing operations; replay validation pending",
+  "codes": [
+    "import sys\nsys.path.insert(0, '/solution')\nfrom edit_workbook import apply_edits\napply_edits('sheet.xlsx', {'new_sheets': [], 'cells': [['Total Cash Flow', 'C26', '=SUM(C2:C23)'], ['Total Cash Flow', 'C28', '=-C21+-C15'], ['Total Cash Flow', 'C34', '=SUM(C26:C33)'], ['Total Cash Flow', 'C38', '=C34+C36']], 'charts': [], 'conditional_formatting': []})\n"
+  ],
+  "reference_development": "Formula expressions and artifact definitions from pinned target fixtures; no cached results or answer files"
+}

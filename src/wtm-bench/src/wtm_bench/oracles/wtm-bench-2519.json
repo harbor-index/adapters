@@ -1,0 +1,21 @@
+{
+  "upstream_id": "Backward_EnronFuse.2519",
+  "source": "rollouts/benchmark_enronfuse150/python/run1/Qwen3-32B-FP8_rollouts.jsonl",
+  "source_line": 38,
+  "recorded_cell_grade": 1.0,
+  "status": "Minimized successful public edits; final Harbor validation pending",
+  "codes": [
+    "import openpyxl\n\nwb = openpyxl.load_workbook('sheet.xlsx')\nws = wb['Modular Construction']\n\n# Remove all existing conditional formatting rules from the worksheet\nws.conditional_formatting.rules = []\n\n# Create a new rule to highlight non-zero entries in the SCH column (C)\nfrom openpyxl.formatting.rule import CellIsRule\nfrom openpyxl.styles import PatternFill\n\nfill = PatternFill(start_color='FFEE1111', end_color='FFEE1111', fill_type='solid')\nrule = CellIsRule(operator='notEqual', formula=['\"0\"'], fill=fill)\n\n# Apply the rule to the SCH column\nws.conditional_formatting.add(f'C2:C{ws.max_row}', rule)\n\nwb.save('sheet.xlsx')\nprint(\"Conditional formatting applied.\")",
+    "import openpyxl\n\nwb = openpyxl.load_workbook('sheet.xlsx')\nws = wb['Modular Construction']\n\n# Verify conditional formatting on SCH column (C)\nfor cell in ws[f'C2:C{ws.max_row}']:\n    print(f'{cell[0].value} - has fill: {\"Yes\" if cell[0].fill.start_color.index else \"No\"}')\n\nwb.save('sheet.xlsx')\nprint(\"\\nVerification complete.\")",
+    "import openpyxl\n\nwb = openpyxl.load_workbook('sheet.xlsx')\nws = wb['Modular Construction']\n\n# Verify conditional formatting on SCH column (C)\nfor cell in ws[f'C2:C{ws.max_row}']:\n    print(f'{cell[0].value} - has fill: {\"Yes\" if cell[0].fill.start_color.index else \"No\"}')\n\nwb.save('sheet.xlsx')\nprint(\"\\nVerification complete.\")",
+    "import openpyxl\n\nwb = openpyxl.load_workbook('sheet.xlsx')\nws = wb['Modular Construction']\n\n# Verify conditional formatting on SCH column (C)\nfor cell in ws[f'C2:C{ws.max_row}']:\n    print(f'{cell[0].value} - has fill: {\"Yes\" if cell[0].fill.start_color.index else \"No\"}')\n\nwb.save('sheet.xlsx')\nprint(\"\\nVerification complete.\")",
+    "import openpyxl\n\nwb = openpyxl.load_workbook('sheet.xlsx')\nws = wb['Modular Construction']\n\n# Verify conditional formatting on SCH column (C)\nfor cell in ws[f'C2:C{ws.max_row}']:\n    print(f'{cell[0].value} - has fill: {\"Yes\" if cell[0].fill.start_color.index else \"No\"}')\n\nwb.save('sheet.xlsx')\nprint(\"\\nVerification complete.\")"
+  ],
+  "retained_public_operation_indices": [
+    5,
+    6,
+    7,
+    8,
+    9
+  ]
+}

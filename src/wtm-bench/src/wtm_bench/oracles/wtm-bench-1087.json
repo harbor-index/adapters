@@ -1,0 +1,15 @@
+{
+  "upstream_id": "Backward_EnronFuse.1087",
+  "source": "rollouts/benchmark_enronfuse150/python/run1/Gpt54Reasoning_rollouts.jsonl",
+  "source_line": 23,
+  "recorded_cell_grade": 1.0,
+  "status": "Minimized successful public edits; final Harbor validation pending",
+  "codes": [
+    "import openpyxl\n\nwb = openpyxl.load_workbook('sheet.xlsx')\nws = wb['Sheet1']\n\n# Set PG&E header in nearby section\nws['J1'] = 'PG&E'\n\n# Use SoCal values from column I to calculate PG&E and nearby SoCal adjustments\nfor row in range(3, 10):\n    label = ws[f'A{row}'].value\n    socal_val = ws[f'I{row}'].value\n    if socal_val is None:\n        continue\n\n    # PG&E calculations\n    if label == 'Q2':\n        ws[f'J{row}'] = socal_val + 0.10\n        ws[f'K{row}'] = socal_val - 0.35\n    elif label == 'Q3':\n        ws[f'J{row}'] = socal_val - 0.20\n        ws[f'K{row}'] = socal_val - 0.50\n    elif label == 'Q4':\n        ws[f'J{row}'] = socal_val + 0.33\n        ws[f'K{row}'] = socal_val - 0.05\n    elif label in ['Cal 2', 'Cal 3', 'Cal 4', 'Cal 5']:\n        ws[f'J{row}'] = socal_val + 0.18\n\nwb.save('sheet.xlsx')\nprint('Written values:')\nfor r in range(1, 10):\n    print(r, [ws.cell(r, c).value for c in range(1, 14)])",
+    "import openpyxl\n\nwb = openpyxl.load_workbook('sheet.xlsx')\nws = wb['Sheet1']\n\nfor row in range(3, 10):\n    for col in [10, 11]:\n        val = ws.cell(row=row, column=col).value\n        if isinstance(val, float):\n            ws.cell(row=row, column=col, value=round(val, 2))\n\nwb.save('sheet.xlsx')\n\nfor row in ws.iter_rows(min_row=1, max_row=9, min_col=1, max_col=13, values_only=True):\n    print(row)"
+  ],
+  "retained_public_operation_indices": [
+    0,
+    1
+  ]
+}

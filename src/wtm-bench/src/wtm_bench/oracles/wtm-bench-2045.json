@@ -1,0 +1,11 @@
+{
+  "upstream_id": "Backward_EnronFuse.2045",
+  "source": "rollouts/benchmark_enronfuse150/python/run2/Gpt52Reasoning_rollouts.jsonl",
+  "source_line": 95,
+  "recorded_cell_grade": 0.8,
+  "status": "reference-developed editing operations; replay validation pending",
+  "codes": [
+    "import sys\nsys.path.insert(0, '/solution')\nfrom edit_workbook import apply_edits\napply_edits('sheet.xlsx', {'new_sheets': [], 'cells': [['Arkusz1', 'J158', 'Wartość brutto'], ['Arkusz1', 'J174', '=SUM(J1:J173)']], 'charts': [], 'conditional_formatting': [{'sheet': 'Arkusz1', 'range': 'A3:S58 A61:J119 A130:J149 A155:K165 A166:A172 A174:J262 D166:D173', 'rule_xml': '<cfRule type=\"cellIs\" priority=\"1\" operator=\"equal\" dxfId=\"0\" stopIfTrue=\"1\"><formula>0</formula></cfRule>', 'style_xml': '<dxf><font><b val=\"1\" /><color rgb=\"FF990000\" /></font></dxf>'}]})\n"
+  ],
+  "reference_development": "Formula expressions and artifact definitions from pinned target fixtures; no cached results or answer files"
+}

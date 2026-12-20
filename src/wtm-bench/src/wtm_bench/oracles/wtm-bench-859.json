@@ -1,0 +1,11 @@
+{
+  "upstream_id": "Backward_EnronFuse.859",
+  "source": "rollouts/benchmark_enronfuse150/python/run1/Gpt54Reasoning_rollouts.jsonl",
+  "source_line": 72,
+  "recorded_cell_grade": 0.3381,
+  "status": "reference-developed editing operations; replay validation pending",
+  "codes": [
+    "import sys\nsys.path.insert(0, '/solution')\nfrom edit_workbook import apply_edits\napply_edits('sheet.xlsx', {'new_sheets': [], 'cells': [['Sheet1', 'H5', '=G4-F4'], ['Sheet1', 'H6', '=E6-$H$5'], ['Sheet1', 'I6', '=H6*10000'], ['Sheet1', 'H7', '=E7-$H$5'], ['Sheet1', 'I7', '=H7*10000'], ['Sheet1', 'H8', '=E8-$H$5'], ['Sheet1', 'I8', '=H8*10000'], ['Sheet1', 'E9', '=$F$9'], ['Sheet1', 'H9', '=E9-$H$5'], ['Sheet1', 'I9', '=H9*10000'], ['Sheet1', 'E10', '=$F$9'], ['Sheet1', 'H10', '=E10-$H$5'], ['Sheet1', 'I10', '=H10*10000'], ['Sheet1', 'E11', '=$F$11'], ['Sheet1', 'H11', '=E11-$H$5'], ['Sheet1', 'I11', '=H11*10000'], ['Sheet1', 'E12', '=$F$11'], ['Sheet1', 'H12', '=E12-$H$5'], ['Sheet1', 'I12', '=H12*10000'], ['Sheet1', 'E13', '=$F$11'], ['Sheet1', 'H13', '=E13-$H$5'], ['Sheet1', 'I13', '=H13*10000'], ['Sheet1', 'E14', '=$F$11'], ['Sheet1', 'H14', '=E14-$H$5'], ['Sheet1', 'I14', '=H14*10000'], ['Sheet1', 'E15', '=$F$11'], ['Sheet1', 'H15', '=E15-$H$5'], ['Sheet1', 'I15', '=H15*10000'], ['Sheet1', 'E16', '=$F$9'], ['Sheet1', 'H16', '=E16-$H$5'], ['Sheet1', 'I16', '=H16*10000'], ['Sheet1', 'E17', '=$F$9'], ['Sheet1', 'H17', '=E17-$H$5'], ['Sheet1', 'I17', '=H17*10000'], ['Sheet1', 'E18', '=$F$9'], ['Sheet1', 'H18', '=E18-$H$5'], ['Sheet1', 'I18', '=H18*10000'], ['Sheet1', 'E19', '=$F$9'], ['Sheet1', 'H19', '=E19-$H$5'], ['Sheet1', 'I19', '=H19*10000'], ['Sheet1', 'H20', '=SUM(H6:H19)'], ['Sheet1', 'I20', '=SUM(I6:I19)']], 'charts': [], 'conditional_formatting': []})\n"
+  ],
+  "reference_development": "Formula expressions and artifact definitions from pinned target fixtures; no cached results or answer files"
+}

@@ -1,0 +1,9 @@
+{
+  "wheel": "harbor_wtm_bench_adapter-0.1.0-py3-none-any.whl",
+  "sha256": "040cc1e6503606d279416014c7de2c7564bdd6fd43d426436fbf8c6769bde817",
+  "oracle_files": 150,
+  "dockerignore_files": 2,
+  "licenses_present": true,
+  "workbooks_or_caches_present": false,
+  "text_is_lf": true
+}

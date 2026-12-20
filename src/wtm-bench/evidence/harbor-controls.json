@@ -1,0 +1,85 @@
+{
+  "expected": 6,
+  "completed": 6,
+  "all_equal": true,
+  "results": [
+    {
+      "task": "microsoft/wtm-control-invalid-output",
+      "case": "invalid_output",
+      "expected": 0.0,
+      "native_score": 0.05,
+      "harbor_reward": 0.0,
+      "exception": null,
+      "missing_output": false,
+      "tool_successes": [
+        true
+      ],
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-control-known-good-edit",
+      "case": "known_good_edit",
+      "expected": 1.0,
+      "native_score": 1.0,
+      "harbor_reward": 1.0,
+      "exception": null,
+      "missing_output": false,
+      "tool_successes": [
+        true
+      ],
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-control-missing-output",
+      "case": "missing_output",
+      "expected": 0.0,
+      "native_score": 0.05,
+      "harbor_reward": 0.0,
+      "exception": null,
+      "missing_output": true,
+      "tool_successes": [
+        true
+      ],
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-control-partial-credit",
+      "case": "partial_credit",
+      "expected": 0.7,
+      "native_score": 0.75,
+      "harbor_reward": 0.7,
+      "exception": null,
+      "missing_output": false,
+      "tool_successes": [
+        true
+      ],
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-control-unchanged",
+      "case": "unchanged",
+      "expected": 0.0,
+      "native_score": 0.05,
+      "harbor_reward": 0.0,
+      "exception": null,
+      "missing_output": false,
+      "tool_successes": [
+        true
+      ],
+      "equal": true
+    },
+    {
+      "task": "microsoft/wtm-control-wrong-chart-reference",
+      "case": "wrong_chart_reference",
+      "expected": 0.6,
+      "native_score": 0.65,
+      "harbor_reward": 0.6,
+      "exception": null,
+      "missing_output": false,
+      "tool_successes": [
+        true
+      ],
+      "equal": true
+    }
+  ]
+}

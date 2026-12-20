@@ -1,0 +1,15 @@
+{
+  "upstream_id": "Backward_EnronFuse.2327",
+  "source": "rollouts/benchmark_enronfuse150/python/run3/Gpt54Reasoning_rollouts.jsonl",
+  "source_line": 76,
+  "recorded_cell_grade": 1.0,
+  "status": "Minimized successful public edits; final Harbor validation pending",
+  "codes": [
+    "import openpyxl\nfrom openpyxl.chart import AreaChart, Reference\n\nwb = openpyxl.load_workbook('sheet.xlsx')\nws = wb['10']\n\n# Fill missing numeric cells with zeros for the specified source rows\nfor r in range(7, 14):\n    for c in range(2, 15):\n        if ws.cell(r, c).value is None:\n            ws.cell(r, c).value = 0\n\n# Rebuild Other countries row from EU27 total minus named sources\nws['A14'] = 'Other countries'\nfor c in range(2, 15):\n    col_letter = openpyxl.utils.get_column_letter(c)\n    ws.cell(14, c).value = f'={col_letter}15-SUM({col_letter}7:{col_letter}13)'\n\n# Remove existing charts if any\nws._charts = []\n\nchart = AreaChart()\nchart.grouping = 'stacked'\nchart.title = 'EU-27 phosphate rock imports by source, 2000-2012'\nchart.y_axis.title = 'Million tons of phosphate rock'\nchart.x_axis.title = 'Year'\n\ncats = Reference(ws, min_col=2, min_row=6, max_col=14, max_row=6)\nfor r in range(7, 15):\n    values = Reference(ws, min_col=2, min_row=r, max_col=14, max_row=r)\n    chart.add_data(values, titles_from_data=False, from_rows=True)\n    chart.ser[-1].title = openpyxl.chart.series.SeriesLabel(strRef=openpyxl.chart.data_source.StrRef(f=\"'10'!$A${r}\"))\n\nchart.set_categories(cats)\nws.add_chart(chart, 'P2')\n\nwb.save('sheet.xlsx')\nprint('Done')\nprint('Charts:', len(ws._charts))\nfor row in ws.iter_rows(min_row=6, max_row=15, min_col=1, max_col=14, values_only=True):\n    print(row)",
+    "import openpyxl\nwb = openpyxl.load_workbook('sheet.xlsx', data_only=False)\nws = wb['10']\nprint('Chart count:', len(ws._charts))\nfor row in ws.iter_rows(min_row=6, max_row=15, min_col=1, max_col=14, values_only=True):\n    print(row)\n"
+  ],
+  "retained_public_operation_indices": [
+    2,
+    3
+  ]
+}

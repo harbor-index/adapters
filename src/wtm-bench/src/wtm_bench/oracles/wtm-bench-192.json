@@ -1,0 +1,13 @@
+{
+  "upstream_id": "Backward_EnronFuse.192",
+  "source": "rollouts/benchmark_enronfuse150/python/run3/ClaudeSonnet45_rollouts.jsonl",
+  "source_line": 39,
+  "recorded_cell_grade": 1.0,
+  "status": "Minimized successful public edits; final Harbor validation pending",
+  "codes": [
+    "import openpyxl\n\nwb = openpyxl.load_workbook('sheet.xlsx')\nws = wb['Sheet1']\n\n# Calculate 45% of June ESS Capacity (C6)\n# Enter the formula in E8 (next to the label in F8)\nws['E8'] = '=0.45*C6'\n\nwb.save('sheet.xlsx')\nprint('Done - entered formula =0.45*C6 in E8')\n\n# Verify by reading back\nprint(f\"E8 formula: {ws['E8'].value}\")\nprint(f\"June capacity (C6): {ws['C6'].value}\")\n"
+  ],
+  "retained_public_operation_indices": [
+    0
+  ]
+}

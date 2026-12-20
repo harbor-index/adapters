@@ -1,0 +1,13 @@
+{
+  "upstream_id": "Backward_EnronFuse.666",
+  "source": "rollouts/benchmark_enronfuse150/python/run3/Gpt54Mini_rollouts.jsonl",
+  "source_line": 135,
+  "recorded_cell_grade": 1.0,
+  "status": "Minimized successful public edits; final Harbor validation pending",
+  "codes": [
+    "import openpyxl\nfrom openpyxl import load_workbook\n\nwb = load_workbook('sheet.xlsx')\nws = wb['Sheet1']\n\n# Insert a new column after DBQ (current G), so Excess becomes H\nws.insert_cols(8)\nws['H7'] = 'Excess'\n\n# Set Avail header to reflect remaining amount after PVR less DBQ\nws['F7'] = 'Avail. After PVR less DBQ (MMBtu/d)'\n\n# Add formula for Excess = Avail after PVR - DBQ\n# Using row 8 as shown in the snapshot\nws['H8'] = '=F8-G8'\n\nwb.save('sheet.xlsx')\nprint('Done')"
+  ],
+  "retained_public_operation_indices": [
+    0
+  ]
+}

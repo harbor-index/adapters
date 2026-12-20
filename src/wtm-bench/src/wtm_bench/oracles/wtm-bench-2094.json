@@ -1,0 +1,17 @@
+{
+  "upstream_id": "Backward_EnronFuse.2094",
+  "source": "rollouts/benchmark_enronfuse150/python/run3/Gpt54Reasoning_rollouts.jsonl",
+  "source_line": 113,
+  "recorded_cell_grade": 1.0,
+  "status": "Minimized successful public edits; final Harbor validation pending",
+  "codes": [
+    "import openpyxl\nfrom openpyxl.utils import get_column_letter\n\nwb = openpyxl.load_workbook('sheet.xlsx')\nws = wb['Sheet1']\n\n# Add/ensure Collaborators merged column at F, between E and existing collaborator role columns G:R\nws.insert_cols(6)\nws['F1'] = 'Collaborators'\nws['F2'] = 'Collaborators'\n\n# Role columns are now H:S after insertion (original G:R)\nrole_start = 8\nrole_end = 19\nhelper_start = 28  # original AA becomes AB after insertion\nhelper_end = 39    # original AL becomes AM after insertion\n\nfor row in range(3, ws.max_row + 1):\n    refs = []\n    for col in range(helper_start, helper_end + 1):\n        refs.append(f\"{get_column_letter(col)}{row}\")\n    ws.cell(row=row, column=6).value = f'=CONCATENATE({\",\".join(refs)})'\n\nwb.save('sheet.xlsx')\nprint('Added Collaborators column with merged formulas in F.')\nprint('Max col:', ws.max_column)\nprint('F1,F2,F3,F4:', ws['F1'].value, ws['F2'].value, ws['F3'].value, ws['F4'].value)",
+    "import openpyxl\nfrom openpyxl.utils import get_column_letter\n\nwb = openpyxl.load_workbook('sheet.xlsx')\nws = wb['Sheet1']\n\n# Fix helper formulas after inserted column: AB:AM should reference current role columns H:S, not old G:R\nrole_headers = list(range(8, 20))   # H:S\nhelper_cols = list(range(28, 40))   # AB:AM\n\nfor helper_col, role_col in zip(helper_cols, role_headers):\n    for row in range(3, ws.max_row + 1):\n        ws.cell(row=row, column=helper_col).value = f'=IF({get_column_letter(role_col)}{row}<>\"\",CONCATENATE({get_column_letter(role_col)}$2,\"; \"),\"\")'\n\n# Collaborators formula in F should concatenate helper cells\nfor row in range(3, ws.max_row + 1):\n    refs = [f'{get_column_letter(c)}{row}' for c in helper_cols]\n    ws.cell(row=row, column=6).value = f'=CONCATENATE({\",\".join(refs)})'\n\nwb.save('sheet.xlsx')\nprint('Fixed helper references and collaborators formulas.')\nfor r in range(2, 6):\n    vals = [ws.cell(row=r, column=c).value for c in [6,8,9,10,28,29,30,31]]\n    print(r, vals)",
+    "import openpyxl\n\nwb = openpyxl.load_workbook('sheet.xlsx')\nws = wb['Sheet1']\n\nfor row in ws.iter_rows(min_row=1, max_row=6, min_col=1, max_col=13, values_only=True):\n    print(row)\nprint('--- helper/formula check ---')\nfor r in range(3,6):\n    print(r, ws[f'F{r}'].value, ws[f'AB{r}'].value, ws[f'AM{r}'].value)\n"
+  ],
+  "retained_public_operation_indices": [
+    0,
+    1,
+    2
+  ]
+}
