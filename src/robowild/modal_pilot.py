@@ -76,6 +76,8 @@ image = image.run_commands(
 root = Path(__file__).resolve().parent
 image = image.add_local_file(
     root / "src/robowild/task-template/tests/pilot.py", "/opt/rw/pilot.py"
+).add_local_file(
+    root / "src/robowild/task-template/tests/asset-revision", "/opt/rw/asset-revision"
 )
 
 
@@ -135,6 +137,7 @@ def smoke(trajectory: bytes = b"", task: str = "01-01", robot: str = "Dexmate"):
             run / "evaluation" / name
             for name in ("report.json", "manifest.json", "batch.json")
         ),
+        run / "asset-revision",
         run / "score.txt",
         *run.glob("evaluation/runs/**/videos/*.mp4"),
     ]
@@ -186,6 +189,9 @@ def main(
         "robot": robot,
         "mode": "replay" if candidate else "hold-smoke",
         "revision": rev,
+        "asset_revision": (root / "src/robowild/task-template/tests/asset-revision")
+        .read_text()
+        .strip(),
         "start": time.time(),
         "status": "running",
     }
@@ -262,6 +268,7 @@ def session(requests, replies, setup=None):
             if (run / "trajectory.json").exists():
                 frames["trajectory.json"] = (run / "trajectory.json").read_bytes()
             if isinstance(result, dict) and "reward" in result:
+                frames["asset-revision"] = (run / "asset-revision").read_bytes()
                 for name in ("manifest.json", "batch.json", "report.json"):
                     frames[name] = (run / "evaluation" / name).read_bytes()
             transport["send_packet"](replies, result, frames)

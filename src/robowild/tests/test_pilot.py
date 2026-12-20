@@ -17,6 +17,15 @@ class TestPilot(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
 
+    def test_asset_pin(self):
+        pin = (TEMPLATE / "tests/asset-revision").read_text().strip()
+        marker = self.root / "revision"
+        marker.write_text(pin)
+        self.assertEqual(pilot.asset_revision(self.root / "assets"), pin)
+        marker.write_text("incorrect")
+        with self.assertRaises(ValueError):
+            pilot.asset_revision(self.root / "assets")
+
     def test_single_task(self):
         adapter = RoboWildAdapter(self.root, task_ids=["01-01"])
         adapter.run()

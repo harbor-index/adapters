@@ -10,6 +10,12 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 WORKDIR /opt/rw
 ENV ROBOWILD_CHECKOUT=/opt/rw/robowild ASSETS_DIR=/opt/rw/robowild_assets \
     CUROBO_SOURCE=/opt/rw/robowild/robowild-harness/third_party/curobo
+COPY asset-revision /opt/rw/asset-revision
+RUN GIT_LFS_SKIP_SMUDGE=1 git clone --no-checkout https://huggingface.co/datasets/xlangai/RoboWild "$ASSETS_DIR" && \
+    cd "$ASSETS_DIR" && git lfs install --local && \
+    GIT_LFS_SKIP_SMUDGE=1 git checkout --detach "$(cat /opt/rw/asset-revision)" && \
+    git lfs pull && git rev-parse HEAD > /opt/rw/revision && \
+    test "$(cat /opt/rw/revision)" = "$(cat /opt/rw/asset-revision)"
 RUN git clone https://github.com/xlang-ai/RoboWild.git robowild && \
     git -C robowild checkout 46ecbc348ae44e5399480493577f460fafdc24a8 && \
     bash robowild/scripts/install_simulator.sh /opt/rw

@@ -174,6 +174,14 @@ def score(report, task_id=SPEC["task"]):
     return result
 
 
+def asset_revision(assets):
+    pin = Path(__file__).with_name("asset-revision").read_text().strip()
+    actual = (assets.parent / "revision").read_text().strip()
+    if not re.fullmatch("[a-f0-9]{40}", pin) or actual != pin:
+        raise ValueError("Unexpected RoboWild asset revision")
+    return actual
+
+
 def launch(mode, root, trajectory):
     checkout = Path(os.environ["ROBOWILD_CHECKOUT"]).resolve()
     assets = Path(os.environ["ASSETS_DIR"]).resolve()
@@ -186,6 +194,7 @@ def launch(mode, root, trajectory):
         if not path.exists():
             raise FileNotFoundError(path)
     root.mkdir(mode=0o700, parents=True, exist_ok=False)
+    (root / "asset-revision").write_text(asset_revision(assets))
     if mode == "replay":
         data = json.loads(trajectory.read_text())
         save(root / "trajectory.json", {"spec": SPEC, "batches": validate(data)})
