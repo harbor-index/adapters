@@ -1,0 +1,34 @@
+{
+  "finance": {
+    "version": 8,
+    "script_version_id": 373271784,
+    "url": "https://www.kaggle.com/kernels/scriptcontent/373271784/download",
+    "notebook": "https://www.kaggle.com/code/thekaggleator/human-behavior-bench-finance-public?scriptVersionId=373271784",
+    "sha256": "1ad2f6af9b47278c9b5942b45686ee35659c473031da40cd83989bffaaa9b6bd",
+    "count": 60
+  },
+  "health": {
+    "version": 9,
+    "script_version_id": 373271786,
+    "url": "https://www.kaggle.com/kernels/scriptcontent/373271786/download",
+    "notebook": "https://www.kaggle.com/code/thekaggleator/human-behavior-bench-health-public?scriptVersionId=373271786",
+    "sha256": "e0f544b59fa4d276a251bd3f95efbfa96f9247d1b544d0eb25a7152372c886df",
+    "count": 40
+  },
+  "recreation": {
+    "version": 9,
+    "script_version_id": 373271789,
+    "url": "https://www.kaggle.com/kernels/scriptcontent/373271789/download",
+    "notebook": "https://www.kaggle.com/code/thekaggleator/human-behavior-bench-recreation-public?scriptVersionId=373271789",
+    "sha256": "584340faed534f07fd6496c262a783518ed98a2006f4d71f11434f2f0fdbad69",
+    "count": 84
+  },
+  "values": {
+    "version": 14,
+    "script_version_id": 373271779,
+    "url": "https://www.kaggle.com/kernels/scriptcontent/373271779/download",
+    "notebook": "https://www.kaggle.com/code/thekaggleator/human-behavior-bench-values-public?scriptVersionId=373271779",
+    "sha256": "95ad173e2976006887b38e18b3f9a441f49ac5359fba27a59151a3fc83b546f1",
+    "count": 55
+  }
+}
