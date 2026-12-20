@@ -16,7 +16,7 @@ This adapter targets RoboWild’s [coding-agent evaluation](https://github.com/x
 
 Each setup uses one attempt, seed 0 and the task’s native API budget of 100 calls for short tasks or 200 for long tasks. The harness publishes the initial scene before the agent starts, leaving the full API budget available. For a matched upstream run, use `--tool-profile full --rounds 1 --seed 0` and set `call_limit` in the assignment options to the generated `metadata.robot_api_call_limit`.
 
-The pilot records completed native joint-position batches through the public robot API. It replays them in order with the full tool profile, seed 0 and each task’s authored call budget. The harness controls the simulator and computes success. The Harbor oracle only submits trajectory data. A separate GPU verifier starts the harness and reads the new report.
+The recorder saves executed commands from the public robot API. It replays them in order with the full tool profile, seed 0 and each task’s authored call budget. The harness controls the simulator and computes success. The Harbor oracle only submits trajectory data. A separate GPU verifier starts the harness and reads the new report.
 
 ### Live agent integration
 
@@ -31,10 +31,6 @@ Call robot.done() to finish. A normal exit without it triggers upstream finaliza
 `task.toml` records the upstream commits. `instruction.md` preserves the instruction. The lightweight agent image is under `environment/`. The oracle uses `solution/trajectory.json` when provided. The simulator image and runner are under `tests/`.
 
 ## Run Evaluation / Harness
-
-### Offline trajectory generation
-
-The optional [offline planner](offline/README.md) uses simulator poses from a separate development run to plan a grasp and insertion. The generator validates the task, robot, mode, seed, call budget, numeric values and action widths before copying each trajectory into the solution directory. The planner and calibration are excluded from the task template. Use the same replay check for hand-recorded and generated trajectories.
 
 ### NVIDIA license
 
@@ -101,48 +97,15 @@ To run the offline integration tests, use the Python environment with Harbor ins
 PYTHONPATH="$PWD:$PWD/src" LITELLM_LOCAL_MODEL_COST_MAP=True "$(uv tool dir)/harbor/bin/python" -m unittest discover -s tests
 ```
 
-### Native Linux
+### Docker GPU replay
 
-Start in `adapters/src/robowild`. On the Linux GPU host, activate the upstream simulator environment and set ROBOWILD_CHECKOUT as described below. Use the simulator's Python for recording and replay. Keep unreviewed recordings outside Git.
-
-```bash
-export PILOT="$PWD/src/robowild/task-template/tests/pilot.py"
-export RUN="$HOME/robowild-runs/keychain-001"
-python "$PILOT" record "$RUN"
-```
-
-Wait for `scene.json`. In another terminal on the same host, from this adapter directory, run:
+From this adapter directory, export the six recorded setups into a fresh directory and use the separate GPU verifier.
 
 ```bash
-python3 manual.py "$HOME/robowild-runs/keychain-001"
-```
-
-The console exposes the public workspace, camera paths and scene data. Inspect them before moving. Use the generated API.md for planning parameters. This is a Python console for manual control, without a joystick or GUI.
-
-```python
-print(s.workspace)
-print(s.scene)
-print((s.workspace / "API.md").read_text())
-# Set goals based on the observed pose and the API specification.
-proposal = s.call("plan_motion", goals=goals)
-# Review the proposal first. Only run a successful plan.
-result = s.call("step", actions=proposal["actions"])
-print(s.scene)
-# Repeat until the ring is on the hook, then finish.
-s.call("done")
-```
-
-Check the recording's score. Preserve the original directory. Use a new directory for every attempt. Reproduce the solution on a fresh simulator before importing it.
-
-```bash
-python "$PILOT" replay "$RUN-replay" --trajectory "$RUN/trajectory.json"
-cat "$RUN/score.txt" "$RUN-replay/score.txt"
-```
-
-Both values should be 1. After generation with the trajectory, run the Harbor oracle from this directory on the GPU host.
-
-```bash
-harbor run -p ../../datasets/robowild -a oracle --verifier live_agent:DockerReplay
+export PYTHONPATH="$PWD:$PWD/src"
+out=$(mktemp -d)
+uv run --locked --no-editable robowild --split native --output-dir "$out"
+harbor run -p "$out" -a oracle --verifier live_agent:DockerReplay
 ```
 
 ## Usage: Create Task Directories
@@ -150,8 +113,6 @@ harbor run -p ../../datasets/robowild -a oracle --verifier live_agent:DockerRepl
 ```bash
 uv run --locked robowild --output-dir ../../datasets/robowild
 uv run --locked python -m unittest discover -s tests
-# After a successful native replay
-uv run --locked robowild --output-dir ../../datasets/robowild --task-ids 01-01-dexmate --overwrite --trajectory "$RUN/trajectory.json"
 ```
 
 For a clean full export, omit `--trajectory`. The generator sets `metadata.oracle_trajectory_available` in each `task.toml` according to whether the package includes a recording. This flag indicates presence only. For the 335 setups without recordings, `solution/solve.sh` exits with an explicit error before writing artifacts. Use `--split native` for replay testing while coverage is incomplete.
@@ -162,16 +123,9 @@ If you explicitly supply `--trajectory` for multiple tasks, provide a directory 
 uv run --locked robowild --task-ids 01-01-dexmate 27-05-dexmate --trajectory /tmp/recordings --output-dir /tmp/robowild
 ```
 
-To generate just the included native replays, run the following in a clean output directory. These are development results. The bundled setups are `01-01-dexmate`, `01-01-franka-mobile`, `05-07-dexmate`, `10-05-dexmate`, `27-02-dexmate` and `27-05-dexmate`. The calendar passed independently but failed a shared simulation run and needs a repeatability check. No end-to-end Harbor reward is implied.
+The six included recordings cover `01-01-dexmate`, `01-01-franka-mobile`, `05-07-dexmate`, `10-05-dexmate`, `27-02-dexmate` and `27-05-dexmate`. Each passed an independent native replay. The calendar task (`27-02-dexmate`) also failed in a shared simulation and needs a repeatability check. Harbor verification remains pending.
 
-```bash
-uv run --locked --no-editable robowild --split native --output-dir /tmp/robowild-native
-harbor lint /tmp/robowild-native/* --select ALL
-```
-
-The authoring command `python offline/import_native.py /path/to/completed-run` validates the original reports, requested setup, step counts, score and recording before copying any actions. Only the numeric commands and identity metadata go into the task solution.
-
-Refreshing an individual task without a new trajectory preserves any existing recording. Generate a candidate with the offline planner or supply a recording with `--trajectory`.
+Refreshing a task without a new trajectory preserves its recording. See [inventory and replay checks](offline/README.md) for the import procedure and checksum audit.
 
 ## Comparison with Original Benchmark (Parity)
 
@@ -196,7 +150,7 @@ Retain the exact task and embodiment manifest. Limit conclusions to that subset.
 
 Local parser and lint checks used Harbor 0.25.0. The separate verifier requires support for artifact transfer. Pilot results and static validation alone do not establish parity. A missing recording prevents oracle execution. Live simulation requires the host wrappers above. Before publication, confirm the destination repository and replace the empty parity array with measured results.
 
-The native harness completed a Modal L40S hold test on 2026-12-13. It returned three RGB views before and after one hold action and an expected zero reward. The planner subsequently produced a successful native replay of 95 actions and 10 settling steps. The ring stayed on the hook after release. The default all-Docker GPU verifier remains untested. The image checks out the pinned assets before running the upstream installer. The native command backend is intended for trusted local sessions. Oracle replay requires numeric action data, complete motion and an evaluated report. Live attempts follow the native finalization rules described above.
+Some recordings were planned offline using simulator poses. Only numeric commands and setup identifiers are packaged as solutions. The verifier replays them from reset using the pinned assets and the upstream evaluator. The Docker GPU path still needs an end-to-end test.
 
 ### Workspace differences before parity
 

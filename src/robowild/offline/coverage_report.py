@@ -98,7 +98,7 @@ def main():
     with args.output.open("w", newline="") as f:
         w = csv.DictWriter(
             f,
-            fieldnames="task robot scene family mode limit status steps sha256 instruction".split(),
+            fieldnames="task robot scene mode limit status steps sha256 instruction".split(),
             extrasaction="ignore",
         )
         w.writeheader()
