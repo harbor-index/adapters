@@ -1,0 +1,24 @@
+# ClawArena: reference config for the full adapted dataset (12 scenarios).
+#   Oracle:       harbor run -c src/clawarena/run_clawarena.yaml
+#   Round runner: PYTHONPATH="$PWD/src/clawarena" harbor run -c src/clawarena/run_clawarena.yaml
+#                 (with the round-runner agent block below uncommented)
+jobs_dir: jobs
+n_attempts: 1
+timeout_multiplier: 1.0
+orchestrator:
+  type: local
+  n_concurrent_trials: 4
+  quiet: false
+environment:
+  type: docker
+  # type: daytona   # needs DAYTONA_API_KEY exported in the host shell; never put it in env below
+  force_build: true
+  delete: true
+agents:
+  - name: oracle
+  # The ClawArena round runner: delivers each message as a new user turn to Claude Code,
+  # the way upstream's Claude Code engine does (see README, "Adapter Features").
+  # - import_path: clawarena_round_runner:ClaudeCodeRunner
+  #   model_name: anthropic/<dated-model-id>
+datasets:
+  - path: datasets/clawarena

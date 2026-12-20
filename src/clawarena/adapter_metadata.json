@@ -1,0 +1,36 @@
+[
+  {
+    "adapter_name": "clawarena",
+    "adapter_builders": ["Xu Han (hanxu2017@gmail.com)"],
+    "original_benchmark": [
+      {
+        "split": "full",
+        "size": 12,
+        "harness": "agent",
+        "supported_agents": [
+          "claude-code@2.1.126",
+          "openclaw@2026.3.13",
+          "nanobot@0.1.4.post6"
+        ],
+        "adaptable": true,
+        "notes": "Original 12-scenario / 337-round test set (data/clawarena) at commit 630efd8. One Harbor task per scenario. Upstream also supports picoclaw, codex, opencode, zeroclaw, ironclaw, copaw and a built-in clawarena-native harness; versions above are the pins in upstream's install guide (the claude-agent-sdk used by upstream's Claude Code engine is unpinned and bundles its own CLI)."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "full",
+        "adapted_benchmark_size": 12,
+        "parity_benchmark_size": null,
+        "parity_sampling_rate": null,
+        "registry_benchmark_size": 12,
+        "added_agents": [
+          "clawarena-round-runner@0.2"
+        ],
+        "parity_matching_agents": [],
+        "parity_unmatching_agents": [],
+        "parity_costs": null,
+        "notes": "Reward = pass rate over a scenario's scored rounds (331 of 337; 6 rounds with broken upstream checks run as upstream but are not scored, see README). The round runner wraps Harbor's claude-code agent and reproduces upstream's Claude Code engine (session per scenario type, pre-seeded session, /compact after round 25, empty system prompt). Parity plan pending confirmation with the Harbor team."
+      }
+    ]
+  }
+]
