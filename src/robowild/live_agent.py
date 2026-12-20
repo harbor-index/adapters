@@ -347,75 +347,98 @@ async def relay(env, folder, worker, spec, agent):
         await publish(env, folder, result, ".robot-reply")
 
 
+class SimulatorSetupError(RuntimeError):
+    """Simulator readiness failed before the model started."""
+
+
 class LiveRobot:
-    async def run(self, instruction, environment, context):
+    DEFAULT_SETUP_TIMEOUT_SEC = 1800
+    readiness_timeout = 1200
+
+    async def setup(self, environment):
+        await super().setup(environment=environment)
         task_dir = Path(environment.environment_dir).parent
-        spec = identity(task_dir)
-        with TemporaryDirectory() as tmp:
-            folder = Path(tmp) / "session"
-            worker = asyncio.create_task(
-                modal_command(
-                    Path(tmp) / "live.log",
-                    "record",
-                    "--out",
-                    folder,
-                    "--setup-name",
-                    task_dir.name,
-                    "--bridge",
-                )
+        self.spec = identity(task_dir)
+        self.session_dir = TemporaryDirectory()
+        tmp = self.session_dir.name
+        folder = Path(tmp) / "session"
+        worker = asyncio.create_task(
+            modal_command(
+                Path(tmp) / "live.log",
+                "record",
+                "--out",
+                folder,
+                "--setup-name",
+                task_dir.name,
+                "--bridge",
             )
-            tasks = [worker]
-            try:
-                async with asyncio.timeout(1200):
-                    await wait_file(folder / "ready", worker)
-                await checked(environment, "mkdir -p /workspace/robot")
-                for name, target in (
-                    ("API.md", "API.md"),
-                    ("description.json", "robot/description.json"),
-                    ("TASK.md", "TASK.md"),
-                ):
-                    if (folder / name).exists():
-                        await environment.upload_file(
-                            folder / name, "/workspace/" + target
-                        )
-                await environment.upload_file(
-                    ROOT / "robot_client.py", "/workspace/robot.py"
-                )
-                await publish(
-                    environment,
-                    folder,
-                    json.loads((folder / "initial-scene.json").read_text()),
-                    "scene.json",
-                )
-                agent = asyncio.create_task(
-                    super().run(instruction + PROMPT, environment, context)
-                )
-                bridge = asyncio.create_task(
-                    relay(environment, folder, worker, spec, agent)
-                )
-                tasks.extend([agent, bridge])
-                await asyncio.wait(
-                    [agent, bridge, worker], return_when=asyncio.FIRST_COMPLETED
-                )
-                if worker.done():
-                    await worker
-                if agent.done():
-                    await agent
-                await bridge
-                await agent
+        )
+        self.folder = folder
+        self.worker = worker
+        try:
+            async with asyncio.timeout(self.readiness_timeout):
+                await wait_file(folder / "ready", worker)
+            await checked(environment, "mkdir -p /workspace/robot")
+            for name, target in (
+                ("API.md", "API.md"),
+                ("description.json", "robot/description.json"),
+                ("TASK.md", "TASK.md"),
+            ):
+                if (folder / name).exists():
+                    await environment.upload_file(folder / name, "/workspace/" + target)
+            await environment.upload_file(
+                ROOT / "robot_client.py", "/workspace/robot.py"
+            )
+            await publish(
+                environment,
+                folder,
+                json.loads((folder / "initial-scene.json").read_text()),
+                "scene.json",
+            )
+        except TimeoutError as exc:
+            await self.stop_session()
+            raise SimulatorSetupError("RoboWild simulator readiness timed out") from exc
+        except BaseException:
+            await self.stop_session()
+            raise
+
+    async def stop_session(self, *tasks):
+        for task in (*tasks, self.worker):
+            task.cancel()
+        await asyncio.gather(*tasks, self.worker, return_exceptions=True)
+        self.session_dir.cleanup()
+
+    async def run(self, instruction, environment, context):
+        folder, worker, spec = self.folder, self.worker, self.spec
+        tasks = []
+        try:
+            agent = asyncio.create_task(
+                super().run(instruction + PROMPT, environment, context)
+            )
+            bridge = asyncio.create_task(
+                relay(environment, folder, worker, spec, agent)
+            )
+            tasks.extend([agent, bridge])
+            await asyncio.wait(
+                [agent, bridge, worker], return_when=asyncio.FIRST_COMPLETED
+            )
+            if worker.done():
                 await worker
-                path = folder / "trajectory.json"
-                PILOT["validate"](
-                    json.loads(path.read_text()),
-                    spec,
-                    INDEX[spec["task"]]["limit"],
-                    live=True,
-                )
-                retain(self.logs_dir.parent, folder, spec)
-            finally:
-                for task in tasks:
-                    task.cancel()
-                await asyncio.gather(*tasks, return_exceptions=True)
+            if agent.done():
+                await agent
+            await bridge
+            await agent
+            await worker
+            path = folder / "trajectory.json"
+            PILOT["validate"](
+                json.loads(path.read_text()),
+                spec,
+                INDEX[spec["task"]]["limit"],
+                live=True,
+            )
+            retain(self.logs_dir.parent, folder, spec)
+        finally:
+            await self.stop_session(*tasks)
 
 
 class LiveCodex(LiveRobot, Codex):

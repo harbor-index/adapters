@@ -190,6 +190,9 @@ class TestLive(unittest.IsolatedAsyncioTestCase):
         class Agent:
             logs_dir = self.root / "agent"
 
+            async def setup(self, environment):
+                pass
+
             async def run(self, instruction, environment, context):
                 import runpy
 
@@ -209,7 +212,9 @@ class TestLive(unittest.IsolatedAsyncioTestCase):
             patch.object(live, "modal_command", worker),
             patch.object(live, "checked", command),
         ):
-            await asyncio.wait_for(Wrapped().run("test", env, None), 8)
+            instance = Wrapped()
+            await instance.setup(env)
+            await asyncio.wait_for(instance.run("test", env, None), 8)
         self.assertEqual(calls, ["step", "done"])
         self.assertFalse((sandbox / "report.json").exists())
         self.assertFalse(hasattr(env, "artifact"))
@@ -247,6 +252,23 @@ class TestLive(unittest.IsolatedAsyncioTestCase):
             (episode / "reward.txt").write_text("0")
             with self.assertRaisesRegex(ValueError, "Inconsistent live"):
                 await verifier.verify()
+
+    async def test_setup_timeout_cancels_worker(self):
+        from types import SimpleNamespace
+
+        agent = live.LiveHold(logs_dir=self.root / "agent")
+        agent.readiness_timeout = 0.02
+
+        async def stalled(*args):
+            await asyncio.Event().wait()
+
+        with patch.object(live, "modal_command", stalled):
+            with self.assertRaises(live.SimulatorSetupError):
+                await agent.setup(
+                    SimpleNamespace(environment_dir=self.task / "environment")
+                )
+        self.assertTrue(agent.worker.cancelled())
+        self.assertFalse(agent.folder.parent.exists())
 
     async def test_failed_worker(self):
         async def crash():
