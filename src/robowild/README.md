@@ -91,7 +91,7 @@ PYTHONPATH="$PWD:$PWD/src" LITELLM_LOCAL_MODEL_COST_MAP=True "$(uv tool dir)/har
 
 ### Native Linux
 
-Start in `adapters/src/robowild`. On the Linux GPU host, activate the upstream simulator environment and set ROBOWILD_CHECKOUT as described below. Use the simulator's Python for recording and replay. Keep recordings outside Git.
+Start in `adapters/src/robowild`. On the Linux GPU host, activate the upstream simulator environment and set ROBOWILD_CHECKOUT as described below. Use the simulator's Python for recording and replay. Keep unreviewed recordings outside Git.
 
 ```bash
 export PILOT="$PWD/src/robowild/task-template/tests/pilot.py"
@@ -184,7 +184,7 @@ Retain the exact task and embodiment manifest. Limit conclusions to that subset.
 
 Local parser and lint checks used Harbor 0.25.0. The separate verifier requires support for artifact transfer. Pilot results and static validation alone do not establish parity. A missing recording prevents oracle execution. Live simulation requires the host wrappers above. Before publication, confirm the destination repository and replace the empty parity array with measured results.
 
-The native harness completed a Modal L40S hold test on 2026-12-13. It returned three RGB views before and after one hold action and an expected zero reward. The planner subsequently produced a successful native replay of 95 actions and 10 settling steps. The ring stayed on the hook after release. The default all-Docker GPU verifier remains untested. The image uses the upstream installer which downloads the full asset repository even for one task. Use matching asset revisions for recording and verification. The native command backend is intended for trusted local sessions. The verifier only consumes numeric action data. A missing trajectory, interrupted motion or incomplete evaluation is an error.
+The native harness completed a Modal L40S hold test on 2026-12-13. It returned three RGB views before and after one hold action and an expected zero reward. The planner subsequently produced a successful native replay of 95 actions and 10 settling steps. The ring stayed on the hook after release. The default all-Docker GPU verifier remains untested. The image checks out the pinned assets before running the upstream installer. The native command backend is intended for trusted local sessions. The verifier only consumes numeric action data. A missing trajectory, interrupted motion or incomplete evaluation is an error.
 
 ## Installation / Prerequisites
 
@@ -199,7 +199,7 @@ export ROBOWILD_CHECKOUT="$PWD/robowild"
 python robowild/test.py --enable_cameras
 ```
 
-The default local verifier additionally needs Docker with NVIDIA GPU support. The verifier build downloads the simulator dependencies separately.
+The default local verifier additionally needs Docker with NVIDIA GPU support. After accepting the NVIDIA license, set `OMNI_KIT_ACCEPT_EULA=YES` on the Harbor host. DockerReplay forwards that setting to the verifier. The verifier build downloads the simulator dependencies separately.
 
 ## Troubleshooting
 

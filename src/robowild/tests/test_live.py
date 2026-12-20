@@ -270,6 +270,30 @@ class TestLive(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(agent.worker.cancelled())
         self.assertFalse(agent.folder.parent.exists())
 
+    async def test_docker_replay_requires_host_acceptance(self):
+        from types import SimpleNamespace
+        from unittest.mock import AsyncMock
+
+        env = SimpleNamespace(upload_file=AsyncMock())
+        verifier = live.DockerReplay(
+            task=SimpleNamespace(task_dir=self.task),
+            trial_paths=SimpleNamespace(trial_dir=self.root),
+            environment=env,
+        )
+        path = self.root / "candidate.json"
+        with patch.dict(live.os.environ, OMNI_KIT_ACCEPT_EULA=""):
+            with self.assertRaisesRegex(RuntimeError, "license"):
+                await verifier.replay(self.root, path, self.spec)
+            env.upload_file.assert_not_awaited()
+        with (
+            patch.dict(live.os.environ, OMNI_KIT_ACCEPT_EULA="YES"),
+            patch.object(live.Verifier, "verify", new_callable=AsyncMock) as verify,
+        ):
+            await verifier.replay(self.root, path, self.spec)
+            verify.assert_awaited_once()
+            env.upload_file.assert_awaited_once_with(path, "/opt/rw/candidate.json")
+            self.assertEqual(verifier.override_env["OMNI_KIT_ACCEPT_EULA"], "YES")
+
     async def test_failed_worker(self):
         async def crash():
             raise RuntimeError("Worker failed")

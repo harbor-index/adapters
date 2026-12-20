@@ -197,6 +197,8 @@ class TrustedReplay:
 
 class DockerReplay(TrustedReplay, Verifier):
     async def replay(self, root, path, spec):
+        check_license()
+        self.override_env["OMNI_KIT_ACCEPT_EULA"] = os.environ["OMNI_KIT_ACCEPT_EULA"]
         await self.environment.upload_file(path, "/opt/rw/candidate.json")
         self._skip_tests_upload = True
         return await Verifier.verify(self)
