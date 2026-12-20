@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import shlex
 import shutil
 from hashlib import sha256
 from harbor.models.trial.config import AgentConfig
@@ -235,13 +236,6 @@ TOOLS = {
     "sensors_to_collision_world",
     "done",
 }
-PROMPT = """
-Use python3 in /workspace with 'from robot import robot'. Read API.md for tool parameters.
-The initial observation is in scene.json. Inspect the local camera paths in it.
-Use the remote tools exposed in robot.py. The upstream local SDK is unavailable.
-Pass keyword arguments. Each tool call except done consumes the native call budget.
-After taking physical actions call robot.done() and finish. Do not write a score.
-"""
 # Wait inside the sandbox to avoid a Docker round trip on every poll.
 READ = """python3 -I - <<'PY'
 from pathlib import Path
@@ -354,6 +348,7 @@ class SimulatorSetupError(RuntimeError):
 
 
 class LiveRobot:
+    backend = None  # Scripted diagnostics do not send a model prompt.
     DEFAULT_SETUP_TIMEOUT_SEC = 1800
     readiness_timeout = 1200
 
@@ -380,13 +375,36 @@ class LiveRobot:
         try:
             async with asyncio.timeout(self.readiness_timeout):
                 await wait_file(folder / "ready", worker)
+            scene = json.loads((folder / "initial-scene.json").read_text())
+            if self.backend:
+                prompts = json.loads((folder / "prompts.json").read_text())[
+                    self.backend
+                ]
+                self.developer = prompts["developer"]
+                self.attempt = prompts["attempt"]
+                self.images = [
+                    f"/workspace/initial-{i}.png" for i in range(len(scene["images"]))
+                ]
+                if (
+                    not self.images
+                    or not self.developer.strip()
+                    or not self.attempt.strip()
+                ):
+                    raise SimulatorSetupError(
+                        "Missing RoboWild prompt or initial images"
+                    )
+                for i, destination in enumerate(self.images):
+                    await environment.upload_file(
+                        folder / f"camera-{i}.png", destination
+                    )
             await checked(environment, "mkdir -p /workspace/robot")
             for name, target in (
                 ("API.md", "API.md"),
                 ("description.json", "robot/description.json"),
                 ("TASK.md", "TASK.md"),
+                ("AGENTS.md", "AGENTS.md"),
             ):
-                if (folder / name).exists():
+                if name != "description.json" or (folder / name).exists():
                     await environment.upload_file(folder / name, "/workspace/" + target)
             await environment.upload_file(
                 ROOT / "robot_client.py", "/workspace/robot.py"
@@ -394,7 +412,7 @@ class LiveRobot:
             await publish(
                 environment,
                 folder,
-                json.loads((folder / "initial-scene.json").read_text()),
+                scene,
                 "scene.json",
             )
         except TimeoutError as exc:
@@ -415,7 +433,9 @@ class LiveRobot:
         tasks = []
         try:
             agent = asyncio.create_task(
-                super().run(instruction + PROMPT, environment, context)
+                super().run(
+                    self.attempt if self.backend else instruction, environment, context
+                )
             )
             bridge = asyncio.create_task(
                 relay(environment, folder, worker, spec, agent)
@@ -444,11 +464,33 @@ class LiveRobot:
 
 
 class LiveCodex(LiveRobot, Codex):
-    pass
+    backend = "codex"
+
+    def _build_effective_config(self, openai_base_url=None):
+        config = super()._build_effective_config(openai_base_url)
+        config["developer_instructions"] = self.developer
+        return config
+
+    def build_cli_flags(self):
+        attachments = shlex.join(
+            [arg for path in self.images for arg in ("--image", path)]
+        )
+        return f"{super().build_cli_flags()} {attachments}".strip()
 
 
 class LiveClaudeCode(LiveRobot, ClaudeCode):
-    pass
+    backend = "claude"
+
+    def build_cli_flags(self):
+        # Pinned agents/claude.py uses the SDK's system_prompt, including this suffix.
+        system = self.developer.rstrip() + (
+            "\nEvery Bash command starts afresh in the workspace root, /workspace, which holds TASK.md and "
+            "robot.py; relative Read, Write and Edit paths resolve there too. The reported working directory, "
+            "scratch/, is only a writable area, so do not `cd ..` first.\n"
+        )
+        return (
+            f"{super().build_cli_flags()} --system-prompt {shlex.quote(system)}".strip()
+        )
 
 
 class Hold(NopAgent):
@@ -457,6 +499,7 @@ class Hold(NopAgent):
             environment,
             """cd /workspace && python3 - <<'PY'
 import json
+import shlex
 import shutil
 from hashlib import sha256
 from harbor.models.trial.config import AgentConfig

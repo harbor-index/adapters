@@ -22,6 +22,35 @@ if importlib.util.find_spec("harbor") is not None:
 
 
 class TestHandoff(unittest.TestCase):
+    @unittest.skipUnless(
+        importlib.util.find_spec("robowild_harness"), "Requires the upstream harness"
+    )
+    def test_native_prompts(self):
+        from manual import export_prompts
+        from robowild_harness.runtime.batch import (
+            _attempt_prompt,
+            _developer_instructions,
+        )
+
+        with tempfile.TemporaryDirectory() as tmp:
+            destination = Path(tmp) / "prompts.json"
+            with self.assertRaises(ValueError):
+                export_prompts(destination, 0)
+            export_prompts(destination, 2)
+            prompts = json.loads(destination.read_text())
+            images = (
+                Path("/workspace/initial-0.png"),
+                Path("/workspace/initial-1.png"),
+            )
+            for backend in ("codex", "claude"):
+                self.assertEqual(
+                    prompts[backend]["developer"], _developer_instructions(backend)
+                )
+                self.assertEqual(
+                    prompts[backend]["attempt"],
+                    _attempt_prompt(1, 1, images, failed=False, backend=backend),
+                )
+
     def test_large_camera_packet(self):
         from manual import send_packet, receive_packet
         from queue import Queue
@@ -118,6 +147,11 @@ class TestLive(unittest.IsolatedAsyncioTestCase):
             folder = Path(args[args.index("--out") + 1])
             folder.mkdir()
             (folder / "initial-scene.json").write_text(json.dumps(scene))
+            for name in ("TASK.md", "API.md", "AGENTS.md"):
+                (folder / name).write_text("original " + name)
+            (folder / "prompts.json").write_text(
+                json.dumps({"codex": dict(developer="native", attempt="Attempt 1/1.")})
+            )
             (folder / "camera-0.png").write_bytes(b"before")
             (folder / "depth-0.npz").write_bytes(b"depth")
             for name, value in {
@@ -196,6 +230,9 @@ class TestLive(unittest.IsolatedAsyncioTestCase):
             async def run(self, instruction, environment, context):
                 import runpy
 
+                assert instruction == "Attempt 1/1."
+                assert (sandbox / "AGENTS.md").read_text() == "original AGENTS.md"
+                assert not (sandbox / "prompts.json").exists()
                 robot = runpy.run_path(str(sandbox / "robot.py"))["robot"]
                 start = json.loads((sandbox / "scene.json").read_text())
                 assert start["images"][0]["path"] == "/workspace/camera-0.png"
@@ -203,10 +240,11 @@ class TestLive(unittest.IsolatedAsyncioTestCase):
                 response = await asyncio.to_thread(robot.step, [start["hold_action"]])
                 assert response["scene_state"]["sequence"] == 2
                 assert (sandbox / "camera-0.png").read_bytes() == b"after"
+                assert (sandbox / "initial-0.png").read_bytes() == b"before"
                 assert await asyncio.to_thread(robot.done) == {}
 
         class Wrapped(live.LiveRobot, Agent):
-            pass
+            backend = "codex"
 
         with (
             patch.object(live, "modal_command", worker),
@@ -315,6 +353,24 @@ class TestLive(unittest.IsolatedAsyncioTestCase):
             )
             self.assertIsInstance(agent, live.LiveRobot)
             self.assertEqual(agent.model_name, model)
+            agent.developer = "Robot's instructions.\nUse Python.\n"
+            agent.images = ["/workspace/initial-0.png", "/workspace/initial-1.png"]
+            import shlex
+
+            args = shlex.split(agent.build_cli_flags())
+            if agent.backend == "codex":
+                self.assertEqual(
+                    agent._build_effective_config()["developer_instructions"],
+                    agent.developer,
+                )
+                self.assertEqual(
+                    args[-4:], ["--image", agent.images[0], "--image", agent.images[1]]
+                )
+            else:
+                self.assertEqual(args[-2], "--system-prompt")
+                self.assertTrue(args[-1].startswith(agent.developer))
+                self.assertIn("scratch/", args[-1])
+                self.assertIn("/workspace", args[-1])
 
     async def test_replay_rejects_wrong_identity_before_gpu(self):
         from types import SimpleNamespace

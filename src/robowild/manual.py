@@ -7,6 +7,23 @@ import time
 from pathlib import Path
 
 
+def export_prompts(destination, camera_count):
+    """Run inside the pinned simulator environment, before starting the coding agent."""
+    from robowild_harness.runtime.batch import _attempt_prompt, _developer_instructions
+
+    if camera_count < 1:
+        raise ValueError("No initial RGB images")
+    images = tuple(Path(f"/workspace/initial-{i}.png") for i in range(camera_count))
+    prompts = {
+        backend: {
+            "developer": _developer_instructions(backend),
+            "attempt": _attempt_prompt(1, 1, images, failed=False, backend=backend),
+        }
+        for backend in ("codex", "claude")
+    }
+    Path(destination).write_text(json.dumps(prompts))
+
+
 class Session:
     def __init__(self, root):
         self.root = root

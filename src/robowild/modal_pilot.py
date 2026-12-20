@@ -258,6 +258,19 @@ def session(requests, replies, setup=None, *, eula: str):
                 raise RuntimeError("Recorder stopped during initialization")
             time.sleep(1)
         s = Session(run)
+        # The Modal entrypoint itself runs outside the harness virtualenv.
+        subprocess.run(
+            [
+                "/opt/rw/.venv/bin/python",
+                "-c",
+                "import sys; from manual import export_prompts; export_prompts(sys.argv[1], int(sys.argv[2]))",
+                str(run / "prompts.json"),
+                str(len(s.scene["images"])),
+            ],
+            cwd="/opt/rw",
+            check=True,
+            timeout=90,
+        )
 
         def send(result):
             frames = {}
@@ -269,7 +282,8 @@ def session(requests, replies, setup=None, *, eula: str):
                             raise ValueError("Camera path outside robot workspace")
                         frames[f"{prefix}-{i}{path.suffix}"] = path.read_bytes()
                 if "api" in result:
-                    for filename in ("robot/description.json", "TASK.md"):
+                    frames["prompts.json"] = (run / "prompts.json").read_bytes()
+                    for filename in ("robot/description.json", "TASK.md", "AGENTS.md"):
                         source = s.workspace / filename
                         if source.is_file():
                             frames[source.name] = source.read_bytes()
