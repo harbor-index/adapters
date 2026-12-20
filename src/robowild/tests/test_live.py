@@ -148,7 +148,7 @@ class TestLive(unittest.IsolatedAsyncioTestCase):
             return ""
 
         class Agent:
-            logs_dir = self.root
+            logs_dir = self.root / "agent"
 
             async def run(self, instruction, environment, context):
                 import runpy
@@ -172,7 +172,12 @@ class TestLive(unittest.IsolatedAsyncioTestCase):
             await asyncio.wait_for(Wrapped().run("test", env, None), 8)
         self.assertEqual(calls, ["step", "done"])
         self.assertFalse((sandbox / "report.json").exists())
-        self.assertEqual(env.artifact, dict(spec=self.spec, batches=[[[0] * 17]]))
+        self.assertFalse(hasattr(env, "artifact"))
+        episode = self.root / "robowild-episode"
+        self.assertEqual(
+            json.loads((episode / "trajectory.json").read_text()),
+            dict(spec=self.spec, batches=[[[0] * 17]]),
+        )
 
     async def test_failed_worker(self):
         async def crash():
@@ -203,12 +208,25 @@ class TestLive(unittest.IsolatedAsyncioTestCase):
             async def download_file(self, src, target):
                 target.write_text(json.dumps({"spec": {}, "batches": [[[0] * 17]]}))
 
+        config = self.root / "config.json"
+        config.write_text(
+            json.dumps(dict(trial_name=self.root.name, agent=dict(name="codex")))
+        )
         verifier = live.ModalReplay(
             task=SimpleNamespace(task_dir=self.task),
-            trial_paths=SimpleNamespace(verifier_dir=self.root / "verifier"),
+            trial_paths=SimpleNamespace(
+                trial_dir=self.root, verifier_dir=self.root / "verifier"
+            ),
             environment=FakeEnv(),
         )
         with patch.object(live, "modal_command") as launch:
+            with self.assertRaises(FileNotFoundError):
+                await verifier.verify()
+            config.write_text(json.dumps(dict(trial_name=self.root.name)))
+            (self.task / "solution/trajectory.json").write_text("{}")
+            with self.assertRaisesRegex(ValueError, "Unexpected oracle"):
+                await verifier.verify()
+            await FakeEnv().download_file("", self.task / "solution/trajectory.json")
             with self.assertRaisesRegex(ValueError, "identity"):
                 await verifier.verify()
             launch.assert_not_called()

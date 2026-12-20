@@ -2,6 +2,10 @@
 
 import asyncio
 import json
+import shutil
+from hashlib import sha256
+from harbor.models.trial.config import AgentConfig
+from harbor.verifier.verifier import Verifier
 import os
 from pathlib import Path
 import runpy
@@ -80,18 +84,65 @@ def audit_replay(run, path, spec):
     return reward
 
 
-class ModalReplay(BaseVerifier):
-    """Replay only numeric actions from the isolated artifact handoff."""
+def retain(trial, folder, spec):
+    # The trial root is never mounted in either sandbox. Publish metadata last.
+    episode = trial / "robowild-episode"
+    episode.mkdir(mode=0o700)
+    path = episode / "trajectory.json"
+    shutil.copyfile(folder / path.name, path)
+    PILOT["save"](
+        episode / "receipt.json",
+        dict(trial=trial.name, spec=spec, sha256=sha256(path.read_bytes()).hexdigest()),
+    )
+
+
+class TrustedReplay:
+    async def candidate(self, spec, root):
+        trial = self.trial_paths.trial_dir
+        config = json.loads((trial / "config.json").read_text())
+        if config["trial_name"] != trial.name:
+            raise ValueError("Wrong Harbor trial")
+        # Harbor serializes configs with defaults omitted (including oracle).
+        agent = AgentConfig.model_validate(config.get("agent", {}))
+        if agent.name == "oracle" and not agent.import_path:
+            path = root / "oracle.json"
+            await self.environment.download_file(
+                "/logs/artifacts/trajectory.json", path
+            )
+            expected = self.task.task_dir / "solution/trajectory.json"
+            if path.read_bytes() != expected.read_bytes():
+                raise ValueError("Unexpected oracle trajectory")
+            return path
+        episode = trial / "robowild-episode"
+        receipt = json.loads((episode / "receipt.json").read_text())
+        path = episode / "trajectory.json"
+        if receipt != dict(
+            trial=trial.name, spec=spec, sha256=sha256(path.read_bytes()).hexdigest()
+        ):
+            raise ValueError("Untrusted episode")
+        return path
 
     async def verify(self):
         spec = identity(self.task.task_dir)
         root = self.trial_paths.verifier_dir.resolve()
         root.mkdir(parents=True, exist_ok=True)
+        source = await self.candidate(spec, root)
+        data = json.loads(source.read_text())
         path = root / "candidate.json"
-        await self.environment.download_file("/logs/artifacts/trajectory.json", path)
-        data = json.loads(path.read_text())
         batches = PILOT["validate"](data, spec, INDEX[spec["task"]]["limit"])
         path.write_text(json.dumps(dict(spec=spec, batches=batches), allow_nan=False))
+        return await self.replay(root, path, spec)
+
+
+class DockerReplay(TrustedReplay, Verifier):
+    async def replay(self, root, path, spec):
+        await self.environment.upload_file(path, "/opt/rw/candidate.json")
+        self._skip_tests_upload = True
+        return await Verifier.verify(self)
+
+
+class ModalReplay(TrustedReplay, BaseVerifier):
+    async def replay(self, root, path, spec):
         run = root / "native"
         await modal_command(
             root / "modal.log",
@@ -293,7 +344,7 @@ class LiveRobot:
                 PILOT["validate"](
                     json.loads(path.read_text()), spec, INDEX[spec["task"]]["limit"]
                 )
-                await environment.upload_file(path, "/logs/artifacts/trajectory.json")
+                retain(self.logs_dir.parent, folder, spec)
             finally:
                 for task in tasks:
                     task.cancel()
@@ -314,6 +365,10 @@ class Hold(NopAgent):
             environment,
             """cd /workspace && python3 - <<'PY'
 import json
+import shutil
+from hashlib import sha256
+from harbor.models.trial.config import AgentConfig
+from harbor.verifier.verifier import Verifier
 from pathlib import Path
 from robot import robot
 def inspect(s):

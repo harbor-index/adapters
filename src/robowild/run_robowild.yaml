@@ -14,6 +14,8 @@ environment:
   #   ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}
   #   ANTHROPIC_BASE_URL: ${ANTHROPIC_BASE_URL}
   #   DAYTONA_API_KEY: ${DAYTONA_API_KEY}
+verifier:
+  import_path: live_agent:DockerReplay
 agents:
   - name: oracle
   # - name: claude-code

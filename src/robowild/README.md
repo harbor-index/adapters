@@ -4,6 +4,8 @@
 
 The catalog covers 239 instructions across 38 scenes. All 239 have a Dexmate setup. Another 34 instructions each support Aloha, mobile Franka and G1Dex3, for 341 setups in total. The default pilot is `01-01-dexmate`. Use `--split full` to export all 341 setups without supplying trajectories. The six bundled recordings passed independent native replay.
 
+**Required Harbor flags** — Run from this adapter directory with `export PYTHONPATH="$PWD:$PWD/src"`. Model runs require `-a live_agent:LiveCodex` or `-a live_agent:LiveClaudeCode` with a configured Modal account. Stock agents lack the robot connection. Use `--verifier live_agent:DockerReplay` for the default GPU export or `--verifier live_agent:ModalReplay` for `--modal-verifier`. Wrapper-only support still needs maintainer approval.
+
 ## What is RoboWild?
 
 [XLANG's RoboWild](https://robowild.xlang.ai/) evaluates robot use in Isaac Lab. For this task the [original evaluator](https://github.com/xlang-ai/RoboWild/blob/46ecbc348ae44e5399480493577f460fafdc24a8/source/robowild/robowild/tasks/robowild/01-01/evaluator.py) tests whether a hook passes through the keychain ring.
@@ -66,7 +68,7 @@ harbor run -p "$task" -n 1 -a oracle --verifier live_agent:ModalReplay
 harbor run -p "$task" -n 1 -a live_agent:LiveHold --disable-verification
 ```
 
-The `--modal-verifier` option replaces the GPU Docker verifier image with a clean CPU container for artifact transfer. Always pair that export with `--verifier live_agent:ModalReplay` when grading. Harbor transfers the action file to the separate container. The host validates the task, seed, mode, shape and batch count, starts the pinned simulator on Modal, and checks the resulting assignment, step count and score. The ordinary export keeps its own GPU Docker verifier.
+The `--modal-verifier` option replaces the GPU Docker verifier image with a clean CPU container for artifact transfer. Always pair that export with `--verifier live_agent:ModalReplay` when grading. Only the stock oracle may submit an artifact, which must match the packaged solution byte for byte. Live runs use the host trial directory outside all sandbox mounts. The host validates the task, seed, mode, shape and batch count, starts the pinned simulator on Modal, and checks the resulting assignment, step count and score. The ordinary export keeps its own GPU Docker verifier.
 
 For a model trial, configure the chosen installed Harbor agent's credentials on the host, then run **one** of these commands with a provider-qualified model name. Keep Modal credentials on the host.
 
@@ -79,7 +81,7 @@ A scripted Docker fixture exercised the client with saved observations. Fresh GP
 
 The wrapper starts an isolated session for the selected setup. It gives the coding agent a Python client, the public API guide, an initial observation and local camera files. The initial observation consumes a native call. The client supports scene and robot state, camera deprojection, collision-world construction, IK, motion planning, stepping and completion through the public robot interface. Camera filenames are reused. Read the latest returned scene after stepping. The local upstream SDK, meshes and editable workspace are unavailable in this client. The wrapper adds usage instructions to the prompt. These differences need evaluation before formal parity.
 
-The agent must execute at least one complete action batch and call `robot.done()`. A partial motion or a session without completion fails the trial. The recorder waits up to five minutes between commands. Only acknowledged numeric action batches and the setup identity go to `/logs/artifacts/trajectory.json`. The independent verifier determines the reward. A passing replay leaves evidence under the trial's `verifier/native/` directory. Review the trajectory before importing it with `offline/import_native.py`. Model runs never update the bundled solutions automatically.
+The agent must execute at least one complete action batch and call `robot.done()`. A partial motion or a session without completion fails the trial. The recorder waits up to five minutes between commands. The host retains actions and a receipt in the private trial directory. The independent verifier determines the reward. A passing replay leaves evidence under the trial's `verifier/native/` directory. Review the trajectory before importing it with `offline/import_native.py`. Model runs never update the bundled solutions automatically.
 
 To run the offline integration tests, use the Python environment with Harbor installed. The tests use a simulated worker and require no Modal credentials.
 
@@ -128,7 +130,7 @@ cat "$RUN/score.txt" "$RUN-replay/score.txt"
 Both values should be 1. After generation with the trajectory, run the Harbor oracle from this directory on the GPU host.
 
 ```bash
-harbor run -p ../../datasets/robowild -a oracle
+harbor run -p ../../datasets/robowild -a oracle --verifier live_agent:DockerReplay
 ```
 
 ## Usage: Create Task Directories
