@@ -439,8 +439,23 @@ def select_scenarios(
         pool = selected
 
     if limit is not None:
-        if limit < 0:
-            raise ValueError("--limit must be non-negative")
+        if limit <= 0:
+            raise ValueError("--limit must be positive")
         pool = pool[:limit]
 
     return pool
+
+
+def stage_prompt(spec: ScenarioSpec, entry: str | dict) -> str:
+    """Render only this stage. Research/3 explicitly relies on its rubric."""
+    if not isinstance(entry, dict):
+        return str(entry)
+    sections = [str(entry.get("query", "")).strip()]
+    deliverables = entry.get("deliverables")
+    if isinstance(deliverables, list):
+        deliverables = "\n".join(f"- {item}" for item in deliverables)
+    if deliverables:
+        sections.append(f"Deliverables:\n{deliverables.strip()}")
+    if spec.scenario_id == "Research/scenario3" and entry.get("rubric"):
+        sections.append(f"Rubric:\n{entry['rubric']}")
+    return "\n\n".join(filter(None, sections))

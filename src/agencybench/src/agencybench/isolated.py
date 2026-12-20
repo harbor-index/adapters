@@ -12,6 +12,14 @@ from .adapter import AgencyBenchAdapter
 from .pins import check_sources
 
 
+class AgentOutputError(RuntimeError):
+    """An evaluated turn stopped. Harbor must still grade the available files."""
+
+
+class InvalidWorkspace(AgentOutputError):
+    """The current workspace cannot be safely replayed."""
+
+
 def build_worker(spec, upstream):
     if not spec.implemented:
         raise ValueError(f"Unsupported task: {spec.task_id}")
@@ -58,6 +66,11 @@ async def run_isolated(spec, upstream, transport, attempts):
             if not line:
                 raise RuntimeError(f"Stage worker stopped without snapshots ({await proc.wait()})")
             request = json.loads(line)
+            if "checkpoint" in request:
+                await transport.upload_archive(request["checkpoint"], "/tmp/.agencybench_stages")
+                continue
+            if "invalid_workspace" in request:
+                raise InvalidWorkspace("Invalid stage workspace")
             if "stages" in request:
                 if await proc.wait():
                     raise RuntimeError("Stage worker failed")
@@ -66,6 +79,9 @@ async def run_isolated(spec, upstream, transport, attempts):
             reply = await transport.exchange(**request)
             proc.stdin.write(json.dumps(reply).encode() + b"\n")
             await proc.stdin.drain()
+    except InvalidWorkspace:
+        await transport.checked("touch /tmp/.agencybench_stages/invalid_workspace")
+        raise
     finally:
         if proc.returncode is None:
             await asyncio.to_thread(subprocess.run, ["docker", "rm", "-f", name],

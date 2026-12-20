@@ -47,7 +47,7 @@ def require_container() -> None:
     # Fail closed on accidental host invocation. Harbor provisions a fresh Docker
     # environment for replay. The sidecar starts with no network or host mounts.
     if not Path("/.dockerenv").is_file() or os.geteuid() != 0:
-        raise VerifierSecurityError("A dedicated root Docker grading container is required")
+        raise RuntimeError("A dedicated root Docker grading container is required")
 
 
 def _restricted_command(cmd, cwd=None, input_text=None, timeout=60):
@@ -56,10 +56,10 @@ def _restricted_command(cmd, cwd=None, input_text=None, timeout=60):
 
     require_container()
     if cwd is None:
-        raise VerifierSecurityError("Missing command workspace")
+        raise RuntimeError("Missing command workspace")
     root = Path(cwd).resolve(strict=True)
     if not root.is_relative_to("/tmp") or root == Path("/tmp"):
-        raise VerifierSecurityError("Backend commands require a private evalspace")
+        raise RuntimeError("Backend commands require a private evalspace")
     for parent in root.parents:
         if parent == Path("/tmp"):
             break
@@ -77,8 +77,12 @@ def _restricted_command(cmd, cwd=None, input_text=None, timeout=60):
         return proc.returncode, proc.stdout, proc.stderr
     except FileNotFoundError as exc:
         return 127, "", str(exc)
-    except subprocess.TimeoutExpired:
-        return 124, "", "Command timed out"
+    except subprocess.TimeoutExpired as exc:
+        # TimeoutExpired can contain bytes even when text=True.
+        output = exc.stdout or ""
+        if isinstance(output, bytes):
+            output = output.decode("utf-8", errors="replace")
+        return 124, output, "Command timed out"
 
 
 # The submission can produce only prediction vectors. Python's import cache,
@@ -594,7 +598,7 @@ def evaluate_code_loss_single(
     )
 
     if upstream_eval_script is None:
-        raise VerifierSecurityError("Missing pinned evaluator")
+        raise RuntimeError("Missing pinned evaluator")
     pinned_ws = upstream_eval_script.resolve().parent / "workspace"
 
     result_file = evalspace / "subtask1_result.json"
@@ -702,6 +706,30 @@ def verify_scenario(
     """Run independent verification for one scenario and return structured result."""
     require_container()
     description = json.loads(description_path.read_text(encoding="utf-8"))
+    total = int(description["subtask_count"])
+    completed = total
+    if stages_dir is not None:
+        marker = stages_dir / "active_stage"
+        if stages_dir.is_symlink() or marker.is_symlink():
+            raise VerifierSecurityError("Invalid checkpoint")
+        if marker.exists():
+            if not marker.is_file() or marker.stat().st_size > 16:
+                raise VerifierSecurityError("Invalid checkpoint")
+            active = marker.read_bytes()
+            if active not in {f"subtask{i}".encode() for i in range(1, total + 1)}:
+                raise VerifierSecurityError("Invalid stage identifier")
+            completed = int(active[7:])
+            # Completed snapshots are still replayed. Only the interrupted
+            # stage may fall back to the current workspace.
+            if any(not (stages_dir / f"subtask{i}").is_dir() for i in range(1, completed)):
+                raise VerifierSecurityError("Missing completed stage")
+            if (stages_dir / "invalid_workspace").exists():
+                completed -= 1
+            description["subtask_count"] = completed
+    def skipped(index):
+        return {"subtask": f"subtask{index}", "source_kind": "unavailable",
+                "score": 0.0, "max_score": 10.0, "passed_60pct": False}
+
     eval_mod = load_upstream_module(
         upstream_eval_script,
         runner_family=runner_family,
@@ -720,7 +748,9 @@ def verify_scenario(
         tmp_base = None
     with tempfile.TemporaryDirectory(prefix="agencybench_verify_", dir=tmp_base) as tmp:
         work_tmp = Path(tmp)
-        if runner_family == "backend_cpp_rubric":
+        if completed == 0:
+            result = {"subtasks": []}
+        elif runner_family == "backend_cpp_rubric":
             result = evaluate_backend_cpp_rubric(eval_mod, description, workspace, stages_dir, work_tmp)
         elif runner_family == "backend_java_rubric":
             result = evaluate_backend_java_rubric(eval_mod, description, workspace, stages_dir, work_tmp)
@@ -744,6 +774,9 @@ def verify_scenario(
         else:
             raise ValueError(f"Unsupported runner_family for verification: {runner_family}")
 
+    if completed < total:
+        rows = result["subtasks"] + [skipped(i) for i in range(completed + 1, total + 1)]
+        result = _aggregate_subtask_scores(rows, scale_max=10.0)
     result["runner_family"] = runner_family
     result["status"] = "ok"
     result["error_type"] = None
@@ -770,6 +803,9 @@ def main() -> None:
     args.reward_json.parent.mkdir(parents=True, exist_ok=True)
     args.report_json.parent.mkdir(parents=True, exist_ok=True)
 
+    # A previous run's reward must never survive an infrastructure failure.
+    args.reward_txt.unlink(missing_ok=True)
+    args.reward_json.unlink(missing_ok=True)
     stages_dir = args.stages_dir if args.stages_dir and args.stages_dir.is_dir() else None
     try:
         result = verify_scenario(
@@ -800,8 +836,10 @@ def main() -> None:
         args.reward_json.write_text(json.dumps({"reward": 0.0}, indent=2) + "\n", encoding="utf-8")
         args.report_json.write_text(json.dumps(err_payload, indent=2) + "\n", encoding="utf-8")
         print(f"[VERIFIER][SECURITY_ERROR] {exc}", file=sys.stderr)
-        sys.exit(2)
+        return
     except Exception as exc:
+        args.reward_txt.unlink(missing_ok=True)
+        args.reward_json.unlink(missing_ok=True)
         err_payload = {
             "status": "error",
             "error_type": "verifier_crash",

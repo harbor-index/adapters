@@ -34,14 +34,6 @@ if (PROJECT_ROOT / "tmp_work").is_dir():
     os.environ["TMPDIR"] = str(PROJECT_ROOT / "tmp_work")
     os.environ["AGENCYBENCH_TMPDIR"] = str(PROJECT_ROOT / "tmp_work")
 
-UPSTREAM_ROOT = Path(
-    os.environ.get(
-        "AGENCYBENCH_UPSTREAM_ROOT",
-        str(PROJECT_ROOT / "upstream/AgencyBench"),
-    )
-)
-
-
 # --------------------------------------------------------------------------- #
 # 1. Catalog, deterministic IDs, and idempotent generation
 # --------------------------------------------------------------------------- #
@@ -55,11 +47,11 @@ def test_catalog_counts_match_v2_spec() -> None:
     assert len(PILOT_TASK_IDS) == 3
 
 
-def test_deterministic_clean_generation_twice(tmp_path: Path) -> None:
+def test_deterministic_clean_generation_twice(upstream_root, tmp_path: Path) -> None:
     out1 = tmp_path / "gen1"
     out2 = tmp_path / "gen2"
-    a1 = AgencyBenchAdapter(out1, split="pilot", upstream_dir=UPSTREAM_ROOT, overwrite=True)
-    a2 = AgencyBenchAdapter(out2, split="pilot", upstream_dir=UPSTREAM_ROOT, overwrite=True)
+    a1 = AgencyBenchAdapter(out1, split="pilot", upstream_dir=upstream_root, overwrite=True)
+    a2 = AgencyBenchAdapter(out2, split="pilot", upstream_dir=upstream_root, overwrite=True)
     p1 = a1.run()
     p2 = a2.run()
     assert [p.name for p in p1] == list(PILOT_TASK_IDS)
@@ -82,9 +74,9 @@ def test_task_flags_limit_and_task_ids(tmp_path: Path) -> None:
 # --------------------------------------------------------------------------- #
 
 
-def test_prompt_visibility_and_isolation(tmp_path: Path) -> None:
+def test_prompt_visibility_and_isolation(upstream_root, tmp_path: Path) -> None:
     out = tmp_path / "gen"
-    AgencyBenchAdapter(out, split="pilot", upstream_dir=UPSTREAM_ROOT, overwrite=True).run()
+    AgencyBenchAdapter(out, split="pilot", upstream_dir=upstream_root, overwrite=True).run()
 
     for tid in PILOT_TASK_IDS:
         tdir = out / tid
@@ -172,12 +164,12 @@ def _run_solve_sh(task_dir: Path, workspace: Path, stages_dir: Path) -> None:
 
 
 @docker_only
-def test_backend_s1_oracle_nop_spoof_and_native_equivalence(tmp_path: Path) -> None:
+def test_backend_s1_oracle_nop_spoof_and_native_equivalence(upstream_root, tmp_path: Path) -> None:
     gen = tmp_path / "gen"
     AgencyBenchAdapter(
         gen,
         task_ids=["agencybench-backend-scenario-01"],
-        upstream_dir=UPSTREAM_ROOT,
+        upstream_dir=upstream_root,
         overwrite=True,
     ).run()
     tdir = gen / "agencybench-backend-scenario-01"
@@ -255,12 +247,12 @@ def test_backend_s1_oracle_nop_spoof_and_native_equivalence(tmp_path: Path) -> N
 
 
 @docker_only
-def test_code_s1_oracle_nop_partial_and_native_equivalence(tmp_path: Path) -> None:
+def test_code_s1_oracle_nop_partial_and_native_equivalence(upstream_root, tmp_path: Path) -> None:
     gen = tmp_path / "gen"
     AgencyBenchAdapter(
         gen,
         task_ids=["agencybench-code-scenario-01"],
-        upstream_dir=UPSTREAM_ROOT,
+        upstream_dir=upstream_root,
         overwrite=True,
     ).run()
     tdir = gen / "agencybench-code-scenario-01"
@@ -334,12 +326,12 @@ def test_code_s1_oracle_nop_partial_and_native_equivalence(tmp_path: Path) -> No
 
 
 @docker_only
-def test_mcp_s2_oracle_nop_partial_halt_and_controller(tmp_path: Path) -> None:
+def test_mcp_s2_oracle_nop_partial_halt_and_controller(upstream_root, tmp_path: Path) -> None:
     gen = tmp_path / "gen"
     AgencyBenchAdapter(
         gen,
         task_ids=["agencybench-mcp-scenario-02"],
-        upstream_dir=UPSTREAM_ROOT,
+        upstream_dir=upstream_root,
         overwrite=True,
     ).run()
     tdir = gen / "agencybench-mcp-scenario-02"
@@ -401,7 +393,7 @@ def test_mcp_s2_oracle_nop_partial_halt_and_controller(tmp_path: Path) -> None:
     spec = SCENARIO_BY_TASK_ID["agencybench-mcp-scenario-02"]
     ctrl = ScenarioController(
         spec=spec,
-        upstream_scenario_dir=UPSTREAM_ROOT / spec.upstream_rel_path,
+        upstream_scenario_dir=upstream_root / spec.upstream_rel_path,
         run_root=tmp_path / "ctrl_mcp",
         max_attempts=2,
     )
@@ -428,7 +420,7 @@ def test_mcp_s2_oracle_nop_partial_halt_and_controller(tmp_path: Path) -> None:
 
 
 @docker_only
-def test_backend_controller_preserves_cache_first_quirk(tmp_path: Path) -> None:
+def test_backend_controller_preserves_cache_first_quirk(upstream_root, tmp_path: Path) -> None:
     """Verify Backend/scenario1 preserves exact upstream cache_workspace retention quirk."""
     spec = SCENARIO_BY_TASK_ID["agencybench-backend-scenario-01"]
 
@@ -445,7 +437,7 @@ def test_backend_controller_preserves_cache_first_quirk(tmp_path: Path) -> None:
 
     ctrl = ScenarioController(
         spec=spec,
-        upstream_scenario_dir=UPSTREAM_ROOT / spec.upstream_rel_path,
+        upstream_scenario_dir=upstream_root / spec.upstream_rel_path,
         run_root=tmp_path / "ctrl_backend_quirk",
         max_attempts=2,
     )
@@ -455,10 +447,10 @@ def test_backend_controller_preserves_cache_first_quirk(tmp_path: Path) -> None:
 
 
 
-def test_all_9_implemented_scenarios_generation_and_no_rubric_leakage(tmp_path: Path) -> None:
+def test_all_9_implemented_scenarios_generation_and_no_rubric_leakage(upstream_root, tmp_path: Path) -> None:
     """Verify all 9 deterministic scenarios (37 subtasks across 4 categories) generate cleanly and never leak rubrics."""
     out = tmp_path / "gen_implemented"
-    paths = AgencyBenchAdapter(out, split="implemented", upstream_dir=UPSTREAM_ROOT, overwrite=True).run()
+    paths = AgencyBenchAdapter(out, split="implemented", upstream_dir=upstream_root, overwrite=True).run()
     assert len(paths) == 9
     specs = select_scenarios(split="implemented")
     assert sum(s.subtask_count for s in specs) == 37
@@ -471,14 +463,14 @@ def test_all_9_implemented_scenarios_generation_and_no_rubric_leakage(tmp_path: 
 
 
 @docker_only
-def test_code_loss_single_anti_spoofing_and_oracle(tmp_path: Path) -> None:
+def test_code_loss_single_anti_spoofing_and_oracle(upstream_root, tmp_path: Path) -> None:
     """Verify Code/scenario6 & 07 oracle scores 1.0, NOP scores 0.0, and spoofing subtask1_result.json without modifying equation.py scores 0.0."""
     out = tmp_path / "gen"
     AgencyBenchAdapter(
         out,
         split="implemented",
         task_ids=["agencybench-code-scenario-06", "agencybench-code-scenario-07"],
-        upstream_dir=UPSTREAM_ROOT,
+        upstream_dir=upstream_root,
         overwrite=True,
     ).run()
 
@@ -521,7 +513,7 @@ def test_code_loss_single_anti_spoofing_and_oracle(tmp_path: Path) -> None:
 
 
 @docker_only
-def test_phase2_backend_and_research_oracles_and_nops(tmp_path: Path) -> None:
+def test_phase2_backend_and_research_oracles_and_nops(upstream_root, tmp_path: Path) -> None:
     """Verify Backend/scenario2, Backend/scenario3, Research/scenario2, Research/scenario3 Oracles (1.0) and NOPs (0.0)."""
     target_ids = [
         "agencybench-backend-scenario-02",
@@ -534,7 +526,7 @@ def test_phase2_backend_and_research_oracles_and_nops(tmp_path: Path) -> None:
         out,
         split="implemented",
         task_ids=target_ids,
-        upstream_dir=UPSTREAM_ROOT,
+        upstream_dir=upstream_root,
         overwrite=True,
     ).run()
 
@@ -575,9 +567,9 @@ def test_phase2_backend_and_research_oracles_and_nops(tmp_path: Path) -> None:
 # --------------------------------------------------------------------------- #
 
 
-def test_generated_test_sh_passes_report_json(tmp_path: Path) -> None:
+def test_generated_test_sh_passes_report_json(upstream_root, tmp_path: Path) -> None:
     out = tmp_path / "gen_test_sh"
-    AgencyBenchAdapter(out, split="pilot", upstream_dir=UPSTREAM_ROOT, overwrite=True).run()
+    AgencyBenchAdapter(out, split="pilot", upstream_dir=upstream_root, overwrite=True).run()
     for tid in PILOT_TASK_IDS:
         script = (out / tid / "tests/test.sh").read_text(encoding="utf-8")
         assert "--report-json /logs/verifier/agencybench_report.json" in script

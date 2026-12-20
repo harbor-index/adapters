@@ -26,7 +26,7 @@ AgencyBench V2 evaluates autonomous agents on long-horizon, multi-stage real-wor
   - `agencybench-mcp-scenario-02` (`mcp_filesystem`, 5 subtasks, progressive filesystem reorganization)
   - `agencybench-research-scenario-02` (`research_rubric`, 5 subtasks, multi-hop NBA historical & trade fact verification)
   - `agencybench-research-scenario-03` (`research_rubric`, 5 subtasks, cross-sector corporate executive & strategic M&A research)
-- **Stage grading.** The host relays the current prompt and workspace archives between the agent container and a disposable Docker worker. Only the worker runs the stage controller. It gets no bind mounts, network, Docker socket or model credentials. A failed launch or incomplete handoff invalidates the trial.
+- **Stage grading.** The host relays the current prompt and workspace archives between the agent container and a disposable Docker worker. Only the worker runs the stage controller. It gets no bind mounts, network, Docker socket or model credentials. Missing runtime dependencies, invalid provider configuration and grading infrastructure failures invalidate the trial. After an evaluated turn starts, a nonzero agent exit preserves its workspace for replay.
 - **Stage selection.** Research/2–3 and Code/6–7 preserve an independent workspace for each attempt. The earliest attempt with the highest score supplies the snapshot. In-place tasks keep their working directory for subsequent edits.
 - **Final replay.** Harbor transfers `/workspace` and `/tmp/.agencybench_stages` as submissions into a separate, offline verifier. Generation checks upstream scoring files against the hashes in `pins.py`. The verifier uses the evaluator and data in `/tests/upstream` and recomputes the reward. Backend commands and equation predictions run as an unprivileged user.
 
@@ -36,7 +36,7 @@ AgencyBench V2 evaluates autonomous agents on long-horizon, multi-stage real-wor
 agencybench/
 └── agencybench-backend-scenario-01/
     ├── task.toml
-    ├── instruction.md                 # Stage 1 prompt only (future stages & rubrics hidden)
+    ├── instruction.md                 # Current stage only, including Research/3 criteria
     ├── environment/
     │   ├── Dockerfile
     │   └── [initial workspace assets] # source/, workspace/, or desktop/ when applicable
@@ -102,13 +102,13 @@ Supported CLI flags:
 - `--output-dir <path>`: Target directory outside adapter source tree.
 - `--split {pilot,parity,implemented,all}`: Scenario split selection (default: `implemented`, 9 scenarios / 37 subtasks).
 - `--task-ids <id ...>`: Generate specific Harbor task IDs or upstream scenario IDs.
-- `--limit <N>`: Cap number of generated tasks.
+- `--limit <N>`: Cap the number of generated tasks with a positive integer.
 - `--overwrite`: Replace existing task directories.
 - `--upstream-dir <path>`: Use an existing local `GAIR-NLP/AgencyBench` checkout.
 
 ## Comparison with Original Benchmark (Parity)
 
-**Completed paired SII runs: 0.** The proposed parity split contains Backend/1, Backend/2, Code/1, Code/6, MCP/2 and Research/2 (26 stages). Code/4 appeared in an earlier proposal. Its offline rubric is outside this nine-task adapter and the parity split.
+**Completed formal paired SII runs for this nine-task adapter: 0.** The proposed parity split contains Backend/1, Backend/2, Code/1, Code/6, MCP/2 and Research/2 (26 stages). Code/4 appeared in an earlier proposal. Its offline rubric is outside this nine-task adapter and the parity split.
 
 | Agent | Model | Metric | Number of Runs | Dataset Size | Original Performance | Harbor Performance |
 |---|---|---|---:|---|---|---|
@@ -130,7 +130,7 @@ harbor run -p ./paired/agencybench-backend-scenario-01 --env docker \
 
 - **Implemented Deterministic Scope (9 Scenarios / 37 Subtasks):** Covers 100% of `Backend` (`scenario1..3`, 15/15 subtasks), 3 deterministic `Code` scenarios (`scenario1,6,7`, 7 subtasks), `MCP/scenario2` (5 subtasks), and 2 deterministic `Research` scenarios (`scenario2,3`, 10 subtasks). The other 23 scenarios are cataloged but unimplemented.
 - **Runtime pins.** Numeric images use upstream NumPy 2.4.0 and pandas 2.3.3. NumPy 2.4.0 is yanked and explicitly pinned for reproducibility. SciPy 1.16.3 and PyArrow 18.1.0 are adapter additions. The optional SII image uses Node 22.14.0, CLI 0.0.74 and SDK 0.1.5. Codex 0.77.0 and Claude Code 2.0.76 are optional. Live model calls remain unverified. OS packages and transitive dependencies may differ from upstream.
-- **Prompt and execution differences.** Backend and Research use the upstream notices and feedback, including the Research/2 previous-feedback heading. MCP/2 and Code/6–7 use upstream prompt builders with absolute container paths. Code/6–7 retries use measured feedback. SII session history persists between turns for the six proposed scenarios. The custom controller currently requires local Linux Docker containers.
+- **Prompt and execution differences.** Backend and Research use the upstream notices and feedback, including the Research/2 previous-feedback heading. MCP/2 and Code/6–7 use upstream prompt builders with absolute container paths. Code/6–7 retries use measured feedback. All nine scenarios carry the SII session ID, environment context and conversation history across turns and retries within a trial. The custom controller currently requires local Linux Docker containers.
 - **Paper-vs-Code Divergences & Upstream Quirks Preserved / Hardened:**
   - `Backend/scenario1..2/eval_task.py` break early on `score == 10` and retain attempt 1 in `cache_workspace` unless a later attempt scores 10, whereas `Code/scenario1/eval_task.py` breaks at `score >= 9.9` and forwards `max(attempts, key=score)`.
   - `Backend/scenario2/eval_task.py` (`CommandRunner.compile_java` L512) filters `not any(part.startswith(".") for part in path.parts)` on the full absolute path rather than the path relative to `evalspace`; `run_verifier.py` therefore places its temporary evaluation directory under `/tmp` so host `TMPDIR` values containing dot-directories (e.g. `~/.cache/tmp`) never mask Java sources.
@@ -142,6 +142,22 @@ harbor run -p ./paired/agencybench-backend-scenario-01 --env docker \
   - Upstream ships zero verified reference solutions (`claude/meta_eval.json` contains partial evaluation runs only); stage-by-stage oracle solutions in `solution/solve.sh` were authored and independently verified (`reward = 1.000` on all 9 scenarios).
 - **Known Limitations:** `parity_experiment.json` is intentionally empty (`[]`) until Stage D approval and matched Stage E runs complete.
 
+### Research prompts and scoring
+
+Research/3 asks the agent to identify companies using the criteria in each stage's rubric. As in the pinned runner, each prompt includes the current rubric, which names expected answers. Interpret this scenario as upstream protocol reproduction. It is outside the proposed parity split. Research/2 keeps its answer rubric private. Both runners receive list deliverables as separate lines.
+
+Before each stage, the Docker worker publishes the completed snapshots and an active-stage marker. On interruption, the verifier replays completed snapshots, grades the active workspace when available and assigns zero to unreached stages using the original denominator. The transfer omits the top-level virtual environment and Python cache. Invalid or oversized workspaces lose credit for the current stage. Backend timeouts retain partial standard output. Invalid submissions produce zero with exit status 0. Infrastructure failures produce a nonzero exit with no reward files. Docker remains mandatory.
+
+### SII configuration
+
+Pass credentials through the job environment. Keep them out of task directories and command lines. Set one matched key and URL pair using `SII_AGENT_API_KEY` with `SII_AGENT_API_BASE_URL`, `SII_OPENAI_API_KEY` with `SII_OPENAI_BASE_URL`, or `OPENAI_API_KEY` with `OPENAI_BASE_URL`. Explicit agent settings take precedence over inherited variables. Harbor's `-m` selects the model.
+
+Code/6, Code/7 and MCP/2 default to `USE_OPENAI_WITH_SII_TOOLS` and require `SII_USERNAME` and `SII_PASSWORD`. Other scenarios default to `USE_OPENAI`. The adapter uses the pinned task configuration's helpful-assistant prompt and 1,000 turns. It applies a 180,000 ms bridge timeout across all nine, including the three tool scenarios whose Python builders leave this field to the SDK. Override with `SII_AUTH_TYPE`, `SII_SYSTEM_PROMPT`, `SII_MAX_TURNS` and `BRIDGE_TIMEOUT_MS`. The SDK checks configuration before the first turn. This check cannot confirm live provider access.
+
+### Offline tests
+
+From `src/agencybench`, run `uv run pytest -q -rs`. Core tests use synthetic inputs. Integration tests skip when the pinned sources are unavailable. To include them, set `AGENCYBENCH_UPSTREAM_ROOT` to the root of the checkout named above, or put it at `../upstream/AgencyBench` relative to the adapters repository. The fixture verifies scoring inputs without downloading anything. Harbor policy tests additionally need Harbor 0.27.0. Native execution tests require a dedicated Docker grading container.
+
 ## Installation / Prerequisites
 
 - Python 3.11+ and `uv`
@@ -151,7 +167,7 @@ harbor run -p ./paired/agencybench-backend-scenario-01 --env docker \
 ## Troubleshooting
 
 - **Missing upstream checkout:** Pass `--upstream-dir /path/to/AgencyBench` or set `AGENCYBENCH_UPSTREAM_ROOT`.
-- **Verifier security error:** If an agent creates symlinks escaping `/workspace`, the verifier fails closed with `security_violation` and reward `0.0`.
+- **Invalid submissions.** The verifier rejects unsafe inputs and reports a zero reward. Environment failures do not create reward files.
 - **Stage snapshots missing:** When running `nop` or a single-turn agent without `AgencyBenchAgent`, the verifier evaluates `/workspace` directly without faking intermediate stages.
 
 ## Citation

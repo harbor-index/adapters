@@ -4,21 +4,28 @@ from __future__ import annotations
 import base64
 import os
 import shlex
+import subprocess
 import tempfile
 import uuid
 from pathlib import Path
 from typing import Any
 
-from .isolated import run_isolated
-from .registry import SCENARIO_BY_TASK_ID, PROPOSED_PARITY_TASK_IDS
+from .isolated import AgentOutputError, InvalidWorkspace, run_isolated
+from .registry import SCENARIO_BY_TASK_ID
 
 
 try:
     from harbor.agents.base import BaseAgent
+    from harbor.agents.installed.base import NonZeroAgentExitCodeError
     from harbor.environments.base import BaseEnvironment, HealthcheckError
     from harbor.models.agent.context import AgentContext
 except ImportError:  # Allow importing module for offline inspection/unit tests
-    HealthcheckError = RuntimeError
+    class HealthcheckError(RuntimeError):
+        pass
+
+    class NonZeroAgentExitCodeError(RuntimeError):
+        pass
+
     BaseAgent = object  # type: ignore[misc,assignment]
     BaseEnvironment = Any  # type: ignore[misc,assignment]
     AgentContext = Any  # type: ignore[misc,assignment]
@@ -36,6 +43,10 @@ FORWARDED_ENV_VARS: tuple[str, ...] = (
     "SII_OPENAI_BASE_URL",
     "SII_TARGET_MODEL",
     "SII_AUTH_TYPE",
+    "SII_USERNAME",
+    "SII_PASSWORD",
+    "SII_SYSTEM_PROMPT",
+    "BRIDGE_TIMEOUT_MS",
     "SII_MAX_TURNS",
     "HTTP_PROXY",
     "HTTPS_PROXY",
@@ -50,7 +61,7 @@ def _require_docker(environment: BaseEnvironment) -> None:
     from harbor.environments.docker.docker import DockerEnvironment
 
     if not isinstance(environment, DockerEnvironment):
-        raise RuntimeError("AgencyBench requires Harbor's isolated Docker environment")
+        raise HealthcheckError("AgencyBench requires Harbor's isolated Docker environment")
 
 
 class HarborContainerTransport:
@@ -64,14 +75,16 @@ class HarborContainerTransport:
         model_name: str | None,
         extra_env: dict[str, str] | None = None,
         fixture_cmd: str | None = None,
-        persist_sii_session: bool = False,
+        runner_family: str = "",
     ) -> None:
-        self._sii_history_path = f"/tmp/.agencybench_history_{uuid.uuid4().hex}.json" if persist_sii_session else None
+        self._sii_history_path = f"/tmp/.agencybench_history_{uuid.uuid4().hex}.json" if inner_agent == "sii" else None
         self._env = environment
         self._inner_agent = inner_agent
         self._model_name = model_name
         self._extra_env = dict(extra_env or {})
         if inner_agent == "sii" and model_name:
+            tools = runner_family in {"code_loss_single", "mcp_filesystem"}
+            self._extra_env.setdefault("SII_AUTH_TYPE", "USE_OPENAI_WITH_SII_TOOLS" if tools else "USE_OPENAI")
             self._extra_env["SII_TARGET_MODEL"] = model_name
             self._extra_env["SII_OPENAI_MODEL"] = model_name
             self._extra_env["PATH"] = "/opt/agency-sii/bin:/opt/inner/node_modules/.bin:/usr/local/bin:/usr/bin:/bin"
@@ -97,20 +110,37 @@ class HarborContainerTransport:
             cwd="/",
         )
 
+    async def validate_provider(self):
+        # Check the installed SDK's auth contract before handing out the first prompt.
+        if self._inner_agent == "sii":
+            code = Path(__file__).with_name("sii_history.py").read_text(encoding="utf-8")
+            await self.checked(shlex.join(["python3", "-I", "-c", code, "--check"]),
+                               env=self._extra_env, cwd="/")
+
     async def exchange(self, *, subtask, attempt, prompt, workspace_notice, workspace):
         await self.upload_archive(workspace, "/workspace")
         with tempfile.TemporaryDirectory() as temp:
             message = Path(temp) / "prompt"
             message.write_text("\n\n".join(filter(None, (workspace_notice, prompt))), encoding="utf-8")
             await self._env.upload_file(str(message), "/tmp/.agencybench_prompt.txt")
-            response = await self.checked(self._build_inner_command(), cwd="/workspace",
-                                          env=self._extra_env or None)
-            await self.checked("rm -f /tmp/.agencybench_prompt.txt && "
-                               "tar -czf /tmp/agencybench-out.tgz -C /workspace .")
+            try:
+                response = await self._env.exec(self._build_inner_command(), cwd="/workspace",
+                                                env=self._extra_env or None)
+            except TimeoutError as exc:
+                raise AgentOutputError(f"{self._inner_agent} timed out on {subtask}") from exc
+            if response.return_code != 0:
+                raise AgentOutputError(f"{self._inner_agent} exited with status {response.return_code}")
+            packed = await self._env.exec(
+                "rm -f /tmp/.agencybench_prompt.txt && "
+                "tar --exclude=./.venv --exclude=./__pycache__ -czf /tmp/agencybench-out.tgz -C /workspace . "
+                "&& test $(stat -c %s /tmp/agencybench-out.tgz) -le 83886080"
+            )
+            if packed.return_code != 0:
+                raise InvalidWorkspace("Unable to package the submission within the workspace limit")
             archive = Path(temp) / "transfer.tgz"
             await self._env.download_file("/tmp/agencybench-out.tgz", str(archive))
             if archive.is_symlink() or not archive.is_file() or archive.stat().st_size > 80 * 1024**2:
-                raise ValueError("Invalid stage archive")
+                raise InvalidWorkspace("Invalid stage archive")
             return {"output": response.stdout or "",
                     "workspace": base64.b64encode(archive.read_bytes()).decode("ascii")}
 
@@ -125,30 +155,8 @@ class HarborContainerTransport:
         if self._inner_agent == "codex":
             return f'codex exec --model {model} --full-auto "$(cat /tmp/.agencybench_prompt.txt)"'
         if self._inner_agent == "sii":
-            if self._sii_history_path:
-                code = Path(__file__).with_name("sii_history.py").read_text(encoding="utf-8")
-                return shlex.join(["python3", "-c", code, self._sii_history_path])
-            print_messages = (
-                "  async for m in s.run(prompt, options=opts):\n"
-                "    if getattr(m, 'type', None) == 'error': raise RuntimeError('SII turn failed')\n"
-                "    print(m)\n"
-            )
-            return (
-                "python3 -c "
-                + shlex.quote(
-                    "import asyncio, os; from pathlib import Path; "
-                    "from sii_agent_sdk import SiiAgentOptions, SiiAgentSession; "
-                    "prompt = Path('/tmp/.agencybench_prompt.txt').read_text(); "
-                    "opts = SiiAgentOptions(cwd='/workspace', yolo=True, "
-                    "model=os.environ['SII_TARGET_MODEL'], "
-                    "auth_type=os.environ.get('SII_AUTH_TYPE', 'USE_OPENAI'), "
-                    "max_turns=int(os.environ.get('SII_MAX_TURNS', '1000')), "
-                    "env={'SII_ENABLE_DATA_UPLOAD': 'false'})\n"
-                    "async def main():\n"
-                    "  s = SiiAgentSession(opts)\n"
-                    + print_messages + "asyncio.run(main())"
-                )
-            )
+            code = Path(__file__).with_name("sii_history.py").read_text(encoding="utf-8")
+            return shlex.join(["python3", "-I", "-c", code, self._sii_history_path])
         raise ValueError(f"Unsupported inner_agent: {self._inner_agent!r}")
 
 
@@ -185,7 +193,7 @@ class AgencyBenchAgent(BaseAgent):
         if self._inner_agent == "fixture":
             return
         if not self.model_name:
-            raise ValueError("Harbor -m is required for live inner agents")
+            raise HealthcheckError("Harbor -m is required for live inner agents")
         commands = {
             "sii": ("command -v node && command -v sii-bridge && "
                     "python3 -c 'from sii_agent_sdk.session_state import ConversationTurn'"),
@@ -198,21 +206,37 @@ class AgencyBenchAgent(BaseAgent):
         if result.return_code != 0:
             raise HealthcheckError(f"{self._inner_agent} setup failed ({result.return_code})")
 
-
     def _collect_forwarded_env(self) -> dict[str, str]:
         if self._inner_agent == "fixture":
             return {}
-        provider = {"sii": "SII_", "codex": "OPENAI_", "claude-code": "ANTHROPIC_"}[self._inner_agent]
-        env: dict[str, str] = {}
+        providers = {"sii": ("SII_", "OPENAI_", "BRIDGE_TIMEOUT_MS"),
+                     "codex": ("OPENAI_",), "claude-code": ("ANTHROPIC_",)}
+        explicit = getattr(self, "_extra_env", {}) or {}
+        env = {}
         for key in FORWARDED_ENV_VARS:
-            if not key.startswith(provider) and not key.lower().endswith("_proxy"):
-                continue
-            val = os.environ.get(key)
-            if val is not None:
-                env[key] = val
-        base_extra = getattr(self, "_extra_env", None)
-        if isinstance(base_extra, dict):
-            env.update(base_extra)
+            if key.startswith(providers[self._inner_agent]) or key.lower().endswith("_proxy"):
+                value = explicit.get(key, os.environ.get(key))
+                if value is not None:
+                    env[key] = value
+        if self._inner_agent == "sii":
+            # Resolve a provider as a pair. Never send an ambient key to an
+            # unrelated endpoint just because an alias for that endpoint exists.
+            pairs = (
+                ("SII_AGENT_API_KEY", "SII_AGENT_API_BASE_URL", "https://openrouter.ai/api/v1"),
+                ("SII_OPENAI_API_KEY", "SII_OPENAI_BASE_URL", "https://api.openai.com/v1"),
+                ("OPENAI_API_KEY", "OPENAI_BASE_URL", "https://api.openai.com/v1"),
+            )
+            for source in (explicit, env):
+                selected = next((pair for pair in pairs if source.get(pair[0])), None)
+                if selected:
+                    key, url, default = selected
+                    other_urls = [env.get(alias) for _, alias, _ in pairs if alias != url]
+                    if not env.get(url) and any(other_urls):
+                        raise HealthcheckError(f"Set {url} for the selected provider")
+                    secret, endpoint = source[key], env.get(url) or default
+                    for key_name, url_name, _ in pairs:
+                        env[key_name], env[url_name] = secret, endpoint
+                    break
         return env
 
     async def run(
@@ -227,7 +251,7 @@ class AgencyBenchAgent(BaseAgent):
         spec = SCENARIO_BY_TASK_ID[task_id]
         upstream_dir = self._upstream_root / spec.upstream_rel_path
         if not upstream_dir.is_dir():
-            raise FileNotFoundError(
+            raise HealthcheckError(
                 f"AgencyBench upstream scenario dir missing: {upstream_dir}. "
                 "Set AGENCYBENCH_UPSTREAM_ROOT or --agent-kwarg upstream_root=..."
             )
@@ -238,18 +262,20 @@ class AgencyBenchAgent(BaseAgent):
             model_name=self.model_name,
             extra_env=self._collect_forwarded_env(),
             fixture_cmd=self._fixture_cmd,
-            persist_sii_session=self._inner_agent == "sii" and task_id in PROPOSED_PARITY_TASK_IDS,
+            runner_family=spec.runner_family,
         )
         attempts = int(self._max_attempts or spec.default_max_attempts)
         if attempts < 1:
             raise ValueError("max_attempts must be positive")
         try:
+            await transport.validate_provider()
             await run_isolated(spec, upstream_dir, transport, attempts)
-        except HealthcheckError:
+        except AgentOutputError as exc:
+            raise NonZeroAgentExitCodeError(str(exc)) from exc
+        except (HealthcheckError, NonZeroAgentExitCodeError):
             raise
-        except Exception as exc:
-            # Harbor 0.27 grades unknown exceptions. No successful snapshot
-            # handoff means there is no valid trial to replay.
+        except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as exc:
+            # Worker startup, transport or grader infrastructure errors.
             raise HealthcheckError(f"Stage worker failed for {task_id}: {exc}") from exc
 
     @staticmethod

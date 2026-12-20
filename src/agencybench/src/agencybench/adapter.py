@@ -18,6 +18,7 @@ from .registry import (
     UPSTREAM_REPO_URL,
     ScenarioSpec,
     select_scenarios,
+    stage_prompt,
 )
 from .sandbox_io import safe_copy_full
 
@@ -271,15 +272,7 @@ RUN command -v sii-bridge && python3 -c 'from sii_agent_sdk.session_state import
 
     @staticmethod
     def _render_instruction_md(spec: ScenarioSpec, description: dict) -> str:
-        sub1 = description.get("subtask1", "")
-        if isinstance(sub1, dict):
-            parts = []
-            for key in ("query", "deliverables"):
-                if sub1.get(key):
-                    parts.append(f"{key.capitalize()}:\n{sub1[key]}")
-            sub1_text = "\n\n".join(parts)
-        else:
-            sub1_text = str(sub1)
+        sub1_text = stage_prompt(spec, description.get("subtask1", ""))
 
         if spec.runner_family == "backend_cpp_rubric":
             notice = (

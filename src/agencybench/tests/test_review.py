@@ -1,7 +1,6 @@
 """Normal fixtures and mocked boundaries. No submission execution in this suite."""
 import ast
 import asyncio
-import os
 from pathlib import Path
 import shlex
 import tomllib
@@ -13,9 +12,6 @@ from agencybench import agent, controller, isolated, verifier
 from agencybench.adapter import AgencyBenchAdapter
 from agencybench.registry import SCENARIO_BY_UPSTREAM_ID, select_scenarios
 
-ROOT = Path(os.environ.get(
-    "AGENCYBENCH_UPSTREAM_ROOT", Path(__file__).resolve().parents[4] / "upstream/AgencyBench"
-))
 RESEARCH = SCENARIO_BY_UPSTREAM_ID["Research/scenario2"]
 
 
@@ -37,26 +33,29 @@ def test_worker_boundary(monkeypatch):
     monkeypatch.setattr(isolated, "build_worker", lambda *_: "trusted-image")
     monkeypatch.setattr(isolated.asyncio, "create_subprocess_exec", launch)
     with pytest.raises(RuntimeError, match="mock stop"):
-        asyncio.run(isolated.run_isolated(RESEARCH, ROOT, None, 1))
+        asyncio.run(isolated.run_isolated(RESEARCH, Path("."), None, 1))
     args = launch.await_args.args
     assert args[:2] == ("docker", "run")
     assert "--network=none" in args and not {"-v", "--mount", "--privileged"} & set(args)
     assert args[-3:] == ("agencybench.stage_worker", RESEARCH.task_id, "1")
 
 
-def test_agent_entry(monkeypatch):
+def test_agent_entry(monkeypatch, tmp_path):
     monkeypatch.setattr(agent, "_require_docker", lambda env: None)
     relay = AsyncMock()
     monkeypatch.setattr(agent, "run_isolated", relay)
     caller = object.__new__(agent.AgencyBenchAgent)
     caller._inner_agent = "sii"
-    caller._upstream_root = ROOT
+    (tmp_path / RESEARCH.upstream_rel_path).mkdir(parents=True)
+    caller._upstream_root = tmp_path
     caller._max_attempts = 2
     caller._fixture_cmd = None
     caller.model_name = "requested"
     caller._extra_env = {"SII_TARGET_MODEL": "ambient"}
     text = f"<!-- agencybench_task_id: {RESEARCH.task_id} -->"
-    asyncio.run(caller.run(text, object(), SimpleNamespace(metadata={})))
+    environment = SimpleNamespace(exec=AsyncMock(return_value=SimpleNamespace(return_code=0)))
+    asyncio.run(caller.run(text, environment, SimpleNamespace(metadata={})))
+    assert shlex.split(environment.exec.await_args.args[0])[-1] == "--check"
     spec, _, transport, attempts = relay.await_args.args
     assert (spec, attempts) == (RESEARCH, 2)
     assert transport._extra_env["SII_TARGET_MODEL"] == "requested"
@@ -70,30 +69,37 @@ def test_launch_failure_stops(kind):
     ]), upload_file=AsyncMock(), download_file=AsyncMock())
     bridge = agent.HarborContainerTransport(environment=env, model_name="requested",
                                              inner_agent=kind)
-    with pytest.raises(RuntimeError, match="127"):
+    with pytest.raises(isolated.AgentOutputError, match="127"):
         asyncio.run(bridge.exchange(subtask="subtask1", attempt=1, prompt="task",
                                     workspace_notice="notice", workspace=""))
     env.download_file.assert_not_awaited()
     assert env.exec.await_count == 2
 
 
-@pytest.mark.parametrize("history", [False, True])
-def test_sii_payload_compiles(history):
-    obj = agent.HarborContainerTransport(environment=None, model_name="requested",
-                                         inner_agent="sii", persist_sii_session=history)
-    args = shlex.split(obj._build_inner_command())
-    assert args[:2] == ["python3", "-c"]
-    compile(args[2], "sii", "exec")
-    assert "SII_TARGET_MODEL" in args[2]
+@pytest.mark.parametrize("scenario", select_scenarios("implemented"), ids=lambda s: s.scenario_id)
+def test_sii_trial_state_and_defaults(scenario):
+    def make():
+        return agent.HarborContainerTransport(
+            environment=None, model_name="requested", inner_agent="sii",
+            runner_family=scenario.runner_family,
+        )
+    transport = make()
+    args = shlex.split(transport._build_inner_command())
+    assert args[:3] == ["python3", "-I", "-c"]
+    compile(args[3], "sii", "exec")
+    assert args[-1] == shlex.split(transport._build_inner_command())[-1]
+    assert args[-1] != shlex.split(make()._build_inner_command())[-1]
+    tools = scenario.scenario_id in {"MCP/scenario2", "Code/scenario6", "Code/scenario7"}
+    assert transport._extra_env["SII_AUTH_TYPE"] == ("USE_OPENAI_WITH_SII_TOOLS" if tools else "USE_OPENAI")
 
 
 @pytest.mark.parametrize("scenario", ["Research/scenario2", "Research/scenario3",
                                        "Code/scenario6", "Code/scenario7"])
 @pytest.mark.parametrize("values", [(8, 6), (6, 8), (8, 8)])
-def test_stage_snapshot_matches_selected_attempt(monkeypatch, tmp_path, scenario, values):
+def test_stage_snapshot_matches_selected_attempt(upstream_root, monkeypatch, tmp_path, scenario, values):
     spec = SCENARIO_BY_UPSTREAM_ID[scenario]
     monkeypatch.setattr(controller, "require_container", lambda: None)
-    ctrl = controller.ScenarioController(spec=spec, upstream_scenario_dir=ROOT/spec.upstream_rel_path,
+    ctrl = controller.ScenarioController(spec=spec, upstream_scenario_dir=upstream_root/spec.upstream_rel_path,
                                          run_root=tmp_path, max_attempts=2)
     ctrl.description["subtask_count"] = 1
     scores = iter(values)
@@ -122,8 +128,8 @@ def test_stage_snapshot_matches_selected_attempt(monkeypatch, tmp_path, scenario
         assert "Previous feedback:" in prompts[1]
 
 
-def test_generation(tmp_path):
-    generated = AgencyBenchAdapter(tmp_path, upstream_dir=ROOT, split="implemented").run()
+def test_generation(upstream_root, tmp_path):
+    generated = AgencyBenchAdapter(tmp_path, upstream_dir=upstream_root, split="implemented").run()
     assert len(generated) == 9
     for folder in generated:
         config = tomllib.loads((folder/"task.toml").read_text())
@@ -139,16 +145,17 @@ def test_generation(tmp_path):
         assets = "source" if n == 1 else "workspace"
         folder = tmp_path/f"agencybench-code-scenario-{n:02}/tests/upstream"/assets
         for name in ("evaluate_equation.py", "equation.parquet"):
-            assert (folder/name).read_bytes() == (ROOT/f"AgencyBench-v2/Code/scenario{n}"/assets/name).read_bytes()
+            assert (folder/name).read_bytes() == (upstream_root/f"AgencyBench-v2/Code/scenario{n}"/assets/name).read_bytes()
 
 
 def test_parity_cannot_expand_or_mix_output(tmp_path):
     with pytest.raises(ValueError, match="outside"):
         select_scenarios("parity", ["Code/scenario4"])
+    (tmp_path/"AgencyBench-v2").mkdir()
     (tmp_path/"other").mkdir()
     (tmp_path/"other/task.toml").write_text("")
     with pytest.raises(ValueError, match="unrelated"):
-        AgencyBenchAdapter(tmp_path, upstream_dir=ROOT, split="parity").run()
+        AgencyBenchAdapter(tmp_path, upstream_dir=tmp_path, split="parity").run()
 
 
 def test_wrong_environment_stops_before_exec():
@@ -160,13 +167,14 @@ def test_wrong_environment_stops_before_exec():
     env.exec.assert_not_awaited()
 
 
-def test_worker_failure_is_ungraded(monkeypatch):
+def test_worker_failure_is_ungraded(monkeypatch, tmp_path):
     pytest.importorskip("harbor")
     from harbor.models.trial.error_policy import policy_for
     monkeypatch.setattr(agent, "_require_docker", lambda env: None)
     monkeypatch.setattr(agent, "run_isolated", AsyncMock(side_effect=RuntimeError("stopped")))
     obj = object.__new__(agent.AgencyBenchAgent)
-    obj._upstream_root = ROOT
+    (tmp_path / RESEARCH.upstream_rel_path).mkdir(parents=True)
+    obj._upstream_root = tmp_path
     obj._inner_agent = "fixture"
     obj._fixture_cmd = None
     obj._max_attempts = 1
@@ -178,10 +186,10 @@ def test_worker_failure_is_ungraded(monkeypatch):
     assert not policy.should_grade and not policy.has_valid_reward
 
 
-def test_java_prompt_and_feedback(tmp_path, monkeypatch):
+def test_java_prompt_and_feedback(upstream_root, tmp_path, monkeypatch):
     spec = SCENARIO_BY_UPSTREAM_ID["Backend/scenario2"]
     monkeypatch.setattr(controller, "require_container", lambda: None)
-    ctrl = controller.ScenarioController(spec=spec, upstream_scenario_dir=ROOT/spec.upstream_rel_path,
+    ctrl = controller.ScenarioController(spec=spec, upstream_scenario_dir=upstream_root/spec.upstream_rel_path,
                                         run_root=tmp_path, max_attempts=2)
     ctrl.description["subtask_count"] = 1
     prompts = []

@@ -12,7 +12,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Protocol
 
-from .registry import ScenarioSpec
+from .registry import ScenarioSpec, stage_prompt
 from .sandbox_io import (
     clear_directory,
     hash_directory,
@@ -630,13 +630,7 @@ class ScenarioController:
 
         for idx in range(1, subtask_count + 1):
             subtask = f"subtask{idx}"
-            entry = self.description.get(subtask, "")
-            if isinstance(entry, dict):
-                q = str(entry.get("query", "")).strip()
-                d = str(entry.get("deliverables", "")).strip()
-                base_prompt = f"{q}\n\nDeliverables:\n{d}" if (q and d) else "\n\n".join(p for p in (q, d) if p)
-            else:
-                base_prompt = str(entry)
+            base_prompt = stage_prompt(self.spec, self.description.get(subtask, ""))
 
             attempt_records: list[AttemptRecord] = []
             feedback = ""

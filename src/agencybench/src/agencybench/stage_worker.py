@@ -42,11 +42,29 @@ def unpack(payload: str, root: Path) -> None:
             target.chmod(0o755 if item.mode & 0o111 else 0o644)
 
 
+class InvalidWorkspace(Exception):
+    pass
+
+
 class Bridge:
+    def __init__(self, stages_dir):
+        self.stages_dir = stages_dir
+
     def send(self, *, workspace, **request):
+        if request["attempt"] == 1:
+            # Publish completed stages before the next agent turn, so an
+            # outer Harbor timeout cannot discard them.
+            marker = self.stages_dir / "active_stage"
+            marker.write_text(request["subtask"])
+            print(json.dumps({"checkpoint": pack(self.stages_dir)}), file=sys.__stdout__, flush=True)
+            marker.unlink()
         print(json.dumps(dict(request, workspace=pack(workspace))), file=sys.__stdout__, flush=True)
         reply = json.loads(sys.stdin.readline())
-        unpack(reply["workspace"], workspace)
+        try:
+            unpack(reply["workspace"], workspace)
+        except (ValueError, tarfile.TarError, EOFError, FileExistsError,
+                NotADirectoryError, IsADirectoryError) as exc:
+            raise InvalidWorkspace from exc
         return reply["output"]
 
 
@@ -58,7 +76,11 @@ def main():
             spec=spec, upstream_scenario_dir=Path("/opt/scenario"),
             run_root=Path("/tmp/trial"), max_attempts=int(sys.argv[2]),
         )
-        result = controller.run(Bridge())
+        try:
+            result = controller.run(Bridge(controller.stages_dir))
+        except InvalidWorkspace:
+            print(json.dumps({"invalid_workspace": True}), file=sys.__stdout__, flush=True)
+            return
     print(json.dumps({"stages": pack(result.stages_dir)}), flush=True)
 
 
