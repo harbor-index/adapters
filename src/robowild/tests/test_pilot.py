@@ -180,6 +180,33 @@ class TestPilot(unittest.TestCase):
         with self.assertRaises(ValueError):
             pilot.validate(dict(spec={**pilot.SPEC, "task": "01-02"}, batches=[[[0]]]))
 
+    def test_empty_live_attempts(self):
+        for tool in ("agent_exit", "done"):
+            folder = self.root / tool
+            folder.mkdir()
+            robot = Mock()
+            robot.get_scene_state.return_value = {}
+            pilot.save(folder / "next.json", dict(tool=tool))
+            pilot.worker(robot, folder, "record")
+            self.assertEqual(robot.done.call_count, int(tool == "done"))
+            data = json.loads((folder / "trajectory.json").read_text())
+            self.assertEqual(pilot.validate(data, live=True), [])
+            with self.assertRaises(ValueError):
+                pilot.validate(data)
+
+    def test_missing_done(self):
+        row = dict(status="failed", result=dict(agent=dict(error="missing_done"),
+                   trusted_outcome=dict(termination_reason="missing_done", success=False)))
+        self.assertTrue(pilot.missing_done(row))
+        report = dict(environment="robowild",ledger_status="completed",
+                      job_counts=dict(total=1, evaluated=1, successful=0, by_status=dict(failed=1)),
+                      task_success_rates={"01-01": dict(jobs=1, evaluated=1, successful=0)})
+        self.assertEqual(pilot.score(report, missing=True), 0)
+        with self.assertRaises(ValueError):
+            pilot.score(report)
+        row["result"]["agent"]["error"] = "native_state_failure"
+        self.assertFalse(pilot.missing_done(row))
+
     def test_scoring(self):
         generic = {
             "environment": "robowild",

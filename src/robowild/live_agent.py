@@ -93,7 +93,6 @@ def check_assets(folder):
 def live_score(folder, spec):
     check_assets(folder)
     report = json.loads((folder / "report.json").read_text())
-    reward = PILOT["score"](report, spec["task"])
     [job] = json.loads((folder / "manifest.json").read_text())["jobs"]
     assignment = job["assignment"]
     expected = dict(
@@ -104,12 +103,14 @@ def live_score(folder, spec):
         call_limit=INDEX[spec["task"]]["limit"],
     )
     [(job_id, row)] = json.loads((folder / "batch.json").read_text())["jobs"].items()
+    missing = PILOT["missing_done"](row)
+    reward = PILOT["score"](report, spec["task"], missing=missing)
     outcome = row["result"]["trusted_outcome"]
     if (
         any(assignment.get(k) != v for k, v in expected.items())
         or job_id != job["job_id"]
         or row["task_id"] != spec["task"]
-        or row["status"] != "completed"
+        or (row["status"] != "completed" and not missing)
         or outcome["success"] != reward
         or int((folder / "reward.txt").read_text()) != reward
     ):
@@ -171,19 +172,24 @@ class TrustedReplay:
         source, reward = await self.candidate(spec, root)
         data = json.loads(source.read_text())
         path = root / "candidate.json"
-        batches = PILOT["validate"](data, spec, INDEX[spec["task"]]["limit"])
+        batches = PILOT["validate"](
+            data, spec, INDEX[spec["task"]]["limit"], live=reward is not None
+        )
         path.write_text(json.dumps(dict(spec=spec, batches=batches), allow_nan=False))
         if reward is None:
             return await self.replay(root, path, spec)
 
         comparison = dict(live=reward, replay=None, agree=None)
-        try:
-            result = await self.replay(root, path, spec)
-            replay = result.rewards["reward"]
-            comparison.update(replay=replay, agree=reward == replay)
-        except Exception as exc:
-            # A diagnostic failure cannot invalidate an evaluated live attempt.
-            comparison["replay_error"] = type(exc).__name__
+        if not batches:
+            comparison["skipped"] = "no executed actions"
+        else:
+            try:
+                result = await self.replay(root, path, spec)
+                replay = result.rewards["reward"]
+                comparison.update(replay=replay, agree=reward == replay)
+            except Exception as exc:
+                # A diagnostic failure cannot invalidate an evaluated live attempt.
+                comparison["replay_error"] = type(exc).__name__
         PILOT["save"](root / "comparison.json", comparison)
         (root / "reward.txt").write_text(f"{reward}\n")
         return VerifierResult(rewards={"reward": reward})
@@ -308,9 +314,13 @@ def parse_request(raw, spec):
     return json.dumps(dict(tool=tool, args=args), allow_nan=False), tool
 
 
-async def relay(env, folder, worker, spec):
+async def relay(env, folder, worker, spec, agent):
     while True:
         raw = await checked(env, READ)
+        if agent.done() and not raw.strip():
+            await agent
+            PILOT["save"](folder / "request.json", dict(tool="agent_exit", args={}))
+            return
         if not raw.strip():
             if worker.done():
                 await worker
@@ -377,9 +387,11 @@ class LiveRobot:
                     json.loads((folder / "initial-scene.json").read_text()),
                     "scene.json",
                 )
-                bridge = asyncio.create_task(relay(environment, folder, worker, spec))
                 agent = asyncio.create_task(
                     super().run(instruction + PROMPT, environment, context)
+                )
+                bridge = asyncio.create_task(
+                    relay(environment, folder, worker, spec, agent)
                 )
                 tasks.extend([agent, bridge])
                 await asyncio.wait(
@@ -387,20 +399,17 @@ class LiveRobot:
                 )
                 if worker.done():
                     await worker
-                if not bridge.done():
+                if agent.done():
                     await agent
-                    try:
-                        await asyncio.wait_for(asyncio.shield(bridge), 10)
-                    except TimeoutError as exc:
-                        raise RuntimeError(
-                            "Agent exited without calling robot.done()"
-                        ) from exc
                 await bridge
                 await agent
                 await worker
                 path = folder / "trajectory.json"
                 PILOT["validate"](
-                    json.loads(path.read_text()), spec, INDEX[spec["task"]]["limit"]
+                    json.loads(path.read_text()),
+                    spec,
+                    INDEX[spec["task"]]["limit"],
+                    live=True,
                 )
                 retain(self.logs_dir.parent, folder, spec)
             finally:

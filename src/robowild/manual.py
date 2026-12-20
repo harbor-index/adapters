@@ -65,7 +65,7 @@ def serve(root, call):
         request.unlink()
         tool, args = item["tool"], item["args"]
         result = call(tool, **args)
-        if tool == "done":
+        if tool in ("done", "agent_exit"):
             # Keep the native result private until after the agent exits.
             return
         tmp = root / "reply.tmp"

@@ -52,10 +52,12 @@ def save(path, data):
     tmp.replace(path)
 
 
-def validate(data, spec=SPEC, limit=LIMIT):
+def validate(data, spec=SPEC, limit=LIMIT, *, live=False):
     if not isinstance(data, dict) or data.get("spec") != spec:
         raise ValueError("Wrong trajectory identity or seed")
     batches = data.get("batches")
+    if live and batches == []:
+        return []
     if not isinstance(batches, list) or not 1 <= len(batches) <= limit:
         raise ValueError(f"Expected 1–{limit} step batches")
     robot_type = spec.get("robot")
@@ -124,9 +126,10 @@ def record(robot, root, robot_error=()):
         command = json.loads(request.read_text())
         request.unlink()
         tool = command["tool"]
-        if tool == "done":
-            validate(data)
-            break
+        if tool in ("done", "agent_exit"):
+            validate(data, live=True)
+            save(root / "trajectory.json", data)
+            return tool
         try:
             result = live_call(robot, command, data, root)
         except robot_error as exc:
@@ -156,7 +159,11 @@ def worker(robot, root, mode, robot_error=()):
                     im.save(root / f"{phase}-{index}.png")
                     print(phase, frame["name"], im.size, flush=True)
     elif mode == "record":
-        record(robot, root, robot_error)
+        if record(robot, root, robot_error) == "agent_exit":
+            # Leave done() to the harness's trusted finalization path.
+            (root / "agent_exit").touch()
+            (root / "finished").touch()
+            return
     else:
         for batch in validate(json.loads((root / "trajectory.json").read_text())):
             execute(robot, batch)
@@ -167,14 +174,24 @@ def worker(robot, root, mode, robot_error=()):
     robot.done()
 
 
-def score(report, task_id=SPEC["task"]):
+def missing_done(row):
+    result = row["result"]
+    outcome = result["trusted_outcome"]
+    return (row["status"] == "failed"
+            and result["agent"]["error"] == "missing_done"
+            and outcome["termination_reason"] == "missing_done"
+            and outcome["success"] is False
+            and outcome.get("evaluation_available", True))
+
+
+def score(report, task_id=SPEC["task"], *, missing=False):
     counts = report["job_counts"]
     rates = report["task_success_rates"]
     if (
         report["environment"] != "robowild"
         or report["ledger_status"] != "completed"
         or counts["total"] != 1
-        or counts["by_status"]["completed"] != 1
+        or counts["by_status"].get("failed" if missing else "completed") != 1
         or counts["evaluated"] != 1
         or set(rates) != {task_id}
     ):
@@ -186,6 +203,7 @@ def score(report, task_id=SPEC["task"]):
         or row["evaluated"] != 1
         or type(result) is not int
         or result not in (0, 1)
+        or (missing and result != 0)
         or counts["successful"] != result
     ):
         raise ValueError("Inconsistent RoboWild report")
@@ -226,7 +244,7 @@ def launch(mode, root, trajectory):
         call_limit=LIMIT,
     )
     output = root / "evaluation"
-    subprocess.run(
+    process = subprocess.run(
         [
             "robowild-harness",
             "eval",
@@ -258,11 +276,17 @@ def launch(mode, root, trajectory):
             "3300",
         ],
         cwd=checkout,
-        check=True,
+        check=False,
     )
+    missing = False
+    if mode == "record" and (root / "agent_exit").exists():
+        [row] = json.loads((output / "batch.json").read_text())["jobs"].values()
+        missing = missing_done(row)
+    if not missing or process.returncode != 1:
+        process.check_returncode()
     if not (root / "finished").is_file():
         raise RuntimeError("Robot motion did not finish")
-    result = score(json.loads((output / "report.json").read_text()), SPEC["task"])
+    result = score(json.loads((output / "report.json").read_text()), SPEC["task"], missing=missing)
     (root / "score.txt").write_text(f"{result}\n")
     print(f"RoboWild {SPEC['task']} ({SPEC['robot']}) reward = {result}")
 

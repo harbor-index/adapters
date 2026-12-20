@@ -277,7 +277,7 @@ def session(requests, replies, setup=None):
         while True:
             (tool, kwargs), _ = transport["receive_packet"](requests, 300)
             result = s.call(tool, **kwargs)
-            if tool == "done":
+            if tool in ("done", "agent_exit"):
                 if proc.wait(timeout=180):
                     raise RuntimeError("Recording failed")
                 send({"reward": int((run / "score.txt").read_text())})
@@ -341,7 +341,7 @@ def record(
                 raise RuntimeError("Session ended")
             send_packet(requests, (tool, kwargs))
             result = receive()
-            if tool == "done":
+            if tool in ("done", "agent_exit"):
                 finished = True
                 (dest / "reward.txt").write_text(str(result["reward"]))
             return result
