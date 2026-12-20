@@ -1,0 +1,40 @@
+[
+  {
+    "adapter_name": "motifbench",
+    "adapter_builders": [
+      "Xinyu Sun (sunxy23@m.fudan.edu.cn)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "full",
+        "size": 12,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "MotifBench (Critic's Eye, EMNLP 2026 Findings) Macbeth benchmark from Acture/MotifBench. After anti-leakage sanitization (removing 19 explicit Act/Scene/Line citation motifs, 40 passage-pointer motifs, and 60 local ±15-line verbatim 3-gram pairs), 218 clean candidate motifs and 270 query lines (449 pairs, 96.4% zero content-word overlap) are grouped into 12 contiguous Act-respecting scene-group tasks (13-36 queries/task; single-query 270-task mode also supported via --granularity query). Full play provided in both TXT and PDF formats under /app/."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "full",
+        "adapted_benchmark_size": 12,
+        "parity_benchmark_size": 12,
+        "parity_sampling_rate": 1.0,
+        "registry_benchmark_size": 12,
+        "added_agents": [
+          "None"
+        ],
+        "parity_matching_agents": [
+          "mini-swe-agent@2.2.8+openai/gpt-5.4-mini-2026-03-17"
+        ],
+        "parity_unmatching_agents": [
+          "None"
+        ],
+        "parity_costs": "$1.20",
+        "notes": "Parity covers all 12 scene-group tasks (270 queries) with 3 interleaved runs per side; mini-swe-agent 2.2.8 + openai/gpt-5.4-mini-2026-03-17 (reasoning_effort none, 1800 s timeout) matches the original harness on Hit@5 micro/macro, Hit@1, Hit@10, MRR@20 and nDCG@10 (overlapping run ranges). The $1.20 total covers the 3x12 parity runs on both sides ($1.0116) plus a 6-task pre-parity sanity pair ($0.1886). Oracle scores 1.0 and NOP 0.0 on all 12 tasks."
+      }
+    ]
+  }
+]
