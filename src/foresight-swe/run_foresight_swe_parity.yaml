@@ -1,0 +1,33 @@
+# Reference Harbor config for the frozen 12-task stratified parity subset (`--split parity`).
+# Symmetric with `scripts/run_original_parity.sh` & `scripts/run_harbor_parity.sh`
+# (`codex@0.177.4`, zero Python package overlap, 600s symmetric agent timeout).
+# Tasks enforce `[agent] network_mode = "no-network"`; Harbor >= 0.28.0
+# auto-allowlists `api.deepseek.com` from `scripts/codex_deepseek_config.toml`
+# and disables Codex web tools on dynamic-policy environments (Docker nf_tables
+# egress sidecar, Daytona, Modal, E2B).
+# Generate the subset first:
+#   uv run foresight-swe --split parity --output-dir datasets/foresight-swe-parity12
+datasets:
+  - path: datasets/foresight-swe-parity12
+
+agents:
+  - name: codex
+    model_name: openai/deepseek-flash
+    kwargs:
+      version: "0.177.4"
+      reasoning_effort: "low"
+      disable_web_search: true
+      config: "scripts/codex_deepseek_config.toml"
+
+n_attempts: 3
+timeout_multiplier: 1.0
+agent_timeout_multiplier: 0.111111
+agent_setup_timeout_multiplier: 5.0
+
+environment:
+  type: docker
+  delete: true
+
+orchestrator:
+  type: local
+  n_concurrent_trials: 3
