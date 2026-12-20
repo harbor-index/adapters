@@ -33,9 +33,13 @@ AGENT_NETWORKS = ('allowlist', 'public')
 # Hosts the agent may reach during development by default: the Python package indexes (Harbor adds the model
 # provider's API host itself). Upstream allows the whole internet; --agent-network public restores that for parity.
 AGENT_ALLOWED_HOSTS = ('pypi.org', 'files.pythonhosted.org', 'download.pytorch.org')
-# Folds whose data cannot be built at the pinned commit: the official archive changed after v1.0 and no longer
-# matches the recorded SHA-256 (NASA_2_Composites.zip). Generated only with include_blocked.
-BLOCKED_DATASETS = {'CFRP': 'upstream NASA_2_Composites.zip no longer matches the size and SHA-256 recorded at v1.0'}
+# Folds whose data cannot be built at the pinned commit: CFRP's official archive changed after v1.0 and no longer
+# matches the recorded SHA-256 (NASA_2_Composites.zip); MATWI's only route (KU Leuven RDR) now redirects to a
+# KU Leuven sign-in. Generated only with include_blocked.
+BLOCKED_DATASETS = {
+    'CFRP': 'upstream NASA_2_Composites.zip no longer matches the size and SHA-256 recorded at v1.0',
+    'MATWI': 'its only download route (rdr.kuleuven.be datafiles) now redirects to a KU Leuven sign-in',
+}
 # Packages of the upstream runtime lock that exist only for CUDA builds of PyTorch.
 CUDA_ONLY = re.compile(r'^(nvidia-[a-z0-9-]+|cuda-bindings|cuda-pathfinder|cuda-toolkit|triton)==')
 GIB = 2 ** 30

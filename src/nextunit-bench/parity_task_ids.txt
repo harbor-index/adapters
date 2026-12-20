@@ -1,4 +1,4 @@
-# Parity subset (10 of the 55 buildable folds): fold 1 of ten datasets, covering batch and stream tasks, five metric
+# Parity subset (10 of the 52 buildable folds): fold 1 of ten datasets, covering batch and stream tasks, five metric
 # families (accuracy, balanced accuracy, MAE, RMSE, average precision; ROC-AUC is not covered) and the auxiliary-data
 # case (SCANIA). Selection criterion besides coverage: datasets whose images build from official or mirror routes in
 # under an hour, and fold 1 of each (no other fold-level criterion).

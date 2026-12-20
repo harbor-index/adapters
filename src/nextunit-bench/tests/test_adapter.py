@@ -34,7 +34,7 @@ def test_one_task_per_fold(generated):
         folds = {(r['dataset'], int(r['fold'])) for r in csv.DictReader(handle)}
     tasks = sorted(p for p in generated.iterdir() if p.is_dir())
     blocked = {f for f in folds if f[0] in BLOCKED_DATASETS}
-    assert len(folds) == 58 and len(blocked) == 3 and len(tasks) == 55
+    assert len(folds) == 58 and len(blocked) == 6 and len(tasks) == 52
     names = set()
     for task in tasks:
         config = tomllib.loads((task / 'task.toml').read_text())
@@ -43,7 +43,7 @@ def test_one_task_per_fold(generated):
         assert config['task']['name'] == f'nextunit-bench/{task.name}'
         assert re.fullmatch(r'nextunit-bench/[a-z0-9-]+-fold-[1-4]', config['task']['name'])
         names.add(config['task']['name'])
-    assert len(names) == 55
+    assert len(names) == 52
 
 
 def test_files_and_placeholders(generated):

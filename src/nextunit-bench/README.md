@@ -9,7 +9,7 @@ held-out units it never saw. This adapter turns every fold of NextUnit-Bench v1.
 - **Source benchmark**: NextUnit-Bench v1.0 ([JialingRichard/nextunit-bench](https://github.com/JialingRichard/nextunit-bench), commit `e5693a2`, benchmark manifest hash `839412c8…92f5ca`)
 - **Paper**: [Moving Generality from Model to Modeler: LLM Agents for PHM on a Deployment-Style Benchmark](https://arxiv.org/abs/2611.25252) (arXiv:2611.25252)
 - **Domain**: prognostics and health management; time-series regression, classification and anomaly detection on bearings, batteries, turbofan engines, wind turbines, process plants and more
-- **Task count**: 55 tasks (the 58 folds of the 24 datasets except CFRP's 3 folds, whose official archive no longer matches the checksum NextUnit-Bench records; `--include-blocked` still generates them)
+- **Task count**: 52 tasks (the 58 folds of the 24 datasets except CFRP's 3 folds, whose official archive no longer matches the checksum NextUnit-Bench records, and MATWI's 3 folds, whose only download route now redirects to a KU Leuven sign-in; `--include-blocked` still generates them)
 - **Reward**: the benchmark's fold score `S = 100·max(0, 1 − E/B)` divided by 100, where `E` is the fold loss and `B` the frozen baseline loss; the benchmark's aggregates S24 and S_noshortcut are computed from a Harbor job by `scripts/nextunit_results.py`
 
 ## What is NextUnit-Bench?
@@ -96,7 +96,7 @@ datasets/nextunit-bench/
 │       ├── evaluate_submission.py     # submission, seal, evaluate, score (calls the pinned NextUnit-Bench code)
 │       ├── runtime.lock
 │       └── tools.lock
-└── ...                                # 55 task directories
+└── ...                                # 52 task directories
 ```
 
 Adapter code layout:
@@ -163,7 +163,7 @@ Each trial's `verifier/metrics.json` holds `E`, `B`, `S`, `D`, the status, any e
 
 ```bash
 cd src/nextunit-bench
-uv run nextunit-bench --output-dir ../../datasets/nextunit-bench                 # 55 folds (CFRP left out)
+uv run nextunit-bench --output-dir ../../datasets/nextunit-bench                 # 52 folds (CFRP, MATWI left out)
 uv run nextunit-bench --output-dir ../../datasets/nextunit-bench --split parity  # the 10 parity folds
 uv run nextunit-bench --task-ids cmapss-fold-1 cwru-fold-2 --overwrite
 uv run nextunit-bench --datasets CMAPSS CWRU --limit 3
@@ -183,7 +183,7 @@ run. The table will report the mean fold S over the parity subset (mean ± sampl
 
 | Agent | Model | Metric | Runs | Dataset Size | Original (mean ± SEM) | Harbor (mean ± SEM) |
 |-------|-------|--------|------|--------------|-----------------------|---------------------|
-| opencode@1.19.0 (runner settings) | pending | mean fold S (parity subset) | pending | 10 (18.2%) | pending | pending |
+| opencode@1.19.0 (runner settings) | pending | mean fold S (parity subset) | pending | 10 (19.2%) | pending | pending |
 
 **Plan.**
 
@@ -222,12 +222,13 @@ run. The table will report the mean fold S over the parity subset (mean ± sampl
 not 1.0; the check is that its loss `E` equals the shipped reference (`reference_scores.csv`, predictor `constant`) to
 a relative tolerance of 1e-12 on every fold (`scripts/nextunit_results.py check-oracle`).
 
-Every run below is on local Docker (arm64). Revisions are adapter commits; the verifier changed at `fffd342`
+Every run below is on local Docker (arm64) unless marked Daytona. Revisions are adapter commits; the verifier changed at `fffd342`
 (isolation: `lock_down`, `remove_user_files`, the per-unit reset) and at `64725b1` (hand-off error, 10 GiB).
 
 | Revision | Harbor | Folds exact | Folds |
 |---|---|---|---|
-| `64725b1` (current task files; later commits change documentation only) | 0.29.0 | 33 | all folds of AHU21, BACKBLAZE, CALCE, CMAPSS, CWRU, HSF15, IMS, NB1, PHME20, PRONOSTIA, SCANIA, SEU, THREEW |
+| `64725b1` (current task files; later commits leave the generated tasks unchanged) | 0.29.0 | 33 | all folds of AHU21, BACKBLAZE, CALCE, CMAPSS, CWRU, HSF15, IMS, NB1, PHME20, PRONOSTIA, SCANIA, SEU, THREEW |
+| `64725b1` (Daytona) | 0.29.0 | 19 | all folds of CARE, NB14, PHM10, PUBD16, XJTU-SY; fold 1 of MATR, MIMII DUE, NCMAPSS, TEP |
 | `fffd342` | 0.28.0 | 6 | fold 1 of AHU21, CALCE, CMAPSS, CWRU, PHME20; NB1 fold 1 inside the leak probe |
 | `32a1166` (before isolation) | 0.28.0 | 30 | all folds of AHU21, BACKBLAZE, CALCE, CMAPSS, CWRU, HSF15, IMS, NB1, PHME20, PRONOSTIA, SCANIA, SEU |
 | 12-15 working copy (before isolation) | 0.28.0 | 12 | all folds of CARE, NB14, PHM10, THREEW |
@@ -235,15 +236,19 @@ Every run below is on local Docker (arm64). Revisions are adapter commits; the v
 - *`64725b1`:* three jobs (the first two were stopped by a disk guard and their unfinished folds rerun in the
   next job). `check-oracle --attempt latest` reports `all_match: true` on each job; together they cover the 33 folds
   that fit on this machine, every trial in the `unprivileged-user` sandbox, with a largest relative difference of
-  1.9e-16 from the reference. The other 22 folds are listed below.
+  1.9e-16 from the reference.
+- *`64725b1` on Daytona (19 folds):* the folds that did not fit on this machine ran on Daytona (`environment.type:
+  daytona`, oracle agent), each `E` equal to the reference. This Daytona account allows at most 30 GB of disk per sandbox,
+  so for PUBD16 and XJTU-SY (requests of 31-35 GB) the run used a copy of the task with `storage_mb = 30720`; the generated task
+  files keep the larger request. With the 33 local folds, all 52 folds in the dataset are exact.
 - *Earlier revisions:* checked with the earlier `check-oracle`, which skipped trials without a score. Under the strict
   check, the AHU21 fold 1 trial at `fffd342` counts as unresolved (Harbor recorded `CancelledError` after the
   verifier had written `E`); AHU21 fold 1 is exact at `64725b1`.
 - *CFRP (3 folds) does not build and is not in the dataset:* the upstream `NASA_2_Composites.zip` no longer matches
   the size and SHA-256 that NextUnit-Bench records, so the benchmark's fetch step rejects it.
-- *Not run at `64725b1` (22 folds of 10 datasets):* TEP's converter needs about 15.4 GiB of memory; MATR, MATWI,
-  MIMII DUE, NCMAPSS, PUBD16 and XJTU-SY need downloads of up to 17.7 GiB; CARE, NB14 and PHM10 (exact before
-  isolation) build images or caches larger than the disk available here. They need a larger host.
+- *MATWI (3 folds) does not build and is not in the dataset:* its only route, the KU Leuven RDR datafile URLs
+  recorded in NextUnit-Bench's `sources.json`, now redirects to a KU Leuven sign-in page, so the fetch step fails
+  (checked 2026-12-19).
 
 Controls at `32a1166` (CMAPSS fold 1 and NB1 fold 1): the `nop` agent scores `NO_VALID_SUBMISSION` (reward 0; its
 `metrics.json` reports the validation error "`artifact.py` missing from the submission root"), and an empty
@@ -266,19 +271,19 @@ python -m nextunit.runner score --config RUN.json
 
 ## Notes & Caveats
 
-- **Data licences.** The datasets keep their original licences (see upstream `docs/datasets.md`); Paderborn (PUBD16)
+- **Data licenses.** The datasets keep their original licenses (see upstream `docs/datasets.md`); Paderborn (PUBD16)
   and MIMII DUE are non-commercial, MATWI, CARE and MIMII DUE share-alike. Images download the data at build time;
   pushing built images to a public registry redistributes the data. Where the PHMD mirror is used (PHME20, PHM10,
   CALCE, and the manual-route datasets PUBD16, XJTU-SY, IMS), cite the original publisher and PHMD (upstream
   FIELD_MANUAL.md 1.4).
-- **Build resources.** Images are built per fold. Downloads range from 12 MB (CMAPSS) to 17.7 GiB (MATWI); TEP's
-  converter peaks at 15.4 GiB of memory; prepared data reach 16.4 GiB (MATWI). Each image also holds the runtime
-  (about 6.5 GB with CPU PyTorch), and the development view in the agent image and the hidden units in the verifier
-  image together hold one dataset's prepared data. Folds of one dataset share all build layers up to the
-  fold-specific step. Across all datasets the raw downloads total about 82 GiB and the prepared data about 83 GiB,
-  so a full run needs the runtime once plus, per dataset, its prepared data in two images; the wall time of a full
-  build was not measured. Builds re-download from the upstream hosts (one host change already blocks CFRP), so a
-  backend with a persistent build cache (local Docker) is the practical one. The dataset licences (below) rule out
+- **Build resources.** Images are built per fold. Downloads range from 12 MB (CMAPSS) to 17.7 GiB (MATWI, now
+  blocked); TEP's converter peaks at 15.4 GiB of memory; prepared data reach 16.4 GiB (MATWI). Each image also holds
+  the runtime (about 6.5 GB with CPU PyTorch), and the development view in the agent image and the hidden units in the
+  verifier image together hold one dataset's prepared data. Folds of one dataset share all build layers up to the
+  fold-specific step. Across all datasets the raw downloads total about 82 GiB and the prepared data about 83 GiB, so
+  a full run needs the runtime once plus, per dataset, its prepared data in two images; the wall time of a full build
+  was not measured. Builds re-download from the upstream hosts (host changes already block CFRP and MATWI), so a
+  backend with a persistent build cache (local Docker) is the practical one. The dataset licenses (above) rule out
   publishing prebuilt images, so every user builds them.
 - **Deviations from the original runner, and why.**
   - *No GPU, smaller pool, no smoke check.* The default runtime uses CPU PyTorch and tasks request no GPU; the paper's

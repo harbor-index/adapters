@@ -18,7 +18,7 @@
         the same rules: timeouts and deployment failures score 0, infrastructure pauses are infrastructure failures.
 
 Requested folds. By default they are the trials planned in JOB_DIR/lock.json (Harbor writes it when the job starts,
-so trials that never ran are still requested); ``--folds cmapss-fold-1 NB1:2 ...`` or ``--all`` (the 55 generated
+so trials that never ran are still requested); ``--folds cmapss-fold-1 NB1:2 ...`` or ``--all`` (the 52 generated
 folds) overrides it. A requested fold fails the check when it has no trial, when its selected trial has no score (a
 verifier error: metrics.json without S, or no metrics.json), or when the trial ended with a Harbor exception other
 than the agent timeout (an infrastructure failure, e.g. NonZeroAgentExitCodeError). ``--missing-as-failed`` (score
@@ -251,7 +251,7 @@ def main(argv=None) -> int:
         p.add_argument('run_out' if name == 'score-runner' else 'job', type=Path)
         p.add_argument('--nextunit-repo', type=Path, default=None)
         p.add_argument('--folds', nargs='+', default=None, help='requested folds (cmapss-fold-1 or CMAPSS:1)')
-        p.add_argument('--all', action='store_true', help='request all generated folds (CFRP excluded)')
+        p.add_argument('--all', action='store_true', help='request all generated folds (CFRP and MATWI excluded)')
         if name == 'score-runner':
             p.add_argument('--label', default='none', help="the runner's label (RUN.json 'label')")
             continue
