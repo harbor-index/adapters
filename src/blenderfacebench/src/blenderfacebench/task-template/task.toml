@@ -1,0 +1,20 @@
+version = "1.0"
+
+# Remaining fields, including the offline verifier and artifact transfer, come
+# from the original task. Authors follow the paper (arXiv:2611.36353).
+[task]
+name = "blenderfacebench/{task_id}"
+authors = [
+    { name = "Haochen Zhao" },
+    { name = "Yuanmeng Zhang" },
+    { name = "Dawei Zhu" },
+    { name = "Yifan Li" },
+    { name = "Zimo Meng" },
+    { name = "Zheng Li" },
+    { name = "Ruitao Liu" },
+    { name = "Bowen Qin" },
+    { name = "Yuhao Cheng" },
+    { name = "Haosheng Zou" },
+    { name = "Jeff Chen" },
+    { name = "Sujian Li" },
+]

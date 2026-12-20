@@ -1,0 +1,74 @@
+{
+  "date": "2026-12-18",
+  "timezone": "UTC+08:00",
+  "harbor": "0.29.0",
+  "docker": "28.5.2",
+  "compose": "2.40.3",
+  "blender": "5.2.1 LTS",
+  "build": "portable",
+  "platform": "linux/amd64",
+  "concurrency": 12,
+  "attempts_per_task": 1,
+  "agent_network": "no-network",
+  "verifier": "separate, no-network",
+  "dataset_revision": "2cb931214415061ad61e97ff53bd359b3a6c7e2a",
+  "upstream_revision": "20d8db469da1b7aff4e9f3b5854f3c92da025d8a",
+  "oracle_hidden_views": 2400,
+  "oracle_min_f005": 0.999994999975,
+  "nop": {
+    "default_zero_reward": 120,
+    "easy_mean_f005": 0.22298602314753876,
+    "easy_mean_hidden_iou": 0.8675621318635116,
+    "easy_mean_reward": 0.6867520687481162,
+    "easy_zero_gain": 120,
+    "full_rewards": 0
+  },
+  "table": "docker-029.csv",
+  "scope": {
+    "included_domains": [
+      "ict",
+      "flame",
+      "mpfb"
+    ],
+    "excluded": "10 FaceScape identities in both splits (20 tasks), for redistribution restrictions",
+    "included_tasks": 240,
+    "original_job_size": 260,
+    "original_evidence_commit": "d4a4ec3af37ae0ea8845183300007899d66c8d48",
+    "note": "Retrospective subset of the original Docker runs, not a new execution. Timings and attempts refer to the complete jobs. CSV checksums predate the additional verifier validation."
+  },
+  "original_jobs": {
+    "oracle": {
+      "job": "bfb-029-full-oracle",
+      "started_at": "2026-12-18T16:40:34.186885",
+      "finished_at": "2026-12-18T17:14:04.852823",
+      "first_pass_valid": 259,
+      "first_pass_errors": 1,
+      "automatic_retries": 0,
+      "manual_replacements": [
+        {
+          "task": "blenderfacebench/flame-001",
+          "reason": "Ubuntu package index size mismatch during verifier build"
+        }
+      ],
+      "final_valid": 260,
+      "final_errors": 0
+    },
+    "nop": {
+      "job": "bfb-029-full-nop",
+      "started_at": "2026-12-18T17:14:33.645530",
+      "finished_at": "2026-12-18T18:01:00.395830",
+      "first_pass_valid": 259,
+      "first_pass_errors": 1,
+      "automatic_retries": 0,
+      "manual_replacements": [
+        {
+          "task": "blenderfacebench/easy-ict-032",
+          "reason": "Ubuntu package index timeout during verifier build"
+        }
+      ],
+      "final_valid": 260,
+      "final_errors": 0
+    }
+  },
+  "oracle_full_rewards": 240
+}

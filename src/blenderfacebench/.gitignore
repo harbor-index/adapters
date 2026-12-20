@@ -1,0 +1,23 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+.ruff_cache/
+.pytest_cache/
+
+# Local benchmark inputs, generated tasks (including oracle meshes) and logs.
+data/
+datasets/
+init-mean-face/
+jobs/
+*.npz
+*.blend
+**/tests/gt/
+**/solution/solution.py
+.env

@@ -1,0 +1,68 @@
+[
+  {
+    "adapter_name": "blenderfacebench",
+    "adapter_builders": [
+      "Haochen Zhao (e1553606@u.nus.edu)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "default",
+        "size": 130,
+        "harness": "agent",
+        "supported_agents": [
+          "terminus-2-vision@2.0.0",
+          "codex@0.162.1",
+          "opencode@1.18.35",
+          "hermes@0.21.6"
+        ],
+        "adaptable": true,
+        "notes": "Empty scene; 100 ICT, 10 FaceScape, 10 FLAME and 10 MPFB targets."
+      },
+      {
+        "split": "easy",
+        "size": 130,
+        "harness": "agent",
+        "supported_agents": [
+          "terminus-2-vision@2.0.0",
+          "codex@0.162.1",
+          "opencode@1.18.35",
+          "hermes@0.21.6"
+        ],
+        "adaptable": true,
+        "notes": "Same targets, initialized with the ICT mean face (leave-one-out on ICT)."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "default",
+        "adapted_benchmark_size": 120,
+        "parity_benchmark_size": 0,
+        "parity_sampling_rate": 0.0,
+        "registry_benchmark_size": 0,
+        "added_agents": [
+          "None"
+        ],
+        "parity_matching_agents": [],
+        "parity_unmatching_agents": [],
+        "parity_costs": "$0",
+        "notes": "100 ICT, 10 FLAME and 10 MPFB; excludes 10 FaceScape identities for redistribution restrictions. No parity experiment on default. Registry PR requests 120 eligible tasks; publication pending."
+      },
+      {
+        "split": "easy",
+        "adapted_benchmark_size": 120,
+        "parity_benchmark_size": 10,
+        "parity_sampling_rate": 0.08333333333333333,
+        "registry_benchmark_size": 0,
+        "added_agents": [
+          "None"
+        ],
+        "parity_matching_agents": [
+          "codex@0.162.1+deepseek-ai/DeepSeek-V4.1-Flash-1017"
+        ],
+        "parity_unmatching_agents": [],
+        "parity_costs": null,
+        "notes": "100 ICT, 10 FLAME and 10 MPFB; excludes 10 FaceScape identities for redistribution restrictions. Easy ICT only: ict_000 to ict_090 by tens. Three alternating original/adapter rounds, 10 concurrent trials per side; 5-pair sanity excluded. Upstream Harbor 0.24.0, Podman, Blender 5.2.1 LTS, Codex CLI 0.162.1, self-hosted 1017. Score the file at session end, without rerunning agent-caused stops. 18 reviewed 3600 s stops (8 original, 10 adapter). One additional post-run adjudication: adapter round 3 ict_030, exit 137 after agent process termination command. The deadline-only rule rejects this trial. 0 unchanged submissions on either side. No external API charges; infrastructure cost unknown. Registry PR requests 120 eligible tasks; publication pending."
+      }
+    ]
+  }
+]

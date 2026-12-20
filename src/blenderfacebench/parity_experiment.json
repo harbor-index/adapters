@@ -1,0 +1,88 @@
+[
+  {
+    "adapter_name": "blenderfacebench",
+    "agent": "codex@0.162.1",
+    "model": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+    "date": "2026-12-19",
+    "adapted_benchmark_size": 240,
+    "parity_benchmark_size": 10,
+    "number_of_runs": 3,
+    "notes": "Current scope: 240 tasks (120 identities; excludes FaceScape). The historical run used the earlier 260-task adapter; the same ten Easy ICT pairs are retained. Easy ICT only: ict_000 to ict_090 by tens. Three alternating original/adapter rounds, 10 concurrent trials per side; 5-pair sanity excluded. Upstream Harbor 0.24.0, Podman, Blender 5.2.1 LTS, Codex CLI 0.162.1, self-hosted 1017. Score the file at session end, without rerunning agent-caused stops. 18 reviewed 3600 s stops (8 original, 10 adapter). One additional post-run adjudication: adapter round 3 ict_030, exit 137 after agent process termination command. The deadline-only rule rejects this trial. 0 unchanged submissions on either side. No external API charges; infrastructure cost unknown.",
+    "original_parity_repo": "https://github.com/BlenderFaceBench/BlenderFaceBench-Open",
+    "adapter_pr": [
+      "https://github.com/harbor-index/adapters/pull/103"
+    ],
+    "dataset_pr": [
+      "https://github.com/harbor-framework/harbor-datasets/pull/380"
+    ],
+    "metrics": [
+      {
+        "benchmark_name": "BlenderFaceBench (Easy ICT)",
+        "metric": "gain_f005",
+        "original": "0.071302 ± 0.004694",
+        "harbor": "0.075621 ± 0.015325",
+        "original_runs": [
+          0.06535552099289285,
+          0.08056541463133178,
+          0.06798471153208756
+        ],
+        "harbor_runs": [
+          0.09104795392698084,
+          0.0449714028289071,
+          0.0908427016809834
+        ]
+      },
+      {
+        "benchmark_name": "BlenderFaceBench (Easy ICT)",
+        "metric": "f005",
+        "original": "0.284367 ± 0.003615",
+        "harbor": "0.286235 ± 0.012408",
+        "original_runs": [
+          0.2790639824342104,
+          0.2912734845710805,
+          0.2827628765835854
+        ],
+        "harbor_runs": [
+          0.29705622240384344,
+          0.26148344329095713,
+          0.30016397276888046
+        ]
+      },
+      {
+        "benchmark_name": "BlenderFaceBench (Easy ICT)",
+        "metric": "f02",
+        "original": "0.755411 ± 0.004611",
+        "harbor": "0.742415 ± 0.018250",
+        "original_runs": [
+          0.7487741391558822,
+          0.7642741507609704,
+          0.7531844020543105
+        ],
+        "harbor_runs": [
+          0.7587242942345435,
+          0.7059812651007951,
+          0.7625382706563079
+        ]
+      },
+      {
+        "benchmark_name": "BlenderFaceBench (Easy ICT)",
+        "metric": "hidden_iou",
+        "original": "0.901064 ± 0.002353",
+        "harbor": "0.899267 ± 0.005576",
+        "original_runs": [
+          0.896595651975943,
+          0.9020169388364933,
+          0.904579580435989
+        ],
+        "harbor_runs": [
+          0.9016187335087007,
+          0.8886506899942866,
+          0.9075319865374281
+        ]
+      }
+    ],
+    "parity_pr": [
+      "https://huggingface.co/datasets/harbor-index/parity-experiments-1/discussions/1"
+    ]
+  }
+]

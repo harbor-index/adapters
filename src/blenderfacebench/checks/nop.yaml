@@ -1,0 +1,14 @@
+agents:
+- name: nop
+datasets:
+- path: datasets/blenderfacebench
+- path: datasets/blenderfacebench-easy
+environment:
+  delete: true
+  force_build: true
+  type: docker
+jobs_dir: jobs
+n_attempts: 1
+n_concurrent_trials: 12
+retry:
+  max_retries: 0
