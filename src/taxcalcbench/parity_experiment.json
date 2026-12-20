@@ -1,0 +1,193 @@
+[
+  {
+    "adapter_name": "taxcalcbench",
+    "agent": "codex@0.171.0",
+    "model": "openai/gpt-6-luna",
+    "date": "2026-12-15",
+    "adapted_benchmark_size": 101,
+    "parity_benchmark_size": 30,
+    "number_of_runs": 3,
+    "notes": "Runs on 2026-12-11 (first 10 cases) and 2026-12-12 (the 20 added cases, same settings, same run folders), US Pacific, against https://app.ppapi.ai/v1 on both sides. Codex CLI 0.171.0, model gpt-6-luna, reasoning effort high, web search off, on both sides. Original side: a fork of upstream at fdfe0db (tax_calc_bench/ unchanged) whose agents/ runner gives each case to Codex in a container built like the Harbor task (same Dockerfile, input files and instruction text, 1 CPU, 2 GB), installs and launches Codex with Harbor 0.28.0's commands (the fork adds agents/, its tests and a README note), and scores /app/output/return.txt with upstream's own evaluator. Harbor side: run_taxcalcbench_codex.yaml. Both sides on local Docker, two cases at a time; during the agent's work the network reached only the model host on both sides (Harbor's egress sidecar, used unchanged by the fork); install time limit 1800 s and agent time limit 3600 s on both sides. Tasks: 30 fixed cases (parity/parity_cases.txt, `--split parity`), 30 of 101 = 29.7%: the first 10 (the first TY2025 case per jurisdiction us/ca/il/ny/va and the first five TY2024 cases of the seed-42 sample) plus 20 drawn with random.Random(43) from the other cases (2 more TY2025 per jurisdiction, 10 more TY2024), giving 15 TY2025 (3 per jurisdiction) and 15 TY2024. The set grew from 10 to 30 cases after the first 3 runs; the 20 added cases ran in the same run folders with the same settings. Failures are sorted by Harbor's ERROR_PATTERNS on both sides. Codex install failures before launch on local Docker (mostly apt could not resolve deb.debian.org; a few npm 'Missing optional dependency @openai/codex-linux-arm64') have no score and are rerun on both sides: the fork retries up to 3 attempts (6 cases of run 2 failed all 3 and ran again by resuming the run folder); Harbor does not retry setup failures, so they were rerun in a retry job (codex-parity-run{2,3}-more20-retry; in run 3 it also holds the 11 cases not started before the session interruption). They are not counted. Relay failures after launch (invalid_encrypted_content from the team API relay after Codex's retries on 503 'No available channel'; Codex's turn ends in turn.failed) match no error pattern; the collector reads Codex's transcript on both sides and leaves such an attempt without a score, and the case runs again with the same settings. 5 case-runs ended this way, 1 on the original side (run 2) and 4 on Harbor (3 in run 2, 1 in run 3); they were rerun on 2026-12-15 (fork: jobs/codex-parity-run2-relay-retry; Harbor: jobs/codex-parity-run{2,3}-relay-retry) and their answers, rescored with upstream's evaluator, match. Stopped launches: on 12-11 at 19:30 a first launch was stopped when installs ran past the 360 s default on local Docker; the install limit was raised to 1800 s on both sides and the runs started fresh. On 12-12 at 13:30 a Harbor launch with -i and no -p was aborted and restarted at 13:31. Nothing from either counts. A session interruption on 12-12 stopped run 3 midway; two unfinished Harbor trials were set aside (not counted), and the fork's run folder keeps two unfinished attempt folders (ty25-ny-009.attempt1, ty25-ny-010.attempt1: only instruction.md, no record in results.json) and the run resumed with the same settings. Harbor job folders per run i: jobs/codex-parity-run{i} (first 10), jobs/codex-parity-run{i}-more20 (20 added), jobs/codex-parity-run{i}-more20-retry (runs 2 and 3); the fork's jobs/codex-parity-run{i} holds all 30 cases. Relay reruns: jobs/codex-parity-run{2,3}-relay-retry on Harbor, jobs/codex-parity-run2-relay-retry on the fork. Codex session files (sessions/*.jsonl) exist on the fork side only for cases run after the runner change on 12-11 at 22:36 (the fork's git history starts after the runs), i.e. the 20 added cases of each run; the Harbor side keeps them for every trial. Result: the run ranges overlap on all four upstream metrics. All 180 counted answers, rescored with upstream's evaluator, give the same numbers; every web request the agents tried (about 380) failed on both sides. Per-case gap, Harbor minus original, mean and 95% t-interval over the 30 cases: strict 0.00 [-8.65, +8.65], by line +0.77 [-1.48, +3.01], lenient strict +2.22 [-6.38, +10.83], lenient by line +0.16 [-1.74, +2.06] points. Cost: at least $1.17 on the Harbor side for all 30 cases x 3 runs, including $0.02 for the 4 relay reruns (Harbor's LiteLLM price estimate from Codex's token counts, cost_usd; 20 trials record no cost, 4 of them relay failures that had used tokens); the original side used about the same tokens.",
+    "original_parity_repo": "https://github.com/gloriaowowo/tax-calc-bench/tree/e60dbe3d23d2a07e1fe68702c86c519dda2f3e80/agents",
+    "adapter_pr": [
+      "https://github.com/harbor-index/adapters/pull/27",
+      "https://github.com/harbor-framework/adapters/pull/126"
+    ],
+    "dataset_pr": [
+      "https://github.com/harbor-framework/harbor-datasets/pull/318"
+    ],
+    "parity_pr": [
+      "https://huggingface.co/datasets/harborframework/parity-experiments/discussions/321",
+      "https://huggingface.co/datasets/gigiiii2025/taxcalcbench-parity-experiments/tree/70dc2130c027273678652b881b0f3c59487c096a/adapters/taxcalcbench/codex-parity"
+    ],
+    "metrics": [
+      {
+        "benchmark_name": "TaxCalcBench",
+        "metric": "Strictly correct returns (%)",
+        "original": "24.44 ± 1.1111",
+        "harbor": "24.44 ± 5.5556",
+        "original_runs": [
+          23.3333,
+          23.3333,
+          26.6667
+        ],
+        "harbor_runs": [
+          30.0,
+          30.0,
+          13.3333
+        ]
+      },
+      {
+        "benchmark_name": "TaxCalcBench",
+        "metric": "Correct by line (%)",
+        "original": "74.55 ± 0.6594",
+        "harbor": "75.32 ± 1.2414",
+        "original_runs": [
+          75.0647,
+          75.3524,
+          73.2461
+        ],
+        "harbor_runs": [
+          77.569,
+          73.2848,
+          75.1045
+        ]
+      },
+      {
+        "benchmark_name": "TaxCalcBench",
+        "metric": "Lenient correct returns (%)",
+        "original": "31.11 ± 4.0062",
+        "harbor": "33.33 ± 5.0918",
+        "original_runs": [
+          23.3333,
+          36.6667,
+          33.3333
+        ],
+        "harbor_runs": [
+          40.0,
+          36.6667,
+          23.3333
+        ]
+      },
+      {
+        "benchmark_name": "TaxCalcBench",
+        "metric": "Correct by line, lenient (%)",
+        "original": "77.71 ± 1.1063",
+        "harbor": "77.87 ± 1.1439",
+        "original_runs": [
+          75.8323,
+          79.6623,
+          77.6306
+        ],
+        "harbor_runs": [
+          79.148,
+          75.5874,
+          78.8738
+        ]
+      }
+    ]
+  },
+  {
+    "adapter_name": "taxcalcbench",
+    "agent": "taxcalcbench-direct@1.0.0",
+    "model": "openai/gpt-6-luna",
+    "date": "2026-11-26",
+    "adapted_benchmark_size": 101,
+    "parity_benchmark_size": 101,
+    "number_of_runs": 5,
+    "notes": "Supplementary experiment (the main parity result is the Codex entry above). Runs on 2026-11-25 to 2026-11-26 (US Pacific) against https://app.ppapi.ai/v1 on both sides. Both sides send the same request: upstream's OpenAI Responses call through LiteLLM (gpt-6-luna, thinking level high, no web search, no retries); TY2025 attaches the PDFs and streams with upstream's 14,400 s timeout. Original side: unmodified upstream at fdfe0db via parity/run_original.sh. Harbor side: taxcalcbench-direct@1.0.0 on Daytona via run_taxcalcbench_parity.yaml, with LITELLM_LOCAL_MODEL_COST_MAP=True as upstream sets it. One request in flight at a time on each side. Tasks: all 101 (parity/full_cases.txt); runs 4-5 on the original side used the same cases in the Harbor side's order (parity/full_cases_harbor_order.txt). Retries: a failed generation is left unscored and attempted again, and the first valid attempt counts; Harbor 9 of 514 trials invalid (Daytona sandbox build failures, one of them after the reply had arrived, one API stream error, 4 trials cancelled when run 4 stalled on a network outage), all retried; original 2 re-attempts. Result: the run ranges overlap on all four metrics, and still do with any one run left out. Mean gaps (Harbor minus original): 0.00, -0.20, +0.59, -0.07 points; paired per-task tests p = 1.00, 0.71, 0.82, 0.90; MSE over the four gaps 0.10, larger in 95% of 10,000 within-task shuffles. All 1,010 counted replies rescored with upstream's evaluator: 0 disagreements. Cost: $2.81 for the original side (upstream's LiteLLM estimate, the 6-case sanity check included), about the same for the Harbor side (same requests). The parity files are mirrored at https://huggingface.co/datasets/gigiiii2025/taxcalcbench-parity-experiments/tree/732f335d671e6ee4c82483e17e47a78540640334/adapters/taxcalcbench while harborframework/parity-experiments is over the Hub's file limit. In adapter_pr, harbor-framework/adapters#126 is the closed first copy of this PR; the work moved to harbor-index/adapters#27.",
+    "original_parity_repo": "https://github.com/column-tax/tax-calc-bench/tree/fdfe0db992ae9033f5b8b942633181a3596da64c",
+    "adapter_pr": [
+      "https://github.com/harbor-index/adapters/pull/27",
+      "https://github.com/harbor-framework/adapters/pull/126"
+    ],
+    "dataset_pr": [
+      "https://github.com/harbor-framework/harbor-datasets/pull/318"
+    ],
+    "parity_pr": [
+      "https://huggingface.co/datasets/harborframework/parity-experiments/discussions/321"
+    ],
+    "metrics": [
+      {
+        "benchmark_name": "TaxCalcBench",
+        "metric": "Strictly correct returns (%)",
+        "original": "31.29 ± 0.3960",
+        "harbor": "31.29 ± 0.6715",
+        "original_runs": [
+          30.6931,
+          32.6733,
+          31.6832,
+          30.6931,
+          30.6931
+        ],
+        "harbor_runs": [
+          31.6832,
+          30.6931,
+          33.6634,
+          30.6931,
+          29.703
+        ]
+      },
+      {
+        "benchmark_name": "TaxCalcBench",
+        "metric": "Correct by line (%)",
+        "original": "78.28 ± 0.2484",
+        "harbor": "78.09 ± 0.2090",
+        "original_runs": [
+          78.4926,
+          78.6741,
+          78.5884,
+          77.3139,
+          78.3551
+        ],
+        "harbor_runs": [
+          77.555,
+          78.3025,
+          78.3978,
+          77.619,
+          78.5651
+        ]
+      },
+      {
+        "benchmark_name": "TaxCalcBench",
+        "metric": "Lenient correct returns (%)",
+        "original": "36.63 ± 0.4428",
+        "harbor": "37.23 ± 0.5049",
+        "original_runs": [
+          35.6436,
+          37.6238,
+          37.6238,
+          35.6436,
+          36.6337
+        ],
+        "harbor_runs": [
+          38.6139,
+          35.6436,
+          36.6337,
+          37.6238,
+          37.6238
+        ]
+      },
+      {
+        "benchmark_name": "TaxCalcBench",
+        "metric": "Correct by line, lenient (%)",
+        "original": "80.65 ± 0.2492",
+        "harbor": "80.58 ± 0.1220",
+        "original_runs": [
+          81.0131,
+          81.1988,
+          80.7443,
+          79.7625,
+          80.5375
+        ],
+        "harbor_runs": [
+          80.6636,
+          80.4592,
+          80.1806,
+          80.673,
+          80.9088
+        ]
+      }
+    ]
+  }
+]
