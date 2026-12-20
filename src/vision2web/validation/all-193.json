@@ -1,0 +1,22 @@
+{
+  "harbor": "0.28.0",
+  "generated_tasks": 193,
+  "inventory": {
+    "frontend": 66,
+    "resources": 16915,
+    "prototypes": 918,
+    "validated_cases": 1255,
+    "workflows": 919,
+    "webpage": 100,
+    "website": 27
+  },
+  "all_tasks_passed": [
+    "Harbor Task parsing and names",
+    "agent input file hashes excluding workflow",
+    "prompt equality",
+    "verifier-only workflow and prototype hashes",
+    "pinned Python evaluator file set and hashes",
+    "required task layout and separate verifier"
+  ],
+  "model_calls": 0
+}
