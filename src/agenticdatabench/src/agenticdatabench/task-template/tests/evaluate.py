@@ -51,7 +51,7 @@ def bind_paths(func: str, names: dict[str, str]) -> str:
 
 
 def main() -> None:
-    config = json.loads((TESTS_DIR / "task_config.json").read_text())
+    config = json.loads((TESTS_DIR / "task_config.json").read_text(encoding="utf-8"))
     gold = {n: (GOLD_DIR / Path(n).name).as_posix() for n in as_list(config["gold_file_name"])}
     output = {n: (WORK_DIR / Path(n).name).as_posix() for n in as_list(config["output_file_name"])}
     funcs = []

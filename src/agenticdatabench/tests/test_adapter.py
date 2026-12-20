@@ -247,6 +247,22 @@ def test_kept_task_without_a_reference_answer_is_refused(tmp_path, data):
     source = make_source(tmp_path / "AgenticDataBench", [PREDICTIONS])
     with pytest.raises(ValueError, match="no check compares"):
         ad.AgenticDataBenchAdapter(tmp_path / "out", source_dir=source, task_ids=["loan_model_90"]).run()
+    # Nothing is left behind for a later run to skip as "exists".
+    assert not any((tmp_path / "out").iterdir())
+
+
+def test_a_failed_overwrite_keeps_the_previous_task(source, data, tmp_path, monkeypatch):
+    out = tmp_path / "out"
+    ad.AgenticDataBenchAdapter(out, source_dir=source, task_ids=["loan_risk_5"]).run()
+    before = sorted(p.relative_to(out) for p in out.rglob("*"))
+
+    def broken(self, *args, **kwargs):
+        raise RuntimeError("generation failed")
+
+    monkeypatch.setattr(ad.AgenticDataBenchAdapter, "instruction", broken)
+    with pytest.raises(RuntimeError, match="generation failed"):
+        ad.AgenticDataBenchAdapter(out, source_dir=source, task_ids=["loan_risk_5"], overwrite=True).run()
+    assert sorted(p.relative_to(out) for p in out.rglob("*")) == before
 
 
 def test_excluded_task_without_a_reference_answer_is_generated(tmp_path, data, monkeypatch):

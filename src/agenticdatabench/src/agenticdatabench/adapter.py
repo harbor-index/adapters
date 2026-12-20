@@ -37,7 +37,7 @@ WORK_DIR = "/workspace"
 
 # Tasks left out of the generated dataset, with the reason. Source:
 # excluded_tasks.json next to this file; see the README.
-EXCLUDED_TASKS: dict[str, str] = json.loads((Path(__file__).parent / "excluded_tasks.json").read_text())
+EXCLUDED_TASKS: dict[str, str] = json.loads((Path(__file__).parent / "excluded_tasks.json").read_text(encoding="utf-8"))
 
 # Parity subset (`--split parity`): PARITY_SIZE of the kept tasks, spread over
 # the domains in proportion to their size (at least 1 each, largest-remainder
@@ -260,7 +260,7 @@ class AgenticDataBenchAdapter:
         return by_domain
 
     def load_tasks(self, source: Path) -> list[AdbTask]:
-        lines = (source / "testbed" / "tasks" / "dev.jsonl").read_text().splitlines()
+        lines = (source / "testbed" / "tasks" / "dev.jsonl").read_text(encoding="utf-8").splitlines()
         tasks = [AdbTask(json.loads(line)) for line in lines if line.strip()]
         if len(tasks) != 246:
             raise RuntimeError(f"Expected 246 tasks in dev.jsonl, found {len(tasks)}")
@@ -367,30 +367,43 @@ class AgenticDataBenchAdapter:
 
     @staticmethod
     def _render(path: Path, **values: str) -> None:
-        text = path.read_text()
+        text = path.read_text(encoding="utf-8")
         for key, value in values.items():
             text = text.replace("{" + key + "}", value)
-        path.write_text(text)
+        path.write_text(text, encoding="utf-8")
 
     def generate_task(self, task: AdbTask, source: Path, files: list[DataFile]) -> None:
-        task_dir = self.output_dir / task.id
+        final_dir = self.output_dir / task.id
+        if final_dir.exists() and not self.overwrite:
+            logger.info("Skipping %s (exists; use --overwrite)", task.id)
+            return
+        # Build in a staging folder and move it into place only when complete, so a
+        # task that fails a check leaves no partial folder for a later run to skip.
+        task_dir = self.output_dir / f".{task.id}.partial"
         if task_dir.exists():
-            if not self.overwrite:
-                logger.info("Skipping %s (exists; use --overwrite)", task.id)
-                return
             shutil.rmtree(task_dir)
+        try:
+            self._build_task(task, source, files, task_dir)
+        except BaseException:
+            shutil.rmtree(task_dir, ignore_errors=True)
+            raise
+        if final_dir.exists():
+            shutil.rmtree(final_dir)
+        task_dir.rename(final_dir)
+
+    def _build_task(self, task: AdbTask, source: Path, files: list[DataFile], task_dir: Path) -> None:
         shutil.copytree(TEMPLATE_DIR, task_dir, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
 
         # No newline at the end: Harbor sends instruction.md to the agent as it
         # is, and upstream's prompt doesn't end with one.
-        (task_dir / "instruction.md").write_text(self.instruction(task))
+        (task_dir / "instruction.md").write_text(self.instruction(task), encoding="utf-8")
 
         env = task_dir / "environment"
         manifest = "".join(
             f"{DATA_REVISION}\t{f.repo_path}\t{f.rel_path}\t{f.size}\t{f.hash_kind}\t{f.hash}\n"
             for f in sorted(files, key=lambda f: f.repo_path)
         )
-        (env / "data_manifest.tsv").write_text(manifest)
+        (env / "data_manifest.tsv").write_text(manifest, encoding="utf-8")
         images = task.image_outputs
         if not images:
             (env / "image.py").unlink()
@@ -414,7 +427,7 @@ class AgenticDataBenchAdapter:
         gold_src = source / "testbed" / "gold" / task.id
         tests = task_dir / "tests"
         config = {k: task.config[k] for k in ("id", "domain", "output_file_name", "gold_file_name", "eval_func")}
-        (tests / "task_config.json").write_text(json.dumps(config, ensure_ascii=False, indent=2) + "\n")
+        (tests / "task_config.json").write_text(json.dumps(config, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         shutil.copytree(gold_src, tests / "gold")
 
         # Oracle: under each output name, the gold file its check compares it
