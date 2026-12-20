@@ -56,7 +56,11 @@ def install_tasks(
                 raise ValueError(f"Refusing to replace a non-task directory: {target}")
             current = tomllib.loads(config.read_text(encoding="utf-8"))
             expected = tomllib.loads((task / "task.toml").read_text(encoding="utf-8"))
-            if current.get("task", {}).get("name") != expected["task"]["name"]:
+            task_table = current.get("task")
+            if (
+                not isinstance(task_table, dict)
+                or task_table.get("name") != expected["task"]["name"]
+            ):
                 raise ValueError(f"Refusing to replace a different task: {target}")
         changes.append(target)
 

@@ -1,3 +1,3 @@
 {problem}
 
-Write your final answer to `/app/answer.txt` as a single positive integer in decimal notation. Do not include reasoning or other text in the file.
+Write your final answer to `/app/answer.txt` as a single positive integer. Use ASCII digits only, with no commas, LaTeX, reasoning or other text.

@@ -56,10 +56,15 @@ class AdapterTests(unittest.TestCase):
             self.assertEqual(
                 config["verifier"]["environment"]["network_mode"], "no-network"
             )
+            for key in ("build_timeout_sec", "cpus", "memory_mb", "storage_mb", "gpus"):
+                self.assertEqual(
+                    config["verifier"]["environment"][key], config["environment"][key]
+                )
             self.assertEqual(config["agent"]["user"], "solver")
             prompt = (task / "instruction.md").read_text()
             self.assertTrue(prompt.startswith(problem + "\n\n"))
             self.assertIn("/app/answer.txt", prompt)
+            self.assertIn("ASCII digits only, with no commas, LaTeX", prompt)
             self.assertEqual(
                 [p.name for p in (task / "environment").iterdir()], ["Dockerfile"]
             )
@@ -136,6 +141,17 @@ class AdapterTests(unittest.TestCase):
         self.assertEqual((first / "instruction.md").read_text(), "keep this edit")
         self.assertEqual(original.read_bytes()[:1], b"x")
         self.assertEqual(set(self.output.iterdir()), {first, second})
+
+    def test_overwrite_rejects_malformed_task_table(self):
+        target = self.output / "beyondaime-001"
+        target.mkdir(parents=True)
+        config = target / "task.toml"
+        for value in ('task = "not a table"', "task = []", "title = 1"):
+            with self.subTest(value=value):
+                config.write_text(value)
+                with self.assertRaisesRegex(ValueError, "different task"):
+                    self.generate(limit=1, overwrite=True)
+                self.assertEqual(config.read_text(), value)
 
     def test_incomplete_or_unrelated_directories(self):
         target = self.output / "beyondaime-001"
@@ -273,6 +289,8 @@ class VerifierTests(unittest.TestCase):
             b"7_0",
             b"7e0",
             b"answer: 7",
+            b"33,124,147",
+            rb"\boxed{7}",
             b"\xff7",
             b"0" * 4096 + b"7",
             "٧".encode(),

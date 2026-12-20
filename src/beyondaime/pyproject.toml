@@ -8,15 +8,25 @@ authors = [
 ]
 requires-python = ">=3.12"
 dependencies = [
-    "pyarrow==26.0.1",
+    "pyarrow>=20.0",
 ]
 
 [project.scripts]
 beyondaime = "beyondaime.main:main"
 
+[dependency-groups]
+dev = ["pytest>=8.0"]
+
+[tool.pytest.ini_options]
+pythonpath = ["tests"]
+testpaths = ["tests"]
+
 [build-system]
-requires = ["uv_build==0.13.13"]
+requires = ["uv_build>=0.11.0,<0.14.0"]
 build-backend = "uv_build"
 
 [tool.uv.build-backend]
 module-name = "beyondaime"
+
+[tool.uv]
+build-constraint-dependencies = ["uv_build==0.13.13"]

@@ -11,5 +11,6 @@ RUN mv /etc/apt/sources.list.d/debian.sources /tmp/debian.sources \
     && rm /etc/apt/sources.list.d/snapshot.list \
     && mv /tmp/debian.sources /etc/apt/sources.list.d/debian.sources \
     && rm -rf /var/lib/apt/lists/*
-RUN useradd --create-home --home-dir /app --shell /bin/bash solver
+RUN useradd --create-home --shell /bin/bash solver \
+    && install -d -o solver -g solver /app
 WORKDIR /app
