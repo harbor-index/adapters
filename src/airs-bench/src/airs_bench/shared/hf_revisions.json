@@ -1,0 +1,16 @@
+{
+  "ChilleD/SVAMP": "5e0bf1e5e7c0e9c4bc39180d224f41f3f801b7ef",
+  "Monash-University/monash_tsf": "58aafbe2712ff481c014f562e42723f2820fd5d4",
+  "Pavithree/eli5": "15e4d1933a321088880215257aa25b621a091335",
+  "RobZamp/sick": "3871bfd379988eff098ff381e61435ebef8c214f",
+  "Yelp/yelp_review_full": "c1f9ee939b7d05667af864ee1cb066393154bf85",
+  "allenai/winogrande": "01e74176c63542e6b0bcb004dcdea22d94fb67b5",
+  "aps/super_glue": "3de24cf8022e94f4ee4b9d55a6f539891524d646",
+  "codeparrot/apps": "21e74ddf8de1a21436da12e3e653065c5213e9d1",
+  "dreamerdeo/finqa": "ebf0fda6e42b597b3b301baeba8da9f97e9aef03",
+  "google/code_x_glue_tc_nl_code_search_adv": "9d83d86fe015b4d2fc99c2de30f0f897f9df4909",
+  "graphs-datasets/ZINC": "a2bc8d5de70f89d889c35302656743bd5a00d576",
+  "ibm-research/duorc": "2de12436b8945030c283bf4af83925d60efe10c6",
+  "nimashoghi/qm9": "1c482d3cbbab69d0202f01d7c7daca350ce2e9e6",
+  "rajpurkar/squad": "7b6d24c440a36b6815f21b70d25016731768db1f"
+}
