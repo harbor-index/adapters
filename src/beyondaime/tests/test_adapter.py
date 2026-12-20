@@ -276,6 +276,8 @@ class VerifierTests(unittest.TestCase):
         for data in (b"33124147", b"\t 0033124147\r\n"):
             self.file.write_bytes(data)
             self.assertTrue(self.matches(self.file, 33124147))
+        self.file.write_bytes(b"33,124,147")
+        self.assertFalse(self.matches(self.file, 33124147))
 
     def test_malformed_answers(self):
         for data in (
@@ -289,7 +291,6 @@ class VerifierTests(unittest.TestCase):
             b"7_0",
             b"7e0",
             b"answer: 7",
-            b"33,124,147",
             rb"\boxed{7}",
             b"\xff7",
             b"0" * 4096 + b"7",

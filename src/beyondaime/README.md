@@ -17,7 +17,7 @@ problem and its final answer.
 
 - The generator checks the SHA-256 digest of the pinned Parquet file before reading it.
 - Task IDs follow the one-based row order in that file. Selecting a subset preserves the IDs.
-- The non-root solver has a writable `/app` directory and Python 3.12.
+- The non-root solver works in `/app` and keeps its home in `/home/solver`.
 - Setup has network access so container-installed agents can install their tools.
   During solving, Harbor applies `no-network` and can allow the inference host for
   an installed agent. The separate verifier starts and runs offline.
@@ -63,13 +63,14 @@ python3 src/beyondaime/tests/check_artifacts.py "$root/jobs/oracle" --compare-wi
 ```
 
 The [archive check](tests/roundtrip.py) uses Harbor 0.30.0 to package and
-extract each task locally. It checks task hashes and flags conflicting Docker
-build inputs with the same path, size and permissions after timestamp normalization.
+extract each task locally. It checks task hashes, compares the resolved agent
+and verifier resources, and flags conflicting Docker build inputs with the
+same path, size and permissions after timestamp normalization.
 Harbor uploads the tests to a fresh verifier at runtime, keeping the answers
 out of the image. Nothing is published.
 
 Expect 100 distinct tasks with matching digests, 100 oracle rewards of 1 and
-100 nop rewards of 0. On December 19, 2026, both Docker controls produced
+100 nop rewards of 0. On December 20, 2026, both Docker controls produced
 these results on macOS arm64 with Harbor 0.30.0. All oracle answers transferred
 successfully. Neither run had exceptions, retries or cancellations.
 
@@ -108,19 +109,22 @@ first so it can catch stale files.
 ## Comparison with Original Benchmark (Parity)
 
 Model parity is pending coordination with Harbor. ByteDance-Seed provides no
-executable harness. The [proposed reference runner](https://github.com/jayaraopratik/adapters/tree/4ba06a910192b1d28ed30c4e03b04a7e1af0d8f7/reference/beyondaime)
+executable harness. The [proposed reference runner](https://github.com/jayaraopratik/adapters/tree/ba42b129937b9a35785085e79362db2f21523138/reference/beyondaime)
 reads the original Parquet rows, builds each prompt independently and checks the
-submitted integer on the host. The proposed agent on both sides is Terminus-2.
-The reference revision predates the dated package sources. To match images,
-extract the reference code to a new directory and use the adapter's Dockerfile
-there. From the adapter repository root, with `REFERENCE_REPO` pointing to a
+submitted integer on the host. It uses Harbor 0.30.0's `Terminus2` agent and
+`DockerEnvironment` on the reference side. The prompt construction and
+scorer are independent of the adapter. Confirm this design with the
+maintainers before spending model credits.
+
+The reference includes the same Dockerfile and switches from public setup
+to offline solving. To check the pinned copy, set `REFERENCE_REPO` to a
 local clone of [the fork](https://github.com/jayaraopratik/adapters) containing
-the reference commit, run
+the reference commit. From the adapter repository root, run
 
 ```bash
 ref=$(mktemp -d)
-git -C "$REFERENCE_REPO" archive 4ba06a910192b1d28ed30c4e03b04a7e1af0d8f7:reference/beyondaime | tar -x -C "$ref"
-cp src/beyondaime/src/beyondaime/task-template/environment/Dockerfile "$ref/environment/Dockerfile"
+git -C "$REFERENCE_REPO" archive ba42b129937b9a35785085e79362db2f21523138:reference/beyondaime | tar -x -C "$ref"
+cmp src/beyondaime/src/beyondaime/task-template/environment/Dockerfile "$ref/environment/Dockerfile"
 ```
 
 | Agent | Model | Metric | Runs | Dataset Size | Original (mean ± SEM) | Harbor (mean ± SEM) |
@@ -158,11 +162,31 @@ transfer check.
 
 ## Notes & Caveats
 
+**Network and resource requirements.** Switching from public setup to
+`no-network` during solving requires a backend with dynamic network policies.
+Harbor 0.30.0 rejects this switch at trial startup on static backends such as
+Runloop, SkyPilot, Blaxel and Mosaic, and on Docker hosts without egress
+sidecar support. The separate verifier stays offline. Both environments
+request one CPU, 2 GiB of memory, 10 GiB of storage and zero GPUs. The verifier
+repeats these values because Harbor replaces the environment table when
+resolving a separate verifier.
+
+**Package availability.** The snapshot pins the terminal tools. The image
+restores rolling Bookworm mirrors before agent setup, so additional packages
+installed by the agent can vary. On cloud workers without a shared build
+cache, concurrent requests to `snapshot.debian.org` may return HTTP 429 or 503.
+Use a shared layer cache or lower build concurrency if the three apt retries
+are exhausted.
+
+The solver image supplies Python 3.12 with the standard library. It does
+not include SymPy, NumPy or mpmath. Both sides use this same tool set.
+
 The only addition to each problem is a request to write the final integer to
 `/app/answer.txt`. There is no three-digit limit. The verifier accepts a single
 sequence of ASCII digits with optional leading zeros and surrounding ASCII
-whitespace. It rejects missing files, links, nonregular files, files over
-4 KiB, expressions, and extra text. The file convention and parser are adapter
+whitespace. Both prompts explicitly exclude commas and LaTeX. The verifier
+rejects missing files, links, nonregular files, files over 4 KiB, expressions
+and extra text. The file convention and parser are adapter
 choices because the release does not specify a submission format.
 
 The verifier writes a reward only after completing the comparison. A missing
@@ -182,11 +206,13 @@ with Compose. Generation and the offline unit tests do not require Docker or a m
 
 ```bash
 # From src/beyondaime
+uv run --locked pytest
+uv run --locked pytest --import-mode=importlib
 uv run --locked python -m unittest discover -s tests -v
 uv run --locked python tests/check_release.py
 ```
 
-The second command checks the pinned release. Pass `--source /path/to/test.parquet`
+The last command checks the pinned release. Pass `--source /path/to/test.parquet`
 for offline use. It generates a fresh split and tests five submissions per row,
 covering the published answer, a wrong answer, an empty file, a missing file
 and multiple answers. It needs no Docker daemon, agent or model.
