@@ -43,20 +43,3 @@ python3 offline/coverage_report.py /tmp/catalog.json /tmp/coverage.csv /tmp/keyc
 ```
 
 Supply one selected run directory per task and robot. The audit checks assignment, revision, seed, action count, trial status, native success and final score. Unverified entries have no matching evidence in the supplied runs. A diagnostic result, generated task or successful IK solve cannot count toward verified coverage.
-
-## Reusing work
-
-The calendar planner for 27-02 pries the page loose, changes wrist orientation, follows the page around its hinge and backs away. It shares the arm model and bounded IK solver with the keychain and lamp planners. Rebuild the three calibrated candidates locally in a new directory. For incremental runs, select only changed tasks with `--tasks 27-02 27-05`.
-
-```bash
-uv run --no-project --python 3.10 --with numpy==1.24.4 --with scipy==1.15.3 python offline/generate.py "$URDF" /tmp/candidates --workers 3
-uv run --no-project --with pyyaml python offline/groups.py /tmp/catalog.json "$ROBOWILD_CHECKOUT/source/robowild/robowild/tasks/robowild" "$SCENES" /tmp/groups.csv
-```
-
-Set `SCENES` to the directory of pinned scene YAMLs named 01.yaml through 38.yaml. Check related tasks for shared grasp geometry before designing a new movement. Confirm the object's pose, reachability, clearance and target separately. Batch IDs group potential replays by scene, simulation configuration, robot, control mode and call limit. Upstream scheduling and actual contact behavior still need testing.
-
-To try shared simulation, put only recordings from one batch in a clean directory. This Modal command incurs charges. Compare the result for each lane with independent replay, particularly when their action counts differ.
-
-```bash
-modal run modal_pilot.py::shared --recordings /tmp/same-batch --lanes 2 --out /tmp/vector-results
-```
