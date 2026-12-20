@@ -8,7 +8,7 @@
     "parity_benchmark_size": 50,
     "number_of_runs": 3,
     "notes": null,
-    "original_parity_repo": "https://github.com/Pranavv-dev/AgenticDataBench/tree/5a48f40c8963ea514c2335776a75eeb9edfb5507",
+    "original_parity_repo": "https://github.com/Pranavv-dev/AgenticDataBench/tree/75ec2356c91d34fa40cd39b864e70c7018269efd",
     "adapter_pr": [
       "https://github.com/harbor-index/adapters/pull/53"
     ],
