@@ -232,8 +232,13 @@ class TestLive(unittest.IsolatedAsyncioTestCase):
                 assert not (sandbox / "prompts.json").exists()
                 assert (sandbox / "robot.py").exists()
                 start = json.loads((sandbox / "scene.json").read_text())
-                assert start["images"][0]["path"] == "/workspace/camera-0.png"
-                assert (sandbox / "camera-0.png").read_bytes() == b"before"
+                assert (
+                    start["images"][0]["path"]
+                    == "/workspace/observation-000001-camera-0.png"
+                )
+                assert (
+                    sandbox / "observation-000001-camera-0.png"
+                ).read_bytes() == b"before"
                 await requests.put(
                     json.dumps(
                         dict(tool="step", args=dict(actions=[start["hold_action"]]))
@@ -241,7 +246,14 @@ class TestLive(unittest.IsolatedAsyncioTestCase):
                 )
                 response = await replies.get()
                 assert response["scene_state"]["sequence"] == 2
-                assert (sandbox / "camera-0.png").read_bytes() == b"after"
+                assert (
+                    sandbox / "observation-000002-camera-0.png"
+                ).read_bytes() == b"after"
+                assert (
+                    sandbox / "observation-000001-camera-0.png"
+                ).read_bytes() == b"before"
+                latest = json.loads((sandbox / "latest_observation.json").read_text())
+                assert latest == response["scene_state"]
                 assert (sandbox / "initial-0.png").read_bytes() == b"before"
                 await requests.put(json.dumps(dict(tool="done", args={})))
                 assert await replies.get() == {}

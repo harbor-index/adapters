@@ -17,6 +17,12 @@ class TestPilot(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
 
+    def prepare_workspace(self):
+        pilot.save(self.root / "latest_observation.json", {"sequence": 0})
+        cwd = patch.object(pilot.Path, "cwd", return_value=self.root)
+        cwd.start()
+        self.addCleanup(cwd.stop)
+
     def test_simulator_requires_explicit_license(self):
         with patch.dict(pilot.os.environ, {}, clear=True):
             for value in (None, "NO", "yes"):
@@ -116,6 +122,7 @@ class TestPilot(unittest.TestCase):
                 pilot.load_setup(setup)
 
     def test_record_replay(self):
+        self.prepare_workspace()
         robot = Mock()
         robot.get_scene_state.return_value = {}
         robot.step.return_value = dict(executed_steps=1, execution_status="completed")
@@ -127,6 +134,8 @@ class TestPilot(unittest.TestCase):
         request(dict(tool="step", actions=batch))
         with patch.object(pilot.time, "sleep", lambda _: request(dict(tool="done"))):
             pilot.worker(robot, self.root, "record")
+        robot.get_scene_state.assert_not_called()
+        self.assertEqual(json.loads((self.root / "scene.json").read_text()), {"sequence": 0})
         second = Mock()
         second.step.return_value = robot.step.return_value
         (self.root / "finished").unlink()
@@ -147,6 +156,7 @@ class TestPilot(unittest.TestCase):
         self.assertFalse((self.root / "score.txt").exists())
 
     def test_live_rejection_and_safety_stop(self):
+        self.prepare_workspace()
         class Rejected(Exception):
             code = "invalid_argument"
             execution_started = False
@@ -196,6 +206,7 @@ class TestPilot(unittest.TestCase):
             pilot.validate(dict(spec={**pilot.SPEC, "task": "01-02"}, batches=[[[0]]]))
 
     def test_empty_live_attempts(self):
+        self.prepare_workspace()
         for tool in ("agent_exit", "done"):
             folder = self.root / tool
             folder.mkdir()

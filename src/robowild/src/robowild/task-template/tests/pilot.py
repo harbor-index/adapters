@@ -118,7 +118,10 @@ def record(robot, root, robot_error=()):
     # Only recording mode consumes public robot requests. Replay never reads these.
     data = {"spec": SPEC, "batches": []}
     (root / "workspace.txt").write_text(str(Path.cwd()))
-    save(root / "scene.json", robot.get_scene_state())
+    # The pinned harness publishes this before starting the command runner.
+    # Querying get_scene_state here would spend one of the agent's native calls.
+    initial = json.loads((Path.cwd() / "latest_observation.json").read_text())
+    save(root / "scene.json", initial)
     request = root / "next.json"
     while True:
         while not request.exists():

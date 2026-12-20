@@ -269,16 +269,20 @@ async def checked(env, command):
 async def publish(env, folder, value, filename):
     """Publish only the observation and associated public image files."""
     scene = value.get("scene_state", value) if isinstance(value, dict) else None
-    if isinstance(scene, dict):
+    if isinstance(scene, dict) and isinstance(scene.get("images"), list):
+        sequence = int(scene["sequence"])
         for key, prefix, suffix in (
             ("images", "camera", ".png"),
             ("depth_frames", "depth", ".npz"),
         ):
             for i, frame in enumerate(scene.get(key, [])):
                 name = f"{prefix}-{i}{suffix}"
-                target = f"/workspace/{name}"
+                target = f"/workspace/observation-{sequence:06d}-{name}"
                 await env.upload_file(folder / name, target)
                 frame["path"] = target
+        latest = folder / "latest_observation.json"
+        latest.write_text(json.dumps(scene, allow_nan=False))
+        await env.upload_file(latest, "/workspace/latest_observation.json")
     data = value if filename == "scene.json" else {"result": value}
     if isinstance(value, dict) and "rejection" in value:
         data = {"error": value["rejection"]}
