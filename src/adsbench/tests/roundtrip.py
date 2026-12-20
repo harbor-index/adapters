@@ -36,6 +36,13 @@ def unpack_split(source: Path, destination: Path) -> None:
             if not verifier or verifier.bundled_tests:
                 raise ValueError(f"Expected runtime test upload for {target.name}")
 
+            for key in ("cpus", "memory_mb", "storage_mb", "gpus"):
+                value = getattr(verifier.config, key)
+                if value is None or value != getattr(task.config.environment, key):
+                    raise ValueError(
+                        f"Verifier resource mismatch for {target.name}: {key}"
+                    )
+
             # The publisher zeros mtimes. Check for Docker build inputs with
             # identical path, size and mode but different bytes (harbor#3827).
             for path in (target / "environment").rglob("*"):

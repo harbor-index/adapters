@@ -58,6 +58,10 @@ class AdapterTests(unittest.TestCase):
             self.assertEqual(
                 config["verifier"]["environment"]["network_mode"], "no-network"
             )
+            for key in ("build_timeout_sec", "cpus", "memory_mb", "storage_mb", "gpus"):
+                self.assertEqual(
+                    config["verifier"]["environment"][key], config["environment"][key]
+                )
             self.assertEqual(config["agent"]["user"], "solver")
             self.assertEqual(config["agent"]["timeout_sec"], 600)
             self.assertEqual(config["artifacts"], ["/workspace/answer.json"])
@@ -186,6 +190,17 @@ class AdapterTests(unittest.TestCase):
         self.assertEqual(original.read_bytes()[:1], b"x")
         self.assertEqual(set(self.output.iterdir()), {first, second})
 
+    def test_overwrite_rejects_malformed_task_table(self):
+        target = self.output / "adsbench-t01"
+        target.mkdir(parents=True)
+        config = target / "task.toml"
+        for value in ('task = "not a table"', "task = []", "title = 1"):
+            with self.subTest(value=value):
+                config.write_text(value)
+                with self.assertRaisesRegex(ValueError, "different task"):
+                    self.generate(limit=1, overwrite=True)
+                self.assertEqual(config.read_text(), value)
+
     def test_incomplete_or_unrelated_directories(self):
         target = self.output / "adsbench-t01"
         target.mkdir(parents=True)
@@ -260,6 +275,8 @@ class AdapterTests(unittest.TestCase):
         script = script.replace("/logs/verifier", "verifier")
         answer = (directory / "solution/answer.json").read_bytes()
 
+        breakdown = reward.with_name("breakdown.json")
+
         def check(expected):
             reward.unlink(missing_ok=True)
             result = subprocess.run(
@@ -273,9 +290,22 @@ class AdapterTests(unittest.TestCase):
             self.assertEqual(result.returncode, expected)
             self.assertEqual(reward.read_text(), f"{1 - expected}\n")
 
-        check(1)  # Missing file.
+            self.assertFalse(reward.with_suffix(".json").exists())
+            scores = json.loads(breakdown.read_text())
+            self.assertEqual(scores["reward"], 1 - expected)
+            return scores
+
+        missing = check(1)
+        self.assertEqual(missing["fields_passed"], 0)
         response.write_bytes(answer)
-        check(0)
+        gold = check(0)
+        self.assertGreater(gold["fields_total"], 0)
+        self.assertEqual(gold["fields_total"], missing["fields_total"])
+        self.assertEqual(gold["fields_passed"], gold["fields_total"])
+        self.assertEqual(gold["strict_json_clean"], 1)
+        self.assertEqual(gold["passed_recoverable"], 1)
+        response.write_bytes(b"Answer: " + answer)
+        self.assertEqual(check(1), {**gold, "reward": 0, "strict_json_clean": 0})
         obj = json.loads(answer)
         key = next(iter(obj))
         for invalid in (
@@ -284,7 +314,6 @@ class AdapterTests(unittest.TestCase):
             b"{}",
             b'{"a":' + b"[" * 1000 + b"1" + b"]" * 1000 + b"}",
             b"```json\n" + answer + b"```",
-            b"Answer: " + answer,
             json.dumps({**obj, "extra": 1}).encode(),
             json.dumps({**obj, key: str(obj[key])}).encode(),
             json.dumps({**obj, key: obj[key] + 0.001}).encode(),
@@ -316,3 +345,4 @@ class AdapterTests(unittest.TestCase):
         self.assertIn(b"broken grader", result.stderr)
         self.assertFalse(reward.exists())
         self.assertFalse(json_reward.exists())
+        self.assertFalse(breakdown.exists())

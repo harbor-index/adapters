@@ -7,8 +7,7 @@ environment:
   delete: true
 agents:
   - name: oracle
-  # To evaluate a model, replace the oracle with a host-side agent.
-  # - name: terminus-2
-  #   model_name: <provider>/<dated-model-id>
+  # For model evaluation, select a host-side or container-installed agent.
+  # Use the same pinned agent on both sides of a parity run.
 datasets:
   - path: datasets/adsbench

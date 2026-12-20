@@ -3,6 +3,7 @@
 import argparse
 import asyncio
 import hashlib
+import json
 import os
 import subprocess
 import sys
@@ -103,6 +104,8 @@ async def check(dataset: Path, root: Path) -> None:
         for label, data, message, expected in controls:
             submission.unlink(missing_ok=True)
             reward.unlink(missing_ok=True)
+            breakdown = root / "breakdown.json"
+            breakdown.unlink(missing_ok=True)
             if label == "symlink":
                 submission.symlink_to(path / "solution/answer.json")
             elif label == "pipe":
@@ -139,9 +142,21 @@ async def check(dataset: Path, root: Path) -> None:
                 or reward.read_text() != f"{expected}\n"
             ):
                 raise ValueError(f"Unexpected verdict on {path.name}: {label}")
+            metrics = (
+                "passed_recoverable",
+                "strict_json_clean",
+                "fields_passed",
+                "fields_total",
+            )
+            expected_scores = {
+                "reward": expected,
+                **{k: trace.metrics[k] for k in metrics},
+            }
+            if json.loads(breakdown.read_text()) != expected_scores:
+                raise ValueError(f"Different diagnostics on {path.name}: {label}")
             cases += 1
     print(
-        f"Matched {len(tasks)} prompts, input sets and graders. Both sides passed {cases} file checks."
+        f"Matched {len(tasks)} prompts, input sets and graders. Verdicts and diagnostics matched on {cases} file checks."
     )
 
 
