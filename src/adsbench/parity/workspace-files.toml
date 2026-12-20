@@ -12,4 +12,5 @@ scoring_mode = "strict"
 strip_thinking_tags = false
 
 [env.agent.harness]
+# Configuration check only. Override with the same pinned CLI agent as Harbor for parity.
 id = "bash"

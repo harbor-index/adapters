@@ -7,7 +7,7 @@
     "adapted_benchmark_size": 25,
     "parity_benchmark_size": 0,
     "number_of_runs": 0,
-    "notes": "The local verifiers v1 reference uses the pinned upstream taskset with file submissions and one attempt per task. The agent, model and budget are pending coordination with Harbor. No model evaluations have been run.",
+    "notes": "The local verifiers v1 reference uses the pinned upstream taskset with file submissions and one attempt per task. The Bash dry run checks configuration only. A shared pinned CLI agent, model and budget await coordination with Harbor. No model evaluations have been run.",
     "original_parity_repo": null,
     "adapter_pr": ["https://github.com/harbor-index/adapters/pull/127"],
     "dataset_pr": null,

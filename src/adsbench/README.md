@@ -18,7 +18,8 @@ The split contains 48 CSV and JSON files and 155 scored fields.
 - The generator pins the release and checks SHA-256 digests for the task bundle,
   answer bundle, grader and individual input files.
 - Each task uses the upstream `workspace_files` prompt and stages its own files
-  under `/workspace/inputs`. The solver runs without root privileges.
+  under `/workspace/inputs`. The non-root solver starts in `/workspace` with
+  only `inputs/` present. Its home and agent settings live in `/home/solver`.
 - Setup has network access so container-installed agents can install their tools.
   During solving, Harbor applies `no-network` and can allow the inference host for
   an installed agent. The separate verifier starts and runs offline.
@@ -53,8 +54,9 @@ adsbench-t01/
 ## Run Evaluation / Harness
 
 After publication, the proposed registry command for a model evaluation is
-`harbor run -d parallel-ai/adsbench -a terminus-2 -m "$MODEL"`.
-Set `MODEL` to a provider and model ID and configure the provider credentials.
+`harbor run -d parallel-ai/adsbench -a "$AGENT" -m "$MODEL"`.
+Set `AGENT` to the chosen Harbor agent, set `MODEL` to a provider and model ID,
+and configure the provider credentials.
 For a local evaluation, generate the split below and replace
 `-d parallel-ai/adsbench` with `-p datasets/adsbench`.
 
@@ -73,15 +75,18 @@ python3 src/adsbench/tests/check_artifacts.py "$root/jobs/oracle" --compare-with
 ```
 
 The [archive check](tests/roundtrip.py) uses Harbor 0.30.0 to package and
-extract each task locally. It checks task hashes and flags conflicting Docker
-build inputs with the same path, size and permissions after timestamp normalization.
+extract each task locally. It checks task hashes, compares the resolved agent
+and verifier resources, and flags conflicting Docker build inputs with the
+same path, size and permissions after timestamp normalization.
 Harbor uploads the tests to a fresh verifier at runtime, keeping the answers
 out of the image. Nothing is published.
 
 Expect 25 distinct tasks with matching digests, 25 oracle rewards of 1 and
-25 nop rewards of 0. On December 19, 2026, both Docker controls produced
+25 nop rewards of 0. On December 20, 2026, both Docker controls produced
 these results on macOS arm64 with Harbor 0.30.0. All oracle answers transferred
-successfully. Neither run had exceptions, retries or cancellations.
+successfully. Neither run had exceptions, retries or cancellations. The oracle
+passed 155 of 155 fields and nop passed zero. Both runs produced a single
+strict reward per task.
 
 ## Usage: Create Task Directories
 
@@ -117,8 +122,8 @@ first so it can catch stale files.
 
 ## Comparison with Original Benchmark (Parity)
 
-Model parity is pending coordination with Harbor. The reference is the
-[offline Bash harness](https://github.com/parallel-ai-inc/google-ads-ai-agent-benchmark/blob/8f932be1c5824300170811299b5b64df7c0cdba3/environments/adsbench/configs/workspace-files.toml)
+Model parity is pending coordination with Harbor. The file-based reference
+uses the [upstream workspace configuration](https://github.com/parallel-ai-inc/google-ads-ai-agent-benchmark/blob/8f932be1c5824300170811299b5b64df7c0cdba3/environments/adsbench/configs/workspace-files.toml)
 with strict scoring and thinking-tag stripping disabled.
 
 | Agent | Model | Metric | Runs | Dataset Size | Original (mean ± SEM) | Harbor (mean ± SEM) |
@@ -147,13 +152,34 @@ harbor run -c src/adsbench/run_adsbench.yaml --dry-run
 
 The [reference taskset](parity/adsbench_files.py) uses the upstream loader,
 prompt, workspace setup, metrics and strict grader. The [offline check](parity/check_reference.py)
-compares all 25 prompts, 48 inputs and grader files. It checks 132 responses
-on both sides, including cases where the final message and file disagree.
-The dry runs resolve configurations without calling a model. The reference
-selects Bash and Harbor selects the oracle for these checks.
+compares all 25 prompts, 48 inputs and grader files. It checks strict verdicts
+and four diagnostics on 132 responses, including cases where the final
+message and file disagree. Bash and the Harbor oracle are used here only to
+check configuration without calling a model.
 
-Before model evaluation, agree on a common agent and version, dated model,
-tools, sampling settings and the [600-second agent budget](https://github.com/parallel-ai-inc/google-ads-ai-agent-benchmark/blob/8f932be1c5824300170811299b5b64df7c0cdba3/environments/adsbench/adsbench/taskset.py#L459).
+**Proposed model comparison.** Use the same pinned CLI agent on both sides.
+The reference Bash tool and Harbor's interactive Terminus-2 terminal use
+different agent loops, so a comparison between those two would confound
+the adapter change with the agent change.
+
+For example, these commands validate a shared Codex version without starting
+a model run. Use the paths set above and set `MODEL` to a provider/model ID.
+
+```bash
+version=0.166.0
+(
+  cd "$(mktemp -d)" || exit 1
+  export PYTHONPATH="$parity:$upstream/environments/adsbench"
+  uv run --python 3.12 --with verifiers==0.4.1 vf-run adsbench_files @ "$parity/workspace-files.toml" \
+    --env.agent.harness.id codex --env.agent.harness.version "$version" -m "$MODEL" --dry-run
+)
+harbor run -p datasets/adsbench -a codex --agent-kwarg "version=$version" -m "$MODEL" --dry-run
+```
+
+The reference launches Codex through ACP and Harbor uses `codex exec`.
+A matching version alone does not establish identical behavior. Before live
+evaluation, agree on the agent, dated model, tools, settings and
+[600-second budget](https://github.com/parallel-ai-inc/google-ads-ai-agent-benchmark/blob/8f932be1c5824300170811299b5b64df7c0cdba3/environments/adsbench/adsbench/taskset.py#L459).
 Check five paired tasks, then one full pass on each side before extending
 to three independent passes. Use one attempt per task per pass. Report each
 score, the mean and sample SEM, and whether the ranges overlap.
@@ -177,6 +203,22 @@ transfer check.
 
 ## Notes & Caveats
 
+**Network and resource requirements.** Switching from public setup to
+`no-network` during solving requires a backend with dynamic network policies.
+Harbor 0.30.0 rejects this switch at trial startup on static backends such as
+Runloop, SkyPilot, Blaxel and Mosaic, and on Docker hosts without egress
+sidecar support. The separate verifier stays offline. Both environments
+request one CPU, 2 GiB of memory, 10 GiB of storage and zero GPUs. The verifier
+repeats these values because Harbor replaces the environment table when
+resolving a separate verifier.
+
+**Package availability.** The snapshot pins the terminal tools. The image
+restores rolling Bookworm mirrors before agent setup, so additional packages
+installed by the agent can vary. On cloud workers without a shared build
+cache, concurrent requests to `snapshot.debian.org` may return HTTP 429 or 503.
+Use a shared layer cache or lower build concurrency if the three apt retries
+are exhausted.
+
 The original harness grades the final message and requests three rollouts.
 Harbor grades a file in a separate verifier. For the proposed comparison,
 both sides append the same request to save the JSON response to
@@ -193,10 +235,15 @@ oracle answer. The verifier accepts a regular UTF-8 file up to 64 KiB and
 rejects symlinks and special files.
 It passes the text unchanged to the grader, preserving duplicate keys and
 numeric precision for strict parsing. The grader rejects missing or extra
-fields, Markdown wrappers and incorrect values. The adapter reports only the
-binary task reward. A missing answer or JSON nested beyond the grader's
-recursion limit scores zero. Other grader exceptions leave the reward absent
-so Harbor records the failure.
+fields, Markdown wrappers and incorrect values. A missing answer or JSON
+nested beyond the grader's recursion limit scores zero. Other grader
+exceptions leave the reward absent so Harbor records the failure.
+
+`/logs/verifier/reward.txt` contains the binary strict score. The adjacent
+`breakdown.json` records `reward`, `passed_recoverable`, `strict_json_clean`,
+`fields_passed` and `fields_total` as numbers. Harbor 0.30.0 reads
+`reward.json` ahead of `reward.txt` and aggregates every key in that file.
+Keeping diagnostics separate preserves strict pass@1 as the sole metric.
 
 ## Installation / Prerequisites
 
@@ -208,6 +255,8 @@ Run the tests from `src/adsbench`. They download the pinned sources once or
 read a local checkout from `ADSBENCH_SOURCE_DIR`.
 
 ```bash
+uv run --locked pytest
+uv run --locked pytest --import-mode=importlib
 uv run --locked python -m unittest discover -s tests -v
 ```
 
