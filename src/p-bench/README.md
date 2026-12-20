@@ -21,9 +21,8 @@ Measured facts for reference:
   Testing (arXiv:2608.07437); data at
   https://huggingface.co/datasets/May2222/P-Bench (CC BY 4.0), pinned
   revision `402205db5904b45b3f1f0aca895980f712fd61d3`; code at
-  https://github.com/jmu27/FisherR1 (no LICENSE file detected — no code
-  from that repo was copied here; grading/agent-loop behavior was
-  reimplemented independently from its documented behavior).
+  https://github.com/jmu27/FisherR1 @ `968dd38` (no LICENSE file; nothing
+  from it is vendored or imported here — see Notes & Caveats).
 - Main adaptation note: the oracle is a **reference-output oracle** (writes
   the known-correct answer directly) rather than an executable R analysis
   — disclosed explicitly, not an independent scientific solution.
@@ -37,8 +36,8 @@ the task is to select an appropriate statistical test, compute a p-value,
 and state a decision (reject / fail to reject H0 at alpha = 0.05). Original
 scoring: **Raw** (correct decision) and **Strict** (correct decision AND
 |Δz| < 0.5 between predicted and gold p-values in two-tailed z-space,
-floored at p = 2.2e-16, z clipped at 10) — reimplemented here from
-documented upstream behavior, not copied code.
+floored at p = 2.2e-16, z clipped at 10), implemented here from the
+paper's metric definition.
 
 ## Adapter Features
 
@@ -48,17 +47,47 @@ documented upstream behavior, not copied code.
 - Deterministic, registry-safe task naming derived from upstream
   `<category>/<task_name>` IDs.
 - `--split {full,easy,hard,parity}`, default `hard` (the published scope).
-  `parity` is a documented deterministic 22-task stratified subset of Hard
-  (~9.9%, seed 42, largest-remainder apportionment by category) --
+  `parity` is the frozen 22-task stratified subset of Hard listed in
+  `src/p_bench/parity_task_ids.txt` (~9.9%, derived with seed 42,
+  largest-remainder apportionment by category) --
   preserves the same ~9.9% fraction originally proposed for the full
   425-task set, now applied to the narrowed 222-task population.
 - Per-task Docker environment on `rocker/r-ver:4.4.3` (R version pinned to
   upstream's exact stated requirement); all per-task Dockerfiles are
   byte-identical up to the final per-task `COPY`, so Docker's build cache
   is reused across all 222 task builds.
-- Verifier (`tests/grade_pbench.py`) is a standalone, differentially-tested
-  reimplementation of the documented Raw/Strict formulas — no Fisher-R1
-  code imported.
+- Verifier (`tests/grade_pbench.py`): Strict is the reward, Raw is in
+  `metrics.json`. A missing/invalid `answer.json` (malformed JSON, non-object
+  JSON, a boolean or non-numeric `p_value`, an invalid `decision`) scores 0
+  with the reason recorded; `answer.json` must be a regular single-link file
+  (symlinks, hard links and FIFOs are rejected). A broken gold key is a
+  verifier error, never an agent 0. Numeric strings such as `"0.012"` are
+  accepted as p-values.
+- Verifier isolation: `[verifier] environment_mode = "separate"`. Grading runs
+  in a fresh container from the same image that receives only
+  `/workspace/answer.json` (task `artifacts`), so the gold key never exists
+  where the agent ran, and a process the agent leaves running cannot read it
+  or alter the grader.
+- Network: `[agent]` and `[verifier]` use `network_mode = "no-network"`. The
+  public P-Bench manifest contains every answer, so agents get no internet;
+  Harbor still allows an installed agent's own model endpoint, and other
+  endpoints can be added with `--allow-agent-host <host>`.
+- Regression tests: `uv run --with pytest pytest tests -q` (instruction example
+  parses and scores; all of the invalid-answer cases above; isolation and
+  network settings in `task.toml`).
+- Parity agent (`pbench_parity_agent.py`, `pbench-parity-agent`): reproduces
+  Fisher-R1's `evaluation/run_benchmark.py` loop — upstream's system prompt and
+  bare question (not this adapter's `instruction.md`), the model's chat
+  template rendered for an OpenAI-compatible `/v1/completions` endpoint, one
+  persistent R session per task with upstream's sink/`R_ERROR` wrapper, and
+  upstream's final-answer parsing, written to `answer.json`. Upstream's
+  prompt text and tool schema are read from a local Fisher-R1 checkout
+  (`--ak fisher_r1_dir=...`, hash-checked against `968dd38`) rather than
+  copied. Needs `openai` and `transformers` in Harbor's Python environment.
+- Parity scoring (`score_parity_subset.py`): scores original-side run
+  directories and Harbor job directories on exactly the frozen 22 IDs
+  (`src/p_bench/parity_task_ids.txt`), denominator 22 on both sides, missing
+  results counted as failures.
 
 ## Generated Task Structure
 
@@ -74,7 +103,7 @@ p-bench/
     │   └── solve.sh              # oracle: writes gold answer.json directly
     └── tests/
         ├── test.sh                # runs grade_pbench.py
-        ├── grade_pbench.py        # Raw/Strict grading (independent reimplementation)
+        ├── grade_pbench.py        # Raw/Strict grading
         └── answer_key.json        # gold p_value/decision (verifier-only, not agent-visible)
 ```
 
@@ -87,10 +116,14 @@ adapters/p-bench/
 ├── parity_experiment.json
 ├── pyproject.toml
 ├── uv.lock
+├── pbench_parity_agent.py      # custom parity agent (Fisher-R1 loop)
+├── score_parity_subset.py      # Raw/Strict on the frozen 22 parity IDs
+├── tests/test_p_bench.py
 └── src/p_bench/
     ├── __init__.py
     ├── adapter.py
     ├── main.py
+    ├── parity_task_ids.txt     # frozen 22-task parity subset
     └── task-template/
         ├── task.toml
         ├── instruction.md
@@ -151,9 +184,13 @@ contribution policy, the parity plan below is proposed and awaiting
 organizer confirmation on model/endpoint before any real-model or paid
 call:
 
-- 22-task frozen stratified subset of Hard (`--split parity`, seed 42,
-  category-only stratification -- the difficulty dimension no longer
-  applies since the full published scope is Hard-only).
+- 22-task frozen stratified subset of Hard: the IDs are listed in
+  `src/p_bench/parity_task_ids.txt` (derived once with seed 42,
+  largest-remainder by category; `--split parity` reads this file).
+- Both sides are scored by `score_parity_subset.py` on exactly these 22 IDs
+  (Raw/Strict formulas unchanged, denominator 22, missing results count as
+  failures). Upstream's `evaluate.py` is not used for the subset: it would
+  divide by 222, or by zero for the empty Easy split.
 - 3 runs per side, matched model/settings, once an organizer-approved model
   and endpoint are confirmed.
 - **Open question for the organizer:** upstream's `evaluation/run_benchmark.py`
@@ -162,10 +199,10 @@ call:
   either a completions-compatible model on the 2077AI endpoint, or an
   identical, symmetrical chat-mode adaptation applied to both the
   original-side runner and the Harbor custom agent.
-- A no-model mock-endpoint precheck of the Harbor custom agent (see
-  `tests/parity_precheck/` in the project repo, not part of this public
-  tree yet) has passed on 1 Hard task: system prompt, question prompt, and
-  sampling params all exact-match the expected upstream payload.
+- Harbor side uses the custom `pbench-parity-agent` (above), which receives
+  upstream's payload (system prompt + bare question), not `instruction.md`.
+  No-model mock-endpoint prechecks of this agent are summarized in the PR;
+  they are engineering checks, not parity results.
 
 No `original_runs`/`harbor_runs` values exist yet; `parity_experiment.json`
 reflects that (nulls, not placeholder numbers). This table is unfilled by
@@ -183,7 +220,14 @@ Reproduction commands (once approved):
 # Harbor-side: generate the frozen 22-task parity subset, then run it
 cd src/p-bench
 uv run p-bench --split parity --output-dir ../../datasets/p-bench-parity
-uv run harbor run -p ../../datasets/p-bench-parity -a <agent> -m "<model>"
+PYTHONPATH=. harbor run -p ../../datasets/p-bench-parity \
+    -a pbench_parity_agent:PBenchParityAgent -m "<served-model>" \
+    --ak endpoint=<endpoint>/v1 --ak tokenizer=<hf-tokenizer> \
+    --ak fisher_r1_dir=<FisherR1 checkout @ 968dd38>
+
+# Score each side on the same 22 IDs (one directory per run)
+uv run python score_parity_subset.py original <run1> <run2> <run3>
+uv run python score_parity_subset.py harbor <job1> <job2> <job3>
 ```
 
 ## Notes & Caveats
@@ -195,7 +239,14 @@ uv run harbor run -p ../../datasets/p-bench-parity -a <agent> -m "<model>"
   published/registered dataset and the parity plan both target Hard only.
 - **Oracle is reference-output, not an executable analysis.** `solution/solve.sh`
   writes the known-correct `answer.json` directly; it does not run R code.
-  This is disclosed per the agent guide's requirement, not hidden.
+  The 222/222 oracle therefore shows that generation, the answer key and the
+  verifier agree, not that each task is solvable in the image. The image
+  build fails if any listed R package cannot be loaded.
+- **No internet for agents.** P-Bench's public HF manifest contains each
+  task's question, p-value and decision, so the agent phase runs with
+  `network_mode = "no-network"` (model endpoint still reachable, see Adapter
+  Features). Environments without network-policy support cannot run these
+  tasks as-is.
 - **R version**: upstream's own `evaluation/README.md` states "Requires
   Python 3.12 and R 4.4"; this adapter pins `rocker/r-ver:4.4.3` to match
   exactly.
@@ -205,11 +256,15 @@ uv run harbor run -p ../../datasets/p-bench-parity -a <agent> -m "<model>"
   that are no longer part of the current selection are not removed
   automatically. Use a fresh `--output-dir`, or delete it first, when
   switching splits.
-- **Licensing**: Fisher-R1's GitHub repository (`jmu27/FisherR1`) has no
-  detected LICENSE file. No code from it is redistributed here; grading
-  and the agent-facing task contract were reimplemented independently from
-  its documented, publicly-observable behavior. [PENDING HUMAN AUTHORSHIP —
-  any further licensing/attribution notes the organizer requires.]
+- **Licensing / provenance**: Fisher-R1's GitHub repository
+  (`jmu27/FisherR1`) has no LICENSE file; the dataset is CC BY 4.0 on HF.
+  Nothing from the repository is vendored or imported. The verifier
+  implements the paper's Strict/Raw definitions, which necessarily match
+  upstream `evaluation/evaluate.py` numerically (same floor, transform, cap
+  and threshold). The parity agent reproduces upstream's protocol and reads
+  upstream's prompt text from a user-supplied checkout instead of copying
+  it. Licensing has not yet been confirmed with the Fisher-R1 authors.
+  [PENDING HUMAN AUTHORSHIP — any further licensing/attribution notes.]
 - [PENDING HUMAN AUTHORSHIP — any additional known limitations.]
 
 ## Installation / Prerequisites
@@ -221,9 +276,12 @@ uv sync
 
 - Docker installed and running (tasks use `rocker/r-ver:4.4.3`; the shared
   R-package-install layer is cached after the first task build).
-- Harbor `0.27.0` (pinned compatibility baseline commit
-  `99218a4611e3bd76e49ce3b5f977e8c8134ad3ac` in `harbor-framework/harbor`;
-  re-verify at install time since Harbor is a moving target).
+- Harbor `0.27.0` from PyPI (tag `v0.27.0` = `harbor-framework/harbor`
+  commit `96c86af3bc6d7e92f21fc771d21273be4714c8e9`) was used for every run
+  reported here. The adapter contract's compatibility baseline,
+  `99218a4611e3bd76e49ce3b5f977e8c8134ad3ac`, is an ancestor of that tag
+  and already supports the task fields used (including per-phase
+  `network_mode`); runs were not repeated on the baseline itself.
 - No API keys or model credentials are required for oracle generation or
   verification — only for real-agent/parity runs.
 

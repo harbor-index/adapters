@@ -1,7 +1,7 @@
 [project]
 name = "harbor-p-bench-adapter"
 version = "0.1.0"
-description = "425 open-ended hypothesis-testing tasks across economics, biology, and medicine (Fisher-R1)"
+description = "Harbor adapter for P-Bench Hard: 222 open-ended hypothesis-testing tasks (Fisher-R1)"
 readme = "README.md"
 authors = [
     { name = "Yuxin Lu", email = "yuxinlu@andrew.cmu.edu" }

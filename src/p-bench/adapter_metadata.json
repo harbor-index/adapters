@@ -27,11 +27,11 @@
         "parity_benchmark_size": 22,
         "parity_sampling_rate": 0.0991,
         "registry_benchmark_size": null,
-        "added_agents": ["None"],
+        "added_agents": ["pbench-parity-agent"],
         "parity_matching_agents": [],
         "parity_unmatching_agents": null,
         "parity_costs": null,
-        "notes": "Officially adapted/registered scope is Hard only (organizer guidance, 2026-12-07; P-Easy excluded, ~70% saturated). Oracle: 222/222 generated and passed, independent-reimplementation reference-output oracle (not an executable R analysis) -- see evidence/oracle_hard222_*. Strict reward confirmed acceptable by organizer as primary metric. Parity not yet run -- plan is a 22-task (category-stratified, seed 42) subset of Hard via --split parity, pending organizer confirmation of model/endpoint. --split full/--split easy remain available in the adapter for local experimentation but are not part of the published dataset."
+        "notes": "Officially adapted/registered scope is Hard only (organizer guidance, 2026-12-07; P-Easy excluded, ~70% saturated). Oracle: 222/222 generated and passed, independent-reimplementation reference-output oracle (not an executable R analysis) -- see evidence/oracle_hard222_*. Strict reward confirmed acceptable by organizer as primary metric. Parity not yet run -- plan is the frozen 22-task subset of Hard (src/p_bench/parity_task_ids.txt, category-stratified, seed 42) via --split parity, with the custom pbench-parity-agent (pbench_parity_agent.py) on the Harbor side and score_parity_subset.py scoring both sides on the same 22 IDs; pending organizer confirmation of model/endpoint. --split full/--split easy remain available in the adapter for local experimentation but are not part of the published dataset."
       }
     ]
   }

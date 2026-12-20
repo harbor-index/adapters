@@ -7,9 +7,9 @@
     "adapted_benchmark_size": 222,
     "parity_benchmark_size": 22,
     "number_of_runs": null,
-    "notes": "Scope is Hard-only (222 tasks), organizer-confirmed 2026-12-07 (P-Easy excluded, ~70% saturated). Parity subset is a 22-task category-stratified sample of Hard (seed 42, --split parity). Not yet run -- awaiting organizer confirmation of model/completion-endpoint compatibility.",
+    "notes": "Scope is Hard-only (222 tasks), organizer-confirmed 2026-12-07 (P-Easy excluded, ~70% saturated). Parity subset is the frozen 22-task category-stratified sample of Hard in src/p_bench/parity_task_ids.txt (seed 42, --split parity), scored on both sides by score_parity_subset.py. Not yet run -- awaiting organizer confirmation of model/completion-endpoint compatibility.",
     "original_parity_repo": null,
-    "adapter_pr": [],
+    "adapter_pr": ["https://github.com/harbor-index/adapters/pull/70"],
     "dataset_pr": [],
     "parity_pr": [],
     "metrics": [

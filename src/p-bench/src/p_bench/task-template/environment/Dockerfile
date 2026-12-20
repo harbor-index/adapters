@@ -10,6 +10,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 RUN R -e 'install.packages(c("AER", "car", "lme4", "lmtest", "pander", "plm", "sandwich"), Ncpus = 4)'
+# install.packages() only warns on failure; fail the build if any package is missing.
+RUN Rscript -e 'for (p in c("AER", "car", "lme4", "lmtest", "pander", "plm", "sandwich", "MASS", "survival")) suppressPackageStartupMessages(library(p, character.only = TRUE))'
 
 WORKDIR /workspace
 

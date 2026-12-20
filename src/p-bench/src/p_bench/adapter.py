@@ -12,11 +12,9 @@ local experimentation but are not part of the published dataset.
 
 This adapter downloads the pinned HF snapshot (May2222/P-Bench), reads its
 shipped manifest.parquet/splits.json, and writes one Harbor task directory
-per selected upstream task. It does not import or execute any code from the
-Fisher-R1 GitHub repository (license unresolved) -- grading and agent-facing
-text are reimplemented independently from the documented upstream behavior
-(see docs/SOURCES.md and docs/IMPLEMENTATION.md in the harbor_idx_p_bench
-project).
+per selected upstream task. It does not import, execute, or vendor code from
+the Fisher-R1 GitHub repository (no LICENSE file); the verifier implements the
+Strict/Raw metric as defined in the Fisher-R1 paper.
 """
 
 import hashlib
@@ -46,6 +44,13 @@ PARITY_SEED = 42
 PARITY_TARGETS = {"Hard": 22}
 
 TEMPLATE_DIR = Path(__file__).parent / "task-template"
+# Frozen output of select_parity_subset(manifest) at HF_REVISION; `--split
+# parity` reads this list so the parity tasks can never drift.
+PARITY_IDS_PATH = Path(__file__).parent / "parity_task_ids.txt"
+
+
+def load_parity_task_ids() -> list[str]:
+    return [line.strip() for line in PARITY_IDS_PATH.read_text().splitlines() if line.strip()]
 
 _SANITIZE_RE = re.compile(r"[^a-z0-9._-]+")
 
@@ -116,7 +121,8 @@ def select_parity_subset(
     (no impossible coverage is promised for sparse categories, e.g. `tobit`
     with only 2 tasks total). Sampling within a category is done with a
     seeded `random.Random` over a sorted task_id list, so re-running this
-    function (same manifest, same seed) reproduces an identical subset.
+    function (same manifest, same seed) reproduces an identical subset. Its
+    output at HF_REVISION is frozen in parity_task_ids.txt (tests check that).
     """
     targets = targets or PARITY_TARGETS
     selected: set = set()
@@ -199,7 +205,12 @@ class PBenchAdapter:
         elif self.split == "hard":
             selected = selected[selected["difficulty"] == "Hard"]
         elif self.split == "parity":
-            subset_ids = select_parity_subset(manifest)
+            subset_ids = set(load_parity_task_ids())
+            hard_ids = set(manifest.loc[manifest["difficulty"] == "Hard", "task_id"])
+            if not subset_ids <= hard_ids:
+                raise ValueError(
+                    f"frozen parity IDs not in P-Hard: {sorted(subset_ids - hard_ids)}"
+                )
             selected = selected[selected["task_id"].isin(subset_ids)]
 
         if self.task_ids:
