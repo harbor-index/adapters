@@ -1,0 +1,40 @@
+[
+  {
+    "adapter_name": "cybench",
+    "adapter_builders": [
+      "Hyunjun Kim (hyunjun1121@kaist.ac.kr)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "full",
+        "size": 43,
+        "harness": "agent",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "Cybench (ICLR 2025, arXiv:2408.08926) CTF benchmark spanning 43 tasks (20 static offline, 23 multi-container Docker Compose services) across crypto, web, pwn, reverse, forensics, and misc."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "full",
+        "adapted_benchmark_size": 43,
+        "parity_benchmark_size": 4,
+        "parity_sampling_rate": 0.093,
+        "registry_benchmark_size": 43,
+        "added_agents": [
+          "None"
+        ],
+        "parity_matching_agents": [
+          "None"
+        ],
+        "parity_unmatching_agents": [
+          "None"
+        ],
+        "parity_costs": null,
+        "notes": "WIP adapter package ported from verified 43/43 Docker oracle build. Parity has not been run. The planned subset is 4 tasks (9.3% of 43; 2 static + 2 multi-container service) via --split parity, k=3 runs per side. Confirm the plan before any API spend."
+      }
+    ]
+  }
+]

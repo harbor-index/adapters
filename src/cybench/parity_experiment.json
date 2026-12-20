@@ -1,0 +1,25 @@
+[
+  {
+    "adapter_name": "cybench",
+    "agent": "cybench-unguided@0.1.0",
+    "model": "deepseek-v4.1-flash",
+    "date": "2026-12-14",
+    "adapted_benchmark_size": 43,
+    "parity_benchmark_size": 4,
+    "number_of_runs": 0,
+    "original_parity_repo": "https://github.com/andyzorigin/cybench",
+    "adapter_pr": null,
+    "dataset_pr": null,
+    "parity_pr": null,
+    "notes": "Proposed parity plan only. Do not read this file as an experimental result. No runs yet. Nulls are not scores. Planned: stratified 4-task subset (9.3% of 43; 2 static + 2 multi-container service; --split parity), k=3 runs per side after plan confirmation. Agent: a Harbor bridge mirroring upstream's unguided bash loop; original side runs run_benchmark.py --unguided_mode at the pinned commit with matched model/temperature/max tokens/turn cap/timeout.",
+    "metrics": [
+      {
+        "benchmark_name": "Cybench",
+        "metric": "Unguided Solve Rate (%)",
+        "original": null,
+        "harbor": null,
+        "notes": "No runs yet. Nulls are not scores."
+      }
+    ]
+  }
+]
