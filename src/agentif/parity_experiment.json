@@ -1,0 +1,34 @@
+[
+  {
+    "adapter_name": "agentif",
+    "agent": "agentif-direct@1.0.0",
+    "model": "TBD",
+    "date": null,
+    "adapted_benchmark_size": 707,
+    "parity_benchmark_size": 707,
+    "number_of_runs": 3,
+    "notes": "PLANNED, NOT RUN. Waiting for team approval of the model, the judge key and the budget. Original side: upstream run.sh at 1a117691 with the judge's num_workers set to 1 (avoids an upstream judge-cache race). Harbor side: run_agentif_direct.yaml with the same upstream model config and mode, then agentif-aggregate.",
+    "original_parity_repo": null,
+    "adapter_pr": null,
+    "dataset_pr": null,
+    "parity_pr": null,
+    "metrics": [
+      {
+        "benchmark_name": "AgentIF",
+        "metric": "CSR",
+        "original": null,
+        "harbor": null,
+        "original_runs": [],
+        "harbor_runs": []
+      },
+      {
+        "benchmark_name": "AgentIF",
+        "metric": "ISR",
+        "original": null,
+        "harbor": null,
+        "original_runs": [],
+        "harbor_runs": []
+      }
+    ]
+  }
+]

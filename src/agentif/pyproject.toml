@@ -1,0 +1,47 @@
+[project]
+name = "harbor-agentif-adapter"
+version = "0.1.0"
+description = "Harbor adapter for AgentIF (instruction following in agentic scenarios)"
+readme = "README.md"
+authors = [
+    { name = "Bardia Koopah" }
+]
+requires-python = ">=3.12"
+# Task generation itself needs only the standard library. The rest is for the
+# agentif-direct agent (loaded by Harbor) and the vendored upstream evaluator it shares.
+dependencies = [
+    "harbor==0.27.0",
+    "openai==3.52.0",
+    "httpx==0.28.1",
+    "requests==2.34.2",
+    "tqdm==4.70.1",
+    "filelock==4.2.10",
+    "pyyaml==6.0.3",
+]
+
+[project.scripts]
+agentif = "agentif.main:main"
+agentif-aggregate = "agentif.aggregate:main"
+
+[build-system]
+requires = ["uv_build>=0.12.1,<0.13.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "agentif"
+
+[dependency-groups]
+dev = [
+    "pytest==9.2.0",
+    "regex==2026.11.15",
+    "ruff==0.17.6",
+]
+
+[tool.ruff]
+line-length = 110
+# Upstream files are vendored byte-for-byte and must not be reformatted.
+extend-exclude = ["src/agentif/upstream"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["slow: runs all 707 instructions through both scorers (about a minute)"]

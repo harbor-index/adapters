@@ -1,0 +1,29 @@
+# AgentIF's own setting: one chat-completion request per instruction, made exactly as the
+# upstream prediction stage makes it (see src/agentif/src/agentif/direct_agent.py).
+#
+# model_config is an upstream AgentIF model config (configs/<model>.yaml from a checkout of
+# THU-KEG/AgentIF at 1a117691); mode is one of its `modes`. The agent reads the endpoint and key
+# exactly as upstream does (api.base_url / api.base_url_env, api.api_key_env).
+#
+#   export MODEL_API_KEY=...           # model under test
+#   export OPENAI_API_KEY=...          # judge (gpt-5.6-luna), used by the verifier
+#   PYTHONPATH=src/agentif/src uv run --project src/agentif harbor run -c src/agentif/run_agentif_direct.yaml
+#   uv run --project src/agentif agentif-aggregate jobs/<job-dir>
+jobs_dir: jobs
+n_attempts: 1
+timeout_multiplier: 1.0
+orchestrator:
+  type: local
+  n_concurrent_trials: 4
+  quiet: false
+environment:
+  type: docker
+  force_build: false
+  delete: true
+agents:
+  - import_path: agentif.direct_agent:AgentIFDirectAgent
+    kwargs:
+      model_config: /path/to/AgentIF/configs/qwen3.8-flash.yaml
+      mode: non_thinking
+datasets:
+  - path: datasets/agentif

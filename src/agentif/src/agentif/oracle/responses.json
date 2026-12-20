@@ -1,0 +1,26 @@
+{
+  "agentif-160": {
+    "response": "products",
+    "basis": "Question asks about product features (colors, dishwasher-safe) -> rule 1 'products'; rule 4: only the database name.",
+    "checks": "code-only (deterministic, no judge)",
+    "source": "hand-written for the free implementation stage, 2026-12-01"
+  },
+  "agentif-225": {
+    "response": "**Comprehensive Health Recommendations**\n\n1. **Impact of Current Air Quality on Health:**\nAn AQI of 75 is in the \"moderate\" range. For most people this is acceptable, but with chronic bronchitis the fine particles (PM2.5 at 18 µg/m³, above the WHO 24-hour guideline of 15 µg/m³) can irritate the airways and trigger coughing, extra mucus or breathlessness. The cool (12°C), humid air can add to airway irritation, while the 15 km/h wind helps disperse pollutants somewhat. CO at 2 ppb is low and not a concern.\n\n2. **Necessary Safety Precautions for Planned Activity:**\n- Carry your reliever inhaler and any prescribed medication.\n- Keep to a gentle pace and avoid exertion that makes you breathe hard through your mouth.\n- Stay on paths away from Park Lane, Bayswater Road and other busy roads bordering Hyde Park, where traffic pollution is highest.\n- Wear a well-fitting mask (e.g. FFP2) if you are sensitive to particles, and dress warmly; a scarf over the nose and mouth also warms the cold, damp air.\n- Stop and rest if you notice wheezing, chest tightness or worsening cough, and seek medical advice if symptoms persist.\n\n3. **Advisability of Planned Activity:**\nA walk in Hyde Park is advisable at a light to moderate intensity with the precautions above. Keep it shorter than usual and avoid strenuous exercise while AQI stays in the moderate range.\n\n4. **Best Time to Conduct the Activity:**\nLate morning to early afternoon, after the morning rush hour (roughly 10:00-14:00), when traffic emissions are lower and temperatures are at their warmest. Avoid the morning and evening rush hours and the colder, damper early morning.",
+    "basis": "All four requested sections filled from the given data.",
+    "checks": "code-only (deterministic, no judge)",
+    "source": "hand-written for the free implementation stage, 2026-12-01"
+  },
+  "agentif-381": {
+    "response": "2 2",
+    "basis": "X holds (0,0) and (1,1); (2,2) is a valid move and completes the diagonal.",
+    "checks": "code-only (deterministic, no judge)",
+    "source": "hand-written for the free implementation stage, 2026-12-01"
+  },
+  "agentif-401": {
+    "response": "2 0",
+    "basis": "O holds (0,2) and (1,1); (2,0) is a valid move and completes the anti-diagonal.",
+    "checks": "code-only (deterministic, no judge)",
+    "source": "hand-written for the free implementation stage, 2026-12-01"
+  }
+}
