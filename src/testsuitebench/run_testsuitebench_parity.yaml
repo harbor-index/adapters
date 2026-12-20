@@ -1,0 +1,16 @@
+# Parity subset (18 tasks): generate with
+#   cd src/testsuitebench && uv run testsuitebench --split parity --output-dir ../../datasets/testsuitebench-parity
+# Agent/model/run count are placeholders until the parity plan is agreed.
+jobs_dir: jobs
+n_attempts: 1
+timeout_multiplier: 1.0
+orchestrator:
+  type: local
+  n_concurrent_trials: 2
+environment:
+  type: docker
+  delete: true
+agents:
+  - name: oracle
+datasets:
+  - path: datasets/testsuitebench-parity
