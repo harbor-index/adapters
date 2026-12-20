@@ -2,7 +2,27 @@ version = "1.0"
 
 [task]
 name = "robowild/01-01-dexmate"
-authors = [{name = "XLANG LAB"}]
+authors = [
+    {name = "XLANG LAB"},
+    {name = "Yimo Cai"},
+    {name = "Delin Chen"},
+    {name = "Junhao Chen"},
+    {name = "Kaiqian Cui"},
+    {name = "Zicheng Gong"},
+    {name = "Zhewei Kang"},
+    {name = "Yitao Liu"},
+    {name = "Jiamin Song"},
+    {name = "Haoyuan Wu"},
+    {name = "Weiming Wu"},
+    {name = "Yingming Zheng"},
+    {name = "Zilong Zhou"},
+    {name = "Yitong Li"},
+    {name = "Haikong Lu"},
+    {name = "Taiye Lu"},
+    {name = "Zhao Pu"},
+    {name = "Yuxiang Wan"},
+    {name = "Tao Yu"},
+]
 
 [metadata]
 category = "robotics"
