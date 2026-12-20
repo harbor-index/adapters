@@ -45,6 +45,7 @@ class TestHandoff(unittest.TestCase):
                     folder, task_ids=[task.name], overwrite=True, modal_verifier=modal
                 ).run()
                 config = tomllib.loads((task / "task.toml").read_text())
+                self.assertEqual(config["environment"]["build_timeout_sec"], 3600)
                 self.assertEqual(config["verifier"]["environment_mode"], "separate")
                 self.assertEqual(
                     config["verifier"]["environment"].get("gpus", 0), int(not modal)
