@@ -17,3 +17,6 @@ RUN uv venv --python /usr/bin/python3.12 --seed /opt/worker && \
     uv pip install --python /opt/worker/bin/python -e /opt/rw/robowild/robowild-harness setuptools==81.0.0
 ENV OMNI_KIT_ALLOW_ROOT=1 WORKER_PYTHON=/opt/worker/bin/python
 ENV PATH="/opt/rw/.venv/bin:${PATH}"
+
+COPY . /tests/
+RUN test -x /tests/test.sh && test -s /tests/pilot.py && test -s /tests/setup.json
