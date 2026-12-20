@@ -1,0 +1,40 @@
+[
+  {
+    "adapter_name": "ifbench",
+    "adapter_builders": [
+      "Rohit Lakshman (40897758+emeraldant@users.noreply.github.com)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "test",
+        "size": 300,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "Single-turn IFBench test set (300 prompts, 58 out-of-distribution constraint types). The optional two-turn constraint-isolation variant (allenai/IFBench_multi-turn) is not adapted."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "test",
+        "adapted_benchmark_size": 299,
+        "parity_benchmark_size": 299,
+        "parity_sampling_rate": 1.0,
+        "registry_benchmark_size": 299,
+        "added_agents": [
+          "ifbench-llm@1.0.0"
+        ],
+        "parity_matching_agents": [
+          "ifbench-llm@1.0.0+deepseek/deepseek-v4.1-flash-1017"
+        ],
+        "parity_unmatching_agents": [
+          "None"
+        ],
+        "parity_costs": "$3",
+        "notes": "299 of 300 upstream prompts are adapted; prompt 105 is excluded because its two constraints contradict each other (no response passes strict scoring). Reward is prompt-level loose accuracy, the metric reported in the IFBench paper. Data and verifier are pinned to upstream commit 36e538d6c7fd293a810c662db36f2e359f87855d. Grading runs in a separate verifier container that receives only /app/response.txt; verifier dependencies follow upstream uv.lock. Standard agent runs, separate from parity, on 50 tasks sampled with seed 42 from the 299 (parity/standard_agent_task_names.txt), one run each with anthropic/claude-haiku-5.5 via OpenRouter: current task files, claude-code@2.1.351, 34/50 prompt-level loose passes (68.0%), 0 trial errors, about $0.18; first-submission task files (one container, one more sentence in the instruction wrapper), claude-code@2.1.347, 38/50 (76.0%), 0 trial errors, about $0.15. For these runs the agent image was the base image plus the run machine's proxy CA certificate and proxy variables, with host networking, and the verifier image for the current run was built locally from the same constraints and pinned commit; instructions and tests were unchanged. A first attempt at the earlier run failed on all 50 tasks at Claude Code installation (wrong proxy port in the run image), produced no scores and is not reported."
+      }
+    ]
+  }
+]
