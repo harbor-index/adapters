@@ -2,9 +2,9 @@
 
 The metric functions are replaced by stand-ins, so these tests cover only what
 evaluate.py itself does: binding file names to paths, averaging the checks, a
-missing output scoring 0, an exception or the 120 s timeout ending the remaining
-checks (as upstream's try block does), and writing no reward when the grader
-itself cannot run.
+missing output or a crashing check scoring 0 while the other checks still run,
+the 120 s timeout scoring the checks it cut off 0 (as upstream's evaluator does
+since v1.2.1), and writing no reward when the grader itself cannot run.
 """
 
 from __future__ import annotations
@@ -107,11 +107,13 @@ def test_a_single_eval_func_string_is_one_check(evaluate):
     assert reward == 0.5 and details["scores"] == [0.5]
 
 
-def test_a_score_that_is_not_a_number_counts_as_0(evaluate):
+def test_a_score_that_is_not_a_finite_number_counts_as_0(evaluate):
     reward, details = run(evaluate, ["bare('output.csv', score=None)", "bare('output.csv', score='1.0')",
+                                     "bare('output.csv', score=True)", "bare('output.csv', score=float('nan'))",
+                                     "check('output.csv', 'result.csv', score=float('inf'))",
                                      "check('output.csv', 'result.csv')"])
-    assert details["scores"] == [0.0, 0.0, 1.0]
-    assert reward == pytest.approx(1 / 3)
+    assert details["scores"] == [0.0, 0.0, 0.0, 0.0, 0.0, 1.0]
+    assert reward == pytest.approx(1 / 6)
 
 
 def test_a_missing_output_scores_0_and_grading_goes_on(evaluate):
@@ -125,19 +127,18 @@ def test_a_missing_output_scores_0_and_grading_goes_on(evaluate):
     assert reward == 0.5
 
 
-def test_an_exception_ends_the_remaining_checks(evaluate):
-    # Upstream's Evaluator wraps the whole loop in one try: the crash scores 0 and the
-    # checks after it never run, so the mean is over the checks that did.
+def test_a_crashing_check_scores_0_and_grading_goes_on(evaluate):
     reward, details = run(
         evaluate,
         ["check('output.csv', 'result.csv')", "boom('output.csv')", "check('output.csv', 'result.csv')"],
     )
-    assert CALLS == ["check output.csv", "boom"]
-    assert details["scores"] == [1.0, 0.0]
-    assert reward == 0.5
+    assert CALLS == ["check output.csv", "boom", "check output.csv"]
+    assert details["scores"] == [1.0, 0.0, 1.0]
+    assert details["info"][1]["errors"] == ["metric crashed"]
+    assert reward == pytest.approx(2 / 3)
 
 
-def test_the_timeout_ends_grading_like_an_exception(evaluate, monkeypatch):
+def test_the_timeout_scores_the_checks_it_cut_off_0(evaluate, monkeypatch):
     assert evaluate.EVAL_TIMEOUT_SEC == 120  # upstream's --timeout_seconds default
     monkeypatch.setattr(evaluate, "EVAL_TIMEOUT_SEC", 1)
     start = time.monotonic()
@@ -147,18 +148,18 @@ def test_the_timeout_ends_grading_like_an_exception(evaluate, monkeypatch):
     )
     assert time.monotonic() - start < 4
     assert CALLS == ["check output.csv", "slow"]
-    assert details["scores"] == [1.0, 0.0]
-    assert reward == 0.5
+    assert details["scores"] == [1.0, 0.0, 0.0]  # the slow check and the one after it
+    assert reward == pytest.approx(1 / 3)
 
 
 @pytest.mark.parametrize(
     "eval_func",
     [
         ["check('output.csv', 'result.csv', note='output.csv')"],  # a name bound twice
-        [],  # no checks: nothing to average
+        [],  # no checks: a broken config, not a score of 0
     ],
 )
 def test_no_reward_when_the_grader_cannot_run(evaluate, eval_func):
-    with pytest.raises((ValueError, ZeroDivisionError)):
+    with pytest.raises(ValueError):
         run(evaluate, eval_func)
     assert not (evaluate.LOG_DIR / "reward.txt").exists()

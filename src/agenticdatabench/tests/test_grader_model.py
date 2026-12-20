@@ -3,7 +3,7 @@
 Upstream's metric functions return (0.0, errors) when they fail, and 0.0 is a
 perfect value for lower-is-better metrics (MAE, MSE, KS, ...). Up to e81dda8 a
 crash or a NaN scored 1.0, and multi-column checks crashed on every input;
-upstream fixed this in fde3705, which the vendored ml.py (078b4f4) includes.
+upstream fixed this in fde3705, which the vendored ml.py (7587cd6, v1.2.1) includes.
 
 Runs with the dev group, which has the verifier's versions of the packages.
 """

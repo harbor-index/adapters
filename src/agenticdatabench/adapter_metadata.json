@@ -10,13 +10,13 @@
         "size": 246,
         "harness": "agent",
         "supported_agents": [
-          "da-agent@078b4f4",
+          "da-agent@7587cd6",
           "smolagents@1.23.0",
           "claude-code@unpinned",
           "codex@unpinned"
         ],
         "adaptable": true,
-        "notes": "246 public tasks (testbed/tasks/dev.jsonl @ 078b4f4); 98 more are private. Upstream installs the Claude Code and Codex CLIs unpinned in its agent images."
+        "notes": "246 public tasks (testbed/tasks/dev.jsonl @ 7587cd6); 98 more are private. Upstream installs the Claude Code and Codex CLIs unpinned in its agent images."
       }
     ],
     "harbor_adapter": [
@@ -32,7 +32,7 @@
         "parity_matching_agents": [],
         "parity_unmatching_agents": [],
         "parity_costs": "$95",
-        "notes": "16 of the 246 public tasks are excluded (excluded_tasks.json) because no honest answer can score 1.0: 9 are graded at least partly on metrics the agent reports about itself, 6 on an AUC or KS recomputed from its predictions that needs a perfect model for full marks, and 1 (loan_risk_1) asks for a different file and columns than its grader reads. The grader is upstream's at 078b4f4 with two changes: the agent's chart .npy is loaded without running code, and an infinity in a CSV cell matches only the same infinity (tests/metrics/SOURCE.md). Parity pending; parity_costs is the estimate from a 5-task pilot at e81dda8 ($63 for 300 trials, with a 1.5x margin)."
+        "notes": "16 of the 246 public tasks are excluded (excluded_tasks.json) because no honest answer can score 1.0: 9 are graded at least partly on metrics the agent reports about itself, 6 on an AUC or KS recomputed from its predictions that needs a perfect model for full marks, and 1 (loan_risk_1) asks for a different file and columns than its grader reads. The grader is upstream's at 7587cd6 (v1.2.1) with two changes: the agent's chart .npy is loaded without running code, and a chart check grades the chart file the task asks for (tests/metrics/SOURCE.md). Parity pending; parity_costs is the estimate from a 5-task pilot at e81dda8 ($63 for 300 trials, with a 1.5x margin)."
       }
     ]
   }

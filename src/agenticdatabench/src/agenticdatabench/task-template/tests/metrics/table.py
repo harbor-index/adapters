@@ -100,11 +100,12 @@ class _Cells:
 
 
 def _numbers_close(a: np.ndarray, b: np.ndarray, tol: float, is_relative: bool) -> np.ndarray:
-    """Vectorised counterpart of the scalar tolerance check used by the legacy comparison.
+    """
+    Vectorised counterpart of the scalar tolerance check used by the legacy comparison.
 
-    The tolerance applies to finite numbers only. With an infinity on either side,
-    |a - b| and the bound are both inf, and inf <= inf would accept any number, so an
-    infinity matches only the same infinity (a == b).
+    The tolerance applies to finite numbers only. Next to an infinity both the difference and
+    the relative allowance are infinite, and inf <= inf would accept any number; an infinity
+    therefore equals nothing but the same infinity.
     """
     with np.errstate(invalid='ignore', divide='ignore', over='ignore'):
         finite = np.isfinite(a) & np.isfinite(b)
@@ -273,6 +274,8 @@ def compare_csv(output_file_name: str, gold_file_name, **options) -> Dict[str, A
 
     def values_close(a, b, tol, is_relative):
         """Shared tolerance check for both ordered and ignore_order paths"""
+        if math.isinf(a) or math.isinf(b):
+            return a == b  # an infinity equals only the same infinity
         if is_relative:
             if abs(a) < 1e-12 and abs(b) < 1e-12:
                 return True  # both near zero
@@ -286,6 +289,8 @@ def compare_csv(output_file_name: str, gold_file_name, **options) -> Dict[str, A
         if pd.isna(val):
             return "__NA__"
         elif isinstance(val, (int, float)):
+            if not math.isfinite(val):
+                return float(val)  # no grid cell to round to; matches only the same infinity
             if is_relative:
                 # Relative tolerance: snap onto a shared log-scale grid so two
                 # values within tol land in the same bucket (mirrors the shared
@@ -297,9 +302,23 @@ def compare_csv(output_file_name: str, gold_file_name, **options) -> Dict[str, A
                 sign = 1 if val > 0 else -1
                 # Same bucket => |log|a| - log|b|| < log1p(tol) => rel error < tol
                 # (conservative: sharing a bucket implies within tolerance)
-                return ("rel", sign, round(math.log(abs(val)) / math.log1p(tol)))
+                scaled = math.log(abs(val)) / math.log1p(tol)
+                if not math.isfinite(scaled):
+                    return ("rel", float(val))
+                return ("rel", sign, round(scaled))
             actual_tol = tol
-            return round(val / actual_tol) * actual_tol
+            if actual_tol <= 0:
+                return float(val)
+            scaled = val / actual_tol
+            if not math.isfinite(scaled):
+                return float(val)
+            try:
+                rounded = round(scaled) * actual_tol
+            except OverflowError:
+                return float(val)
+            if not math.isfinite(rounded):
+                return float(val)
+            return rounded
         elif isinstance(val, str):
             return val.lower().strip()
         return val

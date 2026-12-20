@@ -1,11 +1,13 @@
 """Grade one AgenticDataBench task the way upstream does.
 
 Mirrors testbed/evaluate.py and testbed/da_agent/evaluators/evaluation.py
-(AgenticDataBench @ 078b4f4): every eval_func string from the task config is
-run with its gold and output file names replaced by full paths, each check
-scores 0.0-1.0, and the task score is their mean. The whole task has upstream's
-default 120 s evaluation timeout. Upstream's trajectory bookkeeping is left out:
-it does not affect the score.
+(AgenticDataBench @ 7587cd6, v1.2.1): every eval_func string from the task
+config is run with its gold and output file names replaced by full paths, each
+check scores 0.0-1.0, and the task score is their mean. A check that raises
+scores 0 and the other checks still run; on a timeout the checks not yet run
+score 0. A score that is a bool or not a finite number counts as 0. The whole
+task has upstream's default 120 s evaluation timeout. Upstream's trajectory
+bookkeeping is left out: it does not affect the score.
 
 Runs in its own container (task.toml: environment_mode = "separate"). Reads the
 agent's files from /workspace, where the artifacts copied out of the agent's
@@ -16,6 +18,7 @@ name), and the gold files from /tests/gold. Writes the score to
 
 import json
 import logging
+import math
 import re
 import sys
 import traceback
@@ -54,6 +57,10 @@ def main() -> None:
     funcs = []
     for func in as_list(config["eval_func"]):
         funcs.append(bind_paths(bind_paths(func, gold), output))
+    if not funcs:
+        # Upstream scores such a task 0; every task here has a check, so a config without
+        # one is a generation bug, and the trial should error rather than score 0.
+        raise ValueError(f"task {config['id']} has no eval_func")
 
     scores, info = [], []
     try:
@@ -61,10 +68,19 @@ def main() -> None:
             for func in funcs:
                 try:
                     result = eval(func)
+                except TimeoutError:
+                    raise
                 except FileNotFoundError as e:
                     logging.error(f"File not found! Error: {e}")
                     scores.append(0.0)
                     info.append({"score": 0.0, "errors": [f"File not found: {e}"]})
+                    continue
+                except Exception as e:
+                    # One failing check scores 0; the task's other checks still run.
+                    logging.error(f"Error in task {config['id']} check {func}: {e}")
+                    traceback.print_exc()
+                    scores.append(0.0)
+                    info.append({"score": 0.0, "errors": [str(e)]})
                     continue
                 if isinstance(result, dict):
                     scores.append(result.get("score", 0.0))
@@ -72,14 +88,19 @@ def main() -> None:
                 else:
                     scores.append(result)
                     info.append({"score": result})
-    except Exception as e:
+    except Exception as e:  # TimeoutError included
+        # The checks that did not get to run score 0, so the mean keeps its denominator.
         logging.error(f"Error in task {config['id']}: {e}")
         traceback.print_exc()
-        scores.append(0.0)
+        remaining = max(1, len(funcs) - len(scores))
+        scores.extend([0.0] * remaining)
         info.append({"score": 0.0, "errors": [str(e)]})
 
-    scores = [s if isinstance(s, (int, float)) else 0.0 for s in scores]
-    total = sum(scores) / len(scores)
+    scores = [
+        float(s) if isinstance(s, (int, float)) and not isinstance(s, bool) and math.isfinite(s) else 0.0
+        for s in scores
+    ]
+    total = sum(scores) / len(scores) if scores else 0.0
 
     LOG_DIR.mkdir(parents=True, exist_ok=True)
     details = {"id": config["id"], "total_score": total, "scores": scores, "info": info}

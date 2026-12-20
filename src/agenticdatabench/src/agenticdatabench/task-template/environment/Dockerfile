@@ -1,5 +1,5 @@
 # AgenticDataBench task image. Follows upstream's agent image
-# (testbed/da_agent/images/claude-code/Dockerfile @ 078b4f4): Python 3.10 on
+# (testbed/da_agent/images/claude-code/Dockerfile @ 7587cd6): Python 3.10 on
 # Debian bullseye, the same system and Python packages, work dir /workspace.
 # Left out: Node.js and the Claude Code CLI (each agent is installed at run time)
 # and the non-root host-user account (only needed for upstream's bind mount).
@@ -18,7 +18,7 @@ RUN sed -i 's|http://deb.debian.org|http://archive.debian.org|g' /etc/apt/source
     && rm -rf /var/lib/apt/lists/*
 
 # Upstream's package list, pinned to the versions current on 2026-10-13 (the
-# date of e81dda8, when the pins were chosen; 078b4f4 adds only scipy to the
+# date of e81dda8, when the pins were chosen; upstream has since added only scipy to the
 # grader's list, pinned below already), since upstream installs them unpinned.
 COPY requirements-agent.txt /tmp/requirements-agent.txt
 RUN pip install -r /tmp/requirements-agent.txt && rm /tmp/requirements-agent.txt

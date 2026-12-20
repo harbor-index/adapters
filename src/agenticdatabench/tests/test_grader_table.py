@@ -2,8 +2,9 @@
 
 Upstream's row-matched comparison (key_columns) checks |a - b| <= tol * max(|a|, |b|).
 With an infinity on either side that is inf <= inf, so an output of inf or -inf
-matched every nonzero gold number. The vendored table.py compares only finite numbers
-with the tolerance; an infinity matches only the same infinity.
+matched every nonzero gold number. Upstream's aec7134 (v1.2.1), which the vendored
+table.py is, compares only finite numbers with the tolerance; an infinity matches only
+the same infinity.
 
 Runs with the dev group, which has the verifier's versions of the packages.
 """
