@@ -3,7 +3,7 @@ n_attempts: 1
 timeout_multiplier: 1.0
 orchestrator:
   type: local
-  # 2 at a time: 18 tasks (14 ecommerce, 4 loan_risk) ask for 16 GB of memory
+  # 2 at a time: 17 tasks (14 ecommerce, 3 loan_risk) ask for 16 GB of memory
   n_concurrent_trials: 2
   quiet: false
 environment:

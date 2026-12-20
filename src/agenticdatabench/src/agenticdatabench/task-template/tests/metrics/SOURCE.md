@@ -5,8 +5,8 @@ Upstream's grader, copied from AgenticDataBench
 
 - `__init__.py`, `ml.py`, `myjson.py`, `table.py`, `text.py`, `script/`: unchanged from
   `testbed/da_agent/evaluators/metrics/` at commit `7587cd6` (v1.2.1).
-- `image.py`: the file from `7587cd6` with three changes on the adapter's fork branch
-  `harbor-adapter-7587cd6`. Commit `50d3cfe`: the agent's result `.npy` is loaded
+- `image.py`: the file from `7587cd6` with two changes, made in three commits on the adapter's
+  fork branch `harbor-adapter-7587cd6`. Commit `50d3cfe`: the agent's result `.npy` is loaded
   with `load_untrusted_npy`, which unpickles only numpy arrays, dtypes and scalars.
   Upstream's `np.load(..., allow_pickle=True)` would run code from a crafted file in the
   grader. A file that doesn't load scores the numpy check 0, as a missing one does. The
