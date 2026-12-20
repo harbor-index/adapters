@@ -1,0 +1,40 @@
+[
+  {
+    "adapter_name": "vulnbench",
+    "agent": "claude-code@2.1.353",
+    "model": "claude-haiku-5-5",
+    "date": "2026-12-20",
+    "adapted_benchmark_size": 20,
+    "parity_benchmark_size": 20,
+    "number_of_runs": 3,
+    "notes": "Both sides: claude-code@2.1.353, claude-haiku-5-5, reasoning effort medium, all 20 tasks, 3 interleaved runs; Harbor 0.30.0; upstream snyk-labs/snyk-vulnbench @ 385a3751046b62f30b61f9dfadb26d6d7dfc52aa with the Agent SDK bumped to 0.3.353 in the fork. Metric: mean attacker-reachable recall (%). Every run scored 20/20 tasks with no infrastructure errors. Ranges do not overlap. Likely cause: upstream's systemPrompt replaces Claude Code's default system prompt, while Harbor's claude-code agent keeps it (Harbor used ~2.6x the input tokens); upstream also restricts tools to Read/Glob/Grep/Bash/Write/Edit and sets 40-45 turns on 8 tasks, where the Harbor runs used 35. Turn-limit stops score 0 on both sides.",
+    "original_parity_repo": "https://github.com/SaitejaUtpala/snyk-vulnbench/tree/harbor-parity",
+    "adapter_pr": [
+      "https://github.com/harbor-index/adapters/pull/133"
+    ],
+    "dataset_pr": [
+      "https://github.com/harbor-framework/harbor-datasets/pull/392"
+    ],
+    "parity_pr": [
+      "https://huggingface.co/datasets/harborframework/parity-experiments/discussions/388"
+    ],
+    "metrics": [
+      {
+        "benchmark_name": "VulnBench 2.0",
+        "metric": "attacker-reachable recall (%)",
+        "original": "66.75 ± 0.99",
+        "harbor": "75.22 ± 0.81",
+        "original_runs": [
+          65.39,
+          68.67,
+          66.18
+        ],
+        "harbor_runs": [
+          73.89,
+          75.1,
+          76.68
+        ]
+      }
+    ]
+  }
+]

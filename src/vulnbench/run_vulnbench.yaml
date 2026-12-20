@@ -1,0 +1,26 @@
+# Reference config for the VulnBench 2.0 dataset (20 tasks).
+# Generate tasks first: uv run vulnbench --output-dir datasets/vulnbench
+datasets:
+  - path: datasets/vulnbench
+
+# Default: oracle agent (expects 100% reward).
+agents:
+  - name: oracle
+
+# Parity agent. The agent has no network, so allow the model API:
+# agents:
+#   - name: claude-code
+#     model_name: anthropic/claude-haiku-5-5
+#     extra_allowed_hosts: [api.anthropic.com]
+#     kwargs:
+#       version: "2.1.353"
+#       reasoning_effort: medium
+#       max_turns: 35
+
+environment:
+  type: docker
+  delete: true
+
+orchestrator:
+  type: local
+  n_concurrent_trials: 4
