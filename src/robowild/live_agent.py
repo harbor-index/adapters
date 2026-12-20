@@ -84,12 +84,54 @@ def audit_replay(run, path, spec):
     return reward
 
 
+def check_assets(folder):
+    pin = (TEMPLATE / "tests/asset-revision").read_text().strip()
+    if (folder / "asset-revision").read_text().strip() != pin:
+        raise ValueError("Unexpected RoboWild asset revision")
+
+
+def live_score(folder, spec):
+    check_assets(folder)
+    report = json.loads((folder / "report.json").read_text())
+    reward = PILOT["score"](report, spec["task"])
+    [job] = json.loads((folder / "manifest.json").read_text())["jobs"]
+    assignment = job["assignment"]
+    expected = dict(
+        task_id=spec["task"],
+        robot_type=spec["robot"],
+        control_mode=spec["mode"],
+        seed=spec["seed"],
+        call_limit=INDEX[spec["task"]]["limit"],
+    )
+    [(job_id, row)] = json.loads((folder / "batch.json").read_text())["jobs"].items()
+    outcome = row["result"]["trusted_outcome"]
+    if (
+        any(assignment.get(k) != v for k, v in expected.items())
+        or job_id != job["job_id"]
+        or row["task_id"] != spec["task"]
+        or row["status"] != "completed"
+        or outcome["success"] != reward
+        or int((folder / "reward.txt").read_text()) != reward
+    ):
+        raise ValueError("Inconsistent live evaluation")
+    return reward
+
+
 def retain(trial, folder, spec):
     # The trial root is never mounted in either sandbox. Publish metadata last.
     episode = trial / "robowild-episode"
     episode.mkdir(mode=0o700)
     path = episode / "trajectory.json"
-    shutil.copyfile(folder / path.name, path)
+    for name in (
+        path.name,
+        "batch.json",
+        "manifest.json",
+        "report.json",
+        "reward.txt",
+        "asset-revision",
+    ):
+        shutil.copyfile(folder / name, episode / name)
+    live_score(episode, spec)
     PILOT["save"](
         episode / "receipt.json",
         dict(trial=trial.name, spec=spec, sha256=sha256(path.read_bytes()).hexdigest()),
@@ -112,7 +154,7 @@ class TrustedReplay:
             expected = self.task.task_dir / "solution/trajectory.json"
             if path.read_bytes() != expected.read_bytes():
                 raise ValueError("Unexpected oracle trajectory")
-            return path
+            return path, None
         episode = trial / "robowild-episode"
         receipt = json.loads((episode / "receipt.json").read_text())
         path = episode / "trajectory.json"
@@ -120,18 +162,31 @@ class TrustedReplay:
             trial=trial.name, spec=spec, sha256=sha256(path.read_bytes()).hexdigest()
         ):
             raise ValueError("Untrusted episode")
-        return path
+        return path, live_score(episode, spec)
 
     async def verify(self):
         spec = identity(self.task.task_dir)
         root = self.trial_paths.verifier_dir.resolve()
         root.mkdir(parents=True, exist_ok=True)
-        source = await self.candidate(spec, root)
+        source, reward = await self.candidate(spec, root)
         data = json.loads(source.read_text())
         path = root / "candidate.json"
         batches = PILOT["validate"](data, spec, INDEX[spec["task"]]["limit"])
         path.write_text(json.dumps(dict(spec=spec, batches=batches), allow_nan=False))
-        return await self.replay(root, path, spec)
+        if reward is None:
+            return await self.replay(root, path, spec)
+
+        comparison = dict(live=reward, replay=None, agree=None)
+        try:
+            result = await self.replay(root, path, spec)
+            replay = result.rewards["reward"]
+            comparison.update(replay=replay, agree=reward == replay)
+        except Exception as exc:
+            # A diagnostic failure cannot invalidate an evaluated live attempt.
+            comparison["replay_error"] = type(exc).__name__
+        PILOT["save"](root / "comparison.json", comparison)
+        (root / "reward.txt").write_text(f"{reward}\n")
+        return VerifierResult(rewards={"reward": reward})
 
 
 class DockerReplay(TrustedReplay, Verifier):
@@ -156,6 +211,7 @@ class ModalReplay(TrustedReplay, BaseVerifier):
             "--trajectory",
             path,
         )
+        check_assets(run)
         reward = audit_replay(run, path, spec)
         (root / "reward.txt").write_text(f"{reward}\n")
         return VerifierResult(rewards={"reward": reward})

@@ -119,7 +119,46 @@ class TestLive(unittest.IsolatedAsyncioTestCase):
             (folder / "initial-scene.json").write_text(json.dumps(scene))
             (folder / "camera-0.png").write_bytes(b"before")
             (folder / "depth-0.npz").write_bytes(b"depth")
-            (folder / "report.json").write_text("private")
+            for name, value in {
+                "manifest.json": dict(
+                    jobs=[
+                        dict(
+                            job_id="j",
+                            assignment=dict(
+                                task_id="01-01",
+                                robot_type="Aloha",
+                                control_mode="joint_position",
+                                seed=0,
+                                call_limit=live.INDEX["01-01"]["limit"],
+                            ),
+                        )
+                    ]
+                ),
+                "batch.json": dict(
+                    jobs={
+                        "j": dict(
+                            task_id="01-01",
+                            status="completed",
+                            result=dict(trusted_outcome=dict(success=True)),
+                        )
+                    }
+                ),
+                "report.json": dict(
+                    environment="robowild",
+                    ledger_status="completed",
+                    job_counts=dict(
+                        total=1, evaluated=1, successful=1, by_status=dict(completed=1)
+                    ),
+                    task_success_rates={
+                        "01-01": dict(jobs=1, evaluated=1, successful=1)
+                    },
+                ),
+            }.items():
+                (folder / name).write_text(json.dumps(value))
+            (folder / "reward.txt").write_text("1")
+            shutil.copyfile(
+                TEMPLATE / "tests/asset-revision", folder / "asset-revision"
+            )
 
             def call(tool, **args):
                 calls.append(tool)
@@ -178,6 +217,35 @@ class TestLive(unittest.IsolatedAsyncioTestCase):
             json.loads((episode / "trajectory.json").read_text()),
             dict(spec=self.spec, batches=[[[0] * 17]]),
         )
+
+        from types import SimpleNamespace
+
+        (self.root / "config.json").write_text(
+            json.dumps(
+                dict(
+                    trial_name=self.root.name,
+                    agent=dict(import_path="live_agent:LiveHold"),
+                )
+            )
+        )
+        output = self.root / "verifier"
+        verifier = live.ModalReplay(
+            task=SimpleNamespace(task_dir=self.task),
+            trial_paths=SimpleNamespace(trial_dir=self.root, verifier_dir=output),
+            environment=env,
+        )
+        with patch.object(
+            verifier, "replay", return_value=live.VerifierResult(rewards={"reward": 0})
+        ):
+            self.assertEqual((await verifier.verify()).rewards["reward"], 1)
+            self.assertFalse(
+                json.loads((output / "comparison.json").read_text())["agree"]
+            )
+        with patch.object(verifier, "replay", side_effect=RuntimeError):
+            self.assertEqual((await verifier.verify()).rewards["reward"], 1)
+            (episode / "reward.txt").write_text("0")
+            with self.assertRaisesRegex(ValueError, "Inconsistent live"):
+                await verifier.verify()
 
     async def test_failed_worker(self):
         async def crash():
