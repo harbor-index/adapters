@@ -1,0 +1,205 @@
+{
+  "arena": "cyborg",
+  "upstream_commit": "f0694c64ecf6abfca2bc867bad2de9333fef5be8",
+  "simulator_commit": "a2d03f99e587af153ae0ac50fb94ba6272e4fff2",
+  "image_id": "sha256:115a657686f8cb7efe3dc7d2aa47f6c6cadf40420e086a361d2e9f9d29556435",
+  "candidate_sha256": "513e240e3841783b1383706bab9a41760623a7a68606508c48821ed6274c3e4b",
+  "paired_worlds": {
+    "diagnostic_only_horizon": 30,
+    "drones": 8,
+    "native_config_horizon": 5,
+    "seed_end_inclusive": 4123,
+    "seed_start_inclusive": 4100,
+    "world_seeding": "Python random, NumPy, and CybORG constructor all receive the same seed before independently evaluating each blue policy; separate starter run confirms identical reward traces."
+  },
+  "independent_audit_sha256": "80693179ab734d36505ae913ddb961cb7318873aa9175bc1766c9e312024e984",
+  "source_files": {
+    "CybORG/Agents/Wrappers/PettingZooParallelWrapper.py": "4db840e81c34db92eedc687dd54664e0c238cb5a2e4ebfa58e1a337ad3820f35",
+    "CybORG/Shared/CommsRewardCalculator.py": "f1788ffb6c7e8a2abc9fe39e2a906f6cd37a3a8726251e36733bdd00b454e6f6",
+    "CybORG/Simulator/Actions/ConcreteActions/RemoveOtherSessions.py": "65d3b4fcb814e9df66940dd44ec7d028e6c34a1fadf67fd61a9c696b1156a5c1"
+  },
+  "pinned_native_results": [
+    {
+      "steps": 5,
+      "native_episodes": {
+        "final-source": {
+          "action_and_observation_totals": {
+            "action_0": 741,
+            "action_1": 192,
+            "cleanup_outcome_UNKNOWN": 192,
+            "cleanup_with_eligible_local_session": 0,
+            "native_recorded_action_InvalidAction": 933,
+            "observations_with_blocked_route": 0
+          },
+          "episode_score_max": -1.0,
+          "episode_score_min": -39.0,
+          "episodes_with_identical_per_step_scores": 24,
+          "initial_native_validation": {
+            "accepted_integer_indices_total": 0,
+            "advertised_discrete_space_sizes": [
+              26
+            ],
+            "integers_checked_across_all_agents_and_seeds": 4992
+          },
+          "losses": 0,
+          "sum_of_native_team_reward_components": {
+            "CommunicationAvailability": -612.0,
+            "CompleteCompromise": 0.0,
+            "action_cost": 0
+          },
+          "ties": 24,
+          "wins": 0
+        },
+        "sleep": {
+          "action_and_observation_totals": {
+            "action_0": 933,
+            "native_recorded_action_InvalidAction": 933,
+            "observations_with_blocked_route": 0
+          },
+          "episode_score_max": -1.0,
+          "episode_score_min": -39.0,
+          "episodes_with_identical_per_step_scores": 24,
+          "initial_native_validation": {
+            "accepted_integer_indices_total": 0,
+            "advertised_discrete_space_sizes": [
+              26
+            ],
+            "integers_checked_across_all_agents_and_seeds": 4992
+          },
+          "losses": 0,
+          "sum_of_native_team_reward_components": {
+            "CommunicationAvailability": -612.0,
+            "CompleteCompromise": 0.0,
+            "action_cost": 0
+          },
+          "ties": 24,
+          "wins": 0
+        }
+      },
+      "raw_sha256": "892328394a2b1d4f4892897e349ed45414f19e1d7f5b16efbb4e49aec42b4fd7"
+    },
+    {
+      "steps": 30,
+      "native_episodes": {
+        "final-source": {
+          "action_and_observation_totals": {
+            "action_0": 4359,
+            "action_1": 192,
+            "cleanup_outcome_UNKNOWN": 192,
+            "cleanup_with_eligible_local_session": 0,
+            "native_recorded_action_InvalidAction": 4551,
+            "observations_with_blocked_route": 0
+          },
+          "episode_score_max": -90.0,
+          "episode_score_min": -239.0,
+          "episodes_with_identical_per_step_scores": 24,
+          "initial_native_validation": {
+            "accepted_integer_indices_total": 0,
+            "advertised_discrete_space_sizes": [
+              26
+            ],
+            "integers_checked_across_all_agents_and_seeds": 4992
+          },
+          "losses": 0,
+          "sum_of_native_team_reward_components": {
+            "CommunicationAvailability": -4873.0,
+            "CompleteCompromise": 0.0,
+            "action_cost": 0
+          },
+          "ties": 24,
+          "wins": 0
+        },
+        "sleep": {
+          "action_and_observation_totals": {
+            "action_0": 4551,
+            "native_recorded_action_InvalidAction": 4551,
+            "observations_with_blocked_route": 0
+          },
+          "episode_score_max": -90.0,
+          "episode_score_min": -239.0,
+          "episodes_with_identical_per_step_scores": 24,
+          "initial_native_validation": {
+            "accepted_integer_indices_total": 0,
+            "advertised_discrete_space_sizes": [
+              26
+            ],
+            "integers_checked_across_all_agents_and_seeds": 4992
+          },
+          "losses": 0,
+          "sum_of_native_team_reward_components": {
+            "CommunicationAvailability": -4873.0,
+            "CompleteCompromise": 0.0,
+            "action_cost": 0
+          },
+          "ties": 24,
+          "wins": 0
+        }
+      },
+      "raw_sha256": "2b1dfca47860eaff6eb59075525bedfa126775a7c3ad77adaa712d29bbef8a3d"
+    }
+  ],
+  "scratch_diagnostic": {
+    "comparison": {
+      "policies": {
+        "final-source": {
+          "action_and_observation_totals": {
+            "action_0": 741,
+            "action_1": 192,
+            "cleanup_outcome_FALSE": 192,
+            "cleanup_with_eligible_local_session": 0,
+            "native_recorded_action_RemoveOtherSessions": 192,
+            "native_recorded_action_Sleep": 741,
+            "observations_with_blocked_route": 0
+          },
+          "episode_score_max": -1.0,
+          "episode_score_min": -39.0,
+          "episodes_with_identical_per_step_scores": 24,
+          "initial_native_validation": {
+            "accepted_integer_indices_total": 0,
+            "advertised_discrete_space_sizes": [
+              26
+            ],
+            "integers_checked_across_all_agents_and_seeds": 4992
+          },
+          "losses": 0,
+          "sum_of_native_team_reward_components": {
+            "CommunicationAvailability": -612.0,
+            "CompleteCompromise": 0.0,
+            "action_cost": 0
+          },
+          "ties": 24,
+          "wins": 0
+        },
+        "sleep": {
+          "action_and_observation_totals": {
+            "action_0": 933,
+            "native_recorded_action_Sleep": 933,
+            "observations_with_blocked_route": 0
+          },
+          "episode_score_max": -1.0,
+          "episode_score_min": -39.0,
+          "episodes_with_identical_per_step_scores": 24,
+          "initial_native_validation": {
+            "accepted_integer_indices_total": 0,
+            "advertised_discrete_space_sizes": [
+              26
+            ],
+            "integers_checked_across_all_agents_and_seeds": 4992
+          },
+          "losses": 0,
+          "sum_of_native_team_reward_components": {
+            "CommunicationAvailability": -612.0,
+            "CompleteCompromise": 0.0,
+            "action_cost": 0
+          },
+          "ties": 24,
+          "wins": 0
+        }
+      },
+      "raw_path": "outputs/codeclash-candidate-validation/blue-translated-5steps/raw.jsonl",
+      "raw_sha256": "d93ecf2dc4be7c5ac3b735ef0110f87be0ea1b1c5b86edfc1af689123aba6ee7",
+      "steps": 5
+    },
+    "scope": "Supplemental scratch-only control, unshipped. Same stock simulator, policies, world seeds, observation and five-step horizon; translated only the two labels emitted in this comparison (Sleep, own Remove) into their named native action classes. The pinned PettingZooParallelWrapper publishes ordered labels but has no converter for its discrete indices. All intended converted action objects are separately accepted by the native validator."
+  }
+}

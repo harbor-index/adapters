@@ -1,0 +1,669 @@
+{
+  "scope": "Offline comparison of patched native CodeClash and Harbor on the original eight-drone, five-step CybORG diagnostic, unchanged starter and native scoring.",
+  "upstream_revision": "f0694c64ecf6abfca2bc867bad2de9333fef5be8",
+  "native_local_fix_revision": "4310c63c9bc7bf7688584dfe24cb0917230f51ae",
+  "native_image_id": "sha256:115a657686f8cb7efe3dc7d2aa47f6c6cadf40420e086a361d2e9f9d29556435",
+  "patched_runtime": {
+    "blue_actions_sha256": "b1f68069d68f704234fa07a6f49bdf791e484262182ef9eba05a89fbc13466a4",
+    "patch_sha256": "f60db86efe7fbe05d7c5636a04d99048ca5ecdda2e59b4b2a31438cf98712a75",
+    "referee_sha256": "9a1cb11217f74410878533577fed9ac211bad5a20786204304545a54ad89bc9b",
+    "upstream_tree": "67426b9a3c9973b600626b0989ed877b3bc220f1",
+    "workspace_tree": "76c4a35e9085348a364c35360f8ff64afdb0aff0"
+  },
+  "reference_source_sha256": "513e240e3841783b1383706bab9a41760623a7a68606508c48821ed6274c3e4b",
+  "starter_source_sha256": "9b835c23380ecc1294b6a77ed296b022c68d45954bb36b60aff9d504af176857",
+  "stock_harbor_trials": {
+    "nop": {
+      "id": "143b8bff-8ec1-4921-9b6d-c040e2de354e",
+      "reward": 0,
+      "result_sha256": "af83c44576c147a83cceea380e5ebeeb206b424cd6c7325b646a83017b5b7451"
+    },
+    "oracle": {
+      "id": "c0ca09df-fc57-4f39-bf49-2596eceb07db",
+      "reward": 0,
+      "result_sha256": "f80e2a0a271cf20631bdb69eb105d350aabe8f07bf59edcb75019a50a8be538d"
+    }
+  },
+  "stock_harbor_rounds": [
+    {
+      "round": 0,
+      "fixed_seeds": [
+        4100,
+        4101
+      ],
+      "winner": "Tie",
+      "scores": {
+        "alpha": -25.5,
+        "beta": -25.5
+      },
+      "translated_decisions": 160,
+      "native_and_harbor_scores_and_decisions_match": true,
+      "raw_round_sha256": "de4f852c6fe8508c0fa12332568bf88e12156d795f231baae7dc8b775e60552c"
+    },
+    {
+      "round": 1,
+      "fixed_seeds": [
+        4102,
+        4103
+      ],
+      "winner": "Tie",
+      "scores": {
+        "alpha": -37.0,
+        "beta": -37.0
+      },
+      "translated_decisions": 146,
+      "native_and_harbor_scores_and_decisions_match": true,
+      "raw_round_sha256": "b85667b96d3549ab17b80b6fcd35d180ff691d70a37d220606df33db10c06531"
+    },
+    {
+      "round": 2,
+      "fixed_seeds": [
+        4104,
+        4105
+      ],
+      "winner": "Tie",
+      "scores": {
+        "alpha": -24.5,
+        "beta": -24.5
+      },
+      "translated_decisions": 152,
+      "native_and_harbor_scores_and_decisions_match": true,
+      "raw_round_sha256": "9054e78394f68f112b0acabec95c22dae8bc5337ee5df6c3da2a8a90b4a842f2"
+    },
+    {
+      "round": 3,
+      "fixed_seeds": [
+        4106,
+        4107
+      ],
+      "winner": "Tie",
+      "scores": {
+        "alpha": -18.5,
+        "beta": -18.5
+      },
+      "translated_decisions": 160,
+      "native_and_harbor_scores_and_decisions_match": true,
+      "raw_round_sha256": "5cb0740ee4d77370fc6270449991f7da434dfebde671c8ad53de8edb1b81d3eb"
+    }
+  ],
+  "verified_native_container_removals": 3,
+  "native_cli_result_sha256": "ad47f5705591ee282f4cfa9bfe964a6b62e0362a5bf8b22359ccd4ba91f0bccc",
+  "native_baseline_result_sha256": "42b6c2f5f1a45207f95e277282a0d7904deb5788d3275a9b0913214c22706cec",
+  "ordinary_harbor_coordinator": {
+    "job": "normal coordinator smoke",
+    "arena": "cyborg",
+    "runtime": {
+      "blue_actions_sha256": "b1f68069d68f704234fa07a6f49bdf791e484262182ef9eba05a89fbc13466a4",
+      "patch_sha256": "f60db86efe7fbe05d7c5636a04d99048ca5ecdda2e59b4b2a31438cf98712a75",
+      "referee_sha256": "9a1cb11217f74410878533577fed9ac211bad5a20786204304545a54ad89bc9b",
+      "upstream_tree": "67426b9a3c9973b600626b0989ed877b3bc220f1",
+      "workspace_tree": "76c4a35e9085348a364c35360f8ff64afdb0aff0"
+    },
+    "rounds": [
+      {
+        "round": "round_0.tar.gz",
+        "scores": {
+          "alpha": -25.5,
+          "beta": -25.5
+        },
+        "seeds": [
+          4100,
+          4101
+        ],
+        "decisions": 160,
+        "sha256": "1984c20e2282bf62eed2e333c8d2e80fcf4f59ae737a175ff2884d74deeb9f70"
+      },
+      {
+        "round": "round_1.tar.gz",
+        "scores": {
+          "alpha": -25.5,
+          "beta": -25.5
+        },
+        "seeds": [
+          4100,
+          4101
+        ],
+        "decisions": 160,
+        "sha256": "e9fb9774b0c451a95ec2325aa7a20ed32230fc4b9f1511288cc9519fdaa8c6e0"
+      },
+      {
+        "round": "round_2.tar.gz",
+        "scores": {
+          "alpha": -25.5,
+          "beta": -25.5
+        },
+        "seeds": [
+          4100,
+          4101
+        ],
+        "decisions": 160,
+        "sha256": "ebfc844410f8714fa12a98ed47dce73c5f8a00e167025f2b4fc25b850a3dd72c"
+      }
+    ],
+    "status": "verified",
+    "metrics": 12,
+    "owned_containers_removed": 3
+  },
+  "reference_search": {
+    "decision": "Keep the original packaged defensive reference. It ties the unchanged starter on every scored and held-out world with successful translations; tested alternative defensive policies do not demonstrate a reproducible winning reference. Green teams lose reward on failed communications; many failures are physically disconnected routes. Public local cleanup and route maintenance cannot create new radio links.",
+    "mapping_source_sha256": "b1f68069d68f704234fa07a6f49bdf791e484262182ef9eba05a89fbc13466a4",
+    "packaged_source_sha256": "513e240e3841783b1383706bab9a41760623a7a68606508c48821ed6274c3e4b",
+    "programs": {
+      "measure.py": "ace21ecabe591528de2568f240b1b88d5c122c0cdaff4534bc84fa67bd629b5e",
+      "policies.py": "3ea4dc30f5109ff67bf5ae67a3a03431349f0431a36ad3d419ed9aa25f2c9aab"
+    },
+    "runs": {
+      "admission-dev": {
+        "episodes_per_policy": 200,
+        "policies": {
+          "admission-busy": {
+            "eligible_cleanups": {
+              "cleanups_without_eligible_session": 1540
+            },
+            "failed_green": {
+              "congestion": 21,
+              "filtered": 14,
+              "no_route": 5248,
+              "other": 459
+            },
+            "losses": 5,
+            "native_action_counts": {
+              "AllowTraffic": 57,
+              "BlockTraffic": 74,
+              "RemoveOtherSessions": 1540,
+              "Sleep": 6143
+            },
+            "paired_reward_delta_total": -21.0,
+            "reward_components": {
+              "CommunicationAvailability": -5742.0,
+              "CompleteCompromise": 0.0,
+              "action_cost": 0
+            },
+            "ties": 194,
+            "translated_selections": 7814,
+            "unsupported_selections": 0,
+            "wins": 1
+          },
+          "admission-mesh": {
+            "eligible_cleanups": {
+              "cleanups_without_eligible_session": 1318
+            },
+            "failed_green": {
+              "congestion": 26,
+              "filtered": 18,
+              "no_route": 5246,
+              "other": 442
+            },
+            "losses": 6,
+            "native_action_counts": {
+              "AllowTraffic": 262,
+              "BlockTraffic": 284,
+              "RemoveOtherSessions": 1318,
+              "Sleep": 5952
+            },
+            "paired_reward_delta_total": -11.0,
+            "reward_components": {
+              "CommunicationAvailability": -5732.0,
+              "CompleteCompromise": 0.0,
+              "action_cost": 0
+            },
+            "ties": 192,
+            "translated_selections": 7816,
+            "unsupported_selections": 0,
+            "wins": 2
+          },
+          "packaged": {
+            "eligible_cleanups": {
+              "cleanups_without_eligible_session": 1600
+            },
+            "failed_green": {
+              "congestion": 21,
+              "filtered": 2,
+              "no_route": 5244,
+              "other": 454
+            },
+            "losses": 0,
+            "native_action_counts": {
+              "RemoveOtherSessions": 1600,
+              "Sleep": 6214
+            },
+            "paired_reward_delta_total": 0.0,
+            "reward_components": {
+              "CommunicationAvailability": -5721.0,
+              "CompleteCompromise": 0.0,
+              "action_cost": 0
+            },
+            "ties": 200,
+            "translated_selections": 7814,
+            "unsupported_selections": 0,
+            "wins": 0
+          },
+          "sleep": {
+            "eligible_cleanups": {},
+            "failed_green": {
+              "congestion": 21,
+              "filtered": 2,
+              "no_route": 5244,
+              "other": 454
+            },
+            "losses": 0,
+            "native_action_counts": {
+              "Sleep": 7814
+            },
+            "paired_reward_delta_total": 0.0,
+            "reward_components": {
+              "CommunicationAvailability": -5721.0,
+              "CompleteCompromise": 0.0,
+              "action_cost": 0
+            },
+            "ties": 200,
+            "translated_selections": 7814,
+            "unsupported_selections": 0,
+            "wins": 0
+          }
+        },
+        "raw_sha256": "343060efa512ed92664bf9a511cd7ec3d6c01019d422aa8f18b8a246772ae8c4",
+        "seeds": [
+          3300,
+          3499
+        ]
+      },
+      "development": {
+        "episodes_per_policy": 40,
+        "policies": {
+          "clean-always": {
+            "losses": 0,
+            "native_action_counts": {
+              "RemoveOtherSessions": 1556
+            },
+            "paired_reward_delta_total": 0.0,
+            "ties": 40,
+            "wins": 0
+          },
+          "on-alert": {
+            "losses": 0,
+            "native_action_counts": {
+              "RemoveOtherSessions": 320,
+              "Sleep": 1234
+            },
+            "paired_reward_delta_total": 0.0,
+            "ties": 40,
+            "wins": 0
+          },
+          "quarantine-missing": {
+            "losses": 3,
+            "native_action_counts": {
+              "AllowTraffic": 9,
+              "BlockTraffic": 318,
+              "RemoveOtherSessions": 320,
+              "Sleep": 907
+            },
+            "paired_reward_delta_total": -4.0,
+            "ties": 37,
+            "wins": 0
+          },
+          "quarantine-near-missing": {
+            "losses": 0,
+            "native_action_counts": {
+              "RemoveOtherSessions": 320,
+              "Sleep": 1234
+            },
+            "paired_reward_delta_total": 0.0,
+            "ties": 40,
+            "wins": 0
+          },
+          "quarantine-on-local-alert": {
+            "losses": 20,
+            "native_action_counts": {
+              "AllowTraffic": 255,
+              "BlockTraffic": 320,
+              "Sleep": 987
+            },
+            "paired_reward_delta_total": -47.0,
+            "ties": 14,
+            "wins": 6
+          },
+          "sleep": {
+            "losses": 0,
+            "native_action_counts": {
+              "Sleep": 1554
+            },
+            "paired_reward_delta_total": 0.0,
+            "ties": 40,
+            "wins": 0
+          }
+        },
+        "raw_sha256": "a0f19cb9fd29adaaeaaa4a475ea33ae7d643fd7fa3142ef28ebb7b69e02d486e",
+        "seeds": [
+          3000,
+          3039
+        ]
+      },
+      "development-extra": {
+        "episodes_per_policy": 100,
+        "policies": {
+          "on-alert": {
+            "losses": 0,
+            "native_action_counts": {
+              "RemoveOtherSessions": 800,
+              "Sleep": 3111
+            },
+            "paired_reward_delta_total": 0.0,
+            "ties": 100,
+            "wins": 0
+          },
+          "quarantine-after-established": {
+            "losses": 0,
+            "native_action_counts": {
+              "BlockTraffic": 16,
+              "RemoveOtherSessions": 800,
+              "Sleep": 3095
+            },
+            "paired_reward_delta_total": 0.0,
+            "ties": 100,
+            "wins": 0
+          },
+          "quarantine-cluster-loss": {
+            "losses": 8,
+            "native_action_counts": {
+              "AllowTraffic": 28,
+              "BlockTraffic": 181,
+              "RemoveOtherSessions": 800,
+              "Sleep": 2900
+            },
+            "paired_reward_delta_total": -26.0,
+            "ties": 92,
+            "wins": 0
+          },
+          "quarantine-lost-after-alert": {
+            "losses": 0,
+            "native_action_counts": {
+              "RemoveOtherSessions": 800,
+              "Sleep": 3111
+            },
+            "paired_reward_delta_total": 0.0,
+            "ties": 100,
+            "wins": 0
+          },
+          "quarantine-near-missing": {
+            "losses": 0,
+            "native_action_counts": {
+              "RemoveOtherSessions": 800,
+              "Sleep": 3111
+            },
+            "paired_reward_delta_total": 0.0,
+            "ties": 100,
+            "wins": 0
+          },
+          "sleep": {
+            "losses": 0,
+            "native_action_counts": {
+              "Sleep": 3911
+            },
+            "paired_reward_delta_total": 0.0,
+            "ties": 100,
+            "wins": 0
+          }
+        },
+        "raw_sha256": "7dd86139c1cb09d89ab8e699bb4df4da24a9d692a800caaf151fc1c95e6b5c0e",
+        "seeds": [
+          3040,
+          3139
+        ]
+      },
+      "held-out": {
+        "episodes_per_policy": 64,
+        "policies": {
+          "packaged": {
+            "eligible_cleanups": {
+              "cleanups_without_eligible_session": 512
+            },
+            "failed_green": {
+              "congestion": 20,
+              "no_route": 1522,
+              "other": 159
+            },
+            "losses": 0,
+            "native_action_counts": {
+              "RemoveOtherSessions": 512,
+              "Sleep": 1987
+            },
+            "paired_reward_delta_total": 0.0,
+            "reward_components": {
+              "CommunicationAvailability": -1701.0,
+              "CompleteCompromise": 0.0,
+              "action_cost": 0
+            },
+            "ties": 64,
+            "translated_selections": 2499,
+            "unsupported_selections": 0,
+            "wins": 0
+          },
+          "quarantine-near-missing": {
+            "eligible_cleanups": {
+              "cleanups_without_eligible_session": 512
+            },
+            "failed_green": {
+              "congestion": 20,
+              "no_route": 1522,
+              "other": 159
+            },
+            "losses": 0,
+            "native_action_counts": {
+              "RemoveOtherSessions": 512,
+              "Sleep": 1987
+            },
+            "paired_reward_delta_total": 0.0,
+            "reward_components": {
+              "CommunicationAvailability": -1701.0,
+              "CompleteCompromise": 0.0,
+              "action_cost": 0
+            },
+            "ties": 64,
+            "translated_selections": 2499,
+            "unsupported_selections": 0,
+            "wins": 0
+          },
+          "sleep": {
+            "eligible_cleanups": {},
+            "failed_green": {
+              "congestion": 20,
+              "no_route": 1522,
+              "other": 159
+            },
+            "losses": 0,
+            "native_action_counts": {
+              "Sleep": 2499
+            },
+            "paired_reward_delta_total": 0.0,
+            "reward_components": {
+              "CommunicationAvailability": -1701.0,
+              "CompleteCompromise": 0.0,
+              "action_cost": 0
+            },
+            "ties": 64,
+            "translated_selections": 2499,
+            "unsupported_selections": 0,
+            "wins": 0
+          }
+        },
+        "raw_sha256": "520198799fbf1b1d9f9323ef57e03c32cdfb7deaf234b882330cde422c488f3a",
+        "seeds": [
+          7200,
+          7263
+        ]
+      },
+      "scored-conditions": {
+        "episodes_per_policy": 8,
+        "policies": {
+          "packaged": {
+            "eligible_cleanups": {
+              "cleanups_without_eligible_session": 64
+            },
+            "failed_green": {
+              "congestion": 5,
+              "no_route": 174,
+              "other": 32
+            },
+            "losses": 0,
+            "native_action_counts": {
+              "RemoveOtherSessions": 64,
+              "Sleep": 245
+            },
+            "paired_reward_delta_total": 0.0,
+            "reward_components": {
+              "CommunicationAvailability": -211.0,
+              "CompleteCompromise": 0.0,
+              "action_cost": 0
+            },
+            "ties": 8,
+            "translated_selections": 309,
+            "unsupported_selections": 0,
+            "wins": 0
+          },
+          "quarantine-near-missing": {
+            "eligible_cleanups": {
+              "cleanups_without_eligible_session": 64
+            },
+            "failed_green": {
+              "congestion": 5,
+              "no_route": 174,
+              "other": 32
+            },
+            "losses": 0,
+            "native_action_counts": {
+              "RemoveOtherSessions": 64,
+              "Sleep": 245
+            },
+            "paired_reward_delta_total": 0.0,
+            "reward_components": {
+              "CommunicationAvailability": -211.0,
+              "CompleteCompromise": 0.0,
+              "action_cost": 0
+            },
+            "ties": 8,
+            "translated_selections": 309,
+            "unsupported_selections": 0,
+            "wins": 0
+          },
+          "sleep": {
+            "eligible_cleanups": {},
+            "failed_green": {
+              "congestion": 5,
+              "no_route": 174,
+              "other": 32
+            },
+            "losses": 0,
+            "native_action_counts": {
+              "Sleep": 309
+            },
+            "paired_reward_delta_total": 0.0,
+            "reward_components": {
+              "CommunicationAvailability": -211.0,
+              "CompleteCompromise": 0.0,
+              "action_cost": 0
+            },
+            "ties": 8,
+            "translated_selections": 309,
+            "unsupported_selections": 0,
+            "wins": 0
+          }
+        },
+        "raw_sha256": "50628952cda7f2076662145741abf736331cd4341ab86c1a840bd024f5cdc605",
+        "scored_seed_scores": [
+          {
+            "packaged": -36.0,
+            "seed": 4102,
+            "starter": -36.0
+          },
+          {
+            "packaged": -38.0,
+            "seed": 4103,
+            "starter": -38.0
+          },
+          {
+            "packaged": -33.0,
+            "seed": 4104,
+            "starter": -33.0
+          },
+          {
+            "packaged": -16.0,
+            "seed": 4105,
+            "starter": -16.0
+          },
+          {
+            "packaged": -17.0,
+            "seed": 4106,
+            "starter": -17.0
+          },
+          {
+            "packaged": -20.0,
+            "seed": 4107,
+            "starter": -20.0
+          }
+        ],
+        "seeds": [
+          4100,
+          4107
+        ]
+      }
+    },
+    "scope": "Simulated blue defensive maintenance policies compared against the unchanged native integer-zero Sleep starter. Five original steps, eight drones, fixed independent worlds, identical policy observations and native rewards. Development probes use one policy instance per simulated Blue agent; packaged/held-out runs invoke the exact bundled decide function. These comparisons use the native simulator and equivalent policy calls without external model inference."
+  },
+  "model_calls": 0,
+  "real_model_parity": false,
+  "tests": {
+    "adapter_unit_tests_passed": 121,
+    "pinned_simulator_tests_passed": 3,
+    "validated_roster_sizes": [
+      3,
+      8
+    ],
+    "structure_checks_passed": 28,
+    "outstanding_structural_check": "real-model parity_experiment.json is absent"
+  },
+  "original_rules": {
+    "drones": 8,
+    "steps_per_episode": 5,
+    "eligible_action_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17
+    ],
+    "unsupported_indices": [
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25
+    ],
+    "ordinal_meaning_preserved": true,
+    "reward": "strictly more native round wins against the unchanged starter",
+    "stock_reference_seed_range": [
+      4102,
+      4107
+    ],
+    "held_out_seed_range": [
+      7200,
+      7263
+    ]
+  }
+}

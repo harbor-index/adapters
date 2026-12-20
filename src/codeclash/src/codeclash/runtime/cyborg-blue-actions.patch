@@ -1,0 +1,120 @@
+diff --git a/codeclash/arenas/cyborg/runtime/blue_actions.py b/codeclash/arenas/cyborg/runtime/blue_actions.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..f457c9571fcdd09d3a1f9a66d340526fe37d1e36
+--- /dev/null
++++ b/codeclash/arenas/cyborg/runtime/blue_actions.py
+@@ -0,0 +1,72 @@
++"""Translate the pinned DroneSwarm blue action labels without changing their indices."""
++
++from collections import Counter
++from functools import partial
++
++from CybORG.Agents.Wrappers.PettingZooParallelWrapper import PettingZooParallelWrapper
++from CybORG.Simulator.Actions.Action import Sleep
++from CybORG.Simulator.Actions.ConcreteActions.ControlTraffic import AllowTraffic, BlockTraffic
++from CybORG.Simulator.Actions.ConcreteActions.RemoveOtherSessions import RemoveOtherSessions
++
++
++class BlueActionWrapper(PettingZooParallelWrapper):
++    def reset(self, **kwargs):
++        observations = super().reset(**kwargs)
++        addresses = self.env.get_ip_map()
++        self._factories = {}
++        self._unsupported = {}
++        self.translated_selections = 0
++        self.unsupported_selections = Counter()
++        for actor in self.possible_agents:
++            if not actor.startswith("blue_agent_"):
++                raise ValueError(f"Expected a DroneSwarm blue agent, got {actor!r}")
++            factories = []
++            unsupported = []
++            for index, label in enumerate(self.get_action_space(actor)):
++                verb, _, target = label.partition(" ")
++                if label == "Sleep":
++                    factory = Sleep
++                elif label == f"Remove {actor}":
++                    factory = partial(RemoveOtherSessions, session=0, agent=actor)
++                elif verb in {"AllowTraffic", "BlockTraffic"}:
++                    action = AllowTraffic if verb == "AllowTraffic" else BlockTraffic
++                    address = addresses[self.agent_host_map[target]]
++                    factory = partial(action, session=0, agent=actor, ip_address=address)
++                else:
++                    # Keep unsupported slots in their original positions. Passing their
++                    # raw index preserves the pinned controller's InvalidAction result.
++                    factory = None
++                    unsupported.append(index)
++                factories.append(factory)
++            if len(factories) != self.action_space(actor).n:
++                raise ValueError(f"Discrete space and published actions disagree for {actor}")
++            self._factories[actor] = factories
++            self._unsupported[actor] = unsupported
++        return observations
++
++    def native_action(self, actor, index):
++        if not self.action_space(actor).contains(index):
++            raise ValueError(f"Invalid discrete action {index!r} for {actor}")
++        factory = self._factories[actor][index]
++        if factory is None:
++            self.unsupported_selections[int(index)] += 1
++            return index
++        self.translated_selections += 1
++        return factory()
++
++    def step(self, actions):
++        # Preserve the pinned wrapper's message, observation, reward and done handling.
++        actions, messages = self.select_messages(actions)
++        native = {actor: self.native_action(actor, index) for actor, index in actions.items()}
++        raw, rewards, dones, infos = self.env.parallel_step(native, messages=messages)
++        observations = {actor: self.observation_change(actor, raw[actor]) for actor in self.env.active_agents}
++        self.dones.update(dones)
++        self.rewards = {actor: float(sum(rewards[actor].values())) for actor in self.env.active_agents}
++        return observations, self.rewards, dones, infos
++
++    def mapping_report(self):
++        return {
++            "translated_selections": self.translated_selections,
++            "unsupported_selections": dict(self.unsupported_selections),
++            "unsupported_indices_by_agent": self._unsupported,
++        }
+diff --git a/codeclash/arenas/cyborg/runtime/run_cyborg.py b/codeclash/arenas/cyborg/runtime/run_cyborg.py
+index 9fe19b006cec86b3b2a9d75b9cf915111373a678..afe712565bc146456c5df11ebc43032944308067 100644
+--- a/codeclash/arenas/cyborg/runtime/run_cyborg.py
++++ b/codeclash/arenas/cyborg/runtime/run_cyborg.py
+@@ -236,12 +236,12 @@ def evaluate_player(
+     policies = {}
+
+     try:
++        from blue_actions import BlueActionWrapper
+         from CybORG import CybORG
+-        from CybORG.Agents.Wrappers.PettingZooParallelWrapper import PettingZooParallelWrapper
+         from CybORG.Simulator.Scenarios import DroneSwarmScenarioGenerator
+
+         scenario = DroneSwarmScenarioGenerator(num_drones=drones)
+-        env = PettingZooParallelWrapper(CybORG(scenario, "sim"))
++        env = BlueActionWrapper(CybORG(scenario, "sim", seed=seed))
+         observations = env.reset()
+         action_spaces = env.action_spaces
+         policies = {
+@@ -268,11 +268,13 @@ def evaluate_player(
+         return {
+             "player": player_name,
+             "episode": episode_idx,
++            "seed": seed,
+             "score": float(sum(step_rewards)),
+             "steps_completed": len(step_rewards),
+             "decisions": decisions,
+             "policy_errors": policy_errors,
+-            "invalid_actions": invalid_actions,
++            "invalid_actions": invalid_actions + sum(env.unsupported_selections.values()),
++            "blue_action_mapping": env.mapping_report(),
+             "policy_error_samples": error_samples,
+             "status": "ok",
+         }
+@@ -280,6 +282,7 @@ def evaluate_player(
+         return {
+             "player": player_name,
+             "episode": episode_idx,
++            "seed": seed,
+             "score": CRASH_SCORE,
+             "steps_completed": 0,
+             "status": "error",
