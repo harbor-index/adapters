@@ -212,7 +212,13 @@ def score(report, task_id=SPEC["task"], *, missing=False):
 
 def asset_revision(assets):
     pin = Path(__file__).with_name("asset-revision").read_text().strip()
-    actual = (assets.parent / "revision").read_text().strip()
+    if (assets / ".git").exists():
+        actual = subprocess.check_output(
+            ["git", "-C", str(assets), "rev-parse", "HEAD"], text=True
+        ).strip()
+    else:
+        # Modal mounts only the LFS payload and its verified checkout marker.
+        actual = (assets.parent / "revision").read_text().strip()
     if not re.fullmatch("[a-f0-9]{40}", pin) or actual != pin:
         raise ValueError("Unexpected RoboWild asset revision")
     return actual

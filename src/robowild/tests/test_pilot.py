@@ -26,6 +26,11 @@ class TestPilot(unittest.TestCase):
         with self.assertRaises(ValueError):
             pilot.asset_revision(self.root / "assets")
 
+        assets = self.root / "assets"
+        (assets / ".git").mkdir(parents=True)
+        with patch.object(pilot.subprocess, "check_output", return_value=pin):
+            self.assertEqual(pilot.asset_revision(assets), pin)
+
     def test_single_task(self):
         adapter = RoboWildAdapter(self.root, task_ids=["01-01"])
         adapter.run()

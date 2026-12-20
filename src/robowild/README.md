@@ -188,11 +188,18 @@ The native harness completed a Modal L40S hold test on 2026-12-13. It returned t
 
 ## Installation / Prerequisites
 
-The generator uses uv and Python 3.13. Simulation needs Linux x86-64, an Isaac Sim compatible NVIDIA GPU and driver, CUDA 12.8, Git LFS, uv, CMake and a C++ toolchain. Review the [upstream installation instructions](https://github.com/xlang-ai/RoboWild/tree/46ecbc348ae44e5399480493577f460fafdc24a8) and Isaac Sim terms first. On that host, in a separate workspace:
+The generator uses uv and Python 3.13. Simulation needs Linux x86-64, an Isaac Sim compatible NVIDIA GPU and driver, CUDA 12.8, Git LFS, uv, CMake and a C++ toolchain. Review the [upstream installation instructions](https://github.com/xlang-ai/RoboWild/tree/46ecbc348ae44e5399480493577f460fafdc24a8) and Isaac Sim terms first. Start from the adapter directory on that host and use a fresh workspace for the simulator.
 
 ```bash
+pin=$(cat src/robowild/task-template/tests/asset-revision)
+mkdir -p "$HOME/robowild-sim" && cd "$HOME/robowild-sim"
 git clone https://github.com/xlang-ai/RoboWild.git robowild
 git -C robowild checkout 46ecbc348ae44e5399480493577f460fafdc24a8
+export ASSETS_DIR="$PWD/robowild_assets"
+GIT_LFS_SKIP_SMUDGE=1 git clone --no-checkout https://huggingface.co/datasets/xlangai/RoboWild "$ASSETS_DIR"
+git -C "$ASSETS_DIR" lfs install --local
+GIT_LFS_SKIP_SMUDGE=1 git -C "$ASSETS_DIR" checkout --detach "$pin"
+git -C "$ASSETS_DIR" lfs pull
 bash robowild/scripts/install_simulator.sh .
 source activate_robowild.sh
 export ROBOWILD_CHECKOUT="$PWD/robowild"
