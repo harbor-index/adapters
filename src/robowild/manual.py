@@ -24,6 +24,29 @@ def export_prompts(destination, camera_count):
     Path(destination).write_text(json.dumps(prompts))
 
 
+def public_workspace(workspace):
+    """Archive only the three public trees prepared for this embodiment."""
+    from io import BytesIO
+    import tarfile
+
+    data = BytesIO()
+    with tarfile.open(fileobj=data, mode="w:gz", compresslevel=1) as archive:
+        for name in ("sdk", "dependencies", "robot"):
+            tree = workspace / name
+            if not tree.is_dir() or tree.is_symlink():
+                raise ValueError(f"Missing public workspace tree: {name}")
+            for path in tree.rglob("*"):
+                if path.is_symlink() or not (path.is_file() or path.is_dir()):
+                    raise ValueError(
+                        "Unexpected link or special file in public workspace"
+                    )
+                if "__pycache__" not in path.parts:
+                    archive.add(
+                        path, arcname=path.relative_to(workspace), recursive=False
+                    )
+    return data.getvalue()
+
+
 class Session:
     def __init__(self, root):
         self.root = root

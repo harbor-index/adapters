@@ -1,70 +1,70 @@
-"""Public Python client copied to the sandbox as /workspace/robot.py."""
+"""Public editable SDK entrypoint and sandbox-side transport for Harbor."""
 
-import fcntl
 import json
 from pathlib import Path
-import time
+import signal
+import sys
 
 ROOT = Path(__file__).parent
+CONTROL = ROOT / ".harness"
 
 
-class RobotError(ValueError):
-    def __init__(self, error):
+def read_request():
+    # Limit the idle wait so the host can notice a model exiting without done.
+    def idle(*_):
+        raise TimeoutError
+
+    signal.signal(signal.SIGALRM, idle)
+    signal.alarm(5)
+    try:
+        stream = (CONTROL / "request.fifo").open("rb")
+    except TimeoutError:
+        return
+    finally:
+        signal.alarm(0)
+    with stream:
+        item = json.loads(stream.readline())
+    (CONTROL / "current").write_text(json.dumps(item["id"]))
+    print(json.dumps(dict(tool=item["name"], args=item["arguments"])))
+
+
+def write_reply():
+    reply = json.loads((ROOT / ".robot-reply").read_text())
+    response = dict(
+        id=json.loads((CONTROL / "current").read_text()), ok="error" not in reply
+    )
+    if response["ok"]:
+        response["result"] = reply["result"]
+    else:
+        error = reply["error"]
         if isinstance(error, str):
-            error = {"message": error}
-        self.details = error.get("details", {})
-        self.code = error.get("code", "invalid_argument")
-        self.execution_started = False
-        super().__init__(error["message"])
+            error = dict(message=error)
+        response["error"] = dict(
+            type="RobotError",
+            message=error["message"],
+            code=error.get("code", "invalid_argument"),
+            details=error.get("details", {}),
+            execution_started=False,
+        )
+    with (CONTROL / "response.fifo").open("wb") as stream:
+        stream.write(json.dumps(response, allow_nan=False).encode() + b"\n")
 
 
-class Robot:
-    def _call(self, tool, **args):
-        with (ROOT / ".robot.lock").open("a") as lock:
-            fcntl.flock(lock, fcntl.LOCK_EX)
-            request = ROOT / ".robot-request"
-            reply = ROOT / ".robot-reply"
-            if request.exists() or reply.exists():
-                raise RuntimeError("Previous request still pending or uncollected")
-            tmp = ROOT / ".robot-tmp"
-            tmp.write_text(json.dumps(dict(tool=tool, args=args), allow_nan=False))
-            tmp.replace(request)
-            deadline = time.monotonic() + 240
-            while not reply.exists():
-                if time.monotonic() > deadline:
-                    raise TimeoutError(
-                        "Robot reply timed out. Do not repeat the motion."
-                    )
-                time.sleep(0.1)
-            result = json.loads(reply.read_text())
-            reply.unlink()
-            if "error" in result:
-                raise RobotError(result["error"])
-            return result["result"]
+if __name__ == "__main__":
+    {"read": read_request, "reply": write_reply}[sys.argv[1]]()
+else:
+    from robot_sdk import Robot, RobotError as RobotError
 
-    def step(self, actions):
-        return self._call("step", actions=actions)
-
-    def get_scene_state(self, **kwargs):
-        return self._call("get_scene_state", **kwargs)
-
-    def get_robot_state(self):
-        return self._call("get_robot_state")
-
-    def solve_ik(self, **kwargs):
-        return self._call("solve_ik", **kwargs)
-
-    def plan_motion(self, **kwargs):
-        return self._call("plan_motion", **kwargs)
-
-    def sensors_to_collision_world(self, **kwargs):
-        return self._call("sensors_to_collision_world", **kwargs)
-
-    def get_camera_point_3d(self, **kwargs):
-        return self._call("get_camera_point_3d", **kwargs)
-
-    def done(self):
-        return self._call("done")
-
-
-robot = Robot()
+    robot = Robot(
+        CONTROL,
+        [
+            "get_scene_state",
+            "get_robot_state",
+            "step",
+            "solve_ik",
+            "plan_motion",
+            "get_camera_point_3d",
+            "sensors_to_collision_world",
+            "done",
+        ],
+    )

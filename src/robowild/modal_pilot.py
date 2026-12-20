@@ -283,7 +283,8 @@ def session(requests, replies, setup=None, *, eula: str):
                         frames[f"{prefix}-{i}{path.suffix}"] = path.read_bytes()
                 if "api" in result:
                     frames["prompts.json"] = (run / "prompts.json").read_bytes()
-                    for filename in ("robot/description.json", "TASK.md", "AGENTS.md"):
+                    frames["public.tar.gz"] = transport["public_workspace"](s.workspace)
+                    for filename in ("TASK.md", "AGENTS.md"):
                         source = s.workspace / filename
                         if source.is_file():
                             frames[source.name] = source.read_bytes()

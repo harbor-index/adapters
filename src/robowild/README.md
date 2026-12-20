@@ -200,7 +200,11 @@ The native harness completed a Modal L40S hold test on 2026-12-13. It returned t
 
 ### Workspace differences before parity
 
-Harbor runs the coding agent in a separate CPU container and forwards commands to the GPU session. Its `robot.py` is a remote client. The container provides `scratch/` and `.venv/bin/python`, but the editable SDK, dependency sources and meshes referenced by the upstream workspace are absent. The original `AGENTS.md` still describes them. Claude’s original guidance describes a reported `scratch/` working directory. Harbor starts in `/workspace`. The wrapper preserves that wording with the workspace root set to `/workspace`. Resolve these differences before claiming parity. Apply any prompt changes to both runs.
+Harbor runs the agent in a separate CPU container so it cannot inspect simulator or evaluator state. The wrapper transfers the public directories prepared by the [pinned workspace provisioner](https://github.com/xlang-ai/RoboWild-Harness/blob/aaf3ec0594c9ebcb7f3e07d078e8b63b3938080a/src/robowild_harness/runtime/workspace.py#L165-L283). It installs the SDK offline in a fresh Python 3.12 environment. Use `.venv/bin/python` to import `robot_sdk`. Edits under `sdk/` take effect in new Python processes. The published robot description, meshes and dependency sources are read-only. The sandbox uses the SDK’s FIFO protocol and forwards public requests to the live worker.
+
+Codex starts at `/workspace`. Claude starts at `/workspace/scratch`, sources a script to start Bash commands at `/workspace`, and resolves relative Read, Write and Edit paths from that root. The agent phase uses Harbor’s `no-network` policy. Harbor 0.25 adds the installed agent’s inference host when it can resolve one. For a custom provider, use `--allow-agent-host HOSTNAME` for the exact endpoint. This replaces automatic inference host selection. Use a backend supporting dynamic network policies. Setup retains network access for agent installation.
+
+The Docker fixture used the real SDK, sample public assets, saved observations and a simulated worker. Verify real asset transfers, client versions, provider access, network enforcement and both model launches before reporting parity. The initial observation still consumes one native call on the Harbor side. Match that accounting on the original side before comparing scores.
 
 ### PR verification
 

@@ -74,6 +74,7 @@ class TestHandoff(unittest.TestCase):
                     folder, task_ids=[task.name], overwrite=True, modal_verifier=modal
                 ).run()
                 config = tomllib.loads((task / "task.toml").read_text())
+                self.assertEqual(config["agent"]["network_mode"], "no-network")
                 self.assertEqual(config["environment"]["build_timeout_sec"], 3600)
                 self.assertEqual(config["verifier"]["environment_mode"], "separate")
                 self.assertEqual(
@@ -120,8 +121,7 @@ class TestLive(unittest.IsolatedAsyncioTestCase):
             live.identity(self.task)
 
     async def test_live_loop(self):
-        # Simulate the worker and a Harbor sandbox. The real robot_client sends
-        # a step, consumes the updated observation and finishes the session.
+        # Simulate the worker and the request/reply channel in a Harbor sandbox.
         scene = dict(
             sequence=1,
             images=[dict(path="/private/camera.png")],
@@ -146,6 +146,7 @@ class TestLive(unittest.IsolatedAsyncioTestCase):
         async def worker(log, entry, *args):
             folder = Path(args[args.index("--out") + 1])
             folder.mkdir()
+            (folder / "public.tar.gz").touch()
             (folder / "initial-scene.json").write_text(json.dumps(scene))
             for name in ("TASK.md", "API.md", "AGENTS.md"):
                 (folder / name).write_text("original " + name)
@@ -207,17 +208,15 @@ class TestLive(unittest.IsolatedAsyncioTestCase):
 
             await asyncio.to_thread(serve, folder, call)
 
+        requests = asyncio.Queue()
+        replies = asyncio.Queue()
+
         async def command(env, cmd):
             if cmd == live.READ:
-                request = sandbox / ".robot-request"
-                while not request.exists():
-                    await asyncio.sleep(0.01)
-                raw = request.read_text()
-                request.unlink()
-                return raw
-            if cmd.startswith("mv "):
-                (sandbox / ".robot-upload").replace(
-                    sandbox / Path(cmd.split()[-1]).name
+                return await requests.get()
+            if cmd == live.REPLY:
+                await replies.put(
+                    json.loads((sandbox / ".robot-reply").read_text())["result"]
                 )
             return ""
 
@@ -228,20 +227,24 @@ class TestLive(unittest.IsolatedAsyncioTestCase):
                 pass
 
             async def run(self, instruction, environment, context):
-                import runpy
-
                 assert instruction == "Attempt 1/1."
                 assert (sandbox / "AGENTS.md").read_text() == "original AGENTS.md"
                 assert not (sandbox / "prompts.json").exists()
-                robot = runpy.run_path(str(sandbox / "robot.py"))["robot"]
+                assert (sandbox / "robot.py").exists()
                 start = json.loads((sandbox / "scene.json").read_text())
                 assert start["images"][0]["path"] == "/workspace/camera-0.png"
                 assert (sandbox / "camera-0.png").read_bytes() == b"before"
-                response = await asyncio.to_thread(robot.step, [start["hold_action"]])
+                await requests.put(
+                    json.dumps(
+                        dict(tool="step", args=dict(actions=[start["hold_action"]]))
+                    )
+                )
+                response = await replies.get()
                 assert response["scene_state"]["sequence"] == 2
                 assert (sandbox / "camera-0.png").read_bytes() == b"after"
                 assert (sandbox / "initial-0.png").read_bytes() == b"before"
-                assert await asyncio.to_thread(robot.done) == {}
+                await requests.put(json.dumps(dict(tool="done", args={})))
+                assert await replies.get() == {}
 
         class Wrapped(live.LiveRobot, Agent):
             backend = "codex"
@@ -353,6 +356,17 @@ class TestLive(unittest.IsolatedAsyncioTestCase):
             )
             self.assertIsInstance(agent, live.LiveRobot)
             self.assertEqual(agent.model_name, model)
+            agent.worker = object()
+            with patch.object(agent, "_exec") as execute:
+                await agent.exec_as_agent(None, "launch")
+                options = execute.call_args.kwargs
+                self.assertEqual(
+                    options["cwd"],
+                    "/workspace/scratch" if agent.backend == "claude" else "/workspace",
+                )
+                self.assertEqual(options["env"]["PYTHONPATH"], "/workspace")
+                if agent.backend == "claude":
+                    self.assertIn("CLAUDE_ENV_FILE", options["env"])
             agent.developer = "Robot's instructions.\nUse Python.\n"
             agent.images = ["/workspace/initial-0.png", "/workspace/initial-1.png"]
             import shlex
@@ -367,6 +381,10 @@ class TestLive(unittest.IsolatedAsyncioTestCase):
                     args[-4:], ["--image", agent.images[0], "--image", agent.images[1]]
                 )
             else:
+                settings = json.loads(args[args.index("--settings") + 1])
+                self.assertEqual(
+                    settings["hooks"]["PreToolUse"][0]["matcher"], "Read|Write|Edit"
+                )
                 self.assertEqual(args[-2], "--system-prompt")
                 self.assertTrue(args[-1].startswith(agent.developer))
                 self.assertIn("scratch/", args[-1])

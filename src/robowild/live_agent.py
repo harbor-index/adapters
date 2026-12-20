@@ -236,18 +236,17 @@ TOOLS = {
     "sensors_to_collision_world",
     "done",
 }
-# Wait inside the sandbox to avoid a Docker round trip on every poll.
-READ = """python3 -I - <<'PY'
-from pathlib import Path
-import time
-p=Path('/workspace/.robot-request')
-for _ in range(50):
-    if p.is_file():
-        print(p.open().read(2000001))
-        p.unlink()
-        break
-    time.sleep(.1)
-PY"""
+READ = "python3 -I /workspace/robot.py read"
+REPLY = "python3 -I /workspace/robot.py reply"
+INSTALL = """set -eu
+python3 -I /opt/robowild/install_workspace.py
+chown -R agent:agent /workspace/sdk
+"""
+EDITABLE = """set -eu
+cd /workspace
+.venv/bin/python -I -m pip install --no-index --no-build-isolation --no-deps -e ./sdk
+.venv/bin/python -c 'import robot_sdk, numpy, PIL; from robot import robot'
+"""
 
 
 async def wait_file(path, worker):
@@ -259,7 +258,9 @@ async def wait_file(path, worker):
 
 
 async def checked(env, command):
-    res = await env.exec(command)
+    res = await env.exec(
+        command, user="root" if command == INSTALL else "agent", timeout_sec=180
+    )
     if res.return_code:
         raise RuntimeError(f"Sandbox command failed: {res.stderr[:500]}")
     return res.stdout
@@ -283,8 +284,9 @@ async def publish(env, folder, value, filename):
         data = {"error": value["rejection"]}
     tmp = folder / "public.json"
     tmp.write_text(json.dumps(data, allow_nan=False))
-    await env.upload_file(tmp, "/workspace/.robot-upload")
-    await checked(env, f"mv /workspace/.robot-upload /workspace/{filename}")
+    await env.upload_file(tmp, f"/workspace/{filename}")
+    if filename == ".robot-reply":
+        await checked(env, REPLY)
 
 
 def parse_request(raw, spec):
@@ -327,8 +329,8 @@ async def relay(env, folder, worker, spec, agent):
         except ValueError as exc:
             tmp = folder / "invalid.json"
             tmp.write_text(json.dumps({"error": str(exc)}))
-            await env.upload_file(tmp, "/workspace/.robot-upload")
-            await checked(env, "mv /workspace/.robot-upload /workspace/.robot-reply")
+            await env.upload_file(tmp, "/workspace/.robot-reply")
+            await checked(env, REPLY)
             continue
         tmp = folder / "request.tmp"
         tmp.write_text(payload)
@@ -397,18 +399,16 @@ class LiveRobot:
                     await environment.upload_file(
                         folder / f"camera-{i}.png", destination
                     )
-            await checked(environment, "mkdir -p /workspace/robot")
-            for name, target in (
-                ("API.md", "API.md"),
-                ("description.json", "robot/description.json"),
-                ("TASK.md", "TASK.md"),
-                ("AGENTS.md", "AGENTS.md"),
-            ):
-                if name != "description.json" or (folder / name).exists():
-                    await environment.upload_file(folder / name, "/workspace/" + target)
+            await environment.upload_file(
+                folder / "public.tar.gz", "/opt/robowild/public.tar.gz"
+            )
+            await checked(environment, INSTALL)
+            for name in ("API.md", "TASK.md", "AGENTS.md"):
+                await environment.upload_file(folder / name, "/workspace/" + name)
             await environment.upload_file(
                 ROOT / "robot_client.py", "/workspace/robot.py"
             )
+            await checked(environment, EDITABLE)
             await publish(
                 environment,
                 folder,
@@ -421,6 +421,21 @@ class LiveRobot:
         except BaseException:
             await self.stop_session()
             raise
+
+    async def exec_as_agent(
+        self, environment, command, env=None, cwd=None, timeout_sec=None
+    ):
+        # Installation happens before the agent turn. Keep its own working directory.
+        if getattr(self, "worker", None) is not None:
+            env = {**(env or {}), "PYTHONPATH": "/workspace", "PYTHONNOUSERSITE": "1"}
+            if self.backend == "claude":
+                cwd = cwd or "/workspace/scratch"
+                env["CLAUDE_ENV_FILE"] = "/opt/robowild/shell-start.sh"
+            else:
+                cwd = cwd or "/workspace"
+        return await super().exec_as_agent(
+            environment, command, env=env, cwd=cwd, timeout_sec=timeout_sec
+        )
 
     async def stop_session(self, *tasks):
         for task in (*tasks, self.worker):
@@ -481,6 +496,27 @@ class LiveCodex(LiveRobot, Codex):
 class LiveClaudeCode(LiveRobot, ClaudeCode):
     backend = "claude"
 
+    @staticmethod
+    def file_hook():
+        return {
+            "matcher": "Read|Write|Edit",
+            "hooks": [
+                {
+                    "type": "command",
+                    "command": "python3 -I /opt/robowild/claude_hook.py",
+                }
+            ],
+        }
+
+    async def _upload_base_settings(self, environment):
+        if self.config_source is not None:
+            hooks = self._base_settings.setdefault("hooks", {}).setdefault(
+                "PreToolUse", []
+            )
+            if self.file_hook() not in hooks:
+                hooks.append(self.file_hook())
+        await super()._upload_base_settings(environment)
+
     def build_cli_flags(self):
         # Pinned agents/claude.py uses the SDK's system_prompt, including this suffix.
         system = self.developer.rstrip() + (
@@ -488,22 +524,19 @@ class LiveClaudeCode(LiveRobot, ClaudeCode):
             "robot.py; relative Read, Write and Edit paths resolve there too. The reported working directory, "
             "scratch/, is only a writable area, so do not `cd ..` first.\n"
         )
-        return (
-            f"{super().build_cli_flags()} --system-prompt {shlex.quote(system)}".strip()
-        )
+        flags = super().build_cli_flags()
+        if self.config_source is None:
+            settings = {"hooks": {"PreToolUse": [self.file_hook()]}}
+            flags += " --settings " + shlex.quote(json.dumps(settings))
+        return f"{flags} --system-prompt {shlex.quote(system)}".strip()
 
 
 class Hold(NopAgent):
     async def run(self, instruction, environment, context):
         output = await checked(
             environment,
-            """cd /workspace && python3 - <<'PY'
+            """cd /workspace && .venv/bin/python - <<'PY'
 import json
-import shlex
-import shutil
-from hashlib import sha256
-from harbor.models.trial.config import AgentConfig
-from harbor.verifier.verifier import Verifier
 from pathlib import Path
 from robot import robot
 def inspect(s):
