@@ -1,0 +1,21 @@
+# Parity, Harbor side (150 tasks: 10% of each of the 18 sub-axes, seed 42).
+#   cd src/mmstar && uv sync --extra parity
+#   uv run mmstar --split parity --output-dir ../../datasets/mmstar-parity
+#   cd ../.. && OPENAI_API_KEY=... uv run --project src/mmstar --extra parity harbor run -c src/mmstar/mmstar-parity.yaml
+# The parity agent sends upstream's request from the host
+# (src/mmstar/parity_agent.py). Run this config once per parity run.
+schema_version: 2
+jobs_dir: jobs
+n_samples: 1
+timeout_multiplier: 1.0
+n_concurrent_trials: 4
+quiet: true
+environment:
+  type: docker
+  force_build: false
+  delete: true
+agents:
+  - import_path: mmstar.parity_agent:MMStarParityAgent
+    model_name: openai/gpt-4o-mini-2024-07-18
+datasets:
+  - path: datasets/mmstar-parity
