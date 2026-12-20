@@ -1,0 +1,83 @@
+schema_version = "1.0"
+# /app/model_output: the outputs, kept with the trial results.
+# /logs/wsb_collected: what the collect hook gathered (graded outputs, manifest,
+# agent log); the separate verifier container receives only these artifacts.
+artifacts = ["/app/model_output", "/logs/wsb_collected"]
+
+[task]
+name = "workspacebench/{task_name}"
+# Workspace-Bench (OpenDataBox, arXiv 2605.03596) authors, in the paper's order.
+authors = [
+    { name = "Zirui Tang" },
+    { name = "Xuanhe Zhou" },
+    { name = "Yumou Liu" },
+    { name = "Linchun Li" },
+    { name = "Weizheng Wang" },
+    { name = "Hongzhang Huang" },
+    { name = "Jun Zhou" },
+    { name = "Jiachen Song" },
+    { name = "Shaoli Yu" },
+    { name = "Jinqi Wang" },
+    { name = "Zihang Zhou" },
+    { name = "Hongyi Zhou" },
+    { name = "Yuting Lv" },
+    { name = "Jinyang Li" },
+    { name = "Jiashuo Liu" },
+    { name = "Ruoyu Chen" },
+    { name = "Chunwei Liu" },
+    { name = "GuoLiang Li" },
+    { name = "Jihua Kang" },
+    { name = "Fan Wu" },
+]
+keywords = ["workspacebench", "{language}", "{persona}", "workspace", "office-files", "llm-judge"]
+
+[metadata]
+difficulty = "{difficulty}"
+category = "workspace-tasks"
+
+[verifier]
+# Upstream's judge: one Claude Code session per task, 600 s per attempt, up to
+# JUDGE_MAX_RETRIES attempts (default 3). grade.py runs the judge up to
+# JUDGE_SHAPE_ATTEMPTS times (default 3) on a malformed reply, a non-zero exit or
+# a judge error reported next to the verdicts,
+# so the worst case is 3 x 3 x 600 s = 5400 s, plus time for setup.
+timeout_sec = 5700.0
+# The judge runs in a fresh container from the same image, which receives only
+# the artifacts above, so the agent cannot change the judge, its code or the reward.
+environment_mode = "separate"
+# The judge reads files the agent wrote, with its credential in its environment,
+# and upstream's tool gate only checks file paths, so its container can reach
+# only the model API. If ANTHROPIC_BASE_URL points at another host, allow it at
+# run time: harbor run ... --allow-verifier-host <host>.
+network_mode = "allowlist"
+allowed_hosts = ["api.anthropic.com"]
+
+# Runs in the agent container after the agent phase: upstream's output
+# collector (environment/collect_outputs.py). The expected output names are
+# passed here, not stored in the image, so the agent never sees them.
+[[verifier.collect]]
+command = "python3 /opt/wsb/collect_outputs.py --meta-b64 {collect_meta_b64}"
+timeout_sec = 900.0
+
+[verifier.env]
+# Judge auth: ANTHROPIC_API_KEY (default), or CLAUDE_CODE_OAUTH_TOKEN (a Claude
+# subscription token) when no API key is set.
+ANTHROPIC_API_KEY = "${ANTHROPIC_API_KEY:-}"
+CLAUDE_CODE_OAUTH_TOKEN = "${CLAUDE_CODE_OAUTH_TOKEN:-}"
+ANTHROPIC_BASE_URL = "${ANTHROPIC_BASE_URL:-https://api.anthropic.com}"
+JUDGE_MODEL = "${JUDGE_MODEL:-claude-sonnet-5-5}"
+JUDGE_MAX_RETRIES = "${JUDGE_MAX_RETRIES:-3}"
+JUDGE_SHAPE_ATTEMPTS = "${JUDGE_SHAPE_ATTEMPTS:-3}"
+# No telemetry, error reports or update checks from the judge's Claude Code.
+# Grading calls are unaffected.
+CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC = "1"
+
+[agent]
+# Upstream's per-task agent timeout.
+timeout_sec = 2000.0
+
+[environment]
+build_timeout_sec = 7200.0
+cpus = 2
+memory_mb = 8192
+storage_mb = {storage_mb}
