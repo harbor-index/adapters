@@ -122,6 +122,27 @@ def test_generates_every_task_not_excluded(source, data, tmp_path):
     assert names == all_ids - ad.EXCLUDED_TASKS.keys()
 
 
+def test_unnamed_output_is_named_in_the_prompt():
+    # Upstream grades output.csv but the question never says so: the prompt names it.
+    unnamed = dict(PLAIN, question="Summarise input.csv.")
+    assert ad.AgenticDataBenchAdapter.instruction(ad.AdbTask(unnamed)).endswith(
+        "saved in this directory. Save the result as output.csv."
+    )
+    sqlite = dict(
+        PLAIN, question="Store the table in an SQLite database.", output_file_name=["output.db"],
+        eval_func="compare_sqlite(output_file_name='output.db', gold_file_name='result.db',"
+        " specified_schema={'patients': None, 'visits': ['id']})",
+    )
+    assert ad.output_name_note(sqlite["question"], sqlite["output_file_name"], [sqlite["eval_func"]]) == (
+        " Save the result as output.db (tables patients, visits)."
+    )
+    named = dict(sqlite, question="Write table patients and table visits to output.db.")
+    assert ad.output_name_note(named["question"], named["output_file_name"], [named["eval_func"]]) == ""
+    # Every fixture whose question names its outputs keeps upstream's prompt unchanged.
+    for task in (PLAIN, CHART, VARIANTS, PREDICTIONS):
+        assert ad.output_name_note(task["question"], task["output_file_name"], ad.as_list(task["eval_func"])) == ""
+
+
 def test_instruction_is_upstream_prompt(source, data, tmp_path):
     out = tmp_path / "out"
     ad.AgenticDataBenchAdapter(out, source_dir=source, task_ids=["agriculture_14", "loan_risk_5"]).run()
