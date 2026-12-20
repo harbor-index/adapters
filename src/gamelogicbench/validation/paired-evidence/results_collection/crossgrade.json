@@ -1,0 +1,56 @@
+[
+  {
+    "cells_each": 17,
+    "harbor_matched": 17,
+    "harbor_reward": 1,
+    "original_matched": 17,
+    "original_reward": 0,
+    "stage": "round-1",
+    "task": "atom_production_queue"
+  },
+  {
+    "cells_each": 21,
+    "harbor_matched": 21,
+    "harbor_reward": 0,
+    "original_matched": 21,
+    "original_reward": 1,
+    "stage": "round-1",
+    "task": "combo_chaser"
+  },
+  {
+    "cells_each": 15,
+    "harbor_matched": 15,
+    "harbor_reward": 1,
+    "original_matched": 15,
+    "original_reward": 0,
+    "stage": "round-1",
+    "task": "combo_escort_tow"
+  },
+  {
+    "cells_each": 21,
+    "harbor_matched": 21,
+    "harbor_reward": 0,
+    "original_matched": 21,
+    "original_reward": 1,
+    "stage": "round-2",
+    "task": "combo_sweep_collision"
+  },
+  {
+    "cells_each": 20,
+    "harbor_matched": 20,
+    "harbor_reward": 0,
+    "original_matched": 20,
+    "original_reward": 1,
+    "stage": "round-3",
+    "task": "atom_dice_read"
+  },
+  {
+    "cells_each": 15,
+    "harbor_matched": 15,
+    "harbor_reward": 0,
+    "original_matched": 15,
+    "original_reward": 1,
+    "stage": "round-3",
+    "task": "atom_dodge_hold"
+  }
+]

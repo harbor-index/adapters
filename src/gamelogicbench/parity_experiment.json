@@ -1,0 +1,86 @@
+[
+  {
+    "adapter_name": "gamelogicbench",
+    "agent": "codex@0.144.1",
+    "model": "gpt-5-mini",
+    "date": "2026-12-14",
+    "adapted_benchmark_size": 72,
+    "parity_benchmark_size": 24,
+    "number_of_runs": 3,
+    "original_parity_repo": "https://github.com/NJU-LINK/GameLogicBench/tree/979cd919689c8bba021ef56808887bc58e49f3db",
+    "adapter_pr": [
+      "https://github.com/harbor-index/adapters/pull/19"
+    ],
+    "dataset_pr": [
+      "https://github.com/harbor-framework/harbor-datasets/pull/302"
+    ],
+    "parity_pr": null,
+    "metrics": [
+      {
+        "benchmark_name": "GameLogicBench",
+        "harbor": "12.5000 ± 4.1667",
+        "harbor_runs": [
+          16.666666666666668,
+          16.666666666666668,
+          4.166666666666667
+        ],
+        "metric": "task_pass_rate_percent",
+        "original": "15.2778 ± 2.7778",
+        "original_runs": [
+          12.5,
+          20.833333333333332,
+          12.5
+        ]
+      },
+      {
+        "benchmark_name": "GameLogicBench/atom",
+        "harbor": "23.3333 ± 6.6667",
+        "harbor_runs": [
+          30.0,
+          30.0,
+          10.0
+        ],
+        "metric": "task_pass_rate_percent",
+        "original": "26.6667 ± 3.3333",
+        "original_runs": [
+          20.0,
+          30.0,
+          30.0
+        ]
+      },
+      {
+        "benchmark_name": "GameLogicBench/combo",
+        "harbor": "8.3333 ± 4.1667",
+        "harbor_runs": [
+          12.5,
+          12.5,
+          0.0
+        ],
+        "metric": "task_pass_rate_percent",
+        "original": "12.5000 ± 7.2169",
+        "original_runs": [
+          12.5,
+          25.0,
+          0.0
+        ]
+      },
+      {
+        "benchmark_name": "GameLogicBench/repo",
+        "harbor": "0.0000 ± 0.0000",
+        "harbor_runs": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "metric": "task_pass_rate_percent",
+        "original": "0.0000 ± 0.0000",
+        "original_runs": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    ],
+    "notes": "Harbor 956fcb575dcc0cc21810c18445f68f38a4efb22a, without the historical 0.23.0 stdin patch. Fresh paired experiment with 24 tasks, 507 cells per side per round and three rounds. No scores reused. Six pilot tasks per side excluded. Both sides used high effort, a 3600-second solve budget and the same Codex binary. The gateway only exposed the alias gpt-5-mini. A dated backend snapshot could not be verified. The execution driver stayed fixed. Host timing receipts explain two VM timestamps. 218/218 matching cell verdicts in independent cross-grading. See validation/paired-run.md and validation/paired-evidence/. Shared dataset draft #363 rejected both pushes at the repository file limit (1,348,012 proposed files, 1,000,000 allowed). Evidence mirror: https://huggingface.co/datasets/WentianShaw/gamelogicbench-harbor-parity/tree/fb52f9b2e0fcea1d7d7354fc893e48085d8e7c35/runs/2026-12-14/adapters/gamelogicbench"
+  }
+]

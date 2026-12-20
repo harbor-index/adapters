@@ -1,0 +1,722 @@
+{
+  "atom_dice_read": {
+    "agent_execution": {
+      "finished_at": "2026-12-14T08:19:42.039902Z",
+      "started_at": "2026-12-14T08:16:38.774354Z"
+    },
+    "agent_info": {
+      "model_info": {
+        "name": "gpt-5-mini",
+        "provider": "openai"
+      },
+      "name": "codex",
+      "version": "0.144.1"
+    },
+    "finished_at": "2026-12-14T08:22:12.775693Z",
+    "passing_cells": 10,
+    "raw_record_sha256": "77005e9183bfb2b72f69d7c92b5c91ded9d1a905a2b31c5abb274da2890ff248",
+    "reward": 0,
+    "reward_valid": true,
+    "started_at": "2026-12-14T08:16:32.718592Z",
+    "task_checksum": "bb74a08afe3b06c386ef92caf3f7c8e01badbee62d46d66de57238376e7361a5",
+    "task_name": "nju-link/atom-dice-read",
+    "total_cells": 20,
+    "usage": {
+      "cost_usd": 0.02931485,
+      "n_cache_tokens": 418304,
+      "n_input_tokens": 436949,
+      "n_output_tokens": 7098
+    },
+    "verifier_environment_mode": "separate"
+  },
+  "atom_dodge_hold": {
+    "agent_execution": {
+      "finished_at": "2026-12-14T08:18:39.071233Z",
+      "started_at": "2026-12-14T08:16:38.867313Z"
+    },
+    "agent_info": {
+      "model_info": {
+        "name": "gpt-5-mini",
+        "provider": "openai"
+      },
+      "name": "codex",
+      "version": "0.144.1"
+    },
+    "finished_at": "2026-12-14T08:19:23.353218Z",
+    "passing_cells": 15,
+    "raw_record_sha256": "13cd98c53066f20462ad3228a8726817171da1f0749791e6cf1fc8f569a0d294",
+    "reward": 1,
+    "reward_valid": true,
+    "started_at": "2026-12-14T08:16:32.748594Z",
+    "task_checksum": "8c7a4a76cf5cc580543e8aff203fd95b3a982c962ab778458cde571c8a038e85",
+    "task_name": "nju-link/atom-dodge-hold",
+    "total_cells": 15,
+    "usage": {
+      "cost_usd": 0.02270995,
+      "n_cache_tokens": 258048,
+      "n_input_tokens": 271179,
+      "n_output_tokens": 6488
+    },
+    "verifier_environment_mode": "separate"
+  },
+  "atom_hitstun_recovery": {
+    "agent_execution": {
+      "finished_at": "2026-12-14T08:17:53.455661Z",
+      "started_at": "2026-12-14T08:16:39.010865Z"
+    },
+    "agent_info": {
+      "model_info": {
+        "name": "gpt-5-mini",
+        "provider": "openai"
+      },
+      "name": "codex",
+      "version": "0.144.1"
+    },
+    "finished_at": "2026-12-14T08:18:42.407909Z",
+    "passing_cells": 18,
+    "raw_record_sha256": "1c08f06632bfb5a1336b30e8529097895bb289cc45323a87a3804899860c8a31",
+    "reward": 0,
+    "reward_valid": true,
+    "started_at": "2026-12-14T08:16:32.671721Z",
+    "task_checksum": "4730fbf8754003c0b42dd0356fdc37aa338f226eace005ed438163324b5d2487",
+    "task_name": "nju-link/atom-hitstun-recovery",
+    "total_cells": 19,
+    "usage": {
+      "cost_usd": 0.013478949999999996,
+      "n_cache_tokens": 155648,
+      "n_input_tokens": 167599,
+      "n_output_tokens": 3300
+    },
+    "verifier_environment_mode": "separate"
+  },
+  "atom_jump_landing": {
+    "agent_execution": {
+      "finished_at": "2026-12-14T08:22:25.356744Z",
+      "started_at": "2026-12-14T08:16:38.959433Z"
+    },
+    "agent_info": {
+      "model_info": {
+        "name": "gpt-5-mini",
+        "provider": "openai"
+      },
+      "name": "codex",
+      "version": "0.144.1"
+    },
+    "finished_at": "2026-12-14T08:23:26.537336Z",
+    "passing_cells": 10,
+    "raw_record_sha256": "81f08e3315457c8fa2421cd95d6f07236af62bd24133fc6dc772b6ba579ec3cd",
+    "reward": 0,
+    "reward_valid": true,
+    "started_at": "2026-12-14T08:16:32.796354Z",
+    "task_checksum": "970b874fe564e2facae76b6bed2a575686c0f86a64aced62fbe5e87810315bde",
+    "task_name": "nju-link/atom-jump-landing",
+    "total_cells": 15,
+    "usage": {
+      "cost_usd": 0.04290825,
+      "n_cache_tokens": 667520,
+      "n_input_tokens": 699409,
+      "n_output_tokens": 9124
+    },
+    "verifier_environment_mode": "separate"
+  },
+  "atom_light_occlusion": {
+    "agent_execution": {
+      "finished_at": "2026-12-14T08:18:43.516163Z",
+      "started_at": "2026-12-14T08:16:38.558641Z"
+    },
+    "agent_info": {
+      "model_info": {
+        "name": "gpt-5-mini",
+        "provider": "openai"
+      },
+      "name": "codex",
+      "version": "0.144.1"
+    },
+    "finished_at": "2026-12-14T08:19:29.779101Z",
+    "passing_cells": 0,
+    "raw_record_sha256": "c22e39edb4c20e43fd3df0d404250472ceaa87e797025c2f809acd2dbe0cf7aa",
+    "reward": 0,
+    "reward_valid": true,
+    "started_at": "2026-12-14T08:16:32.327691Z",
+    "task_checksum": "453a099d2e47c0774ff05e06787afa5f9fe0a6a883dfc49c8a548625732f27fa",
+    "task_name": "nju-link/atom-light-occlusion",
+    "total_cells": 17,
+    "usage": {
+      "cost_usd": 0.02550685,
+      "n_cache_tokens": 259584,
+      "n_input_tokens": 275029,
+      "n_output_tokens": 7578
+    },
+    "verifier_environment_mode": "separate"
+  },
+  "atom_move_slide_3d": {
+    "agent_execution": {
+      "finished_at": "2026-12-14T08:18:06.484594Z",
+      "started_at": "2026-12-14T08:16:38.988756Z"
+    },
+    "agent_info": {
+      "model_info": {
+        "name": "gpt-5-mini",
+        "provider": "openai"
+      },
+      "name": "codex",
+      "version": "0.144.1"
+    },
+    "finished_at": "2026-12-14T08:20:31.695287Z",
+    "passing_cells": 11,
+    "raw_record_sha256": "85ceb7287f850c923ee967706b0cdffe937571386edae197586b10c1bebe4095",
+    "reward": 0,
+    "reward_valid": true,
+    "started_at": "2026-12-14T08:16:32.697682Z",
+    "task_checksum": "53f154209772163a60c408b6fc511e46274b871ba2b5c61ef1421ec769e0dcbf",
+    "task_name": "nju-link/atom-move-slide-3d",
+    "total_cells": 17,
+    "usage": {
+      "cost_usd": 0.01313465,
+      "n_cache_tokens": 153216,
+      "n_input_tokens": 162545,
+      "n_output_tokens": 3486
+    },
+    "verifier_environment_mode": "separate"
+  },
+  "atom_plan_orchestrator": {
+    "agent_execution": {
+      "finished_at": "2026-12-14T08:19:13.102174Z",
+      "started_at": "2026-12-14T08:16:38.863497Z"
+    },
+    "agent_info": {
+      "model_info": {
+        "name": "gpt-5-mini",
+        "provider": "openai"
+      },
+      "name": "codex",
+      "version": "0.144.1"
+    },
+    "finished_at": "2026-12-14T08:20:07.812410Z",
+    "passing_cells": 20,
+    "raw_record_sha256": "7f22af21a8a4a0c96d830f6246a3c10d58ab8a21358d83956f6fca4b45955d12",
+    "reward": 0,
+    "reward_valid": true,
+    "started_at": "2026-12-14T08:16:32.348372Z",
+    "task_checksum": "32ac1d5bb6095d4a179c572bdf929a3a444a5d5d5ee96725e282a6526540ef35",
+    "task_name": "nju-link/atom-plan-orchestrator",
+    "total_cells": 23,
+    "usage": {
+      "cost_usd": 0.02274495,
+      "n_cache_tokens": 250368,
+      "n_input_tokens": 265607,
+      "n_output_tokens": 6338
+    },
+    "verifier_environment_mode": "separate"
+  },
+  "atom_platform_ride": {
+    "agent_execution": {
+      "finished_at": "2026-12-14T08:23:34.891366Z",
+      "started_at": "2026-12-14T08:22:24.283126Z"
+    },
+    "agent_info": {
+      "model_info": {
+        "name": "gpt-5-mini",
+        "provider": "openai"
+      },
+      "name": "codex",
+      "version": "0.144.1"
+    },
+    "finished_at": "2026-12-14T08:24:34.638016Z",
+    "passing_cells": 6,
+    "raw_record_sha256": "1aebbd2dcdb3467d21c211047660c1f170e76d3e5ea6f8f41056f037255cbb77",
+    "reward": 0,
+    "reward_valid": true,
+    "started_at": "2026-12-14T08:22:17.616662Z",
+    "task_checksum": "cc84a227115e12262d5d432c1167418c739dbbec26a0d93e0d7ddd62bbe96929",
+    "task_name": "nju-link/atom-platform-ride",
+    "total_cells": 15,
+    "usage": {
+      "cost_usd": 0.012974049999999997,
+      "n_cache_tokens": 111232,
+      "n_input_tokens": 118013,
+      "n_output_tokens": 4249
+    },
+    "verifier_environment_mode": "separate"
+  },
+  "atom_production_queue": {
+    "agent_execution": {
+      "finished_at": "2026-12-14T08:24:25.479494Z",
+      "started_at": "2026-12-14T08:22:24.043530Z"
+    },
+    "agent_info": {
+      "model_info": {
+        "name": "gpt-5-mini",
+        "provider": "openai"
+      },
+      "name": "codex",
+      "version": "0.144.1"
+    },
+    "finished_at": "2026-12-14T08:25:15.838711Z",
+    "passing_cells": 17,
+    "raw_record_sha256": "63c04d5110ccc88cc52ee06efb5e79d5a519fa69626558a470b7566e8ae4cc6e",
+    "reward": 1,
+    "reward_valid": true,
+    "started_at": "2026-12-14T08:22:17.857446Z",
+    "task_checksum": "1ad1e8600f8e3265f5ef4c7033e7afe06276db77a28c5799048fa63c979a68f4",
+    "task_name": "nju-link/atom-production-queue",
+    "total_cells": 17,
+    "usage": {
+      "cost_usd": 0.0200491,
+      "n_cache_tokens": 191744,
+      "n_input_tokens": 200854,
+      "n_output_tokens": 6489
+    },
+    "verifier_environment_mode": "separate"
+  },
+  "atom_root_motion_3d": {
+    "agent_execution": {
+      "finished_at": "2026-12-14T08:23:44.635412Z",
+      "started_at": "2026-12-14T08:22:24.283342Z"
+    },
+    "agent_info": {
+      "model_info": {
+        "name": "gpt-5-mini",
+        "provider": "openai"
+      },
+      "name": "codex",
+      "version": "0.144.1"
+    },
+    "finished_at": "2026-12-14T08:25:44.068939Z",
+    "passing_cells": 11,
+    "raw_record_sha256": "a656d8359b16be11e8d90e04cc3f7a9c93846fce3ad06b436e486d01f0828bf7",
+    "reward": 1,
+    "reward_valid": true,
+    "started_at": "2026-12-14T08:22:16.882189Z",
+    "task_checksum": "bed016e48ae98152737c66add28b8dcf6ee99711a608b659e2c29975fc6a0706",
+    "task_name": "nju-link/atom-root-motion-3d",
+    "total_cells": 11,
+    "usage": {
+      "cost_usd": 0.01323855,
+      "n_cache_tokens": 132352,
+      "n_input_tokens": 146303,
+      "n_output_tokens": 3221
+    },
+    "verifier_environment_mode": "separate"
+  },
+  "combo_alert_escalation_loop": {
+    "agent_execution": {
+      "finished_at": "2026-12-14T08:25:28.825773Z",
+      "started_at": "2026-12-14T08:22:23.816594Z"
+    },
+    "agent_info": {
+      "model_info": {
+        "name": "gpt-5-mini",
+        "provider": "openai"
+      },
+      "name": "codex",
+      "version": "0.144.1"
+    },
+    "finished_at": "2026-12-14T08:27:17.604652Z",
+    "passing_cells": 0,
+    "raw_record_sha256": "598d8b9b1537eea8c2a37ea04bc19835266ebff73466551f61cadf9801641cbb",
+    "reward": 0,
+    "reward_valid": true,
+    "started_at": "2026-12-14T08:22:17.771689Z",
+    "task_checksum": "f0f0240899e00b6e9bbd472dd589ef62dd60512936df8aeefdc4b4af7bd07fa1",
+    "task_name": "nju-link/combo-alert-escalation-loop",
+    "total_cells": 30,
+    "usage": {
+      "cost_usd": 0.03998115,
+      "n_cache_tokens": 301056,
+      "n_input_tokens": 333475,
+      "n_output_tokens": 12175
+    },
+    "verifier_environment_mode": "separate"
+  },
+  "combo_chaser": {
+    "agent_execution": {
+      "finished_at": "2026-12-14T08:31:37.938090Z",
+      "started_at": "2026-12-14T08:22:23.886987Z"
+    },
+    "agent_info": {
+      "model_info": {
+        "name": "gpt-5-mini",
+        "provider": "openai"
+      },
+      "name": "codex",
+      "version": "0.144.1"
+    },
+    "finished_at": "2026-12-14T08:41:18.097958Z",
+    "passing_cells": 21,
+    "raw_record_sha256": "86019e6a5295dbe5d6f9141a8b11af0977e44fa54be62ce4118aa7ef17ceb228",
+    "reward": 1,
+    "reward_valid": true,
+    "started_at": "2026-12-14T08:22:17.501216Z",
+    "task_checksum": "7e7cf9491be57044125404a382a768225732c13854ecf20a9a839d7d175335f6",
+    "task_name": "nju-link/combo-chaser",
+    "total_cells": 21,
+    "usage": {
+      "cost_usd": 0.09505175,
+      "n_cache_tokens": 1751040,
+      "n_input_tokens": 1793151,
+      "n_output_tokens": 20374
+    },
+    "verifier_environment_mode": "separate"
+  },
+  "combo_escort_tow": {
+    "agent_execution": {
+      "finished_at": "2026-12-14T08:24:42.427959Z",
+      "started_at": "2026-12-14T08:22:23.952188Z"
+    },
+    "agent_info": {
+      "model_info": {
+        "name": "gpt-5-mini",
+        "provider": "openai"
+      },
+      "name": "codex",
+      "version": "0.144.1"
+    },
+    "finished_at": "2026-12-14T08:30:56.961792Z",
+    "passing_cells": 5,
+    "raw_record_sha256": "baf8eaead8023b15d32767e8147c8fd093bf1e82d9bb9c3f6a6e96f3bbc36138",
+    "reward": 0,
+    "reward_valid": true,
+    "started_at": "2026-12-14T08:22:17.547548Z",
+    "task_checksum": "c005255bd7b8fa0375e73041e424f74076553a59d6f33b2ef4c49196e3f035b7",
+    "task_name": "nju-link/combo-escort-tow",
+    "total_cells": 15,
+    "usage": {
+      "cost_usd": 0.024226699999999997,
+      "n_cache_tokens": 354688,
+      "n_input_tokens": 369254,
+      "n_output_tokens": 5859
+    },
+    "verifier_environment_mode": "separate"
+  },
+  "combo_formation_commit": {
+    "agent_execution": {
+      "finished_at": "2026-12-14T08:27:05.059855Z",
+      "started_at": "2026-12-14T08:22:24.079319Z"
+    },
+    "agent_info": {
+      "model_info": {
+        "name": "gpt-5-mini",
+        "provider": "openai"
+      },
+      "name": "codex",
+      "version": "0.144.1"
+    },
+    "finished_at": "2026-12-14T08:27:54.709033Z",
+    "passing_cells": 8,
+    "raw_record_sha256": "beafe705311a7a53a7922aa9f0bb963aa7401b14337bf866e9361b0d07541aa8",
+    "reward": 0,
+    "reward_valid": true,
+    "started_at": "2026-12-14T08:22:17.151280Z",
+    "task_checksum": "2836f3a01c49302793fd7141cca37afafc27cedcc80a6b4e1f03435c875edcc3",
+    "task_name": "nju-link/combo-formation-commit",
+    "total_cells": 20,
+    "usage": {
+      "cost_usd": 0.06097784999999999,
+      "n_cache_tokens": 961024,
+      "n_input_tokens": 994089,
+      "n_output_tokens": 14343
+    },
+    "verifier_environment_mode": "separate"
+  },
+  "combo_interest_ledger": {
+    "agent_execution": {
+      "finished_at": "2026-12-14T08:29:06.371590Z",
+      "started_at": "2026-12-14T08:25:28.741252Z"
+    },
+    "agent_info": {
+      "model_info": {
+        "name": "gpt-5-mini",
+        "provider": "openai"
+      },
+      "name": "codex",
+      "version": "0.144.1"
+    },
+    "finished_at": "2026-12-14T08:30:05.052459Z",
+    "passing_cells": 8,
+    "raw_record_sha256": "81eadb250ad9a4db763c811d1c858c2f0e96cd15f2f6a948c47f82affaf72867",
+    "reward": 0,
+    "reward_valid": true,
+    "started_at": "2026-12-14T08:25:24.185039Z",
+    "task_checksum": "7e1a02487ea1b59bdde6212cd0f2434b1ce7aeadcf5dd8414ed076c711eedfe7",
+    "task_name": "nju-link/combo-interest-ledger",
+    "total_cells": 20,
+    "usage": {
+      "cost_usd": 0.04395220000000001,
+      "n_cache_tokens": 626048,
+      "n_input_tokens": 655828,
+      "n_output_tokens": 10428
+    },
+    "verifier_environment_mode": "separate"
+  },
+  "combo_kite": {
+    "agent_execution": {
+      "finished_at": "2026-12-14T08:28:47.356485Z",
+      "started_at": "2026-12-14T08:25:59.169312Z"
+    },
+    "agent_info": {
+      "model_info": {
+        "name": "gpt-5-mini",
+        "provider": "openai"
+      },
+      "name": "codex",
+      "version": "0.144.1"
+    },
+    "finished_at": "2026-12-14T08:32:30.543350Z",
+    "passing_cells": 21,
+    "raw_record_sha256": "fc2d5d3140eef22d9f21bd9ac813d25888c723b8a4f8ea1c2283cadb1b85fb50",
+    "reward": 0,
+    "reward_valid": true,
+    "started_at": "2026-12-14T08:25:54.777002Z",
+    "task_checksum": "dc7daa5ea2679362edc88054e7144250003d1369fa3abb87eecf082e42e01660",
+    "task_name": "nju-link/combo-kite",
+    "total_cells": 26,
+    "usage": {
+      "cost_usd": 0.03490214999999999,
+      "n_cache_tokens": 525696,
+      "n_input_tokens": 559519,
+      "n_output_tokens": 6652
+    },
+    "verifier_environment_mode": "separate"
+  },
+  "combo_search_last_known": {
+    "agent_execution": {
+      "finished_at": "2026-12-14T08:28:59.080195Z",
+      "started_at": "2026-12-14T08:27:04.489739Z"
+    },
+    "agent_info": {
+      "model_info": {
+        "name": "gpt-5-mini",
+        "provider": "openai"
+      },
+      "name": "codex",
+      "version": "0.144.1"
+    },
+    "finished_at": "2026-12-14T08:32:24.090249Z",
+    "passing_cells": 5,
+    "raw_record_sha256": "c3f96cb8d95279f20708f9dd3e31c26423112ee144547c06b99ce9ebffa267d2",
+    "reward": 0,
+    "reward_valid": true,
+    "started_at": "2026-12-14T08:26:59.896482Z",
+    "task_checksum": "cecc7a33f41ea0cabad09e144c7b4ad925cdb0162b100c206afa08a1aaf7967a",
+    "task_name": "nju-link/combo-search-last-known",
+    "total_cells": 15,
+    "usage": {
+      "cost_usd": 0.0220026,
+      "n_cache_tokens": 153984,
+      "n_input_tokens": 184828,
+      "n_output_tokens": 5221
+    },
+    "verifier_environment_mode": "separate"
+  },
+  "combo_sweep_collision": {
+    "agent_execution": {
+      "finished_at": "2026-12-14T08:29:29.956136Z",
+      "started_at": "2026-12-14T08:28:06.472320Z"
+    },
+    "agent_info": {
+      "model_info": {
+        "name": "gpt-5-mini",
+        "provider": "openai"
+      },
+      "name": "codex",
+      "version": "0.144.1"
+    },
+    "finished_at": "2026-12-14T08:30:32.401029Z",
+    "passing_cells": 17,
+    "raw_record_sha256": "ec1401818c5b77704ae6d48b404b644297c7b834eb522293658ea93352a5ae17",
+    "reward": 0,
+    "reward_valid": true,
+    "started_at": "2026-12-14T08:28:02.261970Z",
+    "task_checksum": "a9c9638bc52433700911a27e7f32afc5ba7dda8b052951e94a11c47f208bc983",
+    "task_name": "nju-link/combo-sweep-collision",
+    "total_cells": 21,
+    "usage": {
+      "cost_usd": 0.014402,
+      "n_cache_tokens": 164480,
+      "n_input_tokens": 175856,
+      "n_output_tokens": 3723
+    },
+    "verifier_environment_mode": "separate"
+  },
+  "repo_damage_control": {
+    "agent_execution": {
+      "finished_at": "2026-12-14T08:32:46.964794Z",
+      "started_at": "2026-12-14T08:30:54.295741Z"
+    },
+    "agent_info": {
+      "model_info": {
+        "name": "gpt-5-mini",
+        "provider": "openai"
+      },
+      "name": "codex",
+      "version": "0.144.1"
+    },
+    "finished_at": "2026-12-14T08:34:01.329580Z",
+    "passing_cells": 32,
+    "raw_record_sha256": "b03b6c9eb5e332e44e509375a9ac5eb76a1103e1e9bfa92886af6fe538d78028",
+    "reward": 0,
+    "reward_valid": true,
+    "started_at": "2026-12-14T08:30:49.162797Z",
+    "task_checksum": "293d594973a58628d4b0e0044354f103d4b4ddc19e6d22f3d0cb2e26f90314b8",
+    "task_name": "nju-link/repo-damage-control",
+    "total_cells": 41,
+    "usage": {
+      "cost_usd": 0.021907049999999997,
+      "n_cache_tokens": 210432,
+      "n_input_tokens": 227449,
+      "n_output_tokens": 6196
+    },
+    "verifier_environment_mode": "separate"
+  },
+  "repo_dothop_move_engine": {
+    "agent_execution": {
+      "finished_at": "2026-12-14T08:36:01.058728Z",
+      "started_at": "2026-12-14T08:31:15.115484Z"
+    },
+    "agent_info": {
+      "model_info": {
+        "name": "gpt-5-mini",
+        "provider": "openai"
+      },
+      "name": "codex",
+      "version": "0.144.1"
+    },
+    "finished_at": "2026-12-14T08:39:47.405980Z",
+    "passing_cells": 0,
+    "raw_record_sha256": "4829afea0afc8ff36d3901d5f94eb4eece31ad7f1efcf796fcdbf4bdaeec263e",
+    "reward": 0,
+    "reward_valid": true,
+    "started_at": "2026-12-14T08:31:06.787622Z",
+    "task_checksum": "2281dbe61cf1a1d0a34f50e33a4cb5ac24584e34c3d600774b4e3dbdfe5984a9",
+    "task_name": "nju-link/repo-dothop-move-engine",
+    "total_cells": 20,
+    "usage": {
+      "cost_usd": 0.053681549999999995,
+      "n_cache_tokens": 865152,
+      "n_input_tokens": 893427,
+      "n_output_tokens": 12492
+    },
+    "verifier_environment_mode": "separate"
+  },
+  "repo_rts_harvest_engine": {
+    "agent_execution": {
+      "finished_at": "2026-12-14T08:40:44.063693Z",
+      "started_at": "2026-12-14T08:32:04.916994Z"
+    },
+    "agent_info": {
+      "model_info": {
+        "name": "gpt-5-mini",
+        "provider": "openai"
+      },
+      "name": "codex",
+      "version": "0.144.1"
+    },
+    "finished_at": "2026-12-14T08:47:08.119303Z",
+    "passing_cells": 9,
+    "raw_record_sha256": "4f2cca93daffdec891ae63264137ffe8ffe3d522a8f3a2ca6ad635d8273f47e1",
+    "reward": 0,
+    "reward_valid": true,
+    "started_at": "2026-12-14T08:31:53.692319Z",
+    "task_checksum": "04c499e16d4292f4195b62cd7f16bccbe984c868ddb314c6375ccedb991c949b",
+    "task_name": "nju-link/repo-rts-harvest-engine",
+    "total_cells": 21,
+    "usage": {
+      "cost_usd": 0.16592819999999997,
+      "n_cache_tokens": 3575808,
+      "n_input_tokens": 3719884,
+      "n_output_tokens": 20257
+    },
+    "verifier_environment_mode": "separate"
+  },
+  "repo_td_income": {
+    "agent_execution": {
+      "finished_at": "2026-12-14T08:35:36.941964Z",
+      "started_at": "2026-12-14T08:32:35.921323Z"
+    },
+    "agent_info": {
+      "model_info": {
+        "name": "gpt-5-mini",
+        "provider": "openai"
+      },
+      "name": "codex",
+      "version": "0.144.1"
+    },
+    "finished_at": "2026-12-14T08:36:42.609460Z",
+    "passing_cells": 14,
+    "raw_record_sha256": "ff741d0811726cf703cca52174af72877ab8866a19bb4f3e8376aa67759223f7",
+    "reward": 0,
+    "reward_valid": true,
+    "started_at": "2026-12-14T08:32:31.771297Z",
+    "task_checksum": "1fda787965f4d84ef8c296480204acbf93667075123489dd83cf1a35f9814e8c",
+    "task_name": "nju-link/repo-td-income",
+    "total_cells": 32,
+    "usage": {
+      "cost_usd": 0.04563194999999999,
+      "n_cache_tokens": 504448,
+      "n_input_tokens": 550507,
+      "n_output_tokens": 10753
+    },
+    "verifier_environment_mode": "separate"
+  },
+  "repo_watch_rotation": {
+    "agent_execution": {
+      "finished_at": "2026-12-14T08:37:06.592709Z",
+      "started_at": "2026-12-14T08:33:44.564841Z"
+    },
+    "agent_info": {
+      "model_info": {
+        "name": "gpt-5-mini",
+        "provider": "openai"
+      },
+      "name": "codex",
+      "version": "0.144.1"
+    },
+    "finished_at": "2026-12-14T08:49:03.818163Z",
+    "passing_cells": 23,
+    "raw_record_sha256": "19429c8878f3155fe4d7c996c8d7b47e2d6cdac3fe626831d649838e0a8e9688",
+    "reward": 0,
+    "reward_valid": true,
+    "started_at": "2026-12-14T08:33:36.406509Z",
+    "task_checksum": "5aa19ff97b86626012dcd1360deea62db60fd3b42b3acbd54e12b1216e8f4ec0",
+    "task_name": "nju-link/repo-watch-rotation",
+    "total_cells": 36,
+    "usage": {
+      "cost_usd": 0.04433389999999999,
+      "n_cache_tokens": 619776,
+      "n_input_tokens": 646230,
+      "n_output_tokens": 11113
+    },
+    "verifier_environment_mode": "separate"
+  },
+  "repo_worldwarii_conquest": {
+    "agent_execution": {
+      "finished_at": "2026-12-14T08:37:49.938233Z",
+      "started_at": "2026-12-14T08:34:52.112277Z"
+    },
+    "agent_info": {
+      "model_info": {
+        "name": "gpt-5-mini",
+        "provider": "openai"
+      },
+      "name": "codex",
+      "version": "0.144.1"
+    },
+    "finished_at": "2026-12-14T08:38:46.228673Z",
+    "passing_cells": 15,
+    "raw_record_sha256": "027820208a499b78453835586f9deedac50a06febfb2ab3eefe128bad4f8a2b2",
+    "reward": 0,
+    "reward_valid": true,
+    "started_at": "2026-12-14T08:34:47.856908Z",
+    "task_checksum": "70fc61463a98eeea97f4607a9543b91d54949a16bb42eea624c9f5f99fc05fd0",
+    "task_name": "nju-link/repo-worldwarii-conquest",
+    "total_cells": 20,
+    "usage": {
+      "cost_usd": 0.04802905,
+      "n_cache_tokens": 828672,
+      "n_input_tokens": 865561,
+      "n_output_tokens": 9045
+    },
+    "verifier_environment_mode": "separate"
+  }
+}

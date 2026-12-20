@@ -1,0 +1,82 @@
+[
+  {
+    "task_name": "nju-link/atom-dodge-hold",
+    "trial_name": "atom_dodge_hold__o7Fobi9",
+    "agent_info": {
+      "name": "codex",
+      "version": "0.144.1",
+      "model_info": {
+        "name": "gpt-5-mini",
+        "provider": "openai"
+      }
+    },
+    "started_at": "2026-12-16T04:34:25.779646Z",
+    "finished_at": "2026-12-16T04:41:50.748687Z",
+    "agent_setup": {
+      "started_at": "2026-12-16T04:34:43.981022Z",
+      "finished_at": "2026-12-16T04:39:02.097212Z"
+    },
+    "agent_execution": {
+      "started_at": "2026-12-16T04:39:02.105028Z",
+      "finished_at": "2026-12-16T04:40:24.582782Z"
+    },
+    "verifier": {
+      "started_at": "2026-12-16T04:40:41.089571Z",
+      "finished_at": "2026-12-16T04:41:50.748458Z"
+    },
+    "verifier_environment_mode": "separate",
+    "verifier_result": {
+      "rewards": {
+        "reward": 1.0
+      }
+    },
+    "exception_info": null,
+    "completed_turns": 1,
+    "digest": "sha256:12a19937f63bd01dd9a96d8c8836f6ec0b2fa3d85a12f81acd5e3c9132eaa6e0",
+    "install_only": false,
+    "passed": 15,
+    "total": 15,
+    "output_tokens": 4116,
+    "result_sha256": "78b5c6193cda759bbc2b5a4a0b15f7923df44ac725e7b766c4631f04b8a5ab5d"
+  },
+  {
+    "task_name": "nju-link/atom-production-queue",
+    "trial_name": "atom_production_queue__iuCivXW",
+    "agent_info": {
+      "name": "codex",
+      "version": "0.144.1",
+      "model_info": {
+        "name": "gpt-5-mini",
+        "provider": "openai"
+      }
+    },
+    "started_at": "2026-12-16T04:34:26.285339Z",
+    "finished_at": "2026-12-16T04:44:06.075127Z",
+    "agent_setup": {
+      "started_at": "2026-12-16T04:34:44.146653Z",
+      "finished_at": "2026-12-16T04:39:29.755675Z"
+    },
+    "agent_execution": {
+      "started_at": "2026-12-16T04:39:29.757121Z",
+      "finished_at": "2026-12-16T04:42:52.085899Z"
+    },
+    "verifier": {
+      "started_at": "2026-12-16T04:43:07.093586Z",
+      "finished_at": "2026-12-16T04:44:06.075066Z"
+    },
+    "verifier_environment_mode": "separate",
+    "verifier_result": {
+      "rewards": {
+        "reward": 0.0
+      }
+    },
+    "exception_info": null,
+    "completed_turns": 1,
+    "digest": "sha256:1191da70e85890725c60937d237be197e3232deda2a7fb05eae3938a0b3c978d",
+    "install_only": false,
+    "passed": 13,
+    "total": 17,
+    "output_tokens": 8014,
+    "result_sha256": "87e44e04d24a1e2139f3b8e720934e32676db7b6d2779d12b7f25acdea39597c"
+  }
+]
