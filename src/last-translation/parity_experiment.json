@@ -1,0 +1,41 @@
+[
+  {
+    "adapter_name": "last-translation",
+    "agent": "codex@0.171.0",
+    "model": "openai/deepseek-v4.1-flash",
+    "date": "2026-12-18",
+    "adapted_benchmark_size": 911,
+    "parity_benchmark_size": 70,
+    "number_of_runs": 3,
+    "notes": "Result: the run ranges overlap (original 11.43 to 15.71, Harbor 10.00 to 14.29); per-item gap, Harbor minus original, -0.95 [-5.23, +3.32] (95% t-interval over the 70 items); every run scored all 70 items on both sides. Settings, same on both sides: Codex CLI 0.171.0, model deepseek-v4.1-flash, reasoning effort high, web search off; judge google/gemini-3.8-flash on OpenRouter (the model and provider of upstream's scorer) with upstream's verification prompt and parser, one call per rule; local Docker (Colima), 2 items at a time; container python:3.13-slim (pinned digest), 1 CPU, 1 GB; agent time limit 900 s, install time limit 1800 s; both sides of a run at the same time; runs 2026-12-16 to 2026-12-18 (UTC). Original side: a fork of upstream at dff5868 whose added agents/ runner installs and launches Codex with Harbor 0.28.0's commands in a container built like the Harbor task and scores the answer file with upstream's verification prompt and parser (https://github.com/gloriaowowo/last-translation-benchmark/tree/c90784bbd283d73901aceefadffc2ce3ecdf19b3, branch harbor-parity). Harbor side: run_last-translation_codex.yaml. Items: the 70-item parity split (parity/parity_ids.txt, one item from each of 70 language pairs, fixed seed), 70 of 911 = 7.7%. Agent endpoint: an installed agent's shell commands can read the key it runs with, and a key that can call several models lets the agent ask other models (harbor-framework/harbor#4838); a first set of runs with one shared multi-model key showed such calls on both sides and is not reported. In the reported runs the agent gets a single-model relay and a run token (Harbor: --base-url, --api-key-name; fork: --agent-base-url, --agent-api-key-name); the relay holds the provider key, forwards only requests naming deepseek-v4.1-flash and refuses other models, hosted tools and fallback or routing fields; the judge's key is a separate one the agent never receives. Relay log for the three runs, both sides together: 6,186 forwarded requests, all naming deepseek-v4.1-flash (4,322 from Codex on /v1/responses, about 1,860 sent by the agents' own shell commands on /v1/chat/completions); 33 requests naming another model, all refused; 0 hosted-tool requests. The agents' own calls reach the same model and both sides allow them. Remaining gaps: public host names resolve in the agent's container (connections fail); the egress allowlist is per host, so every port of the relay's host accepts a connection (no other port returned content); the relay log has no model name from the provider's replies. Provider changes during the runs: the served snapshot changed from deepseek-v4-1-flash-261017 to deepseek-v4-1-flash-261214 on 2026-12-17 between about 02:40 and 03:35 UTC (inside run 1), seen in the replies to the agents' own calls; from about 06:50 UTC that day (inside run 2) no response exceeds 8,192 output tokens (15 earlier ones do, largest 23,110). Each run compares the two sides under the same provider state; run 1 and runs 2-3 differ in provider state. Attempts that ended on 'Incomplete response returned, reason: max_output_tokens': Harbor 0/14/13, original 1/11/6 (runs 2-3: 27 of 140 vs 17 of 140, Fisher two-sided p = 0.14). Without the 22 items with such an ending in any run on any side (48 items): original 12.50/18.75/12.50 = 14.58 ± 2.08, Harbor 12.50/14.58/16.67 = 14.58 ± 1.20; without the affected attempts only: original 11.59/18.64/14.06, Harbor 14.29/12.50/14.04; the ranges overlap in both. Counting rule, same on both sides (parity/collect_parity.py): the time limit and an output limit (max_output_tokens) are scored with whatever is in the answer file; a missing or empty answer fails every rule; failed Codex installs, sandbox failures, an unreachable judge and attempts stopped by an interruption leave the attempt unscored, and the item runs again. Scored attempts that ended at the time limit: original 4/7/4, Harbor 4/4/4; with no or an empty answer: original 4/15/9, Harbor 3/15/16. Every failed Codex turn ended on max_output_tokens; every non-empty answer was judged. Interruptions (UTC): the host slept and Docker stopped (2026-12-16 ~16:41 to 12-17 01:48, run 1); a network outage of at least 10 minutes after which the run script's watchdog stopped both sides (12-17 from about 09:15, resumed 13:07, run 2); provider and judge unreachable, watchdog stop at 21:44 (12-17 21:39, resumed 22:39, run 3). Not counted: Harbor, 14 trials set aside before a resume (10 failed installs, 2 stopped during the install, 2 without a result file whose logs end in the install step), 3 retries inside a job, and 2 run-1 trials removed by harbor job resume (no files left); fork, 25 attempt folders with a record (failed installs) and 6 with only the instruction (stopped before the runner wrote a record: items 3247 and 3283 in run 1, 3238 and 5171 in run 2, 3247 and 3320 in run 3). No uncounted attempt has an answer file or a transcript; for the 6 stopped fork attempts the files cannot show whether Codex had started, and by the timing it probably had in item 3247 of run 3. Item 3320 in run 3 was treated unevenly: the Harbor attempt ran 21:28 to 21:43 UTC, the last minutes into the provider outage, ended at the time limit and counts as failed; the fork's attempt (started 21:35) was stopped by the watchdog and the item passed when run again. Without this item run 3 is 11.59 (original) and 13.04 (Harbor); the ranges still overlap. Job folders: jobs/codex-relay-run{1,2,3} on both sides. Oracle on all 911: 890 pass, judged with gemini-3.8-flash on the provider endpoint on 2026-12-12 and 12-13, before the parity judge moved to OpenRouter; the judge fails one rule of the human reference on 21 items (578, 957, 1040, 1313, 1372, 1718, 2023, 2726, 2762, 2987, 3000, 3165, 3167, 3999, 4108, 4214, 4220, 4836, 5017, 5053, 5126), none in the parity set. On 2026-12-20 the oracle ran again on the 70 parity tasks (current task files, google/gemini-3.8-flash on OpenRouter): 69 pass; the judge failed one rule of item 378's reference, which it had passed on 12-13; a no-op agent scores 0 on the same 70. Cost: about $8 at list prices (provider price unknown): Codex about $2.9 original side and about $3.5 Harbor side (counted attempts), judge about $0.4 for parity and about $1.1 for the oracle and sanity checks; the agents' own calls to the relay and the uncounted attempts are outside the estimate. Judge: the API reported google/gemini-3.8-flash for all 666 judge requests (original 341, Harbor 325) and rejected none (HTTP 400/422). The runs were made before three later changes to the judge code that change no score: the request limit (600 s then, 120 s now; no item's judging took more than 50 s), the judge model name, which is now required (the runs set it explicitly), and storing the error text of a rejected request (none was rejected).",
+    "original_parity_repo": "https://github.com/gloriaowowo/last-translation-benchmark/tree/c90784bbd283d73901aceefadffc2ce3ecdf19b3",
+    "adapter_pr": [
+      "https://github.com/harbor-index/adapters/pull/71"
+    ],
+    "dataset_pr": [
+      "https://github.com/harbor-framework/harbor-datasets/pull/387"
+    ],
+    "parity_pr": [
+      "https://huggingface.co/datasets/harborframework/parity-experiments/discussions/387",
+      "https://huggingface.co/datasets/gigiiii2025/last-translation-parity-experiments/tree/79c125a3114ca0ac5b48ee92dfaf2ca0faf68e90/adapters/last-translation/codex-parity"
+    ],
+    "metrics": [
+      {
+        "benchmark_name": "Last Translation Benchmark (LTBv1-eval)",
+        "metric": "Pass rate (%)",
+        "original": "13.33 ± 1.26",
+        "harbor": "12.38 ± 1.26",
+        "original_runs": [
+          11.4286,
+          15.7143,
+          12.8571
+        ],
+        "harbor_runs": [
+          14.2857,
+          10.0,
+          12.8571
+        ]
+      }
+    ]
+  }
+]
