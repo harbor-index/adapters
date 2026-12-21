@@ -33,7 +33,7 @@
         "parity_matching_agents": [],
         "parity_unmatching_agents": ["None"],
         "parity_costs": null,
-        "notes": "Nine tasks are excluded, including net-os-labs. The 103 selected tasks each have a passing historical Harbor oracle record across the initial jobs and separate controls. A single clean release run and formal parity are pending."
+        "notes": "Nine tasks are excluded, including net-os-labs. All 103 selected tasks passed in a single clean Harbor 0.27.0 oracle job (loopsbench-103-325389a-9n8tyboq, concurrency 1, max_retries 0, original timeouts). Formal parity is pending maintainer confirmation."
       }
     ]
   }

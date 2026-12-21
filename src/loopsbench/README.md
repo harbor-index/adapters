@@ -2,7 +2,7 @@
 
 ## Overview
 
-This adapter converts LoopsBench tasks into Harbor tasks. The upstream manifest for `loopsbench-tasks-c47e13a.tar.zst` lists **112 upstream tasks**. The default split contains **103 tasks** after nine exclusions. Each has a passing historical Harbor oracle record. A single clean job on the regenerated release set is still pending.
+This adapter converts LoopsBench tasks into Harbor tasks. The upstream manifest for `loopsbench-tasks-c47e13a.tar.zst` lists **112 upstream tasks**. The default split contains **103 tasks** after nine exclusions. All **103/103** tasks passed in a single clean Harbor 0.27.0 oracle job on the regenerated release set (`n_concurrent_trials = 1`, `max_retries = 0`, original timeouts).
 
 The adapter uses the upstream LoopsBench checkout at `f44331c` and task bundle revision `c47e13a`. The upstream repository is MIT-licensed. [Upstream repository](https://github.com/microsoft/Loopsbench)
 
@@ -50,7 +50,15 @@ On oahu, `mlir-circuit-ir` scored 1.0 with the Harbor 0.27.0 oracle and 0.0 with
 
 ### Oracle results on oahu
 
-The [historical result](evidence/oracle-harbor-0.27.0.png) aggregates 22 source jobs. The [per-task ledger](evidence/oracle-74e0a92.csv) records 97 passes across 104 distinct task packages, with three failures on the physical host and four in the guest. The ledger predates the current verifier changes.
+#### Clean release run (103/103, commit `325389a`)
+
+All **103/103** tasks in the regenerated release split (bundle `c47e13a`, adapter commit `325389a`, with `net-os-labs` excluded and the ChFS test-discovery fix applied) passed in a single Harbor 0.27.0 oracle job (`loopsbench-103-325389a-9n8tyboq`, [per-task ledger](evidence/oracle-325389a-103.csv)). The job ran serially with `n_attempts = 1`, `n_concurrent_trials = 1`, `max_retries = 0`, and `timeout_multiplier = 1.0` (`2026-12-21T06:46:43Z` to `2026-12-21T22:59:52Z`), resolving all 103 tasks (4,778 verifier test cases passed, 0 failed, 0 exceptions, mean reward `1.0`).
+
+The run executed inside a dedicated KVM guest on `oahu` (Ubuntu 22.04.5 LTS, kernel `5.15.0-204-generic`, 18 vCPUs, 24 GiB RAM, Docker Engine `24.0.2`, Docker Compose `v2.18.1`, BuildKit enabled; host `oahu` kernel `5.4.0-216-generic`, Docker `24.0.2`) with all guest Docker storage backed by `/y`. During `evosuite-test-generation`, the host supervisor paused the VM via QMP for ~28 minutes (`12:53Z`–`13:21Z`) while oahu's daily `updatedb.mlocate` cron briefly reduced host `/` headroom below the 37 GiB floor; once `updatedb.mlocate` finished, the VM resumed without restarting the job and `evosuite-test-generation` passed all 26 tests. All six historically flaky retained tasks (`java-ds-coursework` 52/52, `jpf-symbolic-execution` 15/15, `os-c-fs-labs` 42/42, `riscv-os-multiproject` 134/134, `spring-course-mgmt-fullstack` 60/60, `x86-os-four-labs` 81/81) and the corrected `distributed-fs-chfs` (3/3 phases) passed on their single attempt.
+
+#### Historical baseline (commit `74e0a92`, 22 source jobs)
+
+The [historical result](evidence/oracle-harbor-0.27.0.png) aggregates 22 source jobs. The [per-task ledger](evidence/oracle-74e0a92.csv) records 97 passes across 104 distinct task packages, with three failures on the physical host and four in the guest. The ledger predates the current verifier changes and is retained separately for provenance.
 
 These jobs used adapter commit `74e0a92`, Docker Engine 24.0.2 and Compose 2.18.1. The physical host graded 62 tasks. A KVM guest on oahu graded the other 42 with Docker storage on a larger disk. Both used BuildKit and the same task-specific CPU, memory, network and timeout settings. Each reported score matched the final package digest, native Harbor trial result and verifier reward file.
 
