@@ -139,3 +139,55 @@ uv run python -I -B "$TASK/tests/verify.py" \
 This reproduced all 150 historical native Harbor rewards and all 50
 standard-agent rewards. Rerunning `parity_compare.py`, `cross_replay.py` and
 the pinned upstream differential reproduced the checked-in JSONs unchanged.
+
+## Plain-endpoint smoke test
+
+This diagnostic uses the same native policy without the Codex bridge.
+The IDs are evenly spaced across both original splits (0, 6, 12, 18, 24).
+Each side makes its own requests; no reference actions are supplied. There
+is only one pass per side, so **no SEM or parity verdict** is reported.
+See [per-task results](local-smoke.json) and the [Harbor config](local-smoke.yaml).
+
+Both sides won Maze 12 and 18 and lost the other eight tasks. Maze 12 took
+8 turns on the original server and 9 on Harbor. The initial three messages
+and settings matched on every task, each of the 169 requests had a distinct
+ID, and all Harbor agent turns matched the collected transcripts. Both
+sides often hit the output limit (43/84 original and 44/85 Harbor replies).
+Length-limited responses were played as returned, with no retries. Cross-replay
+checks the observed actions, not whether two model calls are deterministic.
+
+Use Harbor 0.30.0 with the adapter installed, all 50 tasks generated under
+`/tmp/agenteval-games`, and the pinned original server from the main README.
+Start Ollama 0.40.25 on loopback:
+
+```bash
+OLLAMA_HOST=127.0.0.1:51437 OLLAMA_NO_CLOUD=true OLLAMA_CONTEXT_LENGTH=8192 \
+  OLLAMA_NUM_PARALLEL=1 ollama serve
+```
+
+In another terminal, from the adapter directory (Bash):
+
+```bash
+export OLLAMA_HOST=127.0.0.1:51437
+export AGENTEVAL_LOCAL_KEY=unused-local
+model=qwen3:4b-instruct-2507-q4_K_M
+ollama pull "$model"
+# Check the manifest digest: a tag alone need not identify the same weights.
+curl -fsS "http://$OLLAMA_HOST/api/tags" | jq -e --arg model "$model" \
+  'any(.models[]; .name == $model and .digest == "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0")'
+
+harbor run -c validation/local-smoke.yaml --max-retries 0 \
+  --jobs-dir /tmp/agenteval-jobs --job-name local-smoke
+uv run python -m agenteval_games.original_runner \
+  --upstream-dir /path/to/AgentGym --environment-base-url http://127.0.0.1:36001 \
+  --model "$model" --temperature 0 --top-p 1 --max-tokens 384 --request-timeout-sec 120 \
+  --api-base "http://$OLLAMA_HOST/v1" --api-key-env AGENTEVAL_LOCAL_KEY \
+  --task-ids agenteval-{maze,wordle}-{00,06,12,18,24} \
+  --run-id local-smoke --output-json /tmp/original-local-smoke.json
+uv run python scripts/cross_replay.py --original /tmp/original-local-smoke.json \
+  --harbor /tmp/agenteval-jobs/local-smoke
+```
+
+The recorded runs shared one local inference server on Apple Silicon. The
+endpoint uses the model's own chat template. The digest pins the model
+package, not the numerical results of a specific inference backend.

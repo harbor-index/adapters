@@ -228,6 +228,18 @@ while its Wordle guesses varied (56 distinct sequences over the 25 tasks).
 Invalid, exhausted and truncated episodes, which this model never produced, are
 covered by the deterministic comparison below.
 
+**Plain-endpoint diagnostic (December).** A separate, single pass with
+`qwen3:4b-instruct-2507-q4_K_M` via local Ollama, without Codex, scored
+**2/10 on each side** (Maze 2/5, Wordle 0/5). Each side made its own
+model calls on IDs 00, 06, 12, 18 and 24 of each game. All 10 task
+rewards matched, even though four pairs of episodes had different replies.
+Replaying all 169 replies through the opposite environment found no state
+differences. This checks both wins and losses in Maze, **not** in Wordle.
+87 replies hit the 384-token cap. One pass cannot estimate run-to-run
+uncertainty and is not pooled with the three-run experiment above.
+See [results and model digest](validation/local-smoke.json) and
+[reproduction commands](validation/README.md#plain-endpoint-smoke-test).
+
 **Standard agent.** To show that the tasks work with a standard CLI agent,
 Harbor's built-in `codex@0.171.0` played all 50 tasks once with the same model
 through the terminal `game` client and scored 50/50 at reward 1.0, with no
@@ -429,9 +441,9 @@ policy is identical on both sides.
   Codex's system prompt and without settable sampling parameters, under a model
   ID that is not a dated identifier and through a private gateway that reviewers
   cannot use. Both sides scored 100%, so parity rests on equal scores at the
-  ceiling plus the model-free replay check described in the parity section. A
-  weaker model with a plain chat endpoint would give a more discriminating
-  comparison and can be run with the same commands.
+  ceiling plus the model-free replay check described in the parity section.
+  The smaller plain-endpoint diagnostic adds non-ceiling evidence but is
+  neither a full-set nor a repeated-run comparison.
 
 ## Installation / Prerequisites
 
