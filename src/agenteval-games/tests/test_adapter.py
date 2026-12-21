@@ -7,6 +7,7 @@ import tempfile
 import threading
 import tomllib
 import unittest
+from unittest.mock import patch
 import urllib.error
 import urllib.request
 from agenteval_games.adapter import AgentEvalGamesAdapter, DATA, records
@@ -46,6 +47,19 @@ class EngineTests(unittest.TestCase):
         self.assertEqual(response["reward"], 0)
         self.assertEqual(response["turns_remaining"], 0)
 
+    def test_maze_goal_on_last_turn_counts_but_one_turn_late_does_not(self):
+        config = {"game": "maze", "index": 0}
+        path = reference_actions(config, DATA)
+        self.assertEqual(len(path), 12)
+        for blocked, reward in ((3, 1), (4, 0)):
+            session = Session(config, DATA)
+            for action in (["move up"] * blocked + path)[:15]:
+                result = session.step(action)
+            self.assertTrue(result["episode_finished"])
+            self.assertEqual(result["turns_remaining"], 0)
+            self.assertEqual(result["done"], bool(reward))
+            self.assertEqual(verify(session.transcript(), config, DATA), reward)
+
     def test_original_parser_edge_cases(self):
         self.assertEqual(parse_action("Thought: hi\nAction: move down\n"), "move down")
         self.assertEqual(parse_action("move down</s>"), "move dow")
@@ -54,6 +68,17 @@ class EngineTests(unittest.TestCase):
 
 
 class GeneratorTests(unittest.TestCase):
+    def test_cli_default_output_dir(self):
+        with tempfile.TemporaryDirectory() as out:
+            subprocess.run(
+                [sys.executable, "-m", "agenteval_games.main", "--limit", "1"],
+                cwd=out,
+                capture_output=True,
+                check=True,
+            )
+            task = Path(out) / "datasets/agenteval-games/agenteval-maze-00"
+            self.assertTrue((task / "task.toml").is_file())
+
     def test_all_tasks_reproducible_and_valid(self):
         with (
             tempfile.TemporaryDirectory() as first,
@@ -194,6 +219,37 @@ class TransportTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             verify({**losing, "turns": ["move"]}, self.config, DATA)
 
+    def test_non_utf8_actions_do_not_consume_a_turn_or_break_later_steps(self):
+        before = self.evidence.read_bytes()
+        for payload in (b'{"action":"\xff"}', b'{"action":"\\udcff"}'):
+            with self.assertRaises(urllib.error.HTTPError) as error:
+                urllib.request.urlopen(self.url + "/step", data=payload, timeout=5)
+            self.assertEqual(error.exception.code, 400)
+            self.assertEqual(self.evidence.read_bytes(), before)
+            self.assertEqual(self.request("/observation"), self.transcript()["initial"])
+        for action in reference_actions(self.config, DATA):
+            self.request("/step", {"action": "Thought: 🧩\nAction: " + action})
+        self.assertEqual(verify(self.transcript(), self.config, DATA), 1)
+
+    def test_failed_persistence_does_not_advance_the_wordle_rng_or_transcript(self):
+        actions = reference_actions(self.config, DATA)
+        first = self.request("/step", {"action": actions[0]})
+        before = self.evidence.read_bytes()
+        rng = self.server.session.state.vocab.rng.getstate()
+        with (
+            patch.object(Path, "replace", side_effect=OSError("disk error")),
+            self.assertLogs(level="ERROR"),
+            self.assertRaises(urllib.error.HTTPError) as error,
+        ):
+            self.request("/step", {"action": actions[1]})
+        self.assertEqual(error.exception.code, 500)
+        self.assertEqual(self.evidence.read_bytes(), before)
+        self.assertEqual(self.request("/observation"), first)
+        self.assertEqual(self.server.session.state.vocab.rng.getstate(), rng)
+        for action in actions[1:]:
+            self.request("/step", {"action": action})
+        self.assertEqual(verify(self.transcript(), self.config, DATA), 1)
+
     def test_no_reset_secret_or_transport_cheat(self):
         for path in (
             "/reset",
@@ -242,7 +298,8 @@ class VerifierEntrypointTests(unittest.TestCase):
             capture_output=True,
             text=True,
         )
-        return result.returncode, (self.logs / "reward.txt").read_text()
+        output = self.logs / "reward.txt"
+        return result.returncode, output.read_text() if output.exists() else None
 
     def play(self, actions):
         session = Session(self.config, DATA)
@@ -257,14 +314,23 @@ class VerifierEntrypointTests(unittest.TestCase):
         self.assertEqual(self.grade(self.play(["move up"] * 15)), (0, "0\n"))
 
     def test_missing_or_invalid_evidence_fails_closed(self):
+        # Regrading must remove even a previous successful reward.
+        self.assertEqual(
+            self.grade(self.play(reference_actions(self.config, DATA))), (0, "1\n")
+        )
+        self.evidence.unlink()
         code, reward = self.grade()
         self.assertNotEqual(code, 0)
-        self.assertEqual(reward, "0\n")
+        self.assertIsNone(reward)
+        self.evidence.write_text("{")
+        code, reward = self.grade()
+        self.assertNotEqual(code, 0)
+        self.assertIsNone(reward)
         forged = self.play(["move up"] * 15)
         forged["final"].update(reward=1, done=True)
         code, reward = self.grade(forged)
         self.assertNotEqual(code, 0)
-        self.assertEqual(reward, "0\n")
+        self.assertIsNone(reward)
         # A valid winning transcript for another task is not accepted here.
         other = {"game": "maze", "index": 1}
         session = Session(other, DATA)
@@ -272,7 +338,7 @@ class VerifierEntrypointTests(unittest.TestCase):
             session.step(action)
         code, reward = self.grade(session.transcript())
         self.assertNotEqual(code, 0)
-        self.assertEqual(reward, "0\n")
+        self.assertIsNone(reward)
 
 
 if __name__ == "__main__":

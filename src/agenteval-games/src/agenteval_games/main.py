@@ -6,7 +6,11 @@ def main():
     parser = argparse.ArgumentParser(
         description="Generate AgentEval Maze25 and Wordle25 Harbor tasks"
     )
-    parser.add_argument("--output-dir", required=True)
+    parser.add_argument(
+        "--output-dir",
+        default="datasets/agenteval-games",
+        help="Task output directory (default: %(default)s)",
+    )
     parser.add_argument("--limit", type=int)
     parser.add_argument("--overwrite", action="store_true")
     parser.add_argument(
