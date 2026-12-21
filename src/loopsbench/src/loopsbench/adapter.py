@@ -53,6 +53,7 @@ _EXCLUDED_TASK_IDS = frozenset({
     "jenkins-seg02",
     "jenkins-seg05",
     "llvm-alive-verification",
+    "net-os-labs",
     "security-labs",
     "typescript-seg01",
 })
@@ -270,6 +271,7 @@ class LoopsBenchAdapter:
                 raise ValueError(f"Expected a task directory at {dst}")
             if exists and not self.overwrite:
                 if _complete_task(dst):
+                    self._read_metadata(src)
                     logger.info("skip %s (complete; use --overwrite)", dst.name)
                     continue
                 logger.info("regenerating incomplete task %s", dst.name)
@@ -304,8 +306,21 @@ class LoopsBenchAdapter:
             raise ValueError(f"Output already contains tasks outside the parity split: {extras}")
 
     # ---------------------------------------------------------------- generate
-    def generate_task(self, src: Path, dst: Path) -> None:
+    @staticmethod
+    def _read_metadata(src: Path) -> dict:
         meta = yaml.safe_load((src / "task.yaml").read_text(encoding="utf-8"))
+        sources = meta.get("result_sources", [])
+        if sources != [] and not (
+            isinstance(sources, list) and len(sources) == 1
+            and isinstance(sources[0], dict)
+            and sources[0].get("format") == "terminal-text"
+            and sources[0].get("path") in (None, "post-test.txt")
+        ):
+            raise ValueError(f"{src.name}: unsupported result_sources {sources!r}")
+        return meta
+
+    def generate_task(self, src: Path, dst: Path) -> None:
+        meta = self._read_metadata(src)
         env = self._compose_env(src)
         dst.mkdir(parents=True)
         self._write_instruction(meta, dst)

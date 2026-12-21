@@ -24,7 +24,7 @@ async def check(plan, checkout):
         sources.append(Path(native["dataset_path"]) / native["task_ids"][0])
     helper = Path(__file__).resolve().parents[1] / "src/loopsbench/parity_prompts.py"
     expected = json.loads(subprocess.check_output([
-        checkout / ".venv/bin/python", "-I", helper, "--capture", *sources]))
+        checkout / ".venv/bin/python", "-I", helper, *sources]))
     with TemporaryDirectory() as tmp:
         agent = Codex(logs_dir=Path(tmp), model_name=config["model_name"],
                       base_url=config["base_url"], **config["kwargs"])

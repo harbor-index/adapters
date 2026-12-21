@@ -25,7 +25,7 @@
     "harbor_adapter": [
       {
         "split": "full",
-        "adapted_benchmark_size": 104,
+        "adapted_benchmark_size": 103,
         "parity_benchmark_size": 0,
         "parity_sampling_rate": 0.0,
         "registry_benchmark_size": 0,
@@ -33,7 +33,7 @@
         "parity_matching_agents": [],
         "parity_unmatching_agents": ["None"],
         "parity_costs": null,
-        "notes": "Harbor 0.27.0 graded all 104 final task packages with separate verifiers on oahu. The full run scored 97/104. The tasks that scored zero were java-ds-coursework, jpf-symbolic-execution, net-os-labs, os-c-fs-labs, riscv-os-multiproject, spring-course-mgmt-fullstack, x86-os-four-labs. See the README for the independent controls. Eight source tasks are excluded. Parity settings are pending team coordination."
+        "notes": "Nine tasks are excluded, including net-os-labs. The 103 selected tasks each have a passing historical Harbor oracle record across the initial jobs and separate controls. A single clean release run and formal parity are pending."
       }
     ]
   }

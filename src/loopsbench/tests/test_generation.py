@@ -1,5 +1,10 @@
 from concurrent.futures import ThreadPoolExecutor
+from collections import defaultdict
+import csv
 import fcntl
+import hashlib
+import re
+import tomllib
 import os
 from pathlib import Path
 import subprocess
@@ -43,6 +48,68 @@ class GenerationTests(unittest.TestCase):
              "--output-dir", str(self.output), *args],
             capture_output=True, text=True, check=False,
         )
+
+    def test_release_excludes_net_os_labs(self):
+        self.make_task("net-os-labs")
+        self.make_task()
+        self.assertEqual(self.adapter().run(), [self.output / "distributed-fs-chfs"])
+
+    def test_unsupported_sources_are_rejected_even_on_resume(self):
+        src = self.make_task()
+        def configure(sources):
+            (src / "task.yaml").write_text(yaml.safe_dump(
+                {"instruction": "Original", "result_sources": sources}))
+
+        terminal = {"format": "terminal-text", "path": "post-test.txt", "fallback": True}
+        configure([{"format": "junit", "required": True}])
+        with self.assertRaisesRegex(ValueError, "unsupported result_sources"):
+            self.adapter().run()
+        configure([terminal])
+        self.adapter().run()
+        for sources in [[terminal, terminal], [dict(terminal, path="other.txt")], None]:
+            with self.subTest(sources=sources):
+                configure(sources)
+                with self.assertRaisesRegex(ValueError, "unsupported result_sources"):
+                    self.adapter().run()
+
+    def test_sample_reproduces_from_archived_difficulties(self):
+        groups = defaultdict(list)
+        with (Path(__file__).parents[1] / "evidence/sampling-frame.csv").open() as f:
+            for row in csv.DictReader(f):
+                task = row["task"]
+                groups[row["difficulty"], bool(re.search(r"-seg[0-9]+$", task))].append(task)
+        total = sum(map(len, groups.values()))
+        self.assertEqual(total, 104)
+        places = {key: len(ids) * 10 // total for key, ids in groups.items()}
+        order = sorted(groups, key=lambda key: len(groups[key]) * 10 % total, reverse=True)
+        for key in order[:10 - sum(places.values())]:
+            places[key] += 1
+        def rank(name):
+            return hashlib.sha256(f"c47e13a/{name}".encode()).digest()
+        sample = [i for key, ids in groups.items() for i in sorted(ids, key=rank)[:places[key]]]
+        self.assertCountEqual(sample, PARITY_TASK_IDS)
+
+    @patch("loopsbench.parity.native_prompts", return_value=["test\n  prompt"])
+    def test_gemini_plan_preserves_lines_and_uses_host_agents(self, render):
+        task = "numpy-dl-aics-style"
+        self.make_task(task)
+        self.adapter(bundle="c47e13a").run()
+        plan = self.root / "pilot"
+        prepare(self.source, self.output, plan, split="pilot", model="gemini-3.8-flash",
+                base_url="https://generativelanguage.googleapis.com/v1beta", version=None,
+                binary=None, checkout=self.root)
+        job = yaml.safe_load((plan / "harbor.yaml").read_text())
+        native = yaml.safe_load((plan / task / "run.yaml").read_text())
+        self.assertTrue(render.call_args.kwargs["gemini"])
+        self.assertNotIn("agent", native)
+        self.assertEqual(native["network"]["agent"], {"network_mode": "no-network"})
+        self.assertEqual(native["agent_import_path"], "native_agent:GeminiTerminal")
+        self.assertEqual(job["agents"][0]["import_path"], "harbor_agent:GeminiTerminal")
+        frozen = Path(job["tasks"][0]["path"])
+        self.assertEqual((frozen / "instruction.md").read_bytes(), b"test\n  prompt")
+        config = tomllib.loads((frozen / "task.toml").read_text())
+        self.assertIn("round 0:", config["environment"]["healthcheck"]["command"])
+        self.assertNotIn("healthcheck", (self.output / task / "task.toml").read_text())
 
     def test_failed_new_generation_leaves_no_task_and_can_be_retried(self):
         self.make_task()
@@ -181,7 +248,7 @@ class GenerationTests(unittest.TestCase):
             self.assertEqual(concurrent.result(timeout=5), [])
             second_generate.assert_not_called()
 
-    @patch("loopsbench.parity.native_prompts", side_effect=lambda checkout, dirs: ["final prompt"] * len(dirs))
+    @patch("loopsbench.parity.native_prompts", side_effect=lambda checkout, dirs, **kwargs: ["final prompt"] * len(dirs))
     def test_paired_plans_keep_exact_task_sets_and_endpoint_access(self, render):
         for task_id in PARITY_TASK_IDS:
             src = self.make_task(task_id)

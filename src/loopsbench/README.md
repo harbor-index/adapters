@@ -2,7 +2,7 @@
 
 ## Overview
 
-This adapter converts LoopsBench tasks into Harbor tasks. The upstream manifest for `loopsbench-tasks-c47e13a.tar.zst` lists **112 upstream tasks**. The adapter selects **104 tasks** after eight exclusions. On oahu, the Harbor 0.27.0 oracle ran all 104 final task packages with separate verifiers. **97/104 scored 1.0** and 7 scored 0.0. [Full oracle result](evidence/oracle-harbor-0.27.0.png) · [Per-task rewards, package digests and execution environments at `74e0a92`](evidence/oracle-74e0a92.csv)
+This adapter converts LoopsBench tasks into Harbor tasks. The upstream manifest for `loopsbench-tasks-c47e13a.tar.zst` lists **112 upstream tasks**. The default split contains **103 tasks** after nine exclusions. Each has a passing historical Harbor oracle record. A single clean job on the regenerated release set is still pending.
 
 The adapter uses the upstream LoopsBench checkout at `f44331c` and task bundle revision `c47e13a`. The upstream repository is MIT-licensed. [Upstream repository](https://github.com/microsoft/Loopsbench)
 
@@ -50,13 +50,15 @@ On oahu, `mlir-circuit-ir` scored 1.0 with the Harbor 0.27.0 oracle and 0.0 with
 
 ### Oracle results on oahu
 
-The full run used adapter commit `74e0a92`, Docker Engine 24.0.2 and Compose 2.18.1. The physical host graded 62 tasks. A KVM guest on oahu graded the other 42 with Docker storage on a larger disk. Both used BuildKit and the same task-specific CPU, memory, network and timeout settings. Each reported score matched the final package digest, native Harbor trial result and verifier reward file.
+The [historical result](evidence/oracle-harbor-0.27.0.png) aggregates 22 source jobs. The [per-task ledger](evidence/oracle-74e0a92.csv) records 97 passes across 104 distinct task packages, with three failures on the physical host and four in the guest. The ledger predates the current verifier changes.
+
+These jobs used adapter commit `74e0a92`, Docker Engine 24.0.2 and Compose 2.18.1. The physical host graded 62 tasks. A KVM guest on oahu graded the other 42 with Docker storage on a larger disk. Both used BuildKit and the same task-specific CPU, memory, network and timeout settings. Each reported score matched the final package digest, native Harbor trial result and verifier reward file.
 
 Two host trials hit the disk-space limit before grading. They were rescheduled with their original package locks. A guest startup check and an image build also required retries. For `rails-seg09`, Compose stalled during cleanup after the verifier wrote the reward. Repeating cleanup let Harbor save the trial.
 
-Seven tasks scored 0.0 in the full run.
+Seven tasks scored 0.0 in the initial jobs.
 
-| Task | Full run | Independent check |
+| Task | Initial observation | Independent check |
 | --- | --- | --- |
 | `net-os-labs` | Two pipe tests timed out at 120 seconds each. The other 28 passed. | The upstream oracle failed the same two tests on oahu. [Control screenshot](evidence/upstream-net-os-labs.png) |
 | `java-ds-coursework` | The 300-second test limit expired after pytest collected 52 cases and reported seven passes. | Reward 1.0 (52 pytest cases passed). |
@@ -66,11 +68,19 @@ Seven tasks scored 0.0 in the full run.
 | `spring-course-mgmt-fullstack` | Both test fixtures exceeded their 30-second limit starting MySQL. All 60 tests reported setup errors. | Reward 1.0 (60 pytest cases passed). |
 | `x86-os-four-labs` | The 300-second test limit expired while the guest was unpacking system dependencies, before the test cases started. | Reward 1.0 (81 pytest cases passed). |
 
-The standalone checks ran sequentially on the physical host after the full suite, using the same final packages and time limits. The full-run score above retains the original rewards. [Standalone results](evidence/standalone-oracle-checks.png)
+The [sequential checks](evidence/standalone-oracle-checks.png) and [later os-c-fs-labs control](evidence/os-c-fs-labs-control.png) used the original packages and time limits. The six retained tasks passed on the physical host. The logged failure stages identify three dependency installation stalls, two test deadline overruns and one service startup failure. The logs do not establish a single contention or memory cause. Keep concurrency at one for the release check, avoid competing builds and retain upstream deadlines. None of these six are in the parity sample.
 
-On November 24, the unchanged `os-c-fs-labs` task passed all 42 pytest cases on both the Harbor oracle and the staged upstream oracle on oahu. The Harbor verifier fetched the Ubuntu indexes in two seconds. Both runs kept the original 300-second test limit and used the same verifier allowlist. Across the full run and the separate checks, 103 distinct final packages have a passing Harbor oracle result. The remaining task is `net-os-labs`. [Paired follow-up](evidence/os-c-fs-labs-control.png)
+### Parser checks
 
-The earlier Harbor 0.26.0 run scored 103/104.
+Both parsers produced identical merged results and resolution decisions for all [104 archived logs](evidence/parser-differential.csv). All tasks used one terminal-text source. Five trials hit exit 124 and stay unresolved regardless of partial results. No log took the summary-only branch. As in upstream, a PHPUnit or Rails summary represented solely by `__summary__` cannot resolve a trial. The pytest session tail is a separate signal and can resolve a trial.
+
+To reproduce with the original job archive, use the pinned upstream interpreter. The script uses the archived job names to locate trials, checks their package locks, and compares both parsers with the recorded rewards.
+
+```bash
+"$UPSTREAM_CHECKOUT/.venv/bin/python" -I src/loopsbench/tests/compare_parsers.py \
+  "$ARCHIVED_JOBS" "$REVIEWED_TASKS_104" > /tmp/loopsbench-checked.csv
+diff -u src/loopsbench/evidence/parser-differential.csv /tmp/loopsbench-checked.csv
+```
 
 ## Usage: Create Task Directories
 
@@ -102,7 +112,7 @@ uv run --project src/loopsbench loopsbench --split parity \
   --tasks-dir "$REVIEWED_TASKS_DIR" --output-dir datasets/loopsbench-parity
 ```
 
-The sample is fixed for bundle `c47e13a`. We grouped the 104 reviewed tasks by upstream difficulty and whether the Harbor ID ends in `-seg` followed by digits. We allocated ten places proportionally using largest remainders and took the lowest SHA-256 hashes of `c47e13a/<harbor-id>` in each group. Selection uses task metadata only.
+The sample is fixed for bundle `c47e13a`. We froze the sample before excluding `net-os-labs`, which was not selected. We grouped the [104 originally reviewed tasks](evidence/sampling-frame.csv) by upstream difficulty and whether the Harbor ID ends in `-seg` followed by digits. We allocated ten places proportionally using largest remainders and took the lowest SHA-256 hashes of `c47e13a/<harbor-id>` in each group. Selection uses task metadata only.
 
 | Group | Available | Selected tasks |
 | --- | ---: | --- |
@@ -110,6 +120,8 @@ The sample is fixed for bundle `c47e13a`. We grouped the 104 reviewed tasks by u
 | Medium | 42 | numpy-dl-aics-style, cocos2dx-physics2d-medium, deep-learning-three-assignments, ligra-graph-evolution |
 | Hard, unsegmented | 21 | evosuite-test-generation, boogie-dafny |
 | Hard, segmented | 24 | navidrome-seg02, echarts-seg05 |
+
+**Open verification issue.** Both harnesses awarded `distributed-fs-chfs` a pass without source edits. In an [untouched-workspace control](evidence/chfs-control.txt), all three pytest wrappers passed. CTest registered 18 tests, but each wrapper’s name filter selected zero. The wrapper checks only CTest’s return code. The default and sampled IDs are unchanged pending review of this upstream issue. Reproduce with `bash src/loopsbench/tests/chfs_control.sh "$PLAN/harbor-tasks/distributed-fs-chfs"` after preparing a smoke or full plan.
 
 ### Prepare and run paired Codex jobs
 
@@ -123,7 +135,7 @@ uv run --project src/loopsbench python -m loopsbench.parity \
   --base-url "$OPENAI_BASE_URL" --version "$CODEX_VERSION" --binary "$CODEX_BIN_HOST"
 ```
 
-For the two source tasks that request host networking, staging removes that setting so the native agent can use the same model-endpoint allowlist as Harbor. The plan copies each Harbor task and renders its first-round instruction with the pinned upstream harness and a fresh trial patch history. The Harbor job uses these plan-local copies. Each upstream job stages one matching task with its own verifier network policy and the generated Harbor build context. Both sides use one attempt, the same model endpoint and disabled web search. Upstream uses one outer-loop round. The original task and native grader are retained. Check the actual prompt, CLI version, time limits and model route in both smoke traces before running the full set.
+For the two source tasks that request host networking, staging removes that setting so the native agent can use the same model-endpoint allowlist as Harbor. The plan copies each Harbor task and renders its first-round instruction with the pinned upstream harness and a fresh trial patch history. For Codex the plan captures the upstream task argument after the real tmux key normalization, including its whitespace folding. The Harbor job uses these plan-local copies. Its startup health check initializes the same Git identity and round-zero commit before the agent starts. Both copies install Git if missing. Generate each plan on its execution host so `runtime.json` records the host, kernel, Docker version and wire API. Each upstream job stages one matching task with its own verifier network policy and the generated Harbor build context. Both sides use one attempt, the same model endpoint and disabled web search. Upstream uses one outer-loop round. The original task and native grader are retained. Check the actual prompt, CLI version, time limits, model route and `wire_api` in both smoke traces before running the full set.
 
 To compare the exact UTF-8 task argument of both Codex command builders offline, run the following with Harbor 0.27.0's Python. The check intercepts the command before execution, uses a dummy credential and prints the byte length and SHA-256 of each matching pair.
 
@@ -149,6 +161,24 @@ After obtaining the parity allocation, export `OPENAI_API_KEY` in the launching 
 ```
 
 For each of the three formal rounds, prepare a fresh plan directory with `--split full`. Here `full` means all ten parity tasks. Finish and check both sides of the first round before preparing the next. A fresh plan gives each round separate results directories.
+
+### Optional Gemini smoke check
+
+This exploratory check uses a shared host-side terminal agent with Gemini's native `generateContent` endpoint. It does not exercise the Codex Responses API. The agent preserves the original multiline instruction, runs one script per turn inside the task container, and stops at DONE or 16 turns. The API key stays with the host agent. Both harness environments need `httpx`. Provide `GEMINI_API_KEY` through the launching environment and keep raw traces private.
+
+```bash
+export PLAN="$PWD/gemini-pilot"
+uv run --project src/loopsbench python -m loopsbench.parity \
+  --source "$REVIEWED_TASKS_DIR" --harbor datasets/loopsbench-parity \
+  --checkout "$UPSTREAM_CHECKOUT" --split pilot --output "$PLAN" --model gemini-3.8-flash
+export PYTHONPATH="$PWD/src/loopsbench/parity_agents"
+for cfg in "$PLAN"/*/run.yaml; do
+  "$UPSTREAM_CHECKOUT/.venv/bin/loopsbench" run -c "$cfg"
+done
+harbor run -c "$PLAN/harbor.yaml"
+```
+
+Use `--split smoke` in a fresh directory for the five paired tasks. Run upstream jobs sequentially. Overlapping upstream runs can race on deletion of the shared `loopsbench-egress` image during Docker Compose cleanup. Compare the recorded prompt hashes in `gemini.jsonl` before interpreting results. Keep exploratory scores separate from formal parity.
 
 ### Collect a completed round
 
@@ -184,7 +214,8 @@ DOCKER_BUILDKIT=1 COMPOSE_DOCKER_CLI_BUILD=1 "$UPSTREAM_CHECKOUT/.venv/bin/loops
 - `django-seg11`, `llvm-alive-verification`, and `typescript-seg01` are excluded because the reference solution fails the same tests in Harbor and the upstream harness.
 - `framework-seg04` is excluded after Composer blocked its Laravel requirement on security advisories. `jenkins-seg02` and `jenkins-seg05` are excluded after their Harbor builds failed during Maven archive extraction. All three upstream comparisons ended at the Docker build time bound.
 - The adapter removes Dockerfile instructions that copy reference patches into the agent image for upstream tasks `mlir_circuit_ir` and `mlsys_autodiff_pa1`. The reference patches remain in the oracle solution assets. A parity comparison needs the same correction on both sides.
-- Harbor snapshots `/workspace` after the agent phase, then restores it in a fresh verifier container from the same image. The archive preserves ignored build outputs, file timestamps, and workspace links. Verifier assets and reward files are created outside the restored workspace. For bundle `c47e13a`, 35 verifiers run offline and 69 use task-specific host allowlists for dependency installation. Harbor and the upstream comparison helper read the same [policy file](src/loopsbench/verifier_network.toml).
+- Harbor snapshots `/workspace` after the agent phase, then restores it in a fresh verifier container from the same image. The archive preserves ignored build outputs, file timestamps, and workspace links. Verifier assets and reward files are created outside the restored workspace. For bundle `c47e13a`, 34 release verifiers run offline and 69 use task-specific host allowlists for dependency installation. Harbor and the upstream comparison helper read the same [policy file](src/loopsbench/verifier_network.toml).
+- The grader captures the runner’s combined output over a pipe and publishes both reward formats by atomic replacement after the runner exits. Git setup shares the runner’s timeout. This protects against a competing file left by a completed runner. It does not isolate the grader from a malicious process that stays active with the same privileges.
 - The upstream images for `mlir-circuit-ir` and `deep-learning-three-assignments` expose tests to the agent. The MLIR instructions direct the agent to run them. The verifier receives a fresh copy of the grading tests.
 - The adapter carries over Compose capabilities where needed. Upstream host networking and custom bridge networks are omitted.
 - The Dockerfiles for `navidrome-seg02` and `node-seg03` restore the original cyclic symlinks inside the image. This lets Harbor fingerprint each task directory while preserving its in-container layout.
@@ -193,7 +224,7 @@ DOCKER_BUILDKIT=1 COMPOSE_DOCKER_CLI_BUILD=1 "$UPSTREAM_CHECKOUT/.venv/bin/loops
 - The `nodebb-seg05` image supplies Mocha 9.1.3 for the verifier's `npx mocha` command. This version supports the task's Node 14 runtime and keeps the workspace's dependencies intact.
 - The `perses-program-reduction` image installs `patch` for the upstream oracle script.
 - The `spring-course-mgmt-fullstack` image normalizes epoch-zero Maven resource mtimes so the existing build copies the packaged configuration files.
-- On oahu the upstream `net-os-labs` oracle at `f44331c` and the Harbor 0.27.0 oracle each passed 28 of 30 tests. The named-pipe and unnamed-pipe tests each exceeded their original 120-second limit in both runs, giving the task a score of zero. The upstream control matched the earlier Harbor 0.26.0 run with 4 CPUs, 8 GiB, CPU set 2–5 on NUMA node 0 and public verifier networking. It used the original task Dockerfile and tests. The 0.27.0 verifier ran offline. [Upstream control result](evidence/upstream-net-os-labs.png)
+- `net-os-labs` is excluded from the release. On oahu the upstream `net-os-labs` oracle at `f44331c` and the Harbor 0.27.0 oracle each passed 28 of 30 tests. The named-pipe and unnamed-pipe tests each exceeded their original 120-second limit in both runs, giving the task a score of zero. The upstream control matched the earlier Harbor 0.26.0 run with 4 CPUs, 8 GiB, CPU set 2–5 on NUMA node 0 and public verifier networking. It used the original task Dockerfile and tests. The 0.27.0 verifier ran offline. [Upstream control result](evidence/upstream-net-os-labs.png)
 - The two Panda3D images normalize epoch-zero source mtimes because `makepanda` treats those timestamps as missing files. They default to 8 CPUs and limit `makepanda` to 6 threads. During verification, `makepanda` installs the pinned `panda3d-interrogate` wheel from PyPI.
 - `compiler-rustlike-rv32` defaults to 16 CPUs. `ns3-network-simulation` and `rdma-ns3-evolution` default to 16 CPUs and 16 GiB. All three complete within their upstream test limits with those allocations. The standard allocation is 4 CPUs and 8 GiB. Explicit `--cpus` and `--memory-mb` values override task defaults.
 

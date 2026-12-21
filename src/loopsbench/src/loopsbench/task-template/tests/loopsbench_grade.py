@@ -7,13 +7,15 @@ Stdlib-only port of LoopsBench's result resolution (microsoft/Loopsbench, MIT):
 Every LoopsBench task uses the default ``terminal-text`` result source on the
 post-test log, so this is the only parser path the benchmark exercises.
 
-Usage: loopsbench_grade.py <post-test-log> <exit-code> <out-dir>
+Usage: loopsbench_grade.py <out-dir> <timeout-sec> <command> [args...]
 Writes <out-dir>/reward.txt (1 or 0) and <out-dir>/loopsbench_result.json.
 """
 
 import json
 import re
 import sys
+import subprocess
+import tempfile
 from pathlib import Path
 from typing import Dict, Optional, Tuple
 
@@ -260,9 +262,7 @@ def merge_results(parsed: Dict[str, str], summary_only: bool) -> Dict[str, str]:
     return results
 
 
-def main() -> int:
-    log_path, exit_code, out_dir = Path(sys.argv[1]), int(sys.argv[2]), Path(sys.argv[3])
-    raw = log_path.read_text(encoding="utf-8", errors="replace") if log_path.exists() else ""
+def grade(raw: str, exit_code: int) -> dict:
     out = normalize_terminal_text(raw)
     # TestRunner: only the real exit status may supply the __EXIT__ marker.
     out = "\n".join(
@@ -277,25 +277,49 @@ def main() -> int:
         results = merge_results(parsed, summary_only)
         resolved = is_resolved(results)
     counts: Dict[str, int] = {}
-    for status in results.values():
-        counts[status] = counts.get(status, 0) + 1
+    for case_id, status in results.items():
+        if case_id not in {TAIL_CASE_ID, "__summary__"}:
+            counts[status] = counts.get(status, 0) + 1
+    return {
+        "resolved": resolved,
+        "exit_code": exit_code,
+        "timed_out": exit_code == 124,
+        "counts": counts,
+        "results": results,
+    }
+
+
+def main() -> int:
+    out_dir = Path(sys.argv[1])
+    budget = int(sys.argv[2])
+    argv = ["timeout", "--signal=TERM", "--kill-after=5s", str(budget)] + sys.argv[3:]
+    try:
+        completed = subprocess.run(
+            argv, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=budget + 10
+        )
+        transcript, code = completed.stdout, completed.returncode
+    except subprocess.TimeoutExpired as exc:
+        # A descendant may still hold the output pipe after the runner exits.
+        transcript, code = exc.output or b"", 124
+    output = transcript.decode("utf-8", errors="replace")
+    result = grade(output, code)
     out_dir.mkdir(parents=True, exist_ok=True)
-    (out_dir / "reward.txt").write_text("1\n" if resolved else "0\n")
-    (out_dir / "loopsbench_result.json").write_text(
-        json.dumps(
-            {
-                "resolved": resolved,
-                "exit_code": exit_code,
-                "timed_out": exit_code == 124,
-                "counts": counts,
-                "results": results,
-            },
-            indent=2,
-            ensure_ascii=False,
-        ),
-        encoding="utf-8",
-    )
-    print(f"LoopsBench resolved={resolved} exit_code={exit_code} counts={counts}")
+    # Harbor reads JSON first. Replace both names with grader-owned files,
+    # never following a candidate-supplied symlink or reusing its open inode.
+    score = int(result["resolved"])
+    files = {
+        "post-test.txt": transcript,
+        "loopsbench_result.json": json.dumps(result, indent=2, ensure_ascii=False).encode(),
+        "reward.txt": f"{score}\n".encode(),
+        "reward.json": json.dumps({"reward": score}).encode(),
+    }
+    for name, content in files.items():
+        with tempfile.NamedTemporaryFile(dir=str(out_dir), delete=False) as tmp:
+            tmp.write(content)
+        Path(tmp.name).chmod(0o644)
+        Path(tmp.name).replace(out_dir / name)
+    print("\n".join(output.splitlines()[-60:]))
+    print("LoopsBench resolved={resolved} exit_code={exit_code} counts={counts}".format(**result))
     return 0
 
 
