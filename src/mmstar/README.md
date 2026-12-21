@@ -85,11 +85,22 @@ Flags: `--output-dir`, `--limit`, `--overwrite`, `--task-ids`, `--split {full,pa
 
 ## Comparison with Original Benchmark (Parity)
 
-**Pending.** Parity will run on the 152-task parity subset with gpt-4o-mini-2024-07-18, 3 runs per side, reported as mean ± sample SEM. The original side needs a small fork of upstream (see Notes), and results will be added here and in `parity_experiment.json`.
+**Pending.** Parity will run on the 152-task parity subset with gpt-4o-mini-2024-07-18, 3 runs per side, reported as mean ± sample SEM. Results will be added here and in `parity_experiment.json`.
+
+Pipeline check (no model): both sides were run once against a local mock server that answers `A` to every request. The request bodies (prompt, image bytes, parameters) were identical on all 152 tasks, and both sides scored the same 40 / 152 tasks as correct.
 
 | Agent | Model | Metric | Number of Runs | Dataset Size | Original Performance | Harbor Performance |
 |-------|-------|--------|----------------|--------------|----------------------|--------------------|
 | mmstar-parity-agent@1.0.0 | gpt-4o-mini-2024-07-18 | accuracy (%) | 3 | 152 (10% of 1,500) | pending | pending |
+
+Reproduction, original side ([parity fork](https://github.com/smsnobin77/MMStar/tree/harbor-parity), see its `eval/harbor_parity/README.md`):
+
+```bash
+git clone -b harbor-parity https://github.com/smsnobin77/MMStar.git && cd MMStar/eval
+# install the packages listed in harbor_parity/README.md, download MMStar.tsv at the pinned revision, then:
+python harbor_parity/make_subset.py /path/to/MMStar.tsv harbor_parity/LMUData
+OPENAI_API_KEY=... bash harbor_parity/run_parity.sh 1    # then 2 and 3
+```
 
 Reproduction, Harbor side (from the repository root):
 
@@ -101,7 +112,7 @@ cd ../.. && OPENAI_API_KEY=... uv run --project src/mmstar --extra parity harbor
 
 ## Notes & Caveats
 
-- **Upstream GPT path does not run as-is:** `eval/vlmeval/config.py` registers only local models, so the GPT wrapper cannot be selected from `eval/run.py`, and `OpenAIWrapper.generate` is called with keyword arguments it does not accept. The parity fork will register the wrapper and call it with `[image_path, prompt]`, with no other change to the request.
+- **Upstream GPT path does not run as-is:** `eval/vlmeval/config.py` registers only local models, so the GPT wrapper cannot be selected from `eval/run.py`, and `infer_data_api` calls `generate(image_path=..., prompt=..., dataset=...)`, which only `GPT4V.generate` accepts, and that method asserts `model == 'gpt-4-vision-preview'`. The [parity fork](https://github.com/smsnobin77/MMStar/tree/harbor-parity) registers `GPT4V` with `gpt-4o-mini-2024-07-18` and removes that assert, with no other change to the request (both marked `harbor-parity`).
 - **First-character scoring:** upstream's rule only checks the start of the response. A response such as `The correct option is B` scores 0 under upstream and here. The instruction asks agents to start the file with the letter, so this mainly matters for agents that ignore it.
 - **No upstream code is copied:** the MMStar repository and dataset card have no license. The scoring rule and prompt are re-implemented (a few lines each) and checked by the tests, and the data is downloaded from Hugging Face at build time.
 - **Missing response:** if `/app/response.txt` does not exist, the reward is 0.

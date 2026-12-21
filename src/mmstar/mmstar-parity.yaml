@@ -1,4 +1,4 @@
-# Parity, Harbor side (150 tasks: 10% of each of the 18 sub-axes, seed 42).
+# Parity, Harbor side (152 tasks: 10% of each of the 18 sub-capabilities, seed 42).
 #   cd src/mmstar && uv sync --extra parity
 #   uv run mmstar --split parity --output-dir ../../datasets/mmstar-parity
 #   cd ../.. && OPENAI_API_KEY=... uv run --project src/mmstar --extra parity harbor run -c src/mmstar/mmstar-parity.yaml
