@@ -81,6 +81,8 @@ Upstream has no agent runner, so the original side uses one added in a fork ([yc
 |-------|-------|--------|------|--------------|-----------------------|---------------------|
 | claude-code@2.1.346 | deepseek-v4-1-flash-261214 | mean reward | 3 | 6 (33% of 18) | 0.8813 ± 0.0575 | 0.7897 ± 0.0881 |
 
+**Parity subset:** parity ran on 6 of the 18 tasks (`--split parity`), not the full set: a full run (18 tasks × 3 runs × 2 sides at about 33 minutes per trial) would take about 59 hours on the single parity host. The subset takes four hotel variants (`c2`, `c2s`, `n`, `s`) and two martian variants (`c2`, `nh`), so it covers different injected anti-patterns and both an easier system (hotel, paper average score 60.4) and a harder one (martian, 6.1). Oracle and nop ran on all 18 tasks.
+
 Per-run means: original 0.7746, 0.9716, 0.8977; Harbor 0.7512, 0.9578, 0.6601. The ranges overlap, meeting the matching criterion. Most of the gap is Harbor round 3, where the agent's hotel-c2 change did not compile (score 0).
 
 | Task | Original | Harbor |
