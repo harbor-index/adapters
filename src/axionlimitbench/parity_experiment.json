@@ -7,7 +7,7 @@
     "adapted_benchmark_size": 279,
     "parity_benchmark_size": 29,
     "number_of_runs": 3,
-    "notes": "Percentages on the same 29 papers after applying the dataset-wide reference coverage filter to the original sample of 30 (stratified by coupling type, seed 20261125). Only 2002.01796 was removed from the sample, with three zero rewards per side. The ranges overlap at 41.38–44.83%. All 87 Harbor rewards agree with upstream rescoring. See README for Modal settings and original results. The pinned launcher reconstructs the upstream driver with its API environment patch. The available CLI tools differed. All recorded calls were within the upstream set.",
+    "notes": "Percentages on the same 29 papers after applying the dataset-wide reference coverage filter to the original sample of 30 (stratified by coupling type, seed 20261125). Only 2002.01796 was removed from the sample, with three zero rewards per side. The ranges overlap at 41.38–44.83%. All 87 Harbor rewards agree with upstream rescoring. See README for Modal settings and original results. The pinned launcher reconstructs the upstream driver with its API environment patch. The available CLI tools differed. All recorded calls were within the upstream set. The exposure and task-card placement differed, so this is not a tool-matched comparison. See validation/model_audit.csv for the per-run identifier checks.",
     "original_parity_repo": "https://github.com/jianghao-zhang/harbor-index-adapters/tree/5c646c7f390e9353b98e9e42bb364ae1c69c07c0/src/axionlimitbench/parity",
     "adapter_pr": [
       "https://github.com/harbor-index/adapters/pull/105",
