@@ -63,9 +63,8 @@ SYSTEMS: dict[str, SystemSpec] = {
     ),
 }
 
-# Parity subset (proposal, pending team approval): lighter systems, mix of
-# anti-patterns and of easy (hotel avg score 60.4 in the paper) and hard
-# (martian avg score 6.1) instances.
+# Parity subset: lighter systems, mix of anti-patterns and of easy (hotel avg
+# score 60.4 in the paper) and hard (martian avg score 6.1) instances.
 PARITY_TASK_IDS: tuple[str, ...] = (
     "microperf-hotel-c2",
     "microperf-hotel-c2s",
