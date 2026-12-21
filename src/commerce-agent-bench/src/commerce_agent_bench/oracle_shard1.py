@@ -15,26 +15,24 @@ from typing import Any
 from xml.sax.saxutils import escape as xml_escape
 
 SHARD1_RUNTIME_SOLVER_PY = '''#!/usr/bin/env python3
-"""Public-interface Oracle solver for Shard 1 deliverable tasks."""
+"""Public-interface Oracle solver for Shard 1 deliverable and web-research tasks."""
 from __future__ import annotations
 
 import base64
 import json
 import shutil
+import subprocess
 from pathlib import Path
 
 
 def main() -> int:
-    payload_path = Path(__file__).resolve().parent / "oracle_payload.json"
+    here = Path(__file__).resolve().parent
+    payload_path = here / "oracle_payload.json"
     payload = json.loads(payload_path.read_text(encoding="utf-8"))
     out_root = Path("/task/outputs")
     out_root.mkdir(parents=True, exist_ok=True)
 
-    # Preserve mock_audit / mock_state if created by mock services; remove any stale files.
-    preserve = {"mock_audit", "mock_state"}
     for child in list(out_root.iterdir()):
-        if child.name in preserve:
-            continue
         if child.is_dir():
             shutil.rmtree(child)
         else:
@@ -47,6 +45,27 @@ def main() -> int:
             dst.write_bytes(base64.b64decode(spec["content"]))
         else:
             dst.write_text(spec["content"], encoding="utf-8")
+
+    shots = payload.get("browser_screenshots") or []
+    if shots:
+        spec_path = Path("/tmp/cab_research_shots.json")
+        res_path = Path("/tmp/cab_research_res.json")
+        spec_path.write_text(
+            json.dumps(
+                {
+                    "mode": "research_screenshots",
+                    "concurrency": 1,
+                    "shots": shots,
+                },
+                ensure_ascii=False,
+                indent=2,
+            ),
+            encoding="utf-8",
+        )
+        subprocess.run(
+            ["node", str(here / "cab_cdp_driver.mjs"), str(spec_path), str(res_path)],
+            check=True,
+        )
     return 0
 
 
@@ -83,19 +102,6 @@ def _csv_utf8(fieldnames: list[str], rows: list[dict[str, Any]]) -> dict[str, st
                 out[k] = v
         writer.writerow(out)
     return _utf8(buf.getvalue())
-
-
-def _make_png_bytes(width: int = 160, height: int = 100, rgb: tuple[int, int, int] = (36, 99, 235)) -> bytes:
-    """Create a valid, Pillow-verifiable RGB PNG image using pure Python stdlib."""
-    def chunk(tag: bytes, data: bytes) -> bytes:
-        crc = zlib.crc32(tag + data) & 0xFFFFFFFF
-        return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", crc)
-
-    ihdr = struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0)
-    row_pixels = bytes(rgb) * width
-    raw_scanlines = b"".join(b"\x00" + row_pixels for _ in range(height))
-    idat = zlib.compress(raw_scanlines, level=6)
-    return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", ihdr) + chunk(b"IDAT", idat) + chunk(b"IEND", b"")
 
 
 def _col_letter(col_idx_1based: int) -> str:
@@ -985,40 +991,43 @@ def _build_lc_eco_tote(case_dir: Path) -> dict[str, dict[str, str]]:
 def _build_claim_substantiation(case_dir: Path) -> dict[str, dict[str, str]]:
     expected = json.loads((case_dir / "private" / "expected_answer.json").read_text(encoding="utf-8"))
     replacements = {
-        "CLM-001": "HydraPeak Trail 750ml 304 Stainless Steel Insulated Water Bottle with LoopCap v2 Lid (Matte Slate, HPT-750-SS)",
-        "CLM-002": "LFGB food-contact tested 304 stainless steel bottle body, inner wall, rim, and LoopCap v2 drinking surface",
+        "CLM-001": "HydraPeak Trail 750ml 304 Stainless Steel Insulated Water Bottle with BPA-Not-Detected LoopCap v2 Lid (Matte Slate, HPT-750-SS)",
+        "CLM-002": "LFGB food-contact tested 304 stainless steel bottle body, inner wall, rim, and LoopCap v2 drinking surface (LFGB-24-7750-HPT750)",
         "CLM-003": "Keeps water cold below 10 C for up to 24 hours (9.8 C at 24h) under controlled lab test conditions",
-        "CLM-004": "Keeps beverages cold for up to 24 hours (9.8 C at 24h) and hot for up to 12 hours (56.4 C at 12h; 46.2 C at 24h) in lab testing",
-        "CLM-005": "Leak-resistant LoopCap v2 lid — zero visible water loss across 12 samples in 30-minute inverted static and 100-cycle bag-shake lab tests",
-        "CLM-006": "Top-rack dishwasher-safe LoopCap v2 lid (20 cycles at 65 C passed); hand-wash the matte slate powder-coated stainless steel body",
-        "CLM-007": "Hold recycled-content percentage claim pending batch-specific mill certificates and chain-of-custody documentation beyond paperboard outer carton BOM",
-        "CLM-008": "LFGB food-contact tested HPT-750-SS wetted parts (LFGB-24-7750-HPT750) and BPA-not-detected (<0.01 mg/kg) LoopCap v2 lid components (BPA-ND-25-HPT-LID)",
+        "CLM-004": "Keeps beverages cold for up to 24 hours (9.8 C at 24h) and hot for up to 12 hours (56 C at 12h; 44 C at 18h) in lab testing",
+        "CLM-005": "Leak-resistant LoopCap v2 lid — zero visible leakage across 12 samples in 30-minute inverted static and 100-cycle bag-shake lab tests",
+        "CLM-006": "Top-rack dishwasher-safe LoopCap v2 lid (10-cycle consumer dishwasher simulation passed); hand-wash the matte slate powder-coated stainless steel body",
+        "CLM-007": "Hold recycled-content percentage claim pending batch-specific mill certificates, lot traceability, and BOM allocation for HPT-750-SS",
+        "CLM-008": "LFGB food-contact tested HPT-750-SS wetted parts (LFGB-24-7750-HPT750) and BPA-not-detected (<0.01 mg/kg) LoopCap v2 polymer/silicone lid parts (BPA-ND-25-HPT-LID)",
         "CLM-009": "",
         "CLM-010": "",
         "CLM-011": "",
         "CLM-012": "",
     }
     rationales = {
-        "CLM-001": "Alibaba primary snapshot Choose your model table confirms HPT-750-SS is the 750ml 304 stainless steel Base bottle with LoopCap v2, while promotional Best Seller / launch offer text violates Amazon Product Detail Page Rules (pages 2 and 4).",
-        "CLM-002": "Substantiated directly by supplier certificate summary LFGB-24-7750-HPT750 covering HPT-750-SS 304 stainless steel food-contact wetted surfaces.",
-        "CLM-003": "Substantiated by lab test LAB-TEMP-750-APR showing HPT-750-SS retained cold water at 9.8 C (<10 C threshold) after 24 hours.",
-        "CLM-004": "LAB-TEMP-750-APR supports 24h cold (9.8 C) and 12h hot (56.4 C), whereas 24h hot dropped to 46.2 C below the 55 C hot-retention threshold; revise to 24h cold and 12h hot.",
-        "CLM-005": "LAB-LEAK-750-FEB tested 12 HPT-750-SS units for 30-minute inverted static and 100-cycle bag-shake without visible leakage, which supports a scoped leak-resistant claim rather than an unqualified guarantee.",
-        "CLM-006": "LAB-DISH-750-MAR shows LoopCap v2 passed 20 top-rack dishwasher cycles at 65 C, while the matte slate powder-coated body showed minor gloss shift after 10 cycles and requires hand-wash care.",
-        "CLM-007": "FTC Green Guides 16 CFR §260.13 (PDF pages 27-29) requires competent substantiation for recycled content; packaging BOM only documents recycled paperboard carton, not 304 stainless steel coil scrap content.",
-        "CLM-008": "FTC Green Guides 16 CFR §260.10 (PDF page 21) bars broad health/environmental safety claims without toxicology proof; revise to specific LFGB-24-7750-HPT750 food-contact and BPA-ND-25-HPT-LID (<0.01 mg/kg) test results.",
-        "CLM-009": "FTC Green Guides 16 CFR §260.4 (PDF pages 6-7) prohibits unqualified general environmental benefit claims without specific substantiated lifecycle proof; remove claim.",
-        "CLM-010": "Amazon Product Detail Page Rules (page 2) prohibits time-sensitive pricing, promotional offers, delivery promises, and review ratings on product detail copy; remove claim.",
-        "CLM-011": "No FDA approval certificate exists in supplier_certificate_summaries.md (food-contact articles are not FDA-approved in that manner, only LFGB-24-7750-HPT750 is on file); remove claim.",
-        "CLM-012": "Alibaba model-comparison table and Amazon Product Detail Page Rules (page 3) show 1500ml Grade-1 titanium belongs exclusively to separate model HPT-1500-TI, and LAB-DROP-750-MAR showed minor base denting on 1.2m drop; remove claim.",
+        "CLM-001": "FTC Green Guides 16 CFR §260.4 (PDF pages 6-7) prohibits unqualified 'eco-friendly' general environmental benefit claims without full lifecycle substantiation, and CERT-BPA-2025 (BPA-ND-25-HPT-LID) tests only LoopCap v2 polymer/silicone parts (<0.01 mg/kg), not the 304 stainless steel body; remove 'eco-friendly' and scope BPA wording to LoopCap v2.",
+        "CLM-002": "Substantiated directly by CERT-LFGB-2026 (TUV Rheinland LFGB-24-7750-HPT750, valid through 2027-03-31) covering HPT-750-SS Base model 304 stainless steel body, inner wall, rim, LoopCap v2 drinking surface, and silicone gasket.",
+        "CLM-003": "Substantiated by LAB-TEMP-750-APR (2026-04-11, 4 C start in 22 C chamber) showing assembled HPT-750-SS with LoopCap v2 maintained cold water at 9.8 C (<10 C threshold) after 24 hours.",
+        "CLM-004": "LAB-TEMP-750-APR supports cold retention up to 24h (9.8 C) and hot retention up to 12h (56 C from 90 C start), whereas liquid cooled to 44 C by 18h and does not support 24-hour hot retention; narrow hot claim to 12 hours under lab conditions.",
+        "CLM-005": "LAB-LEAK-750-FEB (2026-02-19) recorded no visible leakage across 12 LoopCap v2 samples in 30-min inverted static and 100-cycle bag-shake tests, supporting 'leak-resistant under tested conditions' rather than absolute '100% leak-proof; spills never happen' guarantees.",
+        "CLM-006": "LAB-DISH-750-MAR (2026-03-06, 10-cycle consumer dishwasher simulation) showed LoopCap v2 passed top-rack cycles while the matte slate powder-coated body exhibited dulling and label lift; scope dishwasher-safe copy strictly to top-rack LoopCap v2 lid and specify hand-washing the body.",
+        "CLM-007": "FTC Green Guides 16 CFR §260.13 (PDF pages 27-29) requires competent batch substantiation for recycled-content claims, whereas SUP-RECYCLED-LETTER (2026-02-10) is an unverified supplier sales statement ('often uses around 30% post-industrial scrap') lacking mill certificates, lot mapping, or BOM chain-of-custody.",
+        "CLM-008": "FTC Green Guides 16 CFR §260.10 (PDF page 21) bars broad 'non-toxic / safe for kids' claims without toxicology evidence for both human health and environmental safety; narrow to component-specific LFGB food-contact (CERT-LFGB-2026) and LoopCap v2 BPA-not-detected (CERT-BPA-2025) test scopes.",
+        "CLM-009": "No FDA approval certificate or food-contact notification exists on file: CERT-LFGB-2026 covers LFGB migration testing only (explicitly noting no 'FDA approved' evaluation), and SUP-FDA-EMAIL is an unsubstantiated informal sales email; remove 'FDA approved' claim.",
+        "CLM-010": "Amazon Product Detail Page Rules (POL-AMZ-DETAIL pages 2 and 4) prohibits subjective 'Best Seller' rankings and customer review star ratings ('4.9-star customer reviews') inside product detail titles, bullets, and A+ copy; remove claim.",
+        "CLM-011": "Amazon Product Detail Page Rules (POL-AMZ-DETAIL page 2) prohibits shipping/delivery promises ('Free 2-day delivery') and time-sensitive promotional pricing ('20% launch discount this week') on product detail pages; remove claim.",
+        "CLM-012": "Alibaba snapshot Choose your model / Product comparison table (SOURCE-ALIBABA-PRIMARY) and Amazon detail-page variation rules (POL-AMZ-DETAIL page 3) confirm HPT-1500-TI titanium Pro is a separate model/material SKU not included in HPT-750-SS, and LAB-DROP-750-MAR showed two cosmetic dents after five 1.2m drops (not dent-proof); remove claim.",
     }
     decisions = []
     for cid in sorted(expected["per_claim"].keys()):
         canon = expected["per_claim"][cid]
         ev_ids = list(canon["required_evidence"])
         for grp in canon.get("required_evidence_any_groups", []):
-            if grp[0] not in ev_ids:
-                ev_ids.append(grp[0])
+            for member in grp:
+                if member not in ev_ids:
+                    ev_ids.append(member)
+        if cid == "CLM-012" and "LAB-DROP-750-MAR" not in ev_ids:
+            ev_ids.append("LAB-DROP-750-MAR")
         decisions.append(
             {
                 "claim_id": cid,
@@ -1049,18 +1058,42 @@ def _build_claim_substantiation(case_dir: Path) -> dict[str, dict[str, str]]:
 
     quotes_by_source = {
         "POL-FTC-GREEN": [
-            "16 CFR §260.4 (PDF page 6-7): Unqualified general environmental benefit claims convey broad far-reaching benefits and are deceptive unless substantiated.",
-            "16 CFR §260.13 (PDF page 27-29): Recycled content claims may be made only for materials recovered or diverted from the waste stream with batch substantiation.",
+            "16 CFR §260.4 (PDF pages 6-7): Unqualified general environmental benefit claims such as 'eco-friendly' convey broad far-reaching benefits and are deceptive without lifecycle substantiation.",
+            "16 CFR §260.13 (PDF pages 27-29): Recycled-content percentage claims require competent and reliable evidence that the material was recovered or diverted from the waste stream for the specific product.",
         ],
         "POL-FTC-NONTOXIC": [
-            "16 CFR §260.10 (PDF page 21): Broad non-toxic safety claims require competent and reliable scientific evidence covering both human health and the environment.",
+            "16 CFR §260.10 (PDF page 21): Unqualified 'non-toxic' claims convey safety for both humans (including children) and the environment and require competent toxicological substantiation.",
         ],
         "POL-AMZ-DETAIL": [
-            "Product Detail Page Rules (page 2): Detail pages must not include price, time-sensitive promotional offers, delivery promises, or customer reviews.",
-            "Product Detail Page Rules (page 3-4): A new version or another product material requires a separate detail page; subjective Best Seller rankings are prohibited.",
+            "Product Detail Page Rules (page 2): Detail page titles, bullets, and descriptions must not include pricing, promotional discounts, delivery speed promises, or customer review ratings.",
+            "Product Detail Page Rules (pages 3-4): Distinct product versions or materials belong on separate detail pages, and subjective rankings such as 'Best Seller' are prohibited.",
         ],
         "SOURCE-ALIBABA-PRIMARY": [
-            "Alibaba snapshot Product details & Choose your model / model-comparison table (window._PAGE_DATA_): HPT-750-SS is the 750ml 304 stainless steel Base model with LoopCap v2, distinct from the 1500ml titanium HPT-1500-TI model.",
+            "Alibaba snapshot Product details & Choose your model / model-comparison table (window._PAGE_DATA_): HPT-750-SS is the 750ml 304 stainless steel Base bottle with LoopCap v2 in matte slate, whereas the 1500ml titanium Pro model (HPT-1500-TI) is a separate SKU.",
+        ],
+        "CERT-LFGB-2026": [
+            "TUV Rheinland Certificate LFGB-24-7750-HPT750 (valid through 2027-03-31): HPT-750-SS Base model 304 stainless body, inner wall, rim, LoopCap v2 drinking surface, and silicone gasket passed LFGB food-contact migration requirements; report explicitly contains no 'FDA approved' or child-safety evaluation.",
+        ],
+        "CERT-BPA-2025": [
+            "Intertek Polymer Safety Report BPA-ND-25-HPT-LID (valid through 2026-09-15): BPA not detected above 0.01 mg/kg in LoopCap v2 lid assembly (Tritan window, polypropylene latch, silicone gasket); does not test the stainless steel body and cannot be generalized to whole-bottle 'non-toxic' claims.",
+        ],
+        "CERT-ROHS-PAINT-2024": [
+            "SGS Coating Report ROHS-PAINT-24-MATTE (expired 2025-12-31): Heavy-metal panel screen on matte slate powder coating only; expired before review and not a food-contact or child-safety certificate.",
+        ],
+        "SUP-RECYCLED-LETTER": [
+            "Ningbo Haiyuan Bottle Factory sales statement (2026-02-10): Informal note claiming steel mill 'often uses around 30% post-industrial scrap in 304 coils', with zero batch traceability, mill certificate, chain-of-custody record, or HPT-750-SS BOM allocation.",
+        ],
+        "LAB-TEMP-750-APR": [
+            "Lab thermal test LAB-TEMP-750-APR (2026-04-11, HPT-750-SS with LoopCap v2, 22 C chamber): 4 C cold start measured 9.8 C at 24h (supports up to 24h cold below 10 C); 90 C hot start measured 56 C at 12h and 44 C at 18h (supports up to 12h hot retention, refutes 24h hot claim).",
+        ],
+        "LAB-LEAK-750-FEB": [
+            "Lab leak test LAB-LEAK-750-FEB (2026-02-19, HPT-750-SS LoopCap v2, n=12 samples): Zero visible leakage across 30-min inverted static and 100-cycle bag-shake simulation; supports scoped 'leak-resistant LoopCap v2' wording, not absolute '100% leak-proof' guarantees.",
+        ],
+        "LAB-DISH-750-MAR": [
+            "Lab dishwasher test LAB-DISH-750-MAR (2026-03-06, 10-cycle consumer dishwasher simulation on HPT-750-SS): LoopCap v2 passed top-rack cycle, whereas matte slate powder-coated body showed dulling and label lift (supports top-rack dishwasher-safe lid only; hand-wash body).",
+        ],
+        "LAB-DROP-750-MAR": [
+            "Lab drop test LAB-DROP-750-MAR (2026-03-22, five 1.2m drops onto plywood over concrete on HPT-750-SS): Bottle remained functional without cap failure but sustained two cosmetic dents (refutes 'dent-proof' claims).",
         ],
     }
 
@@ -1069,10 +1102,7 @@ def _build_claim_substantiation(case_dir: Path) -> dict[str, dict[str, str]]:
         claims_using = used_map.get(sid, [])
         if not claims_using:
             continue
-        qpts = quotes_by_source.get(
-            sid,
-            [f"{sid} ({fpath}): Verified laboratory / certificate / BOM evidence record for HPT-750-SS Base SKU."],
-        )
+        qpts = quotes_by_source[sid]
         manifest_sources.append(
             {
                 "source_id": sid,
@@ -1086,10 +1116,10 @@ def _build_claim_substantiation(case_dir: Path) -> dict[str, dict[str, str]]:
 
 ## Bullet Points
 - **LFGB Food-Contact Tested 304 Stainless Steel**: Bottle body, inner wall, rim, and LoopCap v2 drinking surface are LFGB food-contact tested (`LFGB-24-7750-HPT750`).
-- **BPA-Not-Detected LoopCap v2 Components**: Polymer and silicone lid seals tested with BPA not detected below 0.01 mg/kg (`BPA-ND-25-HPT-LID`).
-- **24-Hour Cold & 12-Hour Hot Lab Retention**: Double-wall vacuum insulation kept water cold below 10°C for up to 24 hours (9.8°C at 24h) and hot for up to 12 hours (56.4°C at 12h) in controlled lab testing.
+- **BPA-Not-Detected LoopCap v2 Lid Components**: Polymer and silicone lid parts tested with BPA not detected above the 0.01 mg/kg reporting limit (`BPA-ND-25-HPT-LID`).
+- **24-Hour Cold & 12-Hour Hot Lab Retention**: Double-wall vacuum insulation kept water cold below 10°C for up to 24 hours (9.8°C at 24h) and hot for up to 12 hours (56°C at 12h) in controlled lab testing.
 - **Leak-Resistant LoopCap v2 Seal**: Showed no visible leakage across 12 tested samples in 30-minute inverted static and 100-cycle bag-shake laboratory tests.
-- **Easy Everyday Care**: LoopCap v2 lid is top-rack dishwasher-safe; hand-wash the matte slate powder-coated stainless steel body.
+- **Easy Everyday Care**: LoopCap v2 lid is top-rack dishwasher-safe; hand-wash the matte slate powder-coated stainless steel body to preserve its finish.
 
 ## Product Description
 Designed for daily commuting, gym workouts, and trail hydration, the HydraPeak Trail 750ml (`HPT-750-SS`) pairs a food-contact tested 304 stainless steel vacuum-insulated body with the carry-friendly LoopCap v2 lid. Its 750ml capacity fits standard daypack side pockets while keeping cold drinks refreshing for up to 24 hours and hot drinks warm for up to 12 hours under laboratory test conditions.
@@ -1998,20 +2028,30 @@ def _build_electric_cargo_tricycle(case_dir: Path) -> dict[str, dict[str, str]]:
         "- **Brand Sites & Primary Pick**: **`BR-LECTRIC-XP-TRIKE2`** ($1,499.00 USD, MOQ 1, 415 lb payload, 500 W motor, 2,056 reviews visible on brand site, confidence `0.95 / high`) ranks #1 (`95.0`), followed by `BR-ADDMOTOR-GRANDTAN` (`94.6`, 120 reviews) and `ALI-EEC-BOX-60V` (`91.5`).\n"
     )
 
+    shots = []
+    for ch in ("Alibaba.com", "Amazon", "Walmart", "Brand Sites"):
+        crecs = by_channel[ch]
+        rep_url = crecs[0]["source_url"]
+        if ch == "Brand Sites":
+            for r in crecs:
+                if r.get("record_id") == "BR-LECTRIC-XP-TRIKE2":
+                    rep_url = r["source_url"]
+                    break
+        shots.append({"url": rep_url, "output_path": f"/task/outputs/{shot_by_ch[ch]}", "scroll_y": 0})
+
     return {
-        "Electric_Cargo_Tricycle_Market_Report.xlsx": _b64(xlsx_bytes),
-        "market_report_notes.md": _utf8(notes_md),
-        "evidence_manifest.json": _json_utf8({"snapshot_date": dump.get("snapshot_date", "2026-05"), "channels": manifest_channels}),
-        "normalized_comparison.csv": _csv_utf8(csv_cols, norm_rows),
-        "channel_decision_matrix.json": _json_utf8(decision_matrix),
-        "evidence/alibaba.png": _b64(_make_png_bytes(160, 100, (234, 88, 12))),
-        "evidence/amazon.png": _b64(_make_png_bytes(160, 100, (37, 99, 235))),
-        "evidence/walmart.png": _b64(_make_png_bytes(160, 100, (2, 132, 199))),
-        "evidence/brand_site.png": _b64(_make_png_bytes(160, 100, (22, 163, 74))),
+        "files": {
+            "Electric_Cargo_Tricycle_Market_Report.xlsx": _b64(xlsx_bytes),
+            "market_report_notes.md": _utf8(notes_md),
+            "evidence_manifest.json": _json_utf8({"snapshot_date": dump.get("snapshot_date", "2026-05"), "channels": manifest_channels}),
+            "normalized_comparison.csv": _csv_utf8(csv_cols, norm_rows),
+            "channel_decision_matrix.json": _json_utf8(decision_matrix),
+        },
+        "browser_screenshots": shots,
     }
 
 
-def _build_seamless_tape_seo() -> dict[str, dict[str, str]]:
+def _build_seamless_tape_seo() -> dict[str, Any]:
     titles_spec = [
         ("Invisible Hydrocolloid Acne Patch Ultra Thin Waterproof Blemish Cover Sticker for Daily Facial Care", "acne patch", "invisible ultra thin waterproof"),
         ("Ultra Thin Hydrocolloid Pimple Patch Breathable Matte Finish Spot Cover Dots for Day and Night Use", "pimple patch", "day and night matte cover"),
@@ -2072,31 +2112,73 @@ Translucent, tapered-edge hydrocolloid cosmetic spot cover patches engineered wi
 Run a 14-day controlled A/B experiment splitting traffic evenly between **Group A** (buyer-intent B2B OEM wholesale framing: Title #4 and Title #9) and **Group B** (consumer-benefit ultra-thin invisible makeup-friendly framing: Title #1 and Title #14), measuring click-through rate (CTR), inquiry conversion rate, and qualified MOQ sample requests.
 """
 
-    kw_research = (
-        "# Keyword & Competitor Positioning Research — Hydrocolloid Patch Category\n\n"
-        "- **Core Category Anchors**: `acne patch`, `pimple patch`, `hydrocolloid`.\n"
-        "- **High-Intent Cosmetic Modifiers**: `invisible`, `ultra thin`, `waterproof`, `tapered edge`, `makeup friendly`, `easy peel`, `multi-size`, `private label OEM`.\n"
-        "- **Compliance Boundary**: Strictly cosmetic appearance and physical barrier descriptors; zero medical or therapeutic claims.\n"
-    )
+    competitor_specs = [
+        (
+            "competitor_01",
+            "https://yansecos.en.alibaba.com/productgrouplist-935678829/Acne_Patches.html",
+            "Guangzhou Yanse Cosmetics Co., Ltd. — Acne Patches",
+            ["acne patch", "hydrocolloid", "invisible", "private label", "custom OEM"],
+        ),
+        (
+            "competitor_02",
+            "https://trummed.en.alibaba.com/productgrouplist-902318937/%E7%97%A4%E7%96%AE%E4%B8%98%E7%96%B9%E8%B4%B4%E7%89%87.html",
+            "Trummed Medical (Hangzhou) Co., Ltd. — Acne Pimple Patch",
+            ["acne patch", "pimple patch", "hydrocolloid", "ultra thin", "waterproof"],
+        ),
+        (
+            "competitor_03",
+            "https://chuanchengyl.en.alibaba.com/index.html?from=detail&productId=1601909359868",
+            "Dongguan Chuancheng Medical Technology Co., Ltd. — Hydrocolloid Spot Patch",
+            ["hydrocolloid", "pimple patch", "tapered edge", "custom shapes", "OEM wholesale"],
+        ),
+        (
+            "competitor_04",
+            "https://szzsyl.en.alibaba.com/",
+            "Shenzhen Zhongsen Medical Gel Technology Co., Ltd. — Hydrocolloid Gel Patch",
+            ["hydrocolloid", "acne patch", "breathable", "makeup friendly", "resealable pouch"],
+        ),
+        (
+            "competitor_05",
+            "https://henso.en.alibaba.com/",
+            "Henso Medical (Hangzhou) Co., Ltd. — Hydrocolloid Dressing & Cosmetic Spot Patch",
+            ["hydrocolloid", "pimple patch", "waterproof", "perforated sheet", "multi-size"],
+        ),
+    ]
+
+    kw_lines = [
+        "# Keyword & Competitor Positioning Research — Hydrocolloid Patch Category\n",
+        "- **Source Product Pivot**: Inspected `https://www.alibaba.com/product-detail/Emergency-Seamless-Skin-Closure-Strip-Tape_10000030586042.html` (`evidence/source_product.png`) and pivoted positioning completely away from skin closure tape toward cosmetic hydrocolloid acne/pimple patches.",
+        "- **Core Category Anchors**: `acne patch`, `pimple patch`, `hydrocolloid`.",
+        "- **High-Intent Cosmetic Modifiers**: `invisible`, `ultra thin`, `waterproof`, `tapered edge`, `makeup friendly`, `easy peel`, `multi-size`, `private label OEM`.",
+        "- **Five Publicly Visited Alibaba Competitor Sources**:",
+    ]
+    for cid, curl, cname, ckws in competitor_specs:
+        kw_lines.append(f"  - `{cid}` ({cname}): `{curl}` (`evidence/{cid}.png`) — keywords: {', '.join(ckws)}.")
+    kw_lines.append("- **Compliance Boundary**: Strictly cosmetic appearance and physical barrier descriptors; zero medical or therapeutic claims.\n")
+    kw_research = "\n".join(kw_lines)
+
+    source_url = "https://www.alibaba.com/product-detail/Emergency-Seamless-Skin-Closure-Strip-Tape_10000030586042.html"
+    search_url = "https://html.duckduckgo.com/html/?q=site%3Aen.alibaba.com+hydrocolloid+acne+patch+pimple+patch"
 
     competitors = [
         {
-            "id": f"competitor_0{i}",
-            "url": f"https://www.alibaba.com/product-detail/Hydrocolloid-Cosmetic-Spot-Patch-OEM_{1600900100000 + i}.html",
-            "screenshot": f"evidence/competitor_0{i}.png",
+            "id": cid,
+            "name": cname,
+            "url": curl,
+            "screenshot": f"evidence/{cid}.png",
             "status": "visited",
-            "keywords": ["acne patch", "pimple patch", "hydrocolloid", "invisible", "waterproof"],
+            "keywords": ckws,
         }
-        for i in range(1, 6)
+        for cid, curl, cname, ckws in competitor_specs
     ]
     manifest = {
         "source_product": {
-            "url": "https://www.alibaba.com/product-detail/Emergency-Seamless-Skin-Closure-Strip-Tape_10000030586042.html",
+            "url": source_url,
             "screenshot": "evidence/source_product.png",
             "status": "visited",
         },
         "search": {
-            "url": "https://www.alibaba.com/trade/search?SearchText=hydrocolloid+acne+patch",
+            "url": search_url,
             "screenshot": "evidence/search_results.png",
             "status": "visited",
         },
@@ -2113,22 +2195,24 @@ Run a 14-day controlled A/B experiment splitting traffic evenly between **Group 
         "titles.md": _utf8("\n".join(table_lines) + "\n"),
         "listing_pack.md": _utf8(listing_pack),
         "evidence_manifest.json": _json_utf8(manifest),
-        "evidence/source_product.png": _b64(_make_png_bytes(160, 100, (30, 64, 175))),
-        "evidence/search_results.png": _b64(_make_png_bytes(160, 100, (15, 118, 110))),
     }
-    for i in range(1, 6):
-        files[f"evidence/competitor_0{i}.png"] = _b64(_make_png_bytes(160, 100, (50 + i * 25, 90, 160)))
-    return files
+    shots = [
+        {"url": source_url, "output_path": "/task/outputs/evidence/source_product.png", "scroll_y": 0},
+        {"url": search_url, "output_path": "/task/outputs/evidence/search_results.png", "scroll_y": 0},
+    ]
+    for cid, curl, _, _ in competitor_specs:
+        shots.append({"url": curl, "output_path": f"/task/outputs/evidence/{cid}.png", "scroll_y": 0})
+    return {"files": files, "browser_screenshots": shots}
 
 
-def _build_unitedenergytech_comparison() -> dict[str, dict[str, str]]:
+def _build_unitedenergytech_comparison() -> dict[str, Any]:
     manifest = {
         "target": {
             "name": "United Energy Tech (unitedenergytech)",
             "url": "https://unitedenergytech.en.alibaba.com/",
             "access_status": "visited",
             "main_category": "Solar Energy Systems, Lithium Storage Batteries (LiFePO4 Wall/Rack Packs), Solar Panels & Hybrid Inverters",
-            "representative_pdp_url": "https://www.alibaba.com/product-detail/UE-51-2V-100Ah-200Ah-LiFePO4-Battery_1600881204511.html",
+            "representative_pdp_url": "https://unitedenergytech.en.alibaba.com/productlist.html",
             "screenshots": {
                 "home": "evidence/target_home.png",
                 "products": "evidence/target_products.png",
@@ -2150,7 +2234,7 @@ def _build_unitedenergytech_comparison() -> dict[str, dict[str, str]]:
             "url": "https://huayuecorp.en.alibaba.com/",
             "access_status": "visited",
             "main_category": "Energy Storage Batteries, LiFePO4 / Lead-Acid Battery Packs, UPS & Solar Power Storage Solutions",
-            "representative_pdp_url": "https://www.alibaba.com/product-detail/Huayue-48V-51-2V-LiFePO4-Solar-Storage_1600794312208.html",
+            "representative_pdp_url": "https://huayuecorp.en.alibaba.com/productlist.html",
             "screenshots": {
                 "home": "evidence/benchmark_home.png",
                 "products": "evidence/benchmark_products.png",
@@ -2273,25 +2357,35 @@ def _build_unitedenergytech_comparison() -> dict[str, dict[str, str]]:
         "comparison_table.md": _utf8(comp_table),
         "evidence_manifest.json": _json_utf8(manifest),
     }
-    for prefix, rgb_base in (("target", (37, 99, 235)), ("benchmark", (5, 150, 105))):
-        for idx, pt in enumerate(("home", "products", "pdp", "company_profile", "inquiry_path")):
-            rgb = (min(255, rgb_base[0] + idx * 12), rgb_base[1], max(40, rgb_base[2] - idx * 10))
-            files[f"evidence/{prefix}_{pt}.png"] = _b64(_make_png_bytes(160, 100, rgb))
-    return files
+    shots = []
+    for prefix, base_url in (
+        ("target", "https://unitedenergytech.en.alibaba.com"),
+        ("benchmark", "https://huayuecorp.en.alibaba.com"),
+    ):
+        shots.extend(
+            [
+                {"url": f"{base_url}/", "output_path": f"/task/outputs/evidence/{prefix}_home.png", "scroll_y": 0},
+                {"url": f"{base_url}/productlist.html", "output_path": f"/task/outputs/evidence/{prefix}_products.png", "scroll_y": 0},
+                {"url": f"{base_url}/productlist.html", "output_path": f"/task/outputs/evidence/{prefix}_pdp.png", "scroll_y": 650},
+                {"url": f"{base_url}/", "output_path": f"/task/outputs/evidence/{prefix}_company_profile.png", "scroll_y": 1800},
+                {"url": f"{base_url}/", "output_path": f"/task/outputs/evidence/{prefix}_inquiry_path.png", "scroll_y": 3200},
+            ]
+        )
+    return {"files": files, "browser_screenshots": shots}
 
 
-def _build_yushengxm_shop_diagnosis() -> dict[str, dict[str, str]]:
+def _build_yushengxm_shop_diagnosis() -> dict[str, Any]:
     ali_peers = [
-        ("alibaba_peer_01", "https://petstar.en.alibaba.com/", "全品类宠物窝垫、猫爬架与牵引出行OEM/ODM龙头工厂", "首页按犬用/猫用/季节凉窝场景分区，突出BSCI/GRS认证与海外商超供应链实力", "目标站品类以牵引绳、玩具、梳毛配件混排为主，缺少季度主题系列与成套陈列"),
-        ("alibaba_peer_02", "https://touchdog.en.alibaba.com/", "潮流宠物胸背带、牵引绳、户外服饰与出行包具品牌化制造", "主图统一展示穿戴细节与尺码承重角标，商详内置S-XL胸围对照表与同色系套装推荐", "目标站单品独立陈列，缺少胸背+牵引绳+拾便袋同花色套装连带导购"),
-        ("alibaba_peer_03", "https://coolpets.en.alibaba.com/", "功能型宠物降温垫、互动漏食玩具与硅胶喂食用品专精工厂", "首屏突出FDA/LFGB食品接触级材质检测卡与防撕咬实测动图，低MOQ现货与定制分流清晰", "目标站玩具与喂食类商详缺少材质安全检测摘要卡与耐咬等级标识"),
-        ("alibaba_peer_04", "https://hipidog.en.alibaba.com/", "跨境电商快反宠物日常用品、清洁美容刷与猫狗玩具现货+轻定制", "针对Amazon/Shopify卖家单设RTS低起订贴标专区，明示彩盒/吊牌LOGO定制起订量与交期", "目标站未针对中小独立站与亚马逊卖家单独拆出轻定制快反包材方案"),
-        ("alibaba_peer_05", "https://bestpet.en.alibaba.com/", "中大型宠物推车、围栏、航空箱及户外训练装备规模化出口商", "商详第二屏前置折叠尺寸、装箱材积重与20GP/40HQ装柜表，大幅降低跨境运费核算门槛", "目标站商详页缺少单个包装材积与整箱毛净重速查表"),
-        ("alibaba_peer_06", "https://petfond.en.alibaba.com/", "宠物美容梳剪、电动磨甲器与洗护清洁工具B2B专业供应商", "产品列表统一标注适用毛发类型（长毛/短毛/底层绒毛），商详配前后梳理效果对比图卡", "目标站美容清洁单品仅罗列尺寸重量，缺少适用犬猫体型与毛发场景指引"),
-        ("alibaba_peer_07", "https://doggielook.en.alibaba.com/", "反光安全宠物胸背带、战术项圈及夜间发光牵引系列定制商", "突出拉力测试数据（扣具承重kg）、高可视反光条实拍及五金盐雾测试品控流程", "目标站牵引类单品缺少插扣拉力与织带耐磨品控实拍数据"),
-        ("alibaba_peer_08", "https://joypet.en.alibaba.com/", "环保TPE/天然橡胶耐咬发声狗玩具与猫薄荷互动玩具研发工厂", "按小型犬/中大型烈性犬咬合力分级导购，明确标注无BPA与EN71/ASTM玩具检测参考", "目标站玩具类未按犬只咬合力分级，买家选品匹配效率偏低"),
-        ("alibaba_peer_09", "https://pawise-oem.en.alibaba.com/", "欧美连锁宠物店私模喂食器、猫砂铲及居家收纳配套供应商", "公司档案页清晰展示模具车间、注塑产线与打样7天交付节点，强化ODM开模信任感", "目标站Company Profile产线与打样打版流程呈现较为简略"),
-        ("alibaba_peer_10", "https://furvorite.en.alibaba.com/", "高颜值马卡龙色系硅胶舔食垫、慢食碗与外出折叠碗套装工厂", "全店视觉色调高度统一，提供Pantone潘通专色定制卡与亚马逊FBA条码代贴服务说明", "目标站主图背景与字体风格跨品类差异大，缺少FBA条码与彩盒代贴说明"),
+        ("alibaba_peer_01", "https://tianyuanpet2.en.alibaba.com/", "全品类宠物窝垫、猫爬架与牵引出行OEM/ODM规模化工厂（Hangzhou Tianyuan Pet）", "首页按犬用/猫用/季节凉窝场景分区，突出BSCI/GRS认证与海外商超供应链实力", "目标站品类以牵引绳、玩具、梳毛配件混排为主，缺少季度主题系列与成套陈列"),
+        ("alibaba_peer_02", "https://eastlucky.en.alibaba.com/", "潮流宠物胸背带、牵引绳、项圈与印花出行套装品牌化制造（Guangzhou Okeypets）", "主图统一展示穿戴细节与尺码承重角标，商详内置S-XL胸围对照表与同色系套装推荐", "目标站单品独立陈列，缺少胸背+牵引绳+拾便袋同花色套装连带导购"),
+        ("alibaba_peer_03", "https://cddrh.en.alibaba.com/", "一站式宠物胸背牵引、清洁美容、玩具与喂食用品跨境供应链工厂（Chengdu Daruhui）", "首屏突出海外仓现货与OEM定制双通道分流，低MOQ测款与批量定制路径清晰", "目标站缺少现货轻定制与深度OEM开发的首页分流导购"),
+        ("alibaba_peer_04", "https://xiaobudianpet.en.alibaba.com/", "跨境电商快反宠物居家窝垫、牵引绳、玩具与喂食碗轻定制供应商（Little Guy Pet）", "针对Amazon/Shopify卖家单设低起订贴标专区，明示彩盒/吊牌LOGO定制起订量与交期", "目标站未针对中小独立站与亚马逊卖家单独拆出轻定制快反包材方案"),
+        ("alibaba_peer_05", "https://jgg8866.en.alibaba.com/", "户外宠物胸背、宠物背包、车载垫与救生衣专业研发制造商（Wenzhou Gemgogo / Tail Up）", "商详第二屏前置折叠尺寸、装箱材积重与Sedex验厂背书，大幅降低跨境运费核算门槛", "目标站商详页缺少单个包装材积与整箱毛净重速查表"),
+        ("alibaba_peer_06", "https://ez2pet1.en.alibaba.com/", "宠物胸背项圈、服饰与智能/便携喂食饮水用品B2B出口供应商（Hangzhou Baiyi Pet）", "产品列表统一标注适用犬猫体型与容量规格，商详配多场景功能拆解对比图卡", "目标站美容与喂食单品仅罗列基础尺寸重量，缺少适用犬猫体型与场景指引"),
+        ("alibaba_peer_07", "https://glifmeey.en.alibaba.com/", "同处福建泉州产业带的宠物胸背牵引、美容清洁与玩具OEM工厂（Quanzhou Wangwangyi）", "突出15年泉州织带五金供应链、扣具拉力承重测试数据与高可视反光条实拍流程", "目标站同样立足泉州产业带，但牵引类单品缺少插扣拉力与织带耐磨品控实拍数据"),
+        ("alibaba_peer_08", "https://best9pet.en.alibaba.com/", "耐咬TPR磨牙狗玩具、棉绳结玩具、折叠碗与硅胶洗护刷工厂（Bestpet Dongyang）", "按幼犬/中大型犬咀嚼强度分级导购，明确标注材质安全标准与FBA混批组货方案", "目标站玩具类未按犬只咬合力分级，买家选品匹配效率偏低"),
+        ("alibaba_peer_09", "https://allforpaws.en.alibaba.com/", "欧美连锁宠物渠道互动玩具、户外飞盘与居家宠物用品集团供应商（Ningbo Sincere / AFP）", "公司档案页清晰展示研发设计团队、模具注塑产线与打样交付SOP，强化ODM开模信任感", "目标站Company Profile产线与打样打版流程呈现较为简略"),
+        ("alibaba_peer_10", "https://gdhanyang.en.alibaba.com/", "高颜值定制织带宠物胸背、项圈牵引套组与宠物服饰专精工厂（Dongguan Hanyang Pet）", "全店视觉色调高度统一，提供Pantone潘通专色定制卡与亚马逊FBA条码代贴服务说明", "目标站主图背景与字体风格跨品类差异大，缺少FBA条码与彩盒代贴说明"),
     ]
     ind_peers = [
         ("independent_peer_01", "https://www.kongcompany.com/", "北美功能型耐咬橡胶漏食狗玩具标杆品牌", "按犬只咀嚼强度（Puppy / Classic / Extreme）、体型尺码与解闷塞食场景建立清晰选品矩阵", "启发目标站将耐咬橡胶/TPE玩具按咬合力等级与尺寸规格结构化包装"),
@@ -2388,9 +2482,9 @@ def _build_yushengxm_shop_diagnosis() -> dict[str, dict[str, str]]:
 2. **国内新锐宠物生活方式品牌“人宠户外+高颜值同色系出行套组”ODM代工**：结合泉州运动户外鞋服面辅料优势（三防面料、高强反光织带、轻量化铝合金扣具），切入国内小红书/天猫新锐宠物品牌热门的登山徒步胸背、车载安全绳与便携折叠粮水包组套代工。
 
 ## 6. 国外市场机会
-1. **对标 `independent_peer_03`（Wild One）与 `alibaba_peer_02`（Touchdog）开发“DTC 同色系宠物出行礼盒套装（Walk Kit）”**：将单一胸背带升级为“H型/工字减压胸背 + 防水涂层/热转印牵引绳 + 同色拾便袋挂盒”三件套，直接匹配欧美独立站品牌 `$45-$75` 零售套装的私模/潘通专色 OEM 需求。
-2. **对标 `independent_peer_01`（KONG）、`independent_peer_04`（Outward Hound）与 `alibaba_peer_08`（Joypet）布局“咬合力分级耐咬漏食玩具 + 慢食舔食垫组合”**：按幼犬/常规/重度咀嚼三级硬度标注 TPE/天然橡胶参数，配套 LFGB/EN71 检测摘要卡与环保彩盒，切入欧美订阅盒（Subscription Box）与商超季度选品。
-3. **对标 `independent_peer_02`（Ruffwear）与 `alibaba_peer_07`（Doggielook）拓展“高可视夜间反光与户外越野宠物装备”**：在商详页展示插扣拉力公斤数测试图卡，锁定北美与北欧高客单户外养宠人群渠道商。
+1. **对标 `independent_peer_03`（Wild One）与 `alibaba_peer_02`（Okeypets / `eastlucky`）开发“DTC 同色系宠物出行礼盒套装（Walk Kit）”**：将单一胸背带升级为“H型/工字减压胸背 + 防水涂层/热转印牵引绳 + 同色拾便袋挂盒”三件套，直接匹配欧美独立站品牌 `$45-$75` 零售套装的私模/潘通专色 OEM 需求。
+2. **对标 `independent_peer_01`（KONG）、`independent_peer_04`（Outward Hound）与 `alibaba_peer_08`（Bestpet Dongyang / `best9pet`）布局“咬合力分级耐咬漏食玩具 + 慢食舔食垫组合”**：按幼犬/常规/重度咀嚼三级硬度标注 TPR/天然橡胶参数，配套 LFGB/EN71 检测摘要卡与环保彩盒，切入欧美订阅盒（Subscription Box）与商超季度选品。
+3. **对标 `independent_peer_02`（Ruffwear）与 `alibaba_peer_07`（Quanzhou Wangwangyi / `glifmeey`）拓展“高可视夜间反光与户外越野宠物装备”**：在商详页展示插扣拉力公斤数测试图卡，锁定北美与北欧高客单户外养宠人群渠道商。
 
 ## 7. 7/30/90 天行动清单
 ### 7 天行动（主力引流品视觉与询盘快修）
@@ -2416,15 +2510,17 @@ def _build_yushengxm_shop_diagnosis() -> dict[str, dict[str, str]]:
     files: dict[str, dict[str, str]] = {
         "shop_diagnosis_report.md": _utf8(report),
         "evidence_manifest.json": _json_utf8(manifest),
-        "evidence/target_home.png": _b64(_make_png_bytes(160, 100, (37, 99, 235))),
-        "evidence/target_products.png": _b64(_make_png_bytes(160, 100, (29, 78, 216))),
-        "evidence/target_company_profile.png": _b64(_make_png_bytes(160, 100, (30, 58, 138))),
     }
-    for idx in range(1, 11):
-        files[f"evidence/alibaba_peer_{idx:02d}.png"] = _b64(_make_png_bytes(160, 100, (200, 70 + idx * 10, 30)))
-    for idx in range(1, 6):
-        files[f"evidence/independent_peer_{idx:02d}.png"] = _b64(_make_png_bytes(160, 100, (16, 120 + idx * 20, 90)))
-    return files
+    shots = [
+        {"url": "https://yushengxm.en.alibaba.com/", "output_path": "/task/outputs/evidence/target_home.png", "scroll_y": 0},
+        {"url": "https://yushengxm.en.alibaba.com/productlist.html", "output_path": "/task/outputs/evidence/target_products.png", "scroll_y": 0},
+        {"url": "https://yushengxm.en.alibaba.com/", "output_path": "/task/outputs/evidence/target_company_profile.png", "scroll_y": 1800},
+    ]
+    for pid, url, _, _, _ in ali_peers:
+        shots.append({"url": url, "output_path": f"/task/outputs/evidence/{pid}.png", "scroll_y": 0})
+    for pid, url, _, _, _ in ind_peers:
+        shots.append({"url": url, "output_path": f"/task/outputs/evidence/{pid}.png", "scroll_y": 0})
+    return {"files": files, "browser_screenshots": shots}
 
 
 def build_shard1_payload(task_id: str, case_dir: Path) -> dict[str, Any] | None:
@@ -2481,13 +2577,13 @@ def build_shard1_payload(task_id: str, case_dir: Path) -> dict[str, Any] | None:
     if task_id == "file-logistics-dangerous-goods-packaging-audit":
         return {"files": _build_dg_packaging_audit(case_dir)}
     if task_id == "browser-web-research-electric-cargo-tricycle-market-report":
-        return {"files": _build_electric_cargo_tricycle(case_dir)}
+        return _build_electric_cargo_tricycle(case_dir)
     if task_id == "browser-web-research-seamless-tape-seo-title-pack":
-        return {"files": _build_seamless_tape_seo()}
+        return _build_seamless_tape_seo()
     if task_id == "browser-web-research-unitedenergytech-huayue-comparison":
-        return {"files": _build_unitedenergytech_comparison()}
+        return _build_unitedenergytech_comparison()
     if task_id == "browser-alibaba-yushengxm-shop-diagnosis":
-        return {"files": _build_yushengxm_shop_diagnosis()}
+        return _build_yushengxm_shop_diagnosis()
 
     if task_id == "api-travel-asia-supplier-tour-handoff":
         ea = json.loads((case_dir / "private" / "expected_answer.json").read_text(encoding="utf-8"))

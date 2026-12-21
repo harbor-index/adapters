@@ -3,13 +3,15 @@
     "adapter_name": "commerce-agent-bench",
     "agent": "openclaw@2026.5.22",
     "model": "TBD (pending parity coordination)",
-    "date": "2026-12-16",
+    "date": "2026-12-20",
     "adapted_benchmark_size": 107,
     "parity_benchmark_size": 107,
     "number_of_runs": null,
-    "notes": "WIP submission: Oracle and NOP verification completed locally; paid parity runs will be executed after coordinating agent/model/trial count with maintainers per Adapter Contract v1.",
+    "notes": "Pre-parity submission verified on Harbor 0.29.0 (Oracle 107/107 = 1.000 including real gemini-3.1-pro-preview on all 6 LLM-judge tasks and real Chromium CDP execution across all 28 browser tasks; NOP 0/107 = 0.000). Paid Scenario 1 OpenClaw 2026.5.22 parity runs (107 x 3 x 2 = 642 trials) will be executed after maintainer sign-off on model and trial plan.",
     "original_parity_repo": "https://github.com/Accio-org/CommerceAgentBench/tree/d38bd1711aa3926653452458a1be02c1efd12930",
-    "adapter_pr": null,
+    "adapter_pr": [
+      "https://github.com/harbor-index/adapters/pull/111"
+    ],
     "dataset_pr": null,
     "parity_pr": null,
     "metrics": [

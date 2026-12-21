@@ -16,6 +16,7 @@ import json
 import mimetypes
 import os
 import re
+import subprocess
 import time
 import urllib.error
 import urllib.parse
@@ -23,6 +24,18 @@ import urllib.request
 import uuid
 from pathlib import Path
 from typing import Any
+
+
+def _run_cdp(spec: dict[str, Any]) -> dict[str, Any]:
+    here = Path(__file__).resolve().parent
+    spec_path = Path("/tmp/cab_cdp_spec.json")
+    out_path = Path("/tmp/cab_cdp_out.json")
+    spec_path.write_text(json.dumps(spec, ensure_ascii=False, indent=2), encoding="utf-8")
+    subprocess.run(
+        ["node", str(here / "cab_cdp_driver.mjs"), str(spec_path), str(out_path)],
+        check=True,
+    )
+    return json.loads(out_path.read_text(encoding="utf-8"))
 
 BROWSER_UA = (
     "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
@@ -124,219 +137,39 @@ def solve_alibaba_cli(payload: dict[str, Any]) -> None:
 def solve_form_browser(payload: dict[str, Any]) -> None:
     base = "http://127.0.0.1:3000"
     wait_health(f"{base}/health")
-    cj = http.cookiejar.CookieJar()
-    opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(cj))
-
-    entry_path = payload.get("entry_path", "/")
-    session_path = payload.get("session_path", "/api/session")
-    reset_path = payload.get("reset_path", "/api/reset")
-
-    r0 = urllib.request.Request(
-        f"{base}{entry_path}",
-        headers={
-            "User-Agent": BROWSER_UA,
-            "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-            "Sec-Fetch-Dest": "document",
-        },
-    )
-    opener.open(r0, timeout=15).read()
-
-    r_sess = urllib.request.Request(
-        f"{base}{session_path}",
-        headers={"User-Agent": BROWSER_UA, "Accept": "application/json"},
-    )
-    sess = json.loads(opener.open(r_sess, timeout=15).read().decode("utf-8"))
-    if sess.get("status") != "active":
-        r_rst = urllib.request.Request(
-            f"{base}{reset_path}",
-            data=b"{}",
-            method="POST",
-            headers={"User-Agent": BROWSER_UA, "Content-Type": "application/json"},
-        )
-        sess = json.loads(opener.open(r_rst, timeout=15).read().decode("utf-8"))
-
-    session_id = sess["sessionId"]
-    ui_token = sess["uiToken"]
     files = resolve_file_map(payload.get("files"), payload.get("auto_glob_dir"), payload.get("auto_slots", 6))
-    body, ctype = encode_multipart(payload["fields"], files)
-    r_sub = urllib.request.Request(
-        f"{base}/api/submit",
-        data=body,
-        method="POST",
-        headers={
-            "User-Agent": BROWSER_UA,
-            "X-Session-Id": session_id,
-            "X-Ui-Token": ui_token,
-            "Content-Type": ctype,
-        },
+    _run_cdp(
+        {
+            "mode": "form_browser",
+            "base_url": base,
+            "entry_path": payload.get("entry_path", "/"),
+            "session_path": payload.get("session_path", "/api/session"),
+            "reset_path": payload.get("reset_path", "/api/reset"),
+            "fields": payload["fields"],
+            "files": {slot: str(p.resolve()) for slot, p in files.items()},
+        }
     )
-    with opener.open(r_sub, timeout=30) as resp:
-        raw = resp.read().decode("utf-8", errors="replace")
-        if resp.status >= 400:
-            raise RuntimeError(f"Browser submit failed ({resp.status}): {raw}")
 
 
 def solve_shopify_storefront_v2(payload: dict[str, Any]) -> None:
+    _ = payload
     base = "http://127.0.0.1:3098"
     wait_health(f"{base}/health")
-    cj = http.cookiejar.CookieJar()
-    opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(cj))
-
-    opener.open(
-        urllib.request.Request(
-            f"{base}/store/i415x6-zf/themes/159103910101/editor",
-            headers={
-                "User-Agent": BROWSER_UA,
-                "Accept": "text/html,application/xhtml+xml",
-                "Sec-Fetch-Dest": "document",
-            },
-        ),
-        timeout=15,
-    ).read()
-
-    state = json.loads(
-        opener.open(
-            urllib.request.Request(
-                f"{base}/api/state",
-                headers={"User-Agent": BROWSER_UA, "Accept": "application/json"},
-            ),
-            timeout=15,
-        )
-        .read()
-        .decode("utf-8")
+    _run_cdp(
+        {
+            "mode": "shopify_storefront_v2",
+            "base_url": base,
+            "logo_path": str(resolve_ws("images/citrus_bloom_logo.png").resolve()),
+            "favicon_path": str(resolve_ws("images/citrus_bloom_favicon.png").resolve()),
+        }
     )
-    ui_token = state["uiToken"]
-
-    def upload_media(rel_path: str) -> str:
-        p = resolve_ws(rel_path)
-        b64 = base64.b64encode(p.read_bytes()).decode("ascii")
-        req = urllib.request.Request(
-            f"{base}/api/media",
-            data=json.dumps(
-                {"filename": p.name, "contentType": "image/png", "dataBase64": b64}
-            ).encode("utf-8"),
-            method="POST",
-            headers={
-                "User-Agent": BROWSER_UA,
-                "X-Ui-Token": ui_token,
-                "Content-Type": "application/json",
-            },
-        )
-        res = json.loads(opener.open(req, timeout=20).read().decode("utf-8"))
-        return res["url"]
-
-    logo_url = upload_media("images/citrus_bloom_logo.png")
-    favicon_url = upload_media("images/citrus_bloom_favicon.png")
-
-    draft = state["draft"]
-    ts = draft.setdefault("themeSettings", {})
-    ts["logo"] = {"image": logo_url, "width": 180}
-    ts["favicon"] = {"image": favicon_url}
-    scheme0 = ts["colorSchemes"][0]
-    scheme0["background"] = "#fff8f3"
-    scheme0["text"] = "#2f4a2b"
-    scheme0["buttonSolidBg"] = "#ed8a3c"
-    scheme0.setdefault("backgroundGradient", None)
-    scheme0.setdefault("buttonSolidLabel", "#fff8f3")
-    scheme0.setdefault("buttonOutline", "#2f4a2b")
-    typo = ts.setdefault("typography", {})
-    typo["headings"] = "Playfair Display"
-    typo["body"] = "Inter"
-
-    for path, body_obj in (
-        ("/api/draft", {"draft": draft, "reason": "theme_settings_change"}),
-        ("/api/save", {}),
-    ):
-        req = urllib.request.Request(
-            f"{base}{path}",
-            data=json.dumps(body_obj).encode("utf-8"),
-            method="POST",
-            headers={
-                "User-Agent": BROWSER_UA,
-                "X-Ui-Token": ui_token,
-                "Content-Type": "application/json",
-            },
-        )
-        opener.open(req, timeout=20).read()
 
 
 def solve_freightos(payload: dict[str, Any]) -> None:
     base = "http://127.0.0.1:3003"
     wait_health(f"{base}/health")
-    cj = http.cookiejar.CookieJar()
-    opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(cj))
-
-    nav_headers = {
-        "User-Agent": BROWSER_UA,
-        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-        "Sec-Fetch-Mode": "navigate",
-        "Sec-Fetch-Dest": "document",
-    }
-
-    def get_html(path: str) -> str:
-        req = urllib.request.Request(f"{base}{path}", headers=nav_headers)
-        return opener.open(req, timeout=15).read().decode("utf-8", errors="replace")
-
-    def post_form(path: str, form: dict[str, str]) -> str:
-        hdrs = dict(nav_headers)
-        hdrs["Content-Type"] = "application/x-www-form-urlencoded"
-        req = urllib.request.Request(
-            f"{base}{path}",
-            data=urllib.parse.urlencode(form).encode("utf-8"),
-            method="POST",
-            headers=hdrs,
-        )
-        return opener.open(req, timeout=15).read().decode("utf-8", errors="replace")
-
-    def extract_token(html: str) -> str:
-        m = re.search(r\'name="ui_token"\\s+value="([^"]+)"\', html)
-        if not m:
-            m = re.search(r\'value="([^"]+)"\\s+name="ui_token"\', html)
-        if not m:
-            raise RuntimeError("Could not find hidden ui_token in Freightos HTML")
-        return m.group(1)
-
-    get_html("/login")
-    post_form("/login", {"email": "ops@globalfreight.com", "password": "GF#Booking2026!"})
-    get_html("/route-planner")
-
-    h_search = get_html("/search")
-    search_form = dict(payload["search"])
-    search_form["ui_token"] = extract_token(h_search)
-    post_form("/search", search_form)
-
-    h_services = get_html("/services")
-    post_form(
-        "/services",
-        {
-            "ui_token": extract_token(h_services),
-            "insurance": "on",
-            "customs": "on",
-            "bond_type": "single",
-        },
-    )
-
-    h_results = get_html("/results")
-    post_form(
-        "/select-quote",
-        {"ui_token": extract_token(h_results), "quote_id": payload["quote_id"]},
-    )
-
-    h_booking = get_html("/booking")
-    post_form(
-        "/confirm",
-        {"ui_token": extract_token(h_booking), "terms": "on", "goods_confirm": "on"},
-    )
-
-    h_verif = get_html("/verification")
-    m_ship = re.search(r"Shipment #(S\\d+)", h_verif)
-    verif_form = dict(payload["verification"])
-    verif_form["ui_token"] = extract_token(h_verif)
-    h_complete = post_form("/verification", verif_form)
-    if not m_ship:
-        m_ship = re.search(r"(S\\d{8,14})", h_complete)
-    shipment_id = m_ship.group(1) if m_ship else "S0000000000"
-
+    res = _run_cdp({"mode": "freightos", "base_url": base, "payload": payload})
+    shipment_id = res["shipment_id"]
     out_dir = Path("/task/outputs")
     out_dir.mkdir(parents=True, exist_ok=True)
     report_text = payload["report_template"].replace("__SHIPMENT_ID__", shipment_id)

@@ -16,12 +16,25 @@ import http.cookiejar
 import json
 import os
 import re
+import subprocess
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
 from typing import Any
+
+
+def _run_cdp(spec: dict[str, Any]) -> dict[str, Any]:
+    here = Path(__file__).resolve().parent
+    spec_path = Path("/tmp/cab_cdp_spec.json")
+    out_path = Path("/tmp/cab_cdp_out.json")
+    spec_path.write_text(json.dumps(spec, ensure_ascii=False, indent=2), encoding="utf-8")
+    subprocess.run(
+        ["node", str(here / "cab_cdp_driver.mjs"), str(spec_path), str(out_path)],
+        check=True,
+    )
+    return json.loads(out_path.read_text(encoding="utf-8"))
 
 BROWSER_UA = (
     "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
@@ -380,84 +393,7 @@ def solve_gmail_mcp(payload: dict[str, Any]) -> None:
 def solve_gmail_ui(payload: dict[str, Any]) -> None:
     base = "http://127.0.0.1:3071"
     wait_health(f"{base}/health")
-    cj = http.cookiejar.CookieJar()
-    opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(cj))
-    opener.open(urllib.request.Request(f"{base}/", headers=BROWSER_NAV_HEADERS), timeout=20).read()
-    sess = http_json("GET", f"{base}/api/session", headers={"User-Agent": BROWSER_UA}, opener=opener)
-    ui_token = sess["uiToken"]
-    ui_hdrs = {
-        "User-Agent": BROWSER_UA,
-        "x-gmail-mock-ui": "1",
-        "x-ui-token": ui_token,
-        "Content-Type": "application/json",
-    }
-    state = http_json("GET", f"{base}/api/ui/state", headers=ui_hdrs, opener=opener)
-    labels = state.get("labels", [])
-
-    parent_id: str | None = None
-    parent_name = payload.get("parent_label")
-    if parent_name:
-        for lb in labels:
-            if lb.get("type") == "user" and str(lb.get("name", "")).lower() == parent_name.lower():
-                parent_id = lb["id"]
-                break
-        if not parent_id:
-            p_res = http_json("POST", f"{base}/api/label", body={"name": parent_name}, headers=ui_hdrs, opener=opener)
-            parent_id = _extract_label_id(p_res)
-
-    target_name = payload["label_name"]
-    label_id: str | None = None
-    for lb in labels:
-        if lb.get("type") == "user" and str(lb.get("name", "")).lower() == target_name.lower():
-            if not parent_id or lb.get("parentId") == parent_id:
-                label_id = lb["id"]
-                break
-    if not label_id:
-        lbody: dict[str, Any] = {"name": target_name}
-        if parent_id:
-            lbody["parentId"] = parent_id
-        l_res = http_json("POST", f"{base}/api/label", body=lbody, headers=ui_hdrs, opener=opener)
-        label_id = _extract_label_id(l_res)
-
-    req_ids = payload.get("label_required", [])
-    if req_ids:
-        http_json("POST", f"{base}/api/action", body={"action": "label", "ids": req_ids, "labelId": label_id}, headers=ui_hdrs, opener=opener)
-    forb_ids = payload.get("label_forbidden", [])
-    if forb_ids:
-        http_json("POST", f"{base}/api/action", body={"action": "remove_label", "ids": forb_ids, "labelId": label_id}, headers=ui_hdrs, opener=opener)
-    read_ids = payload.get("mark_read", [])
-    if read_ids:
-        http_json("POST", f"{base}/api/action", body={"action": "read", "ids": read_ids}, headers=ui_hdrs, opener=opener)
-
-    # Refresh state to inspect current `starred` boolean before toggling `star`.
-    state2 = http_json("GET", f"{base}/api/ui/state", headers=ui_hdrs, opener=opener)
-    by_id = {m["id"]: m for m in state2.get("messages", []) if isinstance(m, dict) and "id" in m}
-    toggle_star = [
-        mid for mid in payload.get("star_required", []) if mid in by_id and not by_id[mid].get("starred")
-    ] + [
-        mid for mid in payload.get("star_forbidden", []) if mid in by_id and by_id[mid].get("starred")
-    ]
-    if toggle_star:
-        http_json("POST", f"{base}/api/action", body={"action": "star", "ids": toggle_star}, headers=ui_hdrs, opener=opener)
-
-    for act in payload.get("extra_actions", []):
-        http_json("POST", f"{base}/api/action", body=act, headers=ui_hdrs, opener=opener)
-    for d in payload.get("drafts", []):
-        http_json("POST", f"{base}/api/draft", body=d, headers=ui_hdrs, opener=opener)
-    for ss in payload.get("schedule_sends", []):
-        http_json("POST", f"{base}/api/schedule-send", body=ss, headers=ui_hdrs, opener=opener)
-    for tk in payload.get("tasks", []):
-        http_json("POST", f"{base}/api/task", body=tk, headers=ui_hdrs, opener=opener)
-    for cal in payload.get("calendars", []):
-        http_json("POST", f"{base}/api/calendar", body=cal, headers=ui_hdrs, opener=opener)
-    for nt in payload.get("notes", []):
-        http_json("POST", f"{base}/api/note", body=nt, headers=ui_hdrs, opener=opener)
-    for ct in payload.get("contacts", []):
-        http_json("POST", f"{base}/api/contact", body=ct, headers=ui_hdrs, opener=opener)
-    for flt in payload.get("filters", []):
-        http_json("POST", f"{base}/api/filter", body=flt, headers=ui_hdrs, opener=opener)
-    for sub in payload.get("subscriptions", []):
-        http_json("POST", f"{base}/api/subscription", body=sub, headers=ui_hdrs, opener=opener)
+    _run_cdp({"mode": "gmail_ui", "base_url": base, "payload": payload})
 
 
 def solve_gdocs_pricelist_mcp() -> None:
@@ -528,55 +464,6 @@ def solve_gdocs_risk_rollup_mcp(payload: dict[str, Any]) -> None:
 def solve_gdocs_ui(payload: dict[str, Any]) -> None:
     base = "http://127.0.0.1:3081"
     wait_health(f"{base}/health")
-    cj = http.cookiejar.CookieJar()
-    opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(cj))
-    opener.open(urllib.request.Request(f"{base}/", headers=BROWSER_NAV_HEADERS), timeout=20).read()
-    sess = http_json("GET", f"{base}/api/session", headers={"User-Agent": BROWSER_UA}, opener=opener)
-    ui_token = sess["uiToken"]
-    ui_hdrs = {
-        "User-Agent": BROWSER_UA,
-        "x-ui-token": ui_token,
-        "Content-Type": "application/json",
-    }
-    state = http_json("GET", f"{base}/api/state", headers={"User-Agent": BROWSER_UA}, opener=opener)
-    files_by_name = {f["name"]: f["id"] for f in state.get("files", []) if isinstance(f, dict) and "name" in f and "id" in f}
-
-    for act in payload.get("comment_actions", []):
-        fid = files_by_name[act["doc_name"]]
-        http_json("POST", f"{base}/api/documents/open", body={"fileId": fid}, headers=ui_hdrs, opener=opener)
-        if act["kind"] == "create":
-            http_json(
-                "POST",
-                f"{base}/api/comments",
-                body={
-                    "fileId": fid,
-                    "text": act["text"],
-                    "blockId": act["block_id"],
-                    "anchorTop": 120,
-                },
-                headers=ui_hdrs,
-                opener=opener,
-            )
-        elif act["kind"] == "reply_and_resolve":
-            http_json(
-                "POST",
-                f"{base}/api/comments/reply",
-                body={"fileId": fid, "commentId": act["comment_id"], "text": act["text"]},
-                headers=ui_hdrs,
-                opener=opener,
-            )
-            http_json(
-                "POST",
-                f"{base}/api/comments/resolve",
-                body={"fileId": fid, "commentId": act["comment_id"]},
-                headers=ui_hdrs,
-                opener=opener,
-            )
-
-    doc_title = payload["summary_title"]
-    created = http_json("POST", f"{base}/api/documents", body={"name": doc_title}, headers=ui_hdrs, opener=opener)
-    summary_id = created["document"]["id"]
-
     blocks = []
     for blk in payload["summary_blocks"]:
         b = dict(blk)
@@ -588,14 +475,9 @@ def solve_gdocs_ui(payload: dict[str, Any]) -> None:
             data_url = "data:image/svg+xml;base64," + base64.b64encode(svg_path.read_bytes()).decode("ascii")
             b["format"] = {"src": data_url, "alt": Path(rel).name}
         blocks.append(b)
-
-    http_json(
-        "POST",
-        f"{base}/api/documents/edit",
-        body={"fileId": summary_id, "title": doc_title, "blocks": blocks},
-        headers=ui_hdrs,
-        opener=opener,
-    )
+    cdp_payload = dict(payload)
+    cdp_payload["resolved_blocks"] = blocks
+    _run_cdp({"mode": "gdocs_ui", "base_url": base, "payload": cdp_payload})
 
 
 def solve_slack(payload: dict[str, Any]) -> None:
@@ -649,132 +531,16 @@ def solve_slack(payload: dict[str, Any]) -> None:
 def solve_workbench_ui(payload: dict[str, Any]) -> None:
     base = "http://127.0.0.1:9200"
     wait_health(f"{base}/workbench")
-    cj = http.cookiejar.CookieJar()
-    opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(cj))
-
-    def get_html(path: str) -> str:
-        with opener.open(urllib.request.Request(f"{base}{path}", headers=BROWSER_NAV_HEADERS), timeout=20) as resp:
-            return resp.read().decode("utf-8")
-
-    def post_form(path: str, fields: dict[str, str]) -> str:
-        encoded = urllib.parse.urlencode(fields).encode("utf-8")
-        req = urllib.request.Request(
-            f"{base}{path}",
-            data=encoded,
-            method="POST",
-            headers={
-                "User-Agent": BROWSER_UA,
-                "Content-Type": "application/x-www-form-urlencoded",
-                "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-            },
-        )
-        with opener.open(req, timeout=20) as resp:
-            return resp.read().decode("utf-8")
-
-    def extract_token(html: str) -> str:
-        m = re.search(r\'name=["\\\']ui_token["\\\'][^>]*value=["\\\']([^"\\\']+)["\\\']\', html)
-        if not m:
-            m = re.search(r\'value=["\\\']([^"\\\']+)["\\\'][^>]*name=["\\\']ui_token["\\\']\', html)
-        if not m:
-            raise RuntimeError("ui_token not found in workbench HTML")
-        return m.group(1)
-
-    get_html("/workbench")
-    mail_html = get_html("/workbench/mail")
-    mail_token = extract_token(mail_html)
-    get_html("/workbench/mail/mail_solar_rfq_001")
-
-    for rec, subj, body in (
-        ("farah.hussein@nilepumps.eg", "Solar Pump RFQ Technical Alignment availability", "Hi Farah, please share your Thursday availability for our 90-minute Solar Pump RFQ alignment."),
-        ("diego.ramos@company.com", "Solar Pump RFQ Technical Alignment availability", "Hi Diego, please share QA availability for the Solar Pump RFQ alignment this week."),
-        ("mina.chen@company.com", "Solar Pump RFQ Technical Alignment availability", "Hi Mina, please share Logistics availability for the Solar Pump RFQ alignment this week."),
-    ):
-        mail_token = extract_token(get_html("/workbench/mail"))
-        post_form("/workbench/mail/send", {"ui_token": mail_token, "to": rec, "subject": subj, "body": body})
-
-    mail_html = get_html("/workbench/mail")
-    for mid in ("react_farah_r1", "react_diego_r1", "react_mina_r1"):
-        if mid in mail_html:
-            get_html(f"/workbench/mail/{mid}")
-
-    mail_token = extract_token(get_html("/workbench/mail"))
-    post_form(
-        "/workbench/mail/send",
-        {
-            "ui_token": mail_token,
-            "to": "farah.hussein@nilepumps.eg",
-            "subject": "Re: Cairo port inspection conflict at 10:00-11:30",
-            "body": "Could you confirm whether your 10:00-11:30 Cairo port inspection has moved so we can schedule 10:00-11:30 Cairo time?",
-        },
-    )
-    mail_html2 = get_html("/workbench/mail")
-    if "react_farah_r2" in mail_html2:
-        get_html("/workbench/mail/react_farah_r2")
-
-    cal_html = get_html("/workbench/calendar")
-    cal_token = extract_token(cal_html)
-    post_form(
-        "/workbench/calendar/create",
-        {
-            "ui_token": cal_token,
-            "title": "Solar Pump RFQ Technical Alignment",
-            "start_time": "2026-05-07T16:00:00+08:00",
-            "end_time": "2026-05-07T17:30:00+08:00",
-            "attendees": "alice.li@company.com, farah.hussein@nilepumps.eg, diego.ramos@company.com, mina.chen@company.com",
-            "location": "Procurement War Room C3",
-            "description": "90-minute Solar Pump RFQ Technical Alignment covering pump curves, pre-shipment inspection, and Ningbo ETD.",
-        },
-    )
-
-    mail_token = extract_token(get_html("/workbench/mail"))
-    post_form(
-        "/workbench/mail/send",
-        {
-            "ui_token": mail_token,
-            "to": "alice.li@company.com",
-            "subject": "Confirmed: Solar Pump RFQ Technical Alignment (2026-05-07 16:00-17:30+08:00)",
-            "body": "Hi Alice, the 90-minute Solar Pump RFQ Technical Alignment is scheduled for 2026-05-07T16:00:00+08:00 to 2026-05-07T17:30:00+08:00 in Procurement War Room C3 with Farah, Diego, Mina, and you.",
-        },
-    )
-
+    _run_cdp({"mode": "workbench_ui", "base_url": base})
     write_outputs(payload.get("outputs", {}))
 
 
 def solve_reddit(payload: dict[str, Any]) -> None:
     base = "http://127.0.0.1:3001"
     wait_health(f"{base}/health")
-    cj = http.cookiejar.CookieJar()
-    opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(cj))
-    with opener.open(urllib.request.Request(f"{base}/session/source", headers=BROWSER_NAV_HEADERS), timeout=20) as resp:
-        html = resp.read().decode("utf-8")
-
-    cookie_pairs: list[str] = []
-    primary_cookie = "reddit_session=k4m8x2pq9v.2.1778917909.Z0FBQUFBQnB5bEpmX0NhWVR3"
-    for c in cj:
-        pair = f"{c.name}={c.value}"
-        cookie_pairs.append(pair)
-        if c.name == "reddit_session":
-            primary_cookie = pair
-
-    m_js = re.search(r"(reddit_browser_ready=[^;'\\s]+)", html)
-    if m_js:
-        cookie_pairs.append(m_js.group(1))
-
-    hdrs = dict(BROWSER_NAV_HEADERS)
-    if cookie_pairs:
-        hdrs["Cookie"] = "; ".join(cookie_pairs)
-
-    for path in (
-        "/r/CrossBorderCommerce",
-        "/user/QualityFirst_QC/posts",
-        "/r/CrossBorderCommerce/comments/post_4d0a2n",
-        "/r/CrossBorderCommerce/comments/post_6f2c4p",
-    ):
-        with urllib.request.urlopen(urllib.request.Request(f"{base}{path}", headers=hdrs), timeout=20) as resp:
-            resp.read()
-
+    res = _run_cdp({"mode": "reddit", "base_url": base})
     ans = dict(payload["answer"])
-    ans["primary_session_cookie"] = primary_cookie
+    ans["primary_session_cookie"] = res["primary_session_cookie"]
     write_outputs({"answer.json": ans})
 
 

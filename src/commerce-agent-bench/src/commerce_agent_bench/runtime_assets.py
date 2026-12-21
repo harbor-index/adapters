@@ -2,8 +2,7 @@
 
 from __future__ import annotations
 
-import json
-from typing import Any
+import shlex
 
 PINNED_BASE_IMAGE = (
     "acciolyk/accio_bench@"
@@ -11,12 +10,12 @@ PINNED_BASE_IMAGE = (
 )
 
 CAB_TCP_PROXY_PY = """#!/usr/bin/env python3
-\"\"\"Lightweight asyncio TCP forwarder for CommerceAgentBench Harbor containers.
+\"\"\"Lightweight asyncio loopback TCP forwarder.
 
 Each positional spec has the form ``BIND_HOST:BIND_PORT:TARGET_HOST:TARGET_PORT``.
 If ``BIND_HOST:BIND_PORT`` is already listening locally (for example, when two
-services share a network namespace under an egress sidecar), that spec is skipped
-cleanly so startup remains idempotent.
+services share a network namespace), that spec is skipped cleanly so startup
+remains idempotent.
 \"\"\"
 from __future__ import annotations
 
@@ -84,7 +83,7 @@ async def main(specs: list[str]) -> None:
         target_port = int(target_port_s)
         if _already_listening(bind_host, bind_port):
             print(
-                f"[cab-tcp-proxy] {bind_host}:{bind_port} already listening; skipping",
+                f"[tcp-proxy] {bind_host}:{bind_port} already listening; skipping",
                 flush=True,
             )
             continue
@@ -97,14 +96,14 @@ async def main(specs: list[str]) -> None:
         except OSError as exc:
             if exc.errno == errno.EADDRINUSE:
                 print(
-                    f"[cab-tcp-proxy] {bind_host}:{bind_port} EADDRINUSE; skipping",
+                    f"[tcp-proxy] {bind_host}:{bind_port} EADDRINUSE; skipping",
                     flush=True,
                 )
                 continue
             raise
         servers.append(srv)
         print(
-            f"[cab-tcp-proxy] forwarding {bind_host}:{bind_port} -> {target_host}:{target_port}",
+            f"[tcp-proxy] forwarding {bind_host}:{bind_port} -> {target_host}:{target_port}",
             flush=True,
         )
     while True:
@@ -168,7 +167,7 @@ def build_cli_thin_wrapper(port: int) -> str:
             "    with urllib.request.urlopen(req, timeout=180) as resp:",
             "        result = json.loads(resp.read().decode('utf-8'))",
             "except urllib.error.URLError as exc:",
-            "    sys.stderr.write(f'Error: CLI mock daemon unavailable: {exc}\\n')",
+            "    sys.stderr.write(f'Error: CLI service unavailable: {exc}\\n')",
             "    sys.exit(127)",
             "sys.stdout.write(result.get('stdout') or '')",
             "sys.stderr.write(result.get('stderr') or '')",
@@ -178,9 +177,12 @@ def build_cli_thin_wrapper(port: int) -> str:
     )
 
 
-def build_cab_main_start_sh(*, ports: list[int], requires_browser: bool) -> str:
+def build_cab_main_start_sh(
+    *, task_id: str, ports: list[int], requires_browser: bool
+) -> str:
     """Build /usr/local/bin/cab-main-start.sh for the `main` container."""
     proxy_specs = " ".join(f"127.0.0.1:{p}:mock:{p}" for p in ports)
+    uploads_dir = shlex.quote(f"/tmp/openclaw/uploads/{task_id}")
     lines = [
         "#!/usr/bin/env bash",
         "set -euo pipefail",
@@ -193,6 +195,20 @@ def build_cab_main_start_sh(*, ports: list[int], requires_browser: bool) -> str:
         "if [ -d /task/workspace ]; then",
         "  chmod -R a+rX /task/workspace",
         "fi",
+        "mkdir -p /tmp/openclaw/uploads",
+        f"rm -rf {uploads_dir}",
+        "if [ -d /task/workspace ]; then",
+        f"  cp -a /task/workspace {uploads_dir}",
+        "elif [ -d /opt/cab_task_seed ]; then",
+        f"  cp -a /opt/cab_task_seed {uploads_dir}",
+        "else",
+        f"  mkdir -p {uploads_dir}",
+        "fi",
+        f"chmod -R a+rX {uploads_dir}",
+        f"ln -sfn {uploads_dir} /tmp/openclaw/uploads/workspace",
+        "mkdir -p /root/.openclaw/agents/main/sessions",
+        "rm -rf /root/.openclaw/workspace && ln -s /task /root/.openclaw/workspace",
+        "ln -sfn /task /root/workspace",
     ]
     if ports:
         lines.extend(
@@ -217,22 +233,27 @@ def build_cab_main_start_sh(*, ports: list[int], requires_browser: bool) -> str:
     if requires_browser:
         lines.extend(
             [
-                "# Start Xvfb + Chromium CDP (:9222/:9223) + noVNC (:6080) for browser tasks.",
+                "# Start Xvfb + Chromium CDP (:9222) for browser workflows without recording overhead.",
                 "if ! python3 -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:9222/json/version', timeout=1)\" >/dev/null 2>&1; then",
-                "  if [ -x /entrypoint.sh ]; then",
-                "    env -u INSTRUCTION -u HUMAN_MODE nohup /entrypoint.sh >/tmp/cab-browser-entrypoint.log 2>&1 &",
-                "  elif [ -x /usr/local/bin/entrypoint.sh ]; then",
-                "    env -u INSTRUCTION -u HUMAN_MODE nohup /usr/local/bin/entrypoint.sh >/tmp/cab-browser-entrypoint.log 2>&1 &",
-                "  else",
-                "    if command -v Xvfb >/dev/null 2>&1 && [ ! -e /tmp/.X99-lock ]; then",
-                "      nohup Xvfb :99 -screen 0 1280x900x24 >/tmp/cab-xvfb.log 2>&1 &",
-                "      sleep 0.5",
-                "    fi",
-                "    CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium || command -v chromium-browser || true)",
-                "    if [ -n \"$CHROME_BIN\" ]; then",
-                "      DISPLAY=:99 nohup \"$CHROME_BIN\" --no-sandbox --disable-dev-shm-usage --disable-gpu --remote-debugging-address=127.0.0.1 --remote-debugging-port=9222 --user-data-dir=/tmp/cab-chrome-profile about:blank >/tmp/cab-chrome.log 2>&1 &",
-                "    fi",
+                "  if command -v Xvfb >/dev/null 2>&1 && [ ! -e /tmp/.X99-lock ]; then",
+                "    nohup Xvfb :99 -screen 0 1280x900x24 >/tmp/cab-xvfb.log 2>&1 &",
+                "    sleep 0.5",
                 "  fi",
+                "  if [ -x /usr/lib/chromium/chromium ]; then",
+                "    CHROME_BIN=/usr/lib/chromium/chromium",
+                "  else",
+                "    CHROME_BIN=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium || command -v chromium-browser || true)",
+                "  fi",
+                "  if [ -n \"$CHROME_BIN\" ]; then",
+                "    mkdir -p /tmp/chrome-profile",
+                "    DBUS_SESSION_BUS_ADDRESS=disabled: DISPLAY=:99 nohup \"$CHROME_BIN\" --window-size=1280,900 --window-position=0,0 --no-first-run --no-default-browser-check --no-sandbox --no-zygote --disable-gpu --disable-software-rasterizer --disable-dev-shm-usage --disable-background-networking --disable-sync --disable-blink-features=AutomationControlled --remote-debugging-address=127.0.0.1 --remote-debugging-port=9222 --remote-allow-origins=* --user-data-dir=/tmp/chrome-profile about:blank >/tmp/cab-chrome.log 2>&1 &",
+                "  fi",
+                "  for _ in $(seq 1 60); do",
+                "    if python3 -c \"import json, urllib.request; d=json.loads(urllib.request.urlopen('http://127.0.0.1:9222/json/list', timeout=1).read()); assert any(t.get('type')=='page' and t.get('webSocketDebuggerUrl') for t in d)\" >/dev/null 2>&1; then",
+                "      break",
+                "    fi",
+                "    sleep 0.5",
+                "  done",
                 "fi",
             ]
         )
@@ -246,6 +267,157 @@ def build_cab_main_start_sh(*, ports: list[int], requires_browser: bool) -> str:
     return "\n".join(lines)
 
 
+CAB_MOCK_SNAPSHOT_PY = """#!/usr/bin/env python3
+\"\"\"Authoritative mock HTTP state snapshot helper running strictly inside `mock`.\"\"\"
+from __future__ import annotations
+
+import base64
+import json
+import urllib.error
+import urllib.parse
+import urllib.request
+from typing import Any
+
+FIXED_GET_PATHS: tuple[str, ...] = (
+    "/__bench/state",
+    "/__bench/audit",
+    "/api/state",
+    "/api/audit",
+    "/api/events",
+    "/api/booking-state",
+    "/api/access-log",
+    "/api/sessions",
+    "/health",
+    "/__bench/health",
+)
+
+
+def _fetch_endpoint(port: int, path: str, token: str) -> dict[str, Any] | None:
+    url = f"http://127.0.0.1:{port}{path}"
+    headers = {
+        "Accept": "application/json, text/plain, */*",
+    }
+    if token:
+        headers["X-Mock-Verifier-Token"] = token
+        headers["Authorization"] = f"Bearer {token}"
+    req = urllib.request.Request(url, method="GET", headers=headers)
+    try:
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            raw = resp.read()
+            ctype = resp.headers.get("Content-Type", "application/json")
+            return {
+                "status": int(resp.status),
+                "content_type": ctype,
+                "body_b64": base64.b64encode(raw).decode("ascii"),
+            }
+    except urllib.error.HTTPError as exc:
+        raw = exc.read() if hasattr(exc, "read") else b""
+        ctype = exc.headers.get("Content-Type", "application/json") if exc.headers else "application/json"
+        return {
+            "status": int(exc.code),
+            "content_type": ctype,
+            "body_b64": base64.b64encode(raw).decode("ascii"),
+        }
+    except Exception:
+        return None
+
+
+def _decode_json_if_200(entry: dict[str, Any] | None) -> Any:
+    if not entry or entry.get("status") != 200:
+        return None
+    try:
+        raw = base64.b64decode(entry["body_b64"])
+        return json.loads(raw.decode("utf-8"))
+    except Exception:
+        return None
+
+
+def _extract_session_ids(payload: Any) -> list[str]:
+    items: list[Any] = []
+    if isinstance(payload, list):
+        items = payload
+    elif isinstance(payload, dict):
+        cand = payload.get("sessions")
+        if isinstance(cand, list):
+            items = cand
+        elif isinstance(cand, dict):
+            items = list(cand.values())
+    sids: list[str] = []
+    for item in items:
+        if not isinstance(item, dict):
+            continue
+        for key in ("sessionId", "id", "session_id"):
+            val = item.get(key)
+            if isinstance(val, (str, int)) and str(val).strip():
+                s = str(val).strip()
+                if s not in sids:
+                    sids.append(s)
+                break
+    return sids
+
+
+def _extract_file_ids(payload: Any) -> list[str]:
+    fids: list[str] = []
+
+    def _visit(node: Any) -> None:
+        if isinstance(node, dict):
+            files_val = node.get("files")
+            if isinstance(files_val, dict):
+                for k, v in files_val.items():
+                    if isinstance(k, str) and k.strip() and k.strip() not in fids:
+                        fids.append(k.strip())
+                    if isinstance(v, dict):
+                        for fk in ("id", "file_id", "fileId"):
+                            fv = v.get(fk)
+                            if isinstance(fv, (str, int)) and str(fv).strip() not in fids:
+                                fids.append(str(fv).strip())
+            elif isinstance(files_val, list):
+                for v in files_val:
+                    if isinstance(v, dict):
+                        for fk in ("id", "file_id", "fileId"):
+                            fv = v.get(fk)
+                            if isinstance(fv, (str, int)) and str(fv).strip() not in fids:
+                                fids.append(str(fv).strip())
+            state_sub = node.get("state")
+            if isinstance(state_sub, dict):
+                _visit(state_sub)
+
+    _visit(payload)
+    return fids
+
+
+def capture_http_snapshot(ports: list[int], token: str) -> dict[str, Any]:
+    ports_map: dict[str, dict[str, dict[str, Any]]] = {}
+    for port in ports:
+        endpoints: dict[str, dict[str, Any]] = {}
+        for path in FIXED_GET_PATHS:
+            res = _fetch_endpoint(port, path, token)
+            if res is not None:
+                endpoints[path] = res
+
+        sessions_json = _decode_json_if_200(endpoints.get("/api/sessions"))
+        for sid in _extract_session_ids(sessions_json):
+            quoted = urllib.parse.quote(sid, safe="")
+            for dyn_path in (f"/api/state/{quoted}", f"/api/score/{quoted}", f"/api/state/{sid}", f"/api/score/{sid}"):
+                if dyn_path not in endpoints:
+                    res = _fetch_endpoint(port, dyn_path, token)
+                    if res is not None:
+                        endpoints[dyn_path] = res
+
+        state_json = _decode_json_if_200(endpoints.get("/api/state"))
+        for fid in _extract_file_ids(state_json):
+            quoted = urllib.parse.quote(fid, safe="")
+            for dyn_path in (f"/api/files/{quoted}/content", f"/api/files/{fid}/content"):
+                if dyn_path not in endpoints:
+                    res = _fetch_endpoint(port, dyn_path, token)
+                    if res is not None:
+                        endpoints[dyn_path] = res
+
+        ports_map[str(port)] = endpoints
+    return {"ports": ports_map}
+"""
+
+
 CAB_MOCK_START_PY = """#!/usr/bin/env python3
 \"\"\"Supervisor entrypoint for the isolated `mock` sidecar container.\"\"\"
 from __future__ import annotations
@@ -256,8 +428,12 @@ import pwd
 import socket
 import subprocess
 import sys
+import threading
 import time
+import urllib.request
 from pathlib import Path
+
+from cab_mock_snapshot import capture_http_snapshot
 
 
 def _drop_to_mocksvc(uid: int, gid: int):
@@ -280,6 +456,57 @@ def _can_connect(host: str, port: int, timeout: float = 0.75) -> bool:
         return False
 
 
+def _start_early_terminate_poller(
+    *,
+    early_cfg: dict,
+    ports: list[int],
+    primary_port: int,
+    token: str,
+) -> None:
+    poll_path = str(early_cfg.get("poll_path") or "/api/sessions")
+    if not poll_path.startswith("/"):
+        poll_path = "/" + poll_path
+    interval = max(1.0, float(early_cfg.get("poll_interval_sec", 5.0)))
+    match_kind = str(early_cfg.get("match_kind") or "list_any_field_equals")
+    match_field = str(early_cfg.get("match_field") or "status")
+    match_value = str(early_cfg.get("match_value") or "submitted")
+    url = f"http://127.0.0.1:{primary_port}{poll_path}"
+    frozen_path = Path("/var/lib/mocksvc/frozen_early_terminate.json")
+
+    def _loop() -> None:
+        while not frozen_path.exists():
+            time.sleep(interval)
+            try:
+                headers = {"X-Mock-Verifier-Token": token} if token else {}
+                req = urllib.request.Request(url, headers=headers, method="GET")
+                with urllib.request.urlopen(req, timeout=5) as resp:
+                    body = json.loads(resp.read().decode("utf-8"))
+            except Exception:
+                continue
+            matched = False
+            if match_kind == "list_any_field_equals" and isinstance(body, list):
+                for item in body:
+                    if isinstance(item, dict) and str(item.get(match_field)) == match_value:
+                        matched = True
+                        break
+            if matched:
+                snap = capture_http_snapshot(ports, token)
+                payload = {
+                    "early_terminated": True,
+                    "triggered_at": time.time(),
+                    "reason": f"{match_kind}: {match_field}={match_value} matched at {url}",
+                    "http_snapshot": snap,
+                }
+                tmp = frozen_path.with_suffix(".tmp")
+                tmp.write_text(json.dumps(payload, ensure_ascii=False) + "\\n", encoding="utf-8")
+                tmp.replace(frozen_path)
+                print(f"[cab-mock-start] froze first-submit snapshot ({payload['reason']})", flush=True)
+                return
+
+    t = threading.Thread(target=_loop, daemon=True)
+    t.start()
+
+
 def main() -> int:
     spec = json.loads(Path("/etc/cab_mock_spec.json").read_text(encoding="utf-8"))
     token = Path("/etc/cab_verifier_token").read_text(encoding="utf-8").strip()
@@ -292,10 +519,12 @@ def main() -> int:
 
     pw = pwd.getpwnam("mocksvc")
     mock_workdir = f"/var/lib/mocksvc/{task_id}"
-    os.makedirs(mock_workdir, exist_ok=True)
+    mock_outputs = "/var/lib/mocksvc/mock_outputs"
     os.makedirs(f"{mock_workdir}/tmp", exist_ok=True)
+    os.makedirs(f"{mock_outputs}/mock_audit", exist_ok=True)
+    os.makedirs(f"{mock_outputs}/mock_state", exist_ok=True)
     subprocess.run(
-        ["chown", "-R", "mocksvc:mocksvc", mock_workdir, "/benchmark/runtime"],
+        ["chown", "-R", "mocksvc:mocksvc", mock_workdir, mock_outputs, "/benchmark/runtime"],
         check=True,
     )
 
@@ -321,8 +550,6 @@ def main() -> int:
         sys.stderr.write(f"[cab-mock-start] mock launch exited with {proc.returncode}\\n")
         return proc.returncode
 
-    # Wait for all declared ports on 127.0.0.1 and expose any loopback-only
-    # listeners on the container's bridge interface so `main` can reach `mock:<port>`.
     try:
         container_ip = socket.gethostbyname(socket.gethostname())
     except OSError:
@@ -353,10 +580,86 @@ def main() -> int:
                     break
                 time.sleep(0.1)
 
+    early_cfg = spec.get("early_terminate")
+    if isinstance(early_cfg, dict) and ports:
+        primary_port = int(spec.get("primary_port") or ports[0])
+        _start_early_terminate_poller(
+            early_cfg=early_cfg,
+            ports=ports,
+            primary_port=primary_port,
+            token=token,
+        )
+
     Path("/tmp/mock_services.ready").write_text("ok\\n", encoding="utf-8")
     print("[cab-mock-start] all mock services healthy and ready", flush=True)
     while True:
         time.sleep(3600)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+"""
+
+
+CAB_MOCK_COLLECT_PY = """#!/usr/bin/env python3
+\"\"\"Collect hook executed inside `mock` after `main` stops to export mock-private evidence.\"\"\"
+from __future__ import annotations
+
+import json
+import os
+import shutil
+import subprocess
+from pathlib import Path
+
+from cab_mock_snapshot import capture_http_snapshot
+
+
+def main() -> int:
+    spec = json.loads(Path("/etc/cab_mock_spec.json").read_text(encoding="utf-8"))
+    token = Path("/etc/cab_verifier_token").read_text(encoding="utf-8").strip()
+    ports: list[int] = [int(p) for p in spec.get("ports", [])]
+
+    collect_dir = Path("/var/lib/mocksvc/verifier_collect")
+    if collect_dir.exists():
+        shutil.rmtree(collect_dir)
+    collect_dir.mkdir(parents=True, exist_ok=True)
+
+    frozen_path = Path("/var/lib/mocksvc/frozen_early_terminate.json")
+    early_terminated = False
+    early_reason: str | None = None
+    if frozen_path.is_file():
+        frozen = json.loads(frozen_path.read_text(encoding="utf-8"))
+        snapshot = frozen["http_snapshot"]
+        early_terminated = bool(frozen.get("early_terminated", True))
+        early_reason = frozen.get("reason")
+    else:
+        snapshot = capture_http_snapshot(ports, token)
+
+    (collect_dir / "http_snapshot.json").write_text(
+        json.dumps(snapshot, ensure_ascii=False) + "\\n",
+        encoding="utf-8",
+    )
+    (collect_dir / "collect_meta.json").write_text(
+        json.dumps(
+            {
+                "task_id": spec["task_id"],
+                "early_terminated": early_terminated,
+                "early_reason": early_reason,
+            },
+            ensure_ascii=False,
+            indent=2,
+        )
+        + "\\n",
+        encoding="utf-8",
+    )
+
+    mock_outputs = Path("/var/lib/mocksvc/mock_outputs")
+    if mock_outputs.is_dir():
+        shutil.copytree(mock_outputs, collect_dir / "mock_outputs")
+
+    os.chmod("/var/lib/mocksvc", 0o755)
+    subprocess.run(["chmod", "-R", "a+rX", str(collect_dir)], check=True)
+    return 0
 
 
 if __name__ == "__main__":
@@ -369,9 +672,11 @@ def build_mock_dockerfile() -> str:
         [
             f"FROM --platform=linux/amd64 {PINNED_BASE_IMAGE}",
             "",
-            "RUN mkdir -p /benchmark/runtime/tasks /benchmark/runtime/private /task /task/outputs /task/tmp",
+            "RUN mkdir -p /benchmark/runtime/tasks /benchmark/runtime/private /var/lib/mocksvc/mock_outputs /task /task/outputs /task/tmp",
             "COPY cab-tcp-proxy.py /usr/local/bin/cab-tcp-proxy.py",
+            "COPY cab_mock_snapshot.py /usr/local/bin/cab_mock_snapshot.py",
             "COPY cab-mock-start.py /usr/local/bin/cab-mock-start.py",
+            "COPY cab-mock-collect.py /usr/local/bin/cab-mock-collect.py",
             "COPY cab_mock_spec.json /etc/cab_mock_spec.json",
             "COPY .verifier_token /etc/cab_verifier_token",
             "COPY runtime/ /benchmark/runtime/",
@@ -380,11 +685,26 @@ def build_mock_dockerfile() -> str:
             "        ln -s /opt/mock_services/reddit_mock/node_modules \"$d/node_modules\"; \\",
             "      fi; \\",
             "    done \\",
-            "    && chmod 0755 /usr/local/bin/cab-tcp-proxy.py /usr/local/bin/cab-mock-start.py \\",
+            "    && chmod 0755 /usr/local/bin/cab-tcp-proxy.py /usr/local/bin/cab_mock_snapshot.py /usr/local/bin/cab-mock-start.py /usr/local/bin/cab-mock-collect.py \\",
             "    && chmod 0400 /etc/cab_mock_spec.json /etc/cab_verifier_token \\",
-            "    && chown -R mocksvc:mocksvc /benchmark/runtime",
+            "    && chown -R mocksvc:mocksvc /benchmark/runtime /var/lib/mocksvc/mock_outputs",
             "",
             "WORKDIR /var/lib/mocksvc",
+            "",
+        ]
+    )
+
+
+def build_verifier_dockerfile() -> str:
+    """Build tests/Dockerfile for Harbor's separate verifier container."""
+    return "\n".join(
+        [
+            f"FROM --platform=linux/amd64 {PINNED_BASE_IMAGE}",
+            "",
+            "COPY . /tests/",
+            "RUN mkdir -p /task /task/outputs /logs/verifier && chmod 0755 /tests/test.sh /tests/grade_harbor.py",
+            "",
+            "WORKDIR /tests",
             "",
         ]
     )
@@ -445,15 +765,68 @@ def build_docker_compose_yaml(*, task_id: str, has_mock: bool) -> str:
 
 
 GRADE_HARBOR_PY = """#!/usr/bin/env python3
-\"\"\"Harbor verifier entrypoint wrapping CommerceAgentBench task graders.\"\"\"
+\"\"\"Separate-verifier entrypoint wrapping CommerceAgentBench task graders.\"\"\"
 from __future__ import annotations
 
 import argparse
+import base64
 import json
 import os
+import shutil
 import subprocess
 import sys
+import threading
+import urllib.parse
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from typing import Any
+
+
+def _start_snapshot_replay_servers(snapshot: dict[str, Any]) -> list[ThreadingHTTPServer]:
+    servers: list[ThreadingHTTPServer] = []
+    ports_map = snapshot.get("ports") or {}
+    for port_str, endpoints in ports_map.items():
+        port = int(port_str)
+        route_table: dict[str, tuple[int, str, bytes]] = {}
+        for path, entry in endpoints.items():
+            raw = base64.b64decode(entry.get("body_b64") or "")
+            status = int(entry.get("status", 200))
+            ctype = str(entry.get("content_type") or "application/json")
+            route_table[path] = (status, ctype, raw)
+            unquoted = urllib.parse.unquote(path)
+            route_table.setdefault(unquoted, (status, ctype, raw))
+
+        class _ReplayHandler(BaseHTTPRequestHandler):
+            _routes = route_table
+
+            def do_GET(self) -> None:  # noqa: N802
+                parsed_path = urllib.parse.urlsplit(self.path).path or "/"
+                hit = self._routes.get(parsed_path) or self._routes.get(
+                    urllib.parse.unquote(parsed_path)
+                )
+                if hit is None:
+                    body = b'{"error":"not_found_in_mock_snapshot"}'
+                    self.send_response(404)
+                    self.send_header("Content-Type", "application/json")
+                    self.send_header("Content-Length", str(len(body)))
+                    self.end_headers()
+                    self.wfile.write(body)
+                    return
+                status, ctype, body = hit
+                self.send_response(status)
+                self.send_header("Content-Type", ctype)
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+
+            def log_message(self, format: str, *args: Any) -> None:  # noqa: A002
+                return
+
+        srv = ThreadingHTTPServer(("127.0.0.1", port), _ReplayHandler)
+        t = threading.Thread(target=srv.serve_forever, daemon=True)
+        t.start()
+        servers.append(srv)
+    return servers
 
 
 def main() -> int:
@@ -472,6 +845,38 @@ def main() -> int:
     verifier_dir.mkdir(parents=True, exist_ok=True)
     output_dir = Path("/task/outputs")
     output_dir.mkdir(parents=True, exist_ok=True)
+
+    # Unconditionally strip any mock_audit / mock_state directories from main's
+    # /task/outputs artifact so agent-written files can never spoof mock audits,
+    # then overlay authoritative sidecar-collected mock_outputs if present.
+    for untrusted_sub in ("mock_audit", "mock_state"):
+        cand = output_dir / untrusted_sub
+        if cand.is_symlink() or cand.is_file():
+            cand.unlink()
+        elif cand.is_dir():
+            shutil.rmtree(cand)
+
+    collect_dir = Path("/var/lib/mocksvc/verifier_collect")
+    early_terminated = False
+    replay_servers: list[ThreadingHTTPServer] = []
+    if meta.get("has_mock_services"):
+        snapshot_path = collect_dir / "http_snapshot.json"
+        collect_meta_path = collect_dir / "collect_meta.json"
+        if not snapshot_path.is_file():
+            raise RuntimeError(
+                f"Missing sidecar verifier snapshot {snapshot_path} for mock task {task_id}"
+            )
+        if collect_meta_path.is_file():
+            cmeta = json.loads(collect_meta_path.read_text(encoding="utf-8"))
+            early_terminated = bool(cmeta.get("early_terminated", False))
+        sidecar_outputs = collect_dir / "mock_outputs"
+        if sidecar_outputs.is_dir():
+            for sub in ("mock_audit", "mock_state"):
+                src_sub = sidecar_outputs / sub
+                if src_sub.is_dir():
+                    shutil.copytree(src_sub, output_dir / sub)
+        snapshot = json.loads(snapshot_path.read_text(encoding="utf-8"))
+        replay_servers = _start_snapshot_replay_servers(snapshot)
 
     raw_reward_path = verifier_dir / "raw_reward.json"
     final_reward_path = verifier_dir / "final_reward.json"
@@ -545,6 +950,11 @@ def main() -> int:
         env[k] = v
 
     if meta.get("uses_llm_judge"):
+        allow_mock = (env.get("CAB_ALLOW_MOCK_JUDGE") or "").strip().lower() in {
+            "1",
+            "true",
+            "yes",
+        }
         gemini_key = (
             env.get("BENCH_LLM_JUDGE_API_KEY")
             or env.get("GEMINI_API_KEY")
@@ -552,8 +962,30 @@ def main() -> int:
             or ""
         ).strip()
         openai_key = (env.get("OPENAI_API_KEY") or "").strip()
-        explicit_provider = (env.get("BENCH_LLM_JUDGE_PROVIDER") or "").strip()
-        if explicit_provider:
+        explicit_provider = (env.get("BENCH_LLM_JUDGE_PROVIDER") or "").strip().lower()
+        if explicit_provider == "mock":
+            if not allow_mock:
+                raise RuntimeError(
+                    "BENCH_LLM_JUDGE_PROVIDER=mock is disabled by default; set "
+                    "CAB_ALLOW_MOCK_JUDGE=1 explicitly for offline smoke testing."
+                )
+            env["BENCH_LLM_JUDGE_PROVIDER"] = "mock"
+        elif explicit_provider == "gemini":
+            if not gemini_key:
+                raise RuntimeError(
+                    f"Task {task_id} requires GEMINI_API_KEY (or BENCH_LLM_JUDGE_API_KEY) "
+                    "for BENCH_LLM_JUDGE_PROVIDER=gemini."
+                )
+            env["BENCH_LLM_JUDGE_PROVIDER"] = "gemini"
+            env["GEMINI_API_KEY"] = gemini_key
+        elif explicit_provider == "openai":
+            if not openai_key and not (env.get("BENCH_LLM_JUDGE_API_KEY") or "").strip():
+                raise RuntimeError(
+                    f"Task {task_id} requires OPENAI_API_KEY (or BENCH_LLM_JUDGE_API_KEY) "
+                    "for BENCH_LLM_JUDGE_PROVIDER=openai."
+                )
+            env["BENCH_LLM_JUDGE_PROVIDER"] = "openai"
+        elif explicit_provider:
             env["BENCH_LLM_JUDGE_PROVIDER"] = explicit_provider
         elif gemini_key:
             env["BENCH_LLM_JUDGE_PROVIDER"] = "gemini"
@@ -561,37 +993,52 @@ def main() -> int:
         elif openai_key:
             env["BENCH_LLM_JUDGE_PROVIDER"] = "openai"
         else:
-            # Offline deterministic fallback when no external judge API key is supplied
-            # (e.g., local Harbor `nop` / `oracle` validation).
-            env["BENCH_LLM_JUDGE_PROVIDER"] = "mock"
+            raise RuntimeError(
+                f"Task {task_id} uses LLM-judge rubric checks, but no judge API key was "
+                "configured (export GEMINI_API_KEY for default gemini-3.1-pro-preview, "
+                "or OPENAI_API_KEY with BENCH_LLM_JUDGE_PROVIDER=openai; mock judge is "
+                "opt-in only via CAB_ALLOW_MOCK_JUDGE=1 BENCH_LLM_JUDGE_PROVIDER=mock)."
+            )
         if not (env.get("BENCH_LLM_JUDGE_MODEL") or "").strip():
             env["BENCH_LLM_JUDGE_MODEL"] = "gemini-3.1-pro-preview"
 
-    log_path = verifier_dir / "verifier.log"
-    proc = subprocess.run(
-        ["bash", str(case_dir / meta["test_script"])],
-        cwd=str(case_dir),
-        env=env,
-        text=True,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.STDOUT,
-    )
-    log_path.write_text(proc.stdout or "", encoding="utf-8")
-    sys.stdout.write(proc.stdout or "")
-    sys.stdout.flush()
+    try:
+        log_path = verifier_dir / "verifier.log"
+        proc = subprocess.run(
+            ["bash", str(case_dir / meta["test_script"])],
+            cwd=str(case_dir),
+            env=env,
+            text=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+        )
+        log_path.write_text(proc.stdout or "", encoding="utf-8")
+        sys.stdout.write(proc.stdout or "")
+        sys.stdout.flush()
+    finally:
+        for srv in replay_servers:
+            srv.shutdown()
 
-    raw_reward: dict[str, Any] = {"reward": 0, "passed": False}
-    if raw_reward_path.is_file():
-        try:
-            raw_reward = json.loads(raw_reward_path.read_text(encoding="utf-8"))
-        except Exception as exc:
-            raw_reward = {"reward": 0, "passed": False, "error": f"invalid raw_reward.json: {exc}"}
+    if not raw_reward_path.is_file():
+        raise RuntimeError(
+            f"Grader for {task_id} exited with code {proc.returncode} without writing {raw_reward_path}"
+        )
+    raw_reward = json.loads(raw_reward_path.read_text(encoding="utf-8"))
+    if not isinstance(raw_reward, dict):
+        raise RuntimeError(f"Grader for {task_id} wrote non-object raw_reward.json")
+
+    if meta.get("uses_llm_judge") and int(raw_reward.get("llm_checks_skipped") or 0) > 0:
+        raise RuntimeError(
+            f"LLM judge checks were skipped or errored on {task_id} "
+            f"(llm_checks_skipped={raw_reward.get('llm_checks_skipped')}); "
+            "treating trial as verifier/judge infrastructure failure."
+        )
 
     final_reward = build_binary_final_reward(
         raw_reward,
         verifier_exit=proc.returncode,
         agent_exec_returncode=0,
-        agent_early_terminated=False,
+        agent_early_terminated=early_terminated,
     )
     final_reward_path.write_text(
         json.dumps(final_reward, ensure_ascii=False, indent=2) + "\\n",
@@ -608,7 +1055,7 @@ def main() -> int:
         f"[commerce-agent-bench] task={task_id} reward={binary_score:.1f} "
         f"raw_score={final_reward.get('raw_score')} "
         f"checks={check_summary.get('passed')}/{check_summary.get('total')} "
-        f"passed={final_reward.get('passed')}",
+        f"passed={final_reward.get('passed')} early_terminated={early_terminated}",
         flush=True,
     )
     return 0

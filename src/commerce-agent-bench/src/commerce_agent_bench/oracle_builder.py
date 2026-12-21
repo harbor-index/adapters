@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from .cab_cdp import CAB_CDP_DRIVER_MJS
 from .oracle_shard1 import write_shard1_solution
 from .oracle_shard2 import write_shard2_solution
 from .oracle_shard3 import write_shard3_solution
@@ -34,6 +35,10 @@ def write_oracle_solution(
     )
     if not handled:
         raise ValueError(f"No Oracle solution registered for task_id={tid!r}")
+    if task.requires_browser:
+        cdp_path = solution_dir / "cab_cdp_driver.mjs"
+        cdp_path.write_text(CAB_CDP_DRIVER_MJS, encoding="utf-8")
+        os.chmod(cdp_path, 0o755)
     solve_py = solution_dir / "oracle_solve.py"
     if solve_py.is_file():
         os.chmod(solve_py, 0o755)

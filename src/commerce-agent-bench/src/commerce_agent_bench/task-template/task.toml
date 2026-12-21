@@ -20,8 +20,6 @@ authors = [
 keywords = {keywords}
 
 [metadata]
-author_name = "Yukun Lian et al. (Accio, Alibaba International)"
-author_email = "lianyukun.lyk@alibaba-inc.com"
 difficulty = "{difficulty}"
 category = "{category}"
 tags = {tags}
@@ -33,6 +31,7 @@ requires_browser = {requires_browser}
 requires_vision = {requires_vision}
 requires_network = {requires_network}
 has_mock_services = {has_mock_services}
+early_terminate_on_submit = {early_terminate_on_submit}
 uses_llm_judge = {uses_llm_judge}
 upstream_repo = "https://github.com/Accio-org/CommerceAgentBench"
 upstream_commit = "{upstream_commit}"
@@ -41,15 +40,19 @@ data_license = "CC-BY-4.0"
 
 [verifier]
 timeout_sec = {verifier_timeout_sec}
-network_mode = "public"
-{verifier_env_block}
+environment_mode = "separate"
+network_mode = "{verifier_network_mode}"
+{verifier_extra_block}
 
 [agent]
 timeout_sec = {agent_timeout_sec}
-network_mode = "public"
+network_mode = "{agent_network_mode}"
+{agent_allowed_hosts_line}
 
 [environment]
 build_timeout_sec = 900.0
 cpus = 2
 memory_mb = 4096
 storage_mb = 10240
+
+{artifacts_block}

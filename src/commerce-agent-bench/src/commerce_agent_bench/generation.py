@@ -18,6 +18,8 @@ from filelock import FileLock
 
 from .oracle_builder import write_oracle_solution
 from .runtime_assets import (
+    CAB_MOCK_COLLECT_PY,
+    CAB_MOCK_SNAPSHOT_PY,
     CAB_MOCK_START_PY,
     CAB_TCP_PROXY_PY,
     GRADE_HARBOR_PY,
@@ -25,6 +27,7 @@ from .runtime_assets import (
     build_cli_thin_wrapper,
     build_docker_compose_yaml,
     build_mock_dockerfile,
+    build_verifier_dockerfile,
 )
 
 UPSTREAM_REPO_URL = "https://github.com/Accio-org/CommerceAgentBench.git"
@@ -233,6 +236,7 @@ class ParsedTask:
     runtime_mocks: tuple[ParsedMock, ...]
     ports: tuple[int, ...]
     uses_llm_judge: bool
+    early_terminate: dict[str, Any] | None = None
 
 
 def ensure_upstream_checkout(
@@ -407,6 +411,8 @@ def discover_tasks(repo_dir: Path, split: str = "full") -> list[ParsedTask]:
 
         raw_diff = str(task_tbl.get("difficulty") or "medium").lower()
         difficulty = raw_diff if raw_diff in {"easy", "medium", "hard"} else "medium"
+        early_raw = env_tbl.get("early_terminate")
+        early_terminate = dict(early_raw) if isinstance(early_raw, dict) else None
 
         by_id[task_id] = ParsedTask(
             task_id=task_id,
@@ -418,7 +424,7 @@ def discover_tasks(repo_dir: Path, split: str = "full") -> list[ParsedTask]:
             language=str(task_tbl.get("language") or "zh-CN"),
             difficulty=difficulty,
             agent_timeout_sec=float(agent_tbl.get("timeout_sec", 900)),
-            verifier_timeout_sec=max(120.0, float(verifier_tbl.get("timeout_sec", 120))),
+            verifier_timeout_sec=float(verifier_tbl.get("timeout_sec", 120)),
             entrypoint=str(task_tbl.get("entrypoint") or "task.md"),
             test_script=str(task_tbl.get("test") or "grader/run.sh"),
             rubric=str(task_tbl.get("rubric") or "rubric.json"),
@@ -430,6 +436,7 @@ def discover_tasks(repo_dir: Path, split: str = "full") -> list[ParsedTask]:
             runtime_mocks=runtime_mocks,
             ports=tuple(sorted(ports)),
             uses_llm_judge=uses_llm_judge,
+            early_terminate=early_terminate,
         )
 
     ordered_ids = json.loads(collection_path.read_text(encoding="utf-8"))["task_ids"]
@@ -665,7 +672,20 @@ def _patch_mock_llm_judge(src_text: str) -> str:
         }"""
     if old not in src_text:
         raise RuntimeError("Unexpected bench_core/llm_judge.py structure while patching mock provider")
-    return src_text.replace(old, new, 1)
+    patched = src_text.replace(old, new, 1)
+    old_ep = """    endpoint = (
+        f"{base_url}/models/{model}:generateContent"
+        if base_url.endswith("/v1beta")
+        else f"{base_url}/v1beta/models/{model}:generateContent"
+    )"""
+    new_ep = """    endpoint = (
+        f"{base_url}/models/{model}:generateContent"
+        if base_url.endswith(("/v1beta", "/v1", "/v1beta1", "/publishers/google"))
+        else f"{base_url}/v1beta/models/{model}:generateContent"
+    )"""
+    if old_ep in patched:
+        patched = patched.replace(old_ep, new_ep, 1)
+    return patched
 
 
 def _toml_str(val: str) -> str:
@@ -711,9 +731,10 @@ def generate_single_task(
     if task.uses_llm_judge:
         tags.append("llm-judge")
 
-    verifier_env_block = ""
+    verifier_extra_parts: list[str] = []
     if task.uses_llm_judge:
-        verifier_env_block = "\n".join(
+        verifier_network_mode = "public"
+        verifier_extra_parts.extend(
             [
                 "",
                 "[verifier.env]",
@@ -727,6 +748,63 @@ def generate_single_task(
                 'BENCH_LLM_JUDGE_MODEL = "${BENCH_LLM_JUDGE_MODEL:-gemini-3.1-pro-preview}"',
                 'BENCH_LLM_JUDGE_BASE_URL = "${BENCH_LLM_JUDGE_BASE_URL:-}"',
                 'BENCH_LLM_JUDGE_TIMEOUT = "${BENCH_LLM_JUDGE_TIMEOUT:-240}"',
+                'CAB_ALLOW_MOCK_JUDGE = "${CAB_ALLOW_MOCK_JUDGE:-}"',
+            ]
+        )
+    else:
+        verifier_network_mode = "no-network"
+        verifier_extra_parts.extend(
+            [
+                "",
+                "[verifier.environment]",
+                'network_mode = "no-network"',
+            ]
+        )
+
+    if task.has_mock_services:
+        verifier_extra_parts.extend(
+            [
+                "",
+                "[[verifier.collect]]",
+                'service = "mock"',
+                'command = "python3 /usr/local/bin/cab-mock-collect.py"',
+                "timeout_sec = 60.0",
+            ]
+        )
+    verifier_extra_block = "\n".join(verifier_extra_parts)
+
+    if task.requires_network:
+        agent_network_mode = "public"
+        agent_allowed_hosts_line = ""
+    else:
+        agent_network_mode = "allowlist"
+        allowed_llm_hosts = [
+            "openrouter.ai",
+            "*.openrouter.ai",
+            "api.openai.com",
+            "api.anthropic.com",
+            "generativelanguage.googleapis.com",
+            "api.deepseek.com",
+            "dashscope.aliyuncs.com",
+        ]
+        agent_allowed_hosts_line = f"allowed_hosts = {_toml_list(allowed_llm_hosts)}"
+
+    if task.has_mock_services:
+        artifacts_block = "\n".join(
+            [
+                "[[artifacts]]",
+                'source = "/task/outputs"',
+                "",
+                "[[artifacts]]",
+                'source = "/var/lib/mocksvc/verifier_collect"',
+                'service = "mock"',
+            ]
+        )
+    else:
+        artifacts_block = "\n".join(
+            [
+                "[[artifacts]]",
+                'source = "/task/outputs"',
             ]
         )
 
@@ -745,11 +823,16 @@ def generate_single_task(
         requires_vision="true" if task.requires_vision else "false",
         requires_network="true" if task.requires_network else "false",
         has_mock_services="true" if task.has_mock_services else "false",
+        early_terminate_on_submit="true" if task.early_terminate else "false",
         uses_llm_judge="true" if task.uses_llm_judge else "false",
         upstream_commit=UPSTREAM_PINNED_COMMIT,
         verifier_timeout_sec=f"{task.verifier_timeout_sec:.1f}",
-        verifier_env_block=verifier_env_block,
+        verifier_network_mode=verifier_network_mode,
+        verifier_extra_block=verifier_extra_block,
         agent_timeout_sec=f"{task.agent_timeout_sec:.1f}",
+        agent_network_mode=agent_network_mode,
+        agent_allowed_hosts_line=agent_allowed_hosts_line,
+        artifacts_block=artifacts_block,
     )
     (dst / "task.toml").write_text(rendered_toml, encoding="utf-8")
 
@@ -763,6 +846,7 @@ def generate_single_task(
     (main_assets / "cab-tcp-proxy.py").write_text(CAB_TCP_PROXY_PY, encoding="utf-8")
     (main_assets / "cab-main-start.sh").write_text(
         build_cab_main_start_sh(
+            task_id=task.task_id,
             ports=list(task.ports) if task.has_mock_services else [],
             requires_browser=task.requires_browser,
         ),
@@ -839,7 +923,7 @@ def generate_single_task(
                 txt = staged_start.read_text(encoding="utf-8")
                 txt = txt.replace(
                     'mkdir -p "${WORKDIR}/tmp" "${WORKDIR}/outputs/mock_audit" "${WORKDIR}/outputs/mock_state"',
-                    'OUTDIR="${BENCH_OUTPUT_DIR:-/task/outputs}"\nmkdir -p "${WORKDIR}/tmp" "${OUTDIR}/mock_audit" "${OUTDIR}/mock_state"',
+                    'OUTDIR="${BENCH_OUTPUT_DIR:-/var/lib/mocksvc/mock_outputs}"\nmkdir -p "${WORKDIR}/tmp" "${OUTDIR}/mock_audit" "${OUTDIR}/mock_state"',
                 ).replace(
                     '--output-dir "${WORKDIR}/outputs"',
                     '--output-dir "${OUTDIR}"',
@@ -895,8 +979,8 @@ def generate_single_task(
             ),
             "BENCH_WORKDIR": mock_workdir,
             "CONTAINER_WORKDIR": mock_workdir,
-            "BENCH_OUTPUT_DIR": "/task/outputs",
-            "CONTAINER_OUTPUT_DIR": "/task/outputs",
+            "BENCH_OUTPUT_DIR": "/var/lib/mocksvc/mock_outputs",
+            "CONTAINER_OUTPUT_DIR": "/var/lib/mocksvc/mock_outputs",
         }
         for m in task.runtime_mocks:
             launch_env[_env_safe_key(m.name, "DIR")] = m.install_path
@@ -915,13 +999,22 @@ def generate_single_task(
 
         (mock_dir / "Dockerfile").write_text(build_mock_dockerfile(), encoding="utf-8")
         (mock_dir / "cab-tcp-proxy.py").write_text(CAB_TCP_PROXY_PY, encoding="utf-8")
+        (mock_dir / "cab_mock_snapshot.py").write_text(CAB_MOCK_SNAPSHOT_PY, encoding="utf-8")
         (mock_dir / "cab-mock-start.py").write_text(CAB_MOCK_START_PY, encoding="utf-8")
+        (mock_dir / "cab-mock-collect.py").write_text(CAB_MOCK_COLLECT_PY, encoding="utf-8")
         (mock_dir / ".verifier_token").write_text(verifier_token + "\n", encoding="utf-8")
+        primary_mock_port = (
+            task.host_published_port
+            if task.host_published_port is not None
+            else (task.ports[0] if task.ports else None)
+        )
         (mock_dir / "cab_mock_spec.json").write_text(
             json.dumps(
                 {
                     "task_id": task.task_id,
                     "ports": list(task.ports),
+                    "primary_port": primary_mock_port,
+                    "early_terminate": task.early_terminate,
                     "launch_env": launch_env,
                     "launch_command": launch_command,
                 },
@@ -932,9 +1025,10 @@ def generate_single_task(
             encoding="utf-8",
         )
 
-    # 4. tests/ (uploaded only during Harbor verifier phase!)
+    # 4. tests/ (baked into the isolated separate verifier image)
     tests_dir = dst / "tests"
     tests_dir.mkdir(parents=True, exist_ok=True)
+    (tests_dir / "Dockerfile").write_text(build_verifier_dockerfile(), encoding="utf-8")
     shutil.copy2(template_dir / "tests" / "test.sh", tests_dir / "test.sh")
     os.chmod(tests_dir / "test.sh", 0o755)
     (tests_dir / "grade_harbor.py").write_text(GRADE_HARBOR_PY, encoding="utf-8")
@@ -1039,6 +1133,7 @@ def generate_single_task(
                 "entrypoint": task.entrypoint,
                 "test_script": task.test_script,
                 "rubric": task.rubric,
+                "has_mock_services": task.has_mock_services,
                 "uses_llm_judge": task.uses_llm_judge,
                 "mock_urls": mock_urls,
             },
