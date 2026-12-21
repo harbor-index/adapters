@@ -275,7 +275,7 @@ def test_excluded_task_without_a_reference_answer_is_generated(tmp_path, data, m
     assert sorted(p.name for p in (t / "tests" / "gold").iterdir()) == ["labels.csv"]
 
 
-# The 230 kept task ids at the pinned commit, by domain.
+# The 231 kept task ids at the pinned commit, by domain.
 KEPT_IDS = {
     "agriculture": "02 03 04 06 07 09 10 12 14 15 16 18 20 21 22 24 25 28 29 30 31 32",
     "ecommerce": "01 03 06 07 10 13 14 15 16 21 26 30 32 35",
@@ -284,7 +284,7 @@ KEPT_IDS = {
     "financial": "163 167 234 236 270 276 290 293 297 310 311 317 318 325 364 365 425 44 52 536 71 83 84 95",
     "healthcare": "01 02 03 04 05 06 08 11 12 13 14 15 16 17 18 19 20 23 24 25 26 27 31 33",
     "loan_model": "13 14 18 20",
-    "loan_risk": "10 11 13 14 2 20 25 3 31 33 35 36 37 4 41 42 43 44 5 6 7 8 9",
+    "loan_risk": "1 10 11 13 14 2 20 25 3 31 33 35 36 37 4 41 42 43 44 5 6 7 8 9",
     "real_estate": "01 03 04 06 07 08 09 11 12 13 14 15 16 17 18 19 21 22 25 26 27 29 30 31 32",
     "social_network": "01 02 05 06 08 10 11 16 18 21 22 23 24 25 26 27 30 31 33",
     "sports": "06 07 08 09 11 13 14 16 17 20 24 25 27 28 30 32 33",
@@ -309,13 +309,10 @@ PARITY_TASKS = {
 
 def test_parity_split_is_the_fixed_subset():
     ids = [f"{d}_{n}" for d, nums in KEPT_IDS.items() for n in nums.split()]
-    assert len(ids) == 230
+    assert len(ids) == 231
     assert not set(ids) & ad.EXCLUDED_TASKS.keys()
-    # The draw's pool still holds loan_risk_1, excluded after the subset was drawn.
-    pool = ids + sorted(ad.PARITY_DRAW_ALSO)
-    assert ad.AgenticDataBenchAdapter.parity_ids(pool) == PARITY_TASKS
-    assert ad.AgenticDataBenchAdapter.parity_ids(list(reversed(pool))) == PARITY_TASKS
-    assert not PARITY_TASKS & ad.PARITY_DRAW_ALSO
+    assert ad.AgenticDataBenchAdapter.parity_ids(ids) == PARITY_TASKS
+    assert ad.AgenticDataBenchAdapter.parity_ids(list(reversed(ids))) == PARITY_TASKS
     assert len(PARITY_TASKS) == ad.PARITY_SIZE
     # every domain is in it
     assert {t.rsplit("_", 1)[0] for t in PARITY_TASKS} == KEPT_IDS.keys()

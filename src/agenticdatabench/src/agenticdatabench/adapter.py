@@ -45,10 +45,6 @@ EXCLUDED_TASKS: dict[str, str] = json.loads((Path(__file__).parent / "excluded_t
 # sorted order.
 PARITY_SEED = 0
 PARITY_SIZE = 50
-# The parity subset was drawn before loan_risk_1 was excluded (2026-12-17). It wasn't
-# picked, and it stays in the draw's pool so the subset is still the one the parity
-# plan names.
-PARITY_DRAW_ALSO = frozenset({"loan_risk_1"})
 SPLITS = ("full", "parity")
 
 # The prompt upstream's Claude Code and Codex runners send
@@ -297,7 +293,7 @@ class AgenticDataBenchAdapter:
     def _selected(self, tasks: list[AdbTask]) -> list[AdbTask]:
         parity = None
         if self.split == "parity":
-            parity = self.parity_ids([t.id for t in tasks if t.id not in EXCLUDED_TASKS or t.id in PARITY_DRAW_ALSO])
+            parity = self.parity_ids([t.id for t in tasks if t.id not in EXCLUDED_TASKS])
             assert not parity & EXCLUDED_TASKS.keys(), sorted(parity & EXCLUDED_TASKS.keys())
         if self.task_ids is not None:
             # A requested task that would not be generated is an error, not 0 tasks.

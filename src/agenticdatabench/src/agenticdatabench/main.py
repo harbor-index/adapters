@@ -31,7 +31,7 @@ def main() -> None:
         "--split",
         choices=["full", "parity"],
         default="full",
-        help="full: all 230 kept tasks; parity: the 50-task parity subset (by domain, seed 0)",
+        help="full: all 231 kept tasks; parity: the 50-task parity subset (by domain, seed 0)",
     )
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
