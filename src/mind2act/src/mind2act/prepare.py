@@ -1,8 +1,10 @@
 """Prepare pinned public dependencies and host-local settings, without running a model."""
 
 import argparse
+import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import tarfile
@@ -285,38 +287,29 @@ def host(args):
         raise ValueError("expected a prepared public data package")
     if not args.gpu.isdecimal():
         raise ValueError("GPU must be a single non-negative host index")
-    text = "\n".join(
-        [
-            "services:",
-            "  simulator:",
-            "    shm_size: 4gb",
-            "    environment:",
-            '      M2A_ALLOW_JOINTS: "1"'
-            if args.oracle
-            else '      M2A_ALLOW_JOINTS: "0"',
-            '      M2A_PHYSICS_TICKS: ""',
-            "    deploy:",
-            "      resources:",
-            "        reservations:",
-            "          devices:",
-            "            - driver: nvidia",
-            "              device_ids: [" + json.dumps(args.gpu) + "]",
-            "              capabilities: [gpu]",
-            "    volumes:",
-            "      - type: bind",
-            "        source: " + json.dumps(str(package)),
-            "        target: /data",
-            "        read_only: true",
-            "",
-            "networks:",
-            "  default:",
-            "    internal: true",
-            "",
-        ]
+    volume = (
+        args.volume
+        or "mind2act-public-" + hashlib.sha256(str(package).encode()).hexdigest()[:16]
     )
+    if not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_.-]+", volume):
+        raise ValueError("expected a simple local Docker volume name")
+    text = f"export M2A_DATA_VOLUME={volume}\nexport M2A_GPU_ID={int(args.gpu)}\n"
     output = Path(args.output_file)
     if output.exists():
         raise FileExistsError("host configuration already exists")
+    if args.create_volume:
+        options = {"type": "none", "o": "rbind,ro", "device": str(package)}
+        cmd = ["docker", "volume", "create", "--driver", "local"]
+        for key, value in options.items():
+            cmd.extend(["--opt", f"{key}={value}"])
+        subprocess.run([*cmd, volume], check=True, stdout=subprocess.DEVNULL)
+        (info,) = json.loads(
+            subprocess.check_output(["docker", "volume", "inspect", volume])
+        )
+        if info.get("Driver") != "local" or info.get("Options") != options:
+            raise ValueError(
+                "volume name already points to different data or mount options"
+            )
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(text, encoding="utf-8", newline="\n")
     print(output)
@@ -324,16 +317,14 @@ def host(args):
 
 def job(args):
     dataset = Path(args.dataset).resolve(strict=True)
-    host_config = Path(args.host_config).resolve(strict=True)
-    expected = (
-        'M2A_ALLOW_JOINTS: "1"' if args.agent == "oracle" else 'M2A_ALLOW_JOINTS: "0"'
-    )
-    if expected not in {
-        line.strip() for line in host_config.read_text(encoding="utf-8").splitlines()
-    }:
-        raise ValueError(
-            "use the matching host overlay: --oracle for oracle, default for nop"
-        )
+    oracle = args.agent == "oracle"
+    overlay = HERE / "oracle-compose.yaml"
+    compose = []
+    if oracle:
+        compose = [
+            "  extra_docker_compose:",
+            "    - " + json.dumps(str(overlay.resolve(strict=True))),
+        ]
     output = Path(args.output_file)
     if output.exists():
         raise FileExistsError("job configuration already exists")
@@ -347,8 +338,12 @@ def job(args):
             "environment:",
             "  type: docker",
             "  delete: true",
-            "  extra_docker_compose:",
-            "    - " + json.dumps(str(host_config)),
+            *compose,
+            "verifier:",
+            "  env:",
+            '    ROBOT_EXPECT_JOINTS: "1"'
+            if oracle
+            else '    ROBOT_EXPECT_JOINTS: "0"',
             "n_concurrent_trials: 1",
             "n_samples: 1",
             "retry:",
@@ -423,15 +418,19 @@ def main(argv=None):
     p.set_defaults(func=runtime)
     p = commands.add_parser(
         "host",
-        help="write a host-local GPU/data mount file, outside the release package",
+        help="write shell exports for the task GPU and public data mount",
     )
     p.add_argument("--package", required=True)
     p.add_argument("--gpu", required=True)
     p.add_argument("--output-file", required=True)
     p.add_argument(
-        "--oracle",
+        "--volume",
+        help="existing or new Docker volume name (default derived from package path)",
+    )
+    p.add_argument(
+        "--create-volume",
         action="store_true",
-        help="enable the joint replay route only for the oracle",
+        help="create or validate the named read-only volume on the local Docker host",
     )
     p.set_defaults(func=host)
     p = commands.add_parser(
@@ -439,9 +438,8 @@ def main(argv=None):
         help="write a host-local verification job with concrete dataset/config paths",
     )
     p.add_argument("--dataset", required=True)
-    p.add_argument("--host-config", required=True)
     p.add_argument("--output-file", required=True)
-    p.add_argument("--agent", choices=("oracle", "nop"), default="oracle")
+    p.add_argument("--agent", choices=("oracle", "nop"), required=True)
     p.set_defaults(func=job)
     args = parser.parse_args(argv)
     try:

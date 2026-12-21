@@ -28,4 +28,24 @@ The task package omits simulator binaries and scenes. Prepare the public files a
 
 The measured simulator differed from r2 only in the post-episode execution record across the inventoried source files. The r3 source update serializes startup paths safely, guards log writes and validates positive tick overrides. The other runtime edits cover formatting, error typing, resource handling, initialization of the public device description and the equivalent dictionary return in inverse kinematics. The SDK files in the client and simulator were compared byte for byte within each version. For the r3 controls, the client reused the local measured client layer with the pinned device directory copied to `/opt/devices/`. The complete client Dockerfile installs the same pinned dependencies. Fresh builds can have different local image IDs.
 
-We checked the client independently using a network-disabled build from the pinned Python base, signed Debian packages, the public CLI package verified against its npm SHA-512 digest and the pinned Python wheels. The CLI executable and the installed files in the four locked Python distributions match across the measured client, the current control client and this rebuild. The device files in the rebuild match the six current SDK files. The operating system layers can differ.
+We checked the client independently using a network-disabled build from the pinned Python base, signed Debian packages, the public CLI package verified against its npm SHA-512 digest and the pinned Python wheels. The CLI executable and the installed files in the four locked Python distributions match across the measured client, the r3 control client and this rebuild. The device files in the rebuild match the six r3 SDK files. The operating system layers can differ.
+
+## r4 GPU verification
+
+The simulator image was built offline from the existing Isaac Sim 5.1 base with the current server and device sources. The client used the independently verified Debian package cache, CLI binary and Python wheels described above with the current six device files. Local builds used disabled build networking. The standard online build path was not exercised end to end on this host. The public data was mounted via an external read-only Docker volume. The offline evidence links continue to identify their original builds.
+
+## Robot description and client kinematics
+
+The client image and device download contain the X5 robot description and kinematic helpers. Source identifiers are kept here, outside the agent environment.
+
+Public ARX X5 robot geometry from fixed Mind2Act asset release e50e5baa22cf5a96b70ddd86e0d6b3f9d2fd05a0, shared/robots/x5.
+The benchmark profile traces the robot to RoboDojo assets
+35efbc7dedfdbeeb6e95fb749bd885d73d483e41 (Apache-2.0).
+X5A.urdf SHA256: 7aaa308a1a5b6a213d914db86ba09ddd6252f25cb498ac9a148bfa6c7166a423
+Only the URDF is shipped as robot geometry.
+No task scene, instance, scorer, object pose or reference policy is included.
+
+public_fk.py is copied unchanged from mind2act-eval commit
+fdcab83c7e629b20d520cb521f2a1cce0ab87027,
+src/mind2act_eval/adapters/roboprobe_kinematics.py.
+robot_kinematics.py adds an explicit client-side scipy least-squares IK helper.

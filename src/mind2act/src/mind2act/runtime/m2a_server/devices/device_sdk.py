@@ -22,9 +22,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-_BASE = os.environ.get(
-    "ROBOT_DEVICE_URL", os.environ.get("M2A_URL", "http://simulator:8765")
-).rstrip("/")
+_BASE = os.environ.get("ROBOT_DEVICE_URL", "http://simulator:8765").rstrip("/")
 _HTTP = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 _CONTROL_HZ = 30.0
 _MAX_TRAJECTORY_ROWS = 300
@@ -59,7 +57,7 @@ def _smoothstep_rows(start, goal, duration):
 def _request(path, body=None, binary=False):
     data = None if body is None else json.dumps(body, allow_nan=False).encode()
     headers = {"Content-Type": "application/json"}
-    token = os.environ.get("M2A_TOKEN", "")
+    token = os.environ.get("ROBOT_DEVICE_TOKEN", "")
     if token:
         headers["Authorization"] = "Bearer " + token
     request = urllib.request.Request(_BASE + path, data=data, headers=headers)
@@ -246,7 +244,7 @@ def _cli_trajectory(args):
 def main(argv=None):
     """Run device_sdk as a zero-dependency CLI."""
     parser = argparse.ArgumentParser(
-        prog="device_sdk", description="CLI for the Mind2Act device HTTP API."
+        prog="device_sdk", description="CLI for the robot device HTTP API."
     )
     sub = parser.add_subparsers(dest="cmd", required=True)
     sub.add_parser("health", help="check GET /healthz readiness")

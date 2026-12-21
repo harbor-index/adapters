@@ -54,7 +54,10 @@ def main(argv=None):
     parser = argparse.ArgumentParser(
         description="Generate the selected public Mind2Act train tasks for Harbor."
     )
-    parser.add_argument("--output-dir", required=True)
+    parser.add_argument(
+        "--output-dir",
+        help="default: datasets/mind2act or datasets/mind2act-parity for --split parity",
+    )
     parser.add_argument(
         "--package",
         required=True,
@@ -82,6 +85,10 @@ def main(argv=None):
     parser.add_argument("--agent-timeout-s", type=float, default=1800)
     args = parser.parse_args(argv)
     split = vars(args).pop("split")
+    if args.output_dir is None:
+        args.output_dir = (
+            "datasets/mind2act-parity" if split == "parity" else "datasets/mind2act"
+        )
     try:
         if split == "parity":
             if args.task_ids or args.catalog or args.limit is not None:

@@ -1,6 +1,6 @@
 """Editable, agent-side X5 kinematics. No network calls or robot execution.
 
-The FK comes from the benchmark's public URDF implementation (public_fk.py).
+The FK comes from the local URDF implementation (public_fk.py).
 IK is a local scipy least-squares solve, not a motion planner or collision test.
 All poses are world [x,y,z,qw,qx,qy,qz], metres and unit quaternions.
 """

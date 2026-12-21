@@ -8,7 +8,7 @@ and right gripper.
 import json
 import math
 
-PROTOCOL_VERSION = "m2a-device/1.0"
+PROTOCOL_VERSION = "robot-device/1.0"
 PHYSICS_HZ = 120
 CONTROL_HZ = 30
 CAMERAS = ("head", "left_wrist", "right_wrist")

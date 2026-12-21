@@ -13,7 +13,7 @@
           "None"
         ],
         "adaptable": true,
-        "notes": "One public training instance per task and difficulty. Omits 1,710 other training instances and all 900 validation instances. Standalone Mind2Act device interface."
+        "notes": "One public training instance per task and difficulty. Omits 1,710 other training instances and all 900 validation instances. The upstream device interface has no bundled CLI agent. The standalone parity runner connects Claude Code to this interface externally. The matching agent below identifies that comparison."
       }
     ],
     "harbor_adapter": [

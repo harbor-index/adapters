@@ -21,8 +21,8 @@ from .common import (
 from .specs import checked_runtime_spec
 
 MARKER = ".mind2act-generated.json"
-CLIENT_IMAGE = "m2a-client:e259d15-v107-harbor-r3"
-SIMULATOR_IMAGE = "m2a-sim:isaac51-v107-harbor-r3"
+CLIENT_IMAGE = "m2a-client:e259d15-v107-harbor-r4"
+SIMULATOR_IMAGE = "m2a-sim:isaac51-v107-harbor-r4"
 
 
 def ownership(entry):

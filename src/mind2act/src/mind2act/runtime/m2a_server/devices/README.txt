@@ -72,9 +72,8 @@ Local kinematics: robot_kinematics.py
 
 Robot model
   robot-model/X5A.urdf: public X5 robot kinematic chain, joint axes, link
-    transforms, inertias and URDF limits. This is the benchmark's public robot
-    description, not a manufacturer's hardware SDK. URDF limits and the command
-    envelope are listed separately in Kinematics.
+    transforms, inertias and URDF limits. See Kinematics for the
+    distinction between URDF limits and the command envelope.
   All public client files (README.txt, device_sdk.py, public_fk.py,
     robot_kinematics.py, robot-model/X5A.urdf, robot-model/PROVENANCE.txt) can
     also be fetched directly from the simulator over HTTP via
@@ -84,7 +83,7 @@ Robot model
     model. Compare the measured pose with the predicted pose after execution.
 
 Command-line interface: python3 -m device_sdk
-  Zero-dependency CLI over the same device HTTP API (uses ROBOT_DEVICE_URL and M2A_TOKEN):
+  Zero-dependency CLI over the same device HTTP API (uses ROBOT_DEVICE_URL and ROBOT_DEVICE_TOKEN):
     python3 -m device_sdk health
     python3 -m device_sdk spec
     python3 -m device_sdk state

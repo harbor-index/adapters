@@ -43,7 +43,7 @@ def make_server(
     camera_paths = {f"/camera/{name}": name for name in CAMERAS}
 
     class Handler(BaseHTTPRequestHandler):
-        server_version, sys_version = "mind2act", ""
+        server_version, sys_version = "robot-device", ""
         protocol_version = "HTTP/1.1"
         timeout = 30
 

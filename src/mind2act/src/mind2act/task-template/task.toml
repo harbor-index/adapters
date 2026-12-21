@@ -67,7 +67,7 @@ allowed_hosts = ["simulator"]
 
 [environment.env]
 ROBOT_DEVICE_URL = "http://simulator:8765"
-M2A_TOKEN = "${M2A_TOKEN}"
+ROBOT_DEVICE_TOKEN = "${M2A_TOKEN}"
 OPENBLAS_NUM_THREADS = "1"
 OMP_NUM_THREADS = "1"
 MKL_NUM_THREADS = "1"
@@ -86,6 +86,9 @@ timeout_sec = {{AGENT_TIMEOUT_S}}
 timeout_sec = 300.0
 environment_mode = "separate"
 network_mode = "no-network"
+
+[verifier.env]
+ROBOT_EXPECT_JOINTS = "0"
 
 [[verifier.collect]]
 service = "simulator"
