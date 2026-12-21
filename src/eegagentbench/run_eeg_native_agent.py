@@ -9,6 +9,12 @@ is then submitted through that server.
 This file runs inside the task's main container. eeg_native_agent.py installs
 eeg_agent_bench there and uploads the public scenario first. The model never sees
 those files: it only gets the prompt and the tool replies.
+
+A reply that the MCP server marks as an error, or a broken connection, means that
+eeg-tools failed, not that the model made a mistake. The run then stops, is marked
+invalid like an infrastructure failure upstream, and metric.py leaves it out.
+Ordinary tool errors, such as a bad argument or an unknown tool, are normal
+replies from the server and go back to the model, as in the original runtime.
 """
 
 from __future__ import annotations
@@ -37,6 +43,10 @@ from mcp.client.streamable_http import streamable_http_client
 SUBMIT = "submit_final_answer"
 
 
+class EegToolsError(RuntimeError):
+    """The eeg-tools service failed. The run is invalid."""
+
+
 class McpToolEnvironment(Environment):
     """Upstream ToolEnvironment, with the tool calls sent to the eeg-tools server."""
 
@@ -48,10 +58,18 @@ class McpToolEnvironment(Environment):
             async with ClientSession(read, write) as session:
                 await session.initialize()
                 result = await session.call_tool(name, arguments)
-                return result.content[0].text
+        text = "".join(getattr(part, "text", "") for part in result.content)
+        if result.is_error:
+            raise EegToolsError(f"eeg-tools returned an error for {name}: {text[:500]}")
+        return text
 
     def call(self, name: str, arguments: dict[str, Any]) -> str:
-        return asyncio.run(self._call(name, arguments))
+        try:
+            return asyncio.run(self._call(name, arguments))
+        except EegToolsError:
+            raise
+        except Exception as error:
+            raise EegToolsError(f"eeg-tools call {name} failed: {error!r}"[:600]) from error
 
     def reset(self, scenario: Scenario) -> list[dict[str, Any]]:
         return []
@@ -106,21 +124,34 @@ def main() -> int:
                             max_protocol_retries=3)
     env = McpToolEnvironment(args.mcp_url)
     messages = task.build_messages(scenario, registry.list_for_scenario(scenario))
-    result, trajectory = run_scenario(scenario, agent, env, registry, [], messages, rollout)
+    service_error = None
+    try:
+        result, trajectory = run_scenario(scenario, agent, env, registry, [], messages, rollout)
+    except EegToolsError as error:
+        service_error, trajectory = str(error), []
+        result = None
 
     submitted = None
-    if not result.invalid and result.prediction:
+    if result is not None and not result.invalid and result.prediction:
         # A schema-invalid answer that upstream keeps after its retries is refused
         # three times by the server and then kept the same way.
-        for _ in range(4):
-            submitted = env.call(SUBMIT, result.prediction)
-            if submitted.startswith("Final answer recorded"):
-                break
+        try:
+            for _ in range(4):
+                submitted = env.call(SUBMIT, result.prediction)
+                if submitted.startswith("Final answer recorded"):
+                    break
+        except EegToolsError as error:
+            service_error = str(error)
 
     accepted = submitted is None or submitted.startswith("Final answer recorded")
+    invalid = service_error is not None or result.invalid or not accepted
 
-    run = {"scenario_id": result.scenario_id, "status": result.status, "invalid": result.invalid,
-           "prediction": result.prediction, "usage": result.usage, "error": result.error,
+    run = {"scenario_id": scenario.scenario_id,
+           "status": "failed" if service_error else result.status,
+           "invalid": invalid,
+           "prediction": {} if service_error else result.prediction,
+           "usage": None if result is None else result.usage,
+           "error": service_error or result.error,
            "submitted_reply": submitted, "agent": agent_config.to_log_dict()}
     (out / "eeg-native-run.json").write_text(json.dumps(run, ensure_ascii=False, indent=2), encoding="utf-8")
     with (out / "eeg-native-trajectory.jsonl").open("w", encoding="utf-8") as f:
@@ -129,7 +160,7 @@ def main() -> int:
     print(json.dumps({k: run[k] for k in ("scenario_id", "status", "invalid", "error")}))
     # An infrastructure failure is not a model answer. Upstream marks it invalid
     # and reruns it, so the trial fails here and metric.py leaves it out.
-    return 1 if result.invalid or not accepted else 0
+    return 1 if invalid else 0
 
 
 if __name__ == "__main__":

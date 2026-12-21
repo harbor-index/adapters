@@ -12,7 +12,7 @@ The adapter turns five of the six task types into 884 Harbor tasks:
 | T2 | Is a 2 s segment clean, or does it have an eye or muscle artifact? | EEGdenoiseNet | 300 | 1 if correct, else 0 |
 | T4 | Alzheimer's disease, frontotemporal dementia or healthy? | OpenNeuro ds004504 | 69 | 1 if correct, else 0 |
 | T5 | When do the seizures start and end? | CHB-MIT | 280 | Event-F1 of the recording |
-| T6 | Which sleep stage is each 30 s epoch of the night? | Sleep-EDFx | 197 | Macro-F1 of the night |
+| T6 | Which sleep stage is each 30 s epoch of the night? | Sleep-EDFx | 197 | Macro-F1 of the night over five stages |
 
 T3 (188 tasks) is excluded because of the terms of its recordings (see Notes & Caveats).
 
@@ -75,14 +75,14 @@ harbor run -p datasets/eegagentbench -a claude-code -m <model>
 (cd src/eegagentbench && uv run python metric.py ../../jobs/<job-dir>)
 ```
 
-Harbor's own mean reward mixes all task types, so use `metric.py` to compare with the paper. It can score T2 and T4 only if the job has at least one task of every class, and T1 only if A, B, C and D each occur as a correct answer.
+Harbor's mean reward is not the paper's score. It mixes all task types, and for T2 and T4 it is the accuracy, while the paper reports Macro-F1. For T5 it is the mean of the per-recording rewards, and a recording without seizures scores 1 for an empty list: an agent that submits an empty list for every recording gets 0.5 there, because half of the recordings have no seizure, while its official Event-F1 is 0. For T1 and T6 the mean reward of the type is the paper's score, as long as every trial submitted an answer. Use `metric.py` for the paper's scores. It can score T2 and T4 only if the job has at least one task of every class, and T1 only if A, B, C and D each occur as a correct answer.
 
 ## Usage: Create Task Directories
 
 ```bash
 cd src/eegagentbench
 uv run eegagentbench --output-dir ../../datasets/eegagentbench                          # all 884
-uv run eegagentbench --output-dir ../../datasets/eegagentbench-parity --split parity    # 140
+uv run eegagentbench --output-dir ../../datasets/eegagentbench-parity --split parity    # 85
 uv run eegagentbench --output-dir ../../datasets/eegagentbench-t5 --tasks T5 --limit 3
 uv run eegagentbench --output-dir ../../datasets/eegagentbench-one --task-ids t6-c96cb51f
 ```
@@ -95,19 +95,25 @@ Parity has not been run. The plan below still needs the Harbor team's approval i
 
 | Agent | Model | Metric | Number of Runs | Dataset Size | Original Benchmark Performance | Harbor Adapter Performance |
 |-------|-------|--------|----------------|--------------|--------------------------------|----------------------------|
-| eeg-native-agent@279601a3 | deepseek-v4.1-flash | T1 Accuracy | 0 | 38 (100%) | TBD | TBD |
-| eeg-native-agent@279601a3 | deepseek-v4.1-flash | T2 Macro-F1 | 0 | 30 (10.0%) | TBD | TBD |
-| eeg-native-agent@279601a3 | deepseek-v4.1-flash | T4 Macro-F1 | 0 | 24 (34.8%) | TBD | TBD |
-| eeg-native-agent@279601a3 | deepseek-v4.1-flash | T5 Event-F1 (subject average) | 0 | 28 (10.0%) | TBD | TBD |
+| eeg-native-agent@279601a3 | deepseek-v4.1-flash | T1 Accuracy | 0 | 12 (31.6%) | TBD | TBD |
+| eeg-native-agent@279601a3 | deepseek-v4.1-flash | T2 Macro-F1 | 0 | 18 (6.0%) | TBD | TBD |
+| eeg-native-agent@279601a3 | deepseek-v4.1-flash | T4 Macro-F1 | 0 | 15 (21.7%) | TBD | TBD |
+| eeg-native-agent@279601a3 | deepseek-v4.1-flash | T5 Event-F1 (subject average) | 0 | 20 (7.1%) | TBD | TBD |
 | eeg-native-agent@279601a3 | deepseek-v4.1-flash | T6 Macro-F1 | 0 | 20 (10.2%) | TBD | TBD |
 
-**Tasks.** The parity split has 140 of the 884 tasks (15.8%): all 38 of T1, 30 of T2 (10 per class), 24 of T4 (8 per class), 28 of T5 (14 with seizures, 14 without) and 20 of T6. It takes the tasks whose original IDs have the smallest sha256, separately for each class in T2, T4 and T5.
+**Tasks.** The parity split has 85 of the 884 tasks (9.6%): 12 of T1 (3 for each correct letter), 18 of T2 (6 per class), 15 of T4 (5 per class), 20 of T5 (10 with seizures, 10 without) and 20 of T6. It takes the tasks whose original IDs have the smallest sha256, separately for each class in T1, T2, T4 and T5, and over all nights in T6.
 
 **Agent.** Both sides run the original agent loop with the settings in `parity_agent.yaml`. The original side uses `eeg-bench run` from the [original repository](https://github.com/528why/EEGAgentBenchmark/tree/279601a3b689437f2484f50b025ea0fefcbb83ef), the Harbor side uses `eeg_native_agent.py`. `OPENAI_API_KEY` has to be a key for the `base_url` in `parity_agent.yaml`, not an OpenAI key.
 
-**Runs.** Five tasks on both sides first, then one full run per side, then two more per side. Results will be reported as mean ± sample SEM, and the ranges of the run scores on the two sides have to overlap. A run with a standard CLI agent will follow.
+**Runs.** First the `oracle` agent on Daytona, on one task of each type:
 
-Original side (the recordings take 3.0 GB). These commands do the first full run. For the next two, replace `run1` with `run2` and `run3`:
+```bash
+harbor run -p datasets/eegagentbench -a oracle -e daytona -i t1-0921cd89 -i t2-033796b4 -i t4-0112394d -i t5-1ee90ae1 -i t6-c96cb51f
+```
+
+Then five tasks on both sides, then one full run per side, then two more per side, each run of one side followed by the same run of the other. Results will be reported as mean ± sample SEM, and the ranges of the run scores on the two sides have to overlap. Before and after every run on both sides, `served_model.py` sends one short request with the parity settings and appends the `model` field of the reply to `parity-served-model.jsonl`. That file will be uploaded with the parity results. A change of the model behind the name shows up there if the provider reports a different `model` value. After parity, a standard CLI agent will run the split once, and its trajectories will be posted with a note on whether it fetched anything from GitHub, Hugging Face, OpenNeuro or PhysioNet.
+
+Original side (the recordings take 2.3 GB). These commands do the first full run. For the next two, replace `run1` with `run2` and `run3`:
 
 ```bash
 cd src/eegagentbench
@@ -115,24 +121,41 @@ export OPENAI_API_KEY=<key>
 uv run python parity_subset.py --out parity-upstream
 uvx --from huggingface_hub hf download whhhy123/EEGAgentBenchmark $(cat parity-upstream/files.txt) \
     --repo-type dataset --revision 7df779ac14573a61be9eb29c6ba2f84bc890c0d0 --local-dir parity-data
+uv run python served_model.py --label "original run1 start"
 for t in T1 T2 T4 T5 T6; do
   uv run eeg-bench run --scenario parity-upstream/scenarios/$t.jsonl --agent parity_agent.yaml \
       --tools parity-upstream/tools.yaml --data-root parity-data --output parity-upstream/run1 --non-official
 done
-uv run python metric.py --parity --upstream-runs parity-upstream/run1/*/runs.jsonl
+# rerun the invalid tasks of this run first (see Failed runs), then:
+uv run python served_model.py --label "original run1 end"
 ```
 
 Harbor side, from the repository root after creating the parity tasks:
 
 ```bash
 export OPENAI_API_KEY=<key>
+(cd src/eegagentbench && uv run python served_model.py --label "harbor run1 start")
 PYTHONPATH=src/eegagentbench harbor run -p datasets/eegagentbench-parity \
     -a eeg_native_agent:EegNativeAgent --agent-kwarg agent_config=src/eegagentbench/parity_agent.yaml \
-    --agent-timeout-multiplier 4
-(cd src/eegagentbench && uv run python metric.py --parity ../../jobs/<job-dir>)
+    --agent-timeout-multiplier 4 --job-name parity-run1
+# rerun the invalid tasks of this run first (see Failed runs), then:
+(cd src/eegagentbench && uv run python served_model.py --label "harbor run1 end")
 ```
 
-`metric.py` leaves out trials of the parity agent that ended with an error, and `--parity` fails until all 140 tasks have a result. To repeat failed tasks on the original side, run `eeg-bench run` for that task type only and add `--resume-dir parity-upstream/run1/<run-dir>`. The type of a run directory is in its `run_config.yaml`. On the Harbor side, use `harbor job resume -p jobs/<job-dir> -f <error type>` with the same `PYTHONPATH`.
+**Failed runs.** On both sides, a run of a task is invalid if the model API fails. On the Harbor side it is also invalid if the `eeg-tools` service fails, the agent times out or the server does not take the answer. A tool error that goes back to the model as an observation, such as a bad argument or an unknown tool, is not a failure on either side. In each run, an invalid task is run again at most twice, the same way on both sides, right after the first pass and before the end log of the run. On the original side, run `eeg-bench run` for that task type with `--resume-dir parity-upstream/run1/<run-dir>`, which appends the new attempts to its `runs.jsonl`. The type of a run directory is in its `run_config.yaml`. On the Harbor side, run the same `harbor run` command again with `-i <task name>` for each invalid task and `--job-name parity-run1-rerun1`, and `parity-run1-rerun2` for a second rerun. Do not use `harbor run -r` or `harbor job resume -f` for this: both delete the failed trial, and `metric.py` would not count that attempt. A task that is still invalid after three attempts in any run is dropped from every run on both sides.
+
+When all runs are done, `metric.py` applies this rule and scores both sides:
+
+```bash
+cd src/eegagentbench
+uv run python metric.py --parity \
+    --original-run parity-upstream/run1/*/runs.jsonl --original-run parity-upstream/run2/*/runs.jsonl \
+    --original-run parity-upstream/run3/*/runs.jsonl \
+    --harbor-run ../../jobs/parity-run1 ../../jobs/parity-run1-rerun1 \
+    --harbor-run ../../jobs/parity-run2 --harbor-run ../../jobs/parity-run3
+```
+
+Each `--harbor-run` takes the first job of a run followed by its rerun jobs, in order. `metric.py` lists the dropped tasks and reports for each run how many tasks were attempted, valid, rerun and dropped. It scores every run on the split without the dropped tasks and gives mean ± sample SEM per type and whether the ranges of the two sides overlap. If a task that was not dropped is missing or still has attempts left, it lists it by Harbor task name and original ID and stops. A dropped task is not asked for again. If the drops remove every task of one class, that type has no defined score, and `metric.py` says so instead of giving one. These counts will be listed in this README with the results.
 
 ## Notes & Caveats
 
@@ -142,21 +165,21 @@ PYTHONPATH=src/eegagentbench harbor run -p datasets/eegagentbench-parity \
 
 Every `instruction.md` also starts with a short note that tells the agent to use the MCP tools instead of the original JSON blocks. The parity agent does not read `instruction.md`, so the prompts in the parity runs are the same on both sides.
 
-**Public answers.** The answer keys are public on GitHub and Hugging Face, and the agent has public network access. The tasks do not restrict it, because Harbor's Daytona environment does not support a network allowlist for tasks with a compose file. The task image and the prompt contain no benchmark name, original task ID or dataset link, but this does not stop an agent from searching the web. In T4, the age, sex and recording length in the prompt are enough to find the subject in the public dataset. Check the agent's log if this matters. The parity agent copies the original package and the scenario file into the container, but its model only sees the prompt and the tool replies.
+**Public answers.** The answer keys are public on GitHub and Hugging Face, and the agent has public network access. The tasks do not restrict it, because Harbor's Daytona environment does not support a network allowlist for tasks with a compose file. The task image and the prompt contain no benchmark name, original task ID or dataset link, but this does not stop an agent from searching the web. Each T1, T4 and T6 prompt matches exactly one row of the public scenario files of the original repository, whose answer keys are in the same repository. In T4 and T6 the age, sex, recording length or night are enough for that. Check the agent's log if this matters. The parity agent copies the original package and the scenario file into the container, but its model only sees the prompt and the tool replies.
 
-**No answer.** The reward is 0 if the agent submits nothing, leaves out the required field, or submits something the original evaluation code cannot read. An empty list is a valid T5 answer. `metric.py` follows the original rules instead: a missing T5 answer counts as no seizure, and a missing T6 answer as a night of only Wake, which scores about 0.1. If the original code stops with an error on an answer, `metric.py` counts that answer as missing.
+**No answer.** The reward is 0 if the agent never submits an answer. The one exception is an agent that uses up the tool-call budget: as in the original loop, the server then records an empty answer. An answer without the required field, or one the original evaluation code cannot read, is scored as an empty answer: 0 for T1, T2, T4 and T5, and a night of only Wake for T6, as the original code scores it (about 0.1). An empty list is a valid T5 answer. `metric.py` follows the original rules for every trial: a missing T5 answer counts as no seizure, and a missing T6 answer as a night of only Wake, also when nothing was submitted. If the original code stops with an error on an answer, `metric.py` counts that answer as missing.
 
 **T1 questions without their image.** Four T1 questions refer to an EEG image that the original benchmark does not include: `t1-0921cd89`, `t1-2f367ed2`, `t1-8c50a940` and `t1-f7831b7d`. They are kept unchanged.
 
 **T5 reward.** Event-F1 counts a predicted seizure as correct if it overlaps a real one, with a tolerance of 30 s before and 60 s after the real one. Half of the T5 recordings have no seizure. If the agent submits an empty list for one, the original code has no Event-F1 for that recording and the reward is 1. The official score counts events per subject and is not affected.
 
-**T6 reward.** The original Macro-F1 averages five sleep stages. 19 of the 197 nights have no N3 sleep, so even the correct answer scores 0.8 there. The reward averages only the stages found in the correct answer or the prediction, so the correct answer scores 1. `metric.py` uses the original definition, and `verifier/result.json` has both values.
+**T6 reward.** The reward is the original per-night Macro-F1 over the five sleep stages, which the paper averages over nights. A stage that is in neither the correct answer nor the prediction counts as F1 0, so on the 19 of the 197 nights without N3 sleep even the correct answer scores 0.8. `verifier/result.json` also has the Macro-F1 over the stages that are present (`macro_f1_present_stages`) and Cohen's kappa.
 
 **Limits.** The agent gets 15 min for T1, 30 min for T2, 1 h for T4 and 3 h for T5 and T6. The original has no time limit, so the parity command multiplies these limits by 4. An answer submitted before the timeout counts. The original loop also allows at most three tool calls per model reply and 1,000 replies. Those two limits apply to the parity agent only.
 
-**Oracle results.** With Harbor 0.28.0 and Docker, the `oracle` agent scored 1.0 on all 884 tasks at commit `45fb48e`, without exceptions or retries. The task files have not changed since then. On the same job, `metric.py` gives 1.0 for T1, T2, T4 and T5 and 0.98 for T6, because of the nights without N3. The `nop` agent, which submits nothing, scored 0 on four sample tasks.
+**Oracle results.** With Harbor 0.28.0 and Docker, the `oracle` agent ran on all 884 tasks at commit `45fb48e`, without exceptions or retries. Since then only `tests/evaluate.py` changed in the tasks, so that run was graded again with the current `evaluate.py`: the reward is 1.0 on all 687 T1, T2, T4 and T5 tasks and on 178 T6 tasks, and 0.8 on the 19 T6 nights without N3 (mean 0.9957, T6 mean 0.9807). These nights are `t6-153b76db`, `t6-220efa20`, `t6-2355cb76`, `t6-3869ad91`, `t6-45bc994f`, `t6-4878d99e`, `t6-5a4e6c9f`, `t6-79f9a622`, `t6-85bfb651`, `t6-8fbfed54`, `t6-ad45feff`, `t6-c6a01741`, `t6-c96cb51f`, `t6-cfa52695`, `t6-d230bdf3`, `t6-df6137b8`, `t6-e48bf5d0`, `t6-f40ede95` and `t6-ff11ea8e`. `metric.py` gives 1.0 for T1, T2, T4 and T5 and 0.9807 for T6. With the current code, `oracle` and the `nop` agent, which submits nothing, were run on one task of each type. `oracle` scored 1.0 on the T1, T2, T4 and T5 tasks and 0.8 on `t6-c96cb51f`, a night without N3. `nop` scored 0 on all five.
 
-**Not tested yet.** No agent has been run with a real model, and no task has been run on Daytona. The commands in this README were run with a fake model server: the original side on all 140 parity tasks, the parity agent on three tasks and Claude Code on two. On the slow connection used, Claude Code also needed `--agent-setup-timeout-multiplier 6` to install.
+**Not tested yet.** No agent has been run with a real model, and no task has been run on Daytona. The parity commands were tested with a fake model server: the original side on all 85 parity tasks with two reruns, the parity agent on three tasks with one rerun, `served_model.py` on both sides, and `metric.py --parity` on both sides together, where it asked for the 82 Harbor tasks that had not been run. Claude Code ran on two tasks with an earlier version of the adapter. On the slow connection used, it needed `--agent-setup-timeout-multiplier 6` to install.
 
 ## Installation / Prerequisites
 

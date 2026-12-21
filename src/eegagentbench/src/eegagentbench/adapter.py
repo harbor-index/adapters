@@ -33,8 +33,9 @@ AGENT_TIMEOUT_SEC = {"T1": 900, "T2": 1800, "T4": 3600, "T5": 10800, "T6": 10800
 # eeg-tools keeps the whole recording in memory, and some providers count the
 # main container and eeg-tools together.
 RESOURCES = {"T1": (1, 2048), "T2": (2, 4096), "T4": (2, 4096), "T5": (2, 8192), "T6": (2, 8192)}
-# Parity subset: this many per gold class. T1 is short, so all 38 are used.
-PARITY_PER_CLASS = {"T1": None, "T2": 10, "T4": 8, "T5": 14, "T6": 20}
+# Parity subset: this many per gold class (the answer letter in T1, seizure or
+# none in T5; T6 has one class). 85 of the 884 tasks, 9.6 %.
+PARITY_PER_CLASS = {"T1": 3, "T2": 6, "T4": 5, "T5": 10, "T6": 20}
 
 # Upstream numbers the records in order. In T2 the number gives the class and in T4
 # it is the subject number of the public dataset, so every task gets the same id.
