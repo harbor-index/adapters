@@ -1,0 +1,43 @@
+schema_version: 2
+jobs_dir: jobs
+n_samples: 1
+timeout_multiplier: 1.0
+n_concurrent_trials: 4
+quiet: false
+environment:
+  type: docker
+  force_build: false
+  delete: true
+agents:
+  - name: oracle
+  # Scenario 1 OpenClaw 2026.5.22 parity configuration (uncomment and set agreed model_name):
+  # - name: openclaw
+  #   model_name: openrouter/<agreed-dated-multimodal-model>
+  #   kwargs:
+  #     version: "2026.5.22"
+  #     skip_install: true
+  #     thinking: "medium"
+  #     prompt_template_path: src/commerce-agent-bench/openclaw_parity_prompt.j2
+  #     openclaw_config:
+  #       gateway:
+  #         mode: local
+  #         port: 18789
+  #       browser:
+  #         enabled: true
+  #         noSandbox: true
+  #         defaultProfile: ccb
+  #         ssrfPolicy:
+  #           dangerouslyAllowPrivateNetwork: true
+  #         profiles:
+  #           ccb:
+  #             driver: openclaw
+  #             cdpUrl: "http://127.0.0.1:9222"
+  #             attachOnly: true
+  #             color: "#FF4500"
+  #       agents:
+  #         defaults:
+  #           sandbox:
+  #             browser:
+  #               enabled: false
+datasets:
+  - path: datasets/commerce-agent-bench

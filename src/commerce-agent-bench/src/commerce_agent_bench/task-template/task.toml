@@ -1,0 +1,58 @@
+version = "1.0"
+
+[task]
+name = "accio-org/commerce-agent-bench__{task_id}"
+description = "{description}"
+authors = [
+    {{ name = "Yukun Lian", email = "lianyukun.lyk@alibaba-inc.com" }},
+    {{ name = "Lei Wei" }},
+    {{ name = "Sicong Xie", email = "sicong.xsc@alibaba-inc.com" }},
+    {{ name = "Guannan Zhang" }},
+    {{ name = "Kesu Wang" }},
+    {{ name = "Hongyu Li" }},
+    {{ name = "Chenhao Jiang" }},
+    {{ name = "Lanbo Lin" }},
+    {{ name = "Tianyuan Yang" }},
+    {{ name = "Xiaoyu Guo" }},
+    {{ name = "Li Cai" }},
+    {{ name = "Jialong Zhu" }},
+]
+keywords = {keywords}
+
+[metadata]
+difficulty = "{difficulty}"
+category = "{category}"
+tags = {tags}
+source_task_id = "{task_id}"
+interface = "{interface}"
+platform = "{platform}"
+language = "{language}"
+requires_browser = {requires_browser}
+requires_vision = {requires_vision}
+requires_network = {requires_network}
+has_mock_services = {has_mock_services}
+early_terminate_on_submit = {early_terminate_on_submit}
+uses_llm_judge = {uses_llm_judge}
+upstream_repo = "https://github.com/Accio-org/CommerceAgentBench"
+upstream_commit = "{upstream_commit}"
+code_license = "Apache-2.0"
+data_license = "CC-BY-4.0"
+
+[verifier]
+timeout_sec = {verifier_timeout_sec}
+environment_mode = "separate"
+network_mode = "{verifier_network_mode}"
+{verifier_extra_block}
+
+[agent]
+timeout_sec = {agent_timeout_sec}
+network_mode = "{agent_network_mode}"
+{agent_allowed_hosts_line}
+
+[environment]
+build_timeout_sec = 900.0
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240
+
+{artifacts_block}
