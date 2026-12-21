@@ -1,0 +1,40 @@
+[
+  {
+    "adapter_name": "axionlimitbench",
+    "adapter_builders": [
+      "Jianghao Zhang (jianghz@umich.edu)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "measured-limit pool",
+        "size": 292,
+        "harness": "agent",
+        "supported_agents": [
+          "claude-code@2.1.346"
+        ],
+        "adaptable": true,
+        "notes": "The reference agent is one headless Claude Code session per paper (baselines/agent_claude_code/run_agent.py): seven built-in tools, the task card appended to the system prompt, a 30-minute wall clock. The benchmark lists 292 scorable papers out of a 329-paper measured-limit pool. For three of the 292 the scorer cannot grade any answer (statuses excluded_gt and gt_unusable), and the leaderboard removes such papers from its denominator."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "full",
+        "adapted_benchmark_size": 279,
+        "parity_benchmark_size": 29,
+        "parity_sampling_rate": 0.104,
+        "registry_benchmark_size": 279,
+        "added_agents": [
+          "None"
+        ],
+        "parity_matching_agents": [
+          "claude-code@2.1.346+devin/deepseek-v4-1-flash-1017"
+        ],
+        "parity_unmatching_agents": [
+          "None"
+        ],
+        "parity_costs": "$6.89",
+        "notes": "Token cost estimate for 174 retained trials, excluding infrastructure. Both runners used the same 29 papers and DeepSeek 4.1 Flash 1017. The README lists three ungradeable papers and ten with incomplete reference coverage. The same coverage filter removed 2002.01796 from both sides of the original sample of 30."
+      }
+    ]
+  }
+]

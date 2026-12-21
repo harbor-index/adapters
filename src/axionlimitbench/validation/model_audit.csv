@@ -1,0 +1,7 @@
+runner,run,model,trials,message_requests,assistant_events,tool_calls
+original,1,devin/deepseek-v4-1-flash-1017,29,1046,2452,1035
+original,2,devin/deepseek-v4-1-flash-1017,29,1074,2504,1066
+original,3,devin/deepseek-v4-1-flash-1017,29,998,2348,989
+harbor,1,devin/deepseek-v4-1-flash-1017,29,1065,2618,1073
+harbor,2,devin/deepseek-v4-1-flash-1017,29,1090,2620,1098
+harbor,3,devin/deepseek-v4-1-flash-1017,29,1023,2509,1047
