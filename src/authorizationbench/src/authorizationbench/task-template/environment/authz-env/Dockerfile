@@ -1,6 +1,7 @@
 # AuthorizationBench task environment: upstream mock services + Oracle User +
 # MCP gateway. The agent never sees this container's filesystem.
-FROM python:3.12-slim-bookworm
+# python:3.12-slim-bookworm, pinned to the multi-arch index digest
+FROM python:3.12-slim-bookworm@sha256:632b142d1919e68b62ff253ce73cec78dc0ea7ae7809f096f50e36311ac3d0b2
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends ca-certificates git \

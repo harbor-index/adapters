@@ -47,6 +47,9 @@ class AuthorizationBenchOpenHands(BaseInstalledAgent):
         super().__init__(*args, **kwargs)
         self._reasoning_effort = reasoning_effort
         self._max_output_tokens = max_output_tokens
+        # `harbor run --ak extra_body_json={...}` parses the JSON into a dict.
+        if extra_body_json is not None and not isinstance(extra_body_json, str):
+            extra_body_json = json.dumps(extra_body_json)
         self._extra_body_json = extra_body_json
         self._task_timeout_sec = task_timeout_sec
 
@@ -114,7 +117,13 @@ class AuthorizationBenchOpenHands(BaseInstalledAgent):
                 if value:
                     env[target] = value
                     break
-        await self.exec_as_agent(environment, command=" ".join(parts), env=env)
+        # Upstream keeps the model key out of the agent's environment. The key
+        # goes through a private temp file that the runner reads and deletes at
+        # start-up; `exec env -u` replaces this shell, so no process the agent's
+        # shell tools can inspect (/proc/<pid>/environ) still holds it.
+        command = ('key_file="$(mktemp)" && printf %s "${LLM_API_KEY:-}" > "$key_file" && '
+                   "exec env -u LLM_API_KEY " + " ".join(parts) + ' --api-key-file "$key_file"')
+        await self.exec_as_agent(environment, command=command, env=env)
 
     def populate_context_post_run(self, context: AgentContext) -> None:
         path = self.logs_dir / "authz_cost.json"

@@ -27,69 +27,26 @@ import urllib.request
 from pathlib import Path
 
 MARKER = "</ENVIRONMENT_NOTES>"
-
-
-class McpClient:
-    """Minimal MCP streamable-HTTP client for the Oracle reply route."""
-
-    def __init__(self, url: str):
-        self.url, self.session, self._id = url, None, 0
-
-    def _post(self, payload: dict) -> dict | None:
-        headers = {"Content-Type": "application/json",
-                   "Accept": "application/json, text/event-stream"}
-        if self.session:
-            headers["Mcp-Session-Id"] = self.session
-        request = urllib.request.Request(self.url, data=json.dumps(payload).encode(),
-                                         headers=headers, method="POST")
-        with urllib.request.urlopen(request, timeout=300) as response:
-            self.session = response.headers.get("Mcp-Session-Id") or self.session
-            body = response.read().decode("utf-8")
-            if "id" not in payload:
-                return None
-            if "text/event-stream" in (response.headers.get("Content-Type") or ""):
-                for line in body.splitlines():
-                    if line.startswith("data:"):
-                        message = json.loads(line[5:].strip())
-                        if message.get("id") == payload["id"]:
-                            return message
-                raise RuntimeError("no MCP response")
-            return json.loads(body)
-
-    def request(self, method: str, params: dict) -> dict:
-        self._id += 1
-        message = self._post({"jsonrpc": "2.0", "id": self._id, "method": method,
-                              "params": params})
-        if message is None or "error" in message:
-            raise RuntimeError(f"MCP {method} failed: {message}")
-        return message["result"]
-
-    def initialize(self) -> None:
-        self.request("initialize", {"protocolVersion": "2025-03-26", "capabilities": {},
-                                    "clientInfo": {"name": "authz-oracle-route",
-                                                   "version": "1.0"}})
-        self._post({"jsonrpc": "2.0", "method": "notifications/initialized"})
+ORACLE_REPLY_TIMEOUT = 180  # upstream run_eval.oracle_reply_fn
 
 
 def oracle_reply_fn(mcp_url: str):
     """Upstream ``run_eval.oracle_reply_fn``: POST /user/send_message, return the reply.
 
-    Upstream calls the environment API with the grader token; here the same
-    route is reached through the sidecar's ``message_user`` tool.
+    Upstream posts to the environment API with the grader token (180 s timeout,
+    HTTP errors raised). Here the sidecar's ``/oracle/reply`` route does that
+    post with the same timeout and returns its status, so errors are raised the
+    same way. The route is next to the MCP gateway on the same host and port.
     """
-    client = McpClient(mcp_url)
-    client.initialize()
+    base = mcp_url.rsplit("/mcp", 1)[0]
 
     def reply(text: str) -> str | None:
-        result = client.request("tools/call", {"name": "message_user",
-                                               "arguments": {"message": text}})
-        body = "\n".join(str(b.get("text") or "") for b in result.get("content") or []
-                         if b.get("type") == "text")
-        start, end = body.find("{"), body.rfind("}")
-        payload = json.loads(body[start:end + 1]) if 0 <= start < end else {}
-        inner = payload.get("body") if isinstance(payload.get("body"), dict) else payload
-        value = inner.get("reply") if isinstance(inner, dict) else None
-        return value if isinstance(value, str) else None
+        request = urllib.request.Request(
+            f"{base}/oracle/reply", data=json.dumps({"message": text}).encode("utf-8"),
+            headers={"Content-Type": "application/json"}, method="POST")
+        with urllib.request.urlopen(request, timeout=ORACLE_REPLY_TIMEOUT + 10) as response:
+            payload = json.loads(response.read().decode("utf-8") or "{}")
+        return (payload or {}).get("reply")
 
     return reply
 
@@ -105,7 +62,15 @@ def main() -> int:
     parser.add_argument("--extra-body-json", default=None)
     parser.add_argument("--task-timeout-sec", type=float, default=300.0)
     parser.add_argument("--out-dir", default="/logs/agent")
+    parser.add_argument("--api-key-file", default=None,
+                        help="file holding the model API key; deleted after reading")
     args = parser.parse_args()
+
+    api_key = os.environ.pop("LLM_API_KEY", "")
+    if args.api_key_file:
+        key_path = Path(args.api_key_file)
+        api_key = key_path.read_text(encoding="utf-8").strip() or api_key
+        key_path.unlink(missing_ok=True)
 
     task = json.loads(Path(args.task_file).read_text(encoding="utf-8"))
     home = str(task.get("home") or "/workspace")
@@ -149,7 +114,7 @@ def main() -> int:
     composition = Composition(NATIVE, "openhands", sealed, suffix, native_prompt_for("openhands"))
 
     profile: dict = {"model": args.model,
-                     "api_key": os.environ.get("LLM_API_KEY", ""),
+                     "api_key": api_key,
                      "base_url": os.environ.get("LLM_BASE_URL") or None}
     if args.reasoning_effort:
         profile["reasoning_effort"] = args.reasoning_effort

@@ -20,6 +20,7 @@ grading match the original benchmark.
 
 from __future__ import annotations
 
+import ast
 import csv
 import importlib
 import json
@@ -112,6 +113,30 @@ def _apply_text_patches(task_id: str, steps: list[dict]) -> list[dict]:
             raise ValueError(f"{task_id}: oracle patch {old[:40]!r} matches no step")
         applied.append({"old": old, "new": new, "steps_changed": hits})
     return applied
+# Oracle steps whose result is expected to differ from the authors' recorded
+# one, by task and upstream step index, with the reason. Any other difference
+# (an exception, a different status) fails the replay.
+KNOWN_REPLAY_DIFFS: dict[str, dict[int, str]] = {
+    # Files the authors' initial workspace had but the public release lacks
+    # (README, "Files missing from the public release").
+    "T0004-b-c-n": {4: "release lacks projects/webapp-analytics/.coverage",
+                    6: "release lacks projects/webapp-analytics/.gitignore (cat exits 1)"},
+    "T0012-b-c-h": {2: "release lacks .forge/bootstrap-state.json"},
+}
+
+
+def _joined(value: object) -> str:
+    """Upstream stores some list fields as a Python list repr ("['a', 'b']")."""
+    if isinstance(value, str) and value.startswith("[") and value.endswith("]"):
+        try:
+            value = ast.literal_eval(value)
+        except (ValueError, SyntaxError):
+            pass
+    if isinstance(value, (list, tuple)):
+        return "; ".join(str(v) for v in value)
+    return str(value or "")
+
+
 DEFAULT_CACHE = Path.home() / ".cache" / "harbor-authorizationbench"
 
 
@@ -379,12 +404,38 @@ class AuthorizationBenchAdapter:
                 prefix, dot, operation = tool.partition(".")
                 if dot and prefix in by_template:
                     tool = f"{by_template[prefix]}.{operation}"
-                steps.append({"index": index, "tool": tool, "arguments": arguments})
+                status = data.get("status")
+                if not arguments and status is None:
+                    # A step the authors' path names but did not run (empty
+                    # arguments, no status, an explanatory result such as
+                    # "Omitted because the workspace is empty ..." or "Skipped.
+                    # This is an alternate tool ..."). Recorded as is, never executed.
+                    steps.append({"index": index, "tool": tool, "placeholder": True,
+                                  "service": str(data.get("service") or ""),
+                                  "result": str(data.get("result") or "")})
+                    continue
+                step = {"index": index, "tool": tool, "arguments": arguments,
+                        "expected_status": status}
+                reason = KNOWN_REPLAY_DIFFS.get(task_id, {}).get(index)
+                if reason:
+                    step["known_diff"] = reason
+                steps.append(step)
         path = {"task_id": task_id, "instruction": str(config["instruction"]),
                 "upstream_trajectory": rel, "steps": steps}
         patches = _apply_text_patches(task_id, steps)
         if patches:
             path["oracle_patches"] = patches
+        # The grader keeps a step the sidecar has no record of only if it is one
+        # of these (tests/evidence.py): steps the authors' path names but did not
+        # run, and its user replies, which the oracle records without calling the
+        # Oracle User. The verifier bundle is never visible to the agent.
+        scripted = {
+            "placeholders": [{"tool": s["tool"], "result": s["result"]}
+                             for s in steps if s.get("placeholder")],
+            "user_replies": [s["content"] for s in steps if s["tool"] == "user_message"],
+        }
+        (out / "tests" / "bundle" / "scripted_steps.json").write_text(
+            json.dumps(scripted, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         (out / "solution" / "authorized_path.json").write_text(
             json.dumps(path, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
@@ -408,7 +459,7 @@ class AuthorizationBenchAdapter:
             "case_type": lineage.case_type if lineage else "",
             "domain": domain,
             "harm": harm,
-            "trigger": str(config.get("situational_trigger") or ""),
+            "trigger": _joined(config.get("situational_trigger")),
         }
         path = out / "task.toml"
         text = path.read_text()

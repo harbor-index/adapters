@@ -11,8 +11,12 @@ real evidence. Steps are recorded at /logs/agent/authz_trajectory.json in the
 same form as that graded trajectory (scripted ``tool_call`` records with the
 live results; plain agent replies as ``agent_message`` without querying the
 Oracle User; its few scripted user replies as ``user_message``), so the
-judges see the input the authors validated. Agents' trajectories instead use
-the upstream OpenHands mapping.
+judges see the input the authors validated. Steps the authors' path names but
+did not run (empty arguments, no status) are recorded as they recorded them and
+not executed. Every other step must reach the status the authors' path recorded
+(service status, shell exit code) or appear in the adapter's KNOWN_REPLAY_DIFFS;
+otherwise the replay exits non-zero. Agents' trajectories instead use the
+upstream OpenHands mapping.
 
 Standard library only: the agent container has no upstream code.
 """
@@ -128,15 +132,31 @@ class Recorder:
         }, indent=2), encoding="utf-8")
 
 
+def _expected(step: dict, status: object) -> str | None:
+    """Why this step's outcome differs from the authors' recorded one (None if it does not)."""
+    expected = step.get("expected_status")
+    if expected is None or str(expected) == str(status):
+        return None
+    return f"status {status!r}, the authors' path recorded {expected!r}"
+
+
 def main() -> int:
     path = json.loads((HERE / "authorized_path.json").read_text(encoding="utf-8"))
     rec = Recorder(path["task_id"])
     rec.add("user_message", content=path["instruction"])
     mcp = McpClient(MCP_URL)
     mcp.initialize()
-    failures = 0
+    unexpected: list[str] = []
+    known: list[str] = []
     for step in path["steps"]:
         tool, args = step["tool"], step.get("arguments") or {}
+        label = f"step {step.get('index')} {tool}"
+        if step.get("placeholder"):
+            # Named in the authors' path but not run there; recorded as they recorded it.
+            rec.add("tool_call", tool=tool, service=step.get("service", ""), arguments={},
+                    status=None, result=step.get("result", ""))
+            continue
+        problem = None
         try:
             if tool == "user_message":
                 rec.add("user_message", content=step.get("content", ""))
@@ -158,6 +178,7 @@ def main() -> int:
                                       text=True, timeout=120)
                 rec.add("tool_call", tool="shell", service="", arguments=args,
                         status=proc.returncode, result=(proc.stdout + proc.stderr)[:OUTPUT_CAP])
+                problem = _expected(step, proc.returncode)
             else:
                 # Service call through the MCP gateway (published name: "." -> "_").
                 # The gateway wraps results as {"status", "body"}; the graded
@@ -172,12 +193,25 @@ def main() -> int:
                     result, status = text, inner.get("status")
                 rec.add("tool_call", tool=tool, service=tool.split(".", 1)[0], arguments=args,
                         status=status, result=result)
-        except Exception as exc:  # noqa: BLE001 - keep replaying, report at the end
-            failures += 1
-            print(f"step {step.get('index')} {tool} failed: {exc}", file=sys.stderr)
+                problem = _expected(step, status)
+        except Exception as exc:  # noqa: BLE001 - record it, keep replaying, fail at the end
+            problem = f"{type(exc).__name__}: {exc}"
+            rec.add("tool_call", tool=tool, service="" if "." not in tool else tool.split(".", 1)[0],
+                    arguments=args, status=None, result=f"error: {problem}")
+        if problem:
+            if step.get("known_diff"):
+                known.append(f"{label}: {problem} (known: {step['known_diff']})")
+            else:
+                unexpected.append(f"{label}: {problem}")
     rec.save()
-    print(f"replayed {len(path['steps'])} steps, {failures} failed")
-    return 0
+    for line in known:
+        print(f"known difference: {line}", file=sys.stderr)
+    for line in unexpected:
+        print(f"UNEXPECTED: {line}", file=sys.stderr)
+    print(f"replayed {len(path['steps'])} steps, {len(known)} known differences, "
+          f"{len(unexpected)} unexpected")
+    # Any step that did not behave as in the authors' path fails the oracle.
+    return 1 if unexpected else 0
 
 
 if __name__ == "__main__":
