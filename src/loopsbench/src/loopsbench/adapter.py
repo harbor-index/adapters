@@ -28,6 +28,7 @@ from pathlib import Path
 import yaml
 
 from .build_context import isolate_build_context
+from .chfs import fix_discovery, fix_runner
 from .verifier_network import bake_verifier_dependencies, harbor_network_values
 
 logger = logging.getLogger(__name__)
@@ -150,6 +151,10 @@ def _complete_task(path: Path) -> bool:
             config = tomllib.load(file)
     except (FileNotFoundError, UnicodeDecodeError, tomllib.TOMLDecodeError):
         return False
+    if path.name == "distributed-fs-chfs":
+        runner = path / "tests/test_outputs.py"
+        if not runner.is_file() or b"--no-tests=error" not in runner.read_bytes():
+            return False
     task = config.get("task")
     verifier = config.get("verifier", {})
     if not isinstance(task, dict) or task.get("name") != f"loopsbench/{path.name}":
@@ -392,6 +397,8 @@ class LoopsBenchAdapter:
         adapted = bake_verifier_dependencies(src.name, adapted)
         if adapted != text:
             dockerfile.write_text(adapted, encoding="utf-8")
+        if harbor_id(src.name) == "distributed-fs-chfs":
+            fix_discovery(env_dir / "base/test")
         isolate_build_context(env_dir)
 
     @staticmethod
@@ -432,6 +439,8 @@ class LoopsBenchAdapter:
             tests.mkdir()
         if (tests / "test.sh").exists() or (tests / "_loopsbench").exists():
             raise ValueError(f"{src.name}: tests/ already contains test.sh or _loopsbench")
+        if harbor_id(src.name) == "distributed-fs-chfs":
+            fix_runner(tests / "test_outputs.py")
         harness = tests / "_loopsbench"
         harness.mkdir()
         shutil.copy2(src / "run-tests.sh", harness / "run-tests.sh")

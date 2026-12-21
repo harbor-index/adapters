@@ -36,7 +36,7 @@ class GeminiTests(unittest.IsolatedAsyncioTestCase):
         }
         return reply
 
-    @patch.dict(os.environ, GEMINI_API_KEY="dummy-placeholder")
+    @patch.dict(os.environ, GEMINI_API_KEY="dummy-placeholder", LOOPSBENCH_GEMINI_STEPS="48")
     async def test_loop_preserves_prompt_and_keeps_key_out_of_execution_and_log(self):
         self.client.post.side_effect = [self.response("echo 'hello'"), self.response("DONE")]
         prompt = "original\n  line two"
@@ -53,16 +53,36 @@ class GeminiTests(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn("dummy-placeholder", raw)
         self.assertIn(hashlib.sha256(prompt.encode()).hexdigest(), raw)
 
-    @patch.dict(os.environ, GEMINI_API_KEY="dummy-placeholder")
+    @patch.dict(os.environ, GEMINI_API_KEY="dummy-placeholder", LOOPSBENCH_GEMINI_STEPS="48")
     async def test_truncated_output_never_executes(self):
         self.client.post.return_value = self.response("echo incomplete", "MAX_TOKENS")
         with self.assertRaisesRegex(ValueError, "MAX_TOKENS"):
             await self.agent.solve("task", self.execute, self.directory)
         self.execute.assert_not_awaited()
 
-    @patch.dict(os.environ, GEMINI_API_KEY="dummy-placeholder")
+    @patch.dict(os.environ, GEMINI_API_KEY="dummy-placeholder", LOOPSBENCH_GEMINI_STEPS="48")
     async def test_budget_is_bounded(self):
         self.client.post.return_value = self.response("true")
         await self.agent.solve("task", self.execute, self.directory)
-        self.assertEqual(self.client.post.await_count, 16)
-        self.assertEqual(self.execute.await_count, 16)
+        self.assertEqual(self.client.post.await_count, 48)
+        self.assertEqual(self.execute.await_count, 48)
+
+        last = self.client.post.await_args.kwargs["json"]["contents"]
+        self.assertEqual(last[0]["parts"][0]["text"], "task")
+        self.assertIn("Turn 48/48", last[-1]["parts"][-1]["text"])
+        self.assertLess(len(last), 12)
+
+    @patch.dict(os.environ, GEMINI_API_KEY="dummy-placeholder", LOOPSBENCH_GEMINI_STEPS="2")
+    async def test_custom_budget(self):
+        self.client.post.return_value = self.response("true")
+        await self.agent.solve("task", self.execute, self.directory)
+        self.assertEqual(self.client.post.await_count, 2)
+        data = (self.directory / "gemini.jsonl").read_text().splitlines()
+        self.assertEqual(json.loads(data[0])["max_steps"], 2)
+        self.assertEqual(json.loads(data[-1]), {"stop": "turn_limit", "turns": 2})
+
+    @patch.dict(os.environ, LOOPSBENCH_GEMINI_STEPS="0")
+    async def test_invalid_budget_makes_no_request(self):
+        with self.assertRaisesRegex(ValueError, "LOOPSBENCH_GEMINI_STEPS"):
+            await self.agent.solve("task", self.execute, self.directory)
+        self.client.post.assert_not_awaited()

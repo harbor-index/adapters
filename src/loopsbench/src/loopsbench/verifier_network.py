@@ -12,6 +12,8 @@ import tomllib
 
 import yaml
 
+from .chfs import fix_runner
+
 
 @dataclass(frozen=True)
 class VerifierPolicy:
@@ -225,6 +227,11 @@ def prepare_upstream(source_task: Path, harbor_task: Path, output_dir: Path, *,
     output_dir.mkdir()
     try:
         shutil.copytree(source_task, staged_task, symlinks=True)
+        if upstream_id == "task_distributed_fs_chfs":
+            runner = staged_task / "tests/test_outputs.py"
+            fix_runner(runner)
+            if runner.read_bytes() != (harbor_task / "tests/test_outputs.py").read_bytes():
+                raise ValueError("ChFS test runners differ. Regenerate the Harbor task.")
         shutil.copytree(environment, staged_task / context_name, symlinks=True)
         staged_compose = staged_task / compose_name
         staged_compose.unlink(missing_ok=True)

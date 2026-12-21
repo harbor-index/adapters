@@ -1,24 +1,25 @@
-from concurrent.futures import ThreadPoolExecutor
 from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor
 import csv
 import fcntl
 import hashlib
-import re
-import tomllib
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
 from threading import Event
+import tomllib
 import unittest
+from unittest.mock import patch
 
 import yaml
-from unittest.mock import patch
 
 from loopsbench.adapter import LoopsBenchAdapter
 from loopsbench.main import PARITY_TASK_IDS
 from loopsbench.parity import check_version, prepare, SMOKE_IDS
+from loopsbench.verifier_network import prepare_upstream
 
 
 class GenerationTests(unittest.TestCase):
@@ -37,7 +38,43 @@ class GenerationTests(unittest.TestCase):
         (task / "Dockerfile").write_text("FROM scratch\n", encoding="utf-8")
         for name in ("run-tests.sh", "solution.sh"):
             (task / name).write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
+        if task_id == "distributed-fs-chfs":
+            root = task / "base/test"
+            (root / "distributed").mkdir(parents=True)
+            (root / "CMakeLists.txt").write_text("TEST_FILTER RaftTest*")
+            (root / "distributed/distributed_client_test.cc").write_text("bool start = false;\n" * 2)
+            (root / "distributed/metadata_server_test.cc").write_text("bool is_started = false;\n" * 4)
+            (task / "tests").mkdir()
+            (task / "tests/test_outputs.py").write_text('"--output-on-failure",\n            "-j8",')
         return task
+
+    def test_chfs_repair_is_local_and_replaces_old_empty_match_runner(self):
+        src = self.make_task()
+        task, = self.adapter().run()
+        runner = task / "tests/test_outputs.py"
+        self.assertIn("--no-tests=error", runner.read_text())
+        original = src / "tests/test_outputs.py"
+        self.assertNotIn("--no-tests=error", original.read_text())
+        runner.write_bytes(original.read_bytes())
+        self.assertEqual(self.adapter().run(), [task])
+        self.assertIn("--no-tests=error", runner.read_text())
+        self.assertIn("TEST_FILTER", (src / "base/test/CMakeLists.txt").read_text())
+        (src / "base/test/CMakeLists.txt").write_text("changed discovery")
+        with self.assertRaisesRegex(ValueError, "Unexpected ChFS fixture"):
+            self.adapter(overwrite=True).run()
+
+    def test_chfs_control_changes_only_the_test_fixtures_in_both_copies(self):
+        src = self.make_task()
+        task, = self.adapter(bundle="c47e13a").run()
+        cmake = task / "environment/base/test/CMakeLists.txt"
+        self.assertIn('TEST_PREFIX "${chfs_test_name}."', cmake.read_text())
+        for filename, expected in [("distributed_client_test.cc", 2), ("metadata_server_test.cc", 4)]:
+            path = cmake.parent / "distributed" / filename
+            self.assertEqual(path.read_text().count("std::atomic<bool>"), expected)
+        runner = task / "tests/test_outputs.py"
+        runner.write_text(runner.read_text() + "# unexpected edit")
+        with self.assertRaisesRegex(ValueError, "ChFS test runners differ"):
+            prepare_upstream(src, task, self.root / "upstream")
 
     def adapter(self, **kwargs):
         return LoopsBenchAdapter(self.source, self.output, **kwargs)

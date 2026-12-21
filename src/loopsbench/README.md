@@ -103,7 +103,7 @@ test -d "$REVIEWED_TASKS_DIR" &&
 
 ### Proposed experiment
 
-We propose Codex on both sides with the same pinned CLI release and GPT-5 mini snapshot. The Harbor team still needs to confirm the model, API provisioning, and run count. We propose a five-task smoke test (distributed-fs-chfs, evosuite-test-generation, navidrome-seg02, numpy-dl-aics-style, cocos2dx-physics2d-medium), followed by one paired run on all ten selected tasks and then two additional runs per side. Each run uses one attempt per task. Both sides must use the same prompt, model settings, tools, time limits and model-endpoint access.
+The requested model for the ten-task comparison is DeepSeek V4.1 Flash. Our exploratory trials use `gemini-3.8-flash` with the same terminal agent in both harnesses. Using that agent and model for formal parity still requires confirmation. The proposed design is three rounds per side with one attempt per task, following a separate five-task smoke check. Pin the model route, tools, prompts and time limits for each paired round.
 
 Generate the proposed ten-task set from the reviewed inputs in a fresh output directory:
 
@@ -121,7 +121,19 @@ The sample is fixed for bundle `c47e13a`. We froze the sample before excluding `
 | Hard, unsegmented | 21 | evosuite-test-generation, boogie-dafny |
 | Hard, segmented | 24 | navidrome-seg02, echarts-seg05 |
 
-**Open verification issue.** Both harnesses awarded `distributed-fs-chfs` a pass without source edits. In an [untouched-workspace control](evidence/chfs-control.txt), all three pytest wrappers passed. CTest registered 18 tests, but each wrapper’s name filter selected zero. The wrapper checks only CTest’s return code. The default and sampled IDs are unchanged pending review of this upstream issue. Reproduce with `bash src/loopsbench/tests/chfs_control.sh "$PLAN/harbor-tasks/distributed-fs-chfs"` after preparing a smoke or full plan.
+### ChFS test discovery
+
+The original `distributed-fs-chfs` fixture registered only Raft cases. Its three CTest filters matched executable names, while discovery emitted suite and case names. All three wrappers [passed on the starter tree](evidence/chfs-control.txt) with zero matches.
+
+The [correction](src/loopsbench/chfs.py) removes the Raft-only filter and prefixes each discovered name with its executable. The runner rejects empty matches, stops on the first failure within each phase and runs cases serially because they share ports and temporary files. The build still uses eight workers. Two concurrent test fixtures use atomic flags in place of data races that can hang the Release build. No implementation or expected result changes. The native comparison uses the generated build context and checks its patched runner byte-for-byte against Harbor. This changes the original benchmark fixture on both sides and needs maintainer review.
+
+The [no-model controls](evidence/chfs-fixed.txt) selected 9, 25 and 36 cases. The untouched implementation failed each phase. The reference patches passed all three. Reproduce with the generated package in two fresh offline containers.
+
+```bash
+for mode in blank oracle; do
+  bash src/loopsbench/tests/chfs_control.sh datasets/loopsbench-parity/distributed-fs-chfs "$mode"
+done
+```
 
 ### Prepare and run paired Codex jobs
 
@@ -135,7 +147,7 @@ uv run --project src/loopsbench python -m loopsbench.parity \
   --base-url "$OPENAI_BASE_URL" --version "$CODEX_VERSION" --binary "$CODEX_BIN_HOST"
 ```
 
-For the two source tasks that request host networking, staging removes that setting so the native agent can use the same model-endpoint allowlist as Harbor. The plan copies each Harbor task and renders its first-round instruction with the pinned upstream harness and a fresh trial patch history. For Codex the plan captures the upstream task argument after the real tmux key normalization, including its whitespace folding. The Harbor job uses these plan-local copies. Its startup health check initializes the same Git identity and round-zero commit before the agent starts. Both copies install Git if missing. Generate each plan on its execution host so `runtime.json` records the host, kernel, Docker version and wire API. Each upstream job stages one matching task with its own verifier network policy and the generated Harbor build context. Both sides use one attempt, the same model endpoint and disabled web search. Upstream uses one outer-loop round. The original task and native grader are retained. Check the actual prompt, CLI version, time limits, model route and `wire_api` in both smoke traces before running the full set.
+For the two source tasks that request host networking, staging removes that setting so the native agent can use the same model-endpoint allowlist as Harbor. The plan copies each Harbor task and renders its first-round instruction with the pinned upstream harness and a fresh trial patch history. For Codex the plan captures the upstream task argument after the real tmux key normalization, including its whitespace folding. The Harbor job uses these plan-local copies. Its startup health check initializes the same Git identity and round-zero commit before the agent starts. Both copies install Git if missing. Generate each plan on its execution host so `runtime.json` records the host, kernel, Docker version and wire API. Each upstream job stages one matching task with its own verifier network policy and the generated Harbor build context. Both sides use one attempt, the same model endpoint and disabled web search. Upstream uses one outer-loop round. The native grader is retained. Both sides include the ChFS fixture correction above. Check the actual prompt, CLI version, time limits, model route and `wire_api` in both smoke traces before running the full set.
 
 To compare the exact UTF-8 task argument of both Codex command builders offline, run the following with Harbor 0.27.0's Python. The check intercepts the command before execution, uses a dummy credential and prints the byte length and SHA-256 of each matching pair.
 
@@ -162,15 +174,16 @@ After obtaining the parity allocation, export `OPENAI_API_KEY` in the launching 
 
 For each of the three formal rounds, prepare a fresh plan directory with `--split full`. Here `full` means all ten parity tasks. Finish and check both sides of the first round before preparing the next. A fresh plan gives each round separate results directories.
 
-### Optional Gemini smoke check
+### Gemini smoke check
 
-This exploratory check uses a shared host-side terminal agent with Gemini's native `generateContent` endpoint. It does not exercise the Codex Responses API. The agent preserves the original multiline instruction, runs one script per turn inside the task container, and stops at DONE or 16 turns. The API key stays with the host agent. Both harness environments need `httpx`. Provide `GEMINI_API_KEY` through the launching environment and keep raw traces private.
+This exploratory check uses a shared host-side terminal agent with Gemini's native `generateContent` endpoint. It does not exercise the Codex Responses API. The agent preserves the original multiline instruction, runs one script per turn inside the task container, and stops at DONE or the configured turn budget. `LOOPSBENCH_GEMINI_STEPS` defaults to 48 (range 1–128). The agent reminds the model of the remaining turns and drops the oldest command/output pairs above 36,000 text characters while preserving the original task and latest exchange. Each model response is limited to 8,192 output tokens. Incomplete scripts are rejected and reported separately. The API key stays with the host agent. Both harness environments need `httpx`. Provide `GEMINI_API_KEY` through the launching environment and keep raw traces private.
 
 ```bash
-export PLAN="$PWD/gemini-pilot"
+export PLAN="$PWD/gemini-smoke"
+export LOOPSBENCH_GEMINI_STEPS=48
 uv run --project src/loopsbench python -m loopsbench.parity \
   --source "$REVIEWED_TASKS_DIR" --harbor datasets/loopsbench-parity \
-  --checkout "$UPSTREAM_CHECKOUT" --split pilot --output "$PLAN" --model gemini-3.8-flash
+  --checkout "$UPSTREAM_CHECKOUT" --split smoke --output "$PLAN" --model gemini-3.8-flash
 export PYTHONPATH="$PWD/src/loopsbench/parity_agents"
 for cfg in "$PLAN"/*/run.yaml; do
   "$UPSTREAM_CHECKOUT/.venv/bin/loopsbench" run -c "$cfg"
@@ -178,7 +191,7 @@ done
 harbor run -c "$PLAN/harbor.yaml"
 ```
 
-Use `--split smoke` in a fresh directory for the five paired tasks. Run upstream jobs sequentially. Overlapping upstream runs can race on deletion of the shared `loopsbench-egress` image during Docker Compose cleanup. Compare the recorded prompt hashes in `gemini.jsonl` before interpreting results. Keep exploratory scores separate from formal parity.
+Use `--split pilot` in a fresh directory for a NumPy-only check. Run upstream jobs sequentially. Overlapping upstream runs can race on deletion of the shared `loopsbench-egress` image during Docker Compose cleanup. Compare the recorded task and system prompt hashes and turn budgets in `gemini.jsonl` before interpreting results. Keep exploratory scores separate from formal parity.
 
 ### Collect a completed round
 
@@ -194,7 +207,7 @@ For each formal round, check that each side has exactly one graded binary outcom
 
 Both sides will use the same reviewed tasks and matched settings, with at least two runs per side. The reported scores will use mean ± sample SEM from the raw runs in `parity_experiment.json`, with matching assessed by overlap of the run-score ranges.
 
-For a single upstream oracle comparison, stage the original task with the generated Harbor build context, verifier network policy, CPU limit and memory limit. The helper creates a new directory for each comparison and writes its native LoopsBench run configuration. The upstream harness still runs its own oracle and grader. Run these commands from the adapters repository root with the pinned LoopsBench checkout and reviewed source directory available.
+For a single upstream oracle comparison, stage the original task with the generated Harbor build context, verifier network policy, CPU limit and memory limit. The helper creates a new directory for each comparison and writes its native LoopsBench run configuration. The upstream harness runs its own oracle and grader with the same ChFS discovery and runner fixes where applicable. Run these commands from the adapters repository root with the pinned LoopsBench checkout and reviewed source directory available.
 
 ```bash
 export UPSTREAM_CHECKOUT=/absolute/path/to/Loopsbench
