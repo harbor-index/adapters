@@ -19,7 +19,6 @@ from pathlib import Path
 
 logger = logging.getLogger(__name__)
 
-UPSTREAM_REPO = "https://github.com/Xin-Zhou-smu/SWE-RPG-Bench"
 UPSTREAM_CODE_REVISION = "688ed7918cbcabe6c9d9b9f393fad1053b286dd9"
 DATA_URL = (
     "https://raw.githubusercontent.com/Xin-Zhou-smu/SWE-RPG-Bench/"
@@ -258,6 +257,8 @@ class SweRpgAdapter:
         instruction = render("instruction.md").replace("{issue_text}", issue_text(inst.issues))
         (task_dir / "instruction.md").write_text(instruction.rstrip() + "\n", encoding="utf-8")
         agent_image = render("environment/Dockerfile")
+        if inst.name == "langchain4j__langchain4j-2192":
+            agent_image += "RUN git update-ref refs/remotes/origin/main HEAD\n"
         (task_dir / "environment" / "Dockerfile").write_text(agent_image, encoding="utf-8")
 
         solve = task_dir / "solution" / "solve.sh"
@@ -266,8 +267,8 @@ class SweRpgAdapter:
         (task_dir / "solution" / "gold.patch").write_text(inst.patch, encoding="utf-8")
 
         verifier_image = agent_image + "\n" + render("tests/Dockerfile")
-        if inst.name == "langchain4j__langchain4j-2192":
-            verifier_image += "RUN git update-ref refs/remotes/origin/main HEAD\n"
+        if inst.name == "openapitools__openapi-generator-20083":
+            verifier_image += "RUN rm -f -- /tmp/dependency-reduced-pom.xml\n"
         if inst.repo.lower() == "openrefine/openrefine":
             verifier_image += "RUN install -d -m 700 -o 61543 -g 61543 /tmp/poifiles\n"
         if inst.repo.lower() == "pylint-dev/pylint":
