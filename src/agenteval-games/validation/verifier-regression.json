@@ -1,0 +1,102 @@
+{
+  "harbor_version": "0.30.0",
+  "environment": "docker",
+  "verifier_environment_mode": "separate",
+  "dataset_content_hash": "sha256:77738b9e35c5e78f5482aaf212e139cdba41bbee3723c41774e8eb23b0291a64",
+  "jobs": {
+    "oracle": {
+      "id": "65a1fcf2-6ee6-4943-8005-1ec1fe468190",
+      "finished_at": "2026-12-20T23:21:49.609724",
+      "completed": 50,
+      "errors": 0,
+      "retries": 0,
+      "wins": 50,
+      "turns": 259
+    },
+    "nop": {
+      "id": "2cc3c989-ab5d-4b41-895b-d282e39c1a9d",
+      "finished_at": "2026-12-20T23:16:36.599521",
+      "completed": 2,
+      "errors": 0,
+      "retries": 0,
+      "trials": {
+        "agentgym/agenteval-maze-00": {
+          "reward": 0.0,
+          "turns": 0
+        },
+        "agentgym/agenteval-wordle-00": {
+          "reward": 0.0,
+          "turns": 0
+        }
+      }
+    },
+    "wrong": {
+      "id": "c65b1293-9cea-4e97-b227-96e48c6ed6a6",
+      "finished_at": "2026-12-20T23:15:21.639710",
+      "completed": 2,
+      "errors": 0,
+      "retries": 0,
+      "trials": {
+        "agentgym/agenteval-maze-00": {
+          "reward": 0.0,
+          "turns": 15
+        },
+        "agentgym/agenteval-wordle-00": {
+          "reward": 0.0,
+          "turns": 6
+        }
+      }
+    },
+    "missing": {
+      "id": "8858519d-71bd-4a60-bf74-e324a548b8a2",
+      "finished_at": "2026-12-20T23:14:08.519845",
+      "completed": 2,
+      "errors": 2,
+      "retries": 0,
+      "trials": {
+        "agentgym/agenteval-maze-00": {
+          "reward": null,
+          "exception": "RewardFileNotFoundError"
+        },
+        "agentgym/agenteval-wordle-00": {
+          "reward": null,
+          "exception": "RewardFileNotFoundError"
+        }
+      }
+    },
+    "utf8": {
+      "id": "69606f4b-9e79-47c8-b699-42d57544eb6b",
+      "finished_at": "2026-12-20T23:12:59.314355",
+      "completed": 2,
+      "errors": 0,
+      "retries": 0,
+      "trials": {
+        "agentgym/agenteval-maze-00": {
+          "reward": 1.0,
+          "turns": 12
+        },
+        "agentgym/agenteval-wordle-00": {
+          "reward": 1.0,
+          "turns": 3
+        }
+      }
+    },
+    "native-test": {
+      "id": "2b664ccd-6c0f-4b60-acff-f39d2c8a8667",
+      "finished_at": "2026-12-20T23:15:21.923410",
+      "completed": 2,
+      "errors": 0,
+      "retries": 0,
+      "trials": {
+        "agentgym/agenteval-maze-00": {
+          "reward": 1.0,
+          "turns": 12
+        },
+        "agentgym/agenteval-wordle-00": {
+          "reward": 1.0,
+          "turns": 3
+        }
+      }
+    }
+  }
+}

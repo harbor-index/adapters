@@ -9,7 +9,7 @@ preserves the published test IDs, original instructions, seeded game behavior,
 action parsing, and final-step reward.
 
 All 50 reference solutions passed through the real Harbor/Docker harness with
-zero exceptions, graded by a separate verifier on Harbor 0.27.0. Parity ran on
+zero exceptions, graded by a separate verifier on Harbor 0.30.0. Parity ran on
 all 50 tasks with three runs per side: 100.00 ± 0.00 on the original side and
 100.00 ± 0.00 on Harbor (see the parity section for how the model was called
 and why the scores are supplemented with a replay check).
@@ -33,8 +33,10 @@ at most six guesses.
   licensed game sources. Stable IDs are `agentgym/agenteval-maze-00` through `-24`
   and `agentgym/agenteval-wordle-00` through `-24`.
 - An isolated game sidecar holds the seed, authoritative state, and trajectory.
-  The agent container receives only the terminal `game` client. Every submitted
-  action, including an invalid action, consumes an original benchmark turn.
+  The agent container receives only the terminal `game` client. Invalid game
+  actions still cost a turn. Malformed requests (including non-UTF-8 actions)
+  do not. A turn and its random draw take effect only if the sidecar can
+  atomically replace the transcript; a failed write returns HTTP 500.
 - Grading runs in a **separate verifier environment** built from
   `tests/Dockerfile`, never in the agent's container. The sidecar records the
   authoritative transcript on its own filesystem. After the agent phase Harbor
@@ -42,7 +44,9 @@ at most six guesses.
   and the verifier replays every action against its own copy of the benchmark
   code. The agent container shares no volume with the sidecar or the verifier,
   so workspace files, forged rewards or transcripts, rewritten clients, and
-  forged HTTP responses cannot change the graded episode.
+  forged HTTP responses cannot change the graded episode. A valid zero-turn
+  transcript scores 0. Missing or invalid evidence is a verifier error:
+  stale scores are cleared and no reward file is published.
 - Maze reference solutions use shortest paths. Wordle reference solutions use
   the first remaining vocabulary candidate and update candidates from public
   feedback. They do not require access to the next random target.
@@ -109,7 +113,15 @@ Or generate into `datasets/agenteval-games` and use the checked-in reference con
 harbor run -c src/agenteval-games/run_agenteval-games.yaml
 ```
 
-On November 21, 2026, the full oracle run completed **50/50 tasks with reward 1**
+On December 20, 2026, the revised tasks passed **50/50** on Harbor 0.30.0
+(zero exceptions or retries). On both Maze 00 and Wordle 00, reference
+actions after a malformed UTF-8 request scored 1; no-op and wrong submissions
+scored 0. With transcript collection disabled, both trials reported
+`RewardFileNotFoundError`, not 0. See the
+[regression results](validation/verifier-regression.json) and
+[control and regrading instructions](validation/README.md#december-checks-on-harbor-0300).
+
+On November 21, 2026, the original oracle run completed **50/50 tasks with reward 1**
 (mean 1.000, zero exceptions, zero retries) in 9 minutes 45 seconds on Harbor
 0.27.0, with every trial graded in the separate verifier environment. Two
 negative controls on one task from each game returned **0 on both**: a
@@ -125,7 +137,7 @@ See [full oracle results](validation/harbor-oracle.json),
 Each task requires Docker Compose because the private game service must remain
 outside the agent container, and a Harbor release that supports separate
 verifiers and per-service (`service = ...`) artifact collection. The tasks are
-validated on Harbor 0.27.0 with the local Docker backend; single-container and
+validated on Harbor 0.30.0 with the local Docker backend; single-container and
 cloud backends have not been validated. A task does not require a GPU or a
 model-based judge.
 
@@ -137,7 +149,9 @@ uv sync --locked
 uv run agenteval-games --output-dir /tmp/agenteval-games
 ```
 
-The full default emits exactly 50 tasks. Generate one split or a small subset with:
+Without `--output-dir`, tasks go under `datasets/agenteval-games` relative to
+the current working directory. The default selection emits all 50 tasks.
+Generate one split or a small subset with:
 
 ```bash
 uv run agenteval-games --output-dir /tmp/agenteval-wordle --split wordle
@@ -184,15 +198,22 @@ applies equally to both sides:
   precede the conversation.
 - `temperature`, `max_tokens` and `top_p` cannot be set on this route, so the
   runs omit them.
-- The model ID is not a dated identifier. The gateway serves the model under an
-  internal alias, which the uploaded logs show as `<gateway-model-alias>`.
+- The gateway exposed no dated model ID. The uploaded logs show its internal
+  alias as `<gateway-model-alias>`; the underlying snapshot cannot be verified.
 - Codex had no built-in metadata for the gateway's name for this model and ran
   with its fallback model settings.
 - The six runs made 1,537 model calls with no failures, and Codex executed no
   commands in any of them. They used 32.5M input and 0.07M output tokens.
 
-These scores are therefore not comparable to published AgentGym results, which
-were obtained through a plain chat API.
+For new runs the bridge checks `codex --version` at startup and refuses
+versions other than `codex-cli 0.171.0`. The policy checkpoints a UUID
+(`call_id`) before each request and sends it as `X-Client-Request-Id`, outside
+the prompt. The bridge records that ID and the CLI version. Historical runs
+have no call IDs. The first three messages and settings match across all six
+runs, but on 13 of the 50 tasks the first call's reported input varied by
+at least 1,000 tokens. The logs do not establish why or show that the full
+Codex context was identical. These scores are not comparable to published
+AgentGym results, which used a plain chat API.
 
 **Scores at the ceiling.** Matching 100% scores satisfy the range-overlap rule
 but cannot by themselves reveal a small divergence. As a model-free supplement,
@@ -210,25 +231,25 @@ covered by the deterministic comparison below.
 **Standard agent.** To show that the tasks work with a standard CLI agent,
 Harbor's built-in `codex@0.171.0` played all 50 tasks once with the same model
 through the terminal `game` client and scored 50/50 at reward 1.0, with no
-errors or retries. This run is on the Harbor side only and is not a parity
-comparison.
+errors or retries ([job summary](validation/harbor-codex.json)). This run
+predates the terminal instruction cleanup, is on the Harbor side only, and
+is not a parity comparison.
 
 Links: [original benchmark](https://github.com/WooooDyy/AgentGym/tree/3ef9235d23e68e7c2920c5422ad957dc8ced5c6c)
 (no fork; the original-side runner is part of this adapter),
 [adapter PR](https://github.com/harbor-index/adapters/pull/20),
 [dataset PR](https://github.com/harbor-framework/harbor-datasets/pull/290),
 [parity artifacts PR](https://huggingface.co/datasets/harborframework/parity-experiments/discussions/296).
-That Hugging Face repository currently rejects new files because it is over the
-Hub's file-count limit, so the artifacts are mirrored at
-[zodi1121/agenteval-games-parity-experiments](https://huggingface.co/datasets/zodi1121/agenteval-games-parity-experiments)
-until they can be pushed to the PR.
+The official repository rejected the upload at its file-count limit. The
+original job records are available in the
+[pinned mirror](https://huggingface.co/datasets/zodi1121/agenteval-games-parity-experiments/tree/a80ff23410d91f27f1995e8840217327f93336f4/adapters/agenteval-games).
 
 Run deterministic checks without model API calls:
 
 ```bash
 # Lightweight checks; optional Harbor/upstream integration checks may be skipped.
 uv run python -m unittest discover -s tests -v
-# All 28 tests, with the pinned Harbor environment and upstream checkout available.
+# Full suite, with Harbor and the pinned upstream checkout available.
 AGENTEVAL_UPSTREAM_DIR=/path/to/AgentGym /tmp/agenteval-harbor/bin/python -m unittest discover -s tests -v
 # Independent, pinned Python 3.9.12 comparison with the original implementation.
 bash scripts/run_upstream_check.sh
@@ -244,7 +265,7 @@ uv run python scripts/check_native_original.py \
   --run-name original-native-smoke-01
 ```
 
-The complete unit/integration suite passed **28/28 with no skips**. A separate
+The complete unit/integration suite passed **35/35 with no skips**. A separate
 real Harbor/Docker smoke test also exercised the native agent on one Maze and one
 Wordle task using a **local mock model endpoint**, achieving 2/2 successful
 reference episodes with no exceptions ([results](validation/harbor-native-smoke.json)).
@@ -267,8 +288,9 @@ including 50/50 original-engine reference solutions. The machine-readable result
 is in [validation/differential.json](validation/differential.json).
 
 To reproduce the parity runs, install the adapter in the same Python environment
-as Harbor. Start the model endpoint that both sides use; it needs a Codex CLI
-login that can reach the model (`--profile` selects a Codex profile):
+as Harbor. Start the model endpoint that both sides use; it needs
+`@openai/codex@0.171.0` on PATH and access to the same private gateway
+(`--profile` selects a Codex profile):
 
 ```bash
 python scripts/codex_chat_bridge.py --effort medium --port 18080 --concurrency 6 \
@@ -356,6 +378,9 @@ policy is identical on both sides.
 
 ## Notes & Caveats
 
+- Both games can be solved without a model using only public feedback:
+  Maze exposes nearby walls and the goal, and Wordle lists the vocabulary.
+  Perfect scores alone are weak evidence about model ability or fidelity.
 - **Wordle is adaptive, not standard fixed-target Wordle.** Each valid guess draws
   a new word from the current candidate set using the seeded RNG. Invalid guesses
   consume an attempt but not a random draw. Repeated letters use the upstream
@@ -376,7 +401,8 @@ policy is identical on both sides.
 - Source/runtime pins: AgentGym `3ef9235d23e68e7c2920c5422ad957dc8ced5c6c`,
   LMRL-Gym `83abeedb3a461c3d7d20572b73318a259d85f2ac`, AgentEval
   `1f090d52ef01a83a889da02699e34a500e35a274`, Python **3.9.12** for the game
-  sidecar and verifier, and Harbor **0.27.0**. All three task images are
+  sidecar and verifier, Harbor **0.27.0** for the November model runs and
+  **0.30.0** for the December regression checks. All three task images are
   digest-pinned. Adapter generation uses Python 3.11+.
 - The agent image only carries the `game` client, so it does not use the
   benchmark's Python. It is based on Debian 12 (`python:3.12-slim-bookworm`)
@@ -464,4 +490,6 @@ AgentGym and AgentEval: Zhiheng Xi, Yiwen Ding, Wenxiang Chen, and the AgentGym
 contributors. The underlying LMRL-Gym environments are credited to Charlie Snell
 and the LMRL-Gym contributors, with their MIT notice retained.
 
-Harbor adapter: Zonglin DI ([ElegantLin](https://github.com/ElegantLin)).
+Harbor adapter: Zonglin DI. For contact, mention
+[@ElegantLin](https://github.com/ElegantLin) on the adapter PR; the metadata
+uses the public GitHub no-reply commit address.

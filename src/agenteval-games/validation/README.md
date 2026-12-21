@@ -1,10 +1,9 @@
 # Engineering validation
 
-Except for the two `parity-*.json` files described at the end of the list, these
-artifacts are implementation checks, **not model parity**, and no model API
-calls were made to produce them. The Harbor jobs ran on Harbor 0.27.0 (the PyPI
-release) with the local Docker backend, with grading in the separate verifier
-environment.
+The November 2026 artifacts below used Harbor 0.27.0, local Docker and a
+separate verifier. Only the two `parity-*.json` files and `harbor-codex.json`
+report real model runs. The December checks on the revised verifier are
+listed separately below; they do not replace the original records.
 
 - `differential.json`: the pinned original AgentGym clients, wrappers and
   LMRL-Gym implementations compared with the adapter: 50 tasks, 350 scenarios,
@@ -39,6 +38,9 @@ environment.
   six runs. Every reply recorded on one side was replayed through the other
   side's environment without calling a model: 300 episodes, 1,537 steps, no
   mismatches.
+- `harbor-codex.json`: the standard CLI agent's [job summary](https://huggingface.co/datasets/zodi1121/agenteval-games-parity-experiments/blob/a80ff23410d91f27f1995e8840217327f93336f4/adapters/agenteval-games/harbor_codex/harbor-codex-run1/result.json)
+  with the same private-alias redaction as in the mirror. This is a
+  Harbor-only check, not an original/Harbor comparison.
 
 After installing Harbor 0.27.0 and this adapter as described in the main README,
 generate and run the full oracle job:
@@ -103,3 +105,37 @@ Job timestamps are preserved exactly as emitted by Harbor. Trial configuration,
 host paths, and environment variables are not included in the selected per-trial
 fields. The full parity and oracle job directories are published with the
 parity artifacts linked from the main README.
+
+## December checks on Harbor 0.30.0
+
+[`verifier-regression.json`](verifier-regression.json) summarizes the new
+Docker jobs. The oracle task digests in the trial locks match the regenerated
+dataset manifest; `dataset_content_hash` is Harbor's hash of that manifest.
+The controls use Maze 00 and Wordle 00. In addition to the commands above:
+
+- `utf8`: in a dedicated copy, have the oracle run `game observe`, then
+  `game step $'Thought: go\nAction: move \xff'` in Bash. Check for a nonzero
+  exit and an unchanged observation. Play the reference actions via `game
+  step`; the collected turns must contain exactly those actions.
+- `missing`: in another copy, set `artifacts = []` in each `task.toml` and
+  run the oracle. Both trials must error, with `reward_valid = false` and
+  **no** verifier reward. This differs from `nop`, which collects a valid
+  zero-turn transcript and scores 0.
+
+The unit suite also injects a failed atomic replacement after a Wordle draw
+and checks the saved transcript, public observation and RNG state before
+retrying. Missing, malformed and inconsistent evidence is tested after a
+previous grade so that a stale reward cannot pass.
+
+To regrade the saved trials without rerunning an agent, invoke the revised
+generated verifier for the corresponding task. Use a new output directory,
+not the archived trial's own logs:
+
+```bash
+uv run python -I -B "$TASK/tests/verify.py" \
+  "$TRIAL/artifacts/game-evidence/transcript.json" "$NEW_LOGS"
+```
+
+This reproduced all 150 historical native Harbor rewards and all 50
+standard-agent rewards. Rerunning `parity_compare.py`, `cross_replay.py` and
+the pinned upstream differential reproduced the checked-in JSONs unchanged.
