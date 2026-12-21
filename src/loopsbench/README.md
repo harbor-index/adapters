@@ -191,7 +191,21 @@ done
 harbor run -c "$PLAN/harbor.yaml"
 ```
 
-Use `--split pilot` in a fresh directory for a NumPy-only check. Run upstream jobs sequentially. Overlapping upstream runs can race on deletion of the shared `loopsbench-egress` image during Docker Compose cleanup. Compare the recorded task and system prompt hashes and turn budgets in `gemini.jsonl` before interpreting results. Keep exploratory scores separate from formal parity.
+Use `--split pilot` in a fresh directory for a NumPy-only check. The offline prompt checker above also accepts Gemini plans without any credential. Use `--split full` for the ten-task offline comparison. Run upstream jobs sequentially. Overlapping upstream runs can race on deletion of the shared `loopsbench-egress` image during Docker Compose cleanup. Compare the recorded task and system prompt hashes and turn budgets in `gemini.jsonl` before interpreting results. Keep exploratory scores separate from formal parity.
+
+#### Exploratory results
+
+The [ten-task prompt comparison](evidence/gemini-prompt-check.txt) matches the UTF-8 task inputs offline. In the [five paired trials](evidence/gemini-smoke.csv), the task and system prompt hashes also matched at execution. The five upstream trials and five Harbor trials used one attempt each. This smoke check used per-task job files, with some tasks running concurrently and upstream image cleanup deferred to avoid a shared image race. The grader returned zero for every trial. Four pairs finished without agent errors. Both NumPy agents hit the response token limit, so the table shows their partial workspaces separately. This experiment does not establish formal parity.
+
+| Task | Upstream cases passed | Harbor cases passed | Agent outcome |
+| --- | ---: | ---: | --- |
+| distributed-fs-chfs | 1/3 | 1/3 | Both submitted. Each case wraps one lab. |
+| evosuite-test-generation | 0/4 | 0/4 | Turn limit |
+| navidrome-seg02 | 0/45 | 9/45 | Both submitted |
+| numpy-dl-aics-style | 45/56 | 30/56 | Both responses truncated before completion |
+| cocos2dx-physics2d-medium | 2/4 | 2/4 | Turn limit |
+
+The ten traces recorded 479 responses and 6,900,944 total tokens, including 3,372,225 cached input tokens. The native background regression snapshots reported missing `rsync` in some images. The separate final test runners still produced case results. The smoke totals and agent errors are excluded from the formal results below.
 
 ### Collect a completed round
 
