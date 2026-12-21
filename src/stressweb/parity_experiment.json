@@ -1,0 +1,56 @@
+[
+  {
+    "adapter_name": "stressweb",
+    "agent": "stressweb-note@be52dbf",
+    "model": "deepseek-v4.1-flash",
+    "date": "2026-12-21",
+    "adapted_benchmark_size": 12,
+    "parity_benchmark_size": 12,
+    "number_of_runs": 3,
+    "notes": "Three runs per side covered all 12 adapted Note tasks, two queries across six variants. Each run scored 12 tasks and 48 checkpoints. Both drivers requested the same provider alias, `deepseek-v4.1-flash`. Harbor 0.26.0 on daytona used stressweb-note@be52dbf with the upstream NoteWebsiteAgent policy. Both sides used the same prompt template, screenshot history and Playwright actions with a 1920×1080 viewport, a 100-action limit and up to 16,384 response tokens per call. Both browsers collect DOM observations. The pinned policy sends page metadata, actions and images to the model and omits the DOM text. Sampling used provider defaults. Scores are fractions with sample SEM over three runs. The original and Harbor run ranges overlap on both metrics. A paired six-task Q1 sanity run preceded the full runs and is excluded from both means. The model alias resolved to deepseek-v4-1-flash-261214 during a separate probe. Per-call snapshots were unavailable. Both browsers used local icons. A pilot with different rendering and three timed-out Harbor attempts on two cases were excluded. All retries used the same 100-action budget. See evidence/parity.json for the pilot, retries and browser settings. The scores predate the driver update at 4923ecb9c9ad4e8c48c53749fd2f17fe33c01773. Native used upstream time warnings, with a 9600 s process limit in runs 2 and 3. Harbor used a 4800 s agent limit for sanity and run 1, then 9600 s for the run 1 replacement and runs 2 and 3. Both sides used 120 s HTTP timeouts except the two Harbor run 3 retries (360 s HTTP and 14400/28800 s agent limits). Substituting the near-cap partial scores would give Harbor 26/36 tasks and 128/144 checkpoints. Per-call usage is unavailable. See https://github.com/HaoyueBai98/harbor-datasets/tree/71a48753bccdd959459d1d8eed4387ae8de33b37/adapters/stressweb/audit for the trial records and sensitivity calculation.",
+    "original_parity_repo": "https://github.com/HaoyueBai98/adapters/tree/38b9b5bf13275b7297e39aed11e360fa518d1019/src/stressweb/scripts/parity",
+    "adapter_pr": [
+      "https://github.com/harbor-index/adapters/pull/30"
+    ],
+    "dataset_pr": [
+      "https://github.com/harbor-framework/harbor-datasets/pull/400"
+    ],
+    "parity_pr": [
+      "https://huggingface.co/datasets/harborframework/parity-experiments/discussions/395"
+    ],
+    "metrics": [
+      {
+        "benchmark_name": "StressWeb",
+        "metric": "overall_success",
+        "original": "0.611111 ± 0.073493",
+        "original_runs": [
+          0.75,
+          0.5833333333333334,
+          0.5
+        ],
+        "harbor": "0.777778 ± 0.100154",
+        "harbor_runs": [
+          0.9166666666666666,
+          0.8333333333333334,
+          0.5833333333333334
+        ]
+      },
+      {
+        "benchmark_name": "StressWeb",
+        "metric": "checkpoint_pass_rate",
+        "original": "0.854167 ± 0.024056",
+        "original_runs": [
+          0.8958333333333334,
+          0.8541666666666666,
+          0.8125
+        ],
+        "harbor": "0.909722 ± 0.038665",
+        "harbor_runs": [
+          0.9583333333333334,
+          0.9375,
+          0.8333333333333334
+        ]
+      }
+    ]
+  }
+]

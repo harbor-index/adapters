@@ -1,0 +1,40 @@
+[
+  {
+    "adapter_name": "stressweb",
+    "adapter_builders": [
+      "Haoyue Bai (baihaoyue621@gmail.com)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "full",
+        "size": 1043,
+        "harness": "agent",
+        "supported_agents": [
+          "NoteWebsiteAgent@be52dbf"
+        ],
+        "adaptable": true,
+        "notes": "The full benchmark covers 10 websites, 149 queries and seven modes."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "note",
+        "adapted_benchmark_size": 12,
+        "parity_benchmark_size": 12,
+        "parity_sampling_rate": 1.0,
+        "registry_benchmark_size": 0,
+        "added_agents": [
+          "stressweb-note@be52dbf"
+        ],
+        "parity_matching_agents": [
+          "stressweb-note@be52dbf+deepseek-v4.1-flash"
+        ],
+        "parity_unmatching_agents": [
+          "None"
+        ],
+        "parity_costs": "$6.46",
+        "notes": "All 12 Note tasks (two queries across six variants) ran three times per side at 38b9b5b. Score ranges overlap. Model snapshots were unlogged and Harbor repeated two interrupted cases under longer limits. See the README for scope and sensitivity. Estimated API usage includes the formal runs, retries and supplementary CLI, excluding pilot, sanity and container charges."
+      }
+    ]
+  }
+]

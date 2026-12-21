@@ -1,0 +1,114 @@
+{
+  "agent": "Codex CLI",
+  "version": "0.118.0",
+  "model": "gpt-5.4-mini",
+  "reasoning_effort": "low",
+  "web_search": false,
+  "response_limit": 48,
+  "max_output_tokens": 2048,
+  "environment": "daytona",
+  "harbor_version": "0.26.0",
+  "records": [
+    {
+      "task": "note-q1-clean",
+      "side": "harbor",
+      "responses": 18,
+      "status": "completed",
+      "reward": 1,
+      "checkpoint_pass_rate": 1.0,
+      "checkpoints": {
+        "cp1_document_created": true,
+        "cp2_title_correct": true,
+        "cp3_content_correct": true,
+        "cp4_bold_formatting": true
+      },
+      "task_checksum": "c3606e2bd1ba2390fb069304977f673befe0cbb8a7bdf0b7706a6b080b90964f",
+      "trajectory_sha256": "c0530be2e439fb71fb1a505cedf44003ddaba2d5f7d677b5a434b4af5813a312"
+    },
+    {
+      "task": "note-q1-chaos",
+      "side": "harbor",
+      "responses": 32,
+      "status": "completed",
+      "reward": 1,
+      "checkpoint_pass_rate": 1.0,
+      "checkpoints": {
+        "cp1_document_created": true,
+        "cp2_title_correct": true,
+        "cp3_content_correct": true,
+        "cp4_bold_formatting": true
+      },
+      "task_checksum": "dd7a2843146c0a75f87729fcdd0677b5c50f032b11e2e2b2a56898145509b75e",
+      "trajectory_sha256": "2bc6a28091201ba65af60decd0f1f40ae0b1f647950fbe778a8c3ad6849a7f6a"
+    },
+    {
+      "task": "note-q1-failed",
+      "side": "harbor",
+      "responses": 3,
+      "status": "completed",
+      "reward": 0,
+      "checkpoint_pass_rate": 0.0,
+      "checkpoints": {
+        "cp1_document_created": false,
+        "cp2_title_correct": false,
+        "cp3_content_correct": false,
+        "cp4_bold_formatting": false
+      },
+      "task_checksum": "2c39fa9c3c93734ef43094b7f1cc70a37bcbd3032258e4230a71cafa1b09999f",
+      "trajectory_sha256": "7d4d54d781fde9de6217995a87b3f64951a6beeaf24195bf385e06d9e7853bcf"
+    },
+    {
+      "task": "note-q1-perturbed",
+      "side": "harbor",
+      "responses": 20,
+      "status": "completed",
+      "reward": 0,
+      "checkpoint_pass_rate": 0.75,
+      "checkpoints": {
+        "cp1_document_created": true,
+        "cp2_title_correct": true,
+        "cp3_content_correct": true,
+        "cp4_bold_formatting": false
+      },
+      "task_checksum": "2b5da41cb29e8fe51e1bdaabcfe00e65c0ad47ca49f87a364070b372e243c246",
+      "trajectory_sha256": "3a90d4cb36b1d9b674261d8ed615572b916516886cc6076a9167aa4ab8d7691c"
+    },
+    {
+      "task": "note-q1-semantice",
+      "side": "harbor",
+      "responses": 14,
+      "status": "completed",
+      "reward": 0,
+      "checkpoint_pass_rate": 0.75,
+      "checkpoints": {
+        "cp1_document_created": true,
+        "cp2_title_correct": true,
+        "cp3_content_correct": true,
+        "cp4_bold_formatting": false
+      },
+      "task_checksum": "91eede1a73a9b4b15f1aa358b55139b5058fc9019a3b2bd56872c43774da14e0",
+      "trajectory_sha256": "710598b5069b616ce0fa18ae7d76148bda9a66a07dc1b4f7b2d5cc788c3c4146"
+    },
+    {
+      "task": "note-q1-semantics",
+      "side": "harbor",
+      "responses": 48,
+      "status": "completed",
+      "reward": 0,
+      "checkpoint_pass_rate": 0.5,
+      "checkpoints": {
+        "cp1_document_created": true,
+        "cp2_title_correct": false,
+        "cp3_content_correct": true,
+        "cp4_bold_formatting": false
+      },
+      "task_checksum": "9a5afa3cab88a3c9d3ef31d61209c66c18d901bdde4d32b28ab2b5aaf26023b7",
+      "trajectory_sha256": "d0ee4bd5da00d04a5e7e06416dab7a89773f4f44cdeeefa7d83942fc41f6143d"
+    }
+  ],
+  "response_cap_stops": 0,
+  "success_rate": 0.3333333333333333,
+  "checkpoint_pass_rate": 0.6666666666666666,
+  "notes": "These six independent CLI trials used an isolated model relay and an image with Codex preinstalled. Task checksums differ from the paired experiment. All six returned verifier scores and completed within the response limit. We exclude them from paired means.",
+  "adapter_revision": "38b9b5bf13275b7297e39aed11e360fa518d1019"
+}

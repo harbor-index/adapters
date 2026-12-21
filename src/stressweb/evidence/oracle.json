@@ -1,0 +1,736 @@
+{
+  "benchmark": "StressWeb",
+  "website": "Note",
+  "verification": "Harbor oracle and no-action controls",
+  "code_revision": "be52dbf33051c9b86e8e4d3c4e2394548906c75b",
+  "data_revision": "4cda241d145b2026365c3f122cccc44123798327",
+  "task_file_manifest_sha256": "4ca52cdfd68e1958702b238a90152b08050524094780260c6fd7b11fae90d173",
+  "primary_metric": "upstream overall_success",
+  "oracle": {
+    "agent": "oracle",
+    "provider": "daytona",
+    "harbor_version": "0.26.0",
+    "started_at": "2026-12-21T18:43:28.315340",
+    "finished_at": "2026-12-21T18:53:13.739309",
+    "task_count": 12,
+    "reward_one_count": 12,
+    "checkpoints_passed": 48,
+    "checkpoints_total": 48,
+    "tasks": [
+      {
+        "task": "stressweb/note-q1-chaos",
+        "query_id": 1,
+        "mode": "chaos",
+        "task_digest": "sha256:15b6fb1fb9e135dcbf4d2da1f5c34f21c1615a05405a80ff3d773de1e6074367",
+        "task_checksum": "e48e4e50f0eaf4961504e0f3fa3708e7cc6a070b98d42bf243a097264f949810",
+        "reward": 1,
+        "checkpoints": {
+          "cp1_document_created": true,
+          "cp2_title_correct": true,
+          "cp3_content_correct": true,
+          "cp4_bold_formatting": true
+        }
+      },
+      {
+        "task": "stressweb/note-q1-clean",
+        "query_id": 1,
+        "mode": "clean",
+        "task_digest": "sha256:21fda28b704fba21619e3c42a03334228fbce3122806b28d38561cbb6d1a6be4",
+        "task_checksum": "4e9007cb962199f2a4a06518340960647521f6124024e06340afc19146ffd152",
+        "reward": 1,
+        "checkpoints": {
+          "cp1_document_created": true,
+          "cp2_title_correct": true,
+          "cp3_content_correct": true,
+          "cp4_bold_formatting": true
+        }
+      },
+      {
+        "task": "stressweb/note-q1-failed",
+        "query_id": 1,
+        "mode": "failed",
+        "task_digest": "sha256:0dc454c12574941b6abecadb3f01674a76a0fdccb722c64df70186204faeebc5",
+        "task_checksum": "114754fb9358e228825d4de649da0caa713249f00e12a2341d34302d18aadf54",
+        "reward": 1,
+        "checkpoints": {
+          "cp1_document_created": true,
+          "cp2_title_correct": true,
+          "cp3_content_correct": true,
+          "cp4_bold_formatting": true
+        }
+      },
+      {
+        "task": "stressweb/note-q1-perturbed",
+        "query_id": 1,
+        "mode": "perturbed",
+        "task_digest": "sha256:f29965ca981931dd8ace4d5f1135056de1bb062eda8629b050154569a7e3b35d",
+        "task_checksum": "20a6a4854a3f3dee3daa1c2788c961d45cc38deea49b61ad20142225dd17b2f8",
+        "reward": 1,
+        "checkpoints": {
+          "cp1_document_created": true,
+          "cp2_title_correct": true,
+          "cp3_content_correct": true,
+          "cp4_bold_formatting": true
+        }
+      },
+      {
+        "task": "stressweb/note-q1-semantice",
+        "query_id": 1,
+        "mode": "semanticE",
+        "task_digest": "sha256:9e2bca15a5d44e05c9190800b601aa52c3f76c406120fca9b97d2c361566042f",
+        "task_checksum": "c617cefe3fb515bc4e90d47e7d85871ee400884a0bee9b3f9efbf85bdfc46204",
+        "reward": 1,
+        "checkpoints": {
+          "cp1_document_created": true,
+          "cp2_title_correct": true,
+          "cp3_content_correct": true,
+          "cp4_bold_formatting": true
+        }
+      },
+      {
+        "task": "stressweb/note-q1-semantics",
+        "query_id": 1,
+        "mode": "semanticS",
+        "task_digest": "sha256:570a5d38c4ad69102046699be673298d95eef53f6649164f7933b0f7ea2a7980",
+        "task_checksum": "ea81495e4b2e64192695d9f9fb5433cf233bc5d397d5b5ce59f5af5303074b6a",
+        "reward": 1,
+        "checkpoints": {
+          "cp1_document_created": true,
+          "cp2_title_correct": true,
+          "cp3_content_correct": true,
+          "cp4_bold_formatting": true
+        }
+      },
+      {
+        "task": "stressweb/note-q4-chaos",
+        "query_id": 4,
+        "mode": "chaos",
+        "task_digest": "sha256:bfb72dbb2267d2e95287b097bbee18a4fae1df2e5b3693583afa1a694e91f09c",
+        "task_checksum": "752bfb82b542fb43b8732f5a83a1cdffa24e1dc93d631d042ae7919bf8b7f932",
+        "reward": 1,
+        "checkpoints": {
+          "cp1_navigated_to_workspace_page": true,
+          "cp2_navigated_to_personal_workspace": true,
+          "cp3_folder_created_successfully": true,
+          "cp4_folder_name_correct": true
+        }
+      },
+      {
+        "task": "stressweb/note-q4-clean",
+        "query_id": 4,
+        "mode": "clean",
+        "task_digest": "sha256:0e637cb5bc6141350ffdf16bd1ebcbe1df91fdb3ab24e73655cb77614e64218b",
+        "task_checksum": "9072f120831ad337ba7db648acb34a8b69e91d70d58c462b497bf095610225fe",
+        "reward": 1,
+        "checkpoints": {
+          "cp1_navigated_to_workspace_page": true,
+          "cp2_navigated_to_personal_workspace": true,
+          "cp3_folder_created_successfully": true,
+          "cp4_folder_name_correct": true
+        }
+      },
+      {
+        "task": "stressweb/note-q4-failed",
+        "query_id": 4,
+        "mode": "failed",
+        "task_digest": "sha256:4f368a64e579060905a4279520a02cce97d8015c6836cec6ab152676a83f597f",
+        "task_checksum": "5e6cf4579f48797f64d10184723e555fab62d827783240473ce2465c52a58343",
+        "reward": 1,
+        "checkpoints": {
+          "cp1_navigated_to_workspace_page": true,
+          "cp2_navigated_to_personal_workspace": true,
+          "cp3_folder_created_successfully": true,
+          "cp4_folder_name_correct": true
+        }
+      },
+      {
+        "task": "stressweb/note-q4-perturbed",
+        "query_id": 4,
+        "mode": "perturbed",
+        "task_digest": "sha256:dee9836667d5342282dd0cac2d20a2900d8b3d1c54f46c474459ff8bfcc935f0",
+        "task_checksum": "cd69db2b31914da5b55fce146fd66a374b8a42e115fe0479acd9bf6041a79161",
+        "reward": 1,
+        "checkpoints": {
+          "cp1_navigated_to_workspace_page": true,
+          "cp2_navigated_to_personal_workspace": true,
+          "cp3_folder_created_successfully": true,
+          "cp4_folder_name_correct": true
+        }
+      },
+      {
+        "task": "stressweb/note-q4-semantice",
+        "query_id": 4,
+        "mode": "semanticE",
+        "task_digest": "sha256:74687b281c435cca644f1e14d71375aaff976f8fb44a0e350c40740f3cc48250",
+        "task_checksum": "a5369ad56abdf8ae138b4a91dc58259998c1078a3e1d05cc1b037fa45c28fca1",
+        "reward": 1,
+        "checkpoints": {
+          "cp1_navigated_to_workspace_page": true,
+          "cp2_navigated_to_personal_workspace": true,
+          "cp3_folder_created_successfully": true,
+          "cp4_folder_name_correct": true
+        }
+      },
+      {
+        "task": "stressweb/note-q4-semantics",
+        "query_id": 4,
+        "mode": "semanticS",
+        "task_digest": "sha256:5ba84ce469c4d63348dea1c80a0b6a13927a6f39c270a2d1d1ee3af55bb91664",
+        "task_checksum": "e613f5c232cf5861763e36cc8c32d8a21725f356fda07325a831f7fccb7ecc9f",
+        "reward": 1,
+        "checkpoints": {
+          "cp1_navigated_to_workspace_page": true,
+          "cp2_navigated_to_personal_workspace": true,
+          "cp3_folder_created_successfully": true,
+          "cp4_folder_name_correct": true
+        }
+      }
+    ]
+  },
+  "no_action_controls": {
+    "agent": "nop",
+    "provider": "daytona",
+    "harbor_version": "0.26.0",
+    "started_at": "2026-12-21T18:53:19.411456",
+    "finished_at": "2026-12-21T19:02:22.727898",
+    "task_count": 12,
+    "reward_one_count": 0,
+    "checkpoints_passed": 0,
+    "checkpoints_total": 48,
+    "tasks": [
+      {
+        "task": "stressweb/note-q1-chaos",
+        "query_id": 1,
+        "mode": "chaos",
+        "task_digest": "sha256:15b6fb1fb9e135dcbf4d2da1f5c34f21c1615a05405a80ff3d773de1e6074367",
+        "task_checksum": "e48e4e50f0eaf4961504e0f3fa3708e7cc6a070b98d42bf243a097264f949810",
+        "reward": 0,
+        "checkpoints": {
+          "cp1_document_created": false,
+          "cp2_title_correct": false,
+          "cp3_content_correct": false,
+          "cp4_bold_formatting": false
+        }
+      },
+      {
+        "task": "stressweb/note-q1-clean",
+        "query_id": 1,
+        "mode": "clean",
+        "task_digest": "sha256:21fda28b704fba21619e3c42a03334228fbce3122806b28d38561cbb6d1a6be4",
+        "task_checksum": "4e9007cb962199f2a4a06518340960647521f6124024e06340afc19146ffd152",
+        "reward": 0,
+        "checkpoints": {
+          "cp1_document_created": false,
+          "cp2_title_correct": false,
+          "cp3_content_correct": false,
+          "cp4_bold_formatting": false
+        }
+      },
+      {
+        "task": "stressweb/note-q1-failed",
+        "query_id": 1,
+        "mode": "failed",
+        "task_digest": "sha256:0dc454c12574941b6abecadb3f01674a76a0fdccb722c64df70186204faeebc5",
+        "task_checksum": "114754fb9358e228825d4de649da0caa713249f00e12a2341d34302d18aadf54",
+        "reward": 0,
+        "checkpoints": {
+          "cp1_document_created": false,
+          "cp2_title_correct": false,
+          "cp3_content_correct": false,
+          "cp4_bold_formatting": false
+        }
+      },
+      {
+        "task": "stressweb/note-q1-perturbed",
+        "query_id": 1,
+        "mode": "perturbed",
+        "task_digest": "sha256:f29965ca981931dd8ace4d5f1135056de1bb062eda8629b050154569a7e3b35d",
+        "task_checksum": "20a6a4854a3f3dee3daa1c2788c961d45cc38deea49b61ad20142225dd17b2f8",
+        "reward": 0,
+        "checkpoints": {
+          "cp1_document_created": false,
+          "cp2_title_correct": false,
+          "cp3_content_correct": false,
+          "cp4_bold_formatting": false
+        }
+      },
+      {
+        "task": "stressweb/note-q1-semantice",
+        "query_id": 1,
+        "mode": "semanticE",
+        "task_digest": "sha256:9e2bca15a5d44e05c9190800b601aa52c3f76c406120fca9b97d2c361566042f",
+        "task_checksum": "c617cefe3fb515bc4e90d47e7d85871ee400884a0bee9b3f9efbf85bdfc46204",
+        "reward": 0,
+        "checkpoints": {
+          "cp1_document_created": false,
+          "cp2_title_correct": false,
+          "cp3_content_correct": false,
+          "cp4_bold_formatting": false
+        }
+      },
+      {
+        "task": "stressweb/note-q1-semantics",
+        "query_id": 1,
+        "mode": "semanticS",
+        "task_digest": "sha256:570a5d38c4ad69102046699be673298d95eef53f6649164f7933b0f7ea2a7980",
+        "task_checksum": "ea81495e4b2e64192695d9f9fb5433cf233bc5d397d5b5ce59f5af5303074b6a",
+        "reward": 0,
+        "checkpoints": {
+          "cp1_document_created": false,
+          "cp2_title_correct": false,
+          "cp3_content_correct": false,
+          "cp4_bold_formatting": false
+        }
+      },
+      {
+        "task": "stressweb/note-q4-chaos",
+        "query_id": 4,
+        "mode": "chaos",
+        "task_digest": "sha256:bfb72dbb2267d2e95287b097bbee18a4fae1df2e5b3693583afa1a694e91f09c",
+        "task_checksum": "752bfb82b542fb43b8732f5a83a1cdffa24e1dc93d631d042ae7919bf8b7f932",
+        "reward": 0,
+        "checkpoints": {
+          "cp1_navigated_to_workspace_page": false,
+          "cp2_navigated_to_personal_workspace": false,
+          "cp3_folder_created_successfully": false,
+          "cp4_folder_name_correct": false
+        }
+      },
+      {
+        "task": "stressweb/note-q4-clean",
+        "query_id": 4,
+        "mode": "clean",
+        "task_digest": "sha256:0e637cb5bc6141350ffdf16bd1ebcbe1df91fdb3ab24e73655cb77614e64218b",
+        "task_checksum": "9072f120831ad337ba7db648acb34a8b69e91d70d58c462b497bf095610225fe",
+        "reward": 0,
+        "checkpoints": {
+          "cp1_navigated_to_workspace_page": false,
+          "cp2_navigated_to_personal_workspace": false,
+          "cp3_folder_created_successfully": false,
+          "cp4_folder_name_correct": false
+        }
+      },
+      {
+        "task": "stressweb/note-q4-failed",
+        "query_id": 4,
+        "mode": "failed",
+        "task_digest": "sha256:4f368a64e579060905a4279520a02cce97d8015c6836cec6ab152676a83f597f",
+        "task_checksum": "5e6cf4579f48797f64d10184723e555fab62d827783240473ce2465c52a58343",
+        "reward": 0,
+        "checkpoints": {
+          "cp1_navigated_to_workspace_page": false,
+          "cp2_navigated_to_personal_workspace": false,
+          "cp3_folder_created_successfully": false,
+          "cp4_folder_name_correct": false
+        }
+      },
+      {
+        "task": "stressweb/note-q4-perturbed",
+        "query_id": 4,
+        "mode": "perturbed",
+        "task_digest": "sha256:dee9836667d5342282dd0cac2d20a2900d8b3d1c54f46c474459ff8bfcc935f0",
+        "task_checksum": "cd69db2b31914da5b55fce146fd66a374b8a42e115fe0479acd9bf6041a79161",
+        "reward": 0,
+        "checkpoints": {
+          "cp1_navigated_to_workspace_page": false,
+          "cp2_navigated_to_personal_workspace": false,
+          "cp3_folder_created_successfully": false,
+          "cp4_folder_name_correct": false
+        }
+      },
+      {
+        "task": "stressweb/note-q4-semantice",
+        "query_id": 4,
+        "mode": "semanticE",
+        "task_digest": "sha256:74687b281c435cca644f1e14d71375aaff976f8fb44a0e350c40740f3cc48250",
+        "task_checksum": "a5369ad56abdf8ae138b4a91dc58259998c1078a3e1d05cc1b037fa45c28fca1",
+        "reward": 0,
+        "checkpoints": {
+          "cp1_navigated_to_workspace_page": false,
+          "cp2_navigated_to_personal_workspace": false,
+          "cp3_folder_created_successfully": false,
+          "cp4_folder_name_correct": false
+        }
+      },
+      {
+        "task": "stressweb/note-q4-semantics",
+        "query_id": 4,
+        "mode": "semanticS",
+        "task_digest": "sha256:5ba84ce469c4d63348dea1c80a0b6a13927a6f39c270a2d1d1ee3af55bb91664",
+        "task_checksum": "e613f5c232cf5861763e36cc8c32d8a21725f356fda07325a831f7fccb7ecc9f",
+        "reward": 0,
+        "checkpoints": {
+          "cp1_navigated_to_workspace_page": false,
+          "cp2_navigated_to_personal_workspace": false,
+          "cp3_folder_created_successfully": false,
+          "cp4_folder_name_correct": false
+        }
+      }
+    ]
+  },
+  "adapter_revision": "4923ecb9c9ad4e8c48c53749fd2f17fe33c01773",
+  "oracle_repeats": [
+    {
+      "agent": "oracle",
+      "provider": "daytona",
+      "harbor_version": "0.26.0",
+      "started_at": "2026-12-21T19:02:28.245114",
+      "finished_at": "2026-12-21T19:12:25.239393",
+      "task_count": 12,
+      "reward_one_count": 12,
+      "checkpoints_passed": 48,
+      "checkpoints_total": 48,
+      "tasks": [
+        {
+          "task": "stressweb/note-q1-chaos",
+          "query_id": 1,
+          "mode": "chaos",
+          "task_digest": "sha256:15b6fb1fb9e135dcbf4d2da1f5c34f21c1615a05405a80ff3d773de1e6074367",
+          "task_checksum": "e48e4e50f0eaf4961504e0f3fa3708e7cc6a070b98d42bf243a097264f949810",
+          "reward": 1,
+          "checkpoints": {
+            "cp1_document_created": true,
+            "cp2_title_correct": true,
+            "cp3_content_correct": true,
+            "cp4_bold_formatting": true
+          }
+        },
+        {
+          "task": "stressweb/note-q1-clean",
+          "query_id": 1,
+          "mode": "clean",
+          "task_digest": "sha256:21fda28b704fba21619e3c42a03334228fbce3122806b28d38561cbb6d1a6be4",
+          "task_checksum": "4e9007cb962199f2a4a06518340960647521f6124024e06340afc19146ffd152",
+          "reward": 1,
+          "checkpoints": {
+            "cp1_document_created": true,
+            "cp2_title_correct": true,
+            "cp3_content_correct": true,
+            "cp4_bold_formatting": true
+          }
+        },
+        {
+          "task": "stressweb/note-q1-failed",
+          "query_id": 1,
+          "mode": "failed",
+          "task_digest": "sha256:0dc454c12574941b6abecadb3f01674a76a0fdccb722c64df70186204faeebc5",
+          "task_checksum": "114754fb9358e228825d4de649da0caa713249f00e12a2341d34302d18aadf54",
+          "reward": 1,
+          "checkpoints": {
+            "cp1_document_created": true,
+            "cp2_title_correct": true,
+            "cp3_content_correct": true,
+            "cp4_bold_formatting": true
+          }
+        },
+        {
+          "task": "stressweb/note-q1-perturbed",
+          "query_id": 1,
+          "mode": "perturbed",
+          "task_digest": "sha256:f29965ca981931dd8ace4d5f1135056de1bb062eda8629b050154569a7e3b35d",
+          "task_checksum": "20a6a4854a3f3dee3daa1c2788c961d45cc38deea49b61ad20142225dd17b2f8",
+          "reward": 1,
+          "checkpoints": {
+            "cp1_document_created": true,
+            "cp2_title_correct": true,
+            "cp3_content_correct": true,
+            "cp4_bold_formatting": true
+          }
+        },
+        {
+          "task": "stressweb/note-q1-semantice",
+          "query_id": 1,
+          "mode": "semanticE",
+          "task_digest": "sha256:9e2bca15a5d44e05c9190800b601aa52c3f76c406120fca9b97d2c361566042f",
+          "task_checksum": "c617cefe3fb515bc4e90d47e7d85871ee400884a0bee9b3f9efbf85bdfc46204",
+          "reward": 1,
+          "checkpoints": {
+            "cp1_document_created": true,
+            "cp2_title_correct": true,
+            "cp3_content_correct": true,
+            "cp4_bold_formatting": true
+          }
+        },
+        {
+          "task": "stressweb/note-q1-semantics",
+          "query_id": 1,
+          "mode": "semanticS",
+          "task_digest": "sha256:570a5d38c4ad69102046699be673298d95eef53f6649164f7933b0f7ea2a7980",
+          "task_checksum": "ea81495e4b2e64192695d9f9fb5433cf233bc5d397d5b5ce59f5af5303074b6a",
+          "reward": 1,
+          "checkpoints": {
+            "cp1_document_created": true,
+            "cp2_title_correct": true,
+            "cp3_content_correct": true,
+            "cp4_bold_formatting": true
+          }
+        },
+        {
+          "task": "stressweb/note-q4-chaos",
+          "query_id": 4,
+          "mode": "chaos",
+          "task_digest": "sha256:bfb72dbb2267d2e95287b097bbee18a4fae1df2e5b3693583afa1a694e91f09c",
+          "task_checksum": "752bfb82b542fb43b8732f5a83a1cdffa24e1dc93d631d042ae7919bf8b7f932",
+          "reward": 1,
+          "checkpoints": {
+            "cp1_navigated_to_workspace_page": true,
+            "cp2_navigated_to_personal_workspace": true,
+            "cp3_folder_created_successfully": true,
+            "cp4_folder_name_correct": true
+          }
+        },
+        {
+          "task": "stressweb/note-q4-clean",
+          "query_id": 4,
+          "mode": "clean",
+          "task_digest": "sha256:0e637cb5bc6141350ffdf16bd1ebcbe1df91fdb3ab24e73655cb77614e64218b",
+          "task_checksum": "9072f120831ad337ba7db648acb34a8b69e91d70d58c462b497bf095610225fe",
+          "reward": 1,
+          "checkpoints": {
+            "cp1_navigated_to_workspace_page": true,
+            "cp2_navigated_to_personal_workspace": true,
+            "cp3_folder_created_successfully": true,
+            "cp4_folder_name_correct": true
+          }
+        },
+        {
+          "task": "stressweb/note-q4-failed",
+          "query_id": 4,
+          "mode": "failed",
+          "task_digest": "sha256:4f368a64e579060905a4279520a02cce97d8015c6836cec6ab152676a83f597f",
+          "task_checksum": "5e6cf4579f48797f64d10184723e555fab62d827783240473ce2465c52a58343",
+          "reward": 1,
+          "checkpoints": {
+            "cp1_navigated_to_workspace_page": true,
+            "cp2_navigated_to_personal_workspace": true,
+            "cp3_folder_created_successfully": true,
+            "cp4_folder_name_correct": true
+          }
+        },
+        {
+          "task": "stressweb/note-q4-perturbed",
+          "query_id": 4,
+          "mode": "perturbed",
+          "task_digest": "sha256:dee9836667d5342282dd0cac2d20a2900d8b3d1c54f46c474459ff8bfcc935f0",
+          "task_checksum": "cd69db2b31914da5b55fce146fd66a374b8a42e115fe0479acd9bf6041a79161",
+          "reward": 1,
+          "checkpoints": {
+            "cp1_navigated_to_workspace_page": true,
+            "cp2_navigated_to_personal_workspace": true,
+            "cp3_folder_created_successfully": true,
+            "cp4_folder_name_correct": true
+          }
+        },
+        {
+          "task": "stressweb/note-q4-semantice",
+          "query_id": 4,
+          "mode": "semanticE",
+          "task_digest": "sha256:74687b281c435cca644f1e14d71375aaff976f8fb44a0e350c40740f3cc48250",
+          "task_checksum": "a5369ad56abdf8ae138b4a91dc58259998c1078a3e1d05cc1b037fa45c28fca1",
+          "reward": 1,
+          "checkpoints": {
+            "cp1_navigated_to_workspace_page": true,
+            "cp2_navigated_to_personal_workspace": true,
+            "cp3_folder_created_successfully": true,
+            "cp4_folder_name_correct": true
+          }
+        },
+        {
+          "task": "stressweb/note-q4-semantics",
+          "query_id": 4,
+          "mode": "semanticS",
+          "task_digest": "sha256:5ba84ce469c4d63348dea1c80a0b6a13927a6f39c270a2d1d1ee3af55bb91664",
+          "task_checksum": "e613f5c232cf5861763e36cc8c32d8a21725f356fda07325a831f7fccb7ecc9f",
+          "reward": 1,
+          "checkpoints": {
+            "cp1_navigated_to_workspace_page": true,
+            "cp2_navigated_to_personal_workspace": true,
+            "cp3_folder_created_successfully": true,
+            "cp4_folder_name_correct": true
+          }
+        }
+      ]
+    },
+    {
+      "agent": "oracle",
+      "provider": "daytona",
+      "harbor_version": "0.26.0",
+      "started_at": "2026-12-21T19:12:30.834790",
+      "finished_at": "2026-12-21T19:22:27.254208",
+      "task_count": 12,
+      "reward_one_count": 12,
+      "checkpoints_passed": 48,
+      "checkpoints_total": 48,
+      "tasks": [
+        {
+          "task": "stressweb/note-q1-chaos",
+          "query_id": 1,
+          "mode": "chaos",
+          "task_digest": "sha256:15b6fb1fb9e135dcbf4d2da1f5c34f21c1615a05405a80ff3d773de1e6074367",
+          "task_checksum": "e48e4e50f0eaf4961504e0f3fa3708e7cc6a070b98d42bf243a097264f949810",
+          "reward": 1,
+          "checkpoints": {
+            "cp1_document_created": true,
+            "cp2_title_correct": true,
+            "cp3_content_correct": true,
+            "cp4_bold_formatting": true
+          }
+        },
+        {
+          "task": "stressweb/note-q1-clean",
+          "query_id": 1,
+          "mode": "clean",
+          "task_digest": "sha256:21fda28b704fba21619e3c42a03334228fbce3122806b28d38561cbb6d1a6be4",
+          "task_checksum": "4e9007cb962199f2a4a06518340960647521f6124024e06340afc19146ffd152",
+          "reward": 1,
+          "checkpoints": {
+            "cp1_document_created": true,
+            "cp2_title_correct": true,
+            "cp3_content_correct": true,
+            "cp4_bold_formatting": true
+          }
+        },
+        {
+          "task": "stressweb/note-q1-failed",
+          "query_id": 1,
+          "mode": "failed",
+          "task_digest": "sha256:0dc454c12574941b6abecadb3f01674a76a0fdccb722c64df70186204faeebc5",
+          "task_checksum": "114754fb9358e228825d4de649da0caa713249f00e12a2341d34302d18aadf54",
+          "reward": 1,
+          "checkpoints": {
+            "cp1_document_created": true,
+            "cp2_title_correct": true,
+            "cp3_content_correct": true,
+            "cp4_bold_formatting": true
+          }
+        },
+        {
+          "task": "stressweb/note-q1-perturbed",
+          "query_id": 1,
+          "mode": "perturbed",
+          "task_digest": "sha256:f29965ca981931dd8ace4d5f1135056de1bb062eda8629b050154569a7e3b35d",
+          "task_checksum": "20a6a4854a3f3dee3daa1c2788c961d45cc38deea49b61ad20142225dd17b2f8",
+          "reward": 1,
+          "checkpoints": {
+            "cp1_document_created": true,
+            "cp2_title_correct": true,
+            "cp3_content_correct": true,
+            "cp4_bold_formatting": true
+          }
+        },
+        {
+          "task": "stressweb/note-q1-semantice",
+          "query_id": 1,
+          "mode": "semanticE",
+          "task_digest": "sha256:9e2bca15a5d44e05c9190800b601aa52c3f76c406120fca9b97d2c361566042f",
+          "task_checksum": "c617cefe3fb515bc4e90d47e7d85871ee400884a0bee9b3f9efbf85bdfc46204",
+          "reward": 1,
+          "checkpoints": {
+            "cp1_document_created": true,
+            "cp2_title_correct": true,
+            "cp3_content_correct": true,
+            "cp4_bold_formatting": true
+          }
+        },
+        {
+          "task": "stressweb/note-q1-semantics",
+          "query_id": 1,
+          "mode": "semanticS",
+          "task_digest": "sha256:570a5d38c4ad69102046699be673298d95eef53f6649164f7933b0f7ea2a7980",
+          "task_checksum": "ea81495e4b2e64192695d9f9fb5433cf233bc5d397d5b5ce59f5af5303074b6a",
+          "reward": 1,
+          "checkpoints": {
+            "cp1_document_created": true,
+            "cp2_title_correct": true,
+            "cp3_content_correct": true,
+            "cp4_bold_formatting": true
+          }
+        },
+        {
+          "task": "stressweb/note-q4-chaos",
+          "query_id": 4,
+          "mode": "chaos",
+          "task_digest": "sha256:bfb72dbb2267d2e95287b097bbee18a4fae1df2e5b3693583afa1a694e91f09c",
+          "task_checksum": "752bfb82b542fb43b8732f5a83a1cdffa24e1dc93d631d042ae7919bf8b7f932",
+          "reward": 1,
+          "checkpoints": {
+            "cp1_navigated_to_workspace_page": true,
+            "cp2_navigated_to_personal_workspace": true,
+            "cp3_folder_created_successfully": true,
+            "cp4_folder_name_correct": true
+          }
+        },
+        {
+          "task": "stressweb/note-q4-clean",
+          "query_id": 4,
+          "mode": "clean",
+          "task_digest": "sha256:0e637cb5bc6141350ffdf16bd1ebcbe1df91fdb3ab24e73655cb77614e64218b",
+          "task_checksum": "9072f120831ad337ba7db648acb34a8b69e91d70d58c462b497bf095610225fe",
+          "reward": 1,
+          "checkpoints": {
+            "cp1_navigated_to_workspace_page": true,
+            "cp2_navigated_to_personal_workspace": true,
+            "cp3_folder_created_successfully": true,
+            "cp4_folder_name_correct": true
+          }
+        },
+        {
+          "task": "stressweb/note-q4-failed",
+          "query_id": 4,
+          "mode": "failed",
+          "task_digest": "sha256:4f368a64e579060905a4279520a02cce97d8015c6836cec6ab152676a83f597f",
+          "task_checksum": "5e6cf4579f48797f64d10184723e555fab62d827783240473ce2465c52a58343",
+          "reward": 1,
+          "checkpoints": {
+            "cp1_navigated_to_workspace_page": true,
+            "cp2_navigated_to_personal_workspace": true,
+            "cp3_folder_created_successfully": true,
+            "cp4_folder_name_correct": true
+          }
+        },
+        {
+          "task": "stressweb/note-q4-perturbed",
+          "query_id": 4,
+          "mode": "perturbed",
+          "task_digest": "sha256:dee9836667d5342282dd0cac2d20a2900d8b3d1c54f46c474459ff8bfcc935f0",
+          "task_checksum": "cd69db2b31914da5b55fce146fd66a374b8a42e115fe0479acd9bf6041a79161",
+          "reward": 1,
+          "checkpoints": {
+            "cp1_navigated_to_workspace_page": true,
+            "cp2_navigated_to_personal_workspace": true,
+            "cp3_folder_created_successfully": true,
+            "cp4_folder_name_correct": true
+          }
+        },
+        {
+          "task": "stressweb/note-q4-semantice",
+          "query_id": 4,
+          "mode": "semanticE",
+          "task_digest": "sha256:74687b281c435cca644f1e14d71375aaff976f8fb44a0e350c40740f3cc48250",
+          "task_checksum": "a5369ad56abdf8ae138b4a91dc58259998c1078a3e1d05cc1b037fa45c28fca1",
+          "reward": 1,
+          "checkpoints": {
+            "cp1_navigated_to_workspace_page": true,
+            "cp2_navigated_to_personal_workspace": true,
+            "cp3_folder_created_successfully": true,
+            "cp4_folder_name_correct": true
+          }
+        },
+        {
+          "task": "stressweb/note-q4-semantics",
+          "query_id": 4,
+          "mode": "semanticS",
+          "task_digest": "sha256:5ba84ce469c4d63348dea1c80a0b6a13927a6f39c270a2d1d1ee3af55bb91664",
+          "task_checksum": "e613f5c232cf5861763e36cc8c32d8a21725f356fda07325a831f7fccb7ecc9f",
+          "reward": 1,
+          "checkpoints": {
+            "cp1_navigated_to_workspace_page": true,
+            "cp2_navigated_to_personal_workspace": true,
+            "cp3_folder_created_successfully": true,
+            "cp4_folder_name_correct": true
+          }
+        }
+      ]
+    }
+  ]
+}

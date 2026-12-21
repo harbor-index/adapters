@@ -1,0 +1,8 @@
+# The policy uses its own shared deadline. Do not aggregate a partial
+# checkpoint vector when the Harbor host aborts the trial.
+override_error_policy:
+  AgentTimeoutError: &invalid {should_retry: false, should_grade: false, has_valid_reward: false}
+  RuntimeError: *invalid
+  ValueError: *invalid
+  TimeoutError: *invalid
+  OSError: *invalid

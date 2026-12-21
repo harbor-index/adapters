@@ -1,0 +1,9 @@
+jobs_dir: jobs
+n_concurrent_trials: 2
+environment:
+  type: docker
+  delete: true
+agents:
+  - name: oracle
+datasets:
+  - path: datasets/stressweb
