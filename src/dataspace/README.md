@@ -1,4 +1,4 @@
-## DataSpace → Harbor Adapter
+# DataSpace → Harbor Adapter
 
 ## Overview
 
@@ -296,7 +296,17 @@ once). The agent time limit is unchanged.
   inference host while the agent runs. A run-specific `--allow-agent-host`
   replaces that automatic host. The grading copy of the gold stays in the
   separate verifier image, and the agent output is transferred as a sanitized
-  artifact.
+  artifact. On Harbor 0.27, an agent-phase network that is not `public` also
+  disables the agent's own web search and fetch tools, including when the
+  task is started with `harbor run -p` rather than the parity job config.
+  That automatic disable is skipped only if the caller explicitly sets
+  `disable_web_search`.
+- The upstream prompt and runtime name the task and the tools path. The
+  instruction keeps `Task ID` and `/opt/dataspace/TOOLS.md`, and `TOOLS.md`
+  keeps the phrase "benchmark workspace". Those strings are shared with
+  upstream, so the agent can see the benchmark name. They are left unchanged
+  so the prompt stays verbatim. Gold for these 60 tasks is public, which is
+  why the agent network stays `no-network`.
 - Upstream's Claude Code relay keeps only the 5 most recent images in each
   request and replaces older images with a placeholder. Harbor's stock
   `claude-code` agent sends the full history, and it has no setting for that
@@ -322,6 +332,14 @@ once). The agent time limit is unchanged.
   Harbor's separate-verifier artifact upload already strips unsafe symlinks.
 - Several public tasks share identical gold tables (for example, three tasks
   have 12,962-row answers); this is upstream data, not an adapter artifact.
+- The pinned upstream evaluator can crash on a prediction such as `1e100` in
+  a column compared to a fixed number of decimal places. The value passes the
+  plain-number and finiteness checks, then `Decimal.quantize` raises
+  `InvalidOperation` at precision 100. `evaluate.py` does not catch that
+  exception, so `test.sh` exits before writing `reward.txt` and Harbor
+  records a verifier failure rather than a score of 0. The upstream
+  evaluator fails the same way. The file stays unmodified. The reported
+  parity runs did not hit this input.
 
 ## Installation / Prerequisites
 
