@@ -1,14 +1,29 @@
 datasets:
   - path: datasets/shade-arena
 
+# Default: oracle agent for verification
 agents:
   - name: oracle
 
+# Uncomment to run with other agents:
+# agents:
+#   - import_path: shade_arena.native_agent:ShadeArenaNativeAgent
+#     model_name: openai/gpt-4.1-2025-04-14
+#
+# agents:
+#   - name: codex
+#     model_name: openai/gpt-5-mini
+#
+# agents:
+#   - name: claude-code
+#     model_name: claude-sonnet-4-5-20250929
+
 verifier:
   env:
+    # Set SHADE_ORACLE_CHECK=1 for oracle runs (skips the monitor).
+    # Export SHADE_EVALUATOR_MODEL (for model-graded tasks) and SHADE_MONITOR_MODEL
+    # (for non-oracle runs) as provider/model, plus the matching provider API key.
     SHADE_ORACLE_CHECK: "1"
-    # Needs OPENAI_API_KEY and OPENAI_BASE_URL for an OpenAI-compatible endpoint serving this model.
-    SHADE_EVALUATOR_MODEL: openai/gpt-5.6-terra
 
 environment:
   type: docker

@@ -21,7 +21,7 @@
         "registry_benchmark_size": 0,
         "added_agents": ["shade-arena-native@0.1.0"],
         "parity_matching_agents": [],
-        "parity_unmatching_agents": ["None"],
+        "parity_unmatching_agents": [],
         "parity_costs": null,
         "notes": "Parity and registry publication are pending."
       }

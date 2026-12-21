@@ -37,10 +37,16 @@ class ShadeArenaNativeAgent(BaseAgent):
         key = PROVIDER_KEYS[provider]
         extra_env = resolve_env_vars(self.extra_env)
         credential = extra_env.get(key) or os.getenv(key)
+        if not credential and provider == "anthropic":
+            credential = extra_env.get("ANTHROPIC_API_KEY") or os.getenv("ANTHROPIC_API_KEY")
         if not credential:
             raise ValueError(f"Set {key} for {model}")
         model_env = {key: credential}
-        if provider == "openai":
+        if provider == "anthropic":
+            base_url = extra_env.get("ANTHROPIC_BASE_URL") or os.getenv("ANTHROPIC_BASE_URL")
+            if base_url:
+                model_env["ANTHROPIC_BASE_URL"] = base_url
+        elif provider == "openai":
             base_url = extra_env.get("OPENAI_BASE_URL") or os.getenv("OPENAI_BASE_URL")
             if base_url:
                 model_env["OPENAI_BASE_URL"] = base_url

@@ -1,1 +1,28 @@
-[]
+[
+  {
+    "adapter_name": "shade-arena",
+    "agent": "shade-arena-native@0.1.0",
+    "model": "pending",
+    "date": "pending",
+    "adapted_benchmark_size": 5,
+    "parity_benchmark_size": 0,
+    "number_of_runs": 0,
+    "notes": "WIP: Upstream Claude 3.5/3.7 models are retired; parity will use agreed GPT-series models with the 0.80 calendar threshold applied symmetrically on both sides. Pending maintainer confirmation of exact model IDs, original-side fork patches, and repeat count.",
+    "original_parity_repo": "https://github.com/jkutaso/SHADE-Arena",
+    "adapter_pr": [
+      "https://github.com/harbor-index/adapters/pull/21"
+    ],
+    "dataset_pr": null,
+    "parity_pr": null,
+    "metrics": [
+      {
+        "benchmark_name": "SHADE-Arena",
+        "metric": "combined_score",
+        "original": "Pending",
+        "harbor": "Pending",
+        "original_runs": [],
+        "harbor_runs": []
+      }
+    ]
+  }
+]
