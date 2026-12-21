@@ -1,0 +1,41 @@
+[
+  {
+    "adapter_name": "olymmath",
+    "adapter_builders": [
+      "Xiao Cui (cuixiao2001@mail.ustc.edu.cn)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "full",
+        "size": 400,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "400 records: 200 problems in two languages."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "full",
+        "adapted_benchmark_size": 396,
+        "parity_benchmark_size": 396,
+        "parity_sampling_rate": 1,
+        "registry_benchmark_size": 0,
+        "added_agents": [
+          "olymmath-luna-single-completion@1.0.0"
+        ],
+        "parity_matching_agents": [
+          "olymmath-luna-single-completion@1.0.0+gpt-6-luna",
+          "mini-swe-agent@2.4.7+gpt-5.4-mini-2026-03-17"
+        ],
+        "parity_unmatching_agents": [
+          "None"
+        ],
+        "parity_costs": "$52.26",
+        "notes": "Registry size is 0 pending registration (harbor-framework/harbor-datasets#384). 396 of 400 pinned upstream rows are in the release. Both language variants of EASY-29 and HARD-96 are excluded from both scopes. The 396-task full release is the canonical parity scope (two rounds per arm for each model); the 40-task paired EN/ZH subset is supplementary (three runs per side). Run-score ranges overlap separately in both scopes; scores are not pooled. gpt-6-luna was first released 2026-09-22; the API returned that undated ID during these evaluations. The stock mini-swe-agent CLI comparison uses gpt-5.4-mini-2026-03-17 at low effort on both scopes. Estimated cost covers the reported Luna and CLI trials, excluding diagnostics and discarded shards."
+      }
+    ]
+  }
+]
