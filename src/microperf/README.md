@@ -118,7 +118,7 @@ harbor_parity/run_parity.sh --agent claude-code --agent-version 2.1.346 --model 
 
 **Links:**
 - Adapter PR: https://github.com/harbor-index/adapters/pull/115
-- Dataset PR: pending
+- Dataset PR: https://github.com/harbor-framework/harbor-datasets/pull/396
 - Parity experiments (Hugging Face): https://huggingface.co/datasets/harborframework/parity-experiments/discussions/392. The shared dataset is over Hugging Face's file limit, so the files are in a public mirror pinned at commit `6d6a650`: https://huggingface.co/datasets/yingxichen15/microperf-parity-experiments/tree/6d6a6505636539b3bac60bf47c2876d894ff072f/adapters/microperf
 
 ## Notes & Caveats

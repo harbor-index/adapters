@@ -10,7 +10,7 @@
     "notes": "Metric: mean MicroPerf reward (S/100, S = clamp(100*(L_D-L_O)/(L_D-L_R), 0, 100)) over the 6 parity tasks (hotel-c2, hotel-c2s, hotel-n, hotel-s, martian-c2, martian-nh); one run = one agent trial per task. Model called as deepseek-v4.1-flash via the parity API; it resolved to deepseek-v4-1-flash-261214 before the run and after every round. Both sides ran on the same x86-64 host (8 vCPU, 32 GiB), one trial at a time, interleaved per task (Harbor first in rounds 1 and 3, original first in round 2). Original side: harbor_parity/run_parity.sh in the fork (agent in a container that sees only its workspace; upstream prompt, identical to the Harbor instruction; upstream scripts/benchmark.sh with the same parsing fixes and scoring rules). No infrastructure retries or regrades on either side. Zero scores: Harbor hotel-c2 round 3 (agent's Go code did not compile); original martian-nh round 1 (error-rate gate). No agent modified the load generator on either side. Hotel latencies on this host are in a queueing regime (reference reaches about 2,200-3,600 of the requested 5,000 req/s), so hotel scores are noisy; see README Notes & Caveats. Harbor oracle on all 18 tasks: 0.9497 mean; nop: 0.0261.",
     "original_parity_repo": "https://github.com/yc8272/microperf/tree/harbor-parity",
     "adapter_pr": ["https://github.com/harbor-index/adapters/pull/115"],
-    "dataset_pr": [],
+    "dataset_pr": ["https://github.com/harbor-framework/harbor-datasets/pull/396"],
     "parity_pr": ["https://huggingface.co/datasets/harborframework/parity-experiments/discussions/392"],
     "metrics": [
       {
