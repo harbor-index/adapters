@@ -120,7 +120,7 @@ cd ../.. && OPENAI_API_KEY=... uv run --project src/mmstar --extra parity harbor
 - **Parity tasks score 0:** check `agent/response.json` in the trial folder. A non-empty `error` means the API call failed (for example a missing key or rate limit). Lower `n_concurrent_trials` if you see rate limits.
 - **Every trial fails before grading with `cannot change network policy after start`:** the verifier uses `network_mode = "no-network"`, which Harbor enforces with nftables rules. This needs `CONFIG_NFT_FIB_INET` in the Docker host kernel. Update Docker Desktop or use a Linux host.
 - **Docker Hub rate limit (429) at the start of a large run:** pull the images once before running with high concurrency.
-- **Tests:** `uv run --group dev pytest`.
+- **Tests:** `uv run --extra parity --group dev pytest`.
 
 ## Citation
 
