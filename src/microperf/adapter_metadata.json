@@ -1,13 +1,19 @@
 [
   {
     "adapter_name": "microperf",
-    "adapter_builders": ["Yingxi Chen (yingxi.chen@outlook.com)"],
+    "adapter_builders": [
+      "Yingxi Chen (yingxi.chen@outlook.com)"
+    ],
     "original_benchmark": [
       {
         "split": "full",
         "size": 65,
         "harness": "agent",
-        "supported_agents": ["opencode@1.18.3", "openhands@1.11.0", "claude-code@2.1.114"],
+        "supported_agents": [
+          "opencode@1.18.3",
+          "openhands@1.11.0",
+          "claude-code@2.1.114"
+        ],
         "adaptable": true,
         "notes": "65 injected instances across 7 systems. First adapter release covers hotel (10) and martian-bank-demo (8); runners for media, robot-shop, pitstop, social and spring-petclinic are not ported yet."
       }
@@ -19,11 +25,17 @@
         "parity_benchmark_size": 6,
         "parity_sampling_rate": 0.3333,
         "registry_benchmark_size": 18,
-        "added_agents": ["None"],
-        "parity_matching_agents": ["TODO"],
-        "parity_unmatching_agents": ["None"],
+        "added_agents": [
+          "None"
+        ],
+        "parity_matching_agents": [
+          "claude-code@2.1.346+deepseek-v4-1-flash-261214"
+        ],
+        "parity_unmatching_agents": [
+          "None"
+        ],
         "parity_costs": null,
-        "notes": "DRAFT: sizes reflect the hotel + martian-bank-demo scope; update after parity."
+        "notes": "First release covers hotel (10 tasks) and martian-bank-demo (8 tasks). Parity on 6 of them (4 hotel, 2 martian), 3 runs per side."
       }
     ]
   }
