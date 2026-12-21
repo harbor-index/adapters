@@ -47,4 +47,12 @@ done
 python summarize.py
 ```
 
-The summary reports resolved rates in percent and sample SEM. The local output includes raw transcripts, patches and logs. Keep those files private. [The adapter notes](../README.md#notes--caveats) describe the network pilot, interrupted trial and other differences.
+The summary reports resolved rates in percent and sample SEM. The local output includes raw transcripts, patches and logs. Keep those files private.
+
+### Recheck saved patches without inference
+
+For each trial, take `model.patch` from the original runner's output directory or Harbor's `artifacts/tmp/submission/`. Check its SHA-256 against `validation/parity.csv` using the task, runner and round. Verify the generated packages with `check_manifest.py` before replay.
+
+Build each verifier from its generated `tests/Dockerfile` with `tests/` as the build context. Start a fresh sandbox per patch with 4 CPUs, 8 GiB of memory and network access for dependencies. Place the patch at `/tmp/submission/model.patch`, verify the hash again and run `bash /tests/test.sh` in `/testbed`. Record `reward.txt`, the hash of `report.json` and the stage exits from `/logs/verifier/`. An infrastructure failure without a reward is an incomplete attempt.
+
+Join [the replay records](../validation/patch_replay.csv) to the original trials by task, runner and run. The package digest identifies the final task in the manifest. For `prior_report_reencoded_sha256`, the original report was serialized with the current grader's JSON key order and indentation so key ordering alone cannot change the comparison. [The adapter notes](../README.md#notes--caveats) describe the network pilot, interrupted trial and other differences.
