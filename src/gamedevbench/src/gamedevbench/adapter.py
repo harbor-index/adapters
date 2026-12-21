@@ -240,20 +240,23 @@ class GameDevBenchAdapter:
                 # Cold apt/toolchain downloads are outside solver/verifier budgets.
                 config_text = config_text.replace("build_timeout_sec = 1200.0", "build_timeout_sec = 3600.0")
             (destination / "task.toml").write_text(config_text.replace("{task_id}", task).replace("{revision}", REVISION))
-            runtime_dockerfile = (TEMPLATE / "environment/Dockerfile").read_text()
+            agent_dockerfile = (TEMPLATE / "environment/Dockerfile").read_text()
+            verifier_dockerfile = (TEMPLATE / "tests/Dockerfile").read_text()
             agent_stage = (
                 f"COPY {public_project.name}/ /workspace/\n"
                 'RUN timeout 120 "$GODOT_EXEC_PATH" --headless --import --quit --path /workspace || true\n'
             )
             verifier_stage = f"COPY verify.py test.sh /tests/\nCOPY {private_payload.name}/ /tests/payload/\n"
-            for directory, final in ((environment, agent_stage), (tests, verifier_stage)):
+            for directory, base_dockerfile, final, include_runtime, label in (
+                (environment, agent_dockerfile, agent_stage, False, f'LABEL task.id="{task}" task.role="agent"\n'),
+                (tests, verifier_dockerfile, verifier_stage, True, f'LABEL harbor.gamedevbench.task="{task}" harbor.gamedevbench.role="verifier"\n'),
+            ):
                 if self.runtime_image:
                     base = "FROM " + self.runtime_image + "\n"
                 else:
-                    self._runtime(directory / "runtime")
-                    base = runtime_dockerfile
-                role = 'agent' if directory == environment else 'verifier'
-                label = f'LABEL harbor.gamedevbench.task="{task}" harbor.gamedevbench.role="{role}"\n'
+                    if include_runtime:
+                        self._runtime(directory / "runtime")
+                    base = base_dockerfile
                 (directory / "Dockerfile").write_text(base + "\n" + label + final + "WORKDIR /workspace\n")
             for script in (solution / "solve.sh", tests / "test.sh"):
                 script.chmod(0o755)

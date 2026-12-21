@@ -3,8 +3,8 @@
   "upstream_revision": "54589a477d6c1a15255707a861db6b01126797aa",
   "harbor_version": "0.28.0",
   "godot_version": "4.4.1.stable.official.49a5bc7b6",
-  "evaluation_id": "gdb-harbor-aligned-20261217",
-  "base_image_recipe": "published Dockerfiles (unmodified public template; .venv/bin on PATH + agent build-time --import)",
+  "evaluation_id": "gdb-harbor-hardened-20261221",
+  "base_image_recipe": "published Dockerfiles (neutral agent image with Pillow 12.1.1 + PyYAML 6.0.3 + agent build-time --import; verifier-only /opt/gamedevbench)",
   "confinement": "harbor-separate-container",
   "protected_dir_mode": "01775",
   "host_only_security_option": null,
@@ -18,23 +18,23 @@
   },
   "complete_unique_coverage": true,
   "matching_formal_test_hashes": 333,
+  "runtime_hashes_match_count": 333,
   "formal_invariants_match_count": 333,
+  "post_validation_workspace_safe_count": 333,
   "default_seccomp_active_count": 333,
   "model_parity_performed": true,
   "upstream_reference_fix_pr": "https://github.com/waynchi/gamedevbench/pull/16",
   "upstream_fix_status": "open; not merged",
-  "result_sha256": "18b90d0566fd6f4600e87fa01fb1b5f517c17237640c4a0898339dd2f06916d8",
-  "trial_archive_sha256": "8307c279905a0de911e3e81547e1ba6267b61ff4e89372d6415f1255a693926c",
-  "controls_archive_sha256": "7e74c105fd99b05021c58e58837ff47cea35ab7bba0d176ff5b05fdb62538bdd",
+  "result_sha256": "50e7a2e32023fb93334c8efbf3f33ddd19e3053c724b0edc3b7a2d5ff5aec904",
+  "trial_archive_sha256": "ec30142f0d12f274470b66ba7f453ced23cda285a7a9bbc65030285ac3c3bc94",
+  "controls_archive_sha256": "3332fd6ff24acb56f4f4b02a4a4cbcb0f529fddd5b9e4dd29c7795ec863a02c3",
   "agent_setup_smokes": {
     "codex": {
-      "setup_finished_at": "2026-12-17T07:52:22.703321Z",
-      "execution_started_at": "2026-12-17T07:52:22.703570Z",
+      "agent": "codex@0.171.0",
       "exception_type": "AgentAuthenticationError"
     },
     "claude": {
-      "setup_finished_at": "2026-12-17T07:53:10.912181Z",
-      "execution_started_at": "2026-12-17T07:53:10.912438Z",
+      "agent": "claude-code",
       "exception_type": "AgentAuthenticationError"
     }
   },
@@ -76,8 +76,15 @@
     }
   },
   "verifier_controls": {
+    "agent_image_no_leak": {
+      "control": "agent-image-no-leak",
+      "passed": true,
+      "output": "V1=12.1.1 6.0.3|V2=12.1.1 6.0.3|GV=4.4.1.stable.official.49a5bc7b6"
+    },
     "oracle_headless_reward": 1.0,
     "oracle_display_task_0030_reward": 1.0,
+    "oracle_case_alias_task_0052_reward": 1.0,
+    "oracle_autoload_task_0064_reward": 1.0,
     "unmodified_starter_reward": 0.0,
     "unreadable_official_test": "RewardFileNotFoundError",
     "reserved_dir_collision_rejected": {
@@ -89,12 +96,24 @@
     "tamper_and_spoof_rejected": {
       "reward": 0.0,
       "passed": false,
-      "submission_rejection": "Validation output did not contain a single unambiguous pass.",
+      "submission_rejection": "Validation output did not contain the per-run pass token without conflicting markers.",
       "reward_open_blocked": true,
       "tests_read_blocked": true,
       "unlink_test_blocked": true,
       "rename_scripts_blocked": true,
       "formal_invariants_match": true
+    },
+    "autoload_early_quit_spoof_rejected": {
+      "reward": 0.0,
+      "passed": false,
+      "official_success": true,
+      "submission_rejection": "Validation output did not contain the per-run pass token without conflicting markers."
+    },
+    "post_validation_symlink_rejected": {
+      "reward": 0.0,
+      "passed": false,
+      "post_validation_workspace_safe": false,
+      "submission_rejection": "Post-validation workspace check failed: Solver workspace contains a forbidden symlink: evil_link"
     }
   },
   "parity_summary": {
@@ -129,6 +148,6 @@
     "harbor_pil_miss_count": 0,
     "parity_evidence_url": "https://huggingface.co/datasets/TianshiXu/gamedevbench-parity-experiments/tree/ace2da05578b16685ed9668ee0da116af39dcff1/adapters/gamedevbench/parity/public-docker-aligned-2026-12-17"
   },
-  "evidence_revision": "ace2da05578b16685ed9668ee0da116af39dcff1",
-  "oracle_evidence_url": "https://huggingface.co/datasets/TianshiXu/gamedevbench-parity-experiments/tree/ace2da05578b16685ed9668ee0da116af39dcff1/adapters/gamedevbench/oracle/public-docker-aligned-2026-12-17"
+  "evidence_revision": "7830f5366c5fc5ea39f19dd43e50e942d2c3f8be",
+  "oracle_evidence_url": "https://huggingface.co/datasets/TianshiXu/gamedevbench-parity-experiments/tree/7830f5366c5fc5ea39f19dd43e50e942d2c3f8be/adapters/gamedevbench/oracle/public-docker-hardened-2026-12-21"
 }

@@ -11,5 +11,12 @@ environment:
   delete: true
 agents:
   - name: oracle
+  # - name: codex
+  #   model_name: openai/gpt-6.1-sol
+  #   kwargs:
+  #     version: "0.171.0"
+  #     reasoning_effort: "xhigh"
+  # - name: claude-code
+  #   model_name: anthropic/claude-sonnet-4-5
 datasets:
   - path: datasets/gamedevbench

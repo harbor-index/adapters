@@ -2,7 +2,7 @@
   {
     "adapter_name": "gamedevbench",
     "adapter_builders": [
-      "tianshi xu (tianshixu@stu.pku.edu.cn)"
+      "Tianshi Xu (tianshixu@stu.pku.edu.cn)"
     ],
     "original_benchmark": [
       {
@@ -13,7 +13,7 @@
           "codex@0.171.0"
         ],
         "adaptable": true,
-        "notes": "Evaluated on the fixed 30-task parity sample; upstream also supports other agents."
+        "notes": "Parity was evaluated with codex@0.171.0 on the fixed 30-task sample; upstream also implements claude-code and opencode harnesses."
       }
     ],
     "harbor_adapter": [
