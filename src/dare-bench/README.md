@@ -1,4 +1,4 @@
-## DARE-Bench → Harbor Adapter
+# DARE-Bench → Harbor Adapter
 
 ## Overview
 
@@ -118,6 +118,7 @@ src/dare-bench/
 ├── README.md, adapter_metadata.json, parity_experiment.json, pyproject.toml, run_dare-bench.yaml
 ├── tests/test_adapter.py         # generation; needs DARE_SOURCE_DIR, else skipped
 ├── tests/test_verifier.py        # verify.py on small fixtures; runs anywhere
+├── tests/test_parity_agent_safety.py  # sandbox hardening; the shell test needs harbor + openai
 └── src/dare_bench/
     ├── adapter.py, main.py
     ├── dare_parity_agent.py       # port of the original agent loop (parity)
@@ -175,40 +176,6 @@ sales entry appears in both variants. So v1 and v2 are effectively two separate 
 v1-vs-v2 difference would partly reflect which entries were drawn. The parity comparison is per
 category, and each category is a single variant.
 
-## Oracle
-
-`solution/solve.sh` uses only the files in `/workspace`.
-
-- **IF tasks (110):** `if_solver.py` performs the stated pipeline and reproduces the reference
-  output exactly: **110/110 = 1.0**. It handles two data details the question leaves implicit:
-  - boolean ranges `[False, True]` apply to columns stored as `0/1` strings;
-  - one entry stores numeric-coded categoricals as strings in training but floats in validation,
-    so training is cast to the validation dtype.
-- **MM/XF/CF tasks (214):** these are scored by macro-F1 or clipped R² against real held-out
-  values, so no legitimate solution reaches 1.0. `mm_solver.py` is a gradient-boosting baseline
-  that never reads labels. Following merged adapters with continuous rewards (MLGym-Bench,
-  SLDBench, FrontierCS, AlgoTune), the oracle is reported with its real scores. The verifier is
-  separately checked by replaying each label file as the prediction, which scores 1.0 on all 324
-  tasks.
-
-| Category | Tasks | Oracle mean reward |
-| --- | ---: | ---: |
-| classification IF | 68 | 1.000 |
-| regression IF | 42 | 1.000 |
-| classification MM | 68 | 0.716 |
-| regression MM | 42 | 0.667 |
-| time series XF | 52 | 0.483 |
-| time series CF | 52 | 0.215 |
-
-Full run: 324 trials, 0 exceptions, about 14 min at 12-way concurrency (local Docker, separate verifier).
-Run on Harbor 0.26.0 and again on 0.27.0 (latest stable), with identical rewards on all 324 tasks.
-A NOP agent (no action) scores 0 on all 324 tasks with 0 exceptions.
-
-**Daytona check.** A 12-task oracle subset (two per category, covering CSV, Parquet and SQLite and
-the largest datasets) gives rewards identical to local Docker on all 12, and three parity-agent
-tasks run cleanly on Daytona (0 exceptions). Task resources (4 vCPU / 8 GiB / 10 GiB) fit Daytona's
-default per-sandbox limit; the full local oracle gives identical rewards at 8 GiB and 16 GiB.
-
 ## Comparison with Original Benchmark (Parity)
 
 Setup (identical on both sides):
@@ -217,7 +184,7 @@ Setup (identical on both sides):
   `scripts/run_parallel_datasci_auto.sh` (`max_turn=5`, `tool.python_executor.timeout=200`,
   `force_simulate=true`, reasoning effort `high`), run through
   `harbor_parity/run_original.sh` in the fork
-  ([macabdul9/dare-bench](https://github.com/macabdul9/dare-bench/tree/harbor-parity), branch `harbor-parity`). Code runs in a SandboxFusion-compatible `/run_code` service
+  ([macabdul9/dare-bench](https://github.com/macabdul9/dare-bench/tree/d6c21a593c4dc189baa02b520199be2c08ee857c), branch `harbor-parity`, commit `d6c21a5`). Code runs in a SandboxFusion-compatible `/run_code` service
   built from the same package pins as the Harbor task image.
   - **GPT-6 patch:** upstream only sends `gpt-o4-mini`, `gpt-o3` and `gpt-5` through its
     Responses API client. A small patch to `models.py`, `remote_llm.py` and `python_executor.py`
@@ -227,8 +194,9 @@ Setup (identical on both sides):
     one-line patches (`models.py`, `python_executor.py`, `agentic_reason/utils.py`) add `deepseek`
     to the existing generic chat-completions branches that `gpt-4*`-style and Qwen names take.
 - **Harbor:** `dare_bench.dare_parity_agent:DAREBenchParityAgent`, a port of the same loop
-  (v1.4.0 for both models; it differs from v1.3.0, used in the earlier gpt-6.1-sol set, only in how the chat path
-  echoes the assistant message, so it matches upstream's openai 1.109.1 client field for field). It implements both upstream API paths: chat completions (`max_tokens=16384,
+  (v1.4.0 for both models' parity runs; it differs from v1.3.0, used in the earlier gpt-6.1-sol set, only in how the chat path
+  echoes the assistant message, so it matches upstream's openai 1.109.1 client field for field. The current v1.4.1 only
+  hardens the sandbox (below); both versions handle every file name in the 180 Harbor parity trajectories the same way). It implements both upstream API paths: chat completions (`max_tokens=16384,
   temperature=0.7, top_p=0.8`) and the Responses API used for reasoning models
   (`max_output_tokens=16384`, `reasoning={"effort": "high", "summary": "auto"}`,
   `text={"verbosity": "medium"}`, no sampling parameters). The verbatim question is the only user
@@ -238,15 +206,19 @@ Setup (identical on both sides):
     holds only the loaded files. The Harbor agent reproduces this inside the task container by
     running each call as an unprivileged user in a fresh directory, with `/workspace` and the
     agent's private directory at mode 700. Code therefore sees only what it loaded, and results
-    reach `/workspace` only through `files_to_save`. SandboxFusion runs code as root, so `/mnt` is
+    reach `/workspace` only through `files_to_save`. Model-chosen file names never reach a shell
+    unquoted, and only regular files owned by the sandbox user are copied back (a symlink or a link to
+    another user's file counts as not produced), so model code cannot use the tool to run commands or
+    read files as root. SandboxFusion runs code as root, so `/mnt` is
     left world-writable (sticky): models that write to `/mnt/data` succeed on both sides.
 - **Checked offline:** with a scripted mock endpoint, the two sides send JSON-identical requests
   (including tool results) on both API paths, and score the same. Rechecked on the chat path with
   the DeepSeek model name before the DeepSeek runs.
 
 Results: fixed seeded split of 30 tasks (5 per category, `parity_task_ids.txt`), 3 runs per side,
-mean ± sample SEM over run means, with two models. gpt-6.1-sol was served through an
-OpenAI-compatible LiteLLM gateway, DeepSeek V4.1 Flash through the SAIL API.
+mean ± sample SEM over run means, with two models, on Harbor 0.27.0. gpt-6.1-sol was served through an
+OpenAI-compatible LiteLLM gateway (the name is the gateway's alias; no dated snapshot id is exposed),
+DeepSeek V4.1 Flash through the SAIL API.
 
 | Agent | Model | Metric | Number of Runs | Dataset Size | Original Benchmark Performance | Harbor Adapter Performance |
 |-------|-------|--------|------------------|--------------|------------------------------|----------------------------|
@@ -355,6 +327,44 @@ Links:
 
 Reference point (paper appendix, open-sourceable subset = this release, 3 runs): gpt-4.1 scores
 class-IF 55.39, class-MM 57.75, reg-IF 50.00, reg-MM 57.68, time-XF 41.19, time-CF 6.81.
+
+### Oracle
+
+`solution/solve.sh` uses only the files in `/workspace`.
+
+- **IF tasks (110):** `if_solver.py` performs the stated pipeline and reproduces the reference
+  output exactly: **110/110 = 1.0**. It handles two data details the question leaves implicit:
+  - boolean ranges `[False, True]` apply to columns stored as `0/1` strings;
+  - one entry stores numeric-coded categoricals as strings in training but floats in validation,
+    so training is cast to the validation dtype.
+- **MM/XF/CF tasks (214):** these are scored by macro-F1 or clipped R² against real held-out
+  values, so no legitimate solution reaches 1.0. `mm_solver.py` is a gradient-boosting baseline
+  that never reads labels. Following merged adapters with continuous rewards (MLGym-Bench,
+  SLDBench, FrontierCS, AlgoTune), the oracle is reported with its real scores. The verifier is
+  separately checked by replaying each label file as the prediction, which scores 1.0 on all 324
+  tasks.
+
+| Category | Tasks | Oracle mean reward |
+| --- | ---: | ---: |
+| classification IF | 68 | 1.000 |
+| regression IF | 42 | 1.000 |
+| classification MM | 68 | 0.716 |
+| regression MM | 42 | 0.667 |
+| time series XF | 52 | 0.483 |
+| time series CF | 52 | 0.215 |
+
+Full run: 324 trials, 0 exceptions, about 14 min at 12-way concurrency (local Docker, separate verifier).
+Run on Harbor 0.26.0 and again on 0.27.0 (latest stable), with identical rewards on all 324 tasks.
+A NOP agent (no action) scores 0 on all 324 tasks with 0 exceptions.
+Run artifacts (Harbor 0.27.0, verifier with the duplicate-key check; a rerun after the label-value
+check gave identical rewards on all 324 tasks and NOP 0 on all 324):
+[oracle](https://huggingface.co/datasets/macabdul9/dare-bench-parity-experiments/tree/main/adapters/dare-bench/oracle/oracle-harbor-0.27.0-final),
+[NOP](https://huggingface.co/datasets/macabdul9/dare-bench-parity-experiments/tree/main/adapters/dare-bench/oracle/nop-harbor-0.27.0-final).
+
+**Daytona check.** A 12-task oracle subset (two per category, covering CSV, Parquet and SQLite and
+the largest datasets) gives rewards identical to local Docker on all 12, and three parity-agent
+tasks run cleanly on Daytona (0 exceptions). Task resources (4 vCPU / 8 GiB / 10 GiB) fit Daytona's
+default per-sandbox limit; the full local oracle gives identical rewards at 8 GiB and 16 GiB.
 
 ## Notes & Caveats
 

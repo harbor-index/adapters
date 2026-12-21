@@ -41,6 +41,7 @@ from __future__ import annotations
 import asyncio
 import json
 import os
+import shlex
 import tempfile
 import uuid
 from pathlib import Path
@@ -150,7 +151,7 @@ class DAREBenchParityAgent(BaseAgent):
         return "dare-bench-parity-agent"
 
     def version(self) -> str | None:
-        return "1.4.0"
+        return "1.4.1"
 
     async def setup(self, environment: BaseEnvironment) -> None:
         # The original runs model code in a separate SandboxFusion container that holds only the
@@ -187,7 +188,9 @@ class DAREBenchParityAgent(BaseAgent):
         }
 
     async def _file_size(self, environment: BaseEnvironment, name: str) -> int | None:
-        result = await environment.exec(f"stat -c %s {WORK_DIR}/{name} 2>/dev/null || echo missing", timeout_sec=30)
+        # The name comes from the model, so it is quoted: only upstream's basename check limits it.
+        path = shlex.quote(f"{WORK_DIR}/{name}")
+        result = await environment.exec(f"stat -c %s {path} 2>/dev/null || echo missing", timeout_sec=30)
         text = (result.stdout or "").strip()
         return None if text == "missing" or not text.isdigit() else int(text)
 

@@ -7,7 +7,7 @@ authors = [
     { name = "Abdul Waheed", email = "abdulw@cs.cmu.edu" }
 ]
 requires-python = ">=3.11"
-dependencies = []
+dependencies = ["openai>=1.109"]  # imported by the parity agent; Harbor supplies harbor itself
 
 [project.scripts]
 dare-bench = "dare_bench.main:main"

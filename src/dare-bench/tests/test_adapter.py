@@ -68,3 +68,11 @@ def test_regeneration_is_byte_identical(tmp_path):
     assert files_a == files_b
     for rel in files_a:
         assert (tmp_path / "a" / rel).read_bytes() == (tmp_path / "b" / rel).read_bytes(), rel
+
+
+@needs_source
+def test_parity_split_matches_recorded_ids():
+    # parity_experiment.json and the README refer to this exact split.
+    recorded = (Path(__file__).parents[1] / "parity_task_ids.txt").read_text().split()
+    parity = DAREBenchAdapter(Path("/nonexistent"), source_dir=SOURCE, split="parity").selected_tasks()
+    assert sorted(t["task_id"] for t in parity) == sorted(recorded)
