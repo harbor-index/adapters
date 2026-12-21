@@ -1,0 +1,38 @@
+[
+  {
+    "adapter_name": "arxivmath",
+    "adapter_builders": [
+      "Guanyu Jiang (gjiangaf@connect.ust.hk)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "full",
+        "size": 103,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "MathArena/arxivmath (103 research-level mathematics final-answer problems across arxiv/december, arxiv/january, arxiv/february, arxiv/march) graded with eth-sri/matharena symbolic verifier."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "full",
+        "adapted_benchmark_size": 103,
+        "parity_benchmark_size": 103,
+        "parity_sampling_rate": 1.0,
+        "registry_benchmark_size": 103,
+        "added_agents": [
+          "None"
+        ],
+        "parity_matching_agents": [],
+        "parity_unmatching_agents": [
+          "None"
+        ],
+        "parity_costs": null,
+        "notes": "WIP: full 103-task adapter verified against Docker Oracle (103/103) and NOP (0/103). Pending team confirmation of parity model snapshot and API credits."
+      }
+    ]
+  }
+]
