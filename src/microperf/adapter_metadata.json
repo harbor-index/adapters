@@ -34,7 +34,7 @@
         "parity_unmatching_agents": [
           "None"
         ],
-        "parity_costs": null,
+        "parity_costs": "$3",
         "notes": "First release covers hotel (10 tasks) and martian-bank-demo (8 tasks). Parity on 6 of them (4 hotel, 2 martian), 3 runs per side."
       }
     ]
