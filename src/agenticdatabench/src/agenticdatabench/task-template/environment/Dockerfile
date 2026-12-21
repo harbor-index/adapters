@@ -1,5 +1,5 @@
 # AgenticDataBench task image. Follows upstream's agent image
-# (testbed/da_agent/images/claude-code/Dockerfile @ 7587cd6): Python 3.10 on
+# (testbed/da_agent/images/claude-code/Dockerfile @ b2a8336): Python 3.10 on
 # Debian bullseye, the same system and Python packages, work dir /workspace.
 # Left out: Node.js and the Claude Code CLI (each agent is installed at run time)
 # and the non-root host-user account (only needed for upstream's bind mount).

@@ -4,11 +4,11 @@
     "agent": "claude-code@2.1.311",
     "model": "deepseek-v4.1-flash",
     "date": "YYYY-MM-DD",
-    "adapted_benchmark_size": 230,
+    "adapted_benchmark_size": 231,
     "parity_benchmark_size": 50,
     "number_of_runs": 3,
     "notes": null,
-    "original_parity_repo": "https://github.com/Pranavv-dev/AgenticDataBench/tree/75ec2356c91d34fa40cd39b864e70c7018269efd",
+    "original_parity_repo": "https://github.com/Pranavv-dev/AgenticDataBench/tree/88d1bab567e1e86a425c21da99d122c54609af5f",
     "adapter_pr": [
       "https://github.com/harbor-index/adapters/pull/53"
     ],

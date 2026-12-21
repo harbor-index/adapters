@@ -10,29 +10,29 @@
         "size": 246,
         "harness": "agent",
         "supported_agents": [
-          "da-agent@7587cd6",
+          "da-agent@b2a8336",
           "smolagents@1.23.0",
           "claude-code@unpinned",
           "codex@unpinned"
         ],
         "adaptable": true,
-        "notes": "246 public tasks (testbed/tasks/dev.jsonl @ 7587cd6); 98 more are private. Upstream installs the Claude Code and Codex CLIs unpinned in its agent images."
+        "notes": "246 public tasks (testbed/tasks/dev.jsonl @ b2a8336, v1.2.2); 98 more are private. Upstream installs the Claude Code and Codex CLIs unpinned in its agent images."
       }
     ],
     "harbor_adapter": [
       {
         "split": "dev",
-        "adapted_benchmark_size": 230,
+        "adapted_benchmark_size": 231,
         "parity_benchmark_size": 50,
-        "parity_sampling_rate": 0.2174,
-        "registry_benchmark_size": 230,
+        "parity_sampling_rate": 0.2165,
+        "registry_benchmark_size": 231,
         "added_agents": [
           "None"
         ],
         "parity_matching_agents": [],
         "parity_unmatching_agents": [],
-        "parity_costs": "$14",
-        "notes": "16 of the 246 public tasks are excluded (excluded_tasks.json) because no honest answer can score 1.0: 9 are graded at least partly on metrics the agent reports about itself, 6 on an AUC or KS recomputed from its predictions that needs a perfect model for full marks, and 1 (loan_risk_1) asks for a different file and columns than its grader reads. The grader is upstream's at 7587cd6 (v1.2.1) with two changes: the agent's chart .npy is loaded without running code, and a chart check grades the chart file the task asks for (tests/metrics/SOURCE.md). On the 11 tasks whose question never names the file their check reads, the prompt gets one sentence naming it (README, Notes & Caveats); the fork's runner adds the same sentence. Parity pending; parity_costs is an estimate for 300 trials of deepseek-v4.1-flash: the token counts of a 5-task claude-haiku-4-5 pilot at e81dda8 (about $0.015 a trial at the API's DeepSeek prices), with a 3x margin."
+        "parity_costs": "$8",
+        "notes": "15 of the 246 public tasks are excluded (excluded_tasks.json) because no honest answer can score 1.0: 9 are graded at least partly on metrics the agent reports about itself, and 6 on an AUC or KS recomputed from its predictions that needs a perfect model for full marks. The grader is upstream's at b2a8336 (v1.2.2) with two changes: the agent's chart .npy is loaded without running code, and a chart check grades the chart file the task asks for (tests/metrics/SOURCE.md). The instructions are upstream's questions unchanged; v1.2.2 names the graded output in 11 questions that didn't and fixes loan_risk_1's (README, Notes & Caveats). Parity pending; parity_costs is an estimate for 300 trials of deepseek-v4.1-flash at the measured cost of a 10-trial pilot (5 tasks per side, $0.26 in all, 2026-12-20)."
       }
     ]
   }
