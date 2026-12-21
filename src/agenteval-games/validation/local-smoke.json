@@ -1,0 +1,176 @@
+{
+  "kind": "single-pass diagnostic, not a multi-run parity estimate",
+  "agent": "agenteval-native@0.1.0",
+  "model_manifest": "sha256:0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+  "ollama_version": "0.40.25",
+  "context_length": 8192,
+  "harbor_version": "0.30.0",
+  "dataset_content_hash": "sha256:77738b9e35c5e78f5482aaf212e139cdba41bbee3723c41774e8eb23b0291a64",
+  "harbor_job_id": "1c1a5da9-26c8-4e1e-8680-9ddd29886a6c",
+  "original_started_at": "2026-12-21T07:15:32.063370+00:00",
+  "model_settings": {
+    "model": "qwen3:4b-instruct-2507-q4_K_M",
+    "temperature": 0.0,
+    "max_tokens": 384,
+    "request_timeout_sec": 120.0,
+    "top_p": 1.0,
+    "extra_body": {}
+  },
+  "sides": {
+    "original": {
+      "wins": 2,
+      "episodes": 10,
+      "calls": 84,
+      "finish_reasons": {
+        "stop": 41,
+        "length": 43
+      },
+      "input_tokens": 187906,
+      "output_tokens": 23739
+    },
+    "harbor": {
+      "wins": 2,
+      "episodes": 10,
+      "calls": 85,
+      "finish_reasons": {
+        "stop": 41,
+        "length": 44
+      },
+      "input_tokens": 192326,
+      "output_tokens": 24306
+    }
+  },
+  "trials": {
+    "agenteval-maze-00": {
+      "original": {
+        "reward": 0,
+        "turns": 15
+      },
+      "harbor": {
+        "reward": 0,
+        "turns": 15
+      },
+      "identical_replies": false
+    },
+    "agenteval-maze-06": {
+      "original": {
+        "reward": 0,
+        "turns": 15
+      },
+      "harbor": {
+        "reward": 0,
+        "turns": 15
+      },
+      "identical_replies": true
+    },
+    "agenteval-maze-12": {
+      "original": {
+        "reward": 1.0,
+        "turns": 8
+      },
+      "harbor": {
+        "reward": 1,
+        "turns": 9
+      },
+      "identical_replies": false
+    },
+    "agenteval-maze-18": {
+      "original": {
+        "reward": 1.0,
+        "turns": 1
+      },
+      "harbor": {
+        "reward": 1,
+        "turns": 1
+      },
+      "identical_replies": true
+    },
+    "agenteval-maze-24": {
+      "original": {
+        "reward": 0,
+        "turns": 15
+      },
+      "harbor": {
+        "reward": 0,
+        "turns": 15
+      },
+      "identical_replies": true
+    },
+    "agenteval-wordle-00": {
+      "original": {
+        "reward": 0.0,
+        "turns": 6
+      },
+      "harbor": {
+        "reward": 0.0,
+        "turns": 6
+      },
+      "identical_replies": false
+    },
+    "agenteval-wordle-06": {
+      "original": {
+        "reward": 0.0,
+        "turns": 6
+      },
+      "harbor": {
+        "reward": 0.0,
+        "turns": 6
+      },
+      "identical_replies": true
+    },
+    "agenteval-wordle-12": {
+      "original": {
+        "reward": 0.0,
+        "turns": 6
+      },
+      "harbor": {
+        "reward": 0.0,
+        "turns": 6
+      },
+      "identical_replies": true
+    },
+    "agenteval-wordle-18": {
+      "original": {
+        "reward": 0.0,
+        "turns": 6
+      },
+      "harbor": {
+        "reward": 0.0,
+        "turns": 6
+      },
+      "identical_replies": true
+    },
+    "agenteval-wordle-24": {
+      "original": {
+        "reward": 0.0,
+        "turns": 6
+      },
+      "harbor": {
+        "reward": 0.0,
+        "turns": 6
+      },
+      "identical_replies": false
+    }
+  },
+  "distinct_call_ids": 169,
+  "cross_replay": {
+    "comparisons": [
+      {
+        "recorded_on": "original",
+        "run": "original-local-smoke.json",
+        "replayed_through": "adapter engine",
+        "episodes": 10,
+        "steps": 84
+      },
+      {
+        "recorded_on": "harbor",
+        "run": "local-smoke",
+        "replayed_through": "upstream server",
+        "episodes": 10,
+        "steps": 85
+      }
+    ],
+    "mismatches": [],
+    "passed": true
+  }
+}

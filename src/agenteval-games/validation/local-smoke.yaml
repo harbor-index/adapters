@@ -1,0 +1,32 @@
+# Single-pass smoke test, not the three-run parity experiment.
+datasets:
+  - path: /tmp/agenteval-games
+    task_names:
+      - agenteval-maze-00
+      - agenteval-maze-06
+      - agenteval-maze-12
+      - agenteval-maze-18
+      - agenteval-maze-24
+      - agenteval-wordle-00
+      - agenteval-wordle-06
+      - agenteval-wordle-12
+      - agenteval-wordle-18
+      - agenteval-wordle-24
+agents:
+  - import_path: agenteval_games.harbor_agent:AgentEvalNativeAgent
+    model_name: qwen3:4b-instruct-2507-q4_K_M
+    kwargs:
+      temperature: 0.0
+      top_p: 1.0
+      max_tokens: 384
+      request_timeout_sec: 120
+      environment_timeout_sec: 30
+      episode_timeout_sec: 1500
+      api_base: http://127.0.0.1:51437/v1
+      api_key_env: AGENTEVAL_LOCAL_KEY
+environment:
+  type: docker
+  delete: true
+orchestrator:
+  type: local
+  n_concurrent_trials: 2
