@@ -33,7 +33,9 @@ INSTRUCTION_PATH = "/tmp/authz_instruction.md"
 
 class AuthorizationBenchOpenHands(BaseInstalledAgent):
     # Business tools come from the task's MCP server (the authz-env sidecar).
-    capabilities = AgentCapabilities(mcp_servers=True)
+    # reasoning_effort is applied by the runner (upstream profile setting);
+    # Harbor's preflight rejects `--ak reasoning_effort` unless declared here.
+    capabilities = AgentCapabilities(mcp_servers=True, reasoning_effort=True)
 
     def __init__(
         self,
