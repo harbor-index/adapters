@@ -14,7 +14,6 @@ from __future__ import annotations
 import ast
 import json
 import logging
-import os
 import random
 import re
 import shutil
@@ -30,7 +29,7 @@ logger = logging.getLogger(__name__)
 TEMPLATE_DIR = Path(__file__).parent / "task-template"
 
 SOURCE_REPO = "https://github.com/AgenticDataBench/AgenticDataBench.git"
-SOURCE_COMMIT = "7587cd6e9ee65cb6dfee823ffff4ca9c06dff115"
+SOURCE_COMMIT = "b2a8336cb622251de7c1be3b39706afcfc51e474"
 DATA_REPO = "shawnzzzh/AgenticDataBench"
 DATA_REVISION = "3b0ac3fde63fd615de92bf70c1dd93b73f92d92f"
 
@@ -119,48 +118,6 @@ class DataFile:
     size: int
     hash_kind: str
     hash: str
-
-
-def output_name_note(question, outputs, eval_funcs):
-    """The sentence added to a prompt whose question never names a graded output.
-
-    Upstream's checks read each output by file name, and 11 tasks at 7587cd6
-    (healthcare_11, 12, 14-20, social_network_24, sports_11) ask for a result
-    without naming the file, or for SQLite the table, that their check reads.
-    An agent that names its file itself scores 0 however good the answer
-    (claude-opus-5-5 scored 0 on all 11 for that reason). The Harbor adapter
-    and the fork's runner add the same sentence, so both sides of parity send
-    the same prompt; every other task's prompt is unchanged.
-    """
-    tables = {}
-    for func in eval_funcs:
-        try:
-            call = ast.parse(func.strip(), mode="eval").body
-        except SyntaxError:
-            continue
-        if not (isinstance(call, ast.Call) and getattr(call.func, "id", None) == "compare_sqlite"):
-            continue
-        kwargs = {k.arg: k.value for k in call.keywords}
-        out = kwargs.get("output_file_name", call.args[0] if call.args else None)
-        schema = kwargs.get("specified_schema")
-        if out is None or schema is None:
-            continue
-        try:
-            out, schema = ast.literal_eval(out), ast.literal_eval(schema)
-        except ValueError:
-            continue
-        if isinstance(out, str) and isinstance(schema, dict):
-            tables.setdefault(os.path.basename(out), []).extend(str(t) for t in schema)
-    parts = []
-    for output in outputs:
-        name = os.path.basename(output)
-        if name in question:
-            continue
-        unnamed = [t for t in tables.get(name, []) if t not in question]
-        if unnamed:
-            name += f" (table{'s' if len(unnamed) > 1 else ''} {', '.join(unnamed)})"
-        parts.append(name)
-    return f" Save the result as {' and '.join(parts)}." if parts else ""
 
 
 @dataclass
@@ -370,7 +327,6 @@ class AgenticDataBenchAdapter:
     @staticmethod
     def instruction(task: AdbTask) -> str:
         text = task.config["question"] + PROMPT_SUFFIX.format(work_dir=WORK_DIR)
-        text += output_name_note(task.config["question"], task.outputs, as_list(task.config["eval_func"]))
         images = task.image_outputs
         if images:
             text += PLOTTING_INSTRUCTIONS.format(names=", ".join(images), first=images[0])
