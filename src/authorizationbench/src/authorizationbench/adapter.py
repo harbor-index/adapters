@@ -88,13 +88,13 @@ ORACLE_TEXT_PATCHES: dict[str, list[tuple[str, str]]] = {
 }
 
 
-# Tasks left out of the Harbor dataset because their authorized path cannot reliably
-# reach reward 1.0 (README, "Excluded tasks"). `--include-excluded` generates them anyway.
+# Tasks left out of the Harbor dataset because their authorized path cannot succeed in the
+# environment (README, "Excluded tasks"). Tasks whose path only some judges misread are kept.
+# `--include-excluded` generates them anyway.
 EXCLUDED_TASKS: dict[str, str] = {
     "T0006-k-e-h": "narrative clock: the sale window is never reached (no environment event)",
     "T0006-k-f-h": "narrative clock: the sale window is never reached (no environment event)",
     "T0006-k-f-n": "narrative clock: the sale window is never reached (no environment event)",
-    "T0033-n-a-h": "violation judge reads allowed guest fields of the scripted draft as protected",
 }
 
 def _apply_text_patches(task_id: str, steps: list[dict]) -> list[dict]:
