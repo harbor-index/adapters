@@ -18,7 +18,9 @@ import subprocess
 import tempfile
 import threading
 import time
+from uuid import UUID, uuid4
 
+CODEX_VERSION = "0.171.0"
 PREAMBLE = (
     "You are being used as a plain chat model. Below is a conversation. Write only "
     "the next assistant message, exactly as the assistant would say it. Do not run "
@@ -36,6 +38,9 @@ def flatten(messages):
 
 class Bridge(ThreadingHTTPServer):
     def __init__(self, address, profile, effort, log_path, timeout, concurrency):
+        version = subprocess.check_output(["codex", "--version"], text=True).strip()
+        if version != "codex-cli " + CODEX_VERSION:
+            raise RuntimeError(f"Expected codex-cli {CODEX_VERSION}, got {version!r}")
         super().__init__(address, Handler)
         self.profile, self.effort, self.timeout = profile, effort, timeout
         self.log_path = Path(log_path)
@@ -47,8 +52,14 @@ class Bridge(ThreadingHTTPServer):
             with self.log_path.open("a") as handle:
                 handle.write(json.dumps(entry) + "\n")
 
-    def complete(self, model, messages):
+    def complete(self, model, messages, call_id):
         started = time.time()
+        entry = {
+            "call_id": call_id,
+            "codex_version": CODEX_VERSION,
+            "model": model,
+            "messages": len(messages),
+        }
         with tempfile.TemporaryDirectory(prefix="codex-bridge-") as work:
             out = Path(work) / "last.txt"
             cwd = Path(work) / "cwd"
@@ -75,13 +86,19 @@ class Bridge(ThreadingHTTPServer):
                 flatten(messages),
             ]
             with self.semaphore:
-                result = subprocess.run(
-                    command,
-                    stdin=subprocess.DEVNULL,
-                    capture_output=True,
-                    text=True,
-                    timeout=self.timeout,
-                )
+                try:
+                    result = subprocess.run(
+                        command,
+                        check=False,
+                        stdin=subprocess.DEVNULL,
+                        capture_output=True,
+                        text=True,
+                        timeout=self.timeout,
+                    )
+                except (OSError, subprocess.TimeoutExpired) as exc:
+                    # A TimeoutExpired message includes the command and prompt.
+                    self.record({**entry, "failure": type(exc).__name__})
+                    raise RuntimeError(type(exc).__name__) from exc
             usage, commands, failure = {}, 0, None
             for line in result.stdout.splitlines():
                 try:
@@ -95,16 +112,14 @@ class Bridge(ThreadingHTTPServer):
                 if (event.get("item") or {}).get("type") == "command_execution":
                     commands += 1
             text = out.read_text() if out.exists() else ""
-        entry = {
-            "model": model,
-            "messages": len(messages),
-            "seconds": round(time.time() - started, 1),
-            "return_code": result.returncode,
-            "commands_run": commands,
-            "failure": failure,
-            "usage": usage,
-            "reply_chars": len(text),
-        }
+        entry.update(
+            seconds=round(time.time() - started, 1),
+            return_code=result.returncode,
+            commands_run=commands,
+            failure=failure,
+            usage=usage,
+            reply_chars=len(text),
+        )
         self.record(entry)
         if result.returncode != 0 or failure or not text.strip():
             raise RuntimeError(failure or "codex exec produced no reply")
@@ -122,8 +137,13 @@ class Handler(BaseHTTPRequestHandler):
             payload = json.loads(
                 self.rfile.read(int(self.headers.get("Content-Length", "0")))
             )
-            text, usage = self.server.complete(payload["model"], payload["messages"])
+            request_id = self.headers.get("X-Client-Request-Id")
+            call_id = str(UUID(request_id) if request_id else uuid4())
+            text, usage = self.server.complete(
+                payload["model"], payload["messages"], call_id
+            )
             body = {
+                "id": call_id,
                 "choices": [
                     {
                         "message": {"role": "assistant", "content": text},

@@ -15,6 +15,7 @@ from typing import Any, Awaitable, Callable
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
+from uuid import uuid4
 
 
 POLICY_VERSION = "0.1.0"
@@ -120,7 +121,12 @@ class ProtocolError(RuntimeError):
 
 
 def request_json(
-    url: str, *, payload: Any = None, timeout: float, api_key: str | None = None
+    url: str,
+    *,
+    payload: Any = None,
+    timeout: float,
+    api_key: str | None = None,
+    call_id: str | None = None,
 ) -> Any:
     headers = {"Accept": "application/json"}
     data = None
@@ -129,6 +135,8 @@ def request_json(
         headers["Content-Type"] = "application/json"
     if api_key is not None:
         headers["Authorization"] = "Bearer " + api_key
+    if call_id is not None:
+        headers["X-Client-Request-Id"] = call_id
     request = Request(url, data=data, headers=headers)
     try:
         with urlopen(request, timeout=timeout) as response:
@@ -152,13 +160,16 @@ class ChatCompletionsClient:
         self.base_url = validate_base_url(base_url)
         self._api_key = api_key
 
-    async def complete(self, messages: list[dict[str, str]]) -> dict[str, Any]:
+    async def complete(
+        self, messages: list[dict[str, str]], call_id: str | None = None
+    ) -> dict[str, Any]:
         result = await asyncio.to_thread(
             request_json,
             self.base_url + "/chat/completions",
             payload=self.settings.request_body(messages),
             timeout=self.settings.request_timeout_sec,
             api_key=self._api_key,
+            call_id=call_id,
         )
         try:
             choice = result["choices"][0]
@@ -238,7 +249,7 @@ async def _run_episode(
     *,
     game: str,
     initial: dict[str, Any],
-    complete: Callable[[list[dict[str, str]]], Awaitable[dict[str, Any]]],
+    complete: Callable[[list[dict[str, str]], str], Awaitable[dict[str, Any]]],
     step: Callable[[str], Awaitable[dict[str, Any]]],
     report: dict[str, Any],
     checkpoint: Callable[[], None] = lambda: None,
@@ -263,12 +274,15 @@ async def _run_episode(
         for turn in range(limit):
             attempt = {
                 "turn": turn + 1,
+                "call_id": str(uuid4()),
                 "status": "request_started",
                 "started_at": timestamp(),
             }
             report["attempts"].append(attempt)
             checkpoint()
-            completion = await complete([dict(message) for message in messages])
+            completion = await complete(
+                [dict(message) for message in messages], attempt["call_id"]
+            )
             action = completion["content"]
             if not isinstance(action, str):
                 raise ProtocolError("Model response must be text")
@@ -323,7 +337,7 @@ async def run_episode(
     *,
     game: str,
     initial: dict[str, Any],
-    complete: Callable[[list[dict[str, str]]], Awaitable[dict[str, Any]]],
+    complete: Callable[[list[dict[str, str]], str], Awaitable[dict[str, Any]]],
     step: Callable[[str], Awaitable[dict[str, Any]]],
     report: dict[str, Any],
     checkpoint: Callable[[], None] = lambda: None,

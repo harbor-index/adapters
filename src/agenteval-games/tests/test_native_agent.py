@@ -50,7 +50,7 @@ class PolicyTests(unittest.IsolatedAsyncioTestCase):
         received = []
         raw = [" Thought: examine\nAction: move down\n", "Action: move left</s>"]
 
-        async def complete(messages):
+        async def complete(messages, call_id):
             prompts.append(copy.deepcopy(messages))
             return {"content": raw[len(prompts) - 1], "usage": {"input_tokens": 2}}
 
@@ -86,7 +86,7 @@ class PolicyTests(unittest.IsolatedAsyncioTestCase):
         for game, effective_limit in (("maze", 15), ("wordle", 6)):
             count = 0
 
-            async def complete(messages):
+            async def complete(messages, call_id):
                 return {"content": "invalid action"}
 
             async def step(action):
@@ -116,7 +116,7 @@ class PolicyTests(unittest.IsolatedAsyncioTestCase):
         for kind in ("model", "step", "cancel"):
             calls = {"model": 0, "step": 0}
 
-            async def complete(messages):
+            async def complete(messages, call_id):
                 calls["model"] += 1
                 if kind == "model":
                     raise ProtocolError("API unavailable")
@@ -148,7 +148,7 @@ class PolicyTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(len(report["attempts"]), 1)
 
     async def test_premature_truncation_is_error(self):
-        async def complete(messages):
+        async def complete(messages, call_id):
             return {"content": "anything"}
 
         async def step(action):
@@ -167,7 +167,7 @@ class PolicyTests(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn("reward", report)
 
     async def test_shared_deadline_is_error_without_score(self):
-        async def complete(messages):
+        async def complete(messages, call_id):
             await asyncio.Event().wait()
 
         async def step(action):

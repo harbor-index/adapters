@@ -2,7 +2,7 @@
   {
     "adapter_name": "agenteval-games",
     "adapter_builders": [
-      "Zonglin DI (ElegantLin)"
+      "Zonglin DI (16239478+ElegantLin@users.noreply.github.com)"
     ],
     "original_benchmark": [
       {
@@ -42,8 +42,8 @@
         "parity_unmatching_agents": [
           "None"
         ],
-        "parity_costs": "No per-token charge to the contributor (private gateway). Usage: 32.5M input and 0.07M output tokens for the six parity runs, plus 5.3M input (4.5M cached) and 0.03M output tokens for the standard-agent run.",
-        "notes": "Collective entry for the Maze (25) and Wordle (25) test splits. Parity on all 50 tasks, 3 runs per side: 100.00 ± 0.00 on both sides, with the model called through the Codex CLI and a model-free replay check of all 1,537 recorded steps. See parity_experiment.json for the conditions and limits of this comparison."
+        "parity_costs": "$0",
+        "notes": "Collective entry for the Maze (25) and Wordle (25) test splits. Parity on all 50 tasks, 3 runs per side: 100.00 ± 0.00 on both sides, with the model called through the Codex CLI and a model-free replay check of all 1,537 recorded steps. See parity_experiment.json for the conditions and limits of this comparison. Cost is the contributor's out-of-pocket API charge, not the provider's compute cost. Private gateway usage: 32.5M input and 0.07M output tokens for the six parity runs, plus 5.3M input (4.5M cached) and 0.03M output tokens for the standard-agent run. Contact the builder on GitHub (@ElegantLin); the listed commit address is not a mailbox."
       }
     ]
   }

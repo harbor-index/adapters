@@ -25,9 +25,12 @@ def load_original(path: Path) -> dict[str, float]:
         raise ValueError(str(path) + " did not complete: " + str(report["status"]))
     rewards = {}
     for episode in report["episodes"]:
+        task_id = episode["task_id"]
+        if task_id in rewards:
+            raise ValueError(str(path) + ": more than one trial for " + task_id)
         if episode["status"] != "completed" or episode["reward"] is None:
-            raise ValueError(str(path) + ": unscored " + episode["task_id"])
-        rewards[episode["task_id"]] = float(episode["reward"])
+            raise ValueError(str(path) + ": unscored " + task_id)
+        rewards[task_id] = float(episode["reward"])
     if sorted(rewards) != sorted(report["selected_task_ids"]):
         raise ValueError(str(path) + " is missing selected episodes")
     return rewards
