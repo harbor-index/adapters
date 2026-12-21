@@ -9,7 +9,9 @@
     "number_of_runs": 3,
     "notes": "Pending. 152 tasks = 10% per sub-capability, seed 42. Both sides will send the same request (prompt 'Question: {question}\\n', image thumbnailed to 512 px JPEG with detail low, no system prompt, temperature 0, max_tokens 1024, 60 s timeout, up to 5 tries).",
     "original_parity_repo": "pending",
-    "adapter_pr": [],
+    "adapter_pr": [
+      "https://github.com/harbor-index/adapters/pull/135"
+    ],
     "dataset_pr": [],
     "parity_pr": [],
     "metrics": [
