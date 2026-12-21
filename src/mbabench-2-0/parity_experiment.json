@@ -1,0 +1,40 @@
+[
+  {
+    "adapter_name": "mbabench-2-0",
+    "agent": "claude-code@2.1.251",
+    "model": "deepseek-v4-1-flash-261017",
+    "date": "2026-12-03",
+    "adapted_benchmark_size": 101,
+    "parity_benchmark_size": 10,
+    "number_of_runs": 3,
+    "notes": "Metric: Accuracy (the paper's numerical-accuracy metric): per task, the fraction of Questions-sheet answers that match the golden workbook (upstream harness answer check, fraction_correct); per run, the mean over the parity tasks (0 for an attempt without a gradable workbook). INCOMPLETE RUNS: original run 2 and Harbor run 1 average 9 of 10 tasks; each leaves out one task 78 attempt interrupted by an infrastructure failure (see below). Both sides are graded by the judge at upstream commit d3fc95f with `grade.py --all --nocall --det-checks off` (answer check only, no model call; the deterministic checks, the only code the adapter patches, do not run) in the same container (LibreOffice 25.8.7); Harbor side: MBABENCH_GRADING=accuracy, the adapter's default reward (the LLM-judged Score, MBABENCH_GRADING=judge, is optional and not covered by this parity experiment). Each workbook has one vote in a run's mean (answers are not pooled). Harbor side run on Harbor 0.23.0; Harbor 0.25.0 and later drop Claude Code's WebSearch/WebFetch under an agent allowlist, so pass disable_web_search=false there to keep the parity tool list (0.23 rejects the option). Agent: Claude Code 2.1.251 (the Claude Code pin of upstream's sandbox image v2) on both sides, with the same 25 tools (WebSearch and WebFetch included, never called), model deepseek-v4.1-flash requested through the app.ppapi.ai gateway (served as deepseek-v4-1-flash-261017 on both sides), effort unset, CLAUDE_CODE_MAX_OUTPUT_TOKENS=128000, API_TIMEOUT_MS=3600000, upstream CLAUDE_HARNESS_ENV and telemetry switches, every Claude Code model alias and the subagent model set to the run's model, background tasks on (Claude Code's default). Egress: the gateway only on the original side; the gateway plus api.anthropic.com and api.openai.com on the Harbor side. Original side: upstream coding-agents pipeline (prompt template v13, prompt_version 113, 4 h wall clock, 4 CPUs / 8 GB, egress firewall) with cohort claudecode_ppapi/deepseek-v4.1-flash. Subset: `--split parity`, 10 of 101 tasks (18, 31, 38, 47, 48, 63, 67, 75, 78, 98) stratified by difficulty (Easy 1, Medium 4, Medium-Hard 3, Hard 2) with random.Random(2026), tasks 83/85/89/99/101 (the largest workbooks, the slowest to grade) left out of the draw. Per-task MSE between the two sides' means: 0.0158. Infrastructure failures were re-run on both sides: Harbor run 1 tasks 47/48/78 (Claude Code download failed during agent setup); original run 1 task 78 (container killed by the operator while the agent was working; then twice cut off by host sleep or gateway 503s) and original run 3 tasks 78/98 (agent cut off by host sleep). A first run 2 on both sides was aborted when the host slept and lost network; it was discarded and re-run in full. Interrupted and left out of the arrays, one per side, both task 78: Harbor run 1 (0.67) and original run 2 (0.47) ended on an API error after the host had slept, with a workbook already saved. Sensitivity: with both scored as delivered, all ten tasks give original 0.6452 / 0.6664 / 0.7248 (0.6788 +/- 0.0238) and Harbor 0.6752 / 0.7102 / 0.7912 (0.7255 +/- 0.0344), MSE 0.0132; with task 78 left out of every run, original 0.6627 +/- 0.0286 and Harbor 0.7194 +/- 0.0426; the ranges overlap in both cases. Both attempts were re-run on 2026-12-17 but the re-runs are not counted: the gateway had replaced the snapshot with deepseek-v4-1-flash-261214 and no longer serves 261017 (Harbor scored 1.0 on it; the original attempt stopped on an API error before it saved a workbook). Deprecated rows keep their reasons in the original side's task_attempts.jsonl. Parity cost: about $7.50 of gateway spend in total; grading is free. Parity artifacts: harborframework/parity-experiments discussion 342 refuses uploads (the repository is over the Hub's 1,000,000-file limit), so the full bundle is mirrored at https://huggingface.co/datasets/AyushM6/mbabench-2-0-parity-experiments/tree/786d94e3aad5b5fe965bb5b8e9e5c7d5d2d61176/adapters/mbabench-2-0 .",
+    "original_parity_repo": "https://github.com/ayush1298/MBABench-2.0/tree/3f84059f8c5710e79437bde8dcd75e029516a05b",
+    "adapter_pr": [
+      "https://github.com/harbor-index/adapters/pull/8"
+    ],
+    "dataset_pr": [
+      "https://github.com/harbor-framework/harbor-datasets/pull/338"
+    ],
+    "parity_pr": [
+      "https://huggingface.co/datasets/harborframework/parity-experiments/discussions/342"
+    ],
+    "metrics": [
+      {
+        "benchmark_name": "MBABench 2.0",
+        "metric": "accuracy",
+        "original": "0.6861 ± 0.0230",
+        "harbor": "0.7257 ± 0.0342",
+        "original_runs": [
+          0.6452,
+          0.6882,
+          0.7248
+        ],
+        "harbor_runs": [
+          0.6757,
+          0.7102,
+          0.7912
+        ]
+      }
+    ]
+  }
+]
