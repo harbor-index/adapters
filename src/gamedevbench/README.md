@@ -39,18 +39,6 @@ datasets/gamedevbench/
 
 The dataset manifest records the upstream revision and task list. Each task’s source manifest records the starter and reference archive hashes, formal test hashes and compatibility settings.
 
-## Usage: Create Task Directories
-
-Run these commands from the **adapters repository root**. Replace `/path/to/gamedevbench` with the pinned upstream checkout. For all 333 tasks:
-
-    uv run --frozen --project src/gamedevbench gamedevbench --source-dir /path/to/gamedevbench --output-dir datasets/gamedevbench
-
-For the same 30 tasks used in the parity experiment:
-
-    uv run --frozen --project src/gamedevbench gamedevbench --source-dir /path/to/gamedevbench --split parity --output-dir datasets/gamedevbench-parity
-
-Use `--task-ids task_0002` for a single task, or `--limit N` for the first N tasks. The public Docker recipe is the default. Use `--runtime-image` to supply a prebuilt shared runtime. See `gamedevbench --help` for the full CLI.
-
 ## Run Evaluation / Harness
 
 From the adapters repository root, run the oracle on the generated tasks:
@@ -70,6 +58,18 @@ Harbor allows network access during agent setup so it can install the selected a
 | Public Dockerfiles, standard default Docker (Harbor 0.28.0) | 333/333 | 0 |
 
 All 333 unmodified public tasks ran on Harbor `0.28.0` under default Docker security (`Seccomp=2`, zero host overrides), scoring reward **1.0** on every task with 0 execution errors, 333/333 matching payload/runtime formal test hashes and `01775`/`0444` `lstat` invariants, and 333/333 passing post-validation workspace safety checks. Hardened controls on the same template verified clean neutral agent images (`Pillow 12.1.1`, `PyYAML 6.0.3`, zero benchmark metadata/grader source), headless (`task_0006`), display (`task_0030`), case-alias (`task_0052`), and legitimate autoload (`task_0064`) oracle `1.0`, unmodified starter `0.0`, unreadable official `test.gd` raising `PermissionError` / `RewardFileNotFoundError` without writing a reward file, reserved-path type collision (`task_config.json/` directory) rejected cleanly (`0.0`), 5-vector tamper/spoof autoload rejected (`0.0`, `formal_invariants_match=true`), pre-test `VALIDATION_PASSED` + `get_tree().quit(0)` autoload spoof rejected by the per-run pass token (`0.0`), runtime symlink creation caught by the post-validation workspace check (`0.0`), Codex and Claude Code dummy-key setup reaching HTTP 401, and a 3-task live `codex@0.171.0` (`gpt-6.1-sol`, xhigh) smoke (`0006`, `0030`, `0172`) passing `3/3` (`1.0`, `0` `PIL` misses). [Run summary](docs/oracle-summary.json) · [Oracle & control evidence](https://huggingface.co/datasets/TianshiXu/gamedevbench-parity-experiments/tree/7830f5366c5fc5ea39f19dd43e50e942d2c3f8be/adapters/gamedevbench/oracle/public-docker-hardened-2026-12-21)
+
+## Usage: Create Task Directories
+
+Run these commands from the **adapters repository root**. Replace `/path/to/gamedevbench` with the pinned upstream checkout. For all 333 tasks:
+
+    uv run --frozen --project src/gamedevbench gamedevbench --source-dir /path/to/gamedevbench --output-dir datasets/gamedevbench
+
+For the same 30 tasks used in the parity experiment:
+
+    uv run --frozen --project src/gamedevbench gamedevbench --source-dir /path/to/gamedevbench --split parity --output-dir datasets/gamedevbench-parity
+
+Use `--task-ids task_0002` for a single task, or `--limit N` for the first N tasks. The public Docker recipe is the default. Use `--runtime-image` to supply a prebuilt shared runtime. See `gamedevbench --help` for the full CLI.
 
 ## Comparison with Original Benchmark (Parity)
 
