@@ -1,4 +1,5 @@
 version = "1.0"
+artifacts = ["/logs/artifacts/answer.txt"]
 
 [task]
 name = "matharena/arxivmath-template"
@@ -22,8 +23,7 @@ cohort = "template"
 
 [agent]
 timeout_sec = 1800.0
-network_mode = "allowlist"
-allowed_hosts = []
+network_mode = "no-network"
 
 [environment]
 build_timeout_sec = 600.0

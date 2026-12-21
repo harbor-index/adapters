@@ -36,13 +36,16 @@ def grade(
     if not response.strip():
         return 0
     gold_answer_is_list = "," in gold_answer
-    model_answer, _warning = extract_answer(
-        response,
-        strict_parsing=strict_parsing,
-        parse=True,
-        list_answer=gold_answer_is_list,
-        typed_delimiters=typed_delimiters,
-    )
+    try:
+        model_answer, _warning = extract_answer(
+            response,
+            strict_parsing=strict_parsing,
+            parse=True,
+            list_answer=gold_answer_is_list,
+            typed_delimiters=typed_delimiters,
+        )
+    except (ValueError, RecursionError):
+        return 0
     if model_answer is None:
         return 0
     typed_gold_answer, _ = parse_answer(

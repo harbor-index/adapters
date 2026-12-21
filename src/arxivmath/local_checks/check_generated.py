@@ -7,10 +7,10 @@ from collections import Counter
 import importlib.util
 import json
 from pathlib import Path
-import re
 import sys
 import tempfile
 
+import pyarrow as pa
 import pyarrow.parquet as pq
 
 ADAPTER_ROOT = Path(__file__).resolve().parents[1]
@@ -22,6 +22,9 @@ from arxivmath.adapter import (  # noqa: E402
     EXPECTED_TOTAL_TASKS,
     MONTHS,
     PARITY_PER_MONTH,
+    UPSTREAM_DATASET_PATH,
+    UPSTREAM_DATASET_URL,
+    _fetch_verified_bytes,
 )
 
 
@@ -30,7 +33,6 @@ def _load_grade_module(task_dir: Path):
     spec = importlib.util.spec_from_file_location("arxivmath_grade_under_test", grade_path)
     assert spec and spec.loader
     mod = importlib.util.module_from_spec(spec)
-    # Ensure tests/matharena resolves from this task directory.
     tests_dir = str(task_dir / "tests")
     if tests_dir not in sys.path:
         sys.path.insert(0, tests_dir)
@@ -44,6 +46,24 @@ def _collect_relative_files(root: Path) -> dict[str, bytes]:
         for p in sorted(root.rglob("*"))
         if p.is_file()
     }
+
+
+def _load_source_ids(dataset_file: Path | None) -> set[str]:
+    raw = _fetch_verified_bytes(
+        local_path=dataset_file,
+        url=UPSTREAM_DATASET_URL,
+        expected_sha256=DATASET_SHA256,
+        label=UPSTREAM_DATASET_PATH,
+    )
+    tbl = pq.read_table(pa.BufferReader(raw))
+    source_ids: set[str] = set()
+    for row in tbl.to_pylist():
+        src = row.get("source")
+        if src is not None:
+            source_ids.add(str(src))
+            if isinstance(src, float):
+                source_ids.add(f"{src:.5f}")
+    return source_ids
 
 
 def main() -> None:
@@ -90,23 +110,20 @@ def main() -> None:
             assert f_files == p_files, f"Parity vs full mismatch on {tid}"
         assert all(parity_cohorts[m] == PARITY_PER_MONTH for m in MONTHS), parity_cohorts
 
-        # Check first 4 parity tasks cover all 4 monthly cohorts (interleaved).
         first4_months = [tid.split("-")[1] for tid in parity_ids[:4]]
         assert set(first4_months) == set(MONTHS), f"First 4 parity tasks not interleaved: {first4_months}"
 
-        # 3. Verify all 103 full tasks: structure, task.toml security policy, anti-leakage, grader edge cases.
+        # 3. Always load verified upstream source arXiv IDs (never vacuous).
+        source_ids = _load_source_ids(args.dataset_file)
+        assert len(source_ids) >= EXPECTED_TOTAL_TASKS, (
+            f"Expected >= {EXPECTED_TOTAL_TASKS} source arXiv IDs, got {len(source_ids)}"
+        )
+
+        # 4. Verify all 103 full tasks: structure, security policy, anti-leakage, grader edge cases.
         full_tasks = sorted(p for p in full_dir.iterdir() if p.is_dir())
         assert len(full_tasks) == EXPECTED_TOTAL_TASKS
 
         grade_mod = _load_grade_module(full_tasks[0])
-
-        # Load source arXiv IDs if dataset file provided so we can verify zero source leakage.
-        source_ids: set[str] = set()
-        if args.dataset_file is not None and args.dataset_file.is_file():
-            tbl = pq.read_table(args.dataset_file)
-            for row in tbl.to_pylist():
-                if row.get("source") is not None:
-                    source_ids.add(str(row["source"]))
 
         oracle_passes = 0
         blank_passes = 0
@@ -117,10 +134,13 @@ def main() -> None:
             tid = task_dir.name
             toml_text = (task_dir / "task.toml").read_text(encoding="utf-8")
             assert f'name = "matharena/{tid}"' in toml_text, f"Bad [task].name in {tid}"
+            assert 'artifacts = ["/logs/artifacts/answer.txt"]' in toml_text, f"Missing artifacts in {tid}"
             assert 'environment_mode = "separate"' in toml_text
-            assert 'network_mode = "no-network"' in toml_text
-            assert 'network_mode = "allowlist"' in toml_text
-            assert "allowed_hosts = []" in toml_text
+            assert toml_text.count('network_mode = "no-network"') == 2, f"Expected no-network on agent and verifier in {tid}"
+            assert "allowed_hosts" not in toml_text, f"Unexpected allowed_hosts in {tid}"
+
+            test_sh = (task_dir / "tests" / "test.sh").read_text(encoding="utf-8")
+            assert "rm -f /logs/verifier/reward.txt" in test_sh
 
             instr = (task_dir / "instruction.md").read_text(encoding="utf-8")
             assert "arxivmath" not in instr.lower(), f"Identity leakage in {tid}"
@@ -140,7 +160,6 @@ def main() -> None:
             blank_passes += grade_mod.grade("", gold)
             empty_box_passes += grade_mod.grade("Therefore the answer is \\boxed{}.", gold)
 
-            # Non-UTF-8 resilience test via read_response
             noisy_file = tmp_path / f"{tid}_noisy.txt"
             noisy_file.write_bytes(b"Step 1: x \xb1 1\nFinal: " + oracle_txt.encode("utf-8"))
             decoded = grade_mod.read_response(noisy_file)
@@ -151,7 +170,15 @@ def main() -> None:
         assert empty_box_passes == 0, f"Empty box false passes: {empty_box_passes}"
         assert non_utf8_passes == EXPECTED_TOTAL_TASKS, f"Non-UTF-8 {non_utf8_passes}/{EXPECTED_TOTAL_TASKS}"
 
-        # 4. Verify read_response handles missing file, directory, symlink, and propagates PermissionError.
+        # 5. Adversarial parser crash regressions (must return 0 cleanly, never crash before reward.txt).
+        huge_int_resp = "\\boxed{" + ("1" * 5000) + "}"
+        deep_list_resp = "\\boxed{" + ("(" * 60) + "1,2" + (")" * 60) + "}"
+        deep_delim_resp = "\\boxed{" + ("\\{" * 600) + "1" + ("\\}" * 600) + "}"
+        assert grade_mod.grade(huge_int_resp, "5") == 0
+        assert grade_mod.grade(deep_list_resp, "(4,5)") == 0
+        assert grade_mod.grade(deep_delim_resp, "5") == 0
+
+        # 6. Verify read_response handles missing file, directory, symlink, and propagates PermissionError.
         assert grade_mod.read_response(tmp_path / "does_not_exist.txt") == ""
         assert grade_mod.read_response(tmp_path) == ""
         sym = tmp_path / "sym.txt"
@@ -173,8 +200,9 @@ def main() -> None:
 
         print(
             f"ALL CHECKS PASSED: full={EXPECTED_TOTAL_TASKS}, parity={expected_parity}, "
-            f"oracle={oracle_passes}/{EXPECTED_TOTAL_TASKS}, blank={blank_passes}/{EXPECTED_TOTAL_TASKS}, "
-            f"empty_box={empty_box_passes}/{EXPECTED_TOTAL_TASKS}, non_utf8={non_utf8_passes}/{EXPECTED_TOTAL_TASKS}, "
+            f"source_ids_checked={len(source_ids)}, oracle={oracle_passes}/{EXPECTED_TOTAL_TASKS}, "
+            f"blank={blank_passes}/{EXPECTED_TOTAL_TASKS}, empty_box={empty_box_passes}/{EXPECTED_TOTAL_TASKS}, "
+            f"non_utf8={non_utf8_passes}/{EXPECTED_TOTAL_TASKS}, adversarial_parser_guards=3/3, "
             f"dataset_sha256={DATASET_SHA256[:12]}"
         )
 

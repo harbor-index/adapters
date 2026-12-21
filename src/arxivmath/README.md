@@ -18,9 +18,10 @@ This adapter converts the **arXivMath** benchmark (`bp-002159`, from [MathArena]
 - **Pinned, SHA-256-verified upstream assets**: Both the Hugging Face parquet file (`MathArena/arxivmath@f0a9cf83`) and the exact upstream prompt/parser files (`eth-sri/matharena@d98156fa`) are hash-verified before generation. Supports fully offline regeneration via `--upstream-dir` and `--dataset-file`.
 - **Unmodified upstream symbolic verifier in a separate offline container**: `[verifier]` runs with `environment_mode = "separate"` and `[verifier.environment] network_mode = "no-network"` using the exact pinned `matharena/parser.py`, `matharena/parse_manual.py`, and PyPI stack (`sympy==1.14.0`, `antlr4-python3-runtime==4.11`, `regex==2024.11.6`, `loguru==0.7.3`).
 - **Anti-leakage and answer-lookup isolation**:
-  - `[agent]` sets `network_mode = "allowlist"` with `allowed_hosts = []`, preventing shell-capable agents from querying arXiv or Hugging Face for public answers while allowing Harbor's model inference endpoint.
+  - Top-level `artifacts = ["/logs/artifacts/answer.txt"]` explicitly declares the artifact handoff to the separate verifier container (avoiding deprecated implicit `/logs/artifacts/` collection).
+  - `[agent]` sets `network_mode = "no-network"` (Harbor `0.30.0` automatically allowlists inference hosts for `BaseInstalledAgent`s while keeping `oracle`/`nop`/host-driven agents on `disable_internet`), preventing agents from looking up public answers on Hugging Face or arXiv.
   - `instruction.md` and `environment/` omit benchmark identifiers, cohort names, and source arXiv IDs.
-- **Hardened artifact grading**: `tests/grade.py` reads `/logs/artifacts/answer.txt` with `stat.S_ISREG` checks, tolerates BOM/invalid UTF-8 bytes via `utf-8-sig` + `errors="replace"`, catches only `FileNotFoundError` (propagating unexpected I/O errors), and returns `0` on empty/unboxed responses.
+- **Hardened artifact grading**: `tests/grade.py` reads `/logs/artifacts/answer.txt` with `stat.S_ISREG` checks, tolerates BOM/invalid UTF-8 bytes via `utf-8-sig` + `errors="replace"`, catches only `FileNotFoundError` (propagating unexpected I/O errors), guards untrusted-text `extract_answer()` calls against `(ValueError, RecursionError)` (e.g., >4300-digit boxed integers or deeply nested delimiters), and returns `0` on empty/unboxed responses. `tests/test.sh` clears `/logs/verifier/reward.txt` before execution for clean standalone re-runs.
 - **Deterministic naming and splits**: Every task receives a unique, registry-safe name `matharena/arxivmath-<month>-<idx:02d>`. Oracle solutions (`solution/oracle.txt`) pass **103/103** (`1.0` reward) and NOP runs score **0/103** (`0.0` reward).
 
 ## Generated Task Structure
@@ -102,7 +103,7 @@ uv run python local_checks/check_generated.py
 ### Proposed Parity Plan
 
 - **Upstream reference**: `eth-sri/matharena` (`configs/competitions/arxiv/all.yaml`, `strict_parsing: false`, `n_problems: 103`).
-- **Comparison protocol**: Symmetric runs (sanity check on 8 interleaved tasks spanning all 4 cohorts → 1 full run on both sides → 3 paired runs per side) using the same dated model snapshot and identical prompts/sampling parameters, reporting `pass@1` as `mean ± sample SEM`.
+- **Comparison protocol**: Symmetric runs (sanity check on 8 interleaved tasks spanning all 4 cohorts → 1 full run on both sides → 3 paired runs per side) using the same dated model snapshot and identical prompts/sampling parameters, reporting `pass@1` as `mean ± sample SEM`. Both arms will symmetrically enable or disable upstream `Runner`'s second-turn `last_chance` reprompt (`eth-sri/matharena@d98156fa`, `src/matharena/runner.py:820-852`) so neither side receives an extra turn.
 
 ```bash
 # Step 1: Generate Harbor tasks
@@ -118,7 +119,8 @@ harbor run -p ../../datasets/arxivmath -a nop -n 4
 
 - **Task ID scheme**: Upstream `problem_idx` resets per monthly cohort (`1..17` for `december`, `1..23` for `january`, `1..32` for `february`, `1..31` for `march`). The adapter constructs globally unique, deterministic IDs `arxivmath-<month>-<problem_idx:02d>`.
 - **Prompt fidelity**: `instruction.md` uses the exact template from `configs/competitions/arxiv/all.yaml` rendered with upstream `_PromptFields`, plus a single trailing line instructing the agent to write its complete response (including `\boxed{}`) to `/logs/artifacts/answer.txt`. For parity runs, the same artifact instruction or single-call wrapper will be matched symmetrically across both arms.
-- **No answer/source leakage**: Upstream `source` (the originating arXiv paper ID) and `competition` strings are intentionally excluded from `instruction.md` and the agent container. Agent egress is restricted via `network_mode = "allowlist"` with `allowed_hosts = []`.
+- **No answer/source leakage & network policy backend note**: Upstream `source` (the originating arXiv paper ID) and `competition` strings are intentionally excluded from `instruction.md` and the agent container. `[agent]` sets `network_mode = "no-network"` while `[environment]` defaults to `public` for container/agent setup, which requires Harbor's `dynamic_network_policy = True` (and Linux `nft_fib` on Docker hosts when running installed CLI agents with auto-allowlisted inference endpoints; static-policy cloud backends reject differing setup vs. agent policies).
+- **Upstream `last_chance` reprompt parity alignment**: In pinned `eth-sri/matharena@d98156fa` (`src/matharena/runner.py:820-852`), `Runner` issues a second-turn `last_chance` reprompt when strict extraction returns `None`. Parity runs must enable or disable `last_chance` identically on both arms.
 - **Verifier pin**: `tests/Dockerfile` pins `sympy==1.14.0`, `antlr4-python3-runtime==4.11`, `regex==2024.11.6`, and `loguru==0.7.3`, matching `pyproject.toml`'s `dev` dependency group so offline checks and Docker verifier runs execute identical code.
 - **No excluded tasks**: All 103 upstream problems are clean text-only final-answer problems with zero external images/URLs and 103/103 deterministic oracle pass.
 
