@@ -1,14 +1,9 @@
-# Parity subset (10 of the 52 buildable folds): fold 1 of ten datasets, covering batch and stream tasks, five metric
-# families (accuracy, balanced accuracy, MAE, RMSE, average precision; ROC-AUC is not covered) and the auxiliary-data
-# case (SCANIA). Selection criterion besides coverage: datasets whose images build from official or mirror routes in
-# under an hour, and fold 1 of each (no other fold-level criterion).
+# Parity subset (5 of the 52 buildable folds), used for the parity runs in parity_experiment.json: fold 1 of five
+# datasets covering turbofan engines (CMAPSS), bearings (CWRU), batteries (NB1, CALCE) and a filtration system
+# (PHME20); batch and stream tasks; RMSE, accuracy and average-precision metrics. Selection: images that build from
+# official or mirror routes in under an hour, and fold 1 of each (no other fold-level criterion).
 cmapss-fold-1
 cwru-fold-1
-seu-fold-1
-scania-fold-1
-hsf15-fold-1
 nb1-fold-1
 phme20-fold-1
 calce-fold-1
-backblaze-fold-1
-pronostia-fold-1

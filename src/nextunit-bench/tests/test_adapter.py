@@ -85,7 +85,8 @@ def test_cpu_lock_keeps_every_version():
 
 def test_parity_split(tmp_path):
     main(['--output-dir', str(tmp_path), '--nextunit-repo', str(REPO), '--split', 'parity'])
-    assert len([p for p in tmp_path.iterdir() if p.is_dir()]) == 10
+    assert sorted(p.name for p in tmp_path.iterdir() if p.is_dir()) == [
+        'calce-fold-1', 'cmapss-fold-1', 'cwru-fold-1', 'nb1-fold-1', 'phme20-fold-1']
 
 
 def test_task_ids_and_limit(tmp_path):

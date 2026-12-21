@@ -70,8 +70,9 @@ S24 ≈ 31 and 43, ahead of AutoML.
   of PyTorch 2.11.0 (same versions; the 19 CUDA-only packages left out); `--runtime-variant cuda` uses the upstream lock
   verbatim for GPU hosts.
 - **Agent network.** `--agent-network allowlist` (default) lets the agent reach only the Python package indexes
-  (`pypi.org`, `files.pythonhosted.org`, `download.pytorch.org`) and the model API host, which Harbor adds itself;
-  `--agent-network public` gives the whole internet, as in the original benchmark, for parity runs.
+  (`pypi.org`, `files.pythonhosted.org`, `download.pytorch.org`) and the model API host (Harbor adds the host it
+  resolves for the agent; a base URL set only in a native OpenCode config needs `extra_allowed_hosts`, as in the
+  parity block of `run_nextunit-bench.yaml`). `--agent-network public` gives the whole internet, as upstream.
 
 ## Generated Task Structure
 
@@ -164,7 +165,7 @@ Each trial's `verifier/metrics.json` holds `E`, `B`, `S`, `D`, the status, any e
 ```bash
 cd src/nextunit-bench
 uv run nextunit-bench --output-dir ../../datasets/nextunit-bench                 # 52 folds (CFRP, MATWI left out)
-uv run nextunit-bench --output-dir ../../datasets/nextunit-bench --split parity  # the 10 parity folds
+uv run nextunit-bench --output-dir ../../datasets/nextunit-bench --split parity  # the 5 parity folds
 uv run nextunit-bench --task-ids cmapss-fold-1 cwru-fold-2 --overwrite
 uv run nextunit-bench --datasets CMAPSS CWRU --limit 3
 uv run nextunit-bench --runtime-variant cuda                                     # exact upstream lock, GPU hosts
@@ -178,45 +179,49 @@ given; the command lists them as kept.
 
 ## Comparison with Original Benchmark (Parity)
 
-Parity has not been run yet; agents, model, subset and number of runs will be agreed with the Harbor team before any
-run. The table will report the mean fold S over the parity subset (mean ± sample SEM over runs).
-
 | Agent | Model | Metric | Runs | Dataset Size | Original (mean ± SEM) | Harbor (mean ± SEM) |
 |-------|-------|--------|------|--------------|-----------------------|---------------------|
-| opencode@1.19.0 (runner settings) | pending | mean fold S (parity subset) | pending | 10 (19.2%) | pending | pending |
+| opencode@1.19.0 (runner settings) | deepseek-v4.1-flash | mean fold S (parity subset) | 3 | 5 (9.6%) | 43.43 ± 4.92 | 44.90 ± 4.59 |
 
-**Plan.**
+Per-run means: original 42.05, 52.56, 35.68; Harbor 41.88, 38.90, 53.91. The run ranges overlap (35.7–52.6 and
+38.9–53.9). Fold scores vary strongly between runs of the same side (PHME20 from 0 to 69), so 3 runs resolve
+differences of about 10 points, not less.
 
-- *Subset.* `parity_task_ids.txt` (10 folds of 10 datasets: batch and stream tasks, accuracy, balanced accuracy, MAE,
-  RMSE and average precision, and SCANIA's auxiliary data). A 5-fold option (CMAPSS, CWRU, NB1, PHME20 and CALCE fold 1:
-  RMSE, accuracy, average precision, stream and batch) halves the cost.
-- *Agent.* OpenCode 1.19.0 on both sides with the same model. The original side runs the upstream runner
-  (`python -m nextunit.runner run`, own tools denied, compute tools via the broker, `"pool": {"cpus": 4, "memory_gb": 8,
-  "gpus": 0}` to match the Harbor container). The Harbor side runs stock Harbor OpenCode with the commented block in
-  `run_nextunit-bench.yaml`: the runner's `Backend.config` (its `provider` block is deep-merged over Harbor's generated
-  model registration, so the runner's model options carry over), the runner's OpenCode environment through
-  `agents[].env`, own tools and skills denied, `compute_*` allowed and the same MCP timeout. A sanity trial checks the
-  `opencode.json` Harbor writes before the runs.
-- *Repair loop.* The runner re-prompts the agent after a failed submission check or smoke check; Harbor gives one
-  turn. The original side runs a fork of the runner with one switch that ends the trajectory after the first OpenCode
-  turn (the submission is then sealed or scored as failed), documented in the fork's README. If the team prefers the
-  unmodified runner, the report gives the number of original trajectories with `attempts > 1`. In the paper's
-  released trajectories (`paper/data/trajectories.csv`), 5 of 1,950 OpenCode trajectories had a second attempt, all
-  from a local Qwen3.6 model; none of the frontier-model trajectories did.
-- *Infrastructure failures, one rule on both sides.* A trial that ends with an agent-process or provider error
-  (Harbor: `NonZeroAgentExitCodeError` or any exception other than the agent timeout; runner: `infra_paused`) or a
-  verifier error (no score) is an infrastructure failure, not a fold result. It is rerun from scratch, up to two times;
-  a fold still without a result then scores 0 and is counted in the report. Harbor reruns are selected with
-  `nextunit_results.py score --attempt rerun`.
-- *Metric.* The mean of the per-fold S over the subset, with timeouts and failed folds counted as S = 0, per run; mean
-  ± sample SEM over 3 runs per side. `nextunit_results.py score` computes it from a Harbor job and `score-runner` from
-  the runner's `result.json` files, with the same function (`nextunit.eval score` returns no summary for a subset).
-- *Network.* The Harbor side runs on whichever agent network the registered dataset uses. If it stays `allowlist`,
-  the mismatch with `task.md` ("you may use the internet") is listed under Notes & Caveats.
-- *Size and cost.* The paper reports about 2.8 million tokens and 32 minutes of active time per run for its strongest
-  agent (Section III-D). In the released trajectories, frontier OpenCode runs used 26 to 45 minutes of the two hours
-  on average, so 10 folds take about 4 to 6.5 agent-hours per run rather than 20. The full plan (10 folds × 3 runs × 2
-  sides = 60 trajectories) is about 170 million tokens, mostly cached input; the 5-fold option about 85 million.
+| Fold | Original S (runs 1–3) | Harbor S (runs 1–3) |
+|------|-----------------------|---------------------|
+| cmapss-fold-1 (RMSE) | 34.76, 16.48, 0.00 (timeout) | 35.95, 0.00 (timeout), 25.58 |
+| cwru-fold-1 (accuracy) | 100.00, 100.00, 100.00 | 98.78, 100.00, 100.00 |
+| nb1-fold-1 (stream) | 17.31, 61.35, 51.76 | 67.84, 64.37, 58.81 |
+| phme20-fold-1 (stream) | 35.84, 66.98, 0.00 (smoke check failed) | 0.00 (invalid output), 0.00 (invalid output), 69.46 |
+| calce-fold-1 (stream) | 22.35, 18.00, 26.64 | 6.85, 30.13, 15.72 |
+
+**Links.** Original benchmark: [JialingRichard/nextunit-bench](https://github.com/JialingRichard/nextunit-bench/tree/e5693a21b23ce681f3b7d8a32c299d65a5fcaf87);
+original side as run: [olivia3395/nextunit-bench@harbor-parity](https://github.com/olivia3395/nextunit-bench/tree/harbor-parity);
+adapter PR: [harbor-index/adapters#118](https://github.com/harbor-index/adapters/pull/118);
+dataset PR: [harbor-framework/harbor-datasets#397](https://github.com/harbor-framework/harbor-datasets/pull/397);
+parity results: [harborframework/parity-experiments#393](https://huggingface.co/datasets/harborframework/parity-experiments/discussions/393)
+(files in a [public mirror](https://huggingface.co/datasets/yuyaow/nextunit-bench-parity-experiments/tree/885c1a6ade162cd0a4e2f4cdda8b3cbed0f490e4/adapters/nextunit-bench),
+as the shared dataset is over the Hub file limit).
+
+**Setup.**
+
+- *Subset.* Fold 1 of CMAPSS, CWRU, NB1, PHME20 and CALCE (`parity_task_ids.txt`): turbofan engines,
+  bearings, two battery datasets and a filtration system; batch and stream tasks.
+- *Both sides.* Daytona sandboxes with 4 CPUs and 10 GiB; OpenCode 1.19.0; `deepseek-v4.1-flash` through the parity
+  API with the runner's `compatible` provider (`@ai-sdk/openai-compatible`), the runner's model block, reasoning
+  variant `max`, its OpenCode environment, own tools denied and `compute_*` allowed; two hours for the agent; agent
+  network limited to the task allowlist (pypi.org, files.pythonhosted.org, download.pytorch.org) plus the API host.
+- *Original side.* The upstream runner (`python -m nextunit.runner run`, pool 4 CPUs / 8 GiB / 0 GPUs) with one switch
+  that ends a trajectory after the first OpenCode turn, as Harbor gives one turn: a failed submission or smoke check
+  scores S = 0 instead of re-prompting. The sandbox has no systemd, so `systemd-run --user --scope` is replaced by a
+  shim that applies the same CPU, memory, swap and task limits through cgroup v2; the runner's bubblewrap sandboxes
+  are unchanged.
+- *Harbor side.* Stock Harbor OpenCode (Harbor 0.29.0, Daytona environment) with the same OpenCode configuration as
+  `agents[].kwargs.opencode_config` and the API host as `extra_allowed_hosts`.
+- *Scoring.* The mean of the per-fold S over the 5 folds per run; mean ± sample SEM over 3 runs. Agent failures
+  (development timeout, invalid artifact, failed smoke check, failed deployment) score S = 0 on both sides, as
+  upstream scores them. Every trial is counted; none was rerun, and none ended in an infrastructure failure. Harbor:
+  `scripts/nextunit_results.py score`; original: `score-runner`.
 
 **Oracle.** The oracle is the benchmark's constant predictor, so its reward is the constant's `S / 100` (mostly 0),
 not 1.0; the check is that its loss `E` equals the shipped reference (`reference_scores.csv`, predictor `constant`) to
@@ -259,14 +264,15 @@ reward (`HandOffError`); an empty one scores `NO_VALID_SUBMISSION` with the same
 Reproduction:
 
 ```bash
-# Harbor side
+# Harbor side: uncomment the opencode block in run_nextunit-bench.yaml (OPENAI_API_KEY set on the host)
 uv run --project src/nextunit-bench nextunit-bench --split parity --output-dir datasets/nextunit-bench-parity
-harbor run -c src/nextunit-bench/run_nextunit-bench.yaml -p datasets/nextunit-bench-parity   # with the opencode block
+harbor run -c src/nextunit-bench/run_nextunit-bench.yaml -p datasets/nextunit-bench-parity
 uv run --no-project --with numpy --with pandas python src/nextunit-bench/scripts/nextunit_results.py score jobs/<job>
 
-# Original side (NextUnit-Bench v1.0 checkout, data built per FIELD_MANUAL.md chapter 1)
+# Original side (NextUnit-Bench v1.0 checkout, data built per FIELD_MANUAL.md chapter 1), with the single-turn
+# switch (NEXTUNIT_SINGLE_TURN=1) and the model served through NEXTUNIT_API_BASE (the runner's "compatible" provider)
 python -m nextunit.runner run --config RUN.json --dataset CMAPSS --fold 1   # one line per parity fold
-python -m nextunit.runner score --config RUN.json
+uv run --no-project --with numpy --with pandas python src/nextunit-bench/scripts/nextunit_results.py score-runner <runs>
 ```
 
 ## Notes & Caveats

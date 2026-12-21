@@ -15,18 +15,19 @@ environment:
   delete: true
 agents:
   - name: oracle
-# Parity configuration: the settings of the paper's harness (nextunit/runner/opencode.py, Backend.config and
-# ENVIRONMENT). Harbor's OpenCode agent generates a model registration from the model name and deep-merges the native
-# "provider" block below over it (native values win; Harbor adds only the endpoint or key it resolves), so the runner's
-# model options (reasoning effort, limits, variants, whitelist) carry over. OpenCode's own tools are denied, so the
-# agent works only through the two compute tools (MCP server "compute", declared in each task.toml; Harbor merges its
-# command with the settings below). Harbor launches OpenCode with --dangerously-skip-permissions, which auto-approves
-# "ask" rules only; "deny" rules still apply. env: the runner's OpenCode environment, except the XDG_* and
-# OPENCODE_CONFIG paths of its bubblewrap layout (Harbor writes the config to ~/.config/opencode and sets its own data
-# and state directories). Generate the tasks with the agent network the published dataset uses. Replace the model name
-# in all four places. Not yet run end to end.
+# Parity configuration (used for the parity runs in parity_experiment.json): the settings of the paper's harness
+# (nextunit/runner/opencode.py, Backend.config and ENVIRONMENT). The provider block is the "compatible" provider
+# (@ai-sdk/openai-compatible) that the runner registers when NEXTUNIT_API_BASE is set; the key is read from the host
+# environment variable OPENAI_API_KEY. Harbor's OpenCode agent deep-merges this native config over its generated one
+# (native values win), so the runner's model options (reasoning effort, limits, variants) carry over. OpenCode's own
+# tools are denied, so the agent works only through the two compute tools (MCP server "compute", declared in each
+# task.toml). Harbor launches OpenCode with --dangerously-skip-permissions, which auto-approves "ask" rules only;
+# "deny" rules still apply. env: the runner's OpenCode environment, except the XDG_* and OPENCODE_CONFIG paths of its
+# bubblewrap layout. extra_allowed_hosts adds the API host to the agent network (Harbor does not infer it from a native
+# baseURL). For another model, replace the model name and baseURL everywhere below.
 #  - name: opencode
-#    model_name: openai/gpt-6-luna
+#    model_name: compatible/deepseek-v4.1-flash
+#    extra_allowed_hosts: [app.ppapi.ai]
 #    env:
 #      OPENCODE_PURE: "true"
 #      OPENCODE_DISABLE_PROJECT_CONFIG: "true"
@@ -43,23 +44,26 @@ agents:
 #      version: 1.19.0
 #      variant: max
 #      opencode_config:
-#        small_model: openai/gpt-6-luna
+#        model: compatible/deepseek-v4.1-flash
+#        small_model: compatible/deepseek-v4.1-flash
 #        default_agent: build
 #        autoupdate: false
 #        share: disabled
 #        snapshot: false
 #        plugin: []
 #        instructions: []
-#        enabled_providers: [openai]
+#        enabled_providers: [compatible]
 #        lsp: false
 #        formatter: false
 #        provider:
-#          openai:
-#            whitelist: [gpt-6-luna]
+#          compatible:
+#            npm: "@ai-sdk/openai-compatible"
+#            name: OpenAI-compatible
+#            options: {baseURL: "https://app.ppapi.ai/v1", apiKey: "{env:OPENAI_API_KEY}"}
 #            models:
-#              gpt-6-luna:
-#                id: gpt-6-luna
-#                name: gpt-6-luna
+#              deepseek-v4.1-flash:
+#                id: deepseek-v4.1-flash
+#                name: deepseek-v4.1-flash
 #                reasoning: true
 #                limit: {context: 272000, output: 128000}
 #                options: {reasoningEffort: max, serviceTier: default, store: false}

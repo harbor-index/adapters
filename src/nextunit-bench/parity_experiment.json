@@ -2,26 +2,38 @@
   {
     "adapter_name": "nextunit-bench",
     "agent": "opencode@1.19.0",
-    "model": "pending",
-    "date": "pending",
+    "model": "deepseek-v4.1-flash",
+    "date": "2026-12-21",
     "adapted_benchmark_size": 52,
-    "parity_benchmark_size": 10,
-    "number_of_runs": 0,
-    "notes": "Parity has not been run; no model has been called and no field below is a score. Proposed plan, pending agreement with the Harbor team: the 10 folds in parity_task_ids.txt (--split parity; a 5-fold option is listed in the README), OpenCode 1.19.0 on both sides with the runner's settings (run_nextunit-bench.yaml, commented block: Backend.config, whose provider block Harbor deep-merges over its generated registration, and the runner's OpenCode environment via agents[].env), the original side run with one turn per trajectory (no repair re-prompt), infrastructure failures rerun under one rule on both sides, the Harbor side on the agent network of the registered dataset, a model chosen by the team, 3 runs per side after a sanity check on both sides. Metric: mean of the per-fold S over the parity subset, timeouts and failures counted as S = 0 (S = 100 * max(0, 1 - E/B)), computed by scripts/nextunit_results.py score / score-runner.",
-    "original_parity_repo": "https://github.com/JialingRichard/nextunit-bench/tree/e5693a21b23ce681f3b7d8a32c299d65a5fcaf87",
+    "parity_benchmark_size": 5,
+    "number_of_runs": 3,
+    "notes": "Parity subset: fold 1 of CMAPSS, CWRU, NB1, PHME20 and CALCE (the 5-fold option in parity_task_ids.txt). Both sides ran on Daytona with OpenCode 1.19.0, deepseek-v4.1-flash through the parity API via the runner's 'compatible' provider (@ai-sdk/openai-compatible), reasoning variant max, the runner's OpenCode config and environment, a 2-hour agent budget, 4 CPUs / 10 GiB, and the same agent network allowlist (pypi.org, files.pythonhosted.org, download.pytorch.org, the API host). Original side: the upstream runner (python -m nextunit.runner run, pool 4 CPUs / 8 GiB / 0 GPUs) with one switch that ends a trajectory after the first OpenCode turn (no repair re-prompt), and systemd-run replaced by a cgroup-v2 shim with the same limits. Metric: mean of the per-fold S over the 5 folds per run (S = 100 * max(0, 1 - E/B)); agent failures (development timeout, invalid artifact, failed smoke check or deployment) count as S = 0 on both sides, as upstream scores them. No trial was rerun; there were no infrastructure failures. Values are mean +/- sample SEM over 3 runs.",
+    "original_parity_repo": "https://github.com/olivia3395/nextunit-bench/tree/harbor-parity",
     "adapter_pr": [
       "https://github.com/harbor-index/adapters/pull/118"
     ],
-    "dataset_pr": [],
-    "parity_pr": [],
+    "dataset_pr": [
+      "https://github.com/harbor-framework/harbor-datasets/pull/397"
+    ],
+    "parity_pr": [
+      "https://huggingface.co/datasets/harborframework/parity-experiments/discussions/393"
+    ],
     "metrics": [
       {
         "benchmark_name": "NextUnit-Bench",
-        "metric": "mean fold score S over the parity subset",
-        "original": null,
-        "harbor": null,
-        "original_runs": [],
-        "harbor_runs": []
+        "metric": "mean fold S over the parity subset",
+        "original": "43.43 +/- 4.92",
+        "harbor": "44.90 +/- 4.59",
+        "original_runs": [
+          42.05,
+          52.56,
+          35.68
+        ],
+        "harbor_runs": [
+          41.88,
+          38.9,
+          53.91
+        ]
       }
     ]
   }
