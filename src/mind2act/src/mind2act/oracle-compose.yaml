@@ -1,0 +1,5 @@
+# Only for the oracle agent. Verifier authorization is separate.
+services:
+  simulator:
+    environment:
+      M2A_ALLOW_JOINTS: "1"

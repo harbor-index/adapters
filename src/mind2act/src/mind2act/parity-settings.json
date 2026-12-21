@@ -1,0 +1,37 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "hooks": [
+          {
+            "command": "python3 -I -c 'import json,pathlib,time\np=pathlib.Path('\"'\"'/tmp/m2a-session-clock'\"'\"')\nif p.is_file():\n t=time.monotonic()-float(p.read_text())\n if t>=900:\n  hint='\"'\"'Budget reminder: return a short final answer immediately, even if incomplete. Do not call more tools.'\"'\"' if t>=1350 else '\"'\"'Budget reminder: you have less than '\"'\"'+str(int(1350-t)+1)+'\"'\"' seconds of working time left. Finish your best attempt and respond within that time.'\"'\"'\n  print(json.dumps({'\"'\"'hookSpecificOutput'\"'\"':{'\"'\"'hookEventName'\"'\"':'\"'\"'PostToolUse'\"'\"','\"'\"'additionalContext'\"'\"':hint}}))\n'",
+            "timeout": 5,
+            "type": "command"
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "hooks": [
+          {
+            "command": "python3 -I -c 'import json,pathlib,time\np=pathlib.Path('\"'\"'/tmp/m2a-session-clock'\"'\"')\nif not p.exists():p.write_text(str(time.monotonic()))\nt=time.monotonic()-float(p.read_text())\nhint='\"'\"'The allotted working time has ended. Give your final answer now, even if your task is incomplete. Do not call more tools.'\"'\"'\nif t>=1500:\n print(json.dumps({'\"'\"'hookSpecificOutput'\"'\"':{'\"'\"'hookEventName'\"'\"':'\"'\"'PreToolUse'\"'\"','\"'\"'permissionDecision'\"'\"':'\"'\"'deny'\"'\"','\"'\"'permissionDecisionReason'\"'\"':hint}}))\n'",
+            "timeout": 5,
+            "type": "command"
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "command": "python3 -I -c 'import time,pathlib\np=pathlib.Path('\"'\"'/tmp/m2a-session-clock'\"'\"')\nif not p.exists():p.write_text(str(time.monotonic()))\n'",
+            "timeout": 5,
+            "type": "command"
+          }
+        ]
+      }
+    ]
+  }
+}
