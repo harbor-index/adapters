@@ -4,26 +4,26 @@
     "adapter_builders": ["Mikael Nida (mikaelnida@gmail.com)"],
     "original_benchmark": [
       {
-        "split": "test",
-        "size": null,
-        "harness": null,
-        "supported_agents": null,
+        "split": "full",
+        "size": 341,
+        "harness": "agent",
+        "supported_agents": ["openai-codex@0.162.1", "claude-agent-sdk@0.2.164"],
         "adaptable": true,
-        "notes": null
+        "notes": "Coding-agent evaluation with the full tool profile. The 239 instructions span 38 scenes. All support Dexmate and 34 also support Aloha, mobile Franka and G1Dex3. Versions refer to the SDKs in RoboWild-Harness aaf3ec0's uv.lock."
       }
     ],
     "harbor_adapter": [
       {
-        "split": "test",
-        "adapted_benchmark_size": null,
-        "parity_benchmark_size": null,
-        "parity_sampling_rate": null,
-        "registry_benchmark_size": null,
-        "added_agents": [],
+        "split": "full",
+        "adapted_benchmark_size": 341,
+        "parity_benchmark_size": 0,
+        "parity_sampling_rate": 0.0,
+        "registry_benchmark_size": 0,
+        "added_agents": ["live_agent:LiveCodex", "live_agent:LiveClaudeCode", "live_agent:LiveHold"],
         "parity_matching_agents": [],
-        "parity_unmatching_agents": null,
+        "parity_unmatching_agents": [],
         "parity_costs": null,
-        "notes": null
+        "notes": "All 341 setups are exportable locally. Registry publication and parity runs are pending. The proposed parity sample has 76 setups. LiveHold is a diagnostic. Six recordings passed independent native replay. Harbor oracle verification is pending."
       }
     ]
   }
