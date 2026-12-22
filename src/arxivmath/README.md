@@ -153,5 +153,5 @@ harbor run -p ../../datasets/arxivmath -a nop -n 4
 
 ## Authors & Contributions
 
-- **Adapter author**: Guanyu Jiang (`gjiangaf@connect.ust.hk`, GitHub: `@DjangoJungle`)
+- **Adapter author**: Guanyu Jiang (`guanyujiang103@gmail.com`, GitHub: `@DjangoJungle`)
 - **Original benchmark authors**: Jasper Dekoninck, Nikola Jovanović, Tim Gehrunger, Kári Rögnvaldsson, Ivo Petrov, Chenhao Sun, Martin Vechev (ETH Zurich / INSAIT)
