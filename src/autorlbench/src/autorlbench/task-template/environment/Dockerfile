@@ -1,5 +1,7 @@
 FROM {image}
 
+# The original mounts its workspace over /workspace, which hides the files some images ship there.
+RUN rm -rf /workspace
 COPY workspace/ /workspace/
 WORKDIR /workspace
 
