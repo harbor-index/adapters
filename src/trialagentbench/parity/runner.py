@@ -11,9 +11,13 @@ project and the submitted report are copied to /workspace, where the task's veri
 """
 
 import json
+import os
 import shutil
 import sys
 import tempfile
+import urllib.error
+import urllib.parse
+import urllib.request
 from pathlib import Path
 from typing import Any
 
@@ -29,7 +33,11 @@ EXECUTOR_FLAGS = [
 
 
 def submission(result: dict[str, Any]) -> dict[str, Any] | None:
-    """Return the accepted report as the arguments of ``submit_response``, or None."""
+    """Return the accepted report as the task's ``response.json``, or None.
+
+    ``result_captured`` tells the verifier that ``submit_response`` has rerun the saved script and
+    kept its result, so that it grades that result and does not capture a new one.
+    """
     if result["status"] != "success" or not isinstance(result["report"], str):
         return None
     payload: dict[str, Any] = {"content": result["report"]}
@@ -39,12 +47,29 @@ def submission(result: dict[str, Any]) -> dict[str, Any] | None:
         if turn.get("role") == "tool"
         and turn.get("tool") in {"submit_response", "submit_response_file"}
     ]
-    if submits and (submits[-1].get("args") or {}).get("accept_incomplete") is True:
-        payload["accept_incomplete"] = True
+    if submits:
+        payload["result_captured"] = True
+        if (submits[-1].get("args") or {}).get("accept_incomplete") is True:
+            payload["accept_incomplete"] = True
     return payload
 
 
+def check_endpoint() -> None:
+    """Stop before the run if the endpoint does not answer from this container; any HTTP status will do."""
+    url = os.environ["OPENAI_BASE_URL"]
+    try:
+        urllib.request.urlopen(url, timeout=30).close()
+    except urllib.error.HTTPError:
+        pass
+    except OSError as error:
+        raise SystemExit(
+            f"{urllib.parse.urlsplit(url).hostname} does not answer from the task container: name it "
+            f"under extra_allowed_hosts in trialagentbench-parity.yaml ({error})"
+        ) from error
+
+
 def main() -> int:
+    check_endpoint()
     # Upstream's packages as cut down in the image, then the provider's HTTP client behind them.
     sys.path[:0] = ["/opt/trialagentbench/lib"]
     sys.path.append("/opt/trialagentbench-parity/lib")

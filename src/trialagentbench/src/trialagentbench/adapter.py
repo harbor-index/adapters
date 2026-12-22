@@ -77,8 +77,8 @@ PARITY_TASK_IDS = (
 # timed-out grading run or replay is rerun once. Each may take the release time limit.
 VERIFIER_EXECUTIONS = 2 + 2 * (2 + 30)
 SESSION_STARTUP_ALLOWANCE_SECONDS = 60.0
-# test.sh stops the grader this long before the verifier's time limit, so that the reward of a
-# stopped grader is written and collected before the verifier itself is stopped.
+# test.sh stops the grader this long before the verifier's time limit, so that the reason
+# (grader_fault.txt) is written and collected before the verifier itself is stopped.
 GRADER_STOP_MARGIN_SECONDS = 600.0
 
 

@@ -136,15 +136,26 @@ harbor run -p datasets/trialagentbench/te_00308176a841402eeb08 -a oracle
 
 | Key | Meaning |
 | --- | --- |
-| `reward` | `min(1, e_ref / E)` if a response was submitted, the script reproduced its answer on the original data and answered all 30 replays; otherwise 0. `E` is the script's normalised absolute error. **Provisional**, see Notes & Caveats |
+| `reward` | `min(1, e_ref / E)` if a response was submitted, the script reproduced its answer to every target on the original data and answered all 30 replays; otherwise 0. `E` is the script's normalised absolute error. **Provisional**, see Notes & Caveats |
 | `nae` | Upstream's normalised absolute error for the task, with a missing answer imputed |
 | `e_ref` | The reference analysis's error over the replays it answered |
 | `no_effect_error` | The error of always reporting no effect |
 | `serious_miss` | 1 if `nae` exceeds the reference's by 0.5 or more (upstream's definition) |
 | `answered_share`, `reproduced`, `submitted` | Share of replays with a usable answer; reproduction on the original data; a valid `response.json` |
-| `regret_musd`, `interval_coverage` | Upstream's replay regret (US$M) and interval coverage |
+| `regret_musd` | Upstream's replay regret (US$M). A failure is priced as the prior-only decision, so it needs no imputed value |
 
-`reward.txt` holds the reward alone, and per-replay outcomes are in `details.json`.
+`reward.txt` holds the reward alone. `details.json` holds the outcome of each replay (`answered`,
+`execution_error`, `timeout`, `missing_result` or `invalid_result`, with the end of the error),
+the targets without a reproduced result, and upstream's own score before a missing answer is
+imputed (`upstream_score`), with the interval coverage. A script that ends its own session loses
+the whole stage (`session_loss`); `memory_kills` above 0 says that the memory limit did it.
+Coverage is not in `reward.json` because it is undefined for an answer with no usable replay, and
+Harbor averages a missing key as 0; upstream weights it by `answered_share` over the answered
+tasks.
+
+If the grader itself fails, it leaves no reward file. Harbor then records a verifier error
+(`RewardFileNotFoundError`), not a score of 0, and `grader_fault.txt` says why. Run such a trial
+again; if the same hand-in stops the grader twice, count it as 0.
 
 ## Usage: Create Task Directories
 
@@ -172,6 +183,7 @@ because upstream's package is also named `trialagentbench`.
 | Agent | Model | Metric | Runs | Dataset Size | Original (mean ± SEM) | Harbor (mean ± SEM) |
 |-------|-------|--------|------|--------------|-----------------------|---------------------|
 | trialagentbench-parity-agent@1.0.0 | pending | mean normalised absolute error (lower is better) | 0 | 9 of 84 | pending | pending |
+| trialagentbench-parity-agent@1.0.0 | pending | mean decision regret (million USD; TrialEval replay; lower is better) | 0 | 9 of 84 | pending | pending |
 | trialagentbench-parity-agent@1.0.0 | pending | mean reward (adapter-defined, provisional; higher is better) | 0 | 9 of 84 | pending | pending |
 
 The original benchmark is
@@ -189,16 +201,29 @@ uses a matched custom agent (Scenario 3 of the adapter guide).
   started with the same flags from a small kit in a fork of the benchmark. The fork is not
   public yet and will be linked here before the runs.
 - **Same conditions:** 50 turns, 3,600 s per task, `--max-tokens 32768`, temperature not sent,
-  90 s request timeout, 5 provider attempts, one task at a time. Both sides are scored by the
-  task's own `tests/verify.py`.
+  90 s request timeout, 5 provider attempts, one task at a time. Both sides run on x86_64 with
+  Harbor 0.29.0.
+- **Scoring:** both sides are scored by the task's own `tests/verify.py`. On the original side it
+  runs on the host with the real Docker executor, not the stand-in. Upstream's own grader
+  (`trialagentbench grade trialeval`) must agree with it on every task about the reproduction on
+  the original data: its status, the primary result and the targets reported. That grader does
+  not run the 30 replays; `verify.py` calls upstream's functions for them.
+- **Statistic:** the score of a run is the mean of the nine per-task results on the public replay
+  bank. It is not an estimate of upstream's leaderboard: upstream asks for at least two
+  independent trials per stratum, and repeating the same nine tasks adds none.
+- **Metrics:** `nae` and `regret_musd` are upstream's numbers and decide parity. The reward is
+  reported beside them, but it has a high floor: "no effect" for every result scores 0.79 on
+  these nine tasks (`nae` 1.110; regret US$81.0M with an interval of ±1, or 0.5 to 2 for a ratio).
 - **Subset:** `--split parity` is nine of the 84 tasks (10.7%). The 84 tasks are 21 design cells
   of four. The subset takes one task from the first cell of each of the seven design families,
   then two more cells so that all four effect measures are in it, and within a cell the task
   whose effect state (favourable, near null, unfavourable) had been taken least often. Nothing
   is drawn at random; the rule is in the comment above `PARITY_TASK_IDS` in `adapter.py`.
-- **Runs:** three per side on one dated model, reported as mean ± sample SEM over runs. An
-  attempt that ends for an infrastructure reason (provider unavailable, evaluator error,
-  cancelled) is rerun on both sides, not averaged.
+- **Runs:** first five tasks per side as a check, then one full run per side, then runs two and
+  three. One dated model, reported as mean ± sample SEM over runs, with the model name the
+  provider's log returned on each side. An attempt that ends for an infrastructure reason
+  (provider unavailable, evaluator error, cancelled) is rerun on both sides, not averaged, and
+  the first attempt is kept.
 - **Standard agent:** because the parity agent is custom, one standard CLI agent is also run on
   the nine tasks on the Harbor side.
 
@@ -219,21 +244,22 @@ export TRIALAGENTBENCH_PROVIDER_BASE_URL=https://<gateway>/v1
 export TRIALAGENTBENCH_PROVIDER_API_KEY=<key>
 export TRIALAGENTBENCH_PROVIDER_MODEL=<dated model id>
 export TRIALAGENTBENCH_PARITY_PARTICIPANT_DIR=$PWD/parity-participant
+# and write the gateway's host under extra_allowed_hosts in trialagentbench-parity.yaml
 
 # Harbor side, run 1 of 3
 PYTHONPATH=src/trialagentbench/src harbor run -c src/trialagentbench/trialagentbench-parity.yaml \
-  --job-name parity-harbor-run-1 --ak repetition=1 --allow-agent-host <gateway host>
+  --job-name parity-harbor-run-1 --ak repetition=1
 
 # Original side, run 1 of 3, from the fork of BradSegal/TrialAgentBench at the pinned commit
-uv run python -I harbor_parity/run_original.py --run 1 \
+uv run --extra providers python -I harbor_parity/run_original.py --run 1 \
   --dataset <adapters>/datasets/trialagentbench-parity \
-  --release $DATA/full --replay-bank $DATA/replay-bank --output parity-runs
+  --release $DATA/full --replay-bank $DATA/replay-bank --output parity-runs/run-1
 ```
 
 ### Checks run so far
 
-None of these called a model. All ran on the tasks this adapter generates, with Harbor 0.27.0
-and local Docker on arm64.
+None of these called a model. All ran on the tasks this version of the adapter generates, with
+Harbor 0.29.0 and local Docker on arm64.
 
 | Check | Result |
 | --- | --- |
@@ -241,10 +267,12 @@ and local Docker on arm64.
 | No-op agent, 84 tasks | 84/84 at reward 0.0, 0 exceptions |
 | A script that reports "no effect" for every result, 84 tasks | mean reward 0.780; 1.0 on 43 tasks |
 | Upstream's scripted analyst, 14 tasks | mean reward 0.773 (7 tasks at 1.0, 3 at 0.0) |
-| Both parity sides with a scripted stand-in for the model, 2 tasks | the same ten reward values on both sides |
+| Both parity sides with a scripted stand-in for the model, 2 tasks | the same nine reward values on both sides |
+| Hand-ins built to stop or mislead the grader, 16 kinds (one with a shorter time limit) | every trial scored, none ended in a grader fault |
+| A grader made to fail on purpose | no reward file, `RewardFileNotFoundError` |
 
-The agents of the last three rows are development tools and are not part of this adapter. An
-earlier build of the adapter gave the same reward file for every task in an oracle run on
+The agents of all rows but the first two are development tools and are not part of this adapter.
+An earlier build of the adapter gave the same reward file for every task in an oracle run on
 x86_64.
 
 ## Notes & Caveats
@@ -274,10 +302,20 @@ x86_64.
   starts can reach the allow-listed hosts.
 - **Session limits.** Of Docker's per-session limits only the process count and the file size
   apply to the analysis worker. Memory and CPU are the task container's.
-- **Grader faults.** If the grader itself fails, the trial keeps reward 0 and `grader_fault.txt`
-  in the verifier's log folder says why, which tells it from an answer that scored 0.
-- **Oracle.** Where the reference analysis gave no report on a replay, the oracle reports the
-  mean of its reports on the task's other replays.
+- **Regret on 16 tasks is an upper bound.** Upstream takes the lowest regret against any of a
+  task's reference analyses, and the public replay bank holds the first one only. 16 of the 84
+  tasks, three of them in the parity subset, have two (`credited` in the grading key).
+- **Agent time.** Upstream does not charge `check_analysis` to the agent's time. Here
+  `check-analysis` runs inside the 3,600 s: two runs of the script, each up to upstream's 300 s
+  limit.
+- **When the result is captured.** Upstream reruns the script when a report is submitted, keeps
+  that result, and later checks that the script still gives it. An ordinary Harbor agent submits
+  by writing a file, so the verifier does both steps. The parity agent's report was submitted
+  inside upstream's loop, so its `response.json` says `result_captured` and the verifier checks
+  against the result the loop kept.
+- **Oracle.** On one task, `te_3f1bf6d8674c4d02e812`, the reference analysis gave no report on
+  replay 27. `e_ref` averages the other 29, while the reward needs an answer to all 30, so the
+  oracle reports the mean of the reference's other reports there.
 - **Platform.** Upstream certifies its executor on x86_64 only, and the runs listed above were
   on arm64. Upstream's own grader, which the original side of parity uses as a cross-check, runs
   on Linux only and has not been run yet.
@@ -300,7 +338,7 @@ is upstream's text: the system prompt, then upstream's first user message (the s
 
 - Docker with BuildKit, and network access to github.com, huggingface.co and snapshot.debian.org
   when the images build.
-- Harbor 0.27.0 (`uv tool install harbor`), `uv` and Python 3.12.
+- Harbor 0.29.0 (`uv tool install harbor==0.29.0`), `uv` and Python 3.12.
 - No prebuilt image is needed: each task's two images build upstream's executor themselves, from
   the checksummed archive of the pinned commit.
 
@@ -311,7 +349,7 @@ is upstream's text: the system prompt, then upstream's first user message (the s
   bytes (the digest is `UPSTREAM_ARCHIVE_SHA256` in `adapter.py`).
 - **`the export through upstream's code failed`:** the generator runs upstream's code in a
   separate `uv` environment, and upstream's own error is printed above this line.
-- **A reward of 0 with `grader_fault.txt` beside it:** the grader failed by itself; see
+- **`RewardFileNotFoundError`, with `grader_fault.txt` in the verifier's logs:** the grader failed by itself; see
   `verifier/test-stdout.txt`.
 
 ## Citation

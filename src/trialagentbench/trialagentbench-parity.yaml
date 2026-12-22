@@ -9,7 +9,7 @@
 # on the wire) and TRIALAGENTBENCH_PARITY_PARTICIPANT_DIR=parity-participant set:
 #
 #   PYTHONPATH=src/trialagentbench/src harbor run -c src/trialagentbench/trialagentbench-parity.yaml \
-#     --job-name parity-harbor-run-1 --ak repetition=1 --allow-agent-host <host of the endpoint>
+#     --job-name parity-harbor-run-1 --ak repetition=1
 
 # One trial at a time, like upstream's runner with --workers 1: its limits are wall-clock.
 orchestrator:
@@ -22,6 +22,10 @@ agents:
   - import_path: trialagentbench.parity_agent:TrialAgentBenchParityAgent
     kwargs:
       repetition: 1
+    # The host of TRIALAGENTBENCH_PROVIDER_BASE_URL. Harbor adds an endpoint's host by itself only
+    # for its built-in agents. Pending: it is written here with the agreed endpoint, and until
+    # then a run stops before its first model call and says so.
+    extra_allowed_hosts: []
     # Upstream stops a task after 3,600 s (--item-watchdog-seconds); Harbor's limit sits above it.
     override_timeout_sec: 7200
     override_setup_timeout_sec: 900

@@ -1,19 +1,18 @@
 #!/bin/bash
-# Verifier entry point. A reward of 0 is written first, over whatever is there, to both reward
-# files: reward.json holds every metric; reward.txt has the reward alone.
-# verify.py replaces them with the rewards of a missing answer before it reads what was handed in,
-# and with the score at the end. When verify.py fails or is stopped, the rewards written so far
-# stay and grader_fault.txt says why, which tells a fault of the grader from an answer that
-# scored 0. The limit is a backstop: every execution has its own.
+# Verifier entry point. verify.py writes both reward files once it has a score: reward.json holds
+# every metric, reward.txt the reward alone. When verify.py fails or is stopped, neither file is
+# left, so Harbor records a verifier error and not a score of 0; grader_fault.txt says why. An
+# answer that scored 0 has its reward files. The limit is a backstop: every execution has its own.
 mkdir -p /logs/verifier
-rm -f /logs/verifier/details.json /logs/verifier/grader_fault.txt
-echo '{"reward": 0.0}' > /logs/verifier/reward.json
-echo 0.0 > /logs/verifier/reward.txt
+cd /logs/verifier && rm -f reward.json reward.txt details.json grader_fault.txt
 export TMPDIR=/var/lib/trialagentbench/tmp
 cd /
 /usr/bin/timeout --kill-after=30 {grader_timeout_sec} /usr/local/bin/python -B -I /tests/verify.py
 status=$?
-if [ "$status" -ne 0 ] && [ ! -e /logs/verifier/grader_fault.txt ]; then
-  echo "verify.py ended with status $status; the trial keeps the rewards written before it read the hand-in." > /logs/verifier/grader_fault.txt
+if [ "$status" -ne 0 ]; then
+  rm -f /logs/verifier/reward.json /logs/verifier/reward.txt
+  if [ ! -e /logs/verifier/grader_fault.txt ]; then
+    echo "verify.py ended with status $status; the trial has no score." > /logs/verifier/grader_fault.txt
+  fi
 fi
 exit "$status"

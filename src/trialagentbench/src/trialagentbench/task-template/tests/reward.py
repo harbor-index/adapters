@@ -85,14 +85,15 @@ def trialeval_reward(
     submitted
         A valid ``response.json`` was handed in.
     reproduced
-        The saved script reproduced its primary result on the original data.
+        The saved script reproduced its result for every target on the original data.
     answered_share
         Share of the replay datasets on which the script reported a usable primary result.
     error
         The answer's normalised absolute error over the replays it answered (upstream's
         ``score_replays_v1``); None when it answered none.
     reference_error
-        The bank reference route's normalised absolute error on the same replays.
+        The bank reference route's normalised absolute error over the replays it answered: all 30,
+        but for te_3f1bf6d8674c4d02e812, where it has no report on replay 27.
 
     Returns
     -------
