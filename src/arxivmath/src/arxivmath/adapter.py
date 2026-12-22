@@ -14,6 +14,8 @@ from urllib.request import urlopen
 import pyarrow.parquet as pq
 import yaml
 
+from arxivmath.constants import ARTIFACT_INSTRUCTION
+
 UPSTREAM_CODE_REPO = "eth-sri/matharena"
 UPSTREAM_CODE_REV = "d98156fa67822629b7554faabeeea5682f4ad0ca"
 UPSTREAM_CODE_RAW = f"https://raw.githubusercontent.com/{UPSTREAM_CODE_REPO}/{UPSTREAM_CODE_REV}"
@@ -47,11 +49,6 @@ EXPECTED_TOTAL_TASKS = 103
 PARITY_PER_MONTH = 10
 TEMPLATE_DIR = Path(__file__).parent / "task-template"
 MARK = ".arxivmath-generated"
-
-ARTIFACT_INSTRUCTION = (
-    "Write your complete response, including your final answer inside "
-    "\\boxed{}, to /logs/artifacts/answer.txt."
-)
 
 
 class _PromptFields(UserDict):

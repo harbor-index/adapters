@@ -22,6 +22,7 @@ This adapter converts the **arXivMath** benchmark (`bp-002159`, from [MathArena]
   - `[agent]` sets `network_mode = "no-network"` (Harbor `0.30.0` automatically allowlists inference hosts for `BaseInstalledAgent`s while keeping `oracle`/`nop`/host-driven agents on `disable_internet`), preventing agents from looking up public answers on Hugging Face or arXiv.
   - `instruction.md` and `environment/` omit benchmark identifiers, cohort names, and source arXiv IDs.
 - **Hardened artifact grading**: `tests/grade.py` reads `/logs/artifacts/answer.txt` with `stat.S_ISREG` checks, tolerates BOM/invalid UTF-8 bytes via `utf-8-sig` + `errors="replace"`, catches only `FileNotFoundError` (propagating unexpected I/O errors), guards untrusted-text `extract_answer()` calls against `(ValueError, RecursionError)` (e.g., >4300-digit boxed integers or deeply nested delimiters), and returns `0` on empty/unboxed responses. `tests/test.sh` clears `/logs/verifier/reward.txt` before execution for clean standalone re-runs.
+- **Scenario-3 single-call parity agent (`arxivmath-single-call@0.1.0`)**: Included in `src/arxivmath/parity_agent.py` (with shared OpenAI-compatible client `src/arxivmath/parity_client.py`) to match upstream `eth-sri/matharena` `PureModelSolver` single-turn semantics without tools. It strips the trailing `ARTIFACT_INSTRUCTION` line to recover the byte-identical upstream prompt (verified via SHA-256 across all 120 Harbor parity trials) and writes the raw model response to `/logs/artifacts/answer.txt` for grading inside the separate offline verifier container.
 - **Deterministic naming and splits**: Every task receives a unique, registry-safe name `matharena/arxivmath-<month>-<idx:02d>`. Oracle solutions (`solution/oracle.txt`) pass **103/103** (`1.0` reward) and NOP runs score **0/103** (`0.0` reward).
 
 ## Generated Task Structure
@@ -94,25 +95,52 @@ uv run python local_checks/check_generated.py
 
 ## Comparison with Original Benchmark (Parity)
 
-*Status: WIP — awaiting team confirmation of the dated model snapshot, agent setup, and API credits before executing parity runs.*
+Parity was evaluated symmetrically on the **40-task stratified parity subset** (`--split parity`, 10 tasks per monthly cohort: `december`, `january`, `february`, `march`; exact IDs in `scope-task-ids.txt`) using **Harbor `0.30.0`**, `arxivmath-single-call@0.1.0`, and `gpt-6.1-sol` (`reasoning_effort=low`, `max_completion_tokens=16384`, 3 paired runs per side, with upstream `Runner`'s second-turn `last_chance` reprompt disabled symmetrically on both arms).
 
 | Agent | Model | Metric | Number of Runs | Dataset Size | Original Performance | Harbor Performance |
 |-------|-------|--------|----------------|--------------|----------------------|--------------------|
-| TBD | TBD | pass@1 | 3 | 103 (100%) | TBD | TBD |
+| arxivmath-single-call@0.1.0 | gpt-6.1-sol | pass@1 | 3 | 40 (38.8%) | 54.17 ± 3.00 | 58.33 ± 2.20 |
 
-### Proposed Parity Plan
+- **Raw per-run scores (`pass@1`, %)**:
+  - **Original arm**: `[50.0, 52.5, 60.0]` (`20/40`, `21/40`, `24/40`) → **`54.17 ± 3.00`** (mean ± sample SEM)
+  - **Harbor arm**: `[57.5, 62.5, 55.0]` (`23/40`, `25/40`, `22/40`) → **`58.33 ± 2.20`** (mean ± sample SEM)
+- **Overlap & equivalence checks**:
+  - Run-score ranges overlap (`max(original) = 60.0 >= min(harbor) = 55.0` and `max(harbor) = 62.5 >= min(original) = 50.0`).
+  - Paired t-test across the 40 tasks: `t = 1.000` (`df = 39`, `p = 0.32`), per-task pass-rate correlation `r = 0.8447`.
+  - Byte-identical prompt SHA-256 across both arms: **`120 / 120` (100%)**.
+  - Cross-scorer agreement (Harbor separate offline container verifier vs. unmodified upstream `matharena.parser` on identical outputs): **`120 / 120` (100%)**.
+  - Harbor exceptions: **`0 / 120`**; all `240 / 240` completions ended with `finish_reason = stop` (`62,370` input / `267,839` output tokens).
+- **Stock CLI agent verification**: Verified end-to-end on Docker with `codex@0.179.0` + `openai/gpt-6.1-sol` (`reasoning_effort=low`) on `arxivmath-december-01`: installed cleanly, auto-allowlisted inference endpoint under `[agent] network_mode = "no-network"`, wrote `/logs/artifacts/answer.txt`, and graded cleanly in the separate offline verifier (`0 Exceptions`).
+- **Links**:
+  - Original benchmark repo: <https://github.com/eth-sri/matharena>
+  - Adapter PR: <https://github.com/harbor-index/adapters/pull/138>
+  - Dataset PR: <https://github.com/harbor-framework/harbor-datasets/pull/402>
+  - Parity experiments PR (HuggingFace): <https://huggingface.co/datasets/harborframework/parity-experiments/discussions/398>
+  - Public artifacts mirror (pinned commit `6f5713d`, due to upstream HF 1M-file limit): <https://huggingface.co/datasets/DjangoJungle/arxivmath-parity-experiments/tree/6f5713dddb138fed58ea674a6420bd4348a45ae2/adapters/arxivmath>
 
-- **Upstream reference**: `eth-sri/matharena` (`configs/competitions/arxiv/all.yaml`, `strict_parsing: false`, `n_problems: 103`).
-- **Comparison protocol**: Symmetric runs (sanity check on 8 interleaved tasks spanning all 4 cohorts → 1 full run on both sides → 3 paired runs per side) using the same dated model snapshot and identical prompts/sampling parameters, reporting `pass@1` as `mean ± sample SEM`. Both arms will symmetrically enable or disable upstream `Runner`'s second-turn `last_chance` reprompt (`eth-sri/matharena@d98156fa`, `src/matharena/runner.py:820-852`) so neither side receives an extra turn.
+### Reproduction Commands
 
 ```bash
-# Step 1: Generate Harbor tasks
+# Step 1: Generate Harbor tasks (full 103 tasks)
 cd src/arxivmath
 uv run arxivmath --output-dir ../../datasets/arxivmath
 
 # Step 2: Verify oracle (103/103) and nop (0/103)
-harbor run -p ../../datasets/arxivmath -a oracle -n 4
-harbor run -p ../../datasets/arxivmath -a nop -n 4
+harbor run -p ../../datasets/arxivmath -a oracle -n 8
+harbor run -p ../../datasets/arxivmath -a nop -n 8
+
+# Step 3: Run symmetric Original vs. Harbor Scenario-3 parity (requires OPENAI_API_KEY; optional OPENAI_BASE_URL)
+uv run --with openai python local_checks/run_parity.py \
+  --split parity \
+  --rounds 3 \
+  --model gpt-6.1-sol \
+  --reasoning-effort low \
+  --max-completion-tokens 16384 \
+  --concurrency 6 \
+  --out-dir /tmp/arxivmath-parity-3x40
+
+# Step 4: Optional stock CLI agent smoke test
+harbor run -p ../../datasets/arxivmath/arxivmath-december-01 -a codex -m openai/gpt-6.1-sol --ak reasoning_effort=low
 ```
 
 ## Notes & Caveats

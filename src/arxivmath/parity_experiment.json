@@ -1,1 +1,40 @@
-[]
+[
+  {
+    "adapter_name": "arxivmath",
+    "agent": "arxivmath-single-call@0.1.0",
+    "model": "gpt-6.1-sol",
+    "date": "2026-12-22",
+    "adapted_benchmark_size": 103,
+    "parity_benchmark_size": 40,
+    "number_of_runs": 3,
+    "notes": "Scenario-3 single-call parity on the 40-task stratified parity split (10 tasks per monthly cohort: december, january, february, march; IDs in src/arxivmath/scope-task-ids.txt) using Harbor 0.30.0, gpt-6.1-sol (reasoning_effort=low, max_completion_tokens=16384), and upstream last_chance reprompt disabled symmetrically on both sides. Original runs: 20/40 (50.0%), 21/40 (52.5%), 24/40 (60.0%) -> 54.17 ± 3.00% (mean ± sample SEM). Harbor runs (separate offline verifier container): 23/40 (57.5%), 25/40 (62.5%), 22/40 (55.0%) -> 58.33 ± 2.20%. Run-score ranges overlap (max(original)=60.0 >= min(harbor)=55.0 and max(harbor)=62.5 >= min(original)=50.0); paired t=1.000 (df=39, p=0.32), per-task pass-rate correlation r=0.8447, 120/120 byte-identical prompt SHA-256, 120/120 cross-scorer agreement, 0/120 Harbor exceptions, 240/240 finish_reason=stop (62,370 input / 267,839 output tokens). Full 103-task Oracle passes 103/103 (0 exceptions); NOP scores 0/103 (0 exceptions). Stock CLI smoke verified with codex@0.179.0 + openai/gpt-6.1-sol (reasoning_effort=low) on arxivmath-december-01 (0 exceptions). Raw artifacts mirrored publicly at https://huggingface.co/datasets/DjangoJungle/arxivmath-parity-experiments/tree/6f5713dddb138fed58ea674a6420bd4348a45ae2/adapters/arxivmath because harborframework/parity-experiments exceeded HF's 1,000,000-file limit.",
+    "original_parity_repo": "https://github.com/eth-sri/matharena",
+    "adapter_pr": [
+      "https://github.com/harbor-index/adapters/pull/138"
+    ],
+    "dataset_pr": [
+      "https://github.com/harbor-framework/harbor-datasets/pull/402"
+    ],
+    "parity_pr": [
+      "https://huggingface.co/datasets/harborframework/parity-experiments/discussions/398"
+    ],
+    "metrics": [
+      {
+        "benchmark_name": "arXivMath",
+        "metric": "pass@1",
+        "original": "54.17 ± 3.00",
+        "harbor": "58.33 ± 2.20",
+        "original_runs": [
+          50.0,
+          52.5,
+          60.0
+        ],
+        "harbor_runs": [
+          57.5,
+          62.5,
+          55.0
+        ]
+      }
+    ]
+  }
+]
