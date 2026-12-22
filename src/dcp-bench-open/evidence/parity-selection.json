@@ -1,0 +1,170 @@
+{
+  "benchmark_commit": "3f7e121301e0ea4565e20d8ee0660e799686c194",
+  "proposal": "https://github.com/harbor-index/adapters/pull/48",
+  "selection": "The four pilot problems were fixed first. Eight more were chosen before inference to vary constraint structure, objective type and instance count. The sample was selected by hand. No problem was replaced after observing a model result.",
+  "exclusions": "The other 152 problems were outside the model comparison. All 164 are included in the adapter and full oracle. No distinct native input was dropped from a selected problem.",
+  "objective_counts": {
+    "satisfaction": 6,
+    "minimize": 3,
+    "maximize": 3
+  },
+  "distinct_instances": 46,
+  "instance_rule": "Keep every distinct native input in its original order. Retain the first ID for duplicate declared data, including the embedded example. Template design therefore uses example and json:2.",
+  "scope": "The sample measures agreement on these 12 problems. Its objective mix was chosen for coverage and differs from the full release.",
+  "problems": [
+    {
+      "slot": 1,
+      "problem": "abbots_puzzle",
+      "pilot": true,
+      "objective": "satisfaction",
+      "instances": [
+        "example"
+      ],
+      "rationale": "Pilot anchor: parameter-free linear arithmetic; the single-instance denominator case."
+    },
+    {
+      "slot": 2,
+      "problem": "sudoku",
+      "pilot": true,
+      "objective": "satisfaction",
+      "instances": [
+        "example",
+        "json:1",
+        "json:2",
+        "json:3",
+        "json:4"
+      ],
+      "rationale": "Pilot anchor: 9x9 integer grid, clues, row/column/block all-different constraints."
+    },
+    {
+      "slot": 3,
+      "problem": "aircraft_landing",
+      "pilot": true,
+      "objective": "minimize",
+      "instances": [
+        "example",
+        "json:1",
+        "json:2",
+        "json:3",
+        "json:4"
+      ],
+      "rationale": "Pilot anchor: fixed-order temporal scheduling and asymmetric earliness/lateness minimization."
+    },
+    {
+      "slot": 4,
+      "problem": "fixed_charge",
+      "pilot": true,
+      "objective": "maximize",
+      "instances": [
+        "example",
+        "json:1",
+        "json:2",
+        "json:3",
+        "json:4"
+      ],
+      "rationale": "Pilot anchor: integer production with Boolean rental activation; objective-only output and zero-optimum instance."
+    },
+    {
+      "slot": 5,
+      "problem": "csplib_026_sports_tournament_scheduling",
+      "pilot": false,
+      "objective": "satisfaction",
+      "instances": [
+        "example",
+        "json:1"
+      ],
+      "rationale": "Two-instance satisfaction slot: round-robin scheduling; two integer output matrices and changing team count."
+    },
+    {
+      "slot": 6,
+      "problem": "csplib_049_number_partitioning",
+      "pilot": false,
+      "objective": "satisfaction",
+      "instances": [
+        "example",
+        "json:1",
+        "json:2"
+      ],
+      "rationale": "Three-instance satisfaction slot: all-different partitions with equal sums and equal sums of squares; nonlinear arithmetic."
+    },
+    {
+      "slot": 7,
+      "problem": "csplib_044_steiner",
+      "pilot": false,
+      "objective": "satisfaction",
+      "instances": [
+        "example",
+        "json:1",
+        "json:2",
+        "json:3"
+      ],
+      "rationale": "Four-instance satisfaction slot: Boolean incidence matrix, triple cardinality and pairwise intersections; smallest-order edge case."
+    },
+    {
+      "slot": 8,
+      "problem": "csplib_050_diamond_free",
+      "pilot": false,
+      "objective": "satisfaction",
+      "instances": [
+        "example",
+        "json:1",
+        "json:2",
+        "json:3",
+        "json:4",
+        "json:5"
+      ],
+      "rationale": "Six-instance satisfaction slot: Boolean graph matrix, symmetry/no loops, modular degrees and four-vertex constraints."
+    },
+    {
+      "slot": 9,
+      "problem": "csplib_002_template_design",
+      "pilot": false,
+      "objective": "minimize",
+      "instances": [
+        "example",
+        "json:2"
+      ],
+      "rationale": "Additional minimization slot: bilinear production/layout constraints; objective inferred from outputs; sparse deduplicated ID json:2."
+    },
+    {
+      "slot": 10,
+      "problem": "jobshop",
+      "pilot": false,
+      "objective": "minimize",
+      "instances": [
+        "example",
+        "json:1",
+        "json:2",
+        "json:3",
+        "json:4"
+      ],
+      "rationale": "Additional minimization slot: ragged operation sequences, precedence and machine non-overlap; makespan-only output."
+    },
+    {
+      "slot": 11,
+      "problem": "capital_budget",
+      "pilot": false,
+      "objective": "maximize",
+      "instances": [
+        "example",
+        "json:1",
+        "json:2",
+        "json:3",
+        "json:4"
+      ],
+      "rationale": "Additional maximization slot: Boolean budget selection with decision-vector and objective output; zero-budget edge case."
+    },
+    {
+      "slot": 12,
+      "problem": "csplib_032_max_density_still_life",
+      "pilot": false,
+      "objective": "maximize",
+      "instances": [
+        "example",
+        "json:1",
+        "json:2"
+      ],
+      "rationale": "Additional maximization slot: Boolean grid, table constraints and dead exterior boundary; objective not printed separately."
+    }
+  ]
+}

@@ -1,0 +1,3109 @@
+{
+  "scope": "Full Docker oracle on the revised agent guide and offline tasks. The 72 December 18 model trials used the earlier guide and network configuration.",
+  "generation": {
+    "adapter_revision": "29438b1bc4e8c93309ab88c107685582992a0fe5",
+    "dataset_revision": "6d7e8e8351dfc93d73747fdaa4d84dc5109357d5",
+    "byte_identical_regeneration_revision": "e16d00da44c17bbddc9b58f73af5207ec3ce3bac",
+    "command": "uv run --frozen dcp-bench-open --source-dir SOURCE --split full --output-dir DATASET",
+    "dataset_toml_sha256": "5b512d811fc288681efa230ad4f3bc57df55024ef94cff783481f83d4f2edd6a",
+    "file_count": 4920,
+    "changed_from_dataset_2618759": "Only the 164 environment/CPMPY_SKILL.md files and the dataset manifest changed.",
+    "previous_guide_sha256": "9d7097ae5387699596b172e628b8bb2bed04ca872066bf0632b666e95107694d",
+    "revised_guide_sha256": "a75a321d5e6a0f530c2a37a91d115368ad8ef69afe8f8e5f1d545701a2513471",
+    "network_mode": "no-network",
+    "verifier_mode": "separate",
+    "build": "Docker 28.2.2, Compose 5.1.4, BuildKit 0.22.0 with build-time HTTPS access to the pinned base and release archives. The agent remained offline.",
+    "runtime_release": "https://github.com/baojian/DCP-Bench-Open/releases/tag/harbor-runtime-v0.3.0-1",
+    "solver_image_id": "sha256:e2a8e21ab8dec3f58e0345e0f5419f89f40c5dd55641b83eeef760c3f4aab67a",
+    "runtime_rootfs_sha256": {
+      "solver": "eb3ce2caf7fc393991802bbf4810cdb4d916a0d022927881fa26a4434eadf6d7",
+      "verifier": "0f788a3c79821039058516bd0adbd89a932d94a75df05668c96014e3b2246e4c"
+    },
+    "native_limits": {
+      "execution_timeout": 60,
+      "reference_timeout": 60,
+      "compilation_timeout": 120,
+      "memory_mb": 2048,
+      "cpus": 1
+    },
+    "reference_runtime": {
+      "python": "3.12.11",
+      "cpmpy": "1.0.0",
+      "ortools": "9.15.6755",
+      "numpy": "2.5.3"
+    }
+  },
+  "sudoku_smoke_checks": {
+    "command": "harbor run -p DATASET/sudoku -a oracle -n 1 --max-retries 0 --force-build",
+    "observations": [
+      {
+        "job": "10277",
+        "started_at": "2026-12-21T16:38:11+08:00",
+        "finished_at": "2026-12-21T16:38:17+08:00",
+        "reward": null,
+        "reason": "solver_download_eof"
+      },
+      {
+        "job": "10279",
+        "started_at": "2026-12-21T16:41:45+08:00",
+        "finished_at": "2026-12-21T16:46:48+08:00",
+        "reward": 1.0,
+        "reason": "accepted"
+      },
+      {
+        "job": "10316",
+        "started_at": "2026-12-22T14:08:41+08:00",
+        "finished_at": "2026-12-22T14:10:50+08:00",
+        "reward": null,
+        "reason": "solver_download_eof"
+      },
+      {
+        "job": "10317",
+        "started_at": "2026-12-22T14:11:39+08:00",
+        "finished_at": "2026-12-22T14:12:44+08:00",
+        "reward": 1.0,
+        "reason": "accepted"
+      }
+    ],
+    "instance_ids": [
+      "example",
+      "json:1",
+      "json:2",
+      "json:3",
+      "json:4"
+    ]
+  },
+  "offline_sudoku_workspace": {
+    "workspace_sha256": {
+      "CPMPY_SKILL.md": "a75a321d5e6a0f530c2a37a91d115368ad8ef69afe8f8e5f1d545701a2513471",
+      "INPUT.md": "ea771df6c9ec7be49a53c312aaaeaec94c499b76dafefb2d3f96669465d52798",
+      "example.json": "82370f50dc82a775086613c4905b71e7d0d81bbe966cf94a1fc56c09c29ba107"
+    },
+    "missing_evaluator": true,
+    "verifier_files_visible": false
+  },
+  "sudoku_controls": {
+    "job": "10283",
+    "started_at": "2026-12-21T16:50:41+08:00",
+    "finished_at": "2026-12-21T16:51:13+08:00",
+    "backend": "Linux/amd64 Docker",
+    "task": "sudoku",
+    "benchmark_revision": "3f7e121301e0ea4565e20d8ee0660e799686c194",
+    "cpus": 6,
+    "memory_gib": 18,
+    "allocation_limit_minutes": 15,
+    "model": null,
+    "seed": null,
+    "model_cost_usd": 0,
+    "verifier_image": "sha256:f71a40c7a14d2b5496cbf928d683eb6226534c54a1bd767165bfbd92e5f7d46b",
+    "file_sha256": {
+      "grade.py": "8781941d9b31c9c03cb3a43dd26dd2ccf616a550c2ada03742cf83bac6296bd2",
+      "test.sh": "1919a9b8401bcb24ba5a4ab62600c98b7a779a04fadbf00d434aced4a835d31c",
+      "Dockerfile": "c47c035aa73cd1dd556c58d9dc3121dc02050cc15480ca76afc393b69478f8c1"
+    },
+    "controls": {
+      "bad-archive": {
+        "exit_code": 1,
+        "reward": null,
+        "reason": "solver_archive_checksum_mismatch"
+      },
+      "missing-model": {
+        "exit_code": 1,
+        "reward": 0,
+        "reason": "missing_model"
+      },
+      "incorrect-model": {
+        "exit_code": 1,
+        "reward": 0,
+        "reason": "invalid_solution"
+      }
+    }
+  },
+  "interrupted_run": {
+    "job": "10281",
+    "started_at": "2026-12-21T16:47:02+08:00",
+    "finished_at": "2026-12-21T16:53:36+08:00",
+    "command": "harbor run -p DATASET -a oracle -n 24 --max-retries 0 --force-build",
+    "allocation": {
+      "cpus": 60,
+      "memory_gib": 156,
+      "wall_limit_minutes": 60,
+      "concurrent_trials": 24
+    },
+    "verified_tasks": 37,
+    "verified_instances": 126,
+    "unscored_tasks": 127,
+    "outcomes": {
+      "connection_refused_solver": 122,
+      "accepted": 37,
+      "connection_refused_verifier": 5
+    },
+    "cause": "During image builds the download proxy refused connections. The 127 affected trials ended before grading. The repeat below used the same task bytes and a monitored connection for build downloads."
+  },
+  "verification": "Each Harbor task lock matched the published manifest digest. The verifier checked the expected case, oracle program, reference, solver image, ordered instance IDs, native input hashes and acceptance of every instance. Each prior outcome is recorded alongside the corresponding fresh trial.",
+  "full_run": {
+    "job": "10318",
+    "started_at": "2026-12-22T14:12:57+08:00",
+    "finished_at": "2026-12-22T06:26:44.290478Z",
+    "audited_at": "2026-12-22T06:26:47+00:00",
+    "adapter_revision": "29438b1bc4e8c93309ab88c107685582992a0fe5",
+    "dataset_revision": "6d7e8e8351dfc93d73747fdaa4d84dc5109357d5",
+    "benchmark_revision": "3f7e121301e0ea4565e20d8ee0660e799686c194",
+    "harbor_version": "0.27.0",
+    "harbor_revision": "96c86af3bc6d7e92f21fc771d21273be4714c8e9",
+    "framework_python": "3.12.13",
+    "dataset_files_manifest_sha256": "6c270186aa8b0bc68898246f9bbd4178bb74126261cfd49a8a92550967f73055",
+    "backend": "Linux/amd64 Docker",
+    "agent": "oracle",
+    "model": null,
+    "model_api_cost_usd": 0,
+    "seed": null,
+    "allocation": {
+      "cpus": 60,
+      "memory_gib": 156,
+      "wall_limit_minutes": 60,
+      "concurrent_trials": 24
+    },
+    "command": "harbor run -p DATASET -a oracle -n 24 --max-retries 0 --force-build",
+    "total_tasks": 164,
+    "verified_tasks": 164,
+    "total_instances": 634,
+    "verified_instances": 634,
+    "exceptions": {},
+    "harbor_started_at": "2026-12-22T14:13:06+08:00",
+    "harbor_finished_at": "2026-12-22T14:26:44+08:00",
+    "retries": 0,
+    "trials": [
+      {
+        "task": "dcp-bench-open/abbots-puzzle",
+        "trial": "65478c8e-1f26-48be-b659-a7885d54a2c0",
+        "started_at": "2026-12-22T06:13:10.953733Z",
+        "finished_at": "2026-12-22T06:14:33.804099Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 1,
+        "instances_passed": 1,
+        "manifest_digest": "sha256:4852fb11982f71c27d34ca2f322055884004667745c52f616b44bba28c50802d",
+        "instance_ids": [
+          "example"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/added-corners",
+        "trial": "b7d68821-131d-4120-ba71-846623d7fc4c",
+        "started_at": "2026-12-22T06:13:11.130836Z",
+        "finished_at": "2026-12-22T06:19:26.788194Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 1,
+        "instances_passed": 1,
+        "manifest_digest": "sha256:62d98711808b7288bb31857070fa9d1692d229b0e8d243f9b6ab7d362d744743",
+        "instance_ids": [
+          "example"
+        ],
+        "previous_attempt": "accepted"
+      },
+      {
+        "task": "dcp-bench-open/age-changing",
+        "trial": "8cc0a472-4b1c-4496-8c80-b1db96567ac0",
+        "started_at": "2026-12-22T06:13:11.254827Z",
+        "finished_at": "2026-12-22T06:16:15.931199Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 1,
+        "instances_passed": 1,
+        "manifest_digest": "sha256:8e7500725b70831233e909871b5c3786856a7a207a4251af92974f8bd8df3172",
+        "instance_ids": [
+          "example"
+        ],
+        "previous_attempt": "accepted"
+      },
+      {
+        "task": "dcp-bench-open/ages-of-the-sons",
+        "trial": "ffa9118e-82f4-471c-9bd1-cf374c7fb505",
+        "started_at": "2026-12-22T06:13:11.379312Z",
+        "finished_at": "2026-12-22T06:14:34.022625Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 1,
+        "instances_passed": 1,
+        "manifest_digest": "sha256:2bef7b4770ae2dd2ed305c9913e98fa2ec46294b4a05cb043f1b9e15cba43cba",
+        "instance_ids": [
+          "example"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/aircraft-assignment",
+        "trial": "35cbbb1c-0132-4a5b-85ff-3f6ecbf345f0",
+        "started_at": "2026-12-22T06:13:11.506766Z",
+        "finished_at": "2026-12-22T06:15:56.155011Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 5,
+        "instances_passed": 5,
+        "manifest_digest": "sha256:c5f3b9dfd61919d4fcf3d5994d91d44091fd185672120a9cf46ab33e7a8fb253",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2",
+          "json:3",
+          "json:4"
+        ],
+        "previous_attempt": "accepted"
+      },
+      {
+        "task": "dcp-bench-open/aircraft-landing",
+        "trial": "c2bd01c9-3ae1-4a31-bb1d-cdbef52fac84",
+        "started_at": "2026-12-22T06:13:11.630952Z",
+        "finished_at": "2026-12-22T06:15:28.051657Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 5,
+        "instances_passed": 5,
+        "manifest_digest": "sha256:aa626ef862dfa57ecf20cd1b1813516d3d859c6c253350d231c097cfaa906060",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2",
+          "json:3",
+          "json:4"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/allergy",
+        "trial": "acf5b6ac-0b14-4ebf-80c3-7fa4ef952093",
+        "started_at": "2026-12-22T06:13:11.753837Z",
+        "finished_at": "2026-12-22T06:14:52.717030Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 1,
+        "instances_passed": 1,
+        "manifest_digest": "sha256:05cd4ed60c24c2e6ded5f41c1c91371e6b890b5e1cf66a26fc94592e4a04c82d",
+        "instance_ids": [
+          "example"
+        ],
+        "previous_attempt": "accepted"
+      },
+      {
+        "task": "dcp-bench-open/among",
+        "trial": "89fedff7-8aa0-4500-8312-b2bb7b0f26aa",
+        "started_at": "2026-12-22T06:13:11.876494Z",
+        "finished_at": "2026-12-22T06:20:01.812964Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 5,
+        "instances_passed": 5,
+        "manifest_digest": "sha256:78077a8befcf03a747a0725e80893ba349999d63bd4f7f4edefd06bb3157715c",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2",
+          "json:3",
+          "json:4"
+        ],
+        "previous_attempt": "accepted"
+      },
+      {
+        "task": "dcp-bench-open/appointment-scheduling",
+        "trial": "4fb8c83e-4926-4eb2-b078-3cd56c30129b",
+        "started_at": "2026-12-22T06:13:12.000117Z",
+        "finished_at": "2026-12-22T06:14:46.654156Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 5,
+        "instances_passed": 5,
+        "manifest_digest": "sha256:970973136fc1a79fca10eb670caec186af7f09bfbea512a948bcd43a0b3d266d",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2",
+          "json:3",
+          "json:4"
+        ],
+        "previous_attempt": "accepted"
+      },
+      {
+        "task": "dcp-bench-open/arch-friends",
+        "trial": "e8a46513-b559-4887-9394-9391112c2697",
+        "started_at": "2026-12-22T06:13:12.124851Z",
+        "finished_at": "2026-12-22T06:14:33.802949Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 1,
+        "instances_passed": 1,
+        "manifest_digest": "sha256:4184e9120ff3a455a1d035b312fc4082d49f885b72cf674dec2112ca7f992cc6",
+        "instance_ids": [
+          "example"
+        ],
+        "previous_attempt": "connection_refused_verifier"
+      },
+      {
+        "task": "dcp-bench-open/archery-puzzle",
+        "trial": "24497bef-bd8d-42fa-90e3-bbfb31216462",
+        "started_at": "2026-12-22T06:13:12.248786Z",
+        "finished_at": "2026-12-22T06:14:46.653356Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 5,
+        "instances_passed": 5,
+        "manifest_digest": "sha256:f4196fb2467cb0e7fbfa68e7713458dbda0ccec4245fa92ad7f5f234b2b1e511",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2",
+          "json:3",
+          "json:4"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/assignment-costs",
+        "trial": "134a03e4-fb75-43c3-956a-03495940dd88",
+        "started_at": "2026-12-22T06:13:12.372129Z",
+        "finished_at": "2026-12-22T06:15:24.774658Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 5,
+        "instances_passed": 5,
+        "manifest_digest": "sha256:4807a96409586556725f3c81fd28522f64ca249c9053eb2b9b537a3db6a7323d",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2",
+          "json:3",
+          "json:4"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/autoref",
+        "trial": "6b57570d-15ee-4535-8cdd-ff7ada7a4331",
+        "started_at": "2026-12-22T06:13:12.495224Z",
+        "finished_at": "2026-12-22T06:14:46.654751Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 5,
+        "instances_passed": 5,
+        "manifest_digest": "sha256:7b77d464125003beb4e8a827e192d3b4b6312fd720df9fa47931acffacd3297f",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2",
+          "json:3",
+          "json:4"
+        ],
+        "previous_attempt": "accepted"
+      },
+      {
+        "task": "dcp-bench-open/bales-of-hay",
+        "trial": "d1511315-9756-49aa-a7e2-42a608d0456a",
+        "started_at": "2026-12-22T06:13:12.618684Z",
+        "finished_at": "2026-12-22T06:14:46.653851Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 5,
+        "instances_passed": 5,
+        "manifest_digest": "sha256:9b0ff54d0809d4dbc6e0838676b670f3580aedd2fda48a513c853f2c5b8b5bd0",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2",
+          "json:3",
+          "json:4"
+        ],
+        "previous_attempt": "accepted"
+      },
+      {
+        "task": "dcp-bench-open/bananas",
+        "trial": "df6e09cf-f59f-44df-ae63-d713e14d234a",
+        "started_at": "2026-12-22T06:13:12.744835Z",
+        "finished_at": "2026-12-22T06:14:52.403898Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 1,
+        "instances_passed": 1,
+        "manifest_digest": "sha256:4c61fcf0605a789810458963d07abf6bd4101e484e84f86098ca5c403555a3b0",
+        "instance_ids": [
+          "example"
+        ],
+        "previous_attempt": "accepted"
+      },
+      {
+        "task": "dcp-bench-open/best-host",
+        "trial": "ba0e373a-910b-47a3-8a83-dbe5caa8791c",
+        "started_at": "2026-12-22T06:13:12.869978Z",
+        "finished_at": "2026-12-22T06:14:34.309338Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 1,
+        "instances_passed": 1,
+        "manifest_digest": "sha256:5c09684d77ab96bebc693200538a16f4823fac4b82bdd124c0d072d8f756702d",
+        "instance_ids": [
+          "example"
+        ],
+        "previous_attempt": "accepted"
+      },
+      {
+        "task": "dcp-bench-open/big-bang2",
+        "trial": "cbf46b8e-41a1-42ca-a083-7d10f8f3ac86",
+        "started_at": "2026-12-22T06:13:12.994064Z",
+        "finished_at": "2026-12-22T06:18:49.703439Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 1,
+        "instances_passed": 1,
+        "manifest_digest": "sha256:727fc639ea51565c04241739f26040c15845a7a91bb3ab8997fc1f069b42284d",
+        "instance_ids": [
+          "example"
+        ],
+        "previous_attempt": "accepted"
+      },
+      {
+        "task": "dcp-bench-open/bin-packing",
+        "trial": "d7c7a70d-fd08-4455-9ee5-9b9482cd47f2",
+        "started_at": "2026-12-22T06:13:13.118014Z",
+        "finished_at": "2026-12-22T06:14:46.344456Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 5,
+        "instances_passed": 5,
+        "manifest_digest": "sha256:5f931a3d8b36a86e2ac3f8b57c861847d06b16f08b36d7816ccb7850b8531235",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2",
+          "json:3",
+          "json:4"
+        ],
+        "previous_attempt": "accepted"
+      },
+      {
+        "task": "dcp-bench-open/birthday-coins",
+        "trial": "8b3e76b7-9d4a-47af-9703-4f920c0423b3",
+        "started_at": "2026-12-22T06:13:13.240918Z",
+        "finished_at": "2026-12-22T06:14:33.494362Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 1,
+        "instances_passed": 1,
+        "manifest_digest": "sha256:a6d66a9084b5f0c37740f5330a4e7e2f1814b2297460a6e48b9a12182367490a",
+        "instance_ids": [
+          "example"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/bowls-and-oranges",
+        "trial": "626f4e55-5395-4bc2-851b-7e045be64c8a",
+        "started_at": "2026-12-22T06:13:13.363503Z",
+        "finished_at": "2026-12-22T06:14:46.652595Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 5,
+        "instances_passed": 5,
+        "manifest_digest": "sha256:6691df739d081510d7bffd5a44685280d89d4f9774bcc5839b9cc1fe867425b9",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2",
+          "json:3",
+          "json:4"
+        ],
+        "previous_attempt": "accepted"
+      },
+      {
+        "task": "dcp-bench-open/broken-weights",
+        "trial": "1d279469-062e-4006-94ca-b540d19bcacf",
+        "started_at": "2026-12-22T06:13:13.488688Z",
+        "finished_at": "2026-12-22T06:15:05.092298Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 5,
+        "instances_passed": 5,
+        "manifest_digest": "sha256:20ac0b9dc202e4a6684e6ac010c18923cb44befae8297ca9a321582bb003f737",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2",
+          "json:3",
+          "json:4"
+        ],
+        "previous_attempt": "accepted"
+      },
+      {
+        "task": "dcp-bench-open/building-blocks",
+        "trial": "c23a09a2-0edb-40e3-ae64-b283af823ac7",
+        "started_at": "2026-12-22T06:13:13.614174Z",
+        "finished_at": "2026-12-22T06:14:46.654464Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 5,
+        "instances_passed": 5,
+        "manifest_digest": "sha256:ba8eb01f3d88e78af9b36625f59ff7e147961221f22ad8f91d7c8efbbe16de48",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2",
+          "json:3",
+          "json:4"
+        ],
+        "previous_attempt": "accepted"
+      },
+      {
+        "task": "dcp-bench-open/bus-scheduling",
+        "trial": "01fd0b99-f5cc-4c63-b3d8-f924a1a91f4a",
+        "started_at": "2026-12-22T06:13:13.737667Z",
+        "finished_at": "2026-12-22T06:15:01.670435Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 5,
+        "instances_passed": 5,
+        "manifest_digest": "sha256:bbe92bd79424d05bfa6515c5967dc871bcbf12afa6401c82bd80fa11fc191dcc",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2",
+          "json:3",
+          "json:4"
+        ],
+        "previous_attempt": "accepted"
+      },
+      {
+        "task": "dcp-bench-open/cabling",
+        "trial": "9b4df688-a786-469a-8db1-a11a9d7b9475",
+        "started_at": "2026-12-22T06:13:13.860943Z",
+        "finished_at": "2026-12-22T06:14:47.092843Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 5,
+        "instances_passed": 5,
+        "manifest_digest": "sha256:7b79cbe9fb6677645d68b4008d41987a50e40916e45dad044f254079cada1231",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2",
+          "json:3",
+          "json:4"
+        ],
+        "previous_attempt": "accepted"
+      },
+      {
+        "task": "dcp-bench-open/calvin-puzzle",
+        "trial": "60ee180b-b187-4cd3-af3c-7e83f2f98faf",
+        "started_at": "2026-12-22T06:14:33.710064Z",
+        "finished_at": "2026-12-22T06:16:15.572771Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 2,
+        "instances_passed": 2,
+        "manifest_digest": "sha256:e910a118119f01c7d4034959c2b64ed2018ec003e8bc55ea523bcab1dcbd5595",
+        "instance_ids": [
+          "example",
+          "json:1"
+        ],
+        "previous_attempt": "accepted"
+      },
+      {
+        "task": "dcp-bench-open/candies",
+        "trial": "6ecd30d5-acae-451b-b2be-e7ede473d03f",
+        "started_at": "2026-12-22T06:14:33.987963Z",
+        "finished_at": "2026-12-22T06:15:39.362733Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 5,
+        "instances_passed": 5,
+        "manifest_digest": "sha256:4cdc98c2caf99d8350dcc1edeb8107f3ab05d78095a695b333913e0dc45d2eae",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2",
+          "json:3",
+          "json:4"
+        ],
+        "previous_attempt": "accepted"
+      },
+      {
+        "task": "dcp-bench-open/capital-budget",
+        "trial": "adc89efa-9d28-4f15-a19e-bbb3b7aba2cb",
+        "started_at": "2026-12-22T06:14:34.205339Z",
+        "finished_at": "2026-12-22T06:16:41.823384Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 5,
+        "instances_passed": 5,
+        "manifest_digest": "sha256:9c02a2eb2e3a545cb9dfd93926f941cdf371d7a52bde8b4d03ef69a02d7a1e5b",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2",
+          "json:3",
+          "json:4"
+        ],
+        "previous_attempt": "accepted"
+      },
+      {
+        "task": "dcp-bench-open/car-selection",
+        "trial": "af1abc3a-2bc2-4931-9fd5-c71d32129cd3",
+        "started_at": "2026-12-22T06:14:34.510397Z",
+        "finished_at": "2026-12-22T06:16:07.850878Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 5,
+        "instances_passed": 5,
+        "manifest_digest": "sha256:03841713500790bdf9754d23bbfab9836eb36658841ec66f870de1e7b9b13bbd",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2",
+          "json:3",
+          "json:4"
+        ],
+        "previous_attempt": "accepted"
+      },
+      {
+        "task": "dcp-bench-open/cell-tower",
+        "trial": "667f4b8f-68f0-48fe-9bde-b9e295c225cc",
+        "started_at": "2026-12-22T06:14:34.805573Z",
+        "finished_at": "2026-12-22T06:15:39.657143Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 5,
+        "instances_passed": 5,
+        "manifest_digest": "sha256:288624352b5536cfca4d43b45a38cd2122a45632f581f9082577322069f08c69",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2",
+          "json:3",
+          "json:4"
+        ],
+        "previous_attempt": "accepted"
+      },
+      {
+        "task": "dcp-bench-open/chess-set",
+        "trial": "26afd90b-dfec-4ba9-8f9a-85dc691bb260",
+        "started_at": "2026-12-22T06:14:46.553846Z",
+        "finished_at": "2026-12-22T06:15:43.718160Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 1,
+        "instances_passed": 1,
+        "manifest_digest": "sha256:1deb4197f76869732107608f0284ed99cbcc891da8452be91fe2ef1b442fe50d",
+        "instance_ids": [
+          "example"
+        ],
+        "previous_attempt": "accepted"
+      },
+      {
+        "task": "dcp-bench-open/circling-squares",
+        "trial": "a25b4618-53be-4abe-87b5-01f048279aaa",
+        "started_at": "2026-12-22T06:14:46.835315Z",
+        "finished_at": "2026-12-22T06:18:15.263199Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 1,
+        "instances_passed": 1,
+        "manifest_digest": "sha256:8c7d915222b0798b56e4c06261ac69bbbe3cde3838ea0a3f3c87ea601171fdab",
+        "instance_ids": [
+          "example"
+        ],
+        "previous_attempt": "accepted"
+      },
+      {
+        "task": "dcp-bench-open/circular-table-averbach-1-2",
+        "trial": "af168f2f-31cd-4201-8a16-d6ec57af7244",
+        "started_at": "2026-12-22T06:14:47.057207Z",
+        "finished_at": "2026-12-22T06:16:48.761533Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 1,
+        "instances_passed": 1,
+        "manifest_digest": "sha256:b7f549c9027900571e151dae21fe39bf3b1093dd5c56de940ed911e457711311",
+        "instance_ids": [
+          "example"
+        ],
+        "previous_attempt": "accepted"
+      },
+      {
+        "task": "dcp-bench-open/clock-triplets",
+        "trial": "cc7d8546-8dd1-4de5-b600-8d065e7fc515",
+        "started_at": "2026-12-22T06:14:47.275492Z",
+        "finished_at": "2026-12-22T06:18:18.457862Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 1,
+        "instances_passed": 1,
+        "manifest_digest": "sha256:96c65fdd1da70a0041ddc8fe979a208da530d6dbc285f3c0457a5a96bc7d4bdc",
+        "instance_ids": [
+          "example"
+        ],
+        "previous_attempt": "accepted"
+      },
+      {
+        "task": "dcp-bench-open/cmo-2012",
+        "trial": "a3384f30-430a-4f03-80eb-6fd641770b20",
+        "started_at": "2026-12-22T06:14:47.502412Z",
+        "finished_at": "2026-12-22T06:16:03.588712Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 5,
+        "instances_passed": 5,
+        "manifest_digest": "sha256:c9945dc31a5c9872c6ee6566ca0b91183c1f3794e19e7e0e82bce7725a78caab",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2",
+          "json:3",
+          "json:4"
+        ],
+        "previous_attempt": "accepted"
+      },
+      {
+        "task": "dcp-bench-open/coin3-application",
+        "trial": "3460830a-0c7b-4ae8-8fb4-7e86e531f57f",
+        "started_at": "2026-12-22T06:14:47.715101Z",
+        "finished_at": "2026-12-22T06:20:30.105690Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 5,
+        "instances_passed": 5,
+        "manifest_digest": "sha256:50ff0a03d7223fbcf511c838a4358a53759e7fc2e8f3062408702ae1793d1c3c",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2",
+          "json:3",
+          "json:4"
+        ],
+        "previous_attempt": "accepted"
+      },
+      {
+        "task": "dcp-bench-open/coins-grid",
+        "trial": "241436b0-d108-4c05-b94c-cedc234e660a",
+        "started_at": "2026-12-22T06:14:47.925024Z",
+        "finished_at": "2026-12-22T06:15:57.781519Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 5,
+        "instances_passed": 5,
+        "manifest_digest": "sha256:8c87af14f97e3e306ba7bf87381216edba225867687fd3b1d8537d436d4337f5",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2",
+          "json:3",
+          "json:4"
+        ],
+        "previous_attempt": "accepted"
+      },
+      {
+        "task": "dcp-bench-open/contracting-costs",
+        "trial": "629a52e6-af8b-49e7-8879-76a0e0670ae2",
+        "started_at": "2026-12-22T06:14:48.320703Z",
+        "finished_at": "2026-12-22T06:17:19.467551Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 1,
+        "instances_passed": 1,
+        "manifest_digest": "sha256:caf4b54293b14faded03154c23d5aa08dc387baaa6b04dfa71e6789628c9c732",
+        "instance_ids": [
+          "example"
+        ],
+        "previous_attempt": "accepted"
+      },
+      {
+        "task": "dcp-bench-open/covering-opl",
+        "trial": "0fdf0644-5129-4a5f-b1b6-81727959234d",
+        "started_at": "2026-12-22T06:14:52.609355Z",
+        "finished_at": "2026-12-22T06:15:58.092129Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 5,
+        "instances_passed": 5,
+        "manifest_digest": "sha256:3ea8409abb983b9a8887e4e696df4a417ab568059bfdc575b857862235dd38eb",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2",
+          "json:3",
+          "json:4"
+        ],
+        "previous_attempt": "accepted"
+      },
+      {
+        "task": "dcp-bench-open/crew",
+        "trial": "f71ed15b-02dd-4997-a621-2e0262d528f9",
+        "started_at": "2026-12-22T06:14:52.933915Z",
+        "finished_at": "2026-12-22T06:15:58.093075Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 5,
+        "instances_passed": 5,
+        "manifest_digest": "sha256:7efbcd9b5a891d899b81d7ffac07a0c9e176971d5cc01ade527f718b65bea188",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2",
+          "json:3",
+          "json:4"
+        ],
+        "previous_attempt": "accepted"
+      },
+      {
+        "task": "dcp-bench-open/crossword",
+        "trial": "7fddbdd5-ed50-4ad0-94d3-22aaa9f97d96",
+        "started_at": "2026-12-22T06:15:01.891381Z",
+        "finished_at": "2026-12-22T06:15:58.093353Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 1,
+        "instances_passed": 1,
+        "manifest_digest": "sha256:7fa0e2fadfecd3ac878bddc3eb2a383f6c7c748d4b75b42155990f2f52489105",
+        "instance_ids": [
+          "example"
+        ],
+        "previous_attempt": "accepted"
+      },
+      {
+        "task": "dcp-bench-open/crypta",
+        "trial": "98888cf3-437f-43bb-9072-e60adefee2df",
+        "started_at": "2026-12-22T06:15:05.279268Z",
+        "finished_at": "2026-12-22T06:15:58.092682Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 1,
+        "instances_passed": 1,
+        "manifest_digest": "sha256:aec9b8407633152e443d72b494b483dc631f8d7dc76e1c62ea530da941d16c9c",
+        "instance_ids": [
+          "example"
+        ],
+        "previous_attempt": "accepted"
+      },
+      {
+        "task": "dcp-bench-open/csplib-001-car-sequencing",
+        "trial": "1556525c-45d2-4af8-8696-255a8a4cfc4b",
+        "started_at": "2026-12-22T06:15:24.962571Z",
+        "finished_at": "2026-12-22T06:26:44.290478Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 22,
+        "instances_passed": 22,
+        "manifest_digest": "sha256:58dc3c3d7c0512282f660ddb3f3afb8a2e5794726d3a242dad034e3776d16900",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2",
+          "json:3",
+          "json:4",
+          "json:5",
+          "json:6",
+          "json:7",
+          "json:8",
+          "json:9",
+          "json:10",
+          "json:11",
+          "json:12",
+          "json:13",
+          "json:14",
+          "json:15",
+          "json:16",
+          "json:17",
+          "json:18",
+          "json:19",
+          "json:20",
+          "json:21"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/csplib-002-template-design",
+        "trial": "61b33566-e82e-4669-b0c8-aedd725f2834",
+        "started_at": "2026-12-22T06:15:28.253781Z",
+        "finished_at": "2026-12-22T06:16:48.439817Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 2,
+        "instances_passed": 2,
+        "manifest_digest": "sha256:63b42777c4ca8869c4e76fad16b2c596fbcfcdb0f4c436954419ea66502ea7da",
+        "instance_ids": [
+          "example",
+          "json:2"
+        ],
+        "previous_attempt": "accepted"
+      },
+      {
+        "task": "dcp-bench-open/csplib-003-quasigroup-existence",
+        "trial": "b0b02f32-fc41-4604-b8cb-4b4df3a3f504",
+        "started_at": "2026-12-22T06:15:39.558091Z",
+        "finished_at": "2026-12-22T06:17:48.983267Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 4,
+        "instances_passed": 4,
+        "manifest_digest": "sha256:082eb83d5211bde19e963735389189fccec5a01544f5de539bb87f3c646a89e3",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2",
+          "json:3"
+        ],
+        "previous_attempt": "accepted"
+      },
+      {
+        "task": "dcp-bench-open/csplib-005-autocorrelation",
+        "trial": "a54e6ca5-2d1b-4105-bda0-31f8291b2245",
+        "started_at": "2026-12-22T06:15:39.843938Z",
+        "finished_at": "2026-12-22T06:16:54.597318Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 5,
+        "instances_passed": 5,
+        "manifest_digest": "sha256:74f6307b2518a1e5c3f9d3f725468bf14826b6eb943a91dda0e0f87c374f8fd2",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2",
+          "json:3",
+          "json:4"
+        ],
+        "previous_attempt": "accepted"
+      },
+      {
+        "task": "dcp-bench-open/csplib-006-golomb-rulers",
+        "trial": "3cd34c89-4158-4a30-ab4c-4ab5f57fa91a",
+        "started_at": "2026-12-22T06:15:43.950068Z",
+        "finished_at": "2026-12-22T06:17:09.699021Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 5,
+        "instances_passed": 5,
+        "manifest_digest": "sha256:8d9e9a4dd7bce24ec617909b86fa634a875723bcd4b475439f9724b7958d0a35",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2",
+          "json:3",
+          "json:4"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/csplib-007-all-interval",
+        "trial": "d2bd3a07-9b68-4139-88bd-237c2d2a6ff7",
+        "started_at": "2026-12-22T06:15:56.365992Z",
+        "finished_at": "2026-12-22T06:17:34.299643Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 5,
+        "instances_passed": 5,
+        "manifest_digest": "sha256:9a21f3b621f3b4940b07dc7f4054f2e8082ab911f0af700abbcf6e43480528d9",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2",
+          "json:3",
+          "json:4"
+        ],
+        "previous_attempt": "connection_refused_verifier"
+      },
+      {
+        "task": "dcp-bench-open/csplib-008-vessel-loading",
+        "trial": "97576fd5-c061-4d77-8f7d-058da73b96df",
+        "started_at": "2026-12-22T06:15:57.999142Z",
+        "finished_at": "2026-12-22T06:17:36.128940Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 5,
+        "instances_passed": 5,
+        "manifest_digest": "sha256:9abc39a4c4b759a3ba5476bef49939d817adadfa74c0115568ab9324d00ff674",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2",
+          "json:3",
+          "json:4"
+        ],
+        "previous_attempt": "connection_refused_verifier"
+      },
+      {
+        "task": "dcp-bench-open/csplib-009-perfect-square-placement",
+        "trial": "fa916b4a-29a7-4424-98d6-1be9fdffef3c",
+        "started_at": "2026-12-22T06:15:58.305588Z",
+        "finished_at": "2026-12-22T06:17:40.194516Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 6,
+        "instances_passed": 6,
+        "manifest_digest": "sha256:211d5144cd22b07e9044f80c37fd017d63f6f2a88f03b3338893d622f7f0b5c6",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:3",
+          "json:4",
+          "json:5",
+          "json:6"
+        ],
+        "previous_attempt": "connection_refused_verifier"
+      },
+      {
+        "task": "dcp-bench-open/csplib-010-social-golfers-problem",
+        "trial": "4fd04d4f-f29c-47db-9d89-9b8c73ce07e7",
+        "started_at": "2026-12-22T06:15:58.538248Z",
+        "finished_at": "2026-12-22T06:18:10.040398Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 8,
+        "instances_passed": 8,
+        "manifest_digest": "sha256:5cfa4887def9e773ff76e2e65858e24abd2add9d0837fcdd21418c789733a238",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2",
+          "json:3",
+          "json:4",
+          "json:5",
+          "json:6",
+          "json:7"
+        ],
+        "previous_attempt": "connection_refused_verifier"
+      },
+      {
+        "task": "dcp-bench-open/csplib-011-acc-basketball-schedule",
+        "trial": "278879af-19e7-4db6-8263-f02bf5360b08",
+        "started_at": "2026-12-22T06:15:58.756183Z",
+        "finished_at": "2026-12-22T06:17:31.939050Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 1,
+        "instances_passed": 1,
+        "manifest_digest": "sha256:04d637cb47d405a73ee56cfdca72fcd0265fb23497d736472d73a4444055db19",
+        "instance_ids": [
+          "example"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/csplib-012-nonogram",
+        "trial": "d26d0ea4-9176-49fa-b210-7f86a0b1bce0",
+        "started_at": "2026-12-22T06:15:58.992077Z",
+        "finished_at": "2026-12-22T06:17:28.866456Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 13,
+        "instances_passed": 13,
+        "manifest_digest": "sha256:561fe0623157d5203fa8f128350998d15c37abeaddcd9af0b76d7d3a42174f4d",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2",
+          "json:3",
+          "json:5",
+          "json:6",
+          "json:7",
+          "json:8",
+          "json:9",
+          "json:10",
+          "json:11",
+          "json:12",
+          "json:13"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/csplib-013-progressive-party-problem",
+        "trial": "605ae697-b2db-4541-a179-44e71d770630",
+        "started_at": "2026-12-22T06:16:03.778442Z",
+        "finished_at": "2026-12-22T06:17:38.545125Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 9,
+        "instances_passed": 9,
+        "manifest_digest": "sha256:f428ea2b00b5939bbad07be579110eb7599ce6168274b8d77bcd8ff4fb51c62b",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2",
+          "json:3",
+          "json:4",
+          "json:5",
+          "json:6",
+          "json:7",
+          "json:8"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/csplib-014-solitaire-battleships",
+        "trial": "70539cfe-2c7f-4fdd-ae6e-fb71b0901150",
+        "started_at": "2026-12-22T06:16:08.066191Z",
+        "finished_at": "2026-12-22T06:17:21.673780Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 5,
+        "instances_passed": 5,
+        "manifest_digest": "sha256:ac299d4b82a43e4a543b95db0780bb7fab22c9456ea37968bfe765fe90dc9444",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2",
+          "json:3",
+          "json:4"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/csplib-015-schurs-lemma",
+        "trial": "2266c120-2d7f-4661-9095-aa540402bbe5",
+        "started_at": "2026-12-22T06:16:15.768361Z",
+        "finished_at": "2026-12-22T06:17:19.751754Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 5,
+        "instances_passed": 5,
+        "manifest_digest": "sha256:20877e5fb41fceac8c9224b221a6683d6757725f9d0148f828027404beccb248",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2",
+          "json:3",
+          "json:4"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/csplib-016-traffic-lights",
+        "trial": "38a70da9-84cd-48de-9154-962cd09db41c",
+        "started_at": "2026-12-22T06:16:16.147045Z",
+        "finished_at": "2026-12-22T06:17:20.057854Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 5,
+        "instances_passed": 5,
+        "manifest_digest": "sha256:57fc3f373a68f3f161d04c30171122722bf8cdf5ceeef6ce2758f707cab96474",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2",
+          "json:3",
+          "json:4"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/csplib-018-water-bucket",
+        "trial": "b7d9b8fa-e367-493a-9802-c52a74a03a55",
+        "started_at": "2026-12-22T06:16:42.010356Z",
+        "finished_at": "2026-12-22T06:17:38.263828Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 1,
+        "instances_passed": 1,
+        "manifest_digest": "sha256:0e6189a40f815976e6d2c51b85151fdb6c97e5048301780b494d21617ba0a7b0",
+        "instance_ids": [
+          "example"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/csplib-019-magic-squares-and-sequences",
+        "trial": "11e7b276-95d0-4b2c-933d-a642b24c0bec",
+        "started_at": "2026-12-22T06:16:48.667532Z",
+        "finished_at": "2026-12-22T06:19:12.328520Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 9,
+        "instances_passed": 9,
+        "manifest_digest": "sha256:1179c391a237b284d042d0acd78f47362799a0c3f05e4d54f93ef2d29338c35a",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2",
+          "json:3",
+          "json:4",
+          "json:5",
+          "json:6",
+          "json:7",
+          "json:8"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/csplib-021-crossfigures",
+        "trial": "e74fd709-f5d8-41ea-ad78-dbb9c2001a86",
+        "started_at": "2026-12-22T06:16:48.945838Z",
+        "finished_at": "2026-12-22T06:17:49.319747Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 1,
+        "instances_passed": 1,
+        "manifest_digest": "sha256:f7b0334a321413f2d08111c6a30e6c5ff61149b67bbc1bad264843f16af96e2c",
+        "instance_ids": [
+          "example"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/csplib-022-bus-driver-scheduling",
+        "trial": "83f728cd-cb0b-4409-a976-98ed175ac103",
+        "started_at": "2026-12-22T06:16:54.800870Z",
+        "finished_at": "2026-12-22T06:18:01.507638Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 5,
+        "instances_passed": 5,
+        "manifest_digest": "sha256:e28a1a53ff5dfb0bb705ec18ae109404457d6c8dd8552bd464270b87f64f7367",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2",
+          "json:3",
+          "json:4"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/csplib-023-magic-hexagon",
+        "trial": "28bc10f8-2106-46b1-8585-e07f93ed5af2",
+        "started_at": "2026-12-22T06:17:09.888880Z",
+        "finished_at": "2026-12-22T06:18:07.439623Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 1,
+        "instances_passed": 1,
+        "manifest_digest": "sha256:105c544bbebea3febfbcc048101472dbd9f5b9f27bfb31c8e1272491f5b3c96b",
+        "instance_ids": [
+          "example"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/csplib-024-langford",
+        "trial": "e5b21f42-bac9-45cf-84f8-a015ca520a75",
+        "started_at": "2026-12-22T06:17:19.657479Z",
+        "finished_at": "2026-12-22T06:19:00.363284Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 5,
+        "instances_passed": 5,
+        "manifest_digest": "sha256:40931433c610c3a866ec200891bc6624c4059a4fde72db2179d0974fbe7ee577",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2",
+          "json:3",
+          "json:4"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/csplib-026-sports-tournament-scheduling",
+        "trial": "037ccb7f-5be1-4514-bf72-4b3ceef61861",
+        "started_at": "2026-12-22T06:17:19.955976Z",
+        "finished_at": "2026-12-22T06:18:20.582673Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 2,
+        "instances_passed": 2,
+        "manifest_digest": "sha256:71912062be2e94ca83cbc184d560d8377c3ece2c75bdff9ef467bfa997df9673",
+        "instance_ids": [
+          "example",
+          "json:1"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/csplib-028-bibd",
+        "trial": "2632d78f-1e07-48ba-ab3c-7646a26576c3",
+        "started_at": "2026-12-22T06:17:20.254549Z",
+        "finished_at": "2026-12-22T06:18:24.294784Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 5,
+        "instances_passed": 5,
+        "manifest_digest": "sha256:32650ff04e827e53700b04fe9f206bde2eb08cdcbad9f0dd3c196090e85fdd07",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2",
+          "json:3",
+          "json:4"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/csplib-032-max-density-still-life",
+        "trial": "56b736f3-f4fa-4959-89ea-093e7c988349",
+        "started_at": "2026-12-22T06:17:21.948770Z",
+        "finished_at": "2026-12-22T06:19:12.909482Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 3,
+        "instances_passed": 3,
+        "manifest_digest": "sha256:9fb8b6def6cf661c345fdb5774c116597277fd09b43cd7720127d265192da420",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/csplib-033-word-design",
+        "trial": "e53a5835-8d51-4091-b095-85aa859f0c83",
+        "started_at": "2026-12-22T06:17:29.052658Z",
+        "finished_at": "2026-12-22T06:18:49.590822Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 6,
+        "instances_passed": 6,
+        "manifest_digest": "sha256:8ce12d9c8a92db75914f932901347aa125940ec233beb96fc30a29f1ff07e45a",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2",
+          "json:3",
+          "json:4",
+          "json:5"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/csplib-034-warehouse-location",
+        "trial": "6bd1968e-6f19-48e1-bd98-eaec6c143902",
+        "started_at": "2026-12-22T06:17:32.149654Z",
+        "finished_at": "2026-12-22T06:18:39.882633Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 5,
+        "instances_passed": 5,
+        "manifest_digest": "sha256:ebf0534a862acc74f697a8766164d633fc35947dab12a6947da5d98ae94765e1",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2",
+          "json:3",
+          "json:4"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/csplib-039-rehearsal",
+        "trial": "884dca44-f7ca-4dae-8172-555e7b260382",
+        "started_at": "2026-12-22T06:17:34.511506Z",
+        "finished_at": "2026-12-22T06:19:15.887760Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 5,
+        "instances_passed": 5,
+        "manifest_digest": "sha256:abc6c50e0a9578f8a466199bf0fe2c230901e40a4429733572def5a5ea948739",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2",
+          "json:3",
+          "json:4"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/csplib-041-n-fractions",
+        "trial": "eb8b2f33-b790-4429-8bf1-85dc1b9f4c00",
+        "started_at": "2026-12-22T06:17:36.331534Z",
+        "finished_at": "2026-12-22T06:19:00.765016Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 1,
+        "instances_passed": 1,
+        "manifest_digest": "sha256:0c1b1490e10d8cc5a63de5d1116a2d7ac82fe737361efee3081027dec5bc6a3f",
+        "instance_ids": [
+          "example"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/csplib-044-steiner",
+        "trial": "9bc932e3-82e4-4e1c-ac10-4a878c5c8482",
+        "started_at": "2026-12-22T06:17:38.447508Z",
+        "finished_at": "2026-12-22T06:19:36.762137Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 4,
+        "instances_passed": 4,
+        "manifest_digest": "sha256:eff101808449adb902538394ebff62832d8f707cd9b13cd8adfa13965413e6fa",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2",
+          "json:3"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/csplib-049-number-partitioning",
+        "trial": "fc7b1d63-f1d4-4b7a-9705-a24c7fc8c5df",
+        "started_at": "2026-12-22T06:17:38.730604Z",
+        "finished_at": "2026-12-22T06:18:40.180903Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 3,
+        "instances_passed": 3,
+        "manifest_digest": "sha256:717c972d617f8712068ab2cde11b2010ed7e1b4a7f2c3fb49b47d84edea0cd1a",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/csplib-050-diamond-free",
+        "trial": "c2e4cd36-3033-42ac-b89a-1e5b55b5e561",
+        "started_at": "2026-12-22T06:17:40.413030Z",
+        "finished_at": "2026-12-22T06:18:49.697551Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 6,
+        "instances_passed": 6,
+        "manifest_digest": "sha256:02c9a192a55d748e2b7bdbd17a3674bd177de31f5febe092005de9c1d16cfb15",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2",
+          "json:3",
+          "json:4",
+          "json:5"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/csplib-053-graceful-graphs",
+        "trial": "474fe363-fd5d-4c90-8c31-d3b95ba7188a",
+        "started_at": "2026-12-22T06:17:49.196480Z",
+        "finished_at": "2026-12-22T06:20:27.337896Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 5,
+        "instances_passed": 5,
+        "manifest_digest": "sha256:e36680c8c9895b992ff3a1e408b87c0bf237cef0528bff6342d0efbde735ea1f",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2",
+          "json:3",
+          "json:4"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/csplib-054-n-queens",
+        "trial": "a5658d91-7be0-4f97-ae7b-affc16395e22",
+        "started_at": "2026-12-22T06:17:49.553653Z",
+        "finished_at": "2026-12-22T06:19:38.261816Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 6,
+        "instances_passed": 6,
+        "manifest_digest": "sha256:c53681a61bf03a0e5d9ae6b3185c33136d2c8ca87cdbdbe2d2cb56f9fcc5433a",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2",
+          "json:3",
+          "json:4",
+          "json:5"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/csplib-056-sonet",
+        "trial": "3cff6b2e-b16d-4eab-a9ec-43a96cd82ed4",
+        "started_at": "2026-12-22T06:18:01.734520Z",
+        "finished_at": "2026-12-22T06:19:12.329098Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 5,
+        "instances_passed": 5,
+        "manifest_digest": "sha256:d91f4cadddd6c4e3eae76a5b4abc49a348faae57dfe54fde1ce5d3bd089e0a79",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2",
+          "json:3",
+          "json:4"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/csplib-057-killer-sudoku",
+        "trial": "6f9460e0-bef4-436e-8a68-74777ba48fec",
+        "started_at": "2026-12-22T06:18:07.648112Z",
+        "finished_at": "2026-12-22T06:19:26.517467Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 5,
+        "instances_passed": 5,
+        "manifest_digest": "sha256:0dbee76e4c2fb6fdd276c7df4467b542aed10107cbe0286f3826ce3963bb6687",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2",
+          "json:3",
+          "json:4"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/csplib-067-quasigroup-completion",
+        "trial": "807bf219-d324-4563-83f1-8a52699529ce",
+        "started_at": "2026-12-22T06:18:10.235755Z",
+        "finished_at": "2026-12-22T06:20:01.500780Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 5,
+        "instances_passed": 5,
+        "manifest_digest": "sha256:903321327b089a80aa29845f64d5d0adc7e320db337c857606d58928f213394e",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2",
+          "json:3",
+          "json:4"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/csplib-074-maximum-clique",
+        "trial": "00a0b8d4-273d-49ef-944e-d257d822895b",
+        "started_at": "2026-12-22T06:18:15.457111Z",
+        "finished_at": "2026-12-22T06:19:32.758329Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 5,
+        "instances_passed": 5,
+        "manifest_digest": "sha256:37fdbabb04f785662ba4ec5905409a748a783179341e8107ebec635ee983d9c8",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2",
+          "json:3",
+          "json:4"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/csplib-076-costas-arrays",
+        "trial": "4ed4aa1f-4b39-43f4-b327-439d5ec8537a",
+        "started_at": "2026-12-22T06:18:18.670909Z",
+        "finished_at": "2026-12-22T06:19:39.473148Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 5,
+        "instances_passed": 5,
+        "manifest_digest": "sha256:d42bf81194be8fe8cea4eb1db8c88957906802a57c8a08b71d930491f5b3a427",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2",
+          "json:3",
+          "json:4"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/csplib-084-hadamard-matrix",
+        "trial": "fc365da4-1fd8-4710-ad9d-d3a3f5c84a1d",
+        "started_at": "2026-12-22T06:18:20.848635Z",
+        "finished_at": "2026-12-22T06:19:39.471687Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 5,
+        "instances_passed": 5,
+        "manifest_digest": "sha256:32286c9a565f352f0518fa93a96430100485b7c8d902c95f1844780638d29cc3",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2",
+          "json:3",
+          "json:4"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/cur-num",
+        "trial": "1e0330e0-c995-4370-9978-c2affdb2b2a7",
+        "started_at": "2026-12-22T06:18:24.524675Z",
+        "finished_at": "2026-12-22T06:19:26.789484Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 1,
+        "instances_passed": 1,
+        "manifest_digest": "sha256:deb3bdcf61fc2b9ac1850d7c33d12d3e43f232a463f751baa31b073c13a14084",
+        "instance_ids": [
+          "example"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/curious-set-of-integers",
+        "trial": "b1ab57d2-2ac4-4e74-bf71-983fa23fcd39",
+        "started_at": "2026-12-22T06:18:40.078255Z",
+        "finished_at": "2026-12-22T06:19:45.123268Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 1,
+        "instances_passed": 1,
+        "manifest_digest": "sha256:e71cc6ded38070333c736605c08d491cdc27fe1355ac8dbf5de33073f0533b0e",
+        "instance_ids": [
+          "example"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/cutting-stock",
+        "trial": "b28165ad-b62d-4fa9-a373-7f07ad8d718d",
+        "started_at": "2026-12-22T06:18:40.565053Z",
+        "finished_at": "2026-12-22T06:19:54.545955Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 5,
+        "instances_passed": 5,
+        "manifest_digest": "sha256:8bea678562b8f30252d1e0017665d79591cc09d1c1d1f00f340b22bbc434ff3e",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2",
+          "json:3",
+          "json:4"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/de-bruijn-sequence",
+        "trial": "9f60f444-aa49-4efe-b02a-f32b92dbd59c",
+        "started_at": "2026-12-22T06:18:49.922150Z",
+        "finished_at": "2026-12-22T06:20:08.646398Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 5,
+        "instances_passed": 5,
+        "manifest_digest": "sha256:bc4b470c016c8d8c4a52a7959eaef95bd4de9a8e68307a87e7e854c6a7ce6d09",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2",
+          "json:3",
+          "json:4"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/devils-word",
+        "trial": "4d07cc6f-56cb-4fc9-bf31-868405770dac",
+        "started_at": "2026-12-22T06:18:50.167869Z",
+        "finished_at": "2026-12-22T06:20:08.400557Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 5,
+        "instances_passed": 5,
+        "manifest_digest": "sha256:76531e94cd4a917bb747507957d804cf65d99d5067fe72356e0c51b18d9db0a7",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2",
+          "json:3",
+          "json:4"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/diet",
+        "trial": "131037db-6b05-4d65-a2d7-8750c2fdce03",
+        "started_at": "2026-12-22T06:18:50.480764Z",
+        "finished_at": "2026-12-22T06:20:36.553096Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 5,
+        "instances_passed": 5,
+        "manifest_digest": "sha256:aeb3e43c4b4153b67c78ea6b38e98b2fa7827991b594fcb35593a573dae47f75",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2",
+          "json:3",
+          "json:4"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/dinner",
+        "trial": "8706f2d8-5161-4c1a-ae1c-fbaf1e5a6432",
+        "started_at": "2026-12-22T06:19:00.622680Z",
+        "finished_at": "2026-12-22T06:19:56.805854Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 1,
+        "instances_passed": 1,
+        "manifest_digest": "sha256:3cfafbf978b385384f68b0022f7afecd8995df704947126299de89325fe3eb24",
+        "instance_ids": [
+          "example"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/discrete-tomography",
+        "trial": "e6b9ab93-ae2d-4605-8817-49be473cdb43",
+        "started_at": "2026-12-22T06:19:00.984763Z",
+        "finished_at": "2026-12-22T06:20:08.400023Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 5,
+        "instances_passed": 5,
+        "manifest_digest": "sha256:04e6881f822f6b8b84437bfa9d9abcd74f38e932b4305157e34c67873c04a4c5",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2",
+          "json:3",
+          "json:4"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/divisible-by-1-through-9",
+        "trial": "12229a7f-45c5-4b99-aafe-42646069a258",
+        "started_at": "2026-12-22T06:19:12.523562Z",
+        "finished_at": "2026-12-22T06:20:14.065156Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 1,
+        "instances_passed": 1,
+        "manifest_digest": "sha256:f2a7ca9f2707c3a4c6a5c8124a6bb8e6f8617e1f416fbaf3c75db646758c2125",
+        "instance_ids": [
+          "example"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/dudeney-numbers",
+        "trial": "2f4690b6-d27e-4287-8d81-b568d22b6497",
+        "started_at": "2026-12-22T06:19:12.758011Z",
+        "finished_at": "2026-12-22T06:21:15.488485Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 2,
+        "instances_passed": 2,
+        "manifest_digest": "sha256:a20e65b09c318cc9f832ceb94ad4bb628fee2f97c78c91155943c32819cbb7de",
+        "instance_ids": [
+          "example",
+          "json:1"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/eighteen-hole-golf",
+        "trial": "f890bb12-07e5-40c1-ab22-1e4268fbff28",
+        "started_at": "2026-12-22T06:19:13.115097Z",
+        "finished_at": "2026-12-22T06:20:42.853665Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 1,
+        "instances_passed": 1,
+        "manifest_digest": "sha256:0b463ffa608d08dc2a704ba168fe2868b04432bf52f474007e94643680fc4fff",
+        "instance_ids": [
+          "example"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/equal-sized-groups",
+        "trial": "3c0283e9-b00e-496c-944d-fd45b43593e6",
+        "started_at": "2026-12-22T06:19:16.075767Z",
+        "finished_at": "2026-12-22T06:20:29.720268Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 5,
+        "instances_passed": 5,
+        "manifest_digest": "sha256:d9580c3f4a229190a2b9064bda3789709c3af3770c86bf751ae6c076fea85f7a",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2",
+          "json:3",
+          "json:4"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/facility-location",
+        "trial": "52e42568-4c1c-476a-9e51-e5e9c6eaedb4",
+        "started_at": "2026-12-22T06:19:26.680589Z",
+        "finished_at": "2026-12-22T06:20:36.842276Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 5,
+        "instances_passed": 5,
+        "manifest_digest": "sha256:a5a119ed1e6223651d087c1199e185ada0bd4eef71f7a75789128e5d94c48b4f",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2",
+          "json:3",
+          "json:4"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/fancy-dress",
+        "trial": "4d5d4d29-7c26-4825-b5d7-fa0c08bde23e",
+        "started_at": "2026-12-22T06:19:26.938919Z",
+        "finished_at": "2026-12-22T06:20:55.528314Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 1,
+        "instances_passed": 1,
+        "manifest_digest": "sha256:a65342aa7031873750517db7e3732c167ae892b551e3d267233e9e6500623dd8",
+        "instance_ids": [
+          "example"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/fibonacci-even",
+        "trial": "d95088f8-5e57-42e6-98ea-a1e9d625623e",
+        "started_at": "2026-12-22T06:19:27.157068Z",
+        "finished_at": "2026-12-22T06:21:25.995671Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 1,
+        "instances_passed": 1,
+        "manifest_digest": "sha256:c19ea9b9421d11ff5e6437a6fc1d040bff0b1d8af23b96388fb126c3350fc5b5",
+        "instance_ids": [
+          "example"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/fifty-puzzle",
+        "trial": "8c490f5a-7c4e-402c-9da5-2dddaf21c4c2",
+        "started_at": "2026-12-22T06:19:32.971004Z",
+        "finished_at": "2026-12-22T06:20:40.695359Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 5,
+        "instances_passed": 5,
+        "manifest_digest": "sha256:42e060c98ce0c87464b218092a1b72117314074b479fbeffcccff54669b024ff",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2",
+          "json:3",
+          "json:4"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/finding-celebrities",
+        "trial": "9d57db7a-da63-4903-90f4-25cd5d7be6a1",
+        "started_at": "2026-12-22T06:19:36.921686Z",
+        "finished_at": "2026-12-22T06:20:48.655365Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 5,
+        "instances_passed": 5,
+        "manifest_digest": "sha256:84a43390a476397754c802e6092b700221207bcb9bb81a98ea5cf5cf3ffd0856",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2",
+          "json:3",
+          "json:4"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/five-brigands",
+        "trial": "ed10408e-60c8-4008-af62-91fbffe89cc6",
+        "started_at": "2026-12-22T06:19:38.460682Z",
+        "finished_at": "2026-12-22T06:21:40.094222Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 1,
+        "instances_passed": 1,
+        "manifest_digest": "sha256:05e7628b0319d6d55ed05e1ccbfbee562018874d973e891f9b9c49dd70857b1b",
+        "instance_ids": [
+          "example"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/five-statements",
+        "trial": "0d3384b9-8416-4bc3-ac94-b9c25c18644d",
+        "started_at": "2026-12-22T06:19:39.807401Z",
+        "finished_at": "2026-12-22T06:21:07.609732Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 1,
+        "instances_passed": 1,
+        "manifest_digest": "sha256:75c33db4bc0d102ead6726c25b7eda8f63b3c1bbea7eb94eae3f6cf6cbed99c4",
+        "instance_ids": [
+          "example"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/fixed-charge",
+        "trial": "0fdac01e-58eb-47d4-88b7-83867ec61ac1",
+        "started_at": "2026-12-22T06:19:40.035365Z",
+        "finished_at": "2026-12-22T06:20:48.967064Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 5,
+        "instances_passed": 5,
+        "manifest_digest": "sha256:726f1744bacc8b524acaab76742249a1cf59fd1dd2c0a9f00d3d12ae2a7b450a",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2",
+          "json:3",
+          "json:4"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/flip-rows-cols",
+        "trial": "fa558431-d8ff-4961-9fb8-4c586898ad16",
+        "started_at": "2026-12-22T06:19:45.317727Z",
+        "finished_at": "2026-12-22T06:21:07.310177Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 5,
+        "instances_passed": 5,
+        "manifest_digest": "sha256:757524164462ea11534a3e0c1b6b842cebf0471dcfd30c307787af5d5c7d6e5c",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2",
+          "json:3",
+          "json:4"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/flow-free-game",
+        "trial": "092dcc10-fd9b-40dc-9c74-6cf5b0cd9348",
+        "started_at": "2026-12-22T06:19:54.778609Z",
+        "finished_at": "2026-12-22T06:20:51.619558Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 1,
+        "instances_passed": 1,
+        "manifest_digest": "sha256:3aca44941832da9267977f863e1ca86754ed50038214f3509d4ce96f2a8c1a9c",
+        "instance_ids": [
+          "example"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/flowshop-scheduling",
+        "trial": "9a538948-f6bb-4cf9-85a0-da50d5969d1d",
+        "started_at": "2026-12-22T06:19:56.993746Z",
+        "finished_at": "2026-12-22T06:21:28.397819Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 5,
+        "instances_passed": 5,
+        "manifest_digest": "sha256:c2f3a7f00399daca5a60a65b3ca05c971948ebe87262ecfffc8ea26228330fc0",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2",
+          "json:3",
+          "json:4"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/football",
+        "trial": "9678d64e-9a71-4893-ab59-00ed4eb4e663",
+        "started_at": "2026-12-22T06:20:01.715200Z",
+        "finished_at": "2026-12-22T06:21:00.427067Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 1,
+        "instances_passed": 1,
+        "manifest_digest": "sha256:69123f4227daa3da0b6ab5ff94ca3520df15702f4ccbfe06e7799379e57f277d",
+        "instance_ids": [
+          "example"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/four-islands",
+        "trial": "89e51236-6aa0-490d-9c90-f75b09c62f3d",
+        "started_at": "2026-12-22T06:20:02.011141Z",
+        "finished_at": "2026-12-22T06:21:00.782408Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 1,
+        "instances_passed": 1,
+        "manifest_digest": "sha256:1ce250d52475e651dd8904787cde5a0d954b325dc7613dfc8cb07b3769072a37",
+        "instance_ids": [
+          "example"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/four-numbers",
+        "trial": "006838b8-cef6-445e-b161-5c43f2619bde",
+        "started_at": "2026-12-22T06:20:08.605845Z",
+        "finished_at": "2026-12-22T06:21:18.637388Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 5,
+        "instances_passed": 5,
+        "manifest_digest": "sha256:ed4ef923c505f3b54f85e9937a4319c81be65cc014e47c3e74c19e448df17802",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2",
+          "json:3",
+          "json:4"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/frog-circle",
+        "trial": "7e560bc7-ee8c-401d-9b1e-1af094d53611",
+        "started_at": "2026-12-22T06:20:08.845342Z",
+        "finished_at": "2026-12-22T06:21:19.017248Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 5,
+        "instances_passed": 5,
+        "manifest_digest": "sha256:224076679be18bc4760aed7296971a26e280a233a5c00c82c67b917828e7f2c3",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2",
+          "json:3",
+          "json:4"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/futoshiki",
+        "trial": "5f342dad-fe6a-4110-b39d-b7edcdb40cf4",
+        "started_at": "2026-12-22T06:20:09.203501Z",
+        "finished_at": "2026-12-22T06:22:18.936329Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 5,
+        "instances_passed": 5,
+        "manifest_digest": "sha256:3f6f56efd2d6fe9cd5c1bd3b2669c5e327d930f2af8d7fbbc5002e29d0501d58",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2",
+          "json:3",
+          "json:4"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/general-store",
+        "trial": "55c06272-0192-4fd9-a7f3-788c0315bf53",
+        "started_at": "2026-12-22T06:20:14.283491Z",
+        "finished_at": "2026-12-22T06:21:44.543358Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 1,
+        "instances_passed": 1,
+        "manifest_digest": "sha256:a5ec215532598480289ae9687a44cbda64cb70c214ffcb7cf2ffdb7f2f669e49",
+        "instance_ids": [
+          "example"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/giant-cat-army",
+        "trial": "ab89abc6-9019-4346-a705-8df50a980134",
+        "started_at": "2026-12-22T06:20:27.540815Z",
+        "finished_at": "2026-12-22T06:21:26.329889Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 1,
+        "instances_passed": 1,
+        "manifest_digest": "sha256:c69f2bca65cb9e8e60a0881b30624f8be9b75aa99c9e829c98903c31e74204c6",
+        "instance_ids": [
+          "example"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/handshaking",
+        "trial": "bbe642fb-5e27-40ed-aa20-db5d52fa77b7",
+        "started_at": "2026-12-22T06:20:29.970510Z",
+        "finished_at": "2026-12-22T06:22:10.195203Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 5,
+        "instances_passed": 5,
+        "manifest_digest": "sha256:c26f7d455bcdca9867c8d55637258e6112a3515726fb7723f405066cbd428cd5",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2",
+          "json:3",
+          "json:4"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/hanging-weights",
+        "trial": "98faa303-41a2-42b1-b718-6dc7eff21151",
+        "started_at": "2026-12-22T06:20:30.322896Z",
+        "finished_at": "2026-12-22T06:21:28.069827Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 1,
+        "instances_passed": 1,
+        "manifest_digest": "sha256:7aeb410e64aa73b7a66668a1074ff676b1e5f274cbb03a481c2e23586d788b7e",
+        "instance_ids": [
+          "example"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/heterosquare",
+        "trial": "f1bdf889-0af4-4845-ad41-9956139f491b",
+        "started_at": "2026-12-22T06:20:36.745945Z",
+        "finished_at": "2026-12-22T06:21:48.719091Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 5,
+        "instances_passed": 5,
+        "manifest_digest": "sha256:e85eb6f5aeb4611f8238a63cc112900da6bff5f92e9e525d94b4ccaba9041c51",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2",
+          "json:3",
+          "json:4"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/hidato",
+        "trial": "7626585a-cd71-47d1-821d-73755eee4205",
+        "started_at": "2026-12-22T06:20:37.059379Z",
+        "finished_at": "2026-12-22T06:22:23.082212Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 5,
+        "instances_passed": 5,
+        "manifest_digest": "sha256:380ce244c894fa84e54e3bc1b66566f699947659cee25cc18ce3d73146bc05ed",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2",
+          "json:3",
+          "json:4"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/huey-dewey-louie",
+        "trial": "3986722e-eac3-45ef-b136-0da55b53e035",
+        "started_at": "2026-12-22T06:20:40.897452Z",
+        "finished_at": "2026-12-22T06:21:38.728161Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 1,
+        "instances_passed": 1,
+        "manifest_digest": "sha256:904302e789a4893a8522febe04c1a0fc12bdc1f0ff61011aef568c09dd052a73",
+        "instance_ids": [
+          "example"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/initials-queue",
+        "trial": "155fe291-27b5-4c5b-b625-f910bb9cec4c",
+        "started_at": "2026-12-22T06:20:43.070839Z",
+        "finished_at": "2026-12-22T06:21:40.398350Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 1,
+        "instances_passed": 1,
+        "manifest_digest": "sha256:fad0c4fa8c236ca30a2274fc818cdae1058a9b795000bc6a615572f258cfca41",
+        "instance_ids": [
+          "example"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/isbn",
+        "trial": "eb2c6674-b18f-4f45-b647-53757cd3be70",
+        "started_at": "2026-12-22T06:20:48.868308Z",
+        "finished_at": "2026-12-22T06:21:56.214615Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 5,
+        "instances_passed": 5,
+        "manifest_digest": "sha256:d202e592b75d1eba1d5af56b8fc89658e4089719cbd01f8ff465605ded1ea663",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2",
+          "json:3",
+          "json:4"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/jobs-puzzle",
+        "trial": "468c9e85-b38e-458e-b795-7a6d661f2ff3",
+        "started_at": "2026-12-22T06:20:49.177217Z",
+        "finished_at": "2026-12-22T06:21:46.522397Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 1,
+        "instances_passed": 1,
+        "manifest_digest": "sha256:de6d7d507adcbbdf7bcf8d172c3c4b923d11329d040f329c61c33d79e20f11ef",
+        "instance_ids": [
+          "example"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/jobshop",
+        "trial": "cdec8135-9256-4f7c-827b-977c8adbf11b",
+        "started_at": "2026-12-22T06:20:51.772672Z",
+        "finished_at": "2026-12-22T06:21:59.791854Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 5,
+        "instances_passed": 5,
+        "manifest_digest": "sha256:d6d690c83d1ee8b168f1c6f04eae42a2565ca59588b2a9e3a2184c74e3ca7811",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2",
+          "json:3",
+          "json:4"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/just-forgotten",
+        "trial": "a063d1c6-dfaa-4d85-bbf6-f5742dc6c918",
+        "started_at": "2026-12-22T06:20:55.723249Z",
+        "finished_at": "2026-12-22T06:23:00.322883Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 5,
+        "instances_passed": 5,
+        "manifest_digest": "sha256:b8a52d06ac6474cffbf647f867dbb0a17c57df3039178d47376ac754729f7051",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2",
+          "json:3",
+          "json:4"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/kakuro",
+        "trial": "6166e901-08d0-4184-ac06-d7ad9856dcac",
+        "started_at": "2026-12-22T06:21:00.621658Z",
+        "finished_at": "2026-12-22T06:22:34.201734Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 5,
+        "instances_passed": 5,
+        "manifest_digest": "sha256:e4e0322d4878eeb1dad3a362942319443516f038393920e54bf47fce79685ed5",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2",
+          "json:3",
+          "json:4"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/kenken",
+        "trial": "3e4d6e18-0ffe-45a1-b036-c6ab30d00e2a",
+        "started_at": "2026-12-22T06:21:00.983357Z",
+        "finished_at": "2026-12-22T06:22:09.659794Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 5,
+        "instances_passed": 5,
+        "manifest_digest": "sha256:3c5d119f0f07f27354d9b83a005dc2cdf07b0a25987b7dc7a847273d48643359",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2",
+          "json:3",
+          "json:4"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/knapsack",
+        "trial": "4bb59c2a-4b64-45bf-abd8-fbd1c6aa9902",
+        "started_at": "2026-12-22T06:21:07.510674Z",
+        "finished_at": "2026-12-22T06:24:19.024157Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 5,
+        "instances_passed": 5,
+        "manifest_digest": "sha256:66642b16abab1835111b4fc4ad94c44c73b484218a33e1720bc09cd8cd4d103a",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2",
+          "json:3",
+          "json:4"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/knights-tour",
+        "trial": "873549d5-a82d-4da7-a377-739756c254f5",
+        "started_at": "2026-12-22T06:21:07.812733Z",
+        "finished_at": "2026-12-22T06:23:40.450254Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 5,
+        "instances_passed": 5,
+        "manifest_digest": "sha256:caaf2448a16bf8f33973ee8ea22b6e30def5cb3f7dba956511d26507483d82ee",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2",
+          "json:3",
+          "json:4"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/mario",
+        "trial": "4f60725a-7bed-43ac-b594-70069ee611ff",
+        "started_at": "2026-12-22T06:21:15.681543Z",
+        "finished_at": "2026-12-22T06:22:26.164583Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 5,
+        "instances_passed": 5,
+        "manifest_digest": "sha256:6a18e2e7dbb3ec817f4b7fc510ea7ef3e6142f4a6058fd21c1cdbf4f0561ef18",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2",
+          "json:3",
+          "json:4"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/media-selection",
+        "trial": "9644549c-ce9b-4302-b433-f40fceb9d9aa",
+        "started_at": "2026-12-22T06:21:18.882555Z",
+        "finished_at": "2026-12-22T06:22:26.584473Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 5,
+        "instances_passed": 5,
+        "manifest_digest": "sha256:5ae8aa7a96ebe312dddfeebf8b21288332d125470bd798a268bea374ccf0cc09",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2",
+          "json:3",
+          "json:4"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/minesweeper",
+        "trial": "8b46ead7-8e30-4e7a-94f2-54b61888e77a",
+        "started_at": "2026-12-22T06:21:19.241457Z",
+        "finished_at": "2026-12-22T06:22:56.773018Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 5,
+        "instances_passed": 5,
+        "manifest_digest": "sha256:1a84a2a0348c11d30b787b4f59dab72e8d315eb7c1ae328be00d0707bc467d49",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2",
+          "json:3",
+          "json:4"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/multi",
+        "trial": "4be629eb-0f7d-47f0-9ec5-f76b97456f98",
+        "started_at": "2026-12-22T06:21:26.226304Z",
+        "finished_at": "2026-12-22T06:22:29.172553Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 5,
+        "instances_passed": 5,
+        "manifest_digest": "sha256:9a09be82ae80855407deb1053fe12a7cd8837e27098b88cd5b70064691d892c5",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2",
+          "json:3",
+          "json:4"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/n-puzzle",
+        "trial": "39190b65-150a-43e7-85b3-99a1d5819ecb",
+        "started_at": "2026-12-22T06:21:26.538508Z",
+        "finished_at": "2026-12-22T06:23:03.339537Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 5,
+        "instances_passed": 5,
+        "manifest_digest": "sha256:5646c46a739a16c2ba31ad82faf742be35d92262a7951f0df903a0b7e70f044e",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2",
+          "json:3",
+          "json:4"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/netasgn",
+        "trial": "99171650-9b8c-4a9e-a73c-5f42715f69ab",
+        "started_at": "2026-12-22T06:21:28.289552Z",
+        "finished_at": "2026-12-22T06:24:09.862978Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 5,
+        "instances_passed": 5,
+        "manifest_digest": "sha256:07684081a6d1624fa05985bf1a29553c0f7ca6a38b1819833ffc120c5f027291",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2",
+          "json:3",
+          "json:4"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/packing-rectangles",
+        "trial": "4d262a04-11ed-4415-bd31-36628b8b0d28",
+        "started_at": "2026-12-22T06:21:28.601069Z",
+        "finished_at": "2026-12-22T06:22:33.861164Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 5,
+        "instances_passed": 5,
+        "manifest_digest": "sha256:c83343a9976764349d00d0f0bd30e9b5e9aaf7ba93bd71a2eb0094f937bb1be9",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2",
+          "json:3",
+          "json:4"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/prod",
+        "trial": "2b95e884-1b53-4789-8647-9a6aefe3c1c5",
+        "started_at": "2026-12-22T06:21:38.939543Z",
+        "finished_at": "2026-12-22T06:22:49.539020Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 5,
+        "instances_passed": 5,
+        "manifest_digest": "sha256:e74724a346b2ce2d9f37fd072677d9d2ad8f3487e024d25a1d3269647359daf4",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2",
+          "json:3",
+          "json:4"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/pythagorean-triplet",
+        "trial": "59f6807b-c747-44ec-824c-4ca4da1b2a8d",
+        "started_at": "2026-12-22T06:21:40.292570Z",
+        "finished_at": "2026-12-22T06:24:10.103575Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 1,
+        "instances_passed": 1,
+        "manifest_digest": "sha256:0bee5aa422c60e2899563fa057f9c135197d48266e598f43e845033f29d7cace",
+        "instance_ids": [
+          "example"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/resource-constrained-project-scheduling",
+        "trial": "4b948fae-dd4f-415c-823d-ffc417ab01c5",
+        "started_at": "2026-12-22T06:21:40.583468Z",
+        "finished_at": "2026-12-22T06:23:23.658860Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 5,
+        "instances_passed": 5,
+        "manifest_digest": "sha256:b1618d739864ff21d5fb1a0cd4d8763e41e58f3f44bfcc5d7213f6ce5177cb86",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2",
+          "json:3",
+          "json:4"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/revenue-maximization",
+        "trial": "90323fe7-0266-49c8-8a5a-d1b6659c5085",
+        "started_at": "2026-12-22T06:21:44.765394Z",
+        "finished_at": "2026-12-22T06:22:54.058168Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 5,
+        "instances_passed": 5,
+        "manifest_digest": "sha256:b6b179fb4dcb3fc2220cd4d716faff344d17884aecc99678e070ee4840775b50",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2",
+          "json:3",
+          "json:4"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/room-assignment",
+        "trial": "b10cf3e4-247c-451f-a57d-25cb2966544e",
+        "started_at": "2026-12-22T06:21:46.740646Z",
+        "finished_at": "2026-12-22T06:22:53.647642Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 5,
+        "instances_passed": 5,
+        "manifest_digest": "sha256:6a6666e1cc6e6358d07822dc7f1b920d6681dc666b46179898a4f9ab57593493",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2",
+          "json:3",
+          "json:4"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/send-more-money",
+        "trial": "72fedc4b-e4d0-4011-ac6d-c9cd81918234",
+        "started_at": "2026-12-22T06:21:48.926655Z",
+        "finished_at": "2026-12-22T06:22:49.047291Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 1,
+        "instances_passed": 1,
+        "manifest_digest": "sha256:0a772e21bc58304fe0f36c094ef7daac438247d35bb600b3bd07eff5d379d4dc",
+        "instance_ids": [
+          "example"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/session1-bank-card",
+        "trial": "f6f5db4c-f37f-4a43-bd52-894928736d53",
+        "started_at": "2026-12-22T06:21:56.435964Z",
+        "finished_at": "2026-12-22T06:22:52.463442Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 1,
+        "instances_passed": 1,
+        "manifest_digest": "sha256:c5a35b9f23e620486763e1c3a587f6498967126c94c7d8d5617812b677524e37",
+        "instance_ids": [
+          "example"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/session1-five-floors",
+        "trial": "d9068b50-27e2-48df-a7b3-330b7b77cecd",
+        "started_at": "2026-12-22T06:22:00.037385Z",
+        "finished_at": "2026-12-22T06:22:54.063150Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 1,
+        "instances_passed": 1,
+        "manifest_digest": "sha256:61599d48172e91e0364442acef46fee5c4833028c71cf89caaceb94aee832f79",
+        "instance_ids": [
+          "example"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/session1-guards-and-apples",
+        "trial": "ed224b03-053d-42b3-99db-1c3c33f00dbd",
+        "started_at": "2026-12-22T06:22:09.861479Z",
+        "finished_at": "2026-12-22T06:23:54.366380Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 5,
+        "instances_passed": 5,
+        "manifest_digest": "sha256:395dc9fb0d3b1bba9e9ccc4a437757672312cad46a54598686c45120c70f79a4",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2",
+          "json:3",
+          "json:4"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/session1-magic-square",
+        "trial": "faa307e4-a011-4c61-beb3-6c52bc6591d3",
+        "started_at": "2026-12-22T06:22:10.410591Z",
+        "finished_at": "2026-12-22T06:23:21.483876Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 5,
+        "instances_passed": 5,
+        "manifest_digest": "sha256:422e26cdbcc8c1b696d3dce22e3f5771d0ea785a415a00408a9b2dd4722b4a5e",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2",
+          "json:3",
+          "json:4"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/session1-money-change",
+        "trial": "8007396c-a14f-49a5-9d34-e329e3acf58f",
+        "started_at": "2026-12-22T06:22:19.145849Z",
+        "finished_at": "2026-12-22T06:23:35.577248Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 5,
+        "instances_passed": 5,
+        "manifest_digest": "sha256:69af3b5f21bd86e1d5087e1cb9f24842898efcb9304eda7df528a2d481526bda",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2",
+          "json:3",
+          "json:4"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/session1-thick-as-thieves",
+        "trial": "17d00a4b-eb0a-4d9a-9c5a-8f64178d0aa9",
+        "started_at": "2026-12-22T06:22:23.314502Z",
+        "finished_at": "2026-12-22T06:23:25.363505Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 1,
+        "instances_passed": 1,
+        "manifest_digest": "sha256:3184ddd219e3c72ea6367fbf0ae55153168c15681132e3a219ecc29b2ca9c9f0",
+        "instance_ids": [
+          "example"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/session2-color-simple",
+        "trial": "2724ba5a-e11a-4de3-a316-08110a237a54",
+        "started_at": "2026-12-22T06:22:26.453767Z",
+        "finished_at": "2026-12-22T06:24:01.258700Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 1,
+        "instances_passed": 1,
+        "manifest_digest": "sha256:8fc4b0a1c16ab62808b3736f5bf4a0d30d4b352d9cc0dd800ee85dcbaa9a256e",
+        "instance_ids": [
+          "example"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/session2-maximal-independent-sets",
+        "trial": "f6780218-356c-4b53-8a1d-bb029245a633",
+        "started_at": "2026-12-22T06:22:26.832327Z",
+        "finished_at": "2026-12-22T06:24:33.667747Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 5,
+        "instances_passed": 5,
+        "manifest_digest": "sha256:1fff726a2deb61356cd91a8ca707193ab9439d633108a5ce965dcb41559ee16b",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2",
+          "json:3",
+          "json:4"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/session2-movie-scheduling",
+        "trial": "2dd8e908-0823-443f-8b78-a7730014a64c",
+        "started_at": "2026-12-22T06:22:29.395586Z",
+        "finished_at": "2026-12-22T06:23:39.236356Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 5,
+        "instances_passed": 5,
+        "manifest_digest": "sha256:a8a8ba5c87354820f67e3d728ae05c899567416437e008ed916257736d06ed56",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2",
+          "json:3",
+          "json:4"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/session2-subset-sum",
+        "trial": "82257e9f-455f-407b-8271-b14d68ae491f",
+        "started_at": "2026-12-22T06:22:34.100044Z",
+        "finished_at": "2026-12-22T06:23:40.755729Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 5,
+        "instances_passed": 5,
+        "manifest_digest": "sha256:992b90739c039e67c5bdbafd56897a7ae972eb4b6cc95adb3daaaa5211b82fea",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2",
+          "json:3",
+          "json:4"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/session2-subsets-100",
+        "trial": "e92e1ba5-148a-48cd-926d-3a81619e24aa",
+        "started_at": "2026-12-22T06:22:34.397441Z",
+        "finished_at": "2026-12-22T06:24:15.515024Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 5,
+        "instances_passed": 5,
+        "manifest_digest": "sha256:1559146b97ddbb6d5dd868c166ef5e541ee1179fb01e5d1394e7847d2124a7e4",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2",
+          "json:3",
+          "json:4"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/session3-exodus",
+        "trial": "469a0b46-6d32-41ae-9bca-154bf1608c4e",
+        "started_at": "2026-12-22T06:22:49.439861Z",
+        "finished_at": "2026-12-22T06:24:18.778537Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 1,
+        "instances_passed": 1,
+        "manifest_digest": "sha256:b390f7e81de59a646578e3da565e6fd7ead1a9659a6a7f0873204bc8f3c195d6",
+        "instance_ids": [
+          "example"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/session3-farmer-and-cows",
+        "trial": "641249d2-9812-4b31-8d6a-fb6d21f4d0f7",
+        "started_at": "2026-12-22T06:22:49.724916Z",
+        "finished_at": "2026-12-22T06:24:04.422052Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 5,
+        "instances_passed": 5,
+        "manifest_digest": "sha256:9d2f11f287ada9026480f7b1b70d2dea1d344a390b47874456effd5f77fa5d66",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2",
+          "json:3",
+          "json:4"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/session3-kidney-exchange",
+        "trial": "e315ade4-6367-4bf1-a87c-5f51de8827e8",
+        "started_at": "2026-12-22T06:22:52.692837Z",
+        "finished_at": "2026-12-22T06:24:33.884420Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 5,
+        "instances_passed": 5,
+        "manifest_digest": "sha256:e745f06de7e96eb8f2df3031c79ced4d6c34939cf9a036353ab1924fdb842031",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2",
+          "json:3",
+          "json:4"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/session3-people-in-a-room",
+        "trial": "feb48eb9-7f82-437e-8b6a-d06f5c427071",
+        "started_at": "2026-12-22T06:22:53.858693Z",
+        "finished_at": "2026-12-22T06:24:01.270033Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 1,
+        "instances_passed": 1,
+        "manifest_digest": "sha256:430037f6f5cd25b0a89d877fc45c58bc43bbbd769956d2bd1f665c76b6917fba",
+        "instance_ids": [
+          "example"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/session5-climbing-stairs",
+        "trial": "cd61d26f-c4ed-4563-8738-e68f4085900a",
+        "started_at": "2026-12-22T06:22:54.247065Z",
+        "finished_at": "2026-12-22T06:24:34.113676Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 5,
+        "instances_passed": 5,
+        "manifest_digest": "sha256:59be3c878c190d6dd4aa58fbe94f9ce0a29d94a4282b9d790a0a85c82edcfc20",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2",
+          "json:3",
+          "json:4"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/session5-grocery",
+        "trial": "870ec0f1-d54d-4643-a329-b3da3238e436",
+        "started_at": "2026-12-22T06:22:54.552219Z",
+        "finished_at": "2026-12-22T06:24:15.758526Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 5,
+        "instances_passed": 5,
+        "manifest_digest": "sha256:62fdd97e0abbc042f479f20e5b75c4f977defab9c1447ea0a5b99df7a21e8a21",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2",
+          "json:3",
+          "json:4"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/session5-hardy-1729-square",
+        "trial": "d0e6cc03-2f90-490b-8e42-642a805a08c1",
+        "started_at": "2026-12-22T06:22:57.071884Z",
+        "finished_at": "2026-12-22T06:24:01.253086Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 1,
+        "instances_passed": 1,
+        "manifest_digest": "sha256:1831b05153f875b65bec8b95c0d7d5fcc0b26b737e10b8a270b04d469f6e8097",
+        "instance_ids": [
+          "example"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/set-game",
+        "trial": "1d5f4658-5688-4d2a-80ba-a862692699bf",
+        "started_at": "2026-12-22T06:23:00.553055Z",
+        "finished_at": "2026-12-22T06:24:15.995844Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 5,
+        "instances_passed": 5,
+        "manifest_digest": "sha256:5c7831a8db8890947fec53d1ef78a05a0adf3afcbcfce44c8659c36ca0e44947",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2",
+          "json:3",
+          "json:4"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/sudoku",
+        "trial": "14cd0647-dd9e-4368-93d5-e40abb423ad8",
+        "started_at": "2026-12-22T06:23:03.542447Z",
+        "finished_at": "2026-12-22T06:24:15.318003Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 5,
+        "instances_passed": 5,
+        "manifest_digest": "sha256:c8612707d1b6bb343571d8c33ce5198a1bb2defe93c0c989334f71bc5db43aca",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2",
+          "json:3",
+          "json:4"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/three-coins",
+        "trial": "19688720-0deb-4fb1-ad8e-269ddbc7742c",
+        "started_at": "2026-12-22T06:23:21.675498Z",
+        "finished_at": "2026-12-22T06:24:24.192361Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 1,
+        "instances_passed": 1,
+        "manifest_digest": "sha256:cb18753c2852938378535ba4c30b35c3a752cdd3311623b3fd015e301084265b",
+        "instance_ids": [
+          "example"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/three-sum",
+        "trial": "45a9db47-e418-417e-a6f2-eda3746280d5",
+        "started_at": "2026-12-22T06:23:23.947147Z",
+        "finished_at": "2026-12-22T06:24:39.349210Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 5,
+        "instances_passed": 5,
+        "manifest_digest": "sha256:84182fc7769b7f7123559546e2747bf543b8fb7ff9f1a64ab0739e3c8e448ec6",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2",
+          "json:3",
+          "json:4"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/tsp",
+        "trial": "cc10cb13-ce70-43ed-8cc0-805b6f01ce4a",
+        "started_at": "2026-12-22T06:23:25.628737Z",
+        "finished_at": "2026-12-22T06:25:01.630970Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 5,
+        "instances_passed": 5,
+        "manifest_digest": "sha256:5559e9b2430896aa5efa3f147309d1176bab2d775713b063df1a712e52647d05",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2",
+          "json:3",
+          "json:4"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/twelve-pack",
+        "trial": "9ab034b1-6b3e-4e0c-aeab-6ac5357ebdaf",
+        "started_at": "2026-12-22T06:23:35.793527Z",
+        "finished_at": "2026-12-22T06:24:42.858465Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 5,
+        "instances_passed": 5,
+        "manifest_digest": "sha256:46f4a15920a1d4261f6cfc6b20b94ba5e5ef4b37dde78c12bbc00127dbdff34b",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2",
+          "json:3",
+          "json:4"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/who-killed-agatha",
+        "trial": "13d413b6-90bb-4580-b60f-348fdde1d12f",
+        "started_at": "2026-12-22T06:23:39.445289Z",
+        "finished_at": "2026-12-22T06:24:39.521925Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 1,
+        "instances_passed": 1,
+        "manifest_digest": "sha256:5fac5eeb0ef686175ac1421a5f6cfcdefe07d3faf140fe683036883c97dc7f42",
+        "instance_ids": [
+          "example"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/wolf-goat-cabbage",
+        "trial": "0d5959fe-4d70-4c99-ac64-d8173651b518",
+        "started_at": "2026-12-22T06:23:40.651181Z",
+        "finished_at": "2026-12-22T06:25:18.471471Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 5,
+        "instances_passed": 5,
+        "manifest_digest": "sha256:a8b70cb46f68970d69ea996a1218e432ae6a24265625b09b8aed871c5e4bde57",
+        "instance_ids": [
+          "example",
+          "json:1",
+          "json:2",
+          "json:3",
+          "json:4"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      },
+      {
+        "task": "dcp-bench-open/zebra",
+        "trial": "751e3a70-0349-4658-acfb-59c28d19c962",
+        "started_at": "2026-12-22T06:23:40.976263Z",
+        "finished_at": "2026-12-22T06:24:38.213650Z",
+        "reward": 1.0,
+        "native_reason": "accepted",
+        "instances_expected": 1,
+        "instances_passed": 1,
+        "manifest_digest": "sha256:4007d02f804797ab353bb435c833bae7631f778952d067cbdb4aa207ac1daf8a",
+        "instance_ids": [
+          "example"
+        ],
+        "previous_attempt": "connection_refused_solver"
+      }
+    ]
+  }
+}
