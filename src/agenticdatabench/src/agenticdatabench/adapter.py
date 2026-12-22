@@ -187,6 +187,8 @@ class AgenticDataBenchAdapter:
     ):
         if split not in SPLITS:
             raise ValueError(f"Unknown split {split!r}; expected one of {SPLITS}")
+        if limit is not None and limit < 0:
+            raise ValueError(f"--limit must be 0 or more, not {limit}")
         self.output_dir = Path(output_dir)
         self.limit = limit
         self.overwrite = overwrite
@@ -368,11 +370,12 @@ class AgenticDataBenchAdapter:
             text = text.replace("{" + key + "}", value)
         path.write_text(text, encoding="utf-8")
 
-    def generate_task(self, task: AdbTask, source: Path, files: list[DataFile]) -> None:
+    def generate_task(self, task: AdbTask, source: Path, files: list[DataFile]) -> bool:
+        """Write one task. False if it already exists and is left as it is."""
         final_dir = self.output_dir / task.id
         if final_dir.exists() and not self.overwrite:
             logger.info("Skipping %s (exists; use --overwrite)", task.id)
-            return
+            return False
         # Build in a staging folder and move it into place only when complete, so a
         # task that fails a check leaves no partial folder for a later run to skip.
         task_dir = self.output_dir / f".{task.id}.partial"
@@ -386,6 +389,7 @@ class AgenticDataBenchAdapter:
         if final_dir.exists():
             shutil.rmtree(final_dir)
         task_dir.rename(final_dir)
+        return True
 
     def _build_task(self, task: AdbTask, source: Path, files: list[DataFile], task_dir: Path) -> None:
         shutil.copytree(TEMPLATE_DIR, task_dir, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
@@ -462,11 +466,12 @@ class AgenticDataBenchAdapter:
             selected = self._selected(self.load_tasks(source))
             data = self._data_files()
             self.output_dir.mkdir(parents=True, exist_ok=True)
+            written = 0
             for task in selected:
                 if task.domain not in data:
                     raise RuntimeError(f"{task.id}: no data for domain {task.domain}")
-                self.generate_task(task, source, data[task.domain])
-            logger.info("Wrote %d tasks to %s", len(selected), self.output_dir)
+                written += self.generate_task(task, source, data[task.domain])
+            logger.info("Wrote %d tasks to %s, skipped %d that exist", written, self.output_dir, len(selected) - written)
         finally:
             if self._tmp is not None:
                 self._tmp.cleanup()

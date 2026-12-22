@@ -216,6 +216,21 @@ def test_overwrite_and_skip(source, data, tmp_path):
     assert not marker.exists()
 
 
+def test_skipped_tasks_are_not_reported_as_written(source, data, tmp_path, caplog):
+    out = tmp_path / "out"
+    caplog.set_level("INFO")
+    ad.AgenticDataBenchAdapter(out, source_dir=source, task_ids=["loan_risk_5"]).run()
+    assert "Wrote 1 tasks" in caplog.text and "skipped 0" in caplog.text
+    caplog.clear()
+    ad.AgenticDataBenchAdapter(out, source_dir=source, task_ids=["loan_risk_5"]).run()
+    assert "Wrote 0 tasks" in caplog.text and "skipped 1" in caplog.text
+
+
+def test_a_negative_limit_is_an_error(tmp_path):
+    with pytest.raises(ValueError, match="--limit"):
+        ad.AgenticDataBenchAdapter(tmp_path / "out", limit=-1)
+
+
 def test_oracle_writes_the_gold_each_check_names(tmp_path, data):
     # Positional pairing would give output.csv the second JSON variant.
     source = make_source(tmp_path / "AgenticDataBench", [VARIANTS])
