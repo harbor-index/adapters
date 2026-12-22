@@ -15,7 +15,7 @@
           "claude-code@2.1.114"
         ],
         "adaptable": true,
-        "notes": "65 injected instances across 7 systems. First adapter release covers hotel (10) and martian-bank-demo (8); runners for media, robot-shop, pitstop, social and spring-petclinic are not ported yet."
+        "notes": "The supported agent versions come from Table 4 of arXiv:2610.29695. The paper covers 65 injected instances across 7 systems. First adapter release covers hotel (10) and martian-bank-demo (8); runners for media, robot-shop, pitstop, social and spring-petclinic are not ported yet."
       }
     ],
     "harbor_adapter": [

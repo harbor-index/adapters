@@ -197,6 +197,16 @@ def _copytree(src: Path, dst: Path) -> None:
     )
 
 
+def restore_tracing_header(tree: Path, reference: Path) -> None:
+    """Restore the upstream attribution without changing the injected Go code."""
+    rel = Path("hotelReservation/tracing/mux.go")
+    target = tree / rel
+    header, body = target.read_bytes().split(b"\n", 1)
+    if header == b"// Copyright (c) microperf-benchmark contributors.":
+        original = (reference / rel).read_bytes().split(b"\n", 1)[0]
+        target.write_bytes(original + b"\n" + body)
+
+
 def _render(path: Path, **values: str) -> None:
     text = path.read_text()
     for key, val in values.items():
@@ -260,6 +270,9 @@ class MicroPerfAdapter:
         _copytree(task.reference_dir, dst / "tests" / "reference")
         for tree in ("environment/system", "solution/reference", "tests/degraded", "tests/reference"):
             _write_missing_env(task.system.upstream_dir, dst / tree)
+        if task.system.short == "hotel":
+            for tree in ("environment/system", "tests/degraded"):
+                restore_tracing_header(dst / tree, task.reference_dir)
         (dst / "tests" / "task.env").write_text(
             f"SYSTEM={task.system.upstream_dir}\n"
             f"VARIANT={task.variant}\n"

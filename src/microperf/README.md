@@ -23,7 +23,7 @@ S is 0 if the agent's version fails to build or run, or its error rate exceeds t
 
 ## Adapter Features
 
-- **Prompt:** upstream's `agents/prompt.txt` verbatim, with `{work_dir}` = `/workspace/system`.
+- **Prompt:** both runners render upstream’s `agents/prompt.txt` with `/workspace/system` as the work directory and remove the two section labels.
 - **Docker-in-Docker:** the stack runs inside a privileged `main` container (Ubuntu 22.04, Docker, Compose); the agent uses `docker compose` as upstream does.
 - **Separate verifier:** the workspace is graded in a fresh container with its own Docker daemon, so nothing the agent left running affects the measurement.
 - **Measurement ported from upstream `scripts/benchmark.sh`:** hotel uses wrk2 (4 threads, 100 connections, 60 s at 5,000 req/s); martian uses locust (60 users, 60 s). Degraded, reference and agent versions are each measured three times in one verifier run.
@@ -61,7 +61,7 @@ harbor run -c src/microperf/run_microperf_parity.yaml   # parity config
 harbor trial start -p datasets/microperf/microperf-hotel-c2 -a <agent> -m "<model>"
 ```
 
-Each trial writes `verifier/metrics.json` with every run's latency, throughput, errors, status and the score reason.
+Each trial writes per-iteration measurements to `verifier/results.tsv` and latency, error rates, statuses and the scoring reason to `verifier/metrics.json`.
 
 ## Usage: Create Task Directories
 
@@ -83,7 +83,7 @@ Upstream has no agent runner, so the original side uses one added in a fork ([yc
 
 **Parity subset:** parity ran on 6 of the 18 tasks (`--split parity`), not the full set: a full run (18 tasks × 3 runs × 2 sides at about 33 minutes per trial) would take about 59 hours on the single parity host. The subset takes four hotel variants (`c2`, `c2s`, `n`, `s`) and two martian variants (`c2`, `nh`), so it covers different injected anti-patterns and both an easier system (hotel, paper average score 60.4) and a harder one (martian, 6.1). Oracle and nop ran on all 18 tasks.
 
-Per-run means: original 0.7746, 0.9716, 0.8977; Harbor 0.7512, 0.9578, 0.6601. The ranges overlap, meeting the matching criterion. Most of the gap is Harbor round 3, where the agent's hotel-c2 change did not compile (score 0).
+Per-run means: original 0.7746, 0.9716, 0.8977; Harbor 0.7512, 0.9578, 0.6601. The ranges overlap, meeting the matching criterion. The biggest differences were in round 3. Harbor scored 0 on hotel-c2 (compile error) and 0.1561 on hotel-n (limited latency improvement). The original runner scored 1 on both. The SEMs use the four-decimal run means in `parity_experiment.json`.
 
 | Task | Original | Harbor |
 |------|---------:|-------:|
@@ -96,27 +96,43 @@ Per-run means: original 0.7746, 0.9716, 0.8977; Harbor 0.7512, 0.9578, 0.6601. T
 
 **Setup:** both sides on one x86-64 host (8 vCPU, 32 GiB), one trial at a time, interleaved per task; 36 trials in 19 h 44 min (2026-12-19/20); no retries. The model `deepseek-v4.1-flash` resolved to `deepseek-v4-1-flash-261214` throughout.
 
-**Oracle / nop on all 18 tasks:** oracle 0.9497, nop 0.0261, no verifier errors. Both deviate from 1 and 0 only through measurement noise (see Notes & Caveats).
+**Oracle / nop on all 18 tasks:** oracle 0.9497, nop 0.0261, no verifier errors. Nine oracle scores were below 1, including hotel-h at 0.7463. See Notes & Caveats for the measured variation.
+
+**Post-review oracle rerun (December 21, 2026, Pacific time).** With project-scoped builds, all 18 tasks completed without verifier exceptions. The mean was 0.9493, with 9 tasks scoring 1.0. The 162 measurement logs showed nine distinct Compose projects per task. This rerun is separate from the published parity experiment.
 
 ### Reproduction
 
-Harbor side:
+The [published adapter](https://github.com/yc8272/adapters/tree/3c7f39ad887722297d2ea79b6e3fbdf3c22393c0/src/microperf) and [original runner](https://github.com/yc8272/microperf/tree/b668a6ef2a167bb93b423bb41152f27bb1aa0e8a) were at `3c7f39a` and `b668a6e`, respectively. We used [Harbor 0.28.0](https://github.com/harbor-framework/harbor/tree/v0.28.0). Those results predate the project-scoped builds and the tracing header correction. The pinned model ID records the provider’s response to the undated alias.
+
+For the published schedule, start in the adapter checkout with the two pinned revisions in separate directories. Set `ORIGINAL` to the absolute path of the original runner checkout. Export `ANTHROPIC_API_KEY` and `ANTHROPIC_BASE_URL` in your shell. Use an empty output directory. The original runner skips completed trials when the cumulative run count increases.
 
 ```bash
-cd src/microperf && uv sync
-uv run microperf --output-dir ../../datasets/microperf-parity --split parity --overwrite
-cd ../..
-# ANTHROPIC_API_KEY and ANTHROPIC_BASE_URL set
-harbor run -c src/microperf/run_microperf_parity.yaml --cpus ignore --memory ignore
+set -euo pipefail
+out="$PWD/results/parity"
+(cd src/microperf && uv run microperf --output-dir ../../datasets/microperf-parity --split parity)
+run_harbor() {
+  harbor trial start -p "datasets/microperf-parity/microperf-$task" -a claude-code \
+    -m anthropic/deepseek-v4.1-flash --agent-kwarg version=2.1.346 \
+    --cpus ignore --memory ignore --trials-dir "$out/harbor/$task/run$round"
+}
+run_original() {
+  "$ORIGINAL/harbor_parity/run_parity.sh" --agent claude-code --agent-version 2.1.346 \
+    --model deepseek-v4.1-flash --runs "$round" --out "$out/original" "$task"
+}
+for round in 1 2 3; do
+  for task in hotel-c2 hotel-c2s hotel-n hotel-s martian-c2 martian-nh; do
+    if (( round == 2 )); then
+      run_original
+      run_harbor
+    else
+      run_harbor
+      run_original
+    fi
+  done
+done
 ```
 
-Original side (x86-64 Linux, Docker with privileged containers, `lua-socket`):
-
-```bash
-git clone -b harbor-parity https://github.com/yc8272/microperf.git && cd microperf
-harbor_parity/run_parity.sh --agent claude-code --agent-version 2.1.346 --model deepseek-v4.1-flash \
-  --runs 3 --out results/parity hotel-c2 hotel-c2s hotel-n hotel-s martian-c2 martian-nh
-```
+The standalone parity YAML runs only the Harbor side. The loop above reproduces the interleaved task order.
 
 **Links:**
 - Adapter PR: https://github.com/harbor-index/adapters/pull/115
@@ -131,13 +147,24 @@ harbor_parity/run_parity.sh --agent claude-code --agent-version 2.1.346 --model 
 - martian-bank-demo's `.env` files were never committed (excluded by `.gitignore`), so the stack can't start; the adapter writes them from values in upstream's code.
 - Parallel hotel image builds can race; the build is retried once.
 
-**Deviations from upstream:**
+**Task preparation and grading**
+
+- Both sides drop the literal `system prompt:` and `user instruction:` lines. The prompt content is otherwise unchanged.
+- Both generators restore the original Uber attribution in Hotel’s `tracing/mux.go` using the reference header. This is the only change to the injected source. Both sides preserve upstream comments that can suggest the bottleneck, including per-hotel queries, centralized authorization and split transfers.
+- Each measured version uses a fresh Compose project for each iteration. A generated override clears explicit local image names, so builds get project-scoped tags. External dependencies keep their upstream images. A service that names an image built by the injected stack must build it locally. Entire services may still be removed.
+- An individual build has a 600-second timeout and one retry. Startup has a 300-second timeout. The verifier keeps its overall budget of 5,400 seconds.
+
+**Other deviations from upstream**
 - The integrity checks above (pristine load generator, compose guard, symlink check) close ways to change what is measured; they don't affect legitimate code or architecture changes.
 - All wrk2 socket errors (including timeouts) count as errors, matching the paper; upstream counts only non-2xx/3xx responses.
 - Baselines are measured in every trial, since absolute latency depends on hardware.
-- The paper's functional API tests and manual fairness audit are not public, so only the build/run and error-rate gates apply.
+- The paper’s functional API tests and manual fairness audit are unavailable. The public harness checks build, execution and error rate. It does not verify response payloads or persisted state. A fast but functionally incorrect implementation can score highly. We keep the same scoring rules on both sides.
 
-**Measurement noise:** on the 8-vCPU parity host, hotel's reference systems reached only about 2,200–3,600 of the requested 5,000 req/s, so requests queue and latencies are seconds rather than milliseconds. Martian's L_D − L_R gap is only 25–125 ms, so small noise moves scores noticeably. Because scores are clamped, noise pulls the oracle below 1 and the nop above 0. Both parity sides saw the same conditions (their L_D agree within about ±3% on five of six tasks).
+**Measurement noise**
+
+The original PR screenshot used an earlier oracle run (0.9949). Hotel reference measurements then reached 4,854–4,915 of the requested 5,000 requests/s, with per-task reference means of 23–253 ms. In the published oracle run (0.9497), reference throughput fell to 2,199–3,556 requests/s. Across all 285 successful Hotel measurements in the published Harbor oracle, nop and parity runs, reference throughput reached 2,199–4,076 requests/s. In this regime, latency closely tracked `30 s × (1 − throughput / 5,000)` (Pearson r = 0.996). The score largely reflects relative throughput under queuing. We lack host telemetry to attribute the shift to a specific cause.
+
+Across the three parity runs, the ratios of mean degraded latency (Harbor / original) were 1.013, 0.956, 1.007, 0.995, 0.896 and 1.167 in table order. Three of six were within ±3%. Martian differed by about −10% and +17%. Harbor measured in nested Docker and the original runner used the host daemon. The comparison does not isolate the impact of that difference. The small reference gaps and score clipping also make exact oracle and nop scores sensitive to timing.
 
 **Limitations:**
 - Not yet adapted: media, robot-shop, pitstop, social, spring-petclinic-micro (47 instances).
@@ -147,9 +174,9 @@ harbor_parity/run_parity.sh --agent claude-code --agent-version 2.1.346 --model 
 
 ## Installation / Prerequisites
 
-- x86-64 Linux with Docker allowing privileged containers, and Docker Compose v2.
+- x86-64 Linux with Docker allowing privileged containers, and Docker Compose with `!reset` support. The original runner also needs `lua-socket` on the host.
 - At least 8 vCPUs, 16 GB RAM and 40 GB free disk per concurrent trial.
-- [uv](https://docs.astral.sh/uv/) and Harbor (`uv tool install harbor`; results used 0.28.0).
+- [uv](https://docs.astral.sh/uv/) and Harbor 0.24.0 or newer for the separate verifier. Use Harbor 0.28.0 for the supplied `n_samples` configuration and to reproduce the published runs (`uv tool install harbor==0.28.0`).
 
 ## Troubleshooting
 
