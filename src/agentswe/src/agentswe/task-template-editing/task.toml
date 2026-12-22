@@ -3,6 +3,8 @@ artifacts = [
   { source = "{{SUBMISSION}}" },
   { source = "{{RUNS}}", service = "evaluator" },
   { source = "/var/agentswe-editing", service = "evaluator" },
+  # How AgentSWECodex's session ended; other agents leave no such file.
+  { source = "/logs/agent/agentswe_session.json" },
 ]
 
 [task]

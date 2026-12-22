@@ -28,6 +28,10 @@ TOKEN_ENV = "AGENTSWE_BUILDER_API_KEY"
 # AGENTSWE_BUILDER_CONTINUATION_POLL_SEC, AGENTSWE_BUILDER_CONTINUATION_MAX_ATTEMPTS).
 CONTINUATION_POLL_SEC = 60
 MAX_CONTINUATIONS = 20
+# How the session ended, for the task's verifier: "started" (it never ended properly: a provider or configuration
+# failure), "completed" or "session_limit". Upstream ends a run whose Builder failed without a score.
+SESSION_FILE = "agentswe_session.json"
+CONTINUATION_FILE = "builder_continuation_state.json"
 
 
 class AgentSWECodexOptions(CodexOptions):
@@ -76,10 +80,16 @@ class AgentSWECodex(ProviderCodex):
         task = environment.environment_dir.parent / "task.toml"
         metadata = tomllib.loads(task.read_text(encoding="utf-8"))["metadata"]
         self._native_dir = metadata.get("agentswe_builder_native_dir")
-        if metadata["agentswe_family"] == "optimization":
-            await self._run_resumable(instruction, environment, metadata["agentswe_max_dev_rounds"])
-        else:
-            await self._turn(instruction, environment)
+        await self._write_state(environment, {"status": "started"}, SESSION_FILE)
+        try:
+            if metadata["agentswe_family"] == "optimization":
+                await self._run_resumable(instruction, environment, metadata["agentswe_max_dev_rounds"])
+            else:
+                await self._turn(instruction, environment)
+        except asyncio.CancelledError:
+            await self._write_state(environment, {"status": "session_limit"}, SESSION_FILE)
+            raise
+        await self._write_state(environment, {"status": "completed"}, SESSION_FILE)
 
     async def _run_resumable(self, instruction: str, environment: BaseEnvironment, max_rounds: int) -> None:
         """Upstream's Optimization Builder harness (builders/codex/resumable_codex_agent.py ResumableCodex): Codex may
@@ -154,9 +164,9 @@ class AgentSWECodex(ProviderCodex):
             self._session_stopped = True
             await super()._stop_session_processes(environment)
 
-    async def _write_state(self, environment: BaseEnvironment, state: dict) -> None:
+    async def _write_state(self, environment: BaseEnvironment, state: dict, name: str = CONTINUATION_FILE) -> None:
         encoded = base64.b64encode(json.dumps(state, ensure_ascii=False, sort_keys=True).encode()).decode()
-        path = shlex.quote(f"{self.environment_logs_dir.as_posix()}/builder_continuation_state.json")
+        path = shlex.quote(f"{self.environment_logs_dir.as_posix()}/{name}")
         await self.exec_as_agent(environment, command=f"printf '%s' '{encoded}' | base64 -d > {path}")
 
     async def _turn(self, instruction: str, environment: BaseEnvironment) -> None:

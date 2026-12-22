@@ -1,0 +1,11 @@
+{
+  "schema_version": "agentswe-harbor-builder-session/v1",
+  "session_id": "49868662-34fd-41a2-b672-f5429ef2b3d0",
+  "started_at": "2026-12-22T07:33:04.126574+00:00",
+  "builder": "the Harbor trial's agent, in the task's main container",
+  "builder_task": "/opt/agentswe-home/runs/editing/formal/codex_xhigh/aider/0905-edit-codex-xhigh-harbor-aider/builder_task",
+  "instruction_sha256": "775a117976984cb96771e8e3627e630c14c6df96ec6fed09a09fd51b253316a4",
+  "ended_at": "2026-12-22T07:33:35.164035+00:00",
+  "ended_by": "harbor agent phase end",
+  "exit_code": 0
+}

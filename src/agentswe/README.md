@@ -35,7 +35,8 @@ fixed runtime model, so the scores reflect what the Builder built.
   ported to Harbor; the parity experiments use it. It reaches its model through a broker in the sidecar, and in
   Optimization tasks it resumes the Codex session after an early exit, as upstream's `ResumableCodex` does.
 - **Failures are not zeros:** a provider or evaluator failure withholds the reward instead of scoring 0, as upstream
-  does.
+  does. For the Builder's own provider this needs `AgentSWECodex`, which records how its session ended; a session that
+  reached its limit counts as finished.
 - **Isolation:** no `--privileged` container and no Docker socket. The `evaluator` sidecar of the Editing tasks has
   `CAP_SYS_ADMIN` and `CAP_NET_ADMIN` and runs without AppArmor or seccomp profiles; the Builder's container never does.
 
@@ -118,19 +119,18 @@ that task's mean rests on one build per side.
 - **Setup (both sides):** Builder Codex 0.144.1 with `gpt-5.6-sol` (effort `xhigh`); runtime and judge
   `deepseek-v4.1-flash-1017`; 2 h Builder session, up to 10 dev rounds, 6 held-out cases per task.
 - **Scope:** parity covers Creation only. No Editing or Optimization task has a parity run.
-- **Subset:** `repo` and `vuln` were left out because the parity host's kernel lacks Landlock. `qa` was in the subset
-  and was dropped. Its Harbor side had 12 attempts for 3 runs, of which one scored (56.0): 6 were withheld because
-  upstream's trusted browser validator hit its 90 s limit on 1 to 3 held-out cases, 1 because every case had a broker
-  failure, and the rest were stopped once the task was dropped. The original side had 5 attempts, of which three scored
-  (0.0, 56.2, 23.3).
+- **Subset:** `repo` and `vuln` were left out because the parity host's kernel lacks Landlock; `gui` and `pptx` have
+  no parity runs. `qa` was dropped on 2026-12-01: on this host upstream's trusted browser check often ran into its 90 s
+  limit, which withholds the whole run. Its attempts are [listed below](#qa-attempts).
 - **Repeated runs:** a run was repeated only after an infrastructure failure (a withheld score, a search key or
-  certificate fault on the host, a reboot, a duplicate start), and the first completed run of each seed counts. The
-  same rule held on both sides: 2 Harbor runs and 18 original runs of the five tasks were repeated. Three of the 18 had
-  completed: original `web` runs, one per seed, scored 0.0 with every web search failing on a certificate the host had
-  signed; their counted repeats scored 0.0, 0.0 and 5.7. A Builder that reached the 2 h limit counts and was never
-  repeated. The artifacts list every repeated run and its reason.
+  certificate fault on the host, a reboot, a duplicate start), and the first completed run of each seed counts, with
+  one exception. Three original `web` runs, one per seed, had completed with 0.0 and were excluded, because every web
+  search had failed on a certificate the host had signed; their counted repeats scored 0.0, 0.0 and 5.7. In all, 2
+  Harbor runs and 18 original runs of the five tasks were repeated. A Builder that reached the 2 h limit counts and
+  was never repeated. The artifacts list every repeated run and its reason.
 - **Original-side revision:** the runs used `6643c739` plus [`parity/original_side.patch`](parity/original_side.patch),
-  so their result files name local commits (`9415cae` for 10 runs, `bcd705f` for the first 5) and `repo_dirty: true`.
+  so their result files name local commits and `repo_dirty: true`: `bcd705f` for run 1 of `db`, `pdf`, `formal` and
+  `schema` and run 2 of `formal`; `9415cae` for the other ten.
   The patch lets upstream run on the parity host: a Docker root for the snap package, an optional
   `no-new-privileges` switch and a search-front key mode, each off unless its environment variable is set, and a mirror
   host for three images with unchanged digests (the uncommitted part). `bcd705f` lacks only the search-front key mode.
@@ -148,10 +148,22 @@ that task's mean rests on one build per side.
 - **Pull requests:** [adapter](https://github.com/harbor-index/adapters/pull/60),
   [dataset](https://github.com/harbor-framework/harbor-datasets/pull/322).
 - **Adapter revision:** the Harbor runs used task directories byte-identical to those generated at `b30dda3`. Later
-  commits change where the Builder's environment is archived (in the evaluator, not in the Builder's container) and
-  mount the controller volume read-only; prompts, cases, evaluators and scoring of the Creation tasks are the same.
+  commits change where the Builder's environment is archived (in the evaluator, not in the Builder's container), mount
+  the controller volume read-only and withhold the score of a failed `AgentSWECodex` session. Prompts, cases and
+  evaluators of the Creation tasks are the same, and all 15 counted Harbor sessions finished or reached their limit.
 - Harbor's built-in `codex` agent also works as the Builder: one run with `deepseek-v4.1-flash-1017` as the Builder's
   model scored 16.7 on `db` and 20.0 on `qa`.
+
+<a id="qa-attempts"></a>The `qa` attempts, which count nowhere:
+
+| Side | Run | Attempts, in order |
+|---|---|---|
+| Harbor | 1 | browser check timed out (1 case), (2 cases), (3 cases); cancelled minutes before the host went down for a reboot; cancelled |
+| Harbor | 2 | browser check timed out (1 case); 56.0 |
+| Harbor | 3 | browser check timed out (1 case), (1 case); every case had a broker failure; cancelled minutes before the reboot; cancelled |
+| Original | 1 | withheld (a held-out case without a reward file); 0.0; started once more before the 0.0 was registered, no result |
+| Original | 2 | 56.2 |
+| Original | 3 | 23.3 |
 
 Reproduction:
 
@@ -195,8 +207,10 @@ uv run --project src/agentswe --extra parity harbor run -c src/agentswe/run_agen
   and `dyad`; Optimization: the starter, for the 5 required rounds), so the reward is 0 on most tasks.
   `ai-scientist` scores its held-out cases only for a product that runs, so its delivery is a small one written from
   the task's public contract and dev cases only.
-- <a id="task-coverage"></a>**Task coverage:** a task is included when its oracle run scores the held-out cases
-  without an exception, and a Builder run on it ends without an adapter failure.
+- <a id="task-coverage"></a>**Task coverage:** a task is included when an oracle run scored its held-out cases
+  without an exception, and a Builder run on it ended without an adapter failure. The latest oracle run of
+  `openwiki-change-impact` was withheld: three held-out cases were recorded as infrastructure failures. An earlier build
+  of the task scored 0.0.
 
   | Family | Included | Not included |
   |---|---|---|
@@ -207,7 +221,7 @@ uv run --project src/agentswe --extra parity harbor run -c src/agentswe/run_agen
   - `openhands`: upstream often withholds its Result, because held-out cases fail intermittently at product-server
     startup (EPIPE).
   - `openclaw`: upstream accepts a submission only from a live Codex session, so the oracle cannot submit, and no
-    Builder run has reached the held-out cases.
+    Builder run has reached the held-out cases. A session of any other agent is withheld, an empty one too.
   - `codex`, `osworld`, `terminalbench`: no run has reached the held-out cases yet.
 - **Differences from upstream:**
   - Upstream's controller runs inside the task, in the `evaluator` sidecar, instead of on the evaluation host. The
@@ -215,7 +229,8 @@ uv run --project src/agentswe --extra parity harbor run -c src/agentswe/run_agen
     each step keeps its own mounts, user and network policy.
   - Editing tasks: the host's systemd and Docker, which upstream's Editing evaluators use, are replaced inside the
     sidecar (cgroup v2 scopes, bubblewrap containers). The Builder is the Harbor agent, so a submission is bound to
-    the Harbor agent session instead of a Codex rollout.
+    the Harbor agent session instead of a Codex rollout. A Builder that fails after submitting is scored on its last
+    submission; most of upstream's Editing tasks withhold such a run unless every dev round was used.
   - The Builder session is 2 h for Creation and Editing (upstream: 8 h and 5 h; `--agent-timeout-multiplier 4` or
     `2.5` restores them) and 16 h for Optimization, as upstream. As upstream, an Optimization run is scored only
     after its 5 dev rounds.
@@ -243,9 +258,10 @@ uv run --project src/agentswe --extra parity harbor run -c src/agentswe/run_agen
 
 - **The verifier exits without a reward:** an evaluator-side failure (provider error, broker failure, missing
   evidence) withholds the score; see `verify.log` in the trial's `verifier/` directory.
-- **An Editing trial with an agent error scored 0:** a session without a submission scores 0 when it ended by itself or
-  at its limit, and is withheld when the Builder's last model request failed. The evaluator sees those requests only for
-  `AgentSWECodex`; for an agent with its own provider, check `exception_info` in the trial's `result.json`.
+- **A trial with an agent error has a reward:** a failed `AgentSWECodex` session (provider or configuration error)
+  withholds the score, except in an Editing task where it had already submitted. Other agents leave no record of a
+  failure, so their trial is scored on what they delivered, 0 for nothing; check `exception_info` in the trial's
+  `result.json`.
 - **Image builds behind a proxy or mirror:** set `AGENTSWE_DOCKER_REGISTRY` and `AGENTSWE_BUILD_PROXY`;
   `AGENTSWE_APT_MIRROR`, `AGENTSWE_UBUNTU_MIRROR`, `AGENTSWE_CONDA_CHANNEL`, `AGENTSWE_PIP_INDEX_URL`,
   `AGENTSWE_NODE_DIST_URL`, `AGENTSWE_NPM_REGISTRY` and `AGENTSWE_CFT_BASE_URL` follow upstream's build arguments.
