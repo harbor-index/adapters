@@ -1,0 +1,8 @@
+{
+  "ClassEval_17": "CalendarUtil: upstream assertion expects a 2024 event to be in the future; date-dependent failure in 2026.",
+  "ClassEval_48": "IpUtil: test expects a specific external hostname LAPTOP-2CS86KUM.",
+  "ClassEval_51": "KappaCalculator: exact-float equality assertions fail at machine precision.",
+  "ClassEval_58": "MinesweeperGame: random reference can put two mines in one cell; flaky failure.",
+  "ClassEval_69": "PDFHandler: declared TestPDFHandler has zero tests, which upstream counts as error.",
+  "ClassEval_97": "Words2Numbers: declared test class ' Words2NumbersTestMain' contains leading whitespace."
+}

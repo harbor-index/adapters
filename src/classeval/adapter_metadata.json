@@ -1,0 +1,36 @@
+[
+  {
+    "adapter_name": "classeval",
+    "adapter_builders": [
+      "Wenyan LI (anonymousguestme@gmail.com)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "full",
+        "size": 100,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "Class-level holistic generation. Code MIT; dataset CC BY-NC 4.0."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "verified",
+        "adapted_benchmark_size": 94,
+        "parity_benchmark_size": 0,
+        "parity_sampling_rate": 0.0,
+        "registry_benchmark_size": 0,
+        "added_agents": [
+          "None"
+        ],
+        "parity_matching_agents": [],
+        "parity_unmatching_agents": [],
+        "parity_costs": "$0",
+        "notes": "Local prototype, claim and license acceptance pending; parity not run and dataset not registered. Six documented upstream-problem tasks excluded; full diagnostic split can generate all 100."
+      }
+    ]
+  }
+]

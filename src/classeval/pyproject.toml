@@ -1,0 +1,25 @@
+[project]
+name = "harbor-classeval-adapter"
+version = "0.1.0"
+description = "Pinned ClassEval tasks with the original upstream unit-test grader"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "func-timeout==4.3.5",
+    "pytest>=8.0",
+    "scipy==1.10.1; python_version < '3.12'",
+    "scipy>=1.12; python_version >= '3.12'",
+]
+
+[project.scripts]
+classeval = "classeval.main:main"
+
+[build-system]
+requires = ["hatchling==1.27.0"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/classeval"]
