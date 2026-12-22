@@ -202,7 +202,7 @@ def run(args):
     task, output = args.task_dir.resolve(), args.output_dir.resolve()
     output.mkdir(parents=True, exist_ok=False)
     metadata = json.loads((task / "environment/data/metadata.json").read_text())
-    if metadata["upstream_commit"] != PIN:
+    if json.loads((task / "tests/metadata.json").read_text())["upstream_commit"] != PIN:
         raise ValueError("Task native-source pin differs from this validation script")
     native_root = Path(inspect.getfile(ExternalSystemModel)).resolve().parents[2]
     actual_sources = {name: digest(native_root / name) for name in NATIVE_SOURCE_HASHES}

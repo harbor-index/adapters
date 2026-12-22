@@ -57,7 +57,7 @@ Both sides used Harbor 0.26.0 on Modal with the same agent, model, instruction, 
 | claude-code@2.1.333 | claude-haiku-5-5 | Mean reward ↑ | 9 | 12 (23.5%) | 0.9627 ± 0.0037 | 0.9636 ± 0.0039 |
 | claude-code@2.1.333 | claude-haiku-5-5 | Mean improvability (%) ↓ | 9 | 12 (23.5%) | 3.7298 ± 0.3679 | 3.6397 ± 0.3884 |
 
-[Adapter PR](https://github.com/harbor-index/adapters/pull/9) · [Dataset PR](https://huggingface.co/datasets/harborframework/harbor-datasets/discussions/74) · [Parity discussion](https://huggingface.co/datasets/harborframework/parity-experiments/discussions/345) · [Result files](https://huggingface.co/datasets/joebaumann/tabarena-parity-experiments/tree/943a306032ea3329ec527e050b40575fd8abc1fe/adapters/tabarena)
+[Adapter PR](https://github.com/harbor-index/adapters/pull/9) · [Dataset PR](https://huggingface.co/datasets/harborframework/harbor-datasets/discussions/74) · [Parity discussion](https://huggingface.co/datasets/harborframework/parity-experiments/discussions/345) · [Result files](https://huggingface.co/datasets/joebaumann/tabarena-parity-experiments/tree/76779eaec4637a9165fa092887d155d2ed60c5c0/adapters/tabarena)
 
 To reproduce the table without model calls, download the result files and run from `src/tabarena` with `RESULTS` pointing to the downloaded `adapters/tabarena` directory.
 
@@ -66,7 +66,9 @@ python scripts/parity_aggregate.py --native "$RESULTS"/original_parity/run*.json
   --harbor "$RESULTS"/harbor_parity/run*.json --output parity_summary.json
 ```
 
-For fresh trials, check out `cb3c6d20746d090e1b86dc455c54a396815e0f3d` in the fork and follow its [setup instructions](https://github.com/joebaumann/tabarena/blob/cb3c6d20746d090e1b86dc455c54a396815e0f3d/harbor_parity/README.md). This revision leaves prediction setup failures unscored. Set `FORK` to that checkout's absolute path and configure Bedrock credentials (`AWS_BEARER_TOKEN_BEDROCK`, `AWS_REGION=us-east-1`). Generate the tasks once, then repeat both run commands with distinct run names.
+The published runs predate the removal of dataset names and source identifiers from agent inputs on both sides. Report fresh runs separately.
+
+For fresh trials, check out `55fb410043e68004977741f0b4df7ee781dec2e7` in the fork and follow its [setup instructions](https://github.com/joebaumann/tabarena/blob/55fb410043e68004977741f0b4df7ee781dec2e7/harbor_parity/README.md). This revision leaves prediction setup failures unscored. Set `FORK` to that checkout's absolute path and configure Bedrock credentials (`AWS_BEARER_TOKEN_BEDROCK`, `AWS_REGION=us-east-1`). Generate the tasks once, then repeat both run commands with distinct run names.
 
 ```bash
 uv run tabarena --split parity --output-dir datasets/tabarena-parity
@@ -78,7 +80,7 @@ python scripts/parity_aggregate.py --native parity-runs/run* \
   --harbor jobs/tabarena-parity-run* --output parity_summary.json
 ```
 
-Native oracle cross-validation instructions are in [scripts/NATIVE.md](scripts/NATIVE.md). Harbor 0.28.0 on Modal scored all 51 oracle tasks at 1.0 and counted a separate RMSE overflow submission as 0.0. To reproduce the oracle with that version while keeping the parity installation unchanged, run
+Native oracle cross-validation instructions are in [scripts/NATIVE.md](scripts/NATIVE.md). Harbor 0.28.0 on Modal scored all 51 oracle tasks at 1.0 with the updated inputs. An earlier, separate RMSE overflow check scored 0.0. To reproduce the oracle with that version while keeping the parity installation unchanged, run
 
 ```bash
 uvx --python 3.12 --from 'harbor[modal]==0.28.0' --with 'modal==1.6.4' harbor run -c run_tabarena.yaml -p datasets/tabarena

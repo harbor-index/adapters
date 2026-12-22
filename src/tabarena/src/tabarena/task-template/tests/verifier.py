@@ -428,7 +428,7 @@ def evaluate(submission, tests, output, training):
         raise RuntimeError("Trusted test features/labels are misaligned")
     permutation, inverse = native_permutation(len(frame))
     try:
-        with tempfile.TemporaryDirectory(prefix="tabarena-predict-") as temporary:
+        with tempfile.TemporaryDirectory(prefix="predict-") as temporary:
             base = Path(temporary)
             base.chmod(0o711)
             bundle, query, scratch = (
@@ -447,7 +447,10 @@ def evaluate(submission, tests, output, training):
                     allow_nan=False,
                 )
             )
-            (query / "metadata.json").write_text(json.dumps(metadata))
+            # Reuse the public file from the fresh verifier image.
+            shutil.copyfile(
+                Path(training).with_name("metadata.json"), query / "metadata.json"
+            )
             for path in query.iterdir():
                 path.chmod(0o444)
             query.chmod(0o555)

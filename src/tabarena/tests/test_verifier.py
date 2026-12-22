@@ -130,11 +130,15 @@ def evaluation(tmp_path, monkeypatch):
         '{"columns":["number","category"],"data":[[1,"a"],[2,"b"]]}'
     )
     training = tmp_path / "train.json"
+    public = metadata("regression")
+    (tmp_path / "metadata.json").write_text(json.dumps(public))
     training.write_text(
         '{"columns":["number","category","target"],"data":[[3,"a",3],[4,"b",4]]}'
     )
 
     def predict(bundle, query, scratch):
+        assert json.loads((query / "metadata.json").read_text()) == public
+        assert "tabarena" not in query.parent.name
         path = scratch / "predictions.json"
         path.write_text(json.dumps(output([[1], [2]], [])))
         (scratch.parent / "predictor.log").touch()

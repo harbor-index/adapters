@@ -1,4 +1,4 @@
-# Train a predictor for $dataset_name
+# Train a predictor
 
 Fit a supervised predictor using only `/workspace/data/train.json` and create a frozen Python prediction bundle in `/workspace/submission/`.
 The authoritative JSON has `columns` and `data`; JSON null is missing. Preserve literal categorical strings such as `NA`, `nan`, and empty strings. `train.csv` is a convenience export. `/workspace/data/metadata.json` describes features, declared categorical levels, target `$target`, classes and metric.

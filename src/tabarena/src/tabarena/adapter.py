@@ -14,6 +14,18 @@ import numpy as np
 from .data import AssetCache, default_cache_dir, load_manifest, load_task, task_slug
 
 TEMPLATE_DIR = Path(__file__).parent / "task-template"
+PUBLIC_METADATA_FIELDS = (
+    "problem_type",
+    "metric",
+    "target",
+    "features",
+    "classes",
+    "train_rows",
+    "test_rows",
+    "repeat",
+    "fold",
+    "seed",
+)
 
 
 class TabArenaAdapter:
@@ -147,9 +159,13 @@ class TabArenaAdapter:
                     )
                     + "\n"
                 )
-                serialized = json.dumps(metadata, indent=2) + "\n"
-                (env_data / "metadata.json").write_text(serialized)
-                (tests / "metadata.json").write_text(serialized)
+                public = {key: metadata[key] for key in PUBLIC_METADATA_FIELDS}
+                (env_data / "metadata.json").write_text(
+                    json.dumps(public, indent=2) + "\n"
+                )
+                (tests / "metadata.json").write_text(
+                    json.dumps(metadata, indent=2) + "\n"
+                )
                 (tests / "test_labels.json").write_text(
                     json.dumps(data.test_labels) + "\n"
                 )

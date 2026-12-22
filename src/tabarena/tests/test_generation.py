@@ -10,7 +10,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from tabarena.adapter import TabArenaAdapter
+from tabarena.adapter import TEMPLATE_DIR, TabArenaAdapter
 from tabarena.data import (
     AssetCache,
     load_manifest,
@@ -21,6 +21,15 @@ from tabarena.data import (
 
 
 class ManifestTests(unittest.TestCase):
+    def test_all_dataset_and_split_files_are_pinned(self):
+        pins = AssetCache(Path("unused")).pins
+        for split in load_manifest()["splits"]:
+            for name in (
+                f"dataset_{split['openml_dataset_id']}.arff",
+                f"splits_{split['openml_task_id']}.arff",
+            ):
+                self.assertRegex(pins[name]["sha256"], r"^[0-9a-f]{64}$")
+
     def test_all_bundled_metadata_is_available_offline_with_original_hashes(self):
         lite = load_manifest()
         expected = set()
@@ -175,7 +184,7 @@ class GenerationTests(unittest.TestCase):
             'version="1.0"\n[task]\nname="$task_name"\n'
         )
         (self.template / "instruction.md").write_text(
-            "Train $dataset_name with $train_rows rows; classes $classes_json.\n"
+            (TEMPLATE_DIR / "instruction.md").read_text()
         )
         (self.template / "environment/Dockerfile").write_text(
             "FROM python:3.12-slim\nCOPY data /workspace/data\n"
@@ -398,10 +407,23 @@ class GenerationTests(unittest.TestCase):
             self.assertEqual(
                 json.loads((task / "tests/test_labels.json").read_text()), ["Yes", "No"]
             )
+            private = json.loads((task / "tests/metadata.json").read_text())
+            public = json.loads((task / "environment/data/metadata.json").read_text())
+            provenance_keys = {
+                "task_id",
+                "dataset_id",
+                "dataset_name",
+                "upstream_commit",
+                "license",
+                "citation",
+            }
+            self.assertEqual(private.keys() - public.keys(), provenance_keys)
             self.assertEqual(
-                (task / "tests/metadata.json").read_bytes(),
-                (task / "environment/data/metadata.json").read_bytes(),
+                public, {k: v for k, v in private.items() if k not in provenance_keys}
             )
+            instruction = (task / "instruction.md").read_text()
+            self.assertNotIn(private["dataset_name"], instruction)
+            self.assertNotIn("tabarena", instruction.lower())
             self.assertEqual(
                 {p.name for p in (task / "environment/data").iterdir()},
                 {"metadata.json", "train.csv", "train.json"},
