@@ -9,7 +9,8 @@ commit [`6643c739`](https://github.com/VectorSpaceLab/AgentSWE/tree/6643c7398b2d
 - Upstream has 25 tasks: Creation (10), Editing (10) and Optimization (5).
 - This release includes 20 of them. [Task coverage](#task-coverage) lists them and gives the reason for each task
   left out.
-- Reward = held-out score / 100.
+- Reward = held-out score / 100, in [0, 1]. An Optimization delivery that scores below the starter gets 0; the signed
+  score stays in `agentswe_result.json`.
 
 ## What is AgentSWE?
 
@@ -35,7 +36,8 @@ fixed runtime model, so the scores reflect what the Builder built.
   Optimization tasks it resumes the Codex session after an early exit, as upstream's `ResumableCodex` does.
 - **Failures are not zeros:** a provider or evaluator failure withholds the reward instead of scoring 0, as upstream
   does.
-- No privileged containers and no Docker socket.
+- **Isolation:** no `--privileged` container and no Docker socket. The `evaluator` sidecar of the Editing tasks has
+  `CAP_SYS_ADMIN` and `CAP_NET_ADMIN` and runs without AppArmor or seccomp profiles; the Builder's container never does.
 
 ## Generated Task Structure
 
@@ -84,11 +86,12 @@ cd src/agentswe
 uv run agentswe --output-dir ../../datasets/agentswe
 ```
 
-- `--split full|lite|parity`: all 25 tasks (default; the dataset holds the [included](#task-coverage) ones),
-  upstream's 8-task AgentSWE-Lite subset, or the 5 parity tasks.
-- `--task-ids <id>...`: only these tasks (upstream id or short name, e.g. `repo`).
+- `--split full|lite|parity`: the dataset's 20 [included](#task-coverage) tasks (default), upstream's 8-task
+  AgentSWE-Lite subset, or the 5 parity tasks.
+- `--task-ids <id>...`: only these tasks (upstream id or short name, e.g. `repo`). The 5 tasks outside the dataset are
+  generated only when named here.
 - `--upstream-dir <dir>`: an existing AgentSWE checkout at the pinned commit; otherwise it is cloned into
-  `--cache-dir` (default `~/.cache/harbor-agentswe`).
+  `--cache-dir` (default `~/.cache/harbor-agentswe`). Generating Editing tasks needs Git 2.28 or later.
 - `--output-dir`, `--overwrite`, `--limit`, `--profile` (default `lite-v1.1`).
 
 ## Comparison with Original Benchmark (Parity)
@@ -114,14 +117,41 @@ that task's mean rests on one build per side.
 
 - **Setup (both sides):** Builder Codex 0.144.1 with `gpt-5.6-sol` (effort `xhigh`); runtime and judge
   `deepseek-v4.1-flash-1017`; 2 h Builder session, up to 10 dev rounds, 6 held-out cases per task.
-- **Repeated runs:** a run was repeated only after an infrastructure failure, and the first completed run of each
-  seed counts. The artifacts list every repeated run and its reason.
+- **Scope:** parity covers Creation only. No Editing or Optimization task has a parity run.
+- **Subset:** `repo` and `vuln` were left out because the parity host's kernel lacks Landlock. `qa` was in the subset
+  and was dropped. Its Harbor side had 12 attempts for 3 runs, of which one scored (56.0): 6 were withheld because
+  upstream's trusted browser validator hit its 90 s limit on 1 to 3 held-out cases, 1 because every case had a broker
+  failure, and the rest were stopped once the task was dropped. The original side had 5 attempts, of which three scored
+  (0.0, 56.2, 23.3).
+- **Repeated runs:** a run was repeated only after an infrastructure failure (a withheld score, a search key or
+  certificate fault on the host, a reboot, a duplicate start), and the first completed run of each seed counts. The
+  same rule held on both sides: 2 Harbor runs and 18 original runs of the five tasks were repeated. Three of the 18 had
+  completed: original `web` runs, one per seed, scored 0.0 with every web search failing on a certificate the host had
+  signed; their counted repeats scored 0.0, 0.0 and 5.7. A Builder that reached the 2 h limit counts and was never
+  repeated. The artifacts list every repeated run and its reason.
+- **Original-side revision:** the runs used `6643c739` plus [`parity/original_side.patch`](parity/original_side.patch),
+  so their result files name local commits (`9415cae` for 10 runs, `bcd705f` for the first 5) and `repo_dirty: true`.
+  The patch lets upstream run on the parity host: a Docker root for the snap package, an optional
+  `no-new-privileges` switch and a search-front key mode, each off unless its environment variable is set, and a mirror
+  host for three images with unchanged digests (the uncommitted part). `bcd705f` lacks only the search-front key mode.
+- **`comparable: false`** in the original result files is upstream's own flag: `lite-v1.1` names `deepseek-flash`, not
+  `deepseek-v4.1-flash-1017`, and covers only `db` and `pdf` of these tasks. The two sides are comparable with each
+  other, not with the paper's numbers.
+- **Session limit in the launch files:** `builder_session_sec: 28800` there is the nominal value of upstream's
+  `task.json`. The runs had `AGENTSWE_BUILDER_TIMEOUT_SEC=7200`, which replaces it.
+- **Models:** the parity runs pinned the dated `deepseek-v4.1-flash-1017`; the task default is `deepseek-flash`, the
+  name in upstream's profile and the only one the Editing evaluators accept. Set `AGENTSWE_RUNTIME_MODEL` and
+  `AGENTSWE_JUDGE_MODEL` to reproduce the parity setup. `gpt-5.6-sol` is the provider's undated name.
 - **Artifacts:** [harborframework/parity-experiments#327](https://huggingface.co/datasets/harborframework/parity-experiments/discussions/327).
   The bundle exceeds that repository's file limit, so it is mirrored at
   [wannabeyourfriend-hf/agentswe-parity-experiments](https://huggingface.co/datasets/wannabeyourfriend-hf/agentswe-parity-experiments).
-- The Harbor runs used task directories byte-identical to those this adapter generates.
-- Harbor's built-in `codex` agent also works as the Builder: one run with `deepseek-v4.1-flash-1017` scored 16.7 on
-  `db` and 20.0 on `qa`.
+- **Pull requests:** [adapter](https://github.com/harbor-index/adapters/pull/60),
+  [dataset](https://github.com/harbor-framework/harbor-datasets/pull/322).
+- **Adapter revision:** the Harbor runs used task directories byte-identical to those generated at `b30dda3`. Later
+  commits change where the Builder's environment is archived (in the evaluator, not in the Builder's container) and
+  mount the controller volume read-only; prompts, cases, evaluators and scoring of the Creation tasks are the same.
+- Harbor's built-in `codex` agent also works as the Builder: one run with `deepseek-v4.1-flash-1017` as the Builder's
+  model scored 16.7 on `db` and 20.0 on `qa`.
 
 Reproduction:
 
@@ -129,6 +159,7 @@ Reproduction:
 # Original side: upstream at the pinned commit
 git clone https://github.com/VectorSpaceLab/AgentSWE.git && cd AgentSWE
 git checkout 6643c7398b2d7dd58b32b6a3a829e564ab68a23f
+# Only for a host like the parity one: git apply <adapter>/parity/original_side.patch
 cat >> .env <<'EOF'
 AGENTSWE_PROFILE=lite-v1.1
 AGENTSWE_DEFAULT_BASE_URL=<runtime and judge provider>/v1
@@ -212,6 +243,9 @@ uv run --project src/agentswe --extra parity harbor run -c src/agentswe/run_agen
 
 - **The verifier exits without a reward:** an evaluator-side failure (provider error, broker failure, missing
   evidence) withholds the score; see `verify.log` in the trial's `verifier/` directory.
+- **An Editing trial with an agent error scored 0:** a session without a submission scores 0 when it ended by itself or
+  at its limit, and is withheld when the Builder's last model request failed. The evaluator sees those requests only for
+  `AgentSWECodex`; for an agent with its own provider, check `exception_info` in the trial's `result.json`.
 - **Image builds behind a proxy or mirror:** set `AGENTSWE_DOCKER_REGISTRY` and `AGENTSWE_BUILD_PROXY`;
   `AGENTSWE_APT_MIRROR`, `AGENTSWE_UBUNTU_MIRROR`, `AGENTSWE_CONDA_CHANNEL`, `AGENTSWE_PIP_INDEX_URL`,
   `AGENTSWE_NODE_DIST_URL`, `AGENTSWE_NPM_REGISTRY` and `AGENTSWE_CFT_BASE_URL` follow upstream's build arguments.

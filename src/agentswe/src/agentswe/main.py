@@ -8,14 +8,16 @@ DEFAULT_OUTPUT_DIR = Path(__file__).resolve().parents[4] / "datasets" / "agentsw
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Generate Harbor tasks from AgentSWE Creation and Optimization tasks.")
+    parser = argparse.ArgumentParser(
+        description="Generate Harbor tasks from AgentSWE Creation, Editing and Optimization tasks.")
     parser.add_argument("--output-dir", type=Path, default=DEFAULT_OUTPUT_DIR, help="Directory to write generated tasks")
     parser.add_argument("--limit", type=int, default=None, help="Generate only the first N tasks")
     parser.add_argument("--overwrite", action="store_true", help="Overwrite existing tasks")
     parser.add_argument("--task-ids", nargs="+", default=None,
-                        help="Only generate these task IDs (upstream id or short name, e.g. repo)")
+                        help="Only generate these task IDs (upstream id or short name, e.g. repo); "
+                             "the only way to generate a task the dataset excludes")
     parser.add_argument("--split", choices=("full", "lite", "parity"), default="full",
-                        help="full: every adapted task; lite: the AgentSWE-Lite tasks; parity: the parity subset")
+                        help="full: the dataset's 20 tasks; lite: the AgentSWE-Lite tasks; parity: the parity subset")
     parser.add_argument("--profile", default=DEFAULT_PROFILE,
                         help=f"Upstream configuration profile whose overlays are applied (default: {DEFAULT_PROFILE})")
     parser.add_argument("--upstream-dir", type=Path, default=None,

@@ -20,7 +20,8 @@ def gap_closure(initial_mean: float, candidate_mean: float) -> float:
 def main() -> int:
     """Upstream one_stop.main after the Builder exits: a delivery frozen after the required dev rounds and the
     starter are both evaluated on the held-out cases (the initial-test, then the candidate-test phase). The reward is
-    S / 100. A Builder that ended before the required rounds gets no held-out evaluation and no S upstream, recorded
+    S / 100, or 0 for a delivery below the starter: the adapter contract asks for a reward in [0, 1], and
+    agentswe_result.json keeps the signed S. A Builder that ended before the required rounds gets no held-out evaluation and no S upstream, recorded
     here as a reward of 0; an evaluator-side failure, or a Builder workspace that is not the frozen candidate, exits
     without a reward instead."""
     providers = brokers.take_providers("runtime")
@@ -88,7 +89,7 @@ def main() -> int:
                 and frozen_digest == best_dev.get("candidate_digest") and valid(initial["cases"]) and valid(candidate["cases"]))
     score = gap_closure(float(initial["mean_score"]), float(candidate["mean_score"]))
     write_result({
-        "reward": round(score / 100.0, 6),
+        "reward": round(max(score, 0.0) / 100.0, 6),
         "S": round(score, 2),
         "status": "completed" if eligible else "protocol_smoke_only",
         "leaderboard_eligible": eligible,

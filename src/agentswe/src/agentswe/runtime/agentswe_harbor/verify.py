@@ -9,14 +9,10 @@ import sys
 from pathlib import Path
 
 from . import brokers, settings
-from .devserver import ENVIRONMENT_SOCKETS
+from .devserver import ENVIRONMENT_ARCHIVE, ENVIRONMENT_SOCKETS
 from .trial import VERIFIER_DIR, clear
 
 FREEZE_MANIFEST = settings.RUN_DIR / "freeze_manifest.json"
-# The Builder's private environment, archived in the Builder container by a collect hook.
-ENVIRONMENT_ARCHIVE = Path("/var/agentswe-env/environment.tar")
-# Unpacked below its own root: the upstream prefix path is a per-step link (trial.step).
-BUILDER_ROOT = settings.STATE_DIR / "builder-root"
 PHASE_ID = "harbor-hidden"
 
 
@@ -62,8 +58,9 @@ def main() -> int:
         return 0
     frozen = json.loads(FREEZE_MANIFEST.read_text(encoding="utf-8"))
     candidate = Path(frozen["path"])
-    BUILDER_ROOT.mkdir(mode=0o755)
-    subprocess.run(["tar", "-C", str(BUILDER_ROOT), "-xf", str(ENVIRONMENT_ARCHIVE)], check=True)
+    # Unpacked below a root of its own: the upstream prefix path is a per-step link (trial.step).
+    settings.CANDIDATE_ENV_PREFIX.mkdir(parents=True)
+    subprocess.run(["tar", "-C", str(settings.CANDIDATE_ENV_PREFIX), "-xf", str(ENVIRONMENT_ARCHIVE)], check=True)
     ENVIRONMENT_ARCHIVE.unlink()
     bind_sockets()
     if one_stop.environment_tree_digest(settings.CANDIDATE_ENV_PREFIX) != frozen["environment_digest"]:

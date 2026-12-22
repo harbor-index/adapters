@@ -5,6 +5,7 @@ import importlib
 import importlib.util
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -199,8 +200,9 @@ class EditingTaskWriter(TaskWriter):
         text = (EDITING_TEMPLATE_DIR / relative).read_text(encoding="utf-8")
         for key, value in values.items():
             text = text.replace("{{" + key + "}}", value)
-        if "{{" in text:
-            raise RuntimeError(f"unrendered placeholders in {relative}")
+        leftover = re.findall(r"\{\{[A-Z_]+\}\}", text)
+        if leftover:
+            raise RuntimeError(f"unrendered placeholders in {relative}: {leftover}")
         (self.destination / relative).write_text(text, encoding="utf-8")
 
     def builder_task(self) -> tuple[str, dict]:

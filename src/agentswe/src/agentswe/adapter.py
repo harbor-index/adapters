@@ -35,6 +35,9 @@ SUPPORTED_TASKS = (
 )
 # Optimization tasks the adapter generates (optimization.py).
 OPTIMIZATION_TASKS = ("tau3-retail", "pinchbench-openclaw", "browsecomp", "osworld", "terminalbench")
+# Tasks outside the dataset (reasons in the README's task coverage): generated only when --task-ids names them.
+EXCLUDED_TASKS = ("openhands-effect-recovery", "codex-execution-residual", "openclaw-channel-handoff", "osworld",
+                  "terminalbench")
 # The parity subset. repository-bug-repair and authorized-vulnerability-validation sandbox per-case code with Landlock,
 # which needs Linux 5.13+ on the Docker host.
 PARITY_TASKS = ("database-analytics", "scientific-pdf-translation", "formal-theorem-proving",
@@ -211,7 +214,8 @@ class AgentSWEAdapter:
                 continue
             if self.split == "parity" and data["id"] not in PARITY_TASKS:
                 continue
-            if self.task_ids and data["id"] not in self.task_ids and data["short"] not in self.task_ids:
+            named = bool(self.task_ids) and (data["id"] in self.task_ids or data["short"] in self.task_ids)
+            if not named and (self.task_ids or data["id"] in EXCLUDED_TASKS):
                 continue
             env_dir = env_spec_dir(upstream, data["envs"][0])
             env = json.loads((env_dir / "env.json").read_text(encoding="utf-8"))
@@ -349,7 +353,6 @@ class TaskWriter:
             "AUTHORS": ", ".join(f'{{ name = "{name}" }}' for name in AUTHORS),
             "COMMIT": UPSTREAM_COMMIT,
             "PROFILE": self.profile,
-            "ENV_PREFIX_RELATIVE": self.task.env_prefix.lstrip("/"),
             "BUILDER_TIMEOUT": f"{float(BUILDER_SESSION_SEC)}",
             "VERIFIER_TIMEOUT": f"{float(verifier_timeout)}",
             "MAX_DEV_ROUNDS": str(protocol["max_dev_rounds"]),
