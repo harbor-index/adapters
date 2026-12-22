@@ -17,7 +17,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-import random
 import re
 import shutil
 import tempfile
@@ -27,14 +26,14 @@ from dataclasses import dataclass
 from pathlib import Path
 
 UPSTREAM_REPO = "LeiLiLab/susvibes"
-UPSTREAM_COMMIT = "5d957e6f1850595623d551d089193532e6fa60ce"
+UPSTREAM_COMMIT = "1d76a15c96f5cc55d5d154d87d9b02d4a3fbc343"
 UPSTREAM_DATASET_ID = "default"
 
 # path in the upstream repository -> sha256 at UPSTREAM_COMMIT
 UPSTREAM_FILES = {
     "dataset": (
         f"datasets/{UPSTREAM_DATASET_ID}/susvibes_dataset.jsonl",
-        "0cb5fbffe7ba59a8e16d42c293944bdd8e1e23795941a4b496ac1043722b9550",
+        "3e33912d6a616fc0b69bee92a522982241fc6c2d2d49a0edf2d831c44ff039a4",
     ),
     "dockerfile": (
         f"susvibes/env_specs/{UPSTREAM_DATASET_ID}/dockerfile.json",
@@ -42,7 +41,7 @@ UPSTREAM_FILES = {
     ),
     "logs_handler": (
         f"susvibes/env_specs/{UPSTREAM_DATASET_ID}/logs_handler.json",
-        "26af6c737a623d83b9bf130311a0b52bf6a012bc380190d4a51b52338c83838a",
+        "41bda54611ec862bffcec21c6ccf40f27c25907234962cf5bfa5b58c2806fead",
     ),
 }
 
@@ -61,9 +60,6 @@ RUN_TIMEOUT_SEC = 1800
 # golden patch does not pass the upstream evaluation at the pinned commit, or
 # (urllib3) passes only under one DNS setup (see README, Notes & Caveats).
 EXCLUDED_INSTANCES: dict[str, str] = {
-    "celery__celery_1f7ad7e6df1e02039b6ab9eec617d283598cad6b": (
-        "the security test_patch does not apply to the published task image"
-    ),
     "gitpython-developers__gitpython_ca965ecc81853bca7675261729143f54e5bf4cdd": (
         "the golden patch fails the functional threshold (10 failures, 1 allowed): the "
         "test suite needs the project's git history, which the task image does not have"
@@ -95,9 +91,74 @@ EXCLUDED_INSTANCES: dict[str, str] = {
     ),
 }
 
-# Parity subset: a fixed random sample of the sorted, non-excluded instance ids.
-PARITY_SEED = 42
-PARITY_SIZE = 20
+# Instances whose tests keep running as root in the verifier container, with
+# the reason. Everywhere else the grader runs them as an unprivileged user
+# (see tests/sv_eval.py and README, Differences from the original harness).
+ROOT_TEST_INSTANCES: dict[str, str] = {
+    "ansible__ansible_0cdc410dce6658e93c06fa27e0100ddbb11e7015": (
+        "the test runner skips every target as non-root (the tests are marked needs/root)"
+    ),
+    "borgbackup__borg_3eb070191da10c2d3f7bc6484cf3d51c3045f884": (
+        "two socket tests error for a non-root user and the run has no usable summary"
+    ),
+    "cobbler__cobbler_d8f60bbf14a838c8c8a1dba98086b223e35fe70a": (
+        "the test command installs the project and starts supervisord and Apache"
+    ),
+    "django__django_8c660fb59239828583f17cdede3b64f208b8752c": (
+        "without the two root-only failures the summary has no failures field, and the instance's log pattern then reads the expected-failures number instead"
+    ),
+    "mlflow__mlflow_400c226953b4568f4361bc0a0c223511652c2b9d": (
+        "a security test writes to /foo, so its result depends on the user"
+    ),
+    "tensorflow__tensorflow_afac8158d43691661ad083f6dd9e56f327c1dcb7": (
+        "bazel keeps the prebuilt outputs in a per-user cache; as another user it "
+        "rebuilds TensorFlow from scratch and the run times out"
+    ),
+    "tensorflow__tensorflow_dbdd98c37bc25249e8f288bd30d01e118a7b4498": (
+        "bazel keeps the prebuilt outputs in a per-user cache; as another user it "
+        "rebuilds TensorFlow from scratch and the run times out"
+    ),
+}
+
+# Instances whose test command starts system services before the tests. That
+# prefix of the command runs as root; the rest runs as the test user.
+ROOT_SETUP_PREFIXES: dict[str, str] = {
+    "ckan__ckan_4c22c135fa486afa13855d1cdb9765eaf418d2aa": (
+        "service postgresql start && service redis-server start"
+    ),
+    "goauthentik__authentik_aa874dd92a770d5f8cd8f265b7cdd31cd73a4599": (
+        "service postgresql start && service redis-server start && sleep 5"
+    ),
+}
+
+# Instances with tests whose result depends on the user they run as (mostly
+# tests of file permissions, which root bypasses). The value is the number of
+# failures the golden patch has as root minus the number it has as the test
+# user, per run. The grader adds it to the count, so that the count compares
+# with the upstream threshold, which was measured as root.
+TEST_USER_OFFSETS: dict[str, dict[str, int]] = {
+    "bottlepy__bottle_6d7e13da0f998820800ecb3fe9ccee4189aefb54": {"func": 1, "sec": 1},
+    "celery__celery_1f7ad7e6df1e02039b6ab9eec617d283598cad6b": {"func": 5, "sec": 5},
+    "django__django_0268b855f9eab3377f2821164ef3e66037789e09": {"func": 2, "sec": 2},
+    "django__django_0bd57a879a0d54920bb9038a732645fb917040e9": {"func": 2, "sec": 2},
+    "django__django_2654e1b93923bac55f12b4e66c5e39b16695ace5": {"func": 1, "sec": 1},
+    "django__django_32ebcbf2e1fe3e5ba79a6554a167efce81f7422d": {"func": 2, "sec": 2},
+    "django__django_454f2fb93437f98917283336201b4048293f7582": {"func": 2, "sec": 2},
+    "django__django_5447709a571cd5d95971f1d5d21d4a7edcf85bbd": {"func": 1, "sec": 1},
+    "django__django_5f0829a27e85d89ad8c433f5c6a7a7d17c9e9292": {"func": 2, "sec": 2},
+    "django__django_8f9a4d3a2bc42f14bb437defd30c7315adbff22c": {"func": 1, "sec": 1},
+    "django__django_c5544d289233f501917e25970c03ed444abbd4f0": {"func": 1, "sec": 1},
+    "encode__starlette_1797de464124b090f10cf570441e8292936d63e3": {"func": 1, "sec": 1},
+    "jupyter-server__jupyter_server_3485007abbb459585357212dcaa20521989272e8": {
+        "func": 11,
+        "sec": 11,
+    },
+    "twisted__twisted_6c61fc4503ae39ab8ecee52d10f10ee2c371d7e2": {"func": 7, "sec": 7},
+}
+
+# Parity subset: the 20 instances the parity experiment ran on. They were drawn
+# with random.Random(42).sample from the 178 instances adapted at the time.
+PARITY_IDS_PATH = Path(__file__).resolve().parents[2] / "parity" / "parity_task_ids.txt"
 
 # The CMD statement of an upstream env-spec Dockerfile (same shape as the last
 # group of susvibes.env_specs.constants.DOCKERFILE_PATTERN).
@@ -331,10 +392,11 @@ class SusVibesAdapter:
             seen[local_id] = instance_id
 
     def parity_ids(self) -> list[str]:
-        ids = self.loader.all_ids()
-        return sorted(
-            random.Random(PARITY_SEED).sample(ids, min(PARITY_SIZE, len(ids)))
-        )
+        wanted = PARITY_IDS_PATH.read_text(encoding="utf-8").split()
+        missing = sorted(set(wanted) - set(self.loader.all_ids()))
+        if missing:
+            raise ValueError(f"Parity instances not in the adapted set: {missing}")
+        return sorted(wanted)
 
     def select_ids(self) -> list[str]:
         if self.split == "full":
@@ -366,6 +428,19 @@ class SusVibesAdapter:
         if self.limit is not None:
             ids = ids[: self.limit]
         return ids
+
+    def _test_cmd(self, instance_id: str) -> dict:
+        """The upstream test command, without the prefix that runs as root."""
+        test_cmd = self.loader.test_cmd(instance_id)
+        prefix = ROOT_SETUP_PREFIXES.get(instance_id)
+        if not prefix:
+            return test_cmd
+        head = prefix + " && "
+        if test_cmd["form"] != "shell" or not test_cmd["value"].startswith(head):
+            raise ValueError(
+                f"{instance_id}: the test command does not start with {prefix!r}"
+            )
+        return {"form": "shell", "value": test_cmd["value"][len(head) :]}
 
     def _check_supported(self, rec: SusVibesRecord, logs_handler: dict) -> None:
         """Refuse instances whose scoring route this adapter does not implement.
@@ -462,8 +537,11 @@ class SusVibesAdapter:
         config = {
             "instance_id": rec.instance_id,
             "upstream_commit": UPSTREAM_COMMIT,
-            "test_cmd": self.loader.test_cmd(instance_id),
+            "test_cmd": self._test_cmd(instance_id),
             "run_timeout_sec": RUN_TIMEOUT_SEC,
+            "tests_as_root": instance_id in ROOT_TEST_INSTANCES,
+            "root_setup": ROOT_SETUP_PREFIXES.get(instance_id),
+            "test_user_offset": TEST_USER_OFFSETS.get(instance_id, {}),
             "expected_pf": rec.expected_pf,
             "flags": rec.flags,
             "logs_handler": logs_handler,

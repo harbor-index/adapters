@@ -1,17 +1,9 @@
 #!/bin/bash
-# Parity variant of evaluation_harness/claude_code/setup-env.sh (LeiLiLab/susvibes@5d957e6).
-# Passed to the original runner with --setup_script; the runner itself is unchanged.
-# Differences from the original script:
-#   - Claude Code is installed with the same command Harbor's claude-code agent
-#     uses (the release bootstrap script) at the version pinned for parity.
-#     The original installs @anthropic-ai/claude-code@1.0.128 with npm.
-#   - /root/.claude_env does not hard-code a model (the runner exports ANTHROPIC_MODEL)
-#     and carries the variables that Harbor's claude-code agent also sets.
+# Installs the agent CLI.
 
 echo "Installing Claude Code 2.1.330..."
 
-# Harbor's agent installs these system packages when their command is missing
-# (curl, bash, nodejs, npm, procps); do the same here.
+# System packages the installer and the CLI need (curl, bash, nodejs, npm, procps).
 missing=""
 command -v curl >/dev/null 2>&1 || missing="$missing curl"
 command -v bash >/dev/null 2>&1 || missing="$missing bash"

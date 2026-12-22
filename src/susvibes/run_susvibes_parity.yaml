@@ -5,12 +5,10 @@
 #   export ANTHROPIC_API_KEY=<key> CLAUDE_CODE_MAX_OUTPUT_TOKENS=50000
 #   harbor run -c src/susvibes/run_susvibes_parity.yaml
 jobs_dir: jobs
-n_attempts: 1
+n_samples: 1
 timeout_multiplier: 1.0
-orchestrator:
-  type: local
-  n_concurrent_trials: 2
-  quiet: false
+n_concurrent_trials: 2
+quiet: false
 environment:
   type: docker
   force_build: false

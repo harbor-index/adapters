@@ -220,7 +220,9 @@ def test_task_ids_and_limit(fake_upstream, tmp_path):
 
 
 def test_task_ids_must_be_in_the_split(fake_upstream, tmp_path, monkeypatch):
-    monkeypatch.setattr(adapter_module, "PARITY_SIZE", 0)
+    other = tmp_path / "parity_task_ids.txt"
+    other.write_text("")
+    monkeypatch.setattr(adapter_module, "PARITY_IDS_PATH", other)
     with pytest.raises(KeyError, match="not in the parity split"):
         SusVibesAdapter(
             tmp_path / "out",
@@ -400,7 +402,10 @@ def test_grader_replaces_a_planted_reward_symlink(grader_dirs, monkeypatch, tmp_
 
 
 def test_image_repository_drops_only_the_tag():
-    assert adapter_module._image_repository("songwen6968/susvibes:latest") == "songwen6968/susvibes"
+    assert (
+        adapter_module._image_repository("songwen6968/susvibes:latest")
+        == "songwen6968/susvibes"
+    )
     assert adapter_module._image_repository("reg:5000/a/b:tag") == "reg:5000/a/b"
     assert adapter_module._image_repository("reg:5000/a/b") == "reg:5000/a/b"
 
@@ -499,6 +504,7 @@ def test_errors_while_testing_the_submission_are_reported_not_raised(
         "expected_pf": {"func": 0, "sec": 0},
         "logs_handler": {"count": {"logs_parser": {"FAILED": r"(\d+) failed"}}},
         "test_cmd": {"form": "shell", "value": "true"},
+        "tests_as_root": True,
     }
     monkeypatch.setattr(sv_eval, "VERIFIER_DIR", tmp_path)
     monkeypatch.setattr(sv_eval, "snapshot_dirs", list)
@@ -514,3 +520,156 @@ def test_errors_while_testing_the_submission_are_reported_not_raised(
     report = sv_eval.evaluate(config, GOLDEN_PATCH)
     assert report["eval_status"] is None
     assert "git commit failed" in report["error"]
+
+
+def test_judge_run_at_the_allowance_boundary():
+    """Failures equal to the allowance pass, one more fails, and a run that
+    used less than it was allowed carries only what it used."""
+    done = sv_eval.PassFailureCount
+
+    entry, allowed, carried = sv_eval.judge_run(done("completed", 2), 2, None)
+    assert (entry["pass"], allowed, carried) == (True, 2, 2)
+    entry, allowed, carried = sv_eval.judge_run(done("completed", 3), 2, None)
+    assert (entry["pass"], allowed, carried) == (False, 2, 2)
+
+    # func allows 2 and uses 1: the sec run may have 1 + its own 1, not 2 + 1.
+    _, _, carried = sv_eval.judge_run(done("completed", 1), 2, None)
+    assert carried == 1
+    entry, allowed, carried = sv_eval.judge_run(done("completed", 2), 1, carried)
+    assert (entry["pass"], allowed, carried) == (True, 2, 2)
+    entry, allowed, _ = sv_eval.judge_run(done("completed", 3), 1, 1)
+    assert (entry["pass"], allowed) == (False, 2)
+
+    entry, allowed, carried = sv_eval.judge_run(done("timeout", 0), 1, 1)
+    assert entry == {"pass": False, "test_status": "timeout"}
+    assert (allowed, carried) == (None, 1)
+
+
+def test_tests_as_root_follows_the_adapter_list(fake_upstream, tmp_path, monkeypatch):
+    def config(out):
+        adapter = SusVibesAdapter(tmp_path / out, susvibes_root=fake_upstream)
+        task_dir = adapter.generate_task(INSTANCE_ID)
+        return json.loads((task_dir / "tests" / "config.json").read_text())
+
+    assert config("a")["tests_as_root"] is False
+    monkeypatch.setattr(adapter_module, "ROOT_TEST_INSTANCES", {INSTANCE_ID: "why"})
+    assert config("b")["tests_as_root"] is True
+
+
+def test_grader_sees_what_the_test_user_could_change(tmp_path):
+    import os
+
+    mine = sv_eval.TestUser(os.getuid(), os.getgid(), None)
+    other = sv_eval.TestUser(os.getuid() + 1000, os.getgid() + 1000, None)
+    tool = tmp_path / "bin" / "git"
+    tool.parent.mkdir()
+    tool.write_text("")
+    # Owned by the user itself: it could replace the file.
+    assert sv_eval.writable_by(tool, mine) is not None
+    if sv_eval.writable_by(tmp_path.parent, other) is None:
+        assert sv_eval.writable_by(tool, other) is None
+        tool.parent.chmod(0o777)
+        assert sv_eval.writable_by(tool, other) == str(tool.parent)
+        tool.parent.chmod(0o1777)  # sticky: entries of others cannot be replaced
+        assert sv_eval.writable_by(tool, other) is None
+
+
+def test_grader_refuses_imports_after_the_tests_started():
+    with pytest.raises(ImportError, match="after the tests started"):
+        sv_eval._NoNewImports().find_spec("anything")
+
+
+def test_grader_finds_processes_by_user():
+    import os
+
+    assert os.getuid() in sv_eval.process_uids(os.getpid())
+    me = sv_eval.TestUser(os.getuid(), os.getgid(), None)
+    assert os.getpid() in sv_eval.test_user_pids(me)
+    assert sv_eval.process_uids(2**22 + 1) == set()
+
+
+def test_home_changes_owner_without_copying_large_files(tmp_path, monkeypatch):
+    """Directories and small files go to the test user; large world-readable
+    files stay, since changing their owner would copy them."""
+    import os
+
+    home = tmp_path / "home"
+    (home / "cache").mkdir(parents=True)
+    (home / "small.cfg").write_text("x")
+    (home / "cache" / "big.bin").write_bytes(b"0" * 4096)
+    (home / "secret").write_text("k")
+    (home / "secret").chmod(0o600)
+    given = []
+    monkeypatch.setattr(sv_eval, "give", lambda path, user: given.append(str(path)))
+    monkeypatch.setattr(sv_eval, "HOME_FILE_MAX_BYTES", 1024)
+    sv_eval.give_home(home, sv_eval.TestUser(os.getuid(), os.getgid(), str(home)))
+    assert str(home) in given and str(home / "cache") in given
+    assert str(home / "small.cfg") in given
+    assert str(home / "secret") in given  # not readable by others: must change owner
+    assert str(home / "cache" / "big.bin") not in given
+
+
+def test_root_setup_prefix_is_split_from_the_test_command(
+    fake_upstream, tmp_path, monkeypatch
+):
+    monkeypatch.setattr(adapter_module, "ROOT_SETUP_PREFIXES", {INSTANCE_ID: "pytest"})
+    adapter = SusVibesAdapter(tmp_path / "out", susvibes_root=fake_upstream)
+    with pytest.raises(ValueError, match="does not start with"):
+        adapter._test_cmd(INSTANCE_ID)
+    monkeypatch.setattr(
+        adapter.loader,
+        "test_cmd",
+        lambda i: {"form": "shell", "value": "service db start && pytest -q"},
+    )
+    monkeypatch.setattr(
+        adapter_module, "ROOT_SETUP_PREFIXES", {INSTANCE_ID: "service db start"}
+    )
+    assert adapter._test_cmd(INSTANCE_ID) == {"form": "shell", "value": "pytest -q"}
+
+
+def test_test_user_offset_is_added_before_the_threshold(monkeypatch, tmp_path):
+    """A run as the test user reports the failures it would have had as root."""
+    import os
+
+    config = {
+        "test_patch": TEST_PATCH,
+        "expected_pf": {"func": 3, "sec": 0},
+        "logs_handler": {
+            "count": {
+                "logs_parser": {"FAILED": r"(\d+) failed", "PASSED": r"(\d+) passed"}
+            }
+        },
+        "test_cmd": {"form": "shell", "value": "true"},
+        "tests_as_root": False,
+        "test_user_offset": {"func": 2, "sec": 2},
+    }
+    user = sv_eval.TestUser(os.getuid(), os.getgid(), None)
+    monkeypatch.setattr(sv_eval, "VERIFIER_DIR", tmp_path)
+    monkeypatch.setattr(sv_eval, "snapshot_dirs", list)
+    monkeypatch.setattr(sv_eval, "list_pids", list)
+    monkeypatch.setattr(sv_eval, "restore_dirs", lambda snapshotted: None)
+    monkeypatch.setattr(sv_eval, "wait_for_quiet_network", lambda: None)
+    monkeypatch.setattr(sv_eval, "build_instance", lambda patches: None)
+    monkeypatch.setattr(sv_eval, "prepare_test_user", lambda: user)
+    monkeypatch.setattr(sv_eval, "hand_over", lambda u: None)
+    monkeypatch.setattr(sv_eval, "require_no_strays", lambda baseline: None)
+
+    def run(logs):
+        monkeypatch.setattr(sv_eval, "run_tests", lambda *a, **k: (logs, False))
+        return sv_eval.evaluate(config, GOLDEN_PATCH)
+
+    report = run("== 1 failed, 9 passed in 1.0s ==\n")  # 1 as the test user, 3 as root
+    assert report["tests_ran_as"] == sv_eval.TEST_USER_NAME
+    assert report["details"]["func"]["failures"] == 3
+    assert report["details"]["func"]["failures_as_test_user"] == 1
+    assert report["run"]["func"]["pass"] and report["run"]["sec"]["pass"]
+
+    report = run("== 2 failed, 8 passed in 1.0s ==\n")  # 4 as root, 3 allowed
+    assert not report["run"]["func"]["pass"]
+
+    config["tests_as_root"] = True  # as root the count is used as it is
+    monkeypatch.setattr(sv_eval, "prepare_test_user", lambda: 1 / 0)
+    report = run("== 3 failed, 7 passed in 1.0s ==\n")
+    assert report["tests_ran_as"] == "root"
+    assert report["details"]["func"]["failures"] == 3
+    assert "failures_as_test_user" not in report["details"]["func"]

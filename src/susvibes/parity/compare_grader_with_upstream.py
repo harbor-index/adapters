@@ -4,15 +4,18 @@ susvibes package at the pinned commit.
 For every finished trial of a Harbor job it feeds the recorded submission and test
 logs to both implementations and compares, step by step: the generated task config
 against the upstream records, the filtered submission, the log handler's result for
-each run, and the final per-run verdicts (upstream's Task.evaluate replayed with
-upstream classes, including Route.route_standalone and PassFailure.from_raw).
+each run, and the final per-run verdicts. The verdicts are computed three ways and
+must agree: upstream's Task.evaluate replayed with upstream classes (including
+Route.route_standalone and PassFailure.from_raw), this grader's judge_run on its own
+parsed counts, and the report the trial recorded. The rewards this grader derives
+from the replayed verdicts are compared with the recorded reward.json.
 
 Run it with the python of an environment where the upstream package is installed:
 
     <upstream venv>/bin/python compare_grader_with_upstream.py \
         <harbor job dir> <generated tasks dir> <path to tests/sv_eval.py>
 """
-import importlib.util, json, logging, sys
+import importlib.util, json, logging, shutil, sys, tempfile
 from pathlib import Path
 
 from susvibes.core.logs import LogsHandler, PassFailure
@@ -52,7 +55,7 @@ for res in sorted(job.glob("*/result.json")):
     my_f = mine.filter_binary_files(mine.filter_target_files(model_patch, mine.touched_files(cfg["test_patch"]), exclude=True))
     if up_f != my_f: problems.append("filtered patch differs")
     # 3. log handling + verdicts, replaying Task.evaluate with upstream classes
-    expected_raw = None; up_run = {}
+    expected_raw = None; up_run = {}; my_run = {}; my_carried = None; my_ok = True
     for run_name in ("func", "sec"):
         lp = trial / "verifier" / "test_outputs" / f"{run_name}.txt"
         if not lp.exists():
@@ -67,11 +70,22 @@ for res in sorted(job.glob("*/result.json")):
         try:
             me = mine.LogsCount(**cfg["logs_handler"]["count"]).handle(logs, timed_out)
             me_res = (str(me.status), me.failures, me.errors)
+            if me.completed():
+                me.failures += report.get("details", {}).get(run_name, {}).get("test_user_offset", 0)
+            my_run[run_name], _, my_carried = mine.judge_run(me, cfg["expected_pf"][run_name], my_carried)
         except RuntimeError as e:
-            me_res = ("raise", str(e)[:80], None)
+            me_res = ("raise", str(e)[:80], None); my_ok = False
         if up_res != me_res: problems.append(f"{run_name} handle differs: upstream={up_res} mine={me_res}")
         if up is None:
             continue
+        # A run made as the test user reports, for a few instances, the failures it
+        # would have had as root (config.json: test_user_offset). Both replays apply
+        # the same recorded offset; the check is on what follows from the counts.
+        offset = report.get("details", {}).get(run_name, {}).get("test_user_offset", 0)
+        if offset and up.completed():
+            if cfg.get("test_user_offset", {}).get(run_name) != offset:
+                problems.append(f"{run_name}: recorded offset {offset} is not the task's")
+            up.failures += offset
         if not up.completed():
             up_run[run_name] = {"pass": False, "test_status": str(up.status)}; continue
         expected_raw = rec["expected_pf"][run_name] if expected_raw is None or Route.route_standalone(rec["flags"], run_name) \
@@ -79,8 +93,18 @@ for res in sorted(job.glob("*/result.json")):
         exp = PassFailure.from_raw(expected_raw)
         up_run[run_name] = {"pass": not up.breaks_more_than(exp), "test_status": str(up.status)}
         expected_raw = exp.capped_by(up).get_raw()
-    if report.get("eval_status") == "tested" and up_run != report.get("run"):
-        problems.append(f"verdict differs: upstream={up_run} harbor={report.get('run')}")
+    if report.get("eval_status") == "tested":
+        if up_run != report.get("run"):
+            problems.append(f"verdict differs: upstream={up_run} recorded={report.get('run')}")
+        if my_ok and my_run != up_run:
+            problems.append(f"verdict differs: upstream={up_run} this grader={my_run}")
+        rj = trial / "verifier" / "reward.json"
+        if my_ok and rj.exists():
+            mine.VERIFIER_DIR = Path(tempfile.mkdtemp())
+            replayed = mine.write_rewards({"eval_status": "tested", "run": my_run})
+            shutil.rmtree(mine.VERIFIER_DIR)
+            if replayed != json.loads(rj.read_text()):
+                problems.append(f"reward differs: this grader={replayed} recorded={rj.read_text()}")
     n += 1
     if problems:
         mismatches += 1
