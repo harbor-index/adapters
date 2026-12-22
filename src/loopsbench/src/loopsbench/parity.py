@@ -23,13 +23,14 @@ SMOKE_IDS = (
 )
 
 
-def native_prompts(checkout, directories, *, gemini=False):
+def native_prompts(checkout, directories, *, gemini=False, mini_swe_agent=False):
     commit = subprocess.check_output(["git", "-C", checkout, "rev-parse", "HEAD"], text=True).strip()
     if commit != "f44331c1b41a37a84e33c8f11bcc3648d96b12ed":
         raise ValueError("Expected upstream checkout f44331c")
     helper = Path(__file__).resolve().with_name("parity_prompts.py")
+    flags = ["--gemini"] if gemini else ["--mini-swe-agent"] if mini_swe_agent else []
     result = subprocess.check_output([checkout.resolve() / ".venv/bin/python", "-I", helper,
-                                      *(["--gemini"] if gemini else []), *directories], cwd=checkout)
+                                      *flags, *directories], cwd=checkout)
     return json.loads(result)
 
 
@@ -81,15 +82,16 @@ fi
 def prepare(source: Path, harbor: Path, output: Path, *, split: str, model: str,
             base_url: str, version: str | None, binary: Path | None, checkout: Path) -> None:
     gemini = model == "gemini-3.8-flash"
+    mini = model.startswith("gemini/") and bool(model.removeprefix("gemini/").strip())
     endpoint = urlsplit(base_url)
     if (endpoint.scheme != "https" or not endpoint.hostname or endpoint.username is not None
             or endpoint.password is not None or endpoint.query or endpoint.fragment):
         raise ValueError("Supply a container-reachable HTTPS base URL without credentials")
     if not gemini and not re.fullmatch(r"\d+\.\d+\.\d+(?:-[\w.-]+)?", version or ""):
-        raise ValueError("Supply an exact Codex CLI release")
-    if not gemini and (not model.startswith("openai/") or not model.removeprefix("openai/").strip()):
-        raise ValueError("Supply the agreed openai/MODEL name")
-    if not gemini and binary is None:
+        raise ValueError("Supply an exact agent CLI release")
+    if not gemini and not mini and (not model.startswith("openai/") or not model.removeprefix("openai/").strip()):
+        raise ValueError("Supply the agreed openai/MODEL or gemini/MODEL name")
+    if not gemini and not mini and binary is None:
         raise ValueError("Supply a Codex executable")
     tasks = {"pilot": ("numpy-dl-aics-style",), "smoke": SMOKE_IDS, "full": PARITY_TASK_IDS}[split]
     output = output.resolve()
@@ -118,6 +120,9 @@ def prepare(source: Path, harbor: Path, output: Path, *, split: str, model: str,
                 native["agent_import_path"] = "native_agent:GeminiTerminal"
                 native["agent_kwargs"] = {"outer_loop_count": 1}
                 native["network"]["agent"] = {"network_mode": "no-network"}
+            elif mini:
+                native["agent"] = "mini-swe-agent"
+                native["agent_kwargs"] = {"outer_loop_count": 1}
             else:
                 native["agent"] = "codex"
                 native["agent_kwargs"] = {
@@ -127,7 +132,7 @@ def prepare(source: Path, harbor: Path, output: Path, *, split: str, model: str,
             path.write_text(yaml.safe_dump(native, sort_keys=False))
             staged_sources.append(Path(native["dataset_path"]) / upstream_id)
             harbor_tasks.append({"path": str(frozen)})
-        prompts = native_prompts(checkout, staged_sources, gemini=gemini)
+        prompts = native_prompts(checkout, staged_sources, gemini=gemini, mini_swe_agent=mini)
         for entry, prompt in zip(harbor_tasks, prompts, strict=True):
             (Path(entry["path"]) / "instruction.md").write_bytes(prompt.encode("utf-8"))
         job = {
@@ -138,6 +143,16 @@ def prepare(source: Path, harbor: Path, output: Path, *, split: str, model: str,
         }
         if gemini:
             job["agents"] = [{"import_path": "harbor_agent:GeminiTerminal", "model_name": model}]
+        elif mini:
+            job["agents"] = [{
+                "name": "mini-swe-agent", "model_name": model,
+                "extra_allowed_hosts": [endpoint.hostname],
+                "kwargs": {
+                    "version": version,
+                    "cost_limit": "0",
+                    "config": {"agent": {"agent_class": "default"}},
+                },
+            }]
         else:
             job["agents"] = [{
                 "name": "codex", "model_name": model, "base_url": base_url,
@@ -146,7 +161,7 @@ def prepare(source: Path, harbor: Path, output: Path, *, split: str, model: str,
                            "config": {"features": {"goals": True}}},
             }]
         runtime = {"host": platform.node(), "kernel": platform.release(),
-                   "wire_api": "generateContent" if gemini else "responses"}
+                   "wire_api": "generateContent" if (gemini or mini) else "responses"}
         if shutil.which("docker"):
             info = subprocess.run(["docker", "version", "--format", "{{.Server.Version}}"],
                                   capture_output=True, text=True, timeout=15)
@@ -174,6 +189,9 @@ def main():
     args = parser.parse_args()
     if args.model == "gemini-3.8-flash":
         args.base_url = "https://generativelanguage.googleapis.com/v1beta"
+    elif args.model.startswith("gemini/"):
+        args.base_url = args.base_url or "https://generativelanguage.googleapis.com/v1beta"
+        args.version = args.version or "2.2.8"
     elif not all((args.binary, args.version, args.base_url)):
         parser.error("Codex requires --binary, --version and --base-url")
     prepare(**vars(args))

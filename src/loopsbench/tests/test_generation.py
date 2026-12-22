@@ -148,6 +148,34 @@ class GenerationTests(unittest.TestCase):
         self.assertIn("round 0:", config["environment"]["healthcheck"]["command"])
         self.assertNotIn("healthcheck", (self.output / task / "task.toml").read_text())
 
+    @patch("loopsbench.parity.native_prompts", return_value=["normalized prompt"])
+    def test_mini_swe_agent_gemini_plan_matches_both_harnesses(self, render):
+        task = "numpy-dl-aics-style"
+        self.make_task(task)
+        self.adapter(bundle="c47e13a").run()
+        plan = self.root / "mini-pilot"
+        prepare(self.source, self.output, plan, split="pilot", model="gemini/gemini-3.8-flash",
+                base_url="https://generativelanguage.googleapis.com/v1beta", version="2.2.8",
+                binary=None, checkout=self.root)
+        job = yaml.safe_load((plan / "harbor.yaml").read_text())
+        native = yaml.safe_load((plan / task / "run.yaml").read_text())
+        self.assertTrue(render.call_args.kwargs["mini_swe_agent"])
+        self.assertEqual(native["agent"], "mini-swe-agent")
+        self.assertEqual(native["model"], "gemini/gemini-3.8-flash")
+        self.assertEqual(native["network"]["agent"], {
+            "network_mode": "allowlist", "allowed_hosts": ["generativelanguage.googleapis.com"]
+        })
+        agent_cfg = job["agents"][0]
+        self.assertEqual(agent_cfg["name"], "mini-swe-agent")
+        self.assertEqual(agent_cfg["model_name"], "gemini/gemini-3.8-flash")
+        self.assertNotIn("model_api_key_name", agent_cfg)
+        self.assertEqual(agent_cfg["extra_allowed_hosts"], ["generativelanguage.googleapis.com"])
+        self.assertEqual(agent_cfg["kwargs"]["version"], "2.2.8")
+        self.assertEqual(agent_cfg["kwargs"]["cost_limit"], "0")
+        self.assertEqual(agent_cfg["kwargs"]["config"], {"agent": {"agent_class": "default"}})
+        frozen = Path(job["tasks"][0]["path"])
+        self.assertEqual((frozen / "instruction.md").read_bytes(), b"normalized prompt")
+
     def test_failed_new_generation_leaves_no_task_and_can_be_retried(self):
         self.make_task()
         adapter = self.adapter()

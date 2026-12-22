@@ -229,6 +229,10 @@ For each formal round, check that each side has exactly one graded binary outcom
 
 Both sides will use the same reviewed tasks and matched settings, with at least two runs per side. The reported scores will use mean ± sample SEM from the raw runs in `parity_experiment.json`, with matching assessed by overlap of the run-score ranges.
 
+#### Round 1 paired run (`mini-swe-agent==2.2.8` + `gemini/gemini-3.8-flash`, pending multi-run completion)
+
+A full ten-task paired Round 1 (20 trials, 1 attempt per side, `offline_prompt_check.py` matched 10/10 UTF-8 SHA-256) completed using built-in `mini-swe-agent==2.2.8` (`agent_class: default`, `cost_limit: 0`) with `gemini/gemini-3.8-flash` on upstream LoopsBench `f44331c` and Harbor `0.27.0` ([per-task ledger](evidence/parity-r1-mini-swe-agent.csv)). Upstream resolved **5/10 (50.0%)** (est. USD 40.94) and Harbor resolved **6/10 (60.0%)** (est. USD 32.18), with **9/10 per-task binary agreement** and identical verifier test case denominators on all ten tasks (285 cases per side). The sole binary difference was `distributed-fs-chfs` (upstream 1/3 vs. Harbor 3/3). Additional rounds await maintainer confirmation of the cohort and model choice before populating `parity_experiment.json`.
+
 For a single upstream oracle comparison, stage the original task with the generated Harbor build context, verifier network policy, CPU limit and memory limit. The helper creates a new directory for each comparison and writes its native LoopsBench run configuration. The upstream harness runs its own oracle and grader with the same ChFS discovery and runner fixes where applicable. Run these commands from the adapters repository root with the pinned LoopsBench checkout and reviewed source directory available.
 
 ```bash
@@ -262,6 +266,7 @@ DOCKER_BUILDKIT=1 COMPOSE_DOCKER_CLI_BUILD=1 "$UPSTREAM_CHECKOUT/.venv/bin/loops
 - `net-os-labs` is excluded from the release. On oahu the upstream `net-os-labs` oracle at `f44331c` and the Harbor 0.27.0 oracle each passed 28 of 30 tests. The named-pipe and unnamed-pipe tests each exceeded their original 120-second limit in both runs, giving the task a score of zero. The upstream control matched the earlier Harbor 0.26.0 run with 4 CPUs, 8 GiB, CPU set 2–5 on NUMA node 0 and public verifier networking. It used the original task Dockerfile and tests. The 0.27.0 verifier ran offline. [Upstream control result](evidence/upstream-net-os-labs.png)
 - The two Panda3D images normalize epoch-zero source mtimes because `makepanda` treats those timestamps as missing files. They default to 8 CPUs and limit `makepanda` to 6 threads. During verification, `makepanda` installs the pinned `panda3d-interrogate` wheel from PyPI.
 - `compiler-rustlike-rv32` defaults to 16 CPUs. `ns3-network-simulation` and `rdma-ns3-evolution` default to 16 CPUs and 16 GiB. All three complete within their upstream test limits with those allocations. The standard allocation is 4 CPUs and 8 GiB. Explicit `--cpus` and `--memory-mb` values override task defaults.
+- In upstream LoopsBench `f44331c`, `MiniSweAgent.perform_task` accepts `timeout_sec` but hardcodes `max_timeout_sec=86400.0` in `TmuxSession.send_keys`, ignoring each task's `max_agent_timeout_sec`. Harbor `0.27.0` enforces the task's configured `[agent].timeout_sec` (e.g., 1800s on `navidrome-seg02`, 2971s on `echarts-seg05`) and still executes the verifier after `AgentTimeoutError`. In Round 1 both tasks failed on both sides (upstream 24/45 and 0/34 vs. Harbor 11/45 and 0/34).
 
 ## Installation / Prerequisites
 
