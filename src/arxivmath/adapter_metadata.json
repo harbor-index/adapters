@@ -1,0 +1,40 @@
+[
+  {
+    "adapter_name": "arxivmath",
+    "adapter_builders": [
+      "Guanyu Jiang (guanyujiang103@gmail.com)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "full",
+        "size": 103,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "MathArena/arxivmath (103 research-level mathematics final-answer problems across arxiv/december, arxiv/january, arxiv/february, arxiv/march) graded with eth-sri/matharena symbolic verifier."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "full",
+        "adapted_benchmark_size": 103,
+        "parity_benchmark_size": 40,
+        "parity_sampling_rate": 0.3883,
+        "registry_benchmark_size": 103,
+        "added_agents": [
+          "arxivmath-single-call@0.1.0"
+        ],
+        "parity_matching_agents": [
+          "arxivmath-single-call@0.1.0+gpt-6.1-sol"
+        ],
+        "parity_unmatching_agents": [
+          "None"
+        ],
+        "parity_costs": "$3",
+        "notes": "Full 103-task adapter verified on Harbor 0.30.0 against Docker Oracle (103/103, 0 exceptions) and NOP (0/103, 0 exceptions). Stratified 40-task parity (10 tasks/month, 3 runs per side, arxivmath-single-call@0.1.0 + gpt-6.1-sol, reasoning_effort=low): Original 54.17 ± 3.00% ([50.0, 52.5, 60.0]) vs Harbor 58.33 ± 2.20% ([57.5, 62.5, 55.0]); ranges overlap, paired t=1.000 (p=0.32), r=0.8447, 120/120 byte-identical prompts, 120/120 cross-scorer agreement, 0/120 Harbor exceptions (62.4K input / 267.8K output tokens across 240 calls). Stock CLI agent compatibility verified live on Docker with codex@0.179.0 + openai/gpt-6.1-sol (0 exceptions)."
+      }
+    ]
+  }
+]
