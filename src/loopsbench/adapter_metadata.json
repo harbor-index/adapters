@@ -1,0 +1,40 @@
+[
+  {
+    "adapter_name": "loopsbench",
+    "adapter_builders": ["Boyuan Zheng (144276763+Boyuannz@users.noreply.github.com)"],
+    "original_benchmark": [
+      {
+        "split": "full",
+        "size": 112,
+        "harness": "agent",
+        "supported_agents": [
+          "claude-code@f44331c",
+          "codex@f44331c",
+          "copilot@f44331c",
+          "cursor@f44331c",
+          "mini-swe-agent@f44331c",
+          "openhands@f44331c",
+          "oracle@f44331c",
+          "qwen-code@f44331c",
+          "swe-agent@f44331c"
+        ],
+        "adaptable": true,
+        "notes": "Bundle c47e13a and upstream harness revision f44331c. Agent tags identify built-in harness integrations. Runtime executable versions will be pinned for parity."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "full",
+        "adapted_benchmark_size": 103,
+        "parity_benchmark_size": 0,
+        "parity_sampling_rate": 0.0,
+        "registry_benchmark_size": 0,
+        "added_agents": ["None"],
+        "parity_matching_agents": [],
+        "parity_unmatching_agents": ["None"],
+        "parity_costs": null,
+        "notes": "Nine tasks are excluded, including net-os-labs. All 103 selected tasks passed in a single clean Harbor 0.27.0 oracle job (loopsbench-103-325389a-9n8tyboq, concurrency 1, max_retries 0, original timeouts). Formal parity is pending maintainer confirmation."
+      }
+    ]
+  }
+]

@@ -1,0 +1,20 @@
+Unmodified starter workspace after the discovery fix
+FAILED ../tests/test_outputs.py::test_phase1_lab1_block_layer - AssertionErro...
+FAILED ../tests/test_outputs.py::test_phase2_lab2_metadata_filesystem_rpc - A...
+FAILED ../tests/test_outputs.py::test_phase3_lab3_distributed_and_raft - Asse...
+=================== 3 failed, 2 warnings in 70.00s (0:01:09) ===================
+runner=1
+0 Total Tests: 70
+1 Total Tests: 9
+2 Total Tests: 25
+3 Total Tests: 36
+
+Reference solution after the discovery fix
+PASSED ../tests/test_outputs.py::test_phase1_lab1_block_layer
+PASSED ../tests/test_outputs.py::test_phase2_lab2_metadata_filesystem_rpc
+PASSED ../tests/test_outputs.py::test_phase3_lab3_distributed_and_raft
+=================== 3 passed, 1 warning in 519.54s (0:08:39) ===================
+0 Total Tests: 70
+1 Total Tests: 9
+2 Total Tests: 25
+3 Total Tests: 36
