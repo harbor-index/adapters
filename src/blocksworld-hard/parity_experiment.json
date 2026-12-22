@@ -1,0 +1,40 @@
+[
+  {
+    "adapter_name": "blocksworld-hard",
+    "agent": "codex@0.118.0",
+    "model": "gpt-6-luna",
+    "date": "2026-12-02",
+    "adapted_benchmark_size": 110,
+    "parity_benchmark_size": 110,
+    "number_of_runs": 3,
+    "notes": "All 110 tasks, three runs per side using gpt-6-luna with low reasoning effort. All 660 trials scored. The 24 missing plan files scored zero. Regrading with upstream action-line extraction changed zero verdicts. Run evidence: https://huggingface.co/datasets/Yuxi-Cheng/blocksworld-hard-parity-evidence/tree/022087f81aab48a1b3bf1ab001b009dbb6d610e3/adapters/blocksworld-hard",
+    "original_parity_repo": "https://github.com/Chenghao-Zhang/LLMs-Planning/tree/c73e513ed0a605567216832c12857d4d8b762aa4/harbor_parity",
+    "adapter_pr": [
+      "https://github.com/harbor-index/adapters/pull/68"
+    ],
+    "dataset_pr": [
+      "https://github.com/harbor-framework/harbor-datasets/pull/316"
+    ],
+    "parity_pr": [
+      "https://huggingface.co/datasets/Yuxi-Cheng/blocksworld-hard-parity-evidence/discussions/1"
+    ],
+    "metrics": [
+      {
+        "benchmark_name": "Blocksworld Hard",
+        "metric": "accuracy",
+        "original": "0.621212 ± 0.028907",
+        "harbor": "0.603030 ± 0.026418",
+        "original_runs": [
+          0.5727272727272728,
+          0.6181818181818182,
+          0.6727272727272727
+        ],
+        "harbor_runs": [
+          0.6454545454545455,
+          0.6090909090909091,
+          0.5545454545454546
+        ]
+      }
+    ]
+  }
+]
