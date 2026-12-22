@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
-from collections import UserDict
-from dataclasses import dataclass
 import hashlib
 import json
-from pathlib import Path
 import shutil
 import tempfile
+from collections import UserDict
+from dataclasses import dataclass
+from pathlib import Path
 from urllib.request import urlopen
 
 import pyarrow.parquet as pq
@@ -18,7 +18,9 @@ from arxivmath.constants import ARTIFACT_INSTRUCTION
 
 UPSTREAM_CODE_REPO = "eth-sri/matharena"
 UPSTREAM_CODE_REV = "d98156fa67822629b7554faabeeea5682f4ad0ca"
-UPSTREAM_CODE_RAW = f"https://raw.githubusercontent.com/{UPSTREAM_CODE_REPO}/{UPSTREAM_CODE_REV}"
+UPSTREAM_CODE_RAW = (
+    f"https://raw.githubusercontent.com/{UPSTREAM_CODE_REPO}/{UPSTREAM_CODE_REV}"
+)
 
 UPSTREAM_DATASET_REPO = "MathArena/arxivmath"
 UPSTREAM_DATASET_REV = "f0a9cf83259855c31b37168eca646ec6f0e2598c"
@@ -38,9 +40,7 @@ CODE_ASSETS: dict[str, str] = {
     "src/matharena/parse_manual.py": (
         "8858daf09f0b8fda2326853874db13fe32d03b506464edcd8f96215db59a3936"
     ),
-    "LICENSE": (
-        "f7e6777b11f3e504790942ed94077fdba6f528db73978cd24123bf2191b08cc2"
-    ),
+    "LICENSE": ("f7e6777b11f3e504790942ed94077fdba6f528db73978cd24123bf2191b08cc2"),
 }
 DATASET_SHA256 = "cb16cc7ec456c953e7f122889fb87286df2390a875e32495c0a7649b1bbbf4b7"
 
@@ -81,7 +81,9 @@ def _fetch_verified_bytes(
         with urlopen(url, timeout=30) as response:
             data = response.read(max_bytes + 1)
             if len(data) > max_bytes:
-                raise ValueError(f"Asset {label} exceeded size limit ({max_bytes} bytes)")
+                raise ValueError(
+                    f"Asset {label} exceeded size limit ({max_bytes} bytes)"
+                )
     digest = hashlib.sha256(data).hexdigest()
     if digest != expected_sha256:
         raise ValueError(
@@ -181,7 +183,7 @@ class ArxivMathAdapter:
             self.code_files["configs/competitions/arxiv/all.yaml"]
         )
         if not isinstance(self.comp_config, dict):
-            raise ValueError("Invalid configs/competitions/arxiv/all.yaml structure")
+            raise TypeError("Invalid configs/competitions/arxiv/all.yaml structure")
         if self.comp_config.get("n_problems") != EXPECTED_TOTAL_TASKS:
             raise ValueError(
                 f"Expected n_problems={EXPECTED_TOTAL_TASKS} in all.yaml, "
@@ -207,7 +209,7 @@ class ArxivMathAdapter:
             ranked = sorted(
                 cohort,
                 key=lambda r: hashlib.sha256(
-                    f"arxivmath-parity-v1:{r.task_id}".encode("utf-8")
+                    f"arxivmath-parity-v1:{r.task_id}".encode()
                 ).digest(),
             )
             if len(ranked) < PARITY_PER_MONTH:
@@ -217,9 +219,7 @@ class ArxivMathAdapter:
             buckets.append(ranked[:PARITY_PER_MONTH])
         # Interleave across the 4 monthly cohorts so any --limit prefix spans all cohorts.
         return [
-            buckets[m][i]
-            for i in range(PARITY_PER_MONTH)
-            for m in range(len(MONTHS))
+            buckets[m][i] for i in range(PARITY_PER_MONTH) for m in range(len(MONTHS))
         ]
 
     def render_native_prompt(self, problem: str) -> str:

@@ -3,12 +3,12 @@
 from __future__ import annotations
 
 import argparse
-from collections import Counter
 import importlib.util
 import json
-from pathlib import Path
 import sys
 import tempfile
+from collections import Counter
+from pathlib import Path
 
 import pyarrow as pa
 import pyarrow.parquet as pq
@@ -16,21 +16,23 @@ import pyarrow.parquet as pq
 ADAPTER_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ADAPTER_ROOT / "src"))
 
-from arxivmath.adapter import (  # noqa: E402
-    ArxivMathAdapter,
+from arxivmath.adapter import (
     DATASET_SHA256,
     EXPECTED_TOTAL_TASKS,
     MONTHS,
     PARITY_PER_MONTH,
     UPSTREAM_DATASET_PATH,
     UPSTREAM_DATASET_URL,
+    ArxivMathAdapter,
     _fetch_verified_bytes,
 )
 
 
 def _load_grade_module(task_dir: Path):
     grade_path = task_dir / "tests" / "grade.py"
-    spec = importlib.util.spec_from_file_location("arxivmath_grade_under_test", grade_path)
+    spec = importlib.util.spec_from_file_location(
+        "arxivmath_grade_under_test", grade_path
+    )
     assert spec and spec.loader
     mod = importlib.util.module_from_spec(spec)
     tests_dir = str(task_dir / "tests")
@@ -98,8 +100,12 @@ def main() -> None:
         scope_file = ADAPTER_ROOT / "scope-task-ids.txt"
         parity_ids = [r.task_id for r in parity_adapter.parity_rows()]
         if scope_file.is_file():
-            recorded = [ln.strip() for ln in scope_file.read_text().splitlines() if ln.strip()]
-            assert recorded == parity_ids, "scope-task-ids.txt out of sync with parity_rows()"
+            recorded = [
+                ln.strip() for ln in scope_file.read_text().splitlines() if ln.strip()
+            ]
+            assert recorded == parity_ids, (
+                "scope-task-ids.txt out of sync with parity_rows()"
+            )
 
         # 2. Verify parity task directories are byte-identical to their full-split counterparts.
         parity_cohorts = Counter()
@@ -108,10 +114,14 @@ def main() -> None:
             f_files = _collect_relative_files(full_dir / tid)
             p_files = _collect_relative_files(parity_dir / tid)
             assert f_files == p_files, f"Parity vs full mismatch on {tid}"
-        assert all(parity_cohorts[m] == PARITY_PER_MONTH for m in MONTHS), parity_cohorts
+        assert all(parity_cohorts[m] == PARITY_PER_MONTH for m in MONTHS), (
+            parity_cohorts
+        )
 
         first4_months = [tid.split("-")[1] for tid in parity_ids[:4]]
-        assert set(first4_months) == set(MONTHS), f"First 4 parity tasks not interleaved: {first4_months}"
+        assert set(first4_months) == set(MONTHS), (
+            f"First 4 parity tasks not interleaved: {first4_months}"
+        )
 
         # 3. Always load verified upstream source arXiv IDs (never vacuous).
         source_ids = _load_source_ids(args.dataset_file)
@@ -134,10 +144,16 @@ def main() -> None:
             tid = task_dir.name
             toml_text = (task_dir / "task.toml").read_text(encoding="utf-8")
             assert f'name = "matharena/{tid}"' in toml_text, f"Bad [task].name in {tid}"
-            assert 'artifacts = ["/logs/artifacts/answer.txt"]' in toml_text, f"Missing artifacts in {tid}"
+            assert 'artifacts = ["/logs/artifacts/answer.txt"]' in toml_text, (
+                f"Missing artifacts in {tid}"
+            )
             assert 'environment_mode = "separate"' in toml_text
-            assert toml_text.count('network_mode = "no-network"') == 2, f"Expected no-network on agent and verifier in {tid}"
-            assert "allowed_hosts" not in toml_text, f"Unexpected allowed_hosts in {tid}"
+            assert toml_text.count('network_mode = "no-network"') == 2, (
+                f"Expected no-network on agent and verifier in {tid}"
+            )
+            assert "allowed_hosts" not in toml_text, (
+                f"Unexpected allowed_hosts in {tid}"
+            )
 
             test_sh = (task_dir / "tests" / "test.sh").read_text(encoding="utf-8")
             assert "rm -f /logs/verifier/reward.txt" in test_sh
@@ -149,34 +165,54 @@ def main() -> None:
             for sid in source_ids:
                 assert sid not in instr, f"Source arXiv ID {sid} leaked in {tid}"
 
-            env_df = (task_dir / "environment" / "Dockerfile").read_text(encoding="utf-8")
+            env_df = (task_dir / "environment" / "Dockerfile").read_text(
+                encoding="utf-8"
+            )
             assert ("canary " + "GUID") not in env_df
 
-            spec = json.loads((task_dir / "tests" / "answer.json").read_text(encoding="utf-8"))
+            spec = json.loads(
+                (task_dir / "tests" / "answer.json").read_text(encoding="utf-8")
+            )
             gold = str(spec["answer"])
-            oracle_txt = (task_dir / "solution" / "oracle.txt").read_text(encoding="utf-8")
+            oracle_txt = (task_dir / "solution" / "oracle.txt").read_text(
+                encoding="utf-8"
+            )
 
             oracle_passes += grade_mod.grade(oracle_txt, gold)
             blank_passes += grade_mod.grade("", gold)
-            empty_box_passes += grade_mod.grade("Therefore the answer is \\boxed{}.", gold)
+            empty_box_passes += grade_mod.grade(
+                "Therefore the answer is \\boxed{}.", gold
+            )
 
             noisy_file = tmp_path / f"{tid}_noisy.txt"
-            noisy_file.write_bytes(b"Step 1: x \xb1 1\nFinal: " + oracle_txt.encode("utf-8"))
+            noisy_file.write_bytes(
+                b"Step 1: x \xb1 1\nFinal: " + oracle_txt.encode("utf-8")
+            )
             decoded = grade_mod.read_response(noisy_file)
             non_utf8_passes += grade_mod.grade(decoded, gold)
 
-        assert oracle_passes == EXPECTED_TOTAL_TASKS, f"Oracle {oracle_passes}/{EXPECTED_TOTAL_TASKS}"
+        assert oracle_passes == EXPECTED_TOTAL_TASKS, (
+            f"Oracle {oracle_passes}/{EXPECTED_TOTAL_TASKS}"
+        )
         assert blank_passes == 0, f"Blank false passes: {blank_passes}"
         assert empty_box_passes == 0, f"Empty box false passes: {empty_box_passes}"
-        assert non_utf8_passes == EXPECTED_TOTAL_TASKS, f"Non-UTF-8 {non_utf8_passes}/{EXPECTED_TOTAL_TASKS}"
+        assert non_utf8_passes == EXPECTED_TOTAL_TASKS, (
+            f"Non-UTF-8 {non_utf8_passes}/{EXPECTED_TOTAL_TASKS}"
+        )
 
-        # 5. Adversarial parser crash regressions (must return 0 cleanly, never crash before reward.txt).
+        # 5. Adversarial parser & check_answers crash regressions (must return 0 cleanly, never crash before reward.txt).
         huge_int_resp = "\\boxed{" + ("1" * 5000) + "}"
         deep_list_resp = "\\boxed{" + ("(" * 60) + "1,2" + (")" * 60) + "}"
         deep_delim_resp = "\\boxed{" + ("\\{" * 600) + "1" + ("\\}" * 600) + "}"
+        check_answers_huge_expr = r"\boxed{10^{5000} + x}"
+        timeout_bomb_resp = r"\boxed{9^{9^{9}}}"
         assert grade_mod.grade(huge_int_resp, "5") == 0
         assert grade_mod.grade(deep_list_resp, "(4,5)") == 0
         assert grade_mod.grade(deep_delim_resp, "5") == 0
+        assert grade_mod.grade(check_answers_huge_expr, "45") == 0
+        assert grade_mod.grade(timeout_bomb_resp, "5", timeout_sec=2) == 0
+        # Upstream strict_parsing=False fallback preserves unboxed integer extraction.
+        assert grade_mod.grade("45", "45") == 1
 
         # 6. Verify read_response handles missing file, directory, symlink, and propagates PermissionError.
         assert grade_mod.read_response(tmp_path / "does_not_exist.txt") == ""
@@ -202,7 +238,7 @@ def main() -> None:
             f"ALL CHECKS PASSED: full={EXPECTED_TOTAL_TASKS}, parity={expected_parity}, "
             f"source_ids_checked={len(source_ids)}, oracle={oracle_passes}/{EXPECTED_TOTAL_TASKS}, "
             f"blank={blank_passes}/{EXPECTED_TOTAL_TASKS}, empty_box={empty_box_passes}/{EXPECTED_TOTAL_TASKS}, "
-            f"non_utf8={non_utf8_passes}/{EXPECTED_TOTAL_TASKS}, adversarial_parser_guards=3/3, "
+            f"non_utf8={non_utf8_passes}/{EXPECTED_TOTAL_TASKS}, adversarial_parser_guards=5/5, "
             f"dataset_sha256={DATASET_SHA256[:12]}"
         )
 

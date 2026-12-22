@@ -10,42 +10,106 @@ from typing import Any
 
 from harbor.agents.base import BaseAgent
 from harbor.agents.capabilities import AgentCapabilities
+from harbor.agents.options import AgentOptions
 from harbor.environments.base import BaseEnvironment
 from harbor.models.agent.context import AgentContext
+from pydantic import Field
 
 from arxivmath.constants import ARTIFACT_INSTRUCTION
 from arxivmath.parity_client import call_single_completion
 
+DEFAULT_MAX_COMPLETION_TOKENS = 16384
+DEFAULT_TIMEOUT_SEC = 180.0
+
+
+class ArxivMathSingleCallOptions(AgentOptions):
+    """Validated user-facing options for ArxivMathSingleCallAgent."""
+
+    max_completion_tokens: int | None = Field(
+        default=None,
+        gt=0,
+        description="Maximum completion tokens per single-turn call.",
+    )
+    timeout_sec: float | None = Field(
+        default=None,
+        gt=0.0,
+        description="Per-request HTTP timeout in seconds.",
+    )
+
 
 def strip_artifact_instruction(instruction: str) -> str:
-    """Recover the exact byte-identical upstream MathArena prompt from Harbor instruction.md."""
+    """Recover the upstream MathArena prompt (minus trailing newline) from Harbor instruction.md."""
     suffix = f"\n\n{ARTIFACT_INSTRUCTION}"
     text = instruction.rstrip("\n")
     if text.endswith(suffix):
         return text[: -len(suffix)]
-    raise ValueError("Harbor instruction.md did not end with expected ARTIFACT_INSTRUCTION")
+    raise ValueError(
+        "Harbor instruction.md did not end with expected ARTIFACT_INSTRUCTION"
+    )
 
 
 class ArxivMathSingleCallAgent(BaseAgent):
     """Harbor Scenario-3 wrapper matching eth-sri/matharena PureModelSolver (single turn, no tools)."""
 
     capabilities = AgentCapabilities(base_url=True, reasoning_effort=True)
+    options_model = ArxivMathSingleCallOptions
 
     def __init__(
         self,
         logs_dir: Path,
         model_name: str | None = None,
         reasoning_effort: str | None = None,
-        max_completion_tokens: int = 16384,
-        timeout_sec: float = 240.0,
+        max_completion_tokens: int | None = None,
+        timeout_sec: float | None = None,
         **kwargs: Any,
     ) -> None:
-        super().__init__(logs_dir=logs_dir, model_name=model_name, **kwargs)
-        self.reasoning_effort = reasoning_effort or os.environ.get("ARXIVMATH_REASONING_EFFORT") or None
-        self.max_completion_tokens = int(
-            os.environ.get("ARXIVMATH_MAX_COMPLETION_TOKENS", str(max_completion_tokens))
+        super().__init__(
+            logs_dir=logs_dir,
+            model_name=model_name,
+            reasoning_effort=reasoning_effort,
+            max_completion_tokens=max_completion_tokens,
+            timeout_sec=timeout_sec,
+            **kwargs,
         )
-        self.timeout_sec = float(os.environ.get("ARXIVMATH_TIMEOUT_SEC", "180.0"))
+        opts = self.options
+        resolved_effort = (
+            reasoning_effort
+            if reasoning_effort is not None
+            else (
+                opts.reasoning_effort
+                if opts is not None and opts.reasoning_effort is not None
+                else (os.environ.get("ARXIVMATH_REASONING_EFFORT") or None)
+            )
+        )
+        resolved_max_tokens = (
+            max_completion_tokens
+            if max_completion_tokens is not None
+            else (
+                opts.max_completion_tokens
+                if opts is not None and opts.max_completion_tokens is not None
+                else (
+                    int(os.environ["ARXIVMATH_MAX_COMPLETION_TOKENS"])
+                    if os.environ.get("ARXIVMATH_MAX_COMPLETION_TOKENS")
+                    else DEFAULT_MAX_COMPLETION_TOKENS
+                )
+            )
+        )
+        resolved_timeout = (
+            timeout_sec
+            if timeout_sec is not None
+            else (
+                opts.timeout_sec
+                if opts is not None and opts.timeout_sec is not None
+                else (
+                    float(os.environ["ARXIVMATH_TIMEOUT_SEC"])
+                    if os.environ.get("ARXIVMATH_TIMEOUT_SEC")
+                    else DEFAULT_TIMEOUT_SEC
+                )
+            )
+        )
+        self.reasoning_effort = resolved_effort
+        self.max_completion_tokens = int(resolved_max_tokens)
+        self.timeout_sec = float(resolved_timeout)
 
     @staticmethod
     def name() -> str:
@@ -94,6 +158,8 @@ class ArxivMathSingleCallAgent(BaseAgent):
         context.metadata = {
             "returned_model": result["returned_model"],
             "reasoning_effort": result["reasoning_effort"],
+            "max_completion_tokens": result["max_completion_tokens"],
+            "timeout_sec": result["timeout_sec"],
             "finish_reason": result["finish_reason"],
             "prompt_sha256": result["prompt_sha256"],
             "elapsed_sec": result["elapsed_sec"],

@@ -12,6 +12,11 @@ dependencies = [
     "pyyaml>=6.0",
 ]
 
+[project.optional-dependencies]
+parity = [
+    "openai>=1.0.0",
+]
+
 [dependency-groups]
 dev = [
     "sympy==1.14.0",

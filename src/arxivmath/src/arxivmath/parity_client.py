@@ -50,12 +50,22 @@ def call_single_completion(
             choice = resp.choices[0]
             content = choice.message.content or ""
             usage = resp.usage
-            prompt_tokens = getattr(usage, "prompt_tokens", None) or getattr(usage, "input_tokens", 0) or 0
-            completion_tokens = getattr(usage, "completion_tokens", None) or getattr(usage, "output_tokens", 0) or 0
+            prompt_tokens = (
+                getattr(usage, "prompt_tokens", None)
+                or getattr(usage, "input_tokens", 0)
+                or 0
+            )
+            completion_tokens = (
+                getattr(usage, "completion_tokens", None)
+                or getattr(usage, "output_tokens", 0)
+                or 0
+            )
             return {
                 "requested_model": model,
                 "returned_model": getattr(resp, "model", model),
                 "reasoning_effort": reasoning_effort,
+                "max_completion_tokens": max_completion_tokens,
+                "timeout_sec": timeout_sec,
                 "finish_reason": choice.finish_reason,
                 "content": content,
                 "prompt_tokens": int(prompt_tokens),
@@ -68,4 +78,6 @@ def call_single_completion(
             if attempt == max_retries:
                 break
             time.sleep(min(2**attempt, 15))
-    raise RuntimeError(f"API completion failed after {max_retries} attempts: {last_exc}") from last_exc
+    raise RuntimeError(
+        f"API completion failed after {max_retries} attempts: {last_exc}"
+    ) from last_exc
