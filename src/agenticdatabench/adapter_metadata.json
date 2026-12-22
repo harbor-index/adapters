@@ -29,10 +29,14 @@
         "added_agents": [
           "None"
         ],
-        "parity_matching_agents": [],
-        "parity_unmatching_agents": [],
-        "parity_costs": "$8",
-        "notes": "15 of the 246 public tasks are excluded (excluded_tasks.json) because no honest answer can score 1.0: 9 are graded at least partly on metrics the agent reports about itself, and 6 on an AUC or KS recomputed from its predictions that needs a perfect model for full marks. The grader is upstream's at b2a8336 (v1.2.2) with two changes: the agent's chart .npy is loaded without running code, and a chart check grades the chart file the task asks for (tests/metrics/SOURCE.md). The instructions are upstream's questions unchanged; v1.2.2 names the graded output in 11 questions that didn't and fixes loan_risk_1's (README, Notes & Caveats). Parity pending; parity_costs is an estimate for 300 trials of deepseek-v4.1-flash at the measured cost of a 10-trial pilot (5 tasks per side, $0.26 in all, 2026-12-20)."
+        "parity_matching_agents": [
+          "claude-code@2.1.311+deepseek-v4.1-flash"
+        ],
+        "parity_unmatching_agents": [
+          "None"
+        ],
+        "parity_costs": "$9",
+        "notes": "15 of the 246 public tasks are excluded (excluded_tasks.json) because no honest answer can score 1.0: 9 are graded at least partly on metrics the agent reports about itself, and 6 on an AUC or KS recomputed from its predictions that needs a perfect model for full marks. The grader is upstream's at b2a8336 (v1.2.2) with two changes: the agent's chart .npy is loaded without running code, and a chart check grades the chart file the task asks for (tests/metrics/SOURCE.md). The instructions are upstream's questions unchanged; v1.2.2 names the graded output in 11 questions that didn't and fixes loan_risk_1's (README, Notes & Caveats). Parity: 3 runs per side on 50 tasks, ranges overlap (0.4917 ± 0.0226 original, 0.4765 ± 0.0251 Harbor). parity_costs covers the pilots ($0.88), the 6 runs with their reruns ($6.94) and 48 diagnostic trials ($0.75), as billed by the API."
       }
     ]
   }
