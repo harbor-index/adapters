@@ -1,0 +1,29 @@
+# Oracle-only verification config for FrontierFinance.
+# Enables FF_ORACLE_SHORTCUT=1 so a report byte-identical to tests/oracle_report.md
+# scores 1.0 without calling the judge APIs (the shortcut defaults to off so normal
+# agent runs always go through the judges). Keep separate from run_frontier-finance.yaml
+# so agent runs never inherit FF_ORACLE_SHORTCUT=1.
+#
+#   harbor run -c src/frontier-finance/run_frontier-finance_oracle.yaml
+#
+# The verifier still requires ANTHROPIC_API_KEY, OPENAI_API_KEY, and GEMINI_API_KEY
+# in the environment; multi-character placeholders are fine here (Harbor redacts
+# key values from collected artifacts).
+jobs_dir: jobs
+n_attempts: 1
+timeout_multiplier: 1.0
+n_concurrent_trials: 8
+quiet: false
+environment:
+  type: docker
+  # Cloud alternative (needs DAYTONA_API_KEY):
+  # type: daytona
+  force_build: false
+  delete: true
+verifier:
+  env:
+    FF_ORACLE_SHORTCUT: "1"
+agents:
+  - name: oracle
+datasets:
+  - path: datasets/frontier-finance
