@@ -97,6 +97,17 @@ To run the offline integration tests, use the Python environment with Harbor ins
 PYTHONPATH="$PWD:$PWD/src" LITELLM_LOCAL_MODEL_COST_MAP=True "$(uv tool dir)/harbor/bin/python" -m unittest discover -s tests
 ```
 
+### Harbor job configuration
+
+After generating the default dataset, run the following from the repository root on a Docker GPU host with the NVIDIA license setting described above.
+
+```bash
+export PYTHONPATH="$PWD/src/robowild:$PWD/src/robowild/src"
+harbor run -c src/robowild/run_robowild.yaml
+```
+
+The job runs one oracle trial at a time on the six recorded setups. For a live run, replace the oracle entry with one commented wrapper, choose the model and adjust `task_names`. Remove the filter only if you intend to run every exported setup. For a `--modal-verifier` export, replace the Docker verifier with `live_agent:ModalReplay`. Use `--disable-verification` for an ungraded `LiveHold` diagnostic.
+
 ### Docker GPU replay
 
 From this adapter directory, export the six recorded setups into a fresh directory and use the separate GPU verifier.

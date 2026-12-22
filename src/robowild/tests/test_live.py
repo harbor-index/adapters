@@ -100,6 +100,19 @@ class TestLive(unittest.IsolatedAsyncioTestCase):
             RoboWildAdapter(self.root, task_ids=[self.task.name]).run()
         self.spec = live.identity(self.task)
 
+    def test_job_matches_native_recordings(self):
+        from harbor.cli.config_sources import load_config_source
+        from harbor.models.job.config import JobConfig
+        from robowild.adapter import NATIVE
+
+        job = JobConfig.model_validate(
+            load_config_source(live.ROOT / "run_robowild.yaml")
+        )
+        self.assertEqual(job.n_concurrent_trials, 1)
+        self.assertEqual([a.name for a in job.agents], ["oracle"])
+        self.assertEqual(job.verifier.import_path, "live_agent:DockerReplay")
+        self.assertCountEqual(job.datasets[0].task_names, NATIVE.keys())
+
     def test_inputs(self):
         for tool, args in [
             ("score", {}),
