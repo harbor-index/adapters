@@ -24,7 +24,7 @@
     "max_agent_attempts": 1,
     "llm_num_retries": 0,
     "concurrency": 1,
-    "sandbox": "upstream auto; record and match effective backend on both sides",
+    "sandbox": "upstream required for live native episodes; offline fixture/probe may use auto on an isolated internal network",
     "images": "unchanged upstream JPEG bytes/order; longest edge 1280, quality 85"
   },
   "native_schedule": [
@@ -72,8 +72,8 @@
     "Team approval of exact cohort/model/settings/budget",
     "Scoped multimodal API key and endpoint with provider-side spending limit",
     "Team decision on Docker validation versus Daytona requirement; Daytona compatibility currently unverified",
-    "Record effective sandbox and dependency equality on both sides",
-    "Measure real usage/cost during sanity before scaling"
+    "Require successful OS sandbox preflight and record effective sandbox and dependency equality on both sides",
+    "Require provider-reported usage, complete transport accounting and measured cost during sanity before scaling"
   ],
   "stopping_policy": [
     "Pause after either side of the sanity stage if transport, images, scoring, or usage accounting differ",
@@ -88,7 +88,7 @@
     "Run-score range overlap for each metric; paired MSE only within the same native unit, no mixed-unit aggregate",
     "Missing/invalid submissions never become zero error; absent valid-field metrics remain missing and cannot establish parity"
   ],
-  "original_parity_repo": "https://github.com/Yizhao111/geoprobe-parity/tree/5e33ce641ae79df3e101eca7b3b4fda63a7733c3",
+  "original_parity_repo": "https://github.com/Yizhao111/geoprobe-parity/tree/c99ed5a46e311ef0681dd4ce07ca13e488641166",
   "adapter_contract_base": "7b4df9deb2381ae32f26e6cebec06aaa2975dc56",
   "adapter_pr": "https://github.com/harbor-index/adapters/pull/63"
 }

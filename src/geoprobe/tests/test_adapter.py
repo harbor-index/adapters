@@ -124,6 +124,9 @@ def test_task_isolation_stability_and_overwrite(cases, data_root, tmp_path):
     config = tomllib.loads((task / "task.toml").read_text())
     assert config["task"]["name"] == "embodied-agent-arena/geoprobe-" + task_id(case["sample_id"])
     assert config["verifier"]["environment_mode"] == "separate"
+    assert config["verifier"]["network_mode"] == "no-network"
+    assert config["agent"]["network_mode"] == "allowlist"
+    assert config["agent"]["allowed_hosts"] == []
     assert config["artifacts"] == ["/workspace/answer.json"]
     assert len(config["task"]["authors"]) == 10
     public = json.loads((task / "environment/public-task.json").read_text())

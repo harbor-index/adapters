@@ -2,7 +2,7 @@
 import json
 import shlex
 
-from harbor.agents.installed.base import BaseInstalledAgent
+from harbor.agents.installed.base import BaseInstalledAgent, NonZeroAgentExitCodeError
 from harbor.environments.base import BaseEnvironment
 from harbor.models.agent.context import AgentContext
 
@@ -31,7 +31,13 @@ class GeoProbeNativeAgent(BaseInstalledAgent):
         # and endpoint use the upstream LLM_* / OPENAI_* environment contract and
         # Harbor's scoped --ae forwarding; never read unrelated host credentials.
         command = shlex.join(["python", "/opt/geoprobe/run_public.py", "--model", self.model_name])
-        await self.exec_as_agent(environment, command, timeout_sec=950)
+        try:
+            await self.exec_as_agent(environment, command, timeout_sec=950)
+        except NonZeroAgentExitCodeError:
+            # The public runner returns normally for scored agent failures.
+            # A nonzero exit instead denotes infrastructure/transport failure.
+            # Harbor's generic nonzero-agent error still runs verification.
+            raise RuntimeError("GeoProbe native infrastructure failure; inspect retained agent logs") from None
         local = self.logs_dir / "native-runtime-report.json"
         await environment.download_file("/logs/agent/native/runtime-report.json", local)
         report = json.loads(local.read_text())

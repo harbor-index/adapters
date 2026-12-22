@@ -109,3 +109,30 @@ def test_oracle_audit_rejects_swapped_case_artifacts(tmp_path, monkeypatch, swap
         assert report["completed_tasks"] == 2
         assert report["failures"] == []
         assert report["reward_consistency"]["matching_tasks"] == 2
+
+
+def test_oracle_audit_rejects_a_recovery_that_hides_a_scored_exception(tmp_path, monkeypatch):
+    case = {"sample_id": "reference_case", "benchmark": "vlm_reference", "primary_metric": "exact_match"}
+    native = {"sample_id": case["sample_id"], "submission_valid": True, "exact_match": True}
+    job, recovery = tmp_path / "job", tmp_path / "recovery"
+    for folder in (job, recovery):
+        verifier = folder / "trial" / "verifier"
+        verifier.mkdir(parents=True)
+        (folder / "result.json").write_text(json.dumps({"finished_at": "completed"}))
+        (verifier / "native-metrics.json").write_text(json.dumps(native))
+        (verifier.parent / "result.json").write_text(json.dumps({
+            "task_name": "embodied-agent-arena/geoprobe-reference-case",
+            "agent_info": {"name": "oracle"},
+            "exception_info": {"exception_type": "AgentTimeoutError"} if folder == job else None,
+            "verifier_result": {"rewards": encode_metrics(case, native)},
+        }))
+    output = tmp_path / "audit.json"
+    monkeypatch.setattr(check_oracle, "load_cases", lambda _: [case])
+    monkeypatch.setattr(sys, "argv", ["check_oracle.py", "--job-dir", str(job), "--recovery-job", str(recovery),
+                                      "--data-root", str(tmp_path), "--output", str(output)])
+    assert check_oracle.main() == 1
+    report = json.loads(output.read_text())
+    assert report["completed_tasks"] == 1
+    assert report["missing_samples"] == []
+    assert report["infrastructure_attempts"] == []
+    assert report["failures"][0]["reason"] == "exception_with_recorded_reward"

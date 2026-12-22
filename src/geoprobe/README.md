@@ -99,10 +99,17 @@ uv run python scripts/check_oracle.py \
 ```
 
 If an infrastructure failure required a separate recovery job, add `--recovery-job jobs/RECOVERY_JOB`. The audit retains the failed attempt, rejects duplicate scored attempts, and requires complete coverage across the original and recovery jobs. It does not replace genuine scored failures with later successes.
+An exceptional trial that already has a recorded reward requires explicit disposition. The audit reports it as a failure even if a recovery produced a successful result.
 
 For each completed trial, the audit first matches its recorded Harbor task name to the sample ID in the private verifier's native metrics. It then reconstructs the expected Harbor reward from those metrics. It requires identical reward keys and matching numerical values (relative tolerance `1e-9`, absolute tolerance `1e-12`), reports discrepancies as audit failures, and excludes inconsistent rewards from the aggregate.
 
 The pinned Harbor baseline requires the explicit `uv-script` metric in `run_geoprobe.yaml`. Running with only `-p` uses Harbor's default averages; those raw sufficient-statistic averages are not GeoProbe scores.
+
+For any standalone Harbor evaluation, audit the complete trial records before using the aggregate as benchmark evidence. The reward-only metric hook cannot see trial exceptions. The job audit reports exceptional or missing rewards individually, excludes them from the diagnostic aggregate, and exits nonzero until all attempts are scored and complete. Normal invalid predictions with a completed verifier result remain in the denominator.
+
+```bash
+uv run python -m geoprobe.metric --job-dir jobs/JOB_NAME --output job-audit.json
+```
 
 ## Usage: Create Task Directories
 
@@ -152,6 +159,7 @@ python scripts/run_w1_native_case.py \
   --benchmark vlm_motion_fixed --sample-id vlm_motion_fixed__pair0000 \
   --data-root /path/to/frozen/data \
   --executor openai-compatible --model EXACT_NATIVE_MODEL_ID \
+  --repl-sandbox required \
   --max-agent-iterations 12 --max-total-tokens 120000 \
   --max-agent-attempts 1 --llm-num-retries 0 \
   --output /path/to/original-result.json
@@ -162,11 +170,12 @@ Harbor side, using the same endpoint, native model ID, and upstream `LLM_*` sett
 ```bash
 uv run --extra evaluation harbor run -c run_geoprobe.yaml \
   -a geoprobe.agent:GeoProbeNativeAgent -m EXACT_NATIVE_MODEL_ID \
+  --allow-agent-host APPROVED_MODEL_HOST \
   --ae "LLM_API_KEY=$LLM_API_KEY" --ae "LLM_BASE_URL=$LLM_BASE_URL" \
   --ae "LLM_TEMPERATURE=$LLM_TEMPERATURE" --ae "LLM_MAX_TOKENS=$LLM_MAX_TOKENS"
 ```
 
-Record the actual configuration and secret-free native traces. Original-side scores must use the same per-field valid denominators and coverage reporting as `metric.py`. These are reproduction entry points, not an approved parity plan or a claim that the API model has been tested.
+Use only the approved model endpoint hostname (without scheme, port or path) for `APPROVED_MODEL_HOST`. Generated tasks restrict agent-phase network access by default and keep the separate verifier offline. Record the actual configuration and secret-free native traces. Original-side scores must use the same per-field valid denominators and coverage reporting as `metric.py`. These are reproduction entry points, not an approved parity plan or a claim that the API model has been tested.
 
 ### Run and summarize paired native trials
 
@@ -178,7 +187,7 @@ uv run --locked --extra evaluation python scripts/run_native_parity.py run \
   --output /path/to/private/paired-runs --model APPROVED_MODEL_ID --pause-at APPROVED_USD
 ```
 
-The command previews the frozen task IDs and settings. Add `--execute` to run the selected stage. Check the paired sanity results before running `round-1` with `datasets/geoprobe-parity`. Inspect both sides of that round before starting `round-2` and `round-3` separately. Each stage records its model, settings, tasks and attempts, and refuses to overwrite a prior stage. A halt preserves the attempt folder for diagnosis. The optional `--docker-network` shares an existing local Docker network between both runners.
+The command previews the frozen task IDs and settings. Add `--execute` to run the selected stage. Check the paired sanity results before running `round-1` with `datasets/geoprobe-parity`. Inspect both sides of that round before starting `round-2` and `round-3` separately. Each stage records its model, settings, tasks and attempts, and refuses to overwrite a prior stage. A halt preserves the attempt folder for diagnosis. Paid stages require upstream's `required` REPL sandbox and a successful Docker bubblewrap preflight, with both sides recording effective isolation. Provider-reported usage, cost and all transport accounting are required; estimated or unavailable usage stops the cohort. The optional `--docker-network` shares an existing local Docker network between both runners.
 
 ```bash
 uv run --locked --extra evaluation python scripts/run_native_parity.py summarize \
@@ -187,7 +196,7 @@ uv run --locked --extra evaluation python scripts/run_native_parity.py summarize
 
 The summary requires all three real-model rounds. For each protocol it reports the native primary metric and submission coverage, the scores and denominators per run, mean ± sample SEM, and whether the ranges overlap. Missing scores stay null. The spending threshold uses estimated API usage accrued after each completed episode, so the provider's spending limit still applies.
 
-To exercise both runners with zero paid calls, use `--stage sanity --fixture --execute` and a fresh output directory. The isolated fixture asks for observation, validates the image hashes, and returns a reference submission. On 2026-12-17 all [five paired fixture tasks](validation/offline-native-pairs.json) matched in the original Docker runner and the full Harbor job with its separate verifier. The fixture also works with an existing internal network via `--docker-network`, or a temporary internal network via `--docker-subnet` when the default address pools are full.
+To exercise both runners with zero paid calls, use `--stage sanity --fixture --execute` and a fresh output directory. The isolated fixture asks for observation, validates the image hashes, and returns a reference submission. On 2026-12-17 all [five paired fixture tasks](validation/offline-native-pairs.json) matched in the original Docker runner and the full Harbor job with its separate verifier, before the phase-allowlist change. For this offline fixture only, the driver uses a task copy with the same source artifacts and an internal Docker network rather than Harbor's dynamic network policies; the separate verifier retains its `network_mode: none` Compose setting. On 2026-12-21 a [single-case paired smoke check](validation/offline-isolated-smoke.json) confirmed identical reward keys and values using this arrangement. The fixture accepts an existing internal network via `--docker-network`, or a temporary internal network via `--docker-subnet` when the default address pools are full.
 
 ## Notes & Caveats
 
@@ -196,16 +205,17 @@ To exercise both runners with zero paid calls, use `--stage sanity --fixture --e
 - **Failure classification:** native code-turn/token exhaustion and execution-stage failures produce an invalid/missing answer with zero submission coverage, without inventing a numeric error. Runtime setup and model-transport failures remain infrastructure exceptions. Their original reports are retained for any recovery; genuine scored failures must not be retried for a better answer.
 - **Licensing:** code is MIT, with upstream notices retained. The pinned dataset card explicitly says the code license does not automatically license the project-authored GeoProbe assets. The adapter downloads assets on demand for local use; asset redistribution/public dataset upload remains pending explicit upstream terms.
 - **Prompt treatments:** the standard file-output instruction wraps the original question. The custom native agent uses the original W1 question formatting, primitive cards, and author loop instead of the generic Harbor file-agent prompt. Any standard-agent comparison needs a symmetric original-side condition.
-- **Environment:** no upstream scoring or task bug has been patched. The post-submission deferral is the only native-loop hook. The original `repl-sandbox=auto` policy is retained; Docker may prohibit bubblewrap, in which case upstream uses its existing Python audit boundary. Record this on both sides of parity.
+- **Environment:** no upstream scoring or task bug has been patched. The post-submission deferral is the only native-loop hook. Live paired runs require the upstream `repl-sandbox=required` option because the original session uses the private reference catalog. The offline fixture and probe may use the upstream `auto` option inside an internal network. If Docker prohibits bubblewrap, live runs must wait for a compatible backend or an agreed isolated original scoring arrangement. The outer process watchdogs provide startup and log-transfer headroom above the shared upstream 900-second episode budget; any wrapper-level timeout is retained as an exceptional attempt.
+- **Backend compatibility:** the canonical tasks require Harbor phase-network enforcement. The local Docker Desktop kernel tested on 2026-12-21 lacks `CONFIG_NFT_FIB_INET`; Harbor rejected the allowlist during environment setup, and upstream's bubblewrap namespace probe also failed. A backend that supports both is required for the current live plan. The offline fixture uses the explicit internal-network path described above.
 - **Validation scope:** reference answers establish annotation-to-scorer consistency. Docker oracle checks establish task packaging, artifact transfer, and scoring. The offline fake provider checks two-turn image delivery. None establishes model-level parity or a published benchmark result.
 
 ### Local validation, 2026-11-23
 
 The sanitized [oracle summary](validation/oracle-summary.json) and [169-attempt ledger](validation/oracle-attempts.json) record the 168 scored tasks and one retained infrastructure failure. The ledger includes hashes of original result/metric/reward files; complete job folders are retained locally pending artifact-upload coordination. These files contain neither source images nor reference answers. They are oracle evidence, not parity results.
 
-On 2026-12-18, the stricter task-identity and reward-consistency audit was run against these same retained Docker job records. All 168 scored tasks matched their expected sample IDs and native-derived and Harbor reward keys/values, and the aggregate was unchanged. The oracle summary includes the consistency counts and tolerances.
+On 2026-12-18 and again on 2026-12-21, the stricter task-identity, reward-consistency and recovery audit was run against these same retained Docker job records. All 168 scored tasks matched their expected sample IDs and native-derived and Harbor reward keys/values, and the aggregate was unchanged. No exceptional attempt with a recorded reward was discarded. The oracle summary includes the consistency counts and tolerances.
 
-A re-audit on 2026-11-24 is available as a [rendered CLI output image](validation/oracle-cli-output.png), with the [actual captured transcript](validation/oracle-cli-output.txt) and [command/hash provenance](validation/oracle-cli-output-provenance.json). This is a text rendering of a successful audit command, not a native terminal-window screenshot or a new Docker/model run. Maintainer acceptance of this alternative visual evidence is pending.
+The 2026-12-21 re-audit is available as a [rendered CLI output image](validation/oracle-cli-output.png), with the [actual captured transcript](validation/oracle-cli-output.txt) and [command/hash provenance](validation/oracle-cli-output-provenance.json). This is a text rendering of a successful audit command, not a native terminal-window screenshot or a new Docker/model run. Maintainer acceptance of this alternative visual evidence is pending.
 
 - All 168 distinct tasks completed Harbor/Docker oracle replay at their native primary-metric optimum; no missing cases or scoring failures. One Docker-daemon outage was recovered in a separate, identical oracle task, with the original failed attempt retained.
 - Thirteen local tests passed, including all 168 reference answers, malformed submissions, sparse metric denominators, source-file checksums, isolation, deterministic generation, and native failure classification.

@@ -1,8 +1,8 @@
 GeoProbe oracle audit: CLI output record
-Captured: 2026-11-24T20:14:54-08:00
+Captured: 2026-12-21T17:39:54-08:00
 Working directory: src/geoprobe
 
-$ uv run python scripts/check_oracle.py --job-dir ../../../../work/jobs/geoprobe-oracle-168-offline-verifier --recovery-job ../../../../work/jobs/geoprobe-oracle-daemon-recovery --data-root ../../../../work/geoprobe-data --output ../../../../work/geoprobe-oracle-visual-audit.json
-{"expected_tasks": 168, "completed_tasks": 168, "failures": [], "missing_samples": []}
+$ uv run --frozen --extra evaluation --extra test python scripts/check_oracle.py --job-dir ../../../../work/jobs/geoprobe-oracle-168-offline-verifier --recovery-job ../../../../work/jobs/geoprobe-oracle-daemon-recovery --data-root ../../../../work/geoprobe-data --output ../../../../work/geoprobe-oracle-visual-audit-20261222.json
+{"expected_tasks": 168, "completed_tasks": 168, "failures": [], "missing_samples": [], "task_identity": {"checked_tasks": 168, "matching_tasks": 168, "mismatched_tasks": 0}, "reward_consistency": {"checked_tasks": 168, "matching_tasks": 168, "mismatched_tasks": 0, "relative_tolerance": 1e-09, "absolute_tolerance": 1e-12}}
 
 [process exit code: 0]

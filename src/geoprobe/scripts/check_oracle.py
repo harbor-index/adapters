@@ -55,8 +55,13 @@ def main() -> int:
         trial = json.loads(file.read_text())
         assert (trial.get("agent_info") or {}).get("name") == "oracle", "Only oracle jobs belong in this audit"
         if trial.get("exception_info"):
-            infrastructure.append({"trial": file.parent.name, "job": str(file.parent.parent.resolve()),
-                                   "reason": trial["exception_info"]["exception_type"]})
+            exception = {"trial": file.parent.name, "job": str(file.parent.parent.resolve()),
+                         "reason": trial["exception_info"]["exception_type"]}
+            if (trial.get("verifier_result") or {}).get("rewards") is not None:
+                failures.append({**exception, "exception_type": exception["reason"],
+                                 "reason": "exception_with_recorded_reward", "task_name": trial.get("task_name")})
+            else:
+                infrastructure.append(exception)
             continue
         native = json.loads((file.parent / "verifier/native-metrics.json").read_text())
         sample = native.get("sample_id")

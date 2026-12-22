@@ -269,6 +269,6 @@
     "geoprobe-oracle-168-offline-verifier",
     "geoprobe-oracle-daemon-recovery"
   ],
-  "evidence_note": "Sanitized audit of local completed Harbor/Docker jobs. Original full jobs retained locally. This is annotation replay, not model parity. Per-attempt hashes identify the original result and verifier files; no RGB assets or reference answers are redistributed. On 2026-12-18 the reward-consistency check was rerun on the retained job records; no new Docker trials or model calls were performed. The same 168 trials also passed the task-name to native sample-ID consistency check.",
+  "evidence_note": "Sanitized audit of local completed Harbor/Docker jobs. Original full jobs retained locally. This is annotation replay, not model parity. Per-attempt hashes identify the original result and verifier files; no RGB assets or reference answers are redistributed. On 2026-12-18 the reward-consistency check was rerun on the retained job records; no new Docker trials or model calls were performed. The same 168 trials also passed the task-name to native sample-ID consistency check. Re-audited on 2026-12-21 (local time): no exceptional attempt with a recorded reward was present; the 168 matching scores and aggregate remain unchanged.",
   "adapter_contract_base": "543861e1ad298c5d94f2480e9cbad74587041864"
 }

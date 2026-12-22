@@ -6,10 +6,12 @@ import json
 import math
 import os
 from pathlib import Path
+import shutil
 import statistics
 import subprocess
 import sys
 import time
+import tomllib
 from urllib.parse import urlsplit
 from uuid import uuid4
 
@@ -103,6 +105,7 @@ def original_episode(image, case, data, folder, network, env):
              "--benchmark", case["benchmark"], "--sample-id", case["sample_id"],
              "--data-root", "/geoprobe-input", "--executor", "openai-compatible",
              "--model", env["LLM_MODEL"], "--max-agent-iterations", "12",
+             "--repl-sandbox", "auto" if env["LLM_MODEL"] == FIXTURE_MODEL else "required",
              "--max-total-tokens", "120000", "--max-agent-attempts", "1",
              "--llm-num-retries", "0", "--output", "/logs/agent/native/runtime-report.json",
              "--agent-trace-root", "/logs/agent/native/episode"]
@@ -124,6 +127,19 @@ def original_episode(image, case, data, folder, network, env):
 
 
 def harbor_episode(task, folder, network, env):
+    fixture = env["LLM_MODEL"] == FIXTURE_MODEL
+    if fixture:
+        # An internal Docker network enforces isolation for the zero-cost fixture
+        # even on engines that cannot implement Harbor's dynamic nftables policy.
+        # The separate verifier already uses network_mode: none in its Compose file.
+        if not network or command(["docker", "network", "inspect", "--format", "{{.Internal}}", network]) != "true":
+            raise ValueError("The offline fixture requires an internal Docker network")
+        fixture_task = folder / "fixture-task"
+        shutil.copytree(task, fixture_task)
+        task = fixture_task
+        config_path = task / "task.toml"
+        config_path.write_text(config_path.read_text().replace('network_mode = "allowlist"\nallowed_hosts = []\n', '')
+                               .replace('network_mode = "no-network"\n', ''))
     config = {
         "job_name": "trial", "jobs_dir": str(folder), "tasks": [{"path": str(task)}],
         "agents": [{"import_path": "geoprobe.agent:GeoProbeNativeAgent", "model_name": env["LLM_MODEL"],
@@ -131,6 +147,8 @@ def harbor_episode(task, folder, network, env):
         "environment": {"type": "docker", "delete": True},
         "orchestrator": {"type": "local", "n_concurrent_trials": 1},
     }
+    if not fixture:
+        config["agents"][0]["extra_allowed_hosts"] = [urlsplit(env["LLM_BASE_URL"]).hostname]
     if network:
         compose = folder / "network.yaml"
         compose.write_text(f"networks:\n  default:\n    external: true\n    name: {network}\n")
@@ -154,10 +172,18 @@ def cost(report, fixture):
         return 0.0
     usage = report.get("llm_usage", {})
     amount = usage.get("accumulated_cost")
-    if not (usage.get("all_transport_usage_known") and usage.get("cost_available")
-            and isinstance(amount, (int, float)) and math.isfinite(amount) and amount >= 0):
+    if not (usage.get("provider_usage_available") is True
+            and usage.get("all_transport_usage_known") is True and usage.get("cost_available") is True
+            and type(amount) in (int, float) and math.isfinite(amount) and amount >= 0):
         raise RuntimeError("Usage or cost is unavailable")
     return amount
+
+
+def require_live_sandbox(image):
+    """Probe the pinned upstream's required bubblewrap backend before any paid episode."""
+    subprocess.run(["docker", "run", "--rm", "--network", "none", image,
+                    "bwrap", "--ro-bind", "/", "/", "--unshare-net", "--", "/bin/true"],
+                   check=True, timeout=30, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
 def task_index(root, cases):
@@ -167,6 +193,10 @@ def task_index(root, cases):
         sample = meta["sample_id"]
         if sample in tasks or meta.get("dataset_commit") != DATASET_COMMIT or meta.get("arena_commit") != ARENA_COMMIT:
             raise ValueError(f"Duplicated task or incorrect source revision in {source}")
+        config = tomllib.loads((source.parent / "task.toml").read_text())
+        if (config["agent"].get("network_mode") != "allowlist" or config["agent"].get("allowed_hosts") != []
+                or config["verifier"].get("network_mode") != "no-network"):
+            raise ValueError(f"Regenerate {source.parent} with the restricted phase network policies")
         tasks[sample] = source.parent
     if set(tasks) != {case["sample_id"] for case in cases}:
         raise ValueError("Generated task directory must exactly match the chosen split")
@@ -185,6 +215,7 @@ def run(args):
     manifest = {"stage": args.stage, "model": model, "fixture": args.fixture, "arena_commit": ARENA_COMMIT,
                 "dataset_commit": DATASET_COMMIT, "harbor_commit": HARBOR_COMMIT,
                 "task_ids": [case["sample_id"] for case in cases], "settings": SETTINGS,
+                "repl_sandbox": "auto" if args.fixture else "required",
                 "primary_metrics": sorted({f"{c['benchmark']}__{c['primary_metric']}" for c in cases}),
                 "docker_network": args.docker_network, "docker_subnet": args.docker_subnet}
     if not args.execute:
@@ -230,6 +261,8 @@ def run(args):
                                 "git", "-C", "/opt/arena", "rev-parse", "HEAD"])
             if revision != ARENA_COMMIT:
                 raise ValueError("Unexpected native runtime source revision")
+            if not args.fixture:
+                require_live_sandbox(image)
             for side in SIDES:
                 if not args.fixture and total_cost >= args.pause_at:
                     raise RuntimeError("Measured spend reached the pause threshold")
@@ -241,6 +274,9 @@ def run(args):
                     with fixture_provider(network if args.fixture else None, image, task, folder):
                         report, rewards = (original_episode(image, case, args.data, folder, network, env)
                                            if side == "original" else harbor_episode(task, folder, network, env))
+                    usage = report.get("llm_usage", {})
+                    attempt["usage"] = {key: usage.get(key) for key in (
+                        "usage_mode", "provider_usage_available", "all_transport_usage_known", "cost_available")}
                     amount = cost(report, args.fixture)
                     total_cost += amount
                     events = report.get("event_log_paths") or {}
@@ -249,6 +285,9 @@ def run(args):
                                        "sandbox_backend", "network_isolated",
                                        "author_sandbox_backend", "author_network_isolated",
                                    )})
+                    if not args.fixture and not (events.get("network_isolated") is True
+                                                 and events.get("sandbox_backend") not in (None, "none")):
+                        raise RuntimeError("Live episode did not use the required sandbox")
                 except Exception as exc:
                     attempt.update(status="halted", error_type=type(exc).__name__)
                     save(folder / "attempt.json", attempt)

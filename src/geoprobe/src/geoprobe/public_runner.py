@@ -37,12 +37,18 @@ def main():
     parser.add_argument("--logs", type=Path, default=Path("/logs/agent/native"))
     parser.add_argument("--executor", choices=["openai-compatible", "codex-exec", "probe"], default="openai-compatible")
     parser.add_argument("--model")
+    parser.add_argument("--repl-sandbox", choices=["required", "auto"],
+                        help="Live models require OS isolation; auto is for the offline fixture/probe only")
     parser.add_argument("--solution", type=Path, help="Probe-only replay for transport checks; not model parity")
     args = parser.parse_args()
     if args.executor != "probe" and not args.model:
         parser.error("--model is required")
     if args.solution and args.executor != "probe":
         parser.error("--solution is only allowed with probe")
+    offline = args.executor == "probe" or args.model == "offline-contract-fixture"
+    sandbox = args.repl_sandbox or ("auto" if offline else "required")
+    if sandbox != "required" and not offline:
+        parser.error("Live native episodes require the OS REPL sandbox")
     root, workspace = args.arena_root.resolve(), args.workspace.resolve()
     os.environ["EMBODIED_ARENA_ROOT"] = str(root)
     sys.path[:0] = [str(root / "src"), str(root / "runtimes/pukun/scripts")]
@@ -59,6 +65,7 @@ def main():
                 "--benchmark", public["benchmark"], "--sample-id", public["sample_id"],
                 "--data-root", str(workspace / "data"), "--output", str(report),
                 "--agent-trace-root", str(args.logs / "episode"), "--executor", args.executor,
+                "--repl-sandbox", sandbox,
                 "--max-agent-iterations", "12", "--max-total-tokens", "120000",
                 "--max-agent-attempts", "1", "--llm-num-retries", "0"]
     if args.model:
