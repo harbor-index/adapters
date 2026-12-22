@@ -1,0 +1,22 @@
+# Reference config for the MaritimeBench dataset (1,888 tasks).
+# Generate tasks first: uv run maritimebench --output-dir datasets/maritimebench
+datasets:
+  - path: datasets/maritimebench
+
+# Default: oracle agent (expects 100% reward).
+agents:
+  - name: oracle
+
+# A standard agent. The agent has no network, so allow the model API:
+# agents:
+#   - name: claude-code
+#     model_name: anthropic/claude-haiku-5-5
+#     extra_allowed_hosts: [api.anthropic.com]
+
+environment:
+  type: docker
+  delete: true
+
+orchestrator:
+  type: local
+  n_concurrent_trials: 8

@@ -1,0 +1,34 @@
+[
+  {
+    "adapter_name": "maritimebench",
+    "adapter_builders": [
+      "Saiteja Utpala (saitejautpala@gmail.com)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "test",
+        "size": 1888,
+        "harness": "llm",
+        "supported_agents": null,
+        "adaptable": true,
+        "notes": "Hi-Dolphin/MaritimeBench on Hugging Face at revision 08839d787bb0a655806b4edb20f3f0e3ee52ebd5 (MaritimeBench.jsonl, one test split). Evaluated with OpenCompass (open-compass/opencompass@88cc770542f9074c91aa8bc6b8cac91a3fcbd124, configs/datasets/maritimebench): zero-shot generation with one fixed in-prompt example, answer parsed by parse_bracketed_answer, accuracy."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "test",
+        "adapted_benchmark_size": 1888,
+        "parity_benchmark_size": 500,
+        "parity_sampling_rate": 0.265,
+        "registry_benchmark_size": 1888,
+        "added_agents": [
+          "maritimebench-llm"
+        ],
+        "parity_matching_agents": [],
+        "parity_unmatching_agents": [],
+        "parity_costs": null,
+        "notes": "PENDING"
+      }
+    ]
+  }
+]
