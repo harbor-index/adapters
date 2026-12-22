@@ -1,0 +1,33 @@
+# Parity run of the matched agent (src/trialagentbench/parity_agent.py): TrialAgentBench's own
+# TrialEval loop in each task container. One job is one run, with its own run number. From the
+# adapters repository root, write the tasks and the participant slices the agent uploads:
+#
+#   uv run --project src/trialagentbench trialagentbench --split parity \
+#     --output-dir datasets/trialagentbench-parity --participant-dir parity-participant
+#
+# then, with TRIALAGENTBENCH_PROVIDER_BASE_URL, _API_KEY and _MODEL (the model identifier sent
+# on the wire) and TRIALAGENTBENCH_PARITY_PARTICIPANT_DIR=parity-participant set:
+#
+#   PYTHONPATH=src/trialagentbench/src harbor run -c src/trialagentbench/trialagentbench-parity.yaml \
+#     --job-name parity-harbor-run-1 --ak repetition=1
+
+# One trial at a time, like upstream's runner with --workers 1: its limits are wall-clock.
+orchestrator:
+  type: local
+  n_concurrent_trials: 1
+  quiet: true
+environment:
+  type: docker
+agents:
+  - import_path: trialagentbench.parity_agent:TrialAgentBenchParityAgent
+    kwargs:
+      repetition: 1
+    # The host of TRIALAGENTBENCH_PROVIDER_BASE_URL. Harbor adds an endpoint's host by itself only
+    # for its built-in agents. Pending: it is written here with the agreed endpoint, and until
+    # then a run stops before its first model call and says so.
+    extra_allowed_hosts: []
+    # Upstream stops a task after 3,600 s (--item-watchdog-seconds); Harbor's limit sits above it.
+    override_timeout_sec: 7200
+    override_setup_timeout_sec: 900
+datasets:
+  - path: datasets/trialagentbench-parity
