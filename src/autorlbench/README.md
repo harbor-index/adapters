@@ -46,7 +46,8 @@ public.
 - **No network for the agent.** The agent phase has `network_mode = "no-network"`, as in the original.
 - **Judge failures are not scores.** When the judge cannot be reached or returns invalid output, no
   reward is written and Harbor reports a verifier error.
-- **Oracle.** `solution/solve.sh` submits the original's reference diagnosis, `oracle.md`.
+- **Oracle.** `solution/solve.sh` submits the original's reference diagnosis, `oracle.md`. All 30 tasks
+  reach reward 1.0 with the default judge (Harbor 0.27.0).
 
 ## Generated Task Structure
 
