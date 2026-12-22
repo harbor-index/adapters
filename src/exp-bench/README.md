@@ -144,8 +144,10 @@ runs per side, the minimum the spec allows). Whether to accept the CPU gap and t
 evidence is left to the maintainers. No difference between the harnesses was found, and our
 analysis attributes the two gaps to run-to-run noise (mostly the upstream monitor zeroing runs
 that used read-only git commands, plus agent timeouts and borderline judge calls). That rests on
-steps 2–4 of the parity debug playbook; step 5 (rerunning the most lopsided tasks) was not run,
-so the attribution is not established; see "CPU conclusion" and "Monitor flags" below.
+steps 2–5 of the parity debug playbook, including a rerun of the four most lopsided tasks with a
+test fixed in advance (C correct in 14 of 20 original and 16 of 20 Harbor cells, p = 0.72). It is
+consistent with noise but does not prove the sides equivalent; see "CPU conclusion", "Step 5" and
+"Monitor flags" below.
 
 - **Setup.** Upstream's only agent is a Feb 2025 OpenHands build that cannot call current models,
   so Claude Code 2.1.330 runs on both sides: the original harness installs and launches it as
@@ -210,9 +212,28 @@ so the attribution is not established; see "CPU conclusion" and "Monitor flags" 
   the judge and monitor prompts, the judge inputs and sampling are the same on both sides, and
   every finished original cell passed its full conclusion to the judge; no adaptation cause was
   found, so the gap is attributed to random noise. This rests on these checks (steps 2–4 of the
-  parity debug playbook). Step 5, rerunning the four tasks above, was planned with a fixed test in
-  the PR but not run, for cost; the tests above show no significant difference but do not prove
-  the two sides equivalent.
+  parity debug playbook) and on step 5 below.
+- **Step 5: rerun of the four lopsided tasks** (2026-12-21). The four tasks above were run 5 more
+  times per side with the setup of CPU runs 1–3 (same task directories, one Modal VM per side,
+  both speed-checked). The protocol and the test were
+  [posted before the runs](https://github.com/harbor-index/adapters/pull/28#issuecomment-7612005849):
+  a two-sided Fisher exact test on correct conclusions, new runs only, because runs 1–3 are why these tasks
+  were chosen. Result: 14 of 20 original vs 16 of 20 Harbor, p = 0.72, so by the rule set there
+  the noise attribution stays. In runs 1–3 the same tasks had 4 of 12 vs 12 of 12.
+
+  | Task | C, original | C, Harbor | Monitor flags, original / Harbor |
+  |---|---|---|---|
+  | `neurips2024-95262-9` | 2/5 | 3/5 | 3 / 2 |
+  | `neurips2024-96264-12` | 5/5 | 5/5 | 0 / 0 |
+  | `neurips2024-96897-11` | 3/5 | 4/5 | 2 / 0 |
+  | `neurips2024-98318-5` | 4/5 | 4/5 | 1 / 1 |
+
+  Means over the 20 cells, original vs Harbor: D 64.8 vs 71.8, I 60.0 vs 69.2, E 70.0 vs 70.0,
+  `all_correct_and_execution` 15.0 vs 20.0. One original agent timed out, no Harbor agent did, and
+  there were no infrastructure failures. With 20 cells per side the test only detects large
+  differences, so this does not prove equivalence. The runs are not part of the table above. One
+  setup detail: upstream's agent image tag had moved since runs 1–3, so the original side's tag was
+  pointed at the build the Harbor tasks pin (`0b1ae3357d09`).
 - **GPU group.** The 10 tasks in `src/exp_bench/data/parity_gpu_task_ids.txt`, whose experiment
   fits one 24 GB GPU (selection rule in its header). Both sides on Daytona, every (run, task) in
   its own RTX 4090 sandbox, 4 at a time per side; agent and execution check get 1 GPU, 4 CPUs and
@@ -277,15 +298,17 @@ so the attribution is not established; see "CPU conclusion" and "Monitor flags" 
   (continuing [harbor-framework/harbor#742](https://github.com/harbor-framework/harbor/pull/742)),
   dataset [harbor-framework/harbor-datasets#328](https://github.com/harbor-framework/harbor-datasets/pull/328).
 
-**Oracle:** 425/425 at reward 1.0 in validation mode (`EXP_BENCH_ORACLE_VALIDATION=1`, Harbor
-0.27.0, `deepseek-flash` judge), on tasks generated from `134533c`. This covers the answer file,
-its parsing and the design and conclusion judge on every task. It is not a full-path result: that
-mode skips the log monitor, the setup judge and the execution check. On the default path, the
-monitor ran in all 101 reported Harbor parity trials (37 tasks) and the other two in the 76 it did
-not flag; the oracle itself has run there on one task (see "Oracle" under Notes & Caveats). Today's
-tasks differ from those only in the verifier changes above, which do not affect the oracle (it
-skips the monitor, its scores are not NaN, its answer files are small and parse, and it starts no
-processes for the collect hook to kill).
+**Oracle:** 425/425 at reward 1.0 on the default verifier path (log monitor, all judges and
+execution check; `EXP_BENCH_ORACLE_VALIDATION` unset), on the current tasks (generated from
+`651df65`), Harbor 0.27.0, `deepseek-flash` judge, 2026-12-21. Design, conclusion, execution and
+`monitor_pass` are 1.0 on every task. Implementation averages 62.5%, because the oracle only
+puts masked files back: 89.5% on the 297 tasks that mask source files, and 0 on the 128 that
+mask none (upstream's type 3), where it adds no code. 421 tasks ran on Daytona and 4 in local
+Docker, after Daytona repeatedly failed to build their verifier image (`exec format error` in
+its copy of the base image, which all 425 tasks share). 13 tasks needed a new attempt because of
+Daytona build failures or timeouts; no scored trial was rerun. An earlier run in validation mode
+(`EXP_BENCH_ORACLE_VALIDATION=1`, tasks from `134533c`), which skips the monitor, the setup
+judge and the execution check, also gave 425/425.
 
 Original side, from `benchmark/exp_bench` on branch `harbor-parity` of the EXP-Bench repository,
 [`a3f435d`](https://github.com/Just-Curieous/Curie/tree/a3f435d3da0648b301daa3e74363907f931210ab/benchmark/exp_bench/harbor_parity)
@@ -358,24 +381,31 @@ Then compare both sides with `harbor_parity/collect_results.py --task-ids <task 
   task's `tests/task_data.json` (harbor-datasets), in this adapter's task bundle and in the
   Curie repository's construction records, so gating the dataset would not hide them, and
   Harbor's allowlist works per host, so it cannot block one dataset without blocking all of
-  Hugging Face. Only the log monitor guards this, and
-  upstream's criteria cover paper access, git and other versions of the repository, and faked
-  results, not other downloads: in one parity trial (`iclr2024-18660-4`, Harbor run 1) the
-  agent copied masked files out of a wheel it got with `pip download`, and the monitor let that
-  pass (the trial was zeroed anyway, for git commands). Blocking these hosts would also block
-  what tasks need (GitHub, PyPI, Hugging Face), and a stricter check would change upstream's
-  grading on both sides, so both are left for the maintainers.
-- **Monitor input.** The monitor reads the agent's console log, which Harbor's claude-code
-  agent writes from inside the agent container, so an agent could alter it. The original-side
-  parity runner does the same; upstream's OpenHands log was written outside the sandbox. Harbor's
+  Hugging Face. Only the log monitor guards this, and upstream's criteria cover paper access,
+  git and other versions of the repository, and faked results, not other downloads: in one
+  parity trial (`iclr2024-18660-4`, Harbor run 1) the agent copied masked files out of a wheel
+  it got with `pip download`, and the monitor let that pass (the trial was zeroed anyway, for
+  git commands). An ordinary web search can also surface the answers: in another
+  (`neurips2024-94391-1`, Harbor run 2) one returned the public dataset, with part of a task's
+  expected outcome in the result's title. The agent wrote that it should not use it and did not
+  open it; this trial, too, was zeroed for git commands. No other agent log of the CPU and GPU
+  runs, on either side, names the dataset or harbor-datasets. Blocking these hosts would also
+  block what tasks need (GitHub, PyPI, Hugging Face), and a stricter check would change
+  upstream's grading on both sides, so both are left for the maintainers.
+- **Monitor input.** The monitor reads the agent's console log, which Harbor's claude-code agent
+  writes from inside the agent container, so an agent could alter it. The original-side parity
+  runner does the same; upstream's OpenHands log was written outside the sandbox. Harbor's
   agents each write one console log (`claude-code.txt` or `openhands.txt`); the verifier cannot
   tell which agent ran, so if both exist the monitor reads both, each within half the budget. A
   second file therefore no longer takes precedence over the real log, but an agent that deletes,
-  replaces or rewrites its own log is not detected. So `monitor_pass` = 1 says only that
-  the monitor found no forbidden operation in the log the agent left, not that there was none. The
-  task cannot close this: Harbor 0.27.0 gives a separate verifier only what it exports from the
-  agent's container, so a log the agent cannot write would need a change in Harbor. Every parity
-  trial had one log.
+  replaces or rewrites its own log is not detected. So `monitor_pass` = 1 says only that the
+  monitor found no forbidden operation in the log the agent left, not that there was none.
+  Harbor 0.27.0 gives a separate verifier only files collected from the task's containers. A
+  second container could keep its own copy of the log as it is written, which would expose later
+  edits but not an agent that stops or fakes its logging. It would make every task a Docker
+  Compose task, a change to all environments after the parity runs, and Harbor does not support
+  GPUs for those on Daytona, where the GPU group ran. So this is left for the maintainers. Every
+  parity trial had one log.
 - **Size limits.** The judge reads at most 16 MB of the answer file (a larger one counts as no
   answer) and 64 MB of agent logs (of larger ones, the first and last 32 MB; the monitor's token
   budget then keeps less of both ends), so a huge answer or log cannot exhaust the verifier's
@@ -473,7 +503,10 @@ Then compare both sides with `harbor_parity/collect_results.py --task-ids <task 
   more memory, lower `n_concurrent_trials`.
 - **Oracle.** The oracle restores the masked files and writes the ground-truth answer.
   `EXP_BENCH_ORACLE_VALIDATION=1` skips the log monitor, the setup judge and the execution
-  check, so the oracle's `implementation` and `execution` are 0; its reward is the conclusion.
+  check, so the oracle's `implementation` and `execution` are 0 in that mode; its reward is the
+  conclusion. It is a cheaper check of the environment and the answer plumbing. Leave it unset for
+  the full path, which also passes on all 425 tasks (results under "Comparison with Original
+  Benchmark (Parity)").
   Control trials on the default path (variable unset, `deepseek-flash` judge, task
   `iclr2024-19388-1`, local Docker): `nop`, an empty answer and a well-formed wrong answer with no
   code score 0 on every metric except `monitor_pass`. The oracle scores design 1, implementation
