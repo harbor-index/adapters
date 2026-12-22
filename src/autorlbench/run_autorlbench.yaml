@@ -1,0 +1,21 @@
+schema_version: 2
+jobs_dir: jobs
+n_samples: 1
+timeout_multiplier: 1.0
+n_concurrent_trials: 2
+quiet: false
+environment:
+  type: docker
+  delete: true
+# The verifier calls an LLM judge for every agent, the oracle included. It reads OPENAI_API_KEY,
+# OPENAI_BASE_URL and AUTORLBENCH_JUDGE_MODEL (default gpt-5.6-terra) from the environment.
+#
+# Default: the oracle, which submits the original reference diagnosis.
+agents:
+  - name: oracle
+# A standard agent:
+# agents:
+#   - name: codex
+#     model_name: openai/<model>
+datasets:
+  - path: datasets/autorlbench
