@@ -1,0 +1,26 @@
+{
+  "01-01-dexmate": {
+    "sha256": "be2f32d322a8fdb854ed0d4c5ad856162e6e2c4220c79664e08f7fc287903a9c",
+    "steps": 95
+  },
+  "01-01-franka-mobile": {
+    "sha256": "c907e6fe12e00bc6e50860c800fe394b352a6d620a68494bea9e7e69dc186b64",
+    "steps": 102
+  },
+  "05-07-dexmate": {
+    "sha256": "756d3a1aed5a4921e06e654da02bf72212ad112eac74ccf60fd8fcc85cc13ac0",
+    "steps": 178
+  },
+  "10-05-dexmate": {
+    "sha256": "716c7855d9c152724b419a1063234459b710324fe835d8d9da4f68e8022b5a08",
+    "steps": 498
+  },
+  "27-02-dexmate": {
+    "sha256": "34c842c1ecf517ff853cab7810f4aadd86541ee3944b425a01e46cf0f711dca8",
+    "steps": 203
+  },
+  "27-05-dexmate": {
+    "sha256": "705e723e9165e605866f0efd1cf323fcbfa4ed4b8756ea784c8fed82978b8f95",
+    "steps": 38
+  }
+}
