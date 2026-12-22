@@ -30,11 +30,14 @@ PARITY_GPU_FILE = PACKAGE_DIR / "data" / "parity_gpu_task_ids.txt"
 # types (Daytona) gives every GPU parity trial the same one.
 PARITY_GPU_TYPES = ["rtx-4090"]
 # Agent time limit in hours: upstream's default, and the limits the reported parity runs used on
-# both sides (CPU group 1 hour, GPU group 4 hours, since its agents train models; upstream's judge
-# script takes 0.25 to 8 hours).
+# both sides (CPU group 1 hour, GPU group 4 hours, since its agents train models). Upstream's
+# scripts grade runs with agent limits from 0.25 to 8 hours.
 DEFAULT_AGENT_TIMEOUT_HOURS = 0.5
 PARITY_CPU_AGENT_TIMEOUT_HOURS = 1.0
 PARITY_GPU_AGENT_TIMEOUT_HOURS = 4.0
+# Upstream's 1-hour execution check plus 30 minutes for the rest of the grading, which took under
+# 2 minutes in the slowest CPU parity trial (README, "Verifier time limit").
+VERIFIER_TIMEOUT_SEC = 5400.0
 
 
 def read_ids(path: Path) -> list[str]:
@@ -306,7 +309,7 @@ class ExpBenchAdapter:
             "repo": task["repo"],
             "commit": task["commit"],
             "agent_timeout_sec": f"{float(agent_timeout_sec):.1f}",
-            "verifier_timeout_sec": "5400.0",
+            "verifier_timeout_sec": f"{VERIFIER_TIMEOUT_SEC:.1f}",
             "cpus": str(self.cpus),
             "memory_mb": str(self.memory_mb),
             "storage_mb": str(self.storage_mb),

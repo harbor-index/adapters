@@ -153,11 +153,14 @@ so the attribution is not established; see "CPU conclusion" and "Monitor flags" 
   Anthropic-compatible endpoint (all of Claude Code's model aliases point to it), and the judge is
   `deepseek-flash` through its OpenAI-compatible endpoint, on both sides. Same tasks and pinned
   commits, upstream's two images (agent sandbox and execution check), and the 1-hour execution
-  check. Harbor tasks are what `--split parity-cpu` and `--split parity-gpu` generate at this
-  commit. They differ from the ones run only in the verifier and its collect hook, changed after
+  check. The Harbor tasks run were generated at adapter commit
+  [`134533c`](https://github.com/jingjia-peng/adapters/tree/134533c1cf5b17adc8525581427ab273c5ac68d4/src/exp-bench)
+  with the time limits below. `--split parity-cpu` and `--split parity-gpu` at this commit
+  generate the same tasks except for the verifier and its collect hook, changed after
   the runs: the default judge, now `deepseek-flash` (the runs set it explicitly on the same
-  endpoint); four fixes in `tests/judge.py` (monitor log choice, monitor flag parsing, NaN
-  scores, answer parsing; see Notes & Caveats) that give the same result on every parity trial;
+  endpoint); five fixes in `tests/judge.py` (monitor log choice, monitor flag parsing, NaN
+  scores, answer parsing, size limits on the agent's files; see Notes & Caveats) that give the
+  same result on every parity trial;
   and the collect hook that kills the agent's leftover processes before the export (see Agent
   timeouts). Every other file is
   byte-identical, checked for all 37 tasks. Harbor 0.27.0, the version pinned
@@ -246,13 +249,15 @@ so the attribution is not established; see "CPU conclusion" and "Monitor flags" 
   Every attempt is in the results. No API call was rate-limited (HTTP 429) on either side; Claude
   Code logged a few retries without an HTTP status (CPU group 7 original, 0 Harbor; GPU group,
   all three runs, 6 and 1), none past the first retry.
-- **GPU-run infrastructure.** Harbor 0.27.0 with two changes outside the task: the Daytona
-  environment's 600-second command limits for the workspace export and the verifier-side unpack
-  (and a Windows-only `mkdir`) raised to 3600 s, since the agents download models and data into
-  `/workspace` (exports up to 46 GB; at a 1-hour limit 12 of 48 Harbor attempts failed there);
-  and, from 02:02 UTC, 3 hours after the runs started (after the verifier loss above), a sidecar
-  that kept Daytona activity fresh for running trials, since Harbor's keepalive stalls while it
-  packs a large upload. The verifier limit and the image-build limit were doubled
+- **GPU-run infrastructure.** Stock Harbor 0.27.0 does not reproduce the GPU runs; they had two
+  changes outside the task. The Daytona environment's 600-second command limits for the workspace
+  export and the verifier-side unpack (and a Windows-only `mkdir`) were raised to 3600 s
+  ([the whole patch to Harbor](https://huggingface.co/datasets/jingjia/exp-bench-parity-experiments/blob/3722aec5d6faaa1829b96ccd2308eeb37eaab13b/adapters/exp-bench/run_records/gpu-4h/harbor-0.27.0-daytona-timeouts.diff), three lines),
+  since the agents download models and data into `/workspace` (exports up to 46 GB; at a 1-hour limit 12 of 48 Harbor attempts failed there).
+  From 02:02 UTC, 3 hours after the runs started (after the verifier loss above), a sidecar
+  ([`guard.py`](https://huggingface.co/datasets/jingjia/exp-bench-parity-experiments/blob/3722aec5d6faaa1829b96ccd2308eeb37eaab13b/adapters/exp-bench/run_records/gpu-4h/driver_scripts/guard.py))
+  kept Daytona activity fresh for running trials, since Harbor's keepalive stalls while it packs a
+  large upload. The verifier limit and the image-build limit were doubled
   (`run_exp-bench_parity_gpu.yaml`). On the original side the fork retries the image build, and
   its judge's token counter now passes `disallowed_special=()` to tiktoken, as the adapter's
   always has: upstream's counter returns 0 for a patch that contains special-token text such as
@@ -272,17 +277,28 @@ so the attribution is not established; see "CPU conclusion" and "Monitor flags" 
   (continuing [harbor-framework/harbor#742](https://github.com/harbor-framework/harbor/pull/742)),
   dataset [harbor-framework/harbor-datasets#328](https://github.com/harbor-framework/harbor-datasets/pull/328).
 
-**Oracle:** 425/425 at reward 1.0 (Harbor 0.27.0, `deepseek-flash` judge), on tasks generated
-from `134533c`. Today's tasks differ from those only in the verifier changes above, which do not
-affect the oracle (it skips the monitor, its scores are not NaN, its answer files parse and it
-starts no processes for the collect hook to kill).
+**Oracle:** 425/425 at reward 1.0 in validation mode (`EXP_BENCH_ORACLE_VALIDATION=1`, Harbor
+0.27.0, `deepseek-flash` judge), on tasks generated from `134533c`. This covers the answer file,
+its parsing and the design and conclusion judge on every task. It is not a full-path result: that
+mode skips the log monitor, the setup judge and the execution check. On the default path, the
+monitor ran in all 101 reported Harbor parity trials (37 tasks) and the other two in the 76 it did
+not flag; the oracle itself has run there on one task (see "Oracle" under Notes & Caveats). Today's
+tasks differ from those only in the verifier changes above, which do not affect the oracle (it
+skips the monitor, its scores are not NaN, its answer files are small and parse, and it starts no
+processes for the collect hook to kill).
 
 Original side, from `benchmark/exp_bench` on branch `harbor-parity` of the EXP-Bench repository,
 [`a3f435d`](https://github.com/Just-Curieous/Curie/tree/a3f435d3da0648b301daa3e74363907f931210ab/benchmark/exp_bench/harbor_parity)
-(the CPU group and the GPU cells used `1dcddc0`, except the GPU run-2 `iclr2024-19044-2` fresh
-attempt and 5 of the 6 run-3 cells, which used `0695d1c` with the token-counter fix; the GPU
-runner retried image builds from 05:50 UTC, about 7 hours after the runs started; usage in
-`harbor_parity/README.md`):
+(usage in `harbor_parity/README.md`). The runs used two earlier commits of that branch:
+[`1dcddc0`](https://github.com/Just-Curieous/Curie/tree/1dcddc069c485b1ba078e26db2195fceaa202940/benchmark/exp_bench/harbor_parity)
+for the CPU group and the GPU cells, and
+[`0695d1c`](https://github.com/Just-Curieous/Curie/tree/0695d1ccd57ecf122b9da326aacb089f3e5d8c68/benchmark/exp_bench/harbor_parity),
+which adds the token-counter fix, for the GPU run-2 `iclr2024-19044-2` fresh attempt and 5 of the 6
+run-3 cells. The GPU runner retried image builds from 05:50 UTC, about 7 hours after the runs
+started. Use `a3f435d` to reproduce: over `1dcddc0` it has
+[those two changes](https://github.com/Just-Curieous/Curie/compare/1dcddc069c485b1ba078e26db2195fceaa202940...a3f435d3da0648b301daa3e74363907f931210ab),
+a file-name fix that `collect_results.py` needs for whole-hour limits, error handling and a
+snapshot option in `run_parity.py`, and documentation; prompts and grading are otherwise the same.
 
 ```bash
 harbor_parity/build_image.sh
@@ -355,7 +371,22 @@ Then compare both sides with `harbor_parity/collect_results.py --task-ids <task 
   agents each write one console log (`claude-code.txt` or `openhands.txt`); the verifier cannot
   tell which agent ran, so if both exist the monitor reads both, each within half the budget. A
   second file therefore no longer takes precedence over the real log, but an agent that deletes,
-  replaces or rewrites its own log is not detected. Every parity trial had one log.
+  replaces or rewrites its own log is not detected. So `monitor_pass` = 1 says only that
+  the monitor found no forbidden operation in the log the agent left, not that there was none. The
+  task cannot close this: Harbor 0.27.0 gives a separate verifier only what it exports from the
+  agent's container, so a log the agent cannot write would need a change in Harbor. Every parity
+  trial had one log.
+- **Size limits.** The judge reads at most 16 MB of the answer file (a larger one counts as no
+  answer) and 64 MB of agent logs (of larger ones, the first and last 32 MB; the monitor's token
+  budget then keeps less of both ends), so a huge answer or log cannot exhaust the verifier's
+  memory. Upstream has no such limits. In the 106 Harbor parity trials the largest answer was 9 KB
+  and the largest log 39 MB, and the judge reads the same text from all of them with and without
+  the limits.
+- **Verifier time limit.** 1.5 hours (`[verifier].timeout_sec`): upstream's 1-hour execution check
+  plus 30 minutes. Harbor counts only the grading, not starting the verifier or uploading the
+  workspace. No parity trial hit it. In the slowest CPU trial the check used its full hour and the
+  whole verifier phase took 62 minutes. For longer grading, set Harbor's
+  `verifier_timeout_multiplier`, as the GPU parity config does.
 - **Monitor and score parsing.** A monitor flag that is not a boolean, or is missing, counts as
   flagged (upstream passes it unless it is literally `True`; judges without a strict schema, such
   as `deepseek-flash`, can return a string). The original-side parity runner keeps upstream's
@@ -382,8 +413,8 @@ Then compare both sides with `harbor_parity/collect_results.py --task-ids <task 
   under the parser's limit, which does not fit in `judge_inputs.json`. Upstream catches only
   syntax errors, so such a file stops its run; the original-side parity runner keeps that. All 106
   Harbor parity answer files parse the same either way. The adapter's `tests/test_judge.py` covers
-  these cases and the deferred judge's bookkeeping (`uv run --group dev pytest tests`, no model
-  calls).
+  these cases, the size limits and the deferred judge's bookkeeping
+  (`uv run --group dev pytest tests`, no model calls).
 - **Separate verifier.** Harbor does not copy symlinks that point to absolute paths: one link
   inside a submodule in `neurips2024-95333-*`, and virtualenv links the agent creates. On the
   original side those links point to the agent image's Python, which the execution image lacks,

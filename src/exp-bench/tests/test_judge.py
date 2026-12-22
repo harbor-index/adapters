@@ -1,4 +1,5 @@
-"""Regression tests for the verifier's answer parsing and the deferred judge's bookkeeping.
+"""Regression tests for the verifier's file reading and answer parsing, and the deferred
+judge's bookkeeping.
 
 No test calls a judge model: requests go to an httpx mock transport, and the deferred-judge
 tests replace ``grade()`` with a stub. Run from src/exp-bench:
@@ -135,6 +136,63 @@ def test_accepted_answers_can_be_sent_to_the_judge(judge):
                                       {"conclusion_score": judge.ERR})
         assert reply == {"conclusion_score": "correct"}
     assert len(bodies) == len(ACCEPTED)
+
+
+# --------------------------------------------------------------------------- bounded reads
+
+
+@pytest.fixture
+def small_limits(judge, tmp_path, monkeypatch):
+    """The judge with an agent log directory and small read limits; logs are not cut to tokens."""
+    logs = tmp_path / "agent"
+    logs.mkdir()
+    monkeypatch.setattr(judge, "AGENT_LOG_DIR", logs)
+    monkeypatch.setattr(judge, "ANSWER_LIMIT", 100)
+    monkeypatch.setattr(judge, "AGENT_LOG_LIMIT", 100)
+    monkeypatch.setattr(judge, "truncate_to_budget", lambda text, budget: text)
+    return judge, logs
+
+
+def test_oversized_answer_files_count_as_no_answer(small_limits):
+    judge, _ = small_limits
+    at_limit = json.dumps({"design": "d", "conclusion": "c"}).ljust(100)
+    assert collect(judge, at_limit.encode())["conclusion"] == "c"
+    result = collect(judge, (at_limit + " ").encode())
+    assert set(result) == {"no_answer"}
+    assert not (judge.WORKSPACE / ANSWER_FILE).exists()  # else it would be in the judged patch
+    assert json.loads((judge.VERIFIER_DIR / "eval_gen.json").read_text()) == result
+
+
+@pytest.mark.parametrize("name", ["claude-code.txt", "other-agent.log"])
+def test_logs_over_the_limit_keep_head_and_tail(small_limits, name):
+    judge, logs = small_limits
+    header = "" if name == "claude-code.txt" else f"===== {name} =====\n"
+    fits = "a" * (100 - len(header))
+    (logs / name).write_text(fits)
+    assert judge.read_agent_logs() == header + fits
+    (logs / name).write_text("H" * 60 + "m" * 1000 + "T" * 60)
+    text = judge.read_agent_logs()
+    assert text.startswith((header + "H" * 50)[:50]) and text.endswith("T" * 50)
+    assert "m" not in text.replace(judge.LOG_CUT, "")
+    assert len(text) <= 100 + len(judge.LOG_CUT)
+
+
+def test_many_logs_are_bounded_together(small_limits):
+    judge, logs = small_limits
+    for i in range(50):
+        (logs / f"{i:02}.log").write_text(f"<{i:02}>" * 10)
+    whole = "\n".join(f"===== {i:02}.log =====\n" + f"<{i:02}>" * 10 for i in range(50))
+    assert judge.read_agent_logs() == whole[:50] + judge.LOG_CUT + whole[-50:]
+
+
+def test_git_pointers_are_bounded_and_must_be_files(judge, tmp_path, monkeypatch):
+    monkeypatch.setattr(judge, "GIT_POINTER_LIMIT", 20)
+    pointer = tmp_path / ".git"
+    pointer.write_text("gitdir: ../x\n" + "y" * 1000)
+    assert judge.read_git_pointer(pointer) == "gitdir: ../x\nyyyyyyy"
+    pointer.unlink()
+    pointer.symlink_to("/dev/zero")
+    assert judge.read_git_pointer(pointer) == ""
 
 
 # --------------------------------------------------------------------------- deferred judge
