@@ -1,0 +1,26 @@
+schema_version: 2
+jobs_dir: jobs
+n_samples: 1
+timeout_multiplier: 1.0
+n_concurrent_trials: 8
+quiet: false
+environment:
+  type: docker
+  delete: true
+# Default: the oracle, which writes the reference structure.
+agents:
+  - name: oracle
+# Parity agent: the original harness's own model call (run with `uv run --extra parity harbor run ...`
+# from src/nmrarena so the agent module is importable).
+# agents:
+#   - import_path: nmrarena.parity_agent:OriginalLLMTrackAgent
+#     model_name: openai/<model-id>
+#     base_url: ${OPENAI_BASE_URL}
+#     model_api_key_name: OPENAI_API_KEY
+#     model_api_format: openai_chat_completions
+# A standard agent:
+# agents:
+#   - name: terminus-2
+#     model_name: openai/<model-id>
+datasets:
+  - path: datasets/nmrarena
