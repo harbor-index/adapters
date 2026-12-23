@@ -8,7 +8,7 @@
     "parity_benchmark_size": 5,
     "number_of_runs": 3,
     "notes": "Parity subset: fold 1 of CMAPSS, CWRU, NB1, PHME20 and CALCE (the 5-fold option in parity_task_ids.txt). Both sides ran on Daytona with OpenCode 1.19.0, deepseek-v4.1-flash through the parity API via the runner's 'compatible' provider (@ai-sdk/openai-compatible), reasoning variant max, the runner's OpenCode config and environment, a 2-hour agent budget, 4 CPUs / 10 GiB, and the same agent network allowlist (pypi.org, files.pythonhosted.org, download.pytorch.org, the API host). Original side: the upstream runner (python -m nextunit.runner run, pool 4 CPUs / 8 GiB / 0 GPUs) with one switch that ends a trajectory after the first OpenCode turn (no repair re-prompt), and systemd-run replaced by a cgroup-v2 shim with the same limits. Metric: mean of the per-fold S over the 5 folds per run (S = 100 * max(0, 1 - E/B)); agent failures (development timeout, invalid artifact, failed smoke check or deployment) count as S = 0 on both sides, as upstream scores them. No trial was rerun; there were no infrastructure failures. Values are mean +/- sample SEM over 3 runs.",
-    "original_parity_repo": "https://github.com/olivia3395/nextunit-bench/tree/harbor-parity",
+    "original_parity_repo": "https://github.com/olivia3395/nextunit-bench/tree/ac08915c912090b412be0887e73223dfae4b4752",
     "adapter_pr": [
       "https://github.com/harbor-index/adapters/pull/118"
     ],

@@ -196,7 +196,7 @@ differences of about 10 points, not less.
 | calce-fold-1 (stream) | 22.35, 18.00, 26.64 | 6.85, 30.13, 15.72 |
 
 **Links.** Original benchmark: [JialingRichard/nextunit-bench](https://github.com/JialingRichard/nextunit-bench/tree/e5693a21b23ce681f3b7d8a32c299d65a5fcaf87);
-original side as run: [olivia3395/nextunit-bench@harbor-parity](https://github.com/olivia3395/nextunit-bench/tree/harbor-parity);
+original side as run: [olivia3395/nextunit-bench@ac08915](https://github.com/olivia3395/nextunit-bench/tree/ac08915c912090b412be0887e73223dfae4b4752);
 adapter PR: [harbor-index/adapters#118](https://github.com/harbor-index/adapters/pull/118);
 dataset PR: [harbor-framework/harbor-datasets#397](https://github.com/harbor-framework/harbor-datasets/pull/397);
 parity results: [harborframework/parity-experiments#393](https://huggingface.co/datasets/harborframework/parity-experiments/discussions/393)
@@ -356,6 +356,10 @@ missing or not a finite number stops the command with an error, and a failed fol
   - *Artifact hand-off.* Harbor re-creates the collected `/workspace` in the verifier even when it is empty, so an
     agent that leaves nothing scores `NO_VALID_SUBMISSION` (S = 0). The verifier image has no `/workspace` of its own:
     when it is missing, the hand-off failed, and the verifier exits without a reward (an infrastructure error).
+    When the download itself fails, Harbor keeps the empty host directory, so the verifier cannot tell this case from
+    an empty submission; Harbor records `status: "failed"` for `/workspace` in the trial's `artifacts/manifest.json`,
+    and the results script counts such a trial as an infrastructure failure (`failed` or `skipped`; `ok` and `empty`
+    are scored). No parity or oracle trial that was scored hit this path.
 - **Internet during development.** Upstream (KNOWN_ISSUES.md D3, FIELD_MANUAL.md 3.4) gives the agent public network
   access to install packages and read documentation, and forbids using the public datasets and the benchmark
   repository (extra samples, labels, splits) by a rule in `task.md`, not by a filter. With public access an agent

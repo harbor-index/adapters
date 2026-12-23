@@ -87,6 +87,17 @@ def requested_folds(job: Path | None, folds: list[str] | None, every: bool,
     return {fold_of(name, known) for name in names}
 
 
+def workspace_handoff(trial: Path) -> str | None:
+    """Status Harbor recorded for collecting /workspace (ok, empty, failed, skipped), or None without a manifest.
+    Harbor creates the host directory before it downloads and keeps it when the download fails, so the verifier sees
+    an empty /workspace either way; only this manifest, which stays on the host, tells the two apart."""
+    manifest = trial / 'artifacts' / 'manifest.json'
+    if not manifest.is_file():
+        return None
+    entries = [e for e in json.loads(manifest.read_text()) if e.get('source') == '/workspace']
+    return entries[-1].get('status') if entries else None
+
+
 def classify(trial: Path, known: dict[str, tuple[str, int]], upstream_timeouts: bool) -> dict:
     """One Harbor trial directory -> {fold, started_at, kind, record, reason}; kind is scored or infrastructure."""
     result = json.loads((trial / 'result.json').read_text())
@@ -105,6 +116,9 @@ def classify(trial: Path, known: dict[str, tuple[str, int]], upstream_timeouts: 
                                                     'harbor_S': harbor_s}}
     if exception not in (None, TIMEOUT):
         return {**out, 'kind': 'infrastructure', 'reason': f'trial ended with {exception}'}
+    handoff = workspace_handoff(trial)
+    if handoff not in (None, 'ok', 'empty'):
+        return {**out, 'kind': 'infrastructure', 'reason': f'/workspace hand-off {handoff} (artifacts/manifest.json)'}
     if record is None:
         return {**out, 'kind': 'infrastructure', 'reason': 'no verifier/metrics.json'}
     if 'S' not in record:

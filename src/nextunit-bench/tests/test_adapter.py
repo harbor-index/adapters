@@ -377,3 +377,23 @@ def test_score_runner_per_dataset_labels(tmp_path):
     assert code == 1  # AHU21 fold 2 is looked up under 'pilot' too
     code, summary, _ = _score_runner(out, '--folds', 'AHU21:1', '--label', 'r1', '--label', 'AHU21=pilot')
     assert code == 0 and summary['mean_fold_S'] == pytest.approx(30.0)
+
+
+@pytest.mark.parametrize('status, kind', [('failed', 'infrastructure'), ('skipped', 'infrastructure'),
+                                          ('ok', 'scored'), ('empty', 'scored'), (None, 'scored')])
+def test_a_failed_workspace_download_is_an_infrastructure_failure(tmp_path, status, kind):
+    """Re-review: Harbor keeps the empty host directory when the /workspace download fails, so the verifier scores
+    NO_VALID_SUBMISSION; the trial's artifacts/manifest.json is what marks it as a failed hand-off."""
+    results = _results_module()
+    empty = {'dataset': 'NB1', 'fold': 1, 'status': 'failed', 'E': None, 'S': 0.0,
+             'failure_category': 'NO_VALID_SUBMISSION'}
+    job = _job(tmp_path, ['nb1-fold-1'], [('a', 'nb1-fold-1', '2026-12-18T00:00:00Z', None, empty)])
+    if status is not None:
+        (job / 'a' / 'artifacts').mkdir()
+        (job / 'a' / 'artifacts' / 'manifest.json').write_text(json.dumps([
+            {'source': '/logs/artifacts', 'destination': 'artifacts/logs/artifacts', 'type': 'directory', 'status': 'ok'},
+            {'source': '/workspace', 'destination': 'artifacts/workspace', 'type': 'directory', 'status': status}]))
+    known = {'nb1-fold-1': ('NB1', 1)}
+    assert results.classify(job / 'a', known, True)['kind'] == kind
+    records, problems = results.collect(job, set(known.values()), known)
+    assert (('NB1', 1) in problems) == (kind == 'infrastructure')
