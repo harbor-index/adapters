@@ -1,0 +1,32 @@
+[project]
+name = "harbor-adsbench-adapter"
+version = "0.1.0"
+description = "Generate Harbor tasks from the AdsBench v1.3 test split"
+readme = "README.md"
+authors = [
+    { name = "Pratik Jayarao", email = "35214265+jayaraopratik@users.noreply.github.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "simplejson==4.3.0",
+]
+
+[project.scripts]
+adsbench = "adsbench.main:main"
+
+[dependency-groups]
+dev = ["pytest>=8.0"]
+
+[tool.pytest.ini_options]
+pythonpath = ["tests"]
+testpaths = ["tests"]
+
+[build-system]
+requires = ["uv_build>=0.11.0,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "adsbench"
+
+[tool.uv]
+build-constraint-dependencies = ["uv_build==0.13.13"]
