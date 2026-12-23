@@ -1,9 +1,11 @@
 import filecmp
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tomllib
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -124,6 +126,31 @@ def test_selection_and_overwrite(tmp_path):
     ]
     with pytest.raises(ValueError, match="nope"):
         AutorlbenchAdapter(output_dir=tmp_path, task_ids=["nope"]).run()
+
+
+def test_failed_generation_leaves_no_partial_task(tmp_path, original):
+    name = TASK_NAMES[2]
+    intact = original.tasks[name]
+    incomplete = tmp_path / "original" / name
+    shutil.copytree(intact.root, incomplete, symlinks=True)
+    (incomplete / "evaluations/issue/ground_truth.json").unlink()
+    output_dir = tmp_path / "out"
+    options = {"output_dir": output_dir, "task_ids": [name]}
+
+    adapter = AutorlbenchAdapter(**options)
+    adapter.upstream.tasks[name] = replace(intact, root=incomplete)
+    with pytest.raises(FileNotFoundError, match="ground_truth.json"):
+        adapter.run()
+    assert list(output_dir.iterdir()) == []
+
+    AutorlbenchAdapter(**options).run()
+    assert (output_dir / "issue-03/tests/ground_truth.json").is_file()
+
+    adapter.overwrite = True
+    with pytest.raises(FileNotFoundError, match="ground_truth.json"):
+        adapter.run()
+    assert [path.name for path in output_dir.iterdir()] == ["issue-03"]
+    assert (output_dir / "issue-03/tests/ground_truth.json").is_file()
 
 
 def grade(dataset, answer: Path, output_dir: Path, **env):

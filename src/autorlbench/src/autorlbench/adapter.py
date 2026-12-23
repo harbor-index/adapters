@@ -2,6 +2,7 @@ import json
 import shlex
 import shutil
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from autorlbench import upstream
 from autorlbench.upstream import UpstreamTask
@@ -164,10 +165,17 @@ class AutorlbenchAdapter:
     def _write_task(self, task: UpstreamTask) -> None:
         task_id = self.task_id(task.name)
         task_dir = self.output_dir / task_id
-        if task_dir.exists():
-            if not self.overwrite:
-                return
-            shutil.rmtree(task_dir)
+        if task_dir.exists() and not self.overwrite:
+            return
+        # An existing folder counts as finished, so a task appears under its name only once complete.
+        with TemporaryDirectory(dir=self.output_dir, prefix=".tmp-") as staging:
+            complete = Path(staging) / task_id
+            self._build_task(task, task_id, complete)
+            if task_dir.exists():
+                task_dir.rename(Path(staging) / "previous")
+            complete.rename(task_dir)
+
+    def _build_task(self, task: UpstreamTask, task_id: str, task_dir: Path) -> None:
         shutil.copytree(TEMPLATE_DIR, task_dir)
 
         self._write_environment(task, task_dir / "environment")
