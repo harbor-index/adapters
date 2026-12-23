@@ -158,8 +158,10 @@ TEST_USER_OFFSETS: dict[str, dict[str, int]] = {
 
 # Parity subset: the instances the parity experiment ran on, in two sets of 20.
 # Set 1 was drawn with random.Random(42).sample from the 178 instances adapted
-# at the time, set 2 with random.Random(43).sample from the instances not in
-# set 1 (see README, Comparison with Original Benchmark).
+# at the time, set 2 with random.Random(43).sample from the 157 instances that
+# are not in set 1, leaving out celery and paramiko, whose upstream records
+# changed after the commit the parity runs used (see README, Comparison with
+# Original Benchmark).
 PARITY_IDS_PATHS = [
     Path(__file__).resolve().parents[2] / "parity" / name
     for name in ("parity_task_ids.txt", "parity_task_ids_set2.txt")
