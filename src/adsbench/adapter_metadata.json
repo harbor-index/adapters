@@ -16,14 +16,14 @@
       {
         "split": "test",
         "adapted_benchmark_size": 25,
-        "parity_benchmark_size": 0,
-        "parity_sampling_rate": 0,
+        "parity_benchmark_size": 25,
+        "parity_sampling_rate": 1.0,
         "registry_benchmark_size": 0,
         "added_agents": ["None"],
         "parity_matching_agents": [],
         "parity_unmatching_agents": [],
-        "parity_costs": null,
-        "notes": "Includes T01 through T25 with strict scoring. Parity and registry publication are pending."
+        "parity_costs": "$9.41",
+        "notes": "Three paired passes on T01–T25 with codex@0.166.0+gpt-5.4-mini-2026-03-17. The ranges meet at 56%. Agent classification awaits maintainer review of ACP vs codex exec and installation differences. Registry submission is pending. Estimated total includes the full study ($8.0385), pilot ($0.7357) and separate diagnostic ($0.6388). Three interrupted requests lacked usage."
       }
     ]
   }

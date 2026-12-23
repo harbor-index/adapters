@@ -1,25 +1,37 @@
 [
   {
     "adapter_name": "adsbench",
-    "agent": null,
-    "model": null,
-    "date": null,
+    "agent": "codex@0.166.0",
+    "model": "gpt-5.4-mini-2026-03-17",
+    "date": "2026-12-21",
     "adapted_benchmark_size": 25,
-    "parity_benchmark_size": 0,
-    "number_of_runs": 0,
-    "notes": "The local verifiers v1 reference uses the pinned upstream taskset with file submissions and one attempt per task. The Bash dry run checks configuration only. A shared pinned CLI agent, model and budget await coordination with Harbor. No model evaluations have been run.",
-    "original_parity_repo": null,
-    "adapter_pr": ["https://github.com/harbor-index/adapters/pull/127"],
+    "parity_benchmark_size": 25,
+    "number_of_runs": 3,
+    "notes": "Provisional comparison for review. Strict pass@1 in percent, with sample SEM across three complete passes on T01–T25. Both sides used the same file prompt, Codex version, model, medium effort and 600-second budget. The reference used Verifiers 0.4.1 with Codex ACP 2.5.0 under the image default user. Harbor 0.30.0 used codex exec as solver. The relay normalized the skill path and offline notice. The Hugging Face PR links to a verified GitHub ZIP because the shared repository exceeded its file limit. The ranges meet at 56%. Maintainer review of the installation and launch differences under Step 5 items 4–5 is pending. Both graders agreed on all 150 saved answers. Quoted numbers alone cost Harbor T14 in passes 1–2 and T10, T13 and T15 in pass 3. The five-task pilot and separate aligned diagnostic (reference 5/8, Harbor 4/8) are excluded.",
+    "original_parity_repo": "https://github.com/jayaraopratik/adapters/tree/916888ac3f41933ea5abc63c594ed68e0f5c863b/src/adsbench/parity",
+    "adapter_pr": [
+      "https://github.com/harbor-index/adapters/pull/127"
+    ],
     "dataset_pr": null,
-    "parity_pr": null,
+    "parity_pr": [
+      "https://huggingface.co/datasets/harborframework/parity-experiments/discussions/403"
+    ],
     "metrics": [
       {
         "benchmark_name": "AdsBench",
         "metric": "pass@1",
-        "original": null,
-        "harbor": null,
-        "original_runs": [],
-        "harbor_runs": []
+        "original": "58.6667 ± 1.3333",
+        "harbor": "50.6667 ± 2.6667",
+        "original_runs": [
+          56,
+          60,
+          60
+        ],
+        "harbor_runs": [
+          56,
+          48,
+          48
+        ]
       }
     ]
   }

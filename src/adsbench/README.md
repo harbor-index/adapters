@@ -122,13 +122,62 @@ first so it can catch stale files.
 
 ## Comparison with Original Benchmark (Parity)
 
-Model parity is pending coordination with Harbor. The file-based reference
-uses the [upstream workspace configuration](https://github.com/parallel-ai-inc/google-ads-ai-agent-benchmark/blob/8f932be1c5824300170811299b5b64df7c0cdba3/environments/adsbench/configs/workspace-files.toml)
-with strict scoring and thinking-tag stripping disabled.
+**Awaiting maintainer review of the two launchers.** On 21 December 2026,
+both sides ran all 25 offline test tasks once per pass at [`916888a`](https://github.com/jayaraopratik/adapters/commit/916888ac3f41933ea5abc63c594ed68e0f5c863b).
+Each strict pass@1 score is the percentage of tasks passed. The table reports
+the mean and sample standard error across three passes.
 
 | Agent | Model | Metric | Runs | Dataset Size | Original (mean ± SEM) | Harbor (mean ± SEM) |
 |-------|-------|--------|------|--------------|-----------------------|---------------------|
-| Pending | Pending | pass@1 | 0 | 25 available | Pending | Pending |
+| codex@0.166.0 | gpt-5.4-mini-2026-03-17 | strict pass@1 (%) | 3 | 25 (100%) | 58.67 ± 1.33 | 50.67 ± 2.67 |
+
+The reference passed 14, 15 and 15 tasks (56%, 60%, 60%). Harbor passed
+14, 12 and 12 (56%, 48%, 48%). The ranges meet at 56%. The reference mean
+was eight percentage points higher. Both sides passed 35 pairs
+and failed 28. Only the reference passed in nine pairs. Only Harbor passed
+in three.
+
+[Adapter PR](https://github.com/harbor-index/adapters/pull/127) · [Reference implementation](https://github.com/jayaraopratik/adapters/tree/916888ac3f41933ea5abc63c594ed68e0f5c863b/src/adsbench/parity) · [Hugging Face evidence PR](https://huggingface.co/datasets/harborframework/parity-experiments/discussions/403) · [Results and commands (ZIP)](https://github.com/user-attachments/files/36774539/adsbench-916888a-parity.zip?download=1)
+
+Harbor’s shared Hugging Face repository exceeded its file limit. The evidence PR
+links to the verified GitHub archive. Under `adapters/adsbench/`, `commands.md`
+records both installers and launch commands, `per_task.csv` contains all 75 pairs,
+and `diagnostic/` holds the eight-task check.
+
+The dataset PR is pending. The [parity record](parity_experiment.json)
+includes only the three complete passes. A five-task pilot preceded the
+first pass. Both sides completed that pass before the next two began.
+
+**Execution.** The [upstream taskset](https://github.com/parallel-ai-inc/google-ads-ai-agent-benchmark/tree/8f932be1c5824300170811299b5b64df7c0cdba3/environments/adsbench)
+ran through Verifiers 0.4.1 with Codex ACP 2.5.0 as the image's default user.
+Harbor 0.30.0 used `codex exec` as `solver`. Both used Docker, `/workspace`,
+one CPU, about 2 GB of RAM, medium reasoning and a 600-second limit.
+Installation, launch flags, permissions and storage settings differed.
+The [Step 5 checklist](https://github.com/harbor-index/adapters/blob/af734972504189309b7be7546f698612a91917b6/docs/adapters.mdx#L399-L408)
+calls for identical installation and execution commands.
+
+The local relay expressed the skills path through `CODEX_HOME` and added
+the reference offline notice to Harbor. Across 1,056 requests from the scored
+trials, the recorded instructions, task prompts, tool definitions and sampling
+settings matched within each pair. The agents generated their own histories.
+Only interrupted attempts without final submissions were replaced. All completed
+scores are included.
+
+**Grading.** Both graders agreed on all 150 original submissions. In five of
+the nine reference-only passes, Harbor wrote the right numbers as JSON strings.
+This affected T14 in passes 1 and 2, then T10, T13 and T15 in pass 3.
+The official strict grader rejected those strings. All five remain failures.
+
+**Separate diagnostic.** The eight-task check on 22 December
+used the same installer, executable, `codex exec` command, working directory
+and `solver` permissions on both sides. A CLI harness replaced ACP in Verifiers.
+The reference passed 5/8 and Harbor passed 4/8. Both graders agreed on all
+16 submissions. Quoted numbers alone cost the reference T07 and T15 and Harbor
+T10. This check shows both sides can make that error with the same launcher.
+It cannot establish the cause of the full-pass difference.
+
+**Offline reproduction checks.** The reference uses the [upstream workspace configuration](https://github.com/parallel-ai-inc/google-ads-ai-agent-benchmark/blob/8f932be1c5824300170811299b5b64df7c0cdba3/environments/adsbench/configs/workspace-files.toml)
+with strict scoring and thinking-tag stripping disabled.
 
 From the repository root, set `UPSTREAM` to a clean checkout of the [pinned
 benchmark](https://github.com/parallel-ai-inc/google-ads-ai-agent-benchmark/tree/8f932be1c5824300170811299b5b64df7c0cdba3).
@@ -157,15 +206,12 @@ and four diagnostics on 132 responses, including cases where the final
 message and file disagree. Bash and the Harbor oracle are used here only to
 check configuration without calling a model.
 
-**Proposed model comparison.** Use the same pinned CLI agent on both sides.
-The reference Bash tool and Harbor's interactive Terminus-2 terminal use
-different agent loops, so a comparison between those two would confound
-the adapter change with the agent change.
-
-For example, these commands validate a shared Codex version without starting
-a model run. Use the paths set above and set `MODEL` to a provider/model ID.
+**CLI configuration check.** These dry runs check version selection without
+starting model inference. The paired experiment used task-specific selections,
+the relay and the settings documented above.
 
 ```bash
+MODEL=gpt-5.4-mini-2026-03-17
 version=0.166.0
 (
   cd "$(mktemp -d)" || exit 1
@@ -173,16 +219,8 @@ version=0.166.0
   uv run --python 3.12 --with verifiers==0.4.1 vf-run adsbench_files @ "$parity/workspace-files.toml" \
     --env.agent.harness.id codex --env.agent.harness.version "$version" -m "$MODEL" --dry-run
 )
-harbor run -p datasets/adsbench -a codex --agent-kwarg "version=$version" -m "$MODEL" --dry-run
+harbor run -p datasets/adsbench -a codex --agent-kwarg "version=$version" -m "openai/$MODEL" --dry-run
 ```
-
-The reference launches Codex through ACP and Harbor uses `codex exec`.
-A matching version alone does not establish identical behavior. Before live
-evaluation, agree on the agent, dated model, tools, settings and
-[600-second budget](https://github.com/parallel-ai-inc/google-ads-ai-agent-benchmark/blob/8f932be1c5824300170811299b5b64df7c0cdba3/environments/adsbench/adsbench/taskset.py#L459).
-Check five paired tasks, then one full pass on each side before extending
-to three independent passes. Use one attempt per task per pass. Report each
-score, the mean and sample SEM, and whether the ranges overlap.
 
 **Audit each Harbor pass.** From the repository root, set `JOB_DIR` to a
 completed single-sample job. The default is the full split. For a pilot, append
@@ -220,7 +258,7 @@ Use a shared layer cache or lower build concurrency if the three apt retries
 are exhausted.
 
 The original harness grades the final message and requests three rollouts.
-Harbor grades a file in a separate verifier. For the proposed comparison,
+Harbor grades a file in a separate verifier. For the paired comparison,
 both sides append the same request to save the JSON response to
 `/workspace/answer.json` and score only that file. The reference keeps the
 final message in the trace and collects the file before scoring. A failed
