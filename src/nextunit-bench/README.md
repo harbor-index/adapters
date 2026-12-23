@@ -272,8 +272,14 @@ uv run --no-project --with numpy --with pandas python src/nextunit-bench/scripts
 # Original side (NextUnit-Bench v1.0 checkout, data built per FIELD_MANUAL.md chapter 1), with the single-turn
 # switch (NEXTUNIT_SINGLE_TURN=1) and the model served through NEXTUNIT_API_BASE (the runner's "compatible" provider)
 python -m nextunit.runner run --config RUN.json --dataset CMAPSS --fold 1   # one line per parity fold
-uv run --no-project --with numpy --with pandas python src/nextunit-bench/scripts/nextunit_results.py score-runner <runs>
+uv run --no-project --with numpy --with pandas python src/nextunit-bench/scripts/nextunit_results.py score-runner <runs> \
+  --folds cmapss-fold-1 cwru-fold-1 nb1-fold-1 phme20-fold-1 calce-fold-1 --label r2
 ```
+
+`--label` is the runner's `label` from `RUN.json`. Runs 2 and 3 used `r2` and `r3` for every fold. Run 1 used `pilot`
+for CMAPSS and `r1` for the other four, so it is scored with `--label r1 --label CMAPSS=pilot`. On the published
+records this gives the run means in `parity_experiment.json`: 42.05, 52.56 and 35.68. A completed fold whose `S` is
+missing or not a finite number stops the command with an error, and a failed fold counts as 0.
 
 ## Notes & Caveats
 

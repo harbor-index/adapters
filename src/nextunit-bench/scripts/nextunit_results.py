@@ -202,11 +202,32 @@ def score(args) -> int:
     return subprocess.call([sys.executable, '-m', 'nextunit.eval', 'score', str(out)], cwd=repo)
 
 
+def finite(value) -> float | None:
+    """``value`` as a float if it is a finite number, else None (bools and strings are not scores)."""
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
+        return None
+    return float(value)
+
+
+def runner_labels(values: list[str]) -> tuple[str, dict[str, str]]:
+    """``--label r1 --label CMAPSS=pilot``: a default label plus per-dataset overrides."""
+    default, per_dataset = 'none', {}
+    for value in values or []:
+        if '=' in value:
+            dataset, label = value.split('=', 1)
+            per_dataset[dataset] = label
+        else:
+            default = value
+    return default, per_dataset
+
+
 def score_runner(args) -> int:
     repo, known, requested = setup(args)
     records, problems = {}, {}
+    default_label, labels = runner_labels(args.label)
     for dataset, fold in sorted(requested):
-        path = args.run_out / 'trajectories' / f'{dataset}_f{fold}_{args.label}_r1' / 'result.json'
+        label = labels.get(dataset, default_label)
+        path = args.run_out / 'trajectories' / f'{dataset}_f{fold}_{label}_r1' / 'result.json'
         if not path.is_file():
             problems[(dataset, fold)] = 'no result.json'
             continue
@@ -214,7 +235,14 @@ def score_runner(args) -> int:
         if result.get('status') not in ('completed', 'failed'):
             problems[(dataset, fold)] = f'infrastructure: status {result.get("status")} ({result.get("failure_category")})'
             continue
-        records[(dataset, fold)] = {**result, 'S': result.get('S') or 0.0}
+        if result['status'] == 'completed':
+            S = finite(result.get('S'))
+            if S is None:
+                problems[(dataset, fold)] = f'completed fold with a missing or non-finite S ({result.get("S")!r})'
+                continue
+        else:
+            S = 0.0  # a failed fold scores 0, as in the benchmark
+        records[(dataset, fold)] = {**result, 'S': S}
     report_problems(problems)
     print(json.dumps({'requested_folds': len(requested), 'scored_folds': len(records),
                       'timed_out': sum(r.get('failure_category') == 'DEVELOPMENT_WALL_TIMEOUT' for r in records.values()),
@@ -253,7 +281,9 @@ def main(argv=None) -> int:
         p.add_argument('--folds', nargs='+', default=None, help='requested folds (cmapss-fold-1 or CMAPSS:1)')
         p.add_argument('--all', action='store_true', help='request all generated folds (CFRP and MATWI excluded)')
         if name == 'score-runner':
-            p.add_argument('--label', default='none', help="the runner's label (RUN.json 'label')")
+            p.add_argument('--label', action='append', default=None,
+                           help="the runner's label (RUN.json 'label'), default 'none'; repeat as DATASET=LABEL for "
+                                "folds run under another label, e.g. --label r1 --label CMAPSS=pilot")
             continue
         p.add_argument('--attempt', choices=ATTEMPT_POLICIES, default='error',
                        help='how to resolve several trials of one fold (default: error)')

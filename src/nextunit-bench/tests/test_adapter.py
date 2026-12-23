@@ -325,3 +325,55 @@ def _load(path, name):
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
+
+
+def _runner_out(tmp_path, results):
+    """An original-runner output directory: ``results`` maps (dataset, fold, label) to result.json contents."""
+    out = tmp_path / 'runs'
+    for (dataset, fold, label), result in results.items():
+        trajectory = out / 'trajectories' / f'{dataset}_f{fold}_{label}_r1'
+        trajectory.mkdir(parents=True)
+        (trajectory / 'result.json').write_text(json.dumps(result))
+    return out
+
+
+def _score_runner(out, *extra):
+    import contextlib
+    import io
+    stdout, stderr = io.StringIO(), io.StringIO()
+    with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
+        code = _results_module().main(['score-runner', str(out), '--nextunit-repo', str(REPO), *extra])
+    return code, json.loads(stdout.getvalue()), stderr.getvalue()
+
+
+@pytest.mark.parametrize('bad', ['missing', None, float('nan'), float('inf'), '12.5', True])
+def test_score_runner_rejects_a_completed_fold_without_a_finite_score(tmp_path, bad):
+    good = {'status': 'completed', 'E': 1.0, 'S': 40.0}
+    broken = {'status': 'completed', 'E': 1.0}
+    if bad != 'missing':
+        broken['S'] = bad
+    out = _runner_out(tmp_path, {('AHU21', 1, 'r1'): good, ('AHU21', 2, 'r1'): broken})
+    code, summary, stderr = _score_runner(out, '--folds', 'AHU21:1', 'AHU21:2', '--label', 'r1')
+    assert code == 1 and summary['scored_folds'] == 1 and summary['mean_fold_S'] is None
+    assert 'AHU21 fold 2' in stderr and 'non-finite S' in stderr
+
+
+def test_score_runner_keeps_a_genuine_zero_and_scores_failed_folds_zero(tmp_path):
+    out = _runner_out(tmp_path, {
+        ('AHU21', 1, 'r1'): {'status': 'completed', 'E': 1.0, 'S': 60.0},
+        ('AHU21', 2, 'r1'): {'status': 'completed', 'E': 9.0, 'S': 0.0},
+        ('AHU21', 3, 'r1'): {'status': 'failed', 'failure_category': 'NO_VALID_SUBMISSION'},
+    })
+    code, summary, _ = _score_runner(out, '--folds', 'AHU21:1', 'AHU21:2', 'AHU21:3', '--label', 'r1')
+    assert code == 0 and summary['scored_folds'] == 3 and summary['mean_fold_S'] == pytest.approx(20.0)
+
+
+def test_score_runner_per_dataset_labels(tmp_path):
+    out = _runner_out(tmp_path, {
+        ('AHU21', 1, 'pilot'): {'status': 'completed', 'E': 1.0, 'S': 30.0},
+        ('AHU21', 2, 'r1'): {'status': 'completed', 'E': 1.0, 'S': 50.0},
+    })
+    code, summary, _ = _score_runner(out, '--folds', 'AHU21:1', 'AHU21:2', '--label', 'r1', '--label', 'AHU21=pilot')
+    assert code == 1  # AHU21 fold 2 is looked up under 'pilot' too
+    code, summary, _ = _score_runner(out, '--folds', 'AHU21:1', '--label', 'r1', '--label', 'AHU21=pilot')
+    assert code == 0 and summary['mean_fold_S'] == pytest.approx(30.0)
