@@ -27,7 +27,7 @@ S is 0 if the agent's version fails to build or run, or its error rate exceeds t
 - **Docker-in-Docker:** the stack runs inside a privileged `main` container (Ubuntu 22.04, Docker, Compose); the agent uses `docker compose` as upstream does.
 - **Separate verifier:** the workspace is graded in a fresh container with its own Docker daemon, so nothing the agent left running affects the measurement.
 - **Measurement ported from upstream `scripts/benchmark.sh`:** hotel uses wrk2 (4 threads, 100 connections, 60 s at 5,000 req/s); martian uses locust (60 users, 60 s). Degraded, reference and agent versions are each measured three times in one verifier run.
-- **Integrity checks:** the load generator always comes from a pristine copy; `tests/compose_guard.py` rejects compose files that reach outside the workspace or use privileged mode, capabilities, devices or host namespaces; compose files are named with `-f`; symlinks leaving the workspace fail the version. No upstream version trips these checks.
+- **Integrity checks:** the load generator always comes from a pristine copy; `tests/compose_guard.py` resolves each version's compose definition once, accepts only allow-listed settings and paths inside the workspace, and the runner uses that checked result for build, up, exec and down; symlinks leaving the workspace fail the version. No upstream version trips these checks.
 - **Infrastructure failures are not scored:** an incomplete baseline measurement, or L_D ≤ L_R, gives a verifier error instead of a 0. Failures of the agent's version still score 0.
 - **Oracle:** copies upstream's `strong-base` into the workspace.
 - **Splits:** `full` (18 tasks) and `parity` (6 tasks).
@@ -98,7 +98,7 @@ Per-run means: original 0.7746, 0.9716, 0.8977; Harbor 0.7512, 0.9578, 0.6601. T
 
 **Oracle / nop on all 18 tasks:** oracle 0.9497, nop 0.0261, no verifier errors. Nine oracle scores were below 1, including hotel-h at 0.7463. See Notes & Caveats for the measured variation.
 
-**Post-review oracle rerun (December 21, 2026, Pacific time).** With project-scoped builds, all 18 tasks completed without verifier exceptions. The mean was 0.9493, with 9 tasks scoring 1.0. The 162 measurement logs showed nine distinct Compose projects per task. This rerun is separate from the published parity experiment. Its trials, build logs and summaries are in [`oracle-rerun/`](https://huggingface.co/datasets/yingxichen15/microperf-parity-experiments/tree/48dd3d61ffa48064e4aa628239d38818790f522e/adapters/microperf/oracle-rerun) in the mirror; the published oracle stays in `oracle/`.
+**Post-review oracle rerun (December 21, 2026, Pacific time).** With project-scoped builds, all 18 tasks completed without verifier exceptions. The mean was 0.9493, with 9 tasks scoring 1.0. The 162 measurement logs showed nine distinct Compose projects per task. This rerun is separate from the published parity experiment. The compose guard became an allow-list after this rerun; the final Compose configuration of all 36 degraded and reference definitions is unchanged by that. The rerun trials, build logs and summaries are in [`oracle-rerun/`](https://huggingface.co/datasets/yingxichen15/microperf-parity-experiments/tree/48dd3d61ffa48064e4aa628239d38818790f522e/adapters/microperf/oracle-rerun) in the mirror; the published oracle stays in `oracle/`.
 
 ### Reproduction
 
@@ -151,7 +151,8 @@ The standalone parity YAML runs only the Harbor side. The loop above reproduces 
 
 - Both sides drop the literal `system prompt:` and `user instruction:` lines. The prompt content is otherwise unchanged.
 - Both generators restore the original Uber attribution in Hotel’s `tracing/mux.go` using the reference header. This is the only change to the injected source. Both sides preserve upstream comments that can suggest the bottleneck, including per-hotel queries, centralized authorization and split transfers.
-- Each measured version uses a fresh Compose project for each iteration. A generated override clears explicit local image names, so builds get project-scoped tags. External dependencies keep their upstream images. A service that names an image built by the injected stack must build it locally. Entire services may still be removed.
+- Each measured version uses a fresh Compose project for each iteration. The checked definition drops explicit image names of local builds and explicit network and volume names, so all of them are project-scoped. External dependencies keep their upstream images. A service that names an image built by the injected stack must build it locally. Entire services may still be removed.
+- The compose guard uses an allow-list. A submission scores 0 if it adds a setting outside the list (for example `pid`, `network_mode`, `provider`, `privileged` or lifecycle hooks), an external network or volume, a writable bind mount, or a path outside the workspace. Common settings such as `healthcheck`, `ulimits`, `sysctls` and named volumes are accepted. The guard accepts all 36 upstream definitions used here (18 tasks, degraded and reference) and all 36 archived parity submissions.
 - An individual build has a 600-second timeout and one retry. Startup has a 300-second timeout. The verifier keeps its overall budget of 5,400 seconds.
 
 **Other deviations from upstream**
@@ -174,7 +175,7 @@ Across the three parity runs, the ratios of mean degraded latency (Harbor / orig
 
 ## Installation / Prerequisites
 
-- x86-64 Linux with Docker allowing privileged containers, and Docker Compose with `!reset` support. The original runner also needs `lua-socket` on the host.
+- x86-64 Linux with Docker allowing privileged containers, and Docker Compose 2.31 or newer (the guard is tested with 2.31 and with 2.40.3, the version in the task image). The original runner also needs `lua-socket` on the host.
 - At least 8 vCPUs, 16 GB RAM and 40 GB free disk per concurrent trial.
 - [uv](https://docs.astral.sh/uv/) and Harbor 0.24.0 or newer for the separate verifier. Use Harbor 0.28.0 for the supplied `n_samples` configuration and to reproduce the published runs (`uv tool install harbor==0.28.0`).
 
