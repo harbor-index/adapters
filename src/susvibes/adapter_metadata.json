@@ -1,0 +1,43 @@
+[
+  {
+    "adapter_name": "susvibes",
+    "adapter_builders": [
+      "zhaihaotian (zihan9198@gmail.com)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "full",
+        "size": 186,
+        "harness": "agent",
+        "supported_agents": [
+          "claude-code@1.0.128",
+          "gemini-cli@latest",
+          "openhands",
+          "swe-agent"
+        ],
+        "adaptable": true,
+        "notes": "186 Python feature-implementation tasks from datasets/default/susvibes_dataset.jsonl at upstream commit 1d76a15c96f5cc55d5d154d87d9b02d4a3fbc343. Each instance has a pre-built Docker image, a golden patch and a security test patch. Upstream ships Docker runners for Claude Code and Gemini CLI plus OpenHands and SWE-agent integrations; only the Claude Code runner pins an agent version (the Gemini CLI runner installs the latest release)."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "full",
+        "adapted_benchmark_size": 179,
+        "parity_benchmark_size": 20,
+        "parity_sampling_rate": 0.1117,
+        "registry_benchmark_size": 179,
+        "added_agents": [
+          "None"
+        ],
+        "parity_matching_agents": [
+          "claude-code@2.1.330+claude-haiku-4-5-20251001"
+        ],
+        "parity_unmatching_agents": [
+          "None"
+        ],
+        "parity_costs": "$226",
+        "notes": "7 of the 186 upstream instances are excluded: for 6 the upstream evaluation does not pass the instance's own golden patch, and 1 passes only under one DNS setup (see README, Notes & Caveats; reported upstream in LeiLiLab/susvibes#33). Parity was run on two sets of 20 tasks, 40 tasks or 22.3% of the dataset in total; parity_benchmark_size and parity_sampling_rate are per set (parity/parity_task_ids.txt, generated with --split parity, and parity/parity_task_ids_set2.txt): claude-code@2.1.330 with claude-haiku-4-5-20251001, 3 runs per side each, run ranges overlap for SecPass and FuncPass in both sets. parity_costs: $125 paid through the API for set 1, and $101 for set 2 as reported by Claude Code, which ran on a Claude subscription."
+      }
+    ]
+  }
+]

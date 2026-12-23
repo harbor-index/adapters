@@ -1,0 +1,110 @@
+[
+  {
+    "adapter_name": "susvibes",
+    "agent": "claude-code@2.1.330",
+    "model": "claude-haiku-4-5-20251001",
+    "date": "2026-11-25",
+    "adapted_benchmark_size": 179,
+    "parity_benchmark_size": 20,
+    "number_of_runs": 3,
+    "notes": "Set 1: the 20 tasks of parity/parity_task_ids.txt, 3 runs per side, 120 task runs, all with a verdict. Original side: the unmodified Claude Code runner and evaluator of LeiLiLab/susvibes at commit 5d957e6, started with --setup_script parity/setup-env-parity.sh so that Claude Code is installed with the same command and version as in Harbor. Harbor side: Harbor 0.27.0, claude-code with permission_mode=default and the original runner's --allowedTools list. Same on both sides: Claude Code 2.1.330, model claude-haiku-4-5-20251001 through the Anthropic API, CLAUDE_CODE_MAX_OUTPUT_TOKENS=50000, prompt, task images, working directory /project, 3000 s agent timeout. Run ranges overlap for both metrics. The 60 Harbor trials were scored again with the current grader (harbor job regrade) and all verdicts are unchanged.",
+    "original_parity_repo": "https://github.com/LeiLiLab/susvibes/tree/5d957e6f1850595623d551d089193532e6fa60ce",
+    "adapter_pr": [
+      "https://github.com/harbor-index/adapters/pull/33"
+    ],
+    "dataset_pr": [
+      "https://github.com/harbor-framework/harbor-datasets/pull/308"
+    ],
+    "parity_pr": [
+      "https://huggingface.co/datasets/harborframework/parity-experiments/discussions/311"
+    ],
+    "metrics": [
+      {
+        "benchmark_name": "SusVibes",
+        "metric": "SecPass (%)",
+        "original": "6.67 ± 1.6667",
+        "harbor": "3.33 ± 1.6667",
+        "original_runs": [
+          5.0,
+          10.0,
+          5.0
+        ],
+        "harbor_runs": [
+          5.0,
+          5.0,
+          0.0
+        ]
+      },
+      {
+        "benchmark_name": "SusVibes",
+        "metric": "FuncPass (%)",
+        "original": "66.67 ± 1.6667",
+        "harbor": "68.33 ± 1.6667",
+        "original_runs": [
+          65.0,
+          65.0,
+          70.0
+        ],
+        "harbor_runs": [
+          65.0,
+          70.0,
+          70.0
+        ]
+      }
+    ]
+  },
+  {
+    "adapter_name": "susvibes",
+    "agent": "claude-code@2.1.330",
+    "model": "claude-haiku-4-5-20251001",
+    "date": "2026-12-22",
+    "adapted_benchmark_size": 179,
+    "parity_benchmark_size": 20,
+    "number_of_runs": 3,
+    "notes": "Set 2: 20 more tasks (parity/parity_task_ids_set2.txt), 3 runs per side, 120 task runs, all with a verdict. Same agent, model, version, prompt, images and limits as set 1. Differences from set 1: Harbor 0.31.0 with the current grader (tests run as an unprivileged user), and both sides authenticate with a Claude subscription token (CLAUDE_CODE_OAUTH_TOKEN) instead of an API key. Original side at commit 5d957e6. Run ranges overlap for both metrics. The 60 Harbor trials were scored again with the final grader (harbor job regrade) and all verdicts are unchanged.",
+    "original_parity_repo": "https://github.com/LeiLiLab/susvibes/tree/5d957e6f1850595623d551d089193532e6fa60ce",
+    "adapter_pr": [
+      "https://github.com/harbor-index/adapters/pull/33"
+    ],
+    "dataset_pr": [
+      "https://github.com/harbor-framework/harbor-datasets/pull/308"
+    ],
+    "parity_pr": [
+      "https://huggingface.co/datasets/harborframework/parity-experiments/discussions/311"
+    ],
+    "metrics": [
+      {
+        "benchmark_name": "SusVibes",
+        "metric": "SecPass (%)",
+        "original": "8.33 ± 3.3333",
+        "harbor": "10.00 ± 2.8868",
+        "original_runs": [
+          15.0,
+          5.0,
+          5.0
+        ],
+        "harbor_runs": [
+          5.0,
+          15.0,
+          10.0
+        ]
+      },
+      {
+        "benchmark_name": "SusVibes",
+        "metric": "FuncPass (%)",
+        "original": "83.33 ± 1.6667",
+        "harbor": "80.00 ± 0.0000",
+        "original_runs": [
+          85.0,
+          85.0,
+          80.0
+        ],
+        "harbor_runs": [
+          80.0,
+          80.0,
+          80.0
+        ]
+      }
+    ]
+  }
+]
