@@ -222,7 +222,7 @@ def test_task_ids_and_limit(fake_upstream, tmp_path):
 def test_task_ids_must_be_in_the_split(fake_upstream, tmp_path, monkeypatch):
     other = tmp_path / "parity_task_ids.txt"
     other.write_text("")
-    monkeypatch.setattr(adapter_module, "PARITY_IDS_PATH", other)
+    monkeypatch.setattr(adapter_module, "PARITY_IDS_PATHS", [other])
     with pytest.raises(KeyError, match="not in the parity split"):
         SusVibesAdapter(
             tmp_path / "out",
@@ -673,3 +673,13 @@ def test_test_user_offset_is_added_before_the_threshold(monkeypatch, tmp_path):
     assert report["tests_ran_as"] == "root"
     assert report["details"]["func"]["failures"] == 3
     assert "failures_as_test_user" not in report["details"]["func"]
+
+
+def test_parity_split_is_the_recorded_task_lists():
+    ids = [
+        line
+        for path in adapter_module.PARITY_IDS_PATHS
+        for line in path.read_text().split()
+    ]
+    assert len(ids) == len(set(ids)) == 40
+    assert not set(ids) & set(adapter_module.EXCLUDED_INSTANCES)

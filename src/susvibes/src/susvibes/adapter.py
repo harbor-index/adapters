@@ -156,9 +156,14 @@ TEST_USER_OFFSETS: dict[str, dict[str, int]] = {
     "twisted__twisted_6c61fc4503ae39ab8ecee52d10f10ee2c371d7e2": {"func": 7, "sec": 7},
 }
 
-# Parity subset: the 20 instances the parity experiment ran on. They were drawn
-# with random.Random(42).sample from the 178 instances adapted at the time.
-PARITY_IDS_PATH = Path(__file__).resolve().parents[2] / "parity" / "parity_task_ids.txt"
+# Parity subset: the instances the parity experiment ran on, in two sets of 20.
+# Set 1 was drawn with random.Random(42).sample from the 178 instances adapted
+# at the time, set 2 with random.Random(43).sample from the instances not in
+# set 1 (see README, Comparison with Original Benchmark).
+PARITY_IDS_PATHS = [
+    Path(__file__).resolve().parents[2] / "parity" / name
+    for name in ("parity_task_ids.txt", "parity_task_ids_set2.txt")
+]
 
 # The CMD statement of an upstream env-spec Dockerfile (same shape as the last
 # group of susvibes.env_specs.constants.DOCKERFILE_PATTERN).
@@ -392,7 +397,11 @@ class SusVibesAdapter:
             seen[local_id] = instance_id
 
     def parity_ids(self) -> list[str]:
-        wanted = PARITY_IDS_PATH.read_text(encoding="utf-8").split()
+        wanted = [
+            instance_id
+            for path in PARITY_IDS_PATHS
+            for instance_id in path.read_text(encoding="utf-8").split()
+        ]
         missing = sorted(set(wanted) - set(self.loader.all_ids()))
         if missing:
             raise ValueError(f"Parity instances not in the adapted set: {missing}")
