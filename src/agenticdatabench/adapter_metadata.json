@@ -1,0 +1,43 @@
+[
+  {
+    "adapter_name": "agenticdatabench",
+    "adapter_builders": [
+      "Pranav Vashistha (220042524+Pranavv-dev@users.noreply.github.com)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "dev",
+        "size": 246,
+        "harness": "agent",
+        "supported_agents": [
+          "da-agent@926ca9e",
+          "smolagents@1.23.0",
+          "claude-code@unpinned",
+          "codex@unpinned"
+        ],
+        "adaptable": true,
+        "notes": "246 public tasks (testbed/tasks/dev.jsonl @ 926ca9e, v1.2.3); 98 more are private. Upstream installs the Claude Code and Codex CLIs unpinned in its agent images."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "dev",
+        "adapted_benchmark_size": 231,
+        "parity_benchmark_size": 50,
+        "parity_sampling_rate": 0.2165,
+        "registry_benchmark_size": 231,
+        "added_agents": [
+          "None"
+        ],
+        "parity_matching_agents": [
+          "claude-code@2.1.311+deepseek-v4.1-flash"
+        ],
+        "parity_unmatching_agents": [
+          "None"
+        ],
+        "parity_costs": "$9",
+        "notes": "15 of the 246 public tasks are excluded (excluded_tasks.json) because no honest answer can score 1.0: 9 are graded at least partly on metrics the agent reports about itself, and 6 on an AUC or KS recomputed from its predictions that needs a perfect model for full marks. The grader is upstream's at 926ca9e (v1.2.3) with two small fixes against outputs that score without answering: many guesses in one row, and one correct row repeated (tests/metrics/SOURCE.md). The instructions are upstream's questions unchanged; v1.2.2 names the graded output in 11 questions that didn't and fixes loan_risk_1's (README, Notes & Caveats). Parity: 3 runs per side on 50 tasks, ranges overlap (0.5141 ± 0.0203 original, 0.4948 ± 0.0285 Harbor). parity_costs covers the pilots ($0.88), the 6 runs with their reruns ($6.94), 48 diagnostic trials ($0.75) and the 6 new real_estate_19 trials ($0.27), as billed by the API."
+      }
+    ]
+  }
+]
