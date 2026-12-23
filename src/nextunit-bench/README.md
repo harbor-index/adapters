@@ -320,7 +320,10 @@ missing or not a finite number stops the command with an error, and a failed fol
   - *Repair loop.* When an agent ended its turn, the original runner smoke-checked the workspace on the first
     development unit and returned failures to the agent while budget remained. Harbor runs the agent once and scores
     what it leaves: an invalid submission scores S = 0, as a trajectory that never passed the smoke check does
-    upstream, and a submission that would fail the smoke check but runs on the hidden units is scored.
+    upstream, and a submission that would fail the smoke check but runs on the hidden units is scored. In a
+    controlled test, OpenCode 1.19.0 with DeepSeek V4.1 Flash, given the upstream check's error, fixed a broken
+    output ID in one turn (PHME20, CMAPSS). Exposing the same development check inside the agent image is left for a
+    follow-up.
   - *Predictor sandbox.* Container runtimes usually forbid the namespaces bubblewrap needs; the verifier then runs the
     predictor as an unprivileged user with the sandbox's paths and environment. `metrics.json` records which mode ran.
     The verifier container has no network from start-up, `/logs/verifier` is closed to the predictor user, and files
