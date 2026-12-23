@@ -143,7 +143,7 @@ others) on the same images, instructions and grader, so both sides can use the s
 
 ```bash
 # Original side, from a checkout at the pinned commit
-python3 -m autorlbench harbor-evaluate tasks --evaluation-level issue \
+python3 -m autorlbench harbor-evaluate tasks/* --evaluation-level issue \
   --judge-model gpt-5.6-terra --issue-votes 3 --agent <agent> --model <model>
 
 # Harbor side, from the root of this repository
