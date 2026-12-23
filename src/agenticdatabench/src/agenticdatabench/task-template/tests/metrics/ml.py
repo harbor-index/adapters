@@ -267,6 +267,15 @@ def compare_model(
                 result_df = result_df.assign(**{occurrence: result_df.groupby(merge_keys, dropna=False).cumcount()})
                 gold_df = gold_df.assign(**{occurrence: gold_df.groupby(merge_keys, dropna=False).cumcount()})
                 merge_keys = merge_keys + [occurrence]
+            else:
+                # Keep at most as many output rows per key as the gold file has. A repeated
+                # row would otherwise be joined again and again, and stand in for gold rows
+                # that the output never answered.
+                copies = '__copies__'
+                gold_copies = gold_df.groupby(merge_keys, dropna=False).size().rename(copies).reset_index()
+                allowed = result_df[merge_keys].merge(gold_copies, on=merge_keys, how='left')[copies].fillna(1)
+                occurrence_in_result = result_df.groupby(merge_keys, dropna=False).cumcount()
+                result_df = result_df[occurrence_in_result.to_numpy() < allowed.to_numpy()]
 
             # Inner join to keep only matched rows
             merged = pd.merge(
@@ -280,10 +289,11 @@ def compare_model(
                 merged = merged.drop(columns=[occurrence])
 
             # Check if gold has rows that don't match output
-            gold_matched_count = len(gold_df)
-            gold_unmatched_count = gold_matched_count - len(merged)
+            # (counted in gold rows: joined rows can outnumber them when keys repeat)
+            gold_matched_count = len(gold_df.merge(result_df[merge_keys].drop_duplicates(), on=merge_keys, how='inner'))
+            gold_unmatched_count = len(gold_df) - gold_matched_count
             if gold_unmatched_count > 0:
-                match_ratio = len(merged) / gold_matched_count
+                match_ratio = gold_matched_count / len(gold_df)
                 logging.warning(f"{gold_unmatched_count} row(s) in gold file have no matching rows in output file based on matched_columns={matched_columns}")
                 errors.append(f"Gold file has {gold_unmatched_count} row(s) that could not be matched to output file based on matched_columns={matched_columns}. These rows are excluded from evaluation, resulting in a match ratio of {match_ratio:.2%} applied as penalty.")
 

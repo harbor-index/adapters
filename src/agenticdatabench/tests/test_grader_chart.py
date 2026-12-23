@@ -92,7 +92,7 @@ def test_plot_data_without_the_chart_scores_zero(grader, helper, gold, tmp_path)
     result = grader.compare_image(str(work / "output.png"), str(gold), calculate_columns=KEYS)
 
     assert result["score"] == 0.0
-    assert "output.png not found" in result["errors"][0]
+    assert "'output.png' does not exist" in result["errors"][0]
 
 
 def test_a_redrawn_chart_with_its_plot_data_passes(grader, helper, gold, tmp_path):

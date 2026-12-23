@@ -1,7 +1,7 @@
 """Grade one AgenticDataBench task the way upstream does.
 
 Mirrors testbed/evaluate.py and testbed/da_agent/evaluators/evaluation.py
-(AgenticDataBench @ b2a8336, v1.2.2): every eval_func string from the task
+(AgenticDataBench @ 926ca9e, v1.2.3): every eval_func string from the task
 config is run with its gold and output file names replaced by full paths, each
 check scores 0.0-1.0, and the task score is their mean. A check that raises
 scores 0 and the other checks still run; on a timeout the checks not yet run

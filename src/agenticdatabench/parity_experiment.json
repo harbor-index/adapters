@@ -3,12 +3,12 @@
     "adapter_name": "agenticdatabench",
     "agent": "claude-code@2.1.311",
     "model": "deepseek-v4.1-flash",
-    "date": "2026-12-22",
+    "date": "2026-12-23",
     "adapted_benchmark_size": 231,
     "parity_benchmark_size": 50,
     "number_of_runs": 3,
-    "notes": "Scenario 1: upstream already runs Claude Code. The original side is upstream's own runner and grader (v1.2.2, b2a8336) from the fork at 88d1bab, with Claude Code launched exactly as Harbor 0.27.0's claude-code agent launches it. Both sides: claude-code@2.1.311 with deepseek-v4.1-flash through the 2077AI API, which accepts only that name; every response reports deepseek-v4-1-flash-261214. 50 of 231 tasks (--split parity), 3 runs per side, 300/300 trials scored, 0 model API outages. The run-score ranges overlap (0.4619-0.5361 original, 0.4504-0.5266 Harbor). 5 trials were rerun once for a machine or network fault, and the rerun counts: original run 1 real_estate_15 (host asleep; first score 0, rerun 1.0), Harbor run 1 real_estate_19 and run 3 loan_risk_7 and sports_27 (Claude Code download failed, agent never ran), original run 3 transportation_19 (out-of-memory kill; 0.6 both times). With real_estate_15's first attempt instead, original run 1 is 0.5161 and the mean 0.4851 ± 0.0161; the ranges still overlap. Runs 1 and 2 alone did not overlap; the README describes the checks made before run 3 (48 extra trials on 3 tasks, not counted). Runs: 2026-12-21 and 22, Harbor 0.27.0 from PyPI.",
-    "original_parity_repo": "https://github.com/Pranavv-dev/AgenticDataBench/tree/88d1bab567e1e86a425c21da99d122c54609af5f",
+    "notes": "Scenario 1: upstream already runs Claude Code. The original side is upstream's own runner and grader (v1.2.3, 926ca9e) from the fork at 74b6f58, with Claude Code launched exactly as Harbor 0.27.0's claude-code agent launches it. Both sides: claude-code@2.1.311 with deepseek-v4.1-flash through the 2077AI API, which accepts only that name; every response reports deepseek-v4-1-flash-261214. 50 of 231 tasks (--split parity), 3 runs per side, 300/300 trials scored, 0 model API outages. The run-score ranges overlap (0.4919-0.5547 original, 0.4625-0.5516 Harbor). The agents ran on upstream v1.2.2 (fork 88d1bab, 2026-12-21 and 22); after v1.2.3 changed the grader, their saved answers were graded again on both sides, and real_estate_19, whose question changed, was run again (3 trials per side, 2026-12-23). With the v1.2.2 grader: 0.4917 ± 0.0226 original, 0.4765 ± 0.0251 Harbor. 5 trials of the 3 runs were rerun once for a machine or network fault, and the rerun counts: original run 1 real_estate_15 (host asleep; first score 0, rerun 1.0), Harbor run 1 real_estate_19 and run 3 loan_risk_7 and sports_27 (Claude Code download failed, agent never ran), original run 3 transportation_19 (out-of-memory kill; 0.6 both times). Counting first attempts, original is 0.5075 ± 0.0137 and Harbor 0.4898 ± 0.0235; the ranges still overlap. Runs 1 and 2 alone did not overlap; the README describes the checks made before run 3 (48 extra trials on 3 tasks, not counted). Harbor 0.27.0 from PyPI.",
+    "original_parity_repo": "https://github.com/Pranavv-dev/AgenticDataBench/tree/74b6f58d224f3e22944a8fe9cbfc3af13bc8da8f",
     "adapter_pr": [
       "https://github.com/harbor-index/adapters/pull/53"
     ],
@@ -22,17 +22,17 @@
       {
         "benchmark_name": "AgenticDataBench",
         "metric": "mean task score (0-1)",
-        "original": "0.4917 ± 0.0226",
-        "harbor": "0.4765 ± 0.0251",
+        "original": "0.5141 ± 0.0203",
+        "harbor": "0.4948 ± 0.0285",
         "original_runs": [
-          0.5361,
-          0.4772,
-          0.4619
+          0.5547,
+          0.4958,
+          0.4919
         ],
         "harbor_runs": [
-          0.4504,
-          0.4525,
-          0.5266
+          0.4704,
+          0.4625,
+          0.5516
         ]
       }
     ]

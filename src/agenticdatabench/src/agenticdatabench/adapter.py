@@ -29,11 +29,15 @@ logger = logging.getLogger(__name__)
 TEMPLATE_DIR = Path(__file__).parent / "task-template"
 
 SOURCE_REPO = "https://github.com/AgenticDataBench/AgenticDataBench.git"
-SOURCE_COMMIT = "b2a8336cb622251de7c1be3b39706afcfc51e474"
+SOURCE_COMMIT = "926ca9efdddba0104631dd4ff141ae867385d67b"
 DATA_REPO = "shawnzzzh/AgenticDataBench"
 DATA_REVISION = "3b0ac3fde63fd615de92bf70c1dd93b73f92d92f"
 
 WORK_DIR = "/workspace"
+
+# Files a question asks for that upstream doesn't grade. transportation_28: v1.2.3 dropped
+# the check on output.csv, because its question doesn't say how to pick the terms in it.
+UNGRADED_OUTPUTS = {"transportation_28": ("output.csv",)}
 
 # Tasks left out of the generated dataset, with the reason. Source:
 # excluded_tasks.json next to this file; see the README.
@@ -436,7 +440,7 @@ class AgenticDataBenchAdapter:
         unlisted = [o for o in refs if o not in task.outputs]
         if unlisted:
             raise ValueError(f"{task.id}: checks grade {unlisted}, which output_file_name does not list")
-        missing = [o for o in task.outputs if o not in refs]
+        missing = [o for o in task.outputs if o not in refs and o not in UNGRADED_OUTPUTS.get(task.id, ())]
         if missing:
             if task.id not in EXCLUDED_TASKS:
                 raise ValueError(f"{task.id}: no check compares {missing} with a gold answer, so the oracle has none")
