@@ -1,0 +1,702 @@
+[
+  {
+    "id": "gen-601-0000",
+    "path": "levels/basic/gen-601-0000.yaml",
+    "tier": "basic",
+    "sha256": "caca020ae46c4df5135171240eaabd42a7217e2a1dcf0a3c46272fac33ea76ce",
+    "budget": 380
+  },
+  {
+    "id": "gen-602-0000",
+    "path": "levels/basic/gen-602-0000.yaml",
+    "tier": "basic",
+    "sha256": "0ab2d14943dcba9ceccbc3bc16f02be9e88117aec2c4d4e3a384ccb4171c8899",
+    "budget": 380
+  },
+  {
+    "id": "gen-603-0000",
+    "path": "levels/basic/gen-603-0000.yaml",
+    "tier": "basic",
+    "sha256": "2ddcdc9cb9b4a7da3d3699919a08513cf608077068b631a6993aab540d8b4d14",
+    "budget": 380
+  },
+  {
+    "id": "gen-604-0000",
+    "path": "levels/basic/gen-604-0000.yaml",
+    "tier": "basic",
+    "sha256": "2d3c4d08c99f6b2152d7071f4c6311a2b5e4e6d574236ab98caceb9f45f9ecb3",
+    "budget": 380
+  },
+  {
+    "id": "gen-605-0000",
+    "path": "levels/basic/gen-605-0000.yaml",
+    "tier": "basic",
+    "sha256": "8c923802beb45ec32986eb84697db30d58c247e200025ab6252a640e898955d5",
+    "budget": 380
+  },
+  {
+    "id": "gen-606-0000",
+    "path": "levels/basic/gen-606-0000.yaml",
+    "tier": "basic",
+    "sha256": "31abe35fa3e23270bb223151fe71d3e9a80b1a832f179ebe2ecb5e212b072595",
+    "budget": 380
+  },
+  {
+    "id": "gen-607-0000",
+    "path": "levels/basic/gen-607-0000.yaml",
+    "tier": "basic",
+    "sha256": "dccd3653191caa707d399dfc533680b388dc9b0f611f0e35496cb10585884399",
+    "budget": 480
+  },
+  {
+    "id": "gen-608-0000",
+    "path": "levels/basic/gen-608-0000.yaml",
+    "tier": "basic",
+    "sha256": "f33e746cdd43e5786193f81a293f9f885a303e66e56271027297e876a4fbfd6c",
+    "budget": 380
+  },
+  {
+    "id": "gen-610-0000",
+    "path": "levels/basic/gen-610-0000.yaml",
+    "tier": "basic",
+    "sha256": "79e8f4715a4fa07e767362f91a147451306286785b7d69a4a409db13e6edc059",
+    "budget": 380
+  },
+  {
+    "id": "gen-611-0000",
+    "path": "levels/basic/gen-611-0000.yaml",
+    "tier": "basic",
+    "sha256": "fff7305263cb0d6b883c4e06d5e365e40fecbf45eb1edcff141efae525b0beb4",
+    "budget": 480
+  },
+  {
+    "id": "gen-612-0000",
+    "path": "levels/basic/gen-612-0000.yaml",
+    "tier": "basic",
+    "sha256": "6cb1ccbe6238611c7782d3aa2282b7aab60be58546ece5992b5457f176202dd1",
+    "budget": 280
+  },
+  {
+    "id": "gen-615-0000",
+    "path": "levels/basic/gen-615-0000.yaml",
+    "tier": "basic",
+    "sha256": "e3c3e77fc77a3790683e2c1760e120e880f1edf9f81122848f94ee92ff1b5aa5",
+    "budget": 380
+  },
+  {
+    "id": "gen-616-0000",
+    "path": "levels/basic/gen-616-0000.yaml",
+    "tier": "basic",
+    "sha256": "db57074551ed0e8c9ab05292f9d78804fb7058975b36c65f73a827273bd87d1d",
+    "budget": 480
+  },
+  {
+    "id": "gen-617-0000",
+    "path": "levels/basic/gen-617-0000.yaml",
+    "tier": "basic",
+    "sha256": "917c24d90cdcb81e446aa40769e693c849a0bcb2123be7aeb51986460c059549",
+    "budget": 480
+  },
+  {
+    "id": "gen-618-0000",
+    "path": "levels/basic/gen-618-0000.yaml",
+    "tier": "basic",
+    "sha256": "d08820a3617856ffdfc715962f8a6d7e6d46b365929c082aadc63cf69650b72d",
+    "budget": 280
+  },
+  {
+    "id": "gen-619-0000",
+    "path": "levels/basic/gen-619-0000.yaml",
+    "tier": "basic",
+    "sha256": "99398ba3704fab2b9ca52b69679324b88f0f80013520ad39c2c4240b8a4e4b4c",
+    "budget": 480
+  },
+  {
+    "id": "gen-620-0000",
+    "path": "levels/basic/gen-620-0000.yaml",
+    "tier": "basic",
+    "sha256": "45029d9a776eab4cd128f553970525e07b45cda3c477b30bd01418c7c0d3bdf4",
+    "budget": 280
+  },
+  {
+    "id": "gen-631-0000",
+    "path": "levels/basic/gen-631-0000.yaml",
+    "tier": "basic",
+    "sha256": "9384089f0e2116a9b467435f1973e8be2ac2d87a7042ca71e9df0f3f0bdec465",
+    "budget": 380
+  },
+  {
+    "id": "gen-632-0000",
+    "path": "levels/basic/gen-632-0000.yaml",
+    "tier": "basic",
+    "sha256": "4277310da2540a5668e0013e349d404a87bcd2e58acdefb16798610aed8dfc4c",
+    "budget": 480
+  },
+  {
+    "id": "gen-633-0000",
+    "path": "levels/basic/gen-633-0000.yaml",
+    "tier": "basic",
+    "sha256": "a5281cfc67ef24f9364ebd08d406a7854831bccc2a427a333b6386f79ab63fd4",
+    "budget": 380
+  },
+  {
+    "id": "gen-401-0002",
+    "path": "levels/easy/gen-401-0002.yaml",
+    "tier": "easy",
+    "sha256": "4a6d3b435666d50b70ef4980478a230b6aa73df263dca16722fab983d3c142cc",
+    "budget": 960
+  },
+  {
+    "id": "gen-401-0003",
+    "path": "levels/easy/gen-401-0003.yaml",
+    "tier": "easy",
+    "sha256": "ed74905ce6525b187beff8447f7cd653b2aad5df4575e86978131b2c2e2d4712",
+    "budget": 1020
+  },
+  {
+    "id": "gen-401-0006",
+    "path": "levels/easy/gen-401-0006.yaml",
+    "tier": "easy",
+    "sha256": "8f702c7f944126c5adcbbc3831f3abc69a9ce2beb78cec1cf714798d8d4b479e",
+    "budget": 1120
+  },
+  {
+    "id": "gen-401-0019",
+    "path": "levels/easy/gen-401-0019.yaml",
+    "tier": "easy",
+    "sha256": "796048c47eae69034d3637fb008b500762637c5b13c11bd2bbbbfa7a770320f3",
+    "budget": 1060
+  },
+  {
+    "id": "gen-401-0031",
+    "path": "levels/easy/gen-401-0031.yaml",
+    "tier": "easy",
+    "sha256": "6f0df7fb9cfe92141c199845d527f83399316fb62a1f8aa757f0f9f70d9338b1",
+    "budget": 920
+  },
+  {
+    "id": "gen-401-0033",
+    "path": "levels/easy/gen-401-0033.yaml",
+    "tier": "easy",
+    "sha256": "46d73019c6b3a6f7d9daf55e6c0e0a6ab681d048008b6ccbf43874f83509e7de",
+    "budget": 920
+  },
+  {
+    "id": "gen-401-0036",
+    "path": "levels/easy/gen-401-0036.yaml",
+    "tier": "easy",
+    "sha256": "f349dd7c033fe14e4e4bb3ec3910c9804b618cb3f635300fca0df2e1dad6745b",
+    "budget": 940
+  },
+  {
+    "id": "gen-401-0039",
+    "path": "levels/easy/gen-401-0039.yaml",
+    "tier": "easy",
+    "sha256": "a1d0bcd3da3aad4f0652654ca571a3ed8ccf81197f805d2c5d5c576780d766aa",
+    "budget": 960
+  },
+  {
+    "id": "gen-401-0047",
+    "path": "levels/easy/gen-401-0047.yaml",
+    "tier": "easy",
+    "sha256": "96c7e1dbfaf5bd4706b55c45bdc3909c58d68a860146ee232a9b7c23a7658927",
+    "budget": 1080
+  },
+  {
+    "id": "gen-401-0048",
+    "path": "levels/easy/gen-401-0048.yaml",
+    "tier": "easy",
+    "sha256": "f4b1959842305bba898eea43f3a34c86c336ad9f6064074a283bd6553e0c9c06",
+    "budget": 980
+  },
+  {
+    "id": "gen-401-0054",
+    "path": "levels/easy/gen-401-0054.yaml",
+    "tier": "easy",
+    "sha256": "7b891323c2e8d82ac2d5f6c75c02b674002ee6f3d6a0736d2a8447370930e63d",
+    "budget": 1140
+  },
+  {
+    "id": "gen-401-0055",
+    "path": "levels/easy/gen-401-0055.yaml",
+    "tier": "easy",
+    "sha256": "3bc21219b68ca46c0d07aaa27766162c82677eca1d7a2b8dcc93ac7396c7d134",
+    "budget": 1140
+  },
+  {
+    "id": "gen-411-0003",
+    "path": "levels/easy/gen-411-0003.yaml",
+    "tier": "easy",
+    "sha256": "b68e94f9e561700ea0717e5fd49013efc93d2bb2b84e0b74613c69f3782209f4",
+    "budget": 920
+  },
+  {
+    "id": "gen-411-0006",
+    "path": "levels/easy/gen-411-0006.yaml",
+    "tier": "easy",
+    "sha256": "2ad17d96cb03015f75d6a0f3c3e94ed2c10703a3cc462300676b05fb59cb9b24",
+    "budget": 1240
+  },
+  {
+    "id": "gen-411-0007",
+    "path": "levels/easy/gen-411-0007.yaml",
+    "tier": "easy",
+    "sha256": "7d059d0741a025042294e5ab3b7582bd8701a09c34e727c56d0038e7594d067f",
+    "budget": 1120
+  },
+  {
+    "id": "gen-411-0009",
+    "path": "levels/easy/gen-411-0009.yaml",
+    "tier": "easy",
+    "sha256": "7fce87ab8b9a524d17c495875a1f42ae80f6bd9084b47ab3e5a381a9ca73da1e",
+    "budget": 920
+  },
+  {
+    "id": "gen-411-0011",
+    "path": "levels/easy/gen-411-0011.yaml",
+    "tier": "easy",
+    "sha256": "d85aeff84342cdd901c0450beed10174e4e91bd4a0f99c086bfa7fd649555978",
+    "budget": 820
+  },
+  {
+    "id": "gen-421-0127",
+    "path": "levels/easy/gen-421-0127.yaml",
+    "tier": "easy",
+    "sha256": "05317640bd56b0c0295dd2572c8964d3b170376d3cd8bfff983c4ab896e02127",
+    "budget": 1420
+  },
+  {
+    "id": "gen-421-0173",
+    "path": "levels/easy/gen-421-0173.yaml",
+    "tier": "easy",
+    "sha256": "011b90482be45d2e803c1d07c194102e5969019656d46eabeea0ed249b7f57cb",
+    "budget": 1380
+  },
+  {
+    "id": "gen-421-0178",
+    "path": "levels/easy/gen-421-0178.yaml",
+    "tier": "easy",
+    "sha256": "5a780179ee958be10bcc8cfd704b2a65e0629fccbfa92067318eca2f4301497d",
+    "budget": 1340
+  },
+  {
+    "id": "gen-403-0107",
+    "path": "levels/hard/gen-403-0107.yaml",
+    "tier": "hard",
+    "sha256": "7c9bb5afa1d3133f9d851b039e5254fd8ed855a7a106b6a127ea01d0374bb30b",
+    "budget": 1340
+  },
+  {
+    "id": "gen-403-0221",
+    "path": "levels/hard/gen-403-0221.yaml",
+    "tier": "hard",
+    "sha256": "1333157bb0cbbe7fce055ca10097b9470b26bed227455caee117889bee954d28",
+    "budget": 1440
+  },
+  {
+    "id": "gen-403-0232",
+    "path": "levels/hard/gen-403-0232.yaml",
+    "tier": "hard",
+    "sha256": "95f5942169a59d2eab6954d394ee9b664739073208e6bc8c1b0b39427363ce72",
+    "budget": 1360
+  },
+  {
+    "id": "gen-403-0269",
+    "path": "levels/hard/gen-403-0269.yaml",
+    "tier": "hard",
+    "sha256": "6768b12fe70db80c0196f47149909078928b71f90b26f502e01d1bc2744fd016",
+    "budget": 1540
+  },
+  {
+    "id": "gen-403-0401",
+    "path": "levels/hard/gen-403-0401.yaml",
+    "tier": "hard",
+    "sha256": "74762983962686c422d92b1a805afdcb3182a21db670c8004c3e8cbe926ef9d4",
+    "budget": 1380
+  },
+  {
+    "id": "gen-403-0480",
+    "path": "levels/hard/gen-403-0480.yaml",
+    "tier": "hard",
+    "sha256": "1c94f57f54517997636c3a4d1e440073ea2ac8f80c2507394d565b089f138327",
+    "budget": 1440
+  },
+  {
+    "id": "gen-403-0506",
+    "path": "levels/hard/gen-403-0506.yaml",
+    "tier": "hard",
+    "sha256": "7a1c6e6a6796488ab7a7a4e8151cf8441ccb37cdd78a3b58fede8b9ea65dba16",
+    "budget": 1360
+  },
+  {
+    "id": "gen-403-0598",
+    "path": "levels/hard/gen-403-0598.yaml",
+    "tier": "hard",
+    "sha256": "826bac3a85db13c1d4b76ee0ad97abf676876bf901a45ca798463d7093d7910a",
+    "budget": 1460
+  },
+  {
+    "id": "gen-403-0860",
+    "path": "levels/hard/gen-403-0860.yaml",
+    "tier": "hard",
+    "sha256": "fc3c4a4fc758efb0d65468c54c047c68ef18a22faf6019b3a12736eabd30057a",
+    "budget": 1340
+  },
+  {
+    "id": "gen-403-0889",
+    "path": "levels/hard/gen-403-0889.yaml",
+    "tier": "hard",
+    "sha256": "c6c6595fbfbeab03f077470652e6a28c38c996fd9569ab66792cc63235cb5728",
+    "budget": 1540
+  },
+  {
+    "id": "gen-413-0000",
+    "path": "levels/hard/gen-413-0000.yaml",
+    "tier": "hard",
+    "sha256": "1ad68a4368c942568ffd19a9620d175eccaa99c587bea99e60d212ccd1f8224e",
+    "budget": 1340
+  },
+  {
+    "id": "gen-413-0025",
+    "path": "levels/hard/gen-413-0025.yaml",
+    "tier": "hard",
+    "sha256": "eae6c74d393a8a4b427aa5285104520c8b2345f6e89db3ecce167aaf74482e21",
+    "budget": 1440
+  },
+  {
+    "id": "gen-413-0032",
+    "path": "levels/hard/gen-413-0032.yaml",
+    "tier": "hard",
+    "sha256": "60ff39bdb1b6929c91e1abc43d346b812394cd2d406398aa21d7788f61e17962",
+    "budget": 1340
+  },
+  {
+    "id": "gen-413-0036",
+    "path": "levels/hard/gen-413-0036.yaml",
+    "tier": "hard",
+    "sha256": "01eca98cea0266bbe471b119ea9a376ac70ec12553529540182ead858f80c349",
+    "budget": 1540
+  },
+  {
+    "id": "gen-413-0053",
+    "path": "levels/hard/gen-413-0053.yaml",
+    "tier": "hard",
+    "sha256": "3061981ad0db06595b0324d28eb98cb162cc72b7cbd1ef012b4581a967b1f93b",
+    "budget": 1360
+  },
+  {
+    "id": "gen-413-0057",
+    "path": "levels/hard/gen-413-0057.yaml",
+    "tier": "hard",
+    "sha256": "7b452692d28dd4ad0dcf071856d91796eaed06bcf0aa21a015bb8c54a6d8d2c3",
+    "budget": 1460
+  },
+  {
+    "id": "gen-413-0077",
+    "path": "levels/hard/gen-413-0077.yaml",
+    "tier": "hard",
+    "sha256": "7cbb3eac01e566c9f1e4d14df73940844addbed3b73205b34b3736bbae68a605",
+    "budget": 1340
+  },
+  {
+    "id": "gen-413-0087",
+    "path": "levels/hard/gen-413-0087.yaml",
+    "tier": "hard",
+    "sha256": "265ebc23ce30a3f5d000dfed3a5c7689b238440deab2512bf135ce5efb72b83e",
+    "budget": 1340
+  },
+  {
+    "id": "gen-413-0099",
+    "path": "levels/hard/gen-413-0099.yaml",
+    "tier": "hard",
+    "sha256": "7769d865ff2b24bde458bc1919508ed1e41b188c7dbed47e3da154dc49270d0f",
+    "budget": 1440
+  },
+  {
+    "id": "gen-413-0108",
+    "path": "levels/hard/gen-413-0108.yaml",
+    "tier": "hard",
+    "sha256": "7303f59a8b3e44a4e60a865db3c494f73ab589535a33269165f3770acc477d9e",
+    "budget": 1440
+  },
+  {
+    "id": "gen-402-0003",
+    "path": "levels/medium/gen-402-0003.yaml",
+    "tier": "medium",
+    "sha256": "8b9124ee78359911dfae961d2b86e82dc06efc173fd31bd3b5d92f640882f898",
+    "budget": 1160
+  },
+  {
+    "id": "gen-402-0012",
+    "path": "levels/medium/gen-402-0012.yaml",
+    "tier": "medium",
+    "sha256": "9d36f79b209d933caf1a30bbd84ee688fd94d709b6bccacabac893bffec5eca8",
+    "budget": 1040
+  },
+  {
+    "id": "gen-402-0018",
+    "path": "levels/medium/gen-402-0018.yaml",
+    "tier": "medium",
+    "sha256": "a8ee21342319a3a9a91c5c9a2ed55a20571cb568138d915dd69cd1d1b5eebbfa",
+    "budget": 1280
+  },
+  {
+    "id": "gen-402-0021",
+    "path": "levels/medium/gen-402-0021.yaml",
+    "tier": "medium",
+    "sha256": "93babdf55481f80b5396448250b6977e67f33fc899ed60718842e8833b32afee",
+    "budget": 1380
+  },
+  {
+    "id": "gen-402-0029",
+    "path": "levels/medium/gen-402-0029.yaml",
+    "tier": "medium",
+    "sha256": "40b965c4a77c8f666a0fa31d00a5ea4598baae4951666ca1585cff64d6fa86b8",
+    "budget": 1360
+  },
+  {
+    "id": "gen-402-0047",
+    "path": "levels/medium/gen-402-0047.yaml",
+    "tier": "medium",
+    "sha256": "c1d6c19f63adf381520a71422d482cd38ad1a3e86d23d7354bd67680807916d1",
+    "budget": 1160
+  },
+  {
+    "id": "gen-402-0057",
+    "path": "levels/medium/gen-402-0057.yaml",
+    "tier": "medium",
+    "sha256": "5da9b7e501c3b73e2c9e002093cf8fa2ec811cabb42971df91423a38281913d6",
+    "budget": 1380
+  },
+  {
+    "id": "gen-402-0061",
+    "path": "levels/medium/gen-402-0061.yaml",
+    "tier": "medium",
+    "sha256": "9bcf334e44684e093fe3332c60a8bf07309cdffdcec3139f793776f9a9c622ef",
+    "budget": 1220
+  },
+  {
+    "id": "gen-402-0090",
+    "path": "levels/medium/gen-402-0090.yaml",
+    "tier": "medium",
+    "sha256": "5f55fdb3dcf42b642f286dc408b70c6f1f0a2198a81400f93647439bfb92cc67",
+    "budget": 1360
+  },
+  {
+    "id": "gen-402-0098",
+    "path": "levels/medium/gen-402-0098.yaml",
+    "tier": "medium",
+    "sha256": "56816483982f9e0907049332c59c17d872a7a7ab70c0ac1a8203ee85d445684c",
+    "budget": 1500
+  },
+  {
+    "id": "gen-402-0126",
+    "path": "levels/medium/gen-402-0126.yaml",
+    "tier": "medium",
+    "sha256": "2eff74c01fa23a6b5c6d9eeb058d66b4c6ab0dfaac98e10699b4dd3a9d28d6ad",
+    "budget": 1240
+  },
+  {
+    "id": "gen-402-0136",
+    "path": "levels/medium/gen-402-0136.yaml",
+    "tier": "medium",
+    "sha256": "aba7d6487f2ad41d05e45853252217d61788cec73cdbe02f7dae11dfca332e40",
+    "budget": 1140
+  },
+  {
+    "id": "gen-402-0137",
+    "path": "levels/medium/gen-402-0137.yaml",
+    "tier": "medium",
+    "sha256": "73a7217403455c876362224cd486433aad0a2b9f656eac1b912736fe93d8173b",
+    "budget": 1440
+  },
+  {
+    "id": "gen-402-0140",
+    "path": "levels/medium/gen-402-0140.yaml",
+    "tier": "medium",
+    "sha256": "e6523ccafa346933a08d06dd6bee8e953acbd630f6d477d7c646e014ba8244b2",
+    "budget": 1240
+  },
+  {
+    "id": "gen-402-0150",
+    "path": "levels/medium/gen-402-0150.yaml",
+    "tier": "medium",
+    "sha256": "b031d9c316a226b7a9218731fe94b7f29ccf6f3e98a12ee24dcc0dd8efeead6e",
+    "budget": 1100
+  },
+  {
+    "id": "gen-402-0159",
+    "path": "levels/medium/gen-402-0159.yaml",
+    "tier": "medium",
+    "sha256": "960e4ab0ee7d92654ec44f5ee9fc0d542c469b1ca26aadbaa43c250b203cb9ce",
+    "budget": 1240
+  },
+  {
+    "id": "gen-402-0162",
+    "path": "levels/medium/gen-402-0162.yaml",
+    "tier": "medium",
+    "sha256": "a50252ab60adc4e7b1df9810f374c00c736216a453aaa27aac2cd1601e4fd997",
+    "budget": 1500
+  },
+  {
+    "id": "gen-402-0176",
+    "path": "levels/medium/gen-402-0176.yaml",
+    "tier": "medium",
+    "sha256": "6e21224483fc29f721961defafa5fb3afa2c3e8b4838da74b89f2cc265c5d40b",
+    "budget": 1260
+  },
+  {
+    "id": "gen-402-0197",
+    "path": "levels/medium/gen-402-0197.yaml",
+    "tier": "medium",
+    "sha256": "2d2cc774a6ffd4e6b44d438dc1eb48862de7743f2c55bdf3d015d2de259ccb6f",
+    "budget": 1340
+  },
+  {
+    "id": "gen-402-0209",
+    "path": "levels/medium/gen-402-0209.yaml",
+    "tier": "medium",
+    "sha256": "b380179090a89e18fdb3b97653dfa4d8433a7c21ecd651d782b1d5ca4d2ddbd3",
+    "budget": 1240
+  },
+  {
+    "id": "gen-437-0208",
+    "path": "levels/pro/gen-437-0208.yaml",
+    "tier": "pro",
+    "sha256": "ac5f78264e75e6ab5182b6b39b5fb0a2c6d45e53684e02ddb79cb56d424e1c77",
+    "budget": 1880
+  },
+  {
+    "id": "gen-438-0216",
+    "path": "levels/pro/gen-438-0216.yaml",
+    "tier": "pro",
+    "sha256": "2ecdbfd5b4851dff7f2b86d3bc17b55fe322a3831cded3aacdb457a3f734227e",
+    "budget": 1820
+  },
+  {
+    "id": "gen-438-0434",
+    "path": "levels/pro/gen-438-0434.yaml",
+    "tier": "pro",
+    "sha256": "46eb824c1b236697b302a2f32c86667658192cd4dd8c52bccb17dd96864e8e4c",
+    "budget": 1760
+  },
+  {
+    "id": "gen-439-0275",
+    "path": "levels/pro/gen-439-0275.yaml",
+    "tier": "pro",
+    "sha256": "e4514dc84b53b385ff579d5a884253af217c8a3fb261799a9b845ff0dd1ca8d0",
+    "budget": 1740
+  },
+  {
+    "id": "gen-4412-0150",
+    "path": "levels/pro/gen-4412-0150.yaml",
+    "tier": "pro",
+    "sha256": "d5954d2f82dc4598d54cdf17674c257b9303f44979f334f78c37a0389f09b0f3",
+    "budget": 1860
+  },
+  {
+    "id": "gen-4561-0179",
+    "path": "levels/pro/gen-4561-0179.yaml",
+    "tier": "pro",
+    "sha256": "3b8f162cdd588ff23252d184ff7c7be4085a72924a989a338d24769dc2399312",
+    "budget": 1880
+  },
+  {
+    "id": "gen-4581-0117",
+    "path": "levels/pro/gen-4581-0117.yaml",
+    "tier": "pro",
+    "sha256": "739b5846ab0822ae019be4ba16bda89227cfe59b8d5baf96fd4e32817eeedf6f",
+    "budget": 1800
+  },
+  {
+    "id": "gen-4581-0241",
+    "path": "levels/pro/gen-4581-0241.yaml",
+    "tier": "pro",
+    "sha256": "af3ce5bfc0805aad4f28c4bcacfd24d8e03faca2c92f4eb02fd8c5e3a0e7d155",
+    "budget": 1800
+  },
+  {
+    "id": "gen-4582-0247",
+    "path": "levels/pro/gen-4582-0247.yaml",
+    "tier": "pro",
+    "sha256": "f887b0113071826450f89c19fd18af574bc1440841813c2b22b892380a96484b",
+    "budget": 1720
+  },
+  {
+    "id": "gen-4592-0086",
+    "path": "levels/pro/gen-4592-0086.yaml",
+    "tier": "pro",
+    "sha256": "6ccbdbdeade9fcc4c6b24be7cd923a160628212846c290a23d6957dd2f3e372e",
+    "budget": 1880
+  },
+  {
+    "id": "gen-4592-0201",
+    "path": "levels/pro/gen-4592-0201.yaml",
+    "tier": "pro",
+    "sha256": "70a7d4d5f276bd961d34bfa4f025e9cc7c783c2c4a759d84049d3662c84c4804",
+    "budget": 1860
+  },
+  {
+    "id": "gen-4592-0364",
+    "path": "levels/pro/gen-4592-0364.yaml",
+    "tier": "pro",
+    "sha256": "0c498266073df23795f4370662fbf48325a1e8436679dd09c55522bf09a2bf3d",
+    "budget": 1680
+  },
+  {
+    "id": "gen-46101-0254",
+    "path": "levels/pro/gen-46101-0254.yaml",
+    "tier": "pro",
+    "sha256": "04db1463f12fffbe56e808c18c86adb396b8dedbef75c67e4fdc5f3e13b186f4",
+    "budget": 1960
+  },
+  {
+    "id": "gen-46101-0306",
+    "path": "levels/pro/gen-46101-0306.yaml",
+    "tier": "pro",
+    "sha256": "42580775eba79b5f6e8d886889909f61ca86aab1d8e869e0a8b1edc1a9c2f304",
+    "budget": 1680
+  },
+  {
+    "id": "gen-4681-0138",
+    "path": "levels/pro/gen-4681-0138.yaml",
+    "tier": "pro",
+    "sha256": "a4b562a25a38cb25793cf9e6bd1f81f375573e614ef9ed3fc414bbbb0ee935bb",
+    "budget": 1820
+  },
+  {
+    "id": "gen-4681-0425",
+    "path": "levels/pro/gen-4681-0425.yaml",
+    "tier": "pro",
+    "sha256": "708e89721c32306b7a6c058119448336b57abbc782f429e9b5edce06589bbbb4",
+    "budget": 1840
+  },
+  {
+    "id": "gen-4682-0102",
+    "path": "levels/pro/gen-4682-0102.yaml",
+    "tier": "pro",
+    "sha256": "b6d7c0659b8b05042d620810f4298f314de4cd17f6b5350efb78485efd387dc2",
+    "budget": 1820
+  },
+  {
+    "id": "gen-4691-0073",
+    "path": "levels/pro/gen-4691-0073.yaml",
+    "tier": "pro",
+    "sha256": "afec1f064e4786fc7770cf5472eea9339db092271c2531b41490426080782a69",
+    "budget": 1620
+  },
+  {
+    "id": "gen-4691-0175",
+    "path": "levels/pro/gen-4691-0175.yaml",
+    "tier": "pro",
+    "sha256": "2d379d4b34fa9e12a8c99de4510651304a23cb002a3197d659d3eac8d7d151c6",
+    "budget": 1800
+  },
+  {
+    "id": "gen-4692-0438",
+    "path": "levels/pro/gen-4692-0438.yaml",
+    "tier": "pro",
+    "sha256": "d57f4ae295d0b2e6dda98c0dea5cc0eb92155ce2b7c7a8c64b219d2d2bdf3051",
+    "budget": 1820
+  }
+]

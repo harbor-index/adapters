@@ -1,0 +1,18 @@
+[project]
+name = "harbor-roboescape-adapter"
+version = "0.1.0"
+description = "Generate GPU tasks from the 100 released RoboEscape levels"
+readme = "README.md"
+authors = [{name = "Zongzheng Zhang", email = "zzongzheng0918@gmail.com"}]
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+roboescape = "roboescape.main:main"
+
+[build-system]
+requires = ["uv_build>=0.11.11,<0.12"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "roboescape"
