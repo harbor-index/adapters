@@ -1,0 +1,80 @@
+{
+  "revision": "2e91edd3cd26baa35a38127c90c8e5241dfbe62f",
+  "data_revision": "e9a2674a62f7d8069f136e642c10e8d8e9979dbf",
+  "common": {
+    "common_config.py": "2f01ec5c633eb130c5399a25fa13fc198a1c9c064a633a6c95cc00f23770354b",
+    "common_setup.py": "e7848140d6dbf6fab705ad1e153e8fbf27c4b5f219cc9e85289c62bcdd020fc7"
+  },
+  "tasks": {
+    "engineering/pcb_layout_kicad_1": {
+      "code": {
+        "main.py": "2844fb9b4cf1390415ff8f3f3c6570a1e841db2ceb55315dcd17229536b73ef6",
+        "task_card.json": "a257a2cc1daba7fd756c2f867f75f8647dae2bf27ff97e5952b9eb3ea2333228",
+        "scripts/score_outputs.py": "136e74e0eadcf2d4c4d0680919ef2889fdfd1be83f80bdd3c893c5c43d3d482a"
+      },
+      "inputs": {
+        "input/mini_encabulator.kicad_sch": "2802f7ebcc344ed60131ca865faff49968c7e7a2e8359689a71e47c0b7f85b4a",
+        "software/OpenKiCad.bat": "77fb32749faed7fee76abfba2f00f69aa5bc54aaf1b6296dbdd7d20f29aa94af"
+      },
+      "references": []
+    },
+    "engineering/kicad_navswitch_library_integration_release_002": {
+      "code": {
+        "main.py": "693ccd5dd608caf21c6ddc8a59b7fe8ff2131d1f12e0d6e7c94e7f47a9b5c524",
+        "task_card.json": "7d5652f68133e3718cc48b86c8da96e5868cdfaa42bc3030a4e8780dd85c1dc7",
+        "scripts/score_outputs.py": "e73997b0a0fd55ce94fb8032dd1f1e10f5683ace7a28c963708ebe74580be7e7"
+      },
+      "inputs": {
+        "input/datasheets/SF303GJ26-3.pdf": "0446dc53c5bd347e6101634df9034e9040098ecf7661a53d0351f02f2c4c4023",
+        "input/datasheets/pca9554.pdf": "178791edd710858a4b179f7f94099b2566d2dad976bdd334f2405b3267ad1ceb",
+        "input/project/SparkFun_Qwiic_Navigation.kicad_pcb": "bab5e0870c816163cd3ae9b24e8ea9da48bd19901176f4cf84ac73fc62d8a564",
+        "input/project/SparkFun_Qwiic_Navigation.kicad_pro": "71ef5fc7961ce1509dc306998e34c93c747aeddedffdb8cf1867d5978e994c97",
+        "input/project/SparkFun_Qwiic_Navigation.kicad_sch": "0a0d2a5ec878a6bc893d63b33bb8497e33836594d5d5f72b8022b43f7ea57ae5",
+        "input/project/fp-lib-table": "6b73311b5684ecacefc3ec5b8c889b1a68df6057b98753f831e063403432db3b",
+        "input/project/nav_local_footprints.pretty/PCA9554_PW_local.kicad_mod": "48154bbe52e6ace60e9de2485180eec929d69f325f1fee3d1ed1194a707ccc29",
+        "input/project/nav_local_footprints.pretty/SF303GJ26_3_local.kicad_mod": "4672c935f51ed993477c989ad4b7abd12763f97057994aac0653966ce0fe7f65",
+        "input/project/nav_local_symbols.kicad_sym": "995fcac7bc9cdb29d48b128ae485e37e9d425c723a0cea8da578c335eaf8203b",
+        "input/project/sym-lib-table": "166fbf6a1beaf73db1050cc2a8ca5cb768c3bc9e2abdfcdecb405fae8ec0fd62",
+        "software/OpenKiCad.bat": "aa46fce26ed50da44326440a5df0ba969a168af720da08b42412a737ce11fc9a"
+      },
+      "references": [
+        "expected_outputs/board.d356",
+        "expected_outputs/board.xml",
+        "expected_outputs/drc.json",
+        "expected_outputs/drill/SparkFun_Qwiic_Navigation.drl",
+        "expected_outputs/erc.json",
+        "expected_outputs/gerbers/SparkFun_Qwiic_Navigation-B_Courtyard.gbr",
+        "expected_outputs/gerbers/SparkFun_Qwiic_Navigation-B_Cu.gbl",
+        "expected_outputs/gerbers/SparkFun_Qwiic_Navigation-B_Fab.gbr",
+        "expected_outputs/gerbers/SparkFun_Qwiic_Navigation-B_Mask.gbs",
+        "expected_outputs/gerbers/SparkFun_Qwiic_Navigation-B_Paste.gbp",
+        "expected_outputs/gerbers/SparkFun_Qwiic_Navigation-B_Silkscreen.gbo",
+        "expected_outputs/gerbers/SparkFun_Qwiic_Navigation-Edge_Cuts.gm1",
+        "expected_outputs/gerbers/SparkFun_Qwiic_Navigation-F_Courtyard.gbr",
+        "expected_outputs/gerbers/SparkFun_Qwiic_Navigation-F_Cu.gtl",
+        "expected_outputs/gerbers/SparkFun_Qwiic_Navigation-F_Fab.gbr",
+        "expected_outputs/gerbers/SparkFun_Qwiic_Navigation-F_Mask.gts",
+        "expected_outputs/gerbers/SparkFun_Qwiic_Navigation-F_Paste.gtp",
+        "expected_outputs/gerbers/SparkFun_Qwiic_Navigation-F_Silkscreen.gto",
+        "expected_outputs/gerbers/SparkFun_Qwiic_Navigation-License.gbr",
+        "expected_outputs/gerbers/SparkFun_Qwiic_Navigation-Margin.gbr",
+        "expected_outputs/gerbers/SparkFun_Qwiic_Navigation-Ordering Instructions.gbr",
+        "expected_outputs/gerbers/SparkFun_Qwiic_Navigation-User_1.gbr",
+        "expected_outputs/gerbers/SparkFun_Qwiic_Navigation-User_2.gbr",
+        "expected_outputs/gerbers/SparkFun_Qwiic_Navigation-User_Comments.gbr",
+        "expected_outputs/gerbers/SparkFun_Qwiic_Navigation-User_Drawings.gbr",
+        "expected_outputs/gerbers/SparkFun_Qwiic_Navigation-job.gbrjob",
+        "expected_outputs/placements.csv",
+        "expected_outputs/project.net",
+        "gold_project/SparkFun_Qwiic_Navigation.kicad_pcb",
+        "gold_project/SparkFun_Qwiic_Navigation.kicad_pro",
+        "gold_project/SparkFun_Qwiic_Navigation.kicad_sch",
+        "gold_project/fp-lib-table",
+        "gold_project/nav_local_footprints.pretty/PCA9554_PW_local.kicad_mod",
+        "gold_project/nav_local_footprints.pretty/SF303GJ26_3_local.kicad_mod",
+        "gold_project/nav_local_symbols.kicad_sym",
+        "gold_project/sym-lib-table"
+      ]
+    }
+  }
+}

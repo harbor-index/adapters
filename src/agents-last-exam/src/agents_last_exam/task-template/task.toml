@@ -1,0 +1,29 @@
+version = "1.0"
+
+[task]
+name = "rdi-berkeley/$slug"
+authors = [{ name = "Yiyou Sun et al. (Agents' Last Exam)" }]
+
+[metadata]
+category = "engineering"
+tags = ["agents-last-exam", "windows", "kicad"]
+ale_task = "$task_id"
+ale_variant = "base"
+ale_revision = "$revision"
+ale_data_revision = "$data_revision"
+
+[agent]
+timeout_sec = $timeout
+
+[environment]
+os = "windows"
+workdir = "$workdir"
+$image_config
+
+[environment.healthcheck]
+command = 'python -I -S "$workdir/preflight.py"'
+retries = 1
+
+[[artifacts]]
+source = "$workdir/output"
+destination = "output"

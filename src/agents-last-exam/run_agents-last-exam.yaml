@@ -1,0 +1,13 @@
+# From the adapters repository root. Configure a Windows pool with KiCad 10.
+datasets:
+  - path: datasets/agents-last-exam
+agents:
+  - name: oracle  # generate with --oracle-dir first
+  # Replace the oracle with "nop" for an empty-output smoke test.
+environment:
+  type: cua-cloud
+  kwargs:
+    platform: windows
+    # template: your-kicad-windows-template
+  delete: true
+n_concurrent_trials: 1
