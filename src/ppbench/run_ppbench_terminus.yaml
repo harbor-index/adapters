@@ -1,0 +1,19 @@
+schema_version: 2
+n_concurrent_trials: 6
+
+# Use the parity split with tmux and asciinema installed before agent setup.
+# The model runs on the host. Disable task networking with Docker network_mode: none.
+environment:
+  type: docker
+  delete: true
+
+agents:
+  - name: terminus-2
+    model_name: deepseek/deepseek-flash
+    base_url: https://api.deepseek.com
+    kwargs:
+      llm_kwargs:
+        timeout: 1800
+
+datasets:
+  - path: datasets/ppbench-parity
