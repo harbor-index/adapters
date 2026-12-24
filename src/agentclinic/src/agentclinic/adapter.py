@@ -68,14 +68,16 @@ class AgentClinicAdapter:
         runtime = task_dir / "environment" / "runtime"
         for module in RUNTIME_MODULES:
             shutil.copy(PACKAGE_DIR / module, runtime / module)
-        (runtime / "case.json").write_text(
+        (runtime / f"case-{case.task_id}.json").write_text(
             json.dumps(case.runtime_view(), indent=2, ensure_ascii=False), encoding="utf-8"
         )
         tests = task_dir / "tests"
         for module in VERIFIER_MODULES:
             shutil.copy(PACKAGE_DIR / module, tests / module)
         verifier_case = {"task_id": case.task_id, "correct_diagnosis": case.correct_diagnosis}
-        (tests / "case.json").write_text(json.dumps(verifier_case, indent=2, ensure_ascii=False), encoding="utf-8")
+        (tests / f"case-{case.task_id}.json").write_text(
+            json.dumps(verifier_case, indent=2, ensure_ascii=False), encoding="utf-8"
+        )
 
     @staticmethod
     def _render(path: Path, values: dict[str, str]) -> None:

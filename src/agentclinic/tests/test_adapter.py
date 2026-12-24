@@ -22,14 +22,14 @@ REQUIRED = [
     "environment/runtime/prompts.py",
     "environment/runtime/clinic.py",
     "environment/runtime/llm.py",
-    "environment/runtime/case.json",
+    "environment/runtime/case-{task}.json",
     "solution/solve.sh",
     "tests/Dockerfile",
     "tests/test.sh",
     "tests/judge.py",
     "tests/prompts.py",
     "tests/llm.py",
-    "tests/case.json",
+    "tests/case-{task}.json",
 ]
 
 
@@ -44,7 +44,7 @@ def test_generate_three(generated):
     assert [p.name for p in paths] == ["medqa-ext-000", "medqa-ext-001", "medqa-ext-002"]
     for task in paths:
         for rel in REQUIRED:
-            assert (task / rel).is_file(), rel
+            assert (task / rel.format(task=task.name)).is_file(), rel
         for path in task.rglob("*"):
             if path.is_file() and path.suffix in {".toml", ".md", ".sh", ".yaml"}:
                 text = path.read_text()
@@ -87,9 +87,9 @@ def test_judge_and_simulators_request_the_dated_snapshot(generated):
     config = tomllib.loads((task / "task.toml").read_text())
     compose = (task / "environment" / "docker-compose.yaml").read_text()
     assert config["verifier"]["env"]["AGENTCLINIC_MODERATOR_MODEL"] == PINNED_MODEL
-    for key in ("AGENTCLINIC_PATIENT_MODEL", "AGENTCLINIC_MEASUREMENT_MODEL"):
-        assert config["environment"]["env"][key] == f"${{{key}:-{PINNED_MODEL}}}"
-        assert f"{key}=${{{key}:-{PINNED_MODEL}}}" in compose
+    for name in ("CLINIC_PATIENT_MODEL", "CLINIC_MEASUREMENT_MODEL"):
+        assert config["environment"]["env"][name] == f"${{AGENT{name}:-{PINNED_MODEL}}}"
+        assert f"- AGENT{name}=${{{name}:-{PINNED_MODEL}}}" in compose
     assert f'DEFAULT_MODERATOR_MODEL = "{PINNED_MODEL}"' in (task / "tests" / "judge.py").read_text()
     assert f'DEFAULT_MODEL = "{PINNED_MODEL}"' in (task / "environment" / "runtime" / "server.py").read_text()
 
@@ -140,7 +140,7 @@ def test_diagnosis_only_in_solution_and_tests(generated):
     task = paths[0]
     diagnosis = load_cases(FIXTURE)[0].correct_diagnosis
     assert diagnosis in (task / "solution/solve.sh").read_text()
-    assert json.loads((task / "tests/case.json").read_text())["correct_diagnosis"] == diagnosis
+    assert json.loads((task / f"tests/case-{task.name}.json").read_text())["correct_diagnosis"] == diagnosis
     for path in [task / "instruction.md", *(task / "environment").rglob("*")]:
         if path.is_file():
             assert diagnosis.lower() not in path.read_text().lower(), path
@@ -149,7 +149,42 @@ def test_diagnosis_only_in_solution_and_tests(generated):
 def test_runtime_case_matches_runtime_view(generated):
     _, paths = generated
     case = load_cases(FIXTURE)[2]
-    assert json.loads((paths[2] / "environment/runtime/case.json").read_text()) == case.runtime_view()
+    assert json.loads((paths[2] / "environment/runtime/case-medqa-ext-002.json").read_text()) == case.runtime_view()
+
+
+def test_no_build_context_path_has_two_contents(generated):
+    _, paths = generated
+    for context in ("environment", "tests"):
+        contents = {}
+        for task in paths:
+            for path in (task / context).rglob("*"):
+                if path.is_file():
+                    contents.setdefault(str(path.relative_to(task / context)), set()).add(path.read_bytes())
+        assert [name for name, versions in contents.items() if len(versions) > 1] == [], context
+
+
+def test_images_load_the_case_file_named_after_their_task(generated):
+    _, paths = generated
+    for task in paths:
+        for folder in ("environment/runtime", "tests"):
+            assert [path.name for path in (task / folder).glob("case*")] == [f"case-{task.name}.json"]
+        assert "--case /tests/case-*.json" in (task / "tests/test.sh").read_text()
+
+
+@pytest.mark.parametrize("names, builds", [([], False), (["a"], True), (["a", "b"], False)])
+def test_sidecar_image_needs_exactly_one_case_file(tmp_path, names, builds):
+    import subprocess
+
+    template = Path(__file__).resolve().parents[1] / "src/agentclinic/task-template"
+    lines = (template / "environment/runtime/Dockerfile").read_text().splitlines()
+    [copy] = [line for line in lines if line.startswith("COPY ") and "case-*.json" in line]
+    assert copy.endswith(" ./")
+    [step] = [line.removeprefix("RUN ") for line in lines if line.startswith("RUN ") and "case" in line]
+    for name in names:
+        (tmp_path / f"case-{name}.json").write_text(name)
+    result = subprocess.run(["sh", "-c", step], cwd=tmp_path, capture_output=True, check=False)
+    assert (result.returncode == 0) == builds
+    assert (tmp_path / "case.json").exists() == builds
 
 
 def test_overwrite_guard(tmp_path):
@@ -188,9 +223,30 @@ def test_simulator_retry_settings_reach_the_sidecar(generated):
     _, paths = generated
     config = tomllib.loads((paths[0] / "task.toml").read_text())
     compose = (paths[0] / "environment/docker-compose.yaml").read_text()
-    for name in ("AGENTCLINIC_LLM_TRIES", "AGENTCLINIC_LLM_RETRY_SLEEP", "AGENTCLINIC_LLM_DEADLINE"):
-        assert name in config["environment"]["env"]
-        assert f"{name}=${{{name}" in compose
+    for name, default in (("CLINIC_LLM_TRIES", 30), ("CLINIC_LLM_RETRY_SLEEP", 5), ("CLINIC_LLM_DEADLINE", 50)):
+        assert config["environment"]["env"][name] == f"${{AGENT{name}:-{default}}}"
+        assert f"- AGENT{name}=${{{name}:-{default}}}" in compose
+
+
+def test_environment_seen_by_the_agent_does_not_name_the_benchmark(generated, monkeypatch):
+    from harbor.utils.env import resolve_env_vars
+
+    for name in ("PATIENT_MODEL", "MEASUREMENT_MODEL", "LLM_TRIES", "LLM_RETRY_SLEEP", "LLM_DEADLINE"):
+        monkeypatch.delenv(f"AGENTCLINIC_{name}", raising=False)
+    monkeypatch.setenv("AGENTCLINIC_LLM_DEADLINE", "900")
+    _, paths = generated
+    for path in paths:
+        env = resolve_env_vars(tomllib.loads((path / "task.toml").read_text())["environment"]["env"])
+        assert env["CLINIC_LLM_DEADLINE"] == "900" and env["CLINIC_LLM_TRIES"] == "30"
+        seen = "\n".join(f"{key}={value}" for key, value in env.items()).lower()
+        assert "agentclinic" not in seen and "medqa" not in seen
+
+
+def test_compose_gives_the_agent_container_no_benchmark_settings(generated):
+    _, paths = generated
+    main, clinic = (paths[0] / "environment/docker-compose.yaml").read_text().split("\n  clinic:\n")
+    assert "\n  main:\n" in main and "agentclinic" not in main.lower()
+    assert clinic.count("- AGENTCLINIC_") == 5
 
 
 def test_parity_split_has_its_own_default_directory():

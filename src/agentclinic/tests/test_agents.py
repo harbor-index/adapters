@@ -1,12 +1,16 @@
 import json
+import shlex
 from pathlib import Path
+from types import SimpleNamespace
 
 import anyio
 import pytest
 from clinic_server import LocalEnvironment, RunningClinic
 from runtime_env import import_runtime, write_case
+from test_doctor_agent import ScriptedDoctor
 from upstream import ScriptedWorld
 
+from agentclinic.adapter import AgentClinicAdapter
 from agentclinic.agents.errors import RuntimeRequestError
 from agentclinic.agents.gateway import ClinicGateway
 from agentclinic.cases import load_cases
@@ -157,9 +161,62 @@ def test_wrong_control_fails_unless_the_clinic_acknowledges_the_submission(tmp_p
         anyio.run(agent.run, "instruction", LocalEnvironment(), None)
 
 
-def test_gateway_timeout_covers_upstream_like_retry_deadlines():
-    from agentclinic.agents.doctor import AgentClinicDoctorAgent
+@pytest.mark.parametrize("deadline", [None, "50", "900", "3000"])
+def test_client_waits_longer_than_the_simulator_deadline(monkeypatch, deadline):
+    if deadline is None:
+        monkeypatch.delenv("AGENTCLINIC_LLM_DEADLINE", raising=False)
+    else:
+        monkeypatch.setenv("AGENTCLINIC_LLM_DEADLINE", deadline)
+    gateway = ClinicGateway(None)
+    assert gateway.call_timeout_sec >= max(float(deadline or 50) + 60, 300)
+    assert gateway.exec_timeout_sec > gateway.wait_sec + gateway.call_timeout_sec
+    assert gateway.command("ask_patient", "Hi").endswith(f" {gateway.wait_sec} {gateway.call_timeout_sec}")
 
-    assert ClinicGateway(None).timeout_sec >= 960
-    agent = AgentClinicDoctorAgent(logs_dir=Path("/tmp/x"), model_name="gpt-4o-mini", clinic_timeout_sec=1200)
-    assert agent.clinic_timeout_sec == 1200
+
+def test_client_timeout_decides_whether_a_slow_reply_arrives(tmp_path, monkeypatch):
+    import time
+
+    server = import_runtime(tmp_path / "runtime")
+    monkeypatch.setenv("AGENTCLINIC_CASE_PATH", str(write_case(tmp_path / "case.json", load_cases(FIXTURE)[0])))
+    monkeypatch.setenv("AGENTCLINIC_STATE_PATH", str(tmp_path / "logs" / "s.json"))
+
+    def slow(model, system, user):
+        time.sleep(1.5)
+        return "I fainted."
+
+    mcp, _ = server.build_from_env(llm=slow)
+    with RunningClinic(mcp) as running:
+        patient = ClinicGateway(LocalEnvironment(), base_url=running.url, call_timeout_sec=20)
+        assert anyio.run(patient.post, "ask_patient", "Hi") == ("ok", "I fainted.")
+        hasty = ClinicGateway(LocalEnvironment(), base_url=running.url, call_timeout_sec=0.3)
+        with pytest.raises(RuntimeRequestError, match="exited with 1"):
+            anyio.run(hasty.post, "ask_patient", "Hi again")
+
+
+class RecordingEnvironment:
+    def __init__(self):
+        self.calls = []
+
+    async def exec(self, command, timeout_sec=None, **kwargs):
+        self.calls.append((shlex.split(command), timeout_sec))
+        outcome = {"status": 200, "body": {"status": "submitted", "reply": "Diagnosis recorded."}}
+        return SimpleNamespace(stdout=json.dumps(outcome), stderr="", return_code=0)
+
+
+@pytest.mark.parametrize("override, call_timeout", [({}, 960.0), ({"clinic_timeout_sec": "1200"}, 1200.0)])
+def test_doctor_agent_run_waits_for_the_simulator(tmp_path, monkeypatch, override, call_timeout):
+    from agentclinic.agents import doctor
+
+    chat = ScriptedDoctor(["DIAGNOSIS READY: Myasthenia gravis"])
+    chat.usage = {"prompt_tokens": 1, "completion_tokens": 1}
+    chat.last_model = "gpt-4o-mini-2024-07-18"
+    monkeypatch.setattr(doctor, "make_chat", lambda: chat)
+    monkeypatch.setenv("AGENTCLINIC_LLM_DEADLINE", "900")
+    task = AgentClinicAdapter(tmp_path / "out", source=FIXTURE, limit=1).run()[0]
+    agent = doctor.AgentClinicDoctorAgent(logs_dir=tmp_path / "agent", model_name="gpt-4o-mini", **override)
+    environment = RecordingEnvironment()
+    anyio.run(agent.run, (task / "instruction.md").read_text(), environment, None)
+    [(argv, exec_timeout)] = environment.calls
+    wait, sent_timeout = float(argv[-2]), float(argv[-1])
+    assert sent_timeout == call_timeout
+    assert exec_timeout > wait + sent_timeout

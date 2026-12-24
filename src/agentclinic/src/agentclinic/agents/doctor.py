@@ -73,13 +73,13 @@ class AgentClinicDoctorAgent(BaseAgent):
         model_name: str | None = None,
         clinic_url: str = "http://clinic:8000",
         python: str = "python3",
-        clinic_timeout_sec: int = 960,
+        clinic_timeout_sec: float | None = None,
         **kwargs,
     ):
         super().__init__(logs_dir=logs_dir, model_name=model_name, **kwargs)
         self.clinic_url = clinic_url
         self.python = python
-        self.clinic_timeout_sec = int(clinic_timeout_sec)
+        self.clinic_timeout_sec = None if clinic_timeout_sec is None else float(clinic_timeout_sec)
 
     @staticmethod
     def name() -> str:
@@ -99,7 +99,7 @@ class AgentClinicDoctorAgent(BaseAgent):
     async def run(self, instruction: str, environment: BaseEnvironment, context: AgentContext) -> None:
         objective = objective_from_instruction(instruction)
         chat = make_chat()
-        gateway = ClinicGateway(environment, self.clinic_url, self.python, timeout_sec=self.clinic_timeout_sec)
+        gateway = ClinicGateway(environment, self.clinic_url, self.python, call_timeout_sec=self.clinic_timeout_sec)
         self.logs_dir.mkdir(parents=True, exist_ok=True)
         log_path = self.logs_dir / "doctor_transcript.json"
         model = self._doctor_model()
