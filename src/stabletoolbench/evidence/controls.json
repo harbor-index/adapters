@@ -1,0 +1,48 @@
+{
+  "adapter_revision": "62efd2286b1ec226f06c054a65e6a17a8786ef16",
+  "agent": "nop",
+  "provider": "daytona",
+  "harbor_version": "0.26.0",
+  "tasks": [
+    {
+      "query_id": 608,
+      "task": "stabletoolbench/g1-instruction-608",
+      "task_checksum": "62e58fcf6a2f1d1224f6ad71fbb514ede35c104a007f144ad0c391105ba1ce14",
+      "reward": 0,
+      "judge_called": false,
+      "finished_at": "2026-12-20T18:52:47.844912Z"
+    },
+    {
+      "query_id": 1073,
+      "task": "stabletoolbench/g1-instruction-1073",
+      "task_checksum": "b2e2ee8bb59ce3ab32291d1d75a0ab6ce1434129bf444243e5ca84d4a4286255",
+      "reward": 0,
+      "judge_called": false,
+      "finished_at": "2026-12-20T18:54:07.266252Z"
+    },
+    {
+      "query_id": 23982,
+      "task": "stabletoolbench/g1-instruction-23982",
+      "task_checksum": "7218cca0a41d003bf5baf1347ed46f486f95a969540cfd422bee2a012fa015b9",
+      "reward": 0,
+      "judge_called": false,
+      "finished_at": "2026-12-20T18:55:31.657309Z"
+    },
+    {
+      "query_id": 66018,
+      "task": "stabletoolbench/g1-instruction-66018",
+      "task_checksum": "d0e183d3dedcc941a07e8bc4e9d8577608ef5055bb4b6824e7224697db8c1664",
+      "reward": 0,
+      "judge_called": false,
+      "finished_at": "2026-12-20T18:56:48.038902Z"
+    },
+    {
+      "query_id": 79620,
+      "task": "stabletoolbench/g1-instruction-79620",
+      "task_checksum": "1b1d00f65b5c15dc75035c072448ac7b497d870be41cf02dbfb0f3c2b4e593d6",
+      "reward": 0,
+      "judge_called": false,
+      "finished_at": "2026-12-20T18:57:58.728822Z"
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+[
+  {
+    "adapter_name": "stabletoolbench",
+    "agent": "stabletoolbench-cot@aa4ed9f",
+    "model": "deepseek-v4.1-flash",
+    "date": "2026-12-21",
+    "adapted_benchmark_size": 5,
+    "parity_benchmark_size": 5,
+    "number_of_runs": 3,
+    "notes": "Primary comparison on the original five queries (608, 1073, 23982, 66018, 79620) at a820abdb4f04bfda91e9015a1cc95d185365c798. All three full runs retained every planned score, including six zeros for 66018. The two run ranges overlap. We excluded sanity and CLI checks. Only 608 contributed to the mean difference. The separately reported release comparison reuses four queries from this experiment. The model ID is the requested alias. A separate compatibility probe returned deepseek-v4-1-flash-261214. We could not verify a dated snapshot for every response or a dated Judge ID. Both environments used claude-sonnet-4-6 instead of GPT-4.1. The agent suffix aa4ed9f identifies the upstream algorithm. Both entry points share the same model client, simulator and three-vote evaluator. The native entry point uses the upstream rapidapi_wrapper. Harbor 0.26.0 ran on Daytona.",
+    "original_parity_repo": "https://github.com/HaoyueBai98/adapters/tree/a820abdb4f04bfda91e9015a1cc95d185365c798/src/stabletoolbench",
+    "adapter_pr": [
+      "https://github.com/harbor-index/adapters/pull/31"
+    ],
+    "dataset_pr": [
+      "https://github.com/harbor-framework/harbor-datasets/pull/395"
+    ],
+    "parity_pr": [
+      "https://huggingface.co/datasets/harborframework/parity-experiments/discussions/391"
+    ],
+    "metrics": [
+      {
+        "benchmark_name": "StableToolBench",
+        "metric": "SoPR",
+        "original_runs": [
+          0.7333333333333333,
+          0.6,
+          0.6
+        ],
+        "original": "0.644444 ± 0.044444",
+        "harbor_runs": [
+          0.6666666666666666,
+          0.7333333333333333,
+          0.8
+        ],
+        "harbor": "0.733333 ± 0.038490"
+      }
+    ]
+  },
+  {
+    "adapter_name": "stabletoolbench",
+    "agent": "stabletoolbench-cot@aa4ed9f",
+    "model": "deepseek-v4.1-flash",
+    "date": "2026-12-21",
+    "adapted_benchmark_size": 5,
+    "parity_benchmark_size": 5,
+    "number_of_runs": 3,
+    "notes": "Secondary analysis of the release set. The four shared queries retain their scores from a820abd and 88193 was measured at e6eda56. This analysis introduces no additional independent runs of the shared queries. After the oracle failed to obtain a complete movie schedule, we excluded query 66018. Its score was zero on both sides in sanity and all three formal runs. We retained all scores for 608, 1073, 23982 and 79620. Three other candidates (68327, 72659 and 87632) failed unscored tool checks. We ran 88193 separately on both sides under the same recorded protocol and combined results by phase and run index. These five-query averages come from two batches. Replacing 66018 adds 0.2 to all six means and leaves the between-environment difference unchanged. The additional run batch used the same pinned Python image digest via mirror.gcr.io for the agent and broker builds. Both sides used CoT@1 and MirrorAPI-Cache on G1_instruction. Sanity checks are excluded. Each formal run mean weights the five queries equally. Each query contributes the mean of three upstream labels (Solved 1, Unsure 0.5, Unsolved 0). A missing Finish yields zero without a model judgment. The evaluator requested claude-sonnet-4-6. Its selection probe returned claude-sonnet-4-6. This comparison uses the same Claude Judge on both sides in place of the proposed GPT-4.1 Judge. Harbor 0.26.0 used Daytona. The three-run score ranges overlap. The Hugging Face PR indexes the public record archive at https://github.com/HaoyueBai98/harbor-datasets/tree/c3bc9a5569af0ae2fa27a955beb038262c3baf35/adapters/stabletoolbench.",
+    "original_parity_repo": "https://github.com/HaoyueBai98/adapters/tree/e6eda565b3c05663a1de6be4df8e02ae15af72ea/src/stabletoolbench",
+    "adapter_pr": [
+      "https://github.com/harbor-index/adapters/pull/31"
+    ],
+    "dataset_pr": [
+      "https://github.com/harbor-framework/harbor-datasets/pull/395"
+    ],
+    "parity_pr": [
+      "https://huggingface.co/datasets/harborframework/parity-experiments/discussions/391"
+    ],
+    "metrics": [
+      {
+        "benchmark_name": "StableToolBench",
+        "metric": "SoPR",
+        "original_runs": [
+          0.9333333333333333,
+          0.8,
+          0.8
+        ],
+        "original": "0.844444 ± 0.044444",
+        "harbor_runs": [
+          0.8666666666666667,
+          0.9333333333333333,
+          1.0
+        ],
+        "harbor": "0.933333 ± 0.038490"
+      }
+    ]
+  }
+]

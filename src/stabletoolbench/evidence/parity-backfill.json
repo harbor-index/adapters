@@ -1,0 +1,239 @@
+{
+  "query_id": 88193,
+  "adapter_commit": "e6eda565b3c05663a1de6be4df8e02ae15af72ea",
+  "protocol": {
+    "upstream_revision": "aa4ed9f4737ad98bd706663f01d63623c3427812",
+    "algorithm_sha256": "16a6f7277a13362794d04597c7ab83190fa3460c35e99e6bdeb69d85d9276eef",
+    "method": "CoT@1",
+    "chain_depth_limit": 50,
+    "observation_limit_chars": 1024,
+    "budgets_sec": {
+      "trial": 870,
+      "model": 60,
+      "simulator": 110
+    },
+    "model": "deepseek-v4.1-flash",
+    "decoding": {
+      "temperature": 0,
+      "max_tokens": 1024,
+      "frequency_penalty": 0,
+      "presence_penalty": 0,
+      "thinking": {
+        "type": "disabled"
+      }
+    }
+  },
+  "judge_requested": "claude-sonnet-4-6",
+  "formal": [
+    {
+      "run": "1",
+      "side": "original",
+      "planned": 1,
+      "attempted": 1,
+      "scored": 1,
+      "mean_sopr": 1.0,
+      "tasks": [
+        {
+          "query_id": 88193,
+          "sopr": 1.0,
+          "judge_called": true,
+          "labels": [
+            "Solved",
+            "Solved",
+            "Solved"
+          ],
+          "stop_reason": "terminal",
+          "model_calls": 2,
+          "requested_tool_calls": 2,
+          "tool_calls": 2,
+          "final_depth": 6,
+          "trace_sha256": "dc13a1c8cc5593ee9ea315370f58b1a4e234cd96243be7a5ea8f937a99445e8e"
+        }
+      ]
+    },
+    {
+      "run": "2",
+      "side": "original",
+      "planned": 1,
+      "attempted": 1,
+      "scored": 1,
+      "mean_sopr": 1.0,
+      "tasks": [
+        {
+          "query_id": 88193,
+          "sopr": 1.0,
+          "judge_called": true,
+          "labels": [
+            "Solved",
+            "Solved",
+            "Solved"
+          ],
+          "stop_reason": "terminal",
+          "model_calls": 3,
+          "requested_tool_calls": 3,
+          "tool_calls": 3,
+          "final_depth": 9,
+          "trace_sha256": "9c4f7d2b2b0f0efaf0c6a8042bed977cc5a17c977690301e7817c3239d1b8314"
+        }
+      ]
+    },
+    {
+      "run": "3",
+      "side": "original",
+      "planned": 1,
+      "attempted": 1,
+      "scored": 1,
+      "mean_sopr": 1.0,
+      "tasks": [
+        {
+          "query_id": 88193,
+          "sopr": 1.0,
+          "judge_called": true,
+          "labels": [
+            "Solved",
+            "Solved",
+            "Solved"
+          ],
+          "stop_reason": "terminal",
+          "model_calls": 2,
+          "requested_tool_calls": 2,
+          "tool_calls": 2,
+          "final_depth": 6,
+          "trace_sha256": "c1fb0e796debca8ead8ca728b7fcef362ac9c7751f1dd6f4be86a37307b11c5f"
+        }
+      ]
+    },
+    {
+      "run": "1",
+      "side": "harbor",
+      "planned": 1,
+      "attempted": 1,
+      "scored": 1,
+      "mean_sopr": 1.0,
+      "tasks": [
+        {
+          "query_id": 88193,
+          "sopr": 1.0,
+          "judge_called": true,
+          "labels": [
+            "Solved",
+            "Solved",
+            "Solved"
+          ],
+          "stop_reason": "terminal",
+          "model_calls": 3,
+          "requested_tool_calls": 3,
+          "tool_calls": 3,
+          "final_depth": 9,
+          "trace_sha256": "3e4f89a4cd88781f970cfff6db6a90b4a19fd25e0a73e89a729d60d340f2c7d9"
+        }
+      ]
+    },
+    {
+      "run": "2",
+      "side": "harbor",
+      "planned": 1,
+      "attempted": 1,
+      "scored": 1,
+      "mean_sopr": 1.0,
+      "tasks": [
+        {
+          "query_id": 88193,
+          "sopr": 1.0,
+          "judge_called": true,
+          "labels": [
+            "Solved",
+            "Solved",
+            "Solved"
+          ],
+          "stop_reason": "terminal",
+          "model_calls": 2,
+          "requested_tool_calls": 2,
+          "tool_calls": 2,
+          "final_depth": 6,
+          "trace_sha256": "ae78bfa269ab09c27ad2dedab634eecd8a19b41f9ce48c9ac1b19fb7b72f27e8"
+        }
+      ]
+    },
+    {
+      "run": "3",
+      "side": "harbor",
+      "planned": 1,
+      "attempted": 1,
+      "scored": 1,
+      "mean_sopr": 1.0,
+      "tasks": [
+        {
+          "query_id": 88193,
+          "sopr": 1.0,
+          "judge_called": true,
+          "labels": [
+            "Solved",
+            "Solved",
+            "Solved"
+          ],
+          "stop_reason": "terminal",
+          "model_calls": 2,
+          "requested_tool_calls": 2,
+          "tool_calls": 2,
+          "final_depth": 6,
+          "trace_sha256": "7f0803b6a6f080fcbc7820eadb7094136eb72a2f121308cdb411cd0cc7c1fefe"
+        }
+      ]
+    }
+  ],
+  "sanity_excluded": [
+    {
+      "run": "sanity",
+      "side": "original",
+      "planned": 1,
+      "attempted": 1,
+      "scored": 1,
+      "mean_sopr": 1.0,
+      "tasks": [
+        {
+          "query_id": 88193,
+          "sopr": 1.0,
+          "judge_called": true,
+          "labels": [
+            "Solved",
+            "Solved",
+            "Solved"
+          ],
+          "stop_reason": "terminal",
+          "model_calls": 2,
+          "requested_tool_calls": 2,
+          "tool_calls": 2,
+          "final_depth": 6,
+          "trace_sha256": "f6f2a0e45993753ed338161485c508ddd850844791825fec428cf8d68e96104e"
+        }
+      ]
+    },
+    {
+      "run": "sanity",
+      "side": "harbor",
+      "planned": 1,
+      "attempted": 1,
+      "scored": 1,
+      "mean_sopr": 1.0,
+      "tasks": [
+        {
+          "query_id": 88193,
+          "sopr": 1.0,
+          "judge_called": true,
+          "labels": [
+            "Solved",
+            "Solved",
+            "Solved"
+          ],
+          "stop_reason": "terminal",
+          "model_calls": 3,
+          "requested_tool_calls": 3,
+          "tool_calls": 3,
+          "final_depth": 9,
+          "trace_sha256": "f9e41f3b39e3230fc110799093d5baac59a218365ad4640df726524f1ed2aa84"
+        }
+      ]
+    }
+  ]
+}

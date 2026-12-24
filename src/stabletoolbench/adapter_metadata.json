@@ -1,0 +1,40 @@
+[
+  {
+    "adapter_name": "stabletoolbench",
+    "adapter_builders": [
+      "Haoyue Bai (baihaoyue621@gmail.com)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "G1_instruction",
+        "size": 163,
+        "harness": "agent",
+        "supported_agents": [
+          "ChatGPTFunction+CoT@1"
+        ],
+        "adaptable": true,
+        "notes": "One of six solvable splits. The other five splits are outside this development adapter."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "G1_instruction",
+        "adapted_benchmark_size": 5,
+        "parity_benchmark_size": 5,
+        "parity_sampling_rate": 1.0,
+        "registry_benchmark_size": 0,
+        "added_agents": [
+          "stabletoolbench-cot"
+        ],
+        "parity_matching_agents": [
+          "stabletoolbench-cot@aa4ed9f+deepseek-v4.1-flash"
+        ],
+        "parity_unmatching_agents": [
+          "None"
+        ],
+        "parity_costs": "$10",
+        "notes": "Primary CoT@1 comparison on 608, 1073, 23982, 66018 and 79620. The five-task dataset replaces 66018 with a separately tested 88193 after an oracle failure. The second summary reuses the other four queries. Each comparison has overlapping run ranges with the same between-environment gap. Registry publication is pending. The cost is a planning estimate."
+      }
+    ]
+  }
+]
