@@ -1,0 +1,80 @@
+--- a/ppbench/benchmarks/model_list.py
++++ b/ppbench/benchmarks/model_list.py
+@@ -59,6 +59,10 @@
+         get_model("openrouter/qwen/qwen3-coder")
+         get_model("local/qwen3.5-35b")  # local server at LOCAL_API_BASE (default: http://127.0.0.1:1234/v1)
+     """
++    from ppbench_adapter.parity import MODEL, make_model
++    if name == MODEL:
++        return make_model()
++
+     # Parse provider/model@variant
+     variant = None
+     if "@" in name:
+--- a/ppbench/benchmarks/strategies/direct_ask.py
++++ b/ppbench/benchmarks/strategies/direct_ask.py
+@@ -52,7 +52,7 @@
+ Please now solve it.
+ """
+
+-        agent = Agent(model_obj, system_prompt=system_prompt, retries=2)
++        agent = Agent(model_obj, system_prompt=system_prompt, retries=0)
+
+         return AgentConfig(agent=agent, prompt=prompt)
+
+--- a/ppbench/benchmarks/harness.py
++++ b/ppbench/benchmarks/harness.py
+@@ -19,6 +19,8 @@
+ from pydantic_ai import Agent as PydanticAgent
+ from pydantic_ai.messages import ModelResponse
+
++from ppbench_adapter.parity import SETTINGS, record_requests, summarize
++from upstream_scoring import score_reply
+ from .strategy import Strategy, StrategyResult
+ from .utils import (
+     DetailedRunResult,
+@@ -57,8 +59,8 @@
+     model_obj: Any,
+     model_name: str,
+     storage: Optional[StorageManager] = None,
+-    max_retries: int = 3,
+-    request_timeout: float = 12 * 60 * 60,
++    max_retries: int = SETTINGS["max_retries"],
++    request_timeout: float = SETTINGS["timeout_sec"],
+ ) -> DetailedRunResult:
+     """Run a strategy against a puzzle. Handles all operational concerns.
+
+@@ -84,6 +86,7 @@
+         pass
+     retryable = tuple(retryable_types)
+
++    requests = record_requests()
+     start_time = time.time()
+     config = strategy.build_agent(puzzle, model_obj, model_name)
+     puzzle_id = f"{puzzle.pid}_{puzzle.id}"
+@@ -195,7 +198,7 @@
+     strategy_result = StrategyResult(is_success=False)
+     if error_type is None:
+         try:
+-            strategy_result = strategy.extract_result(puzzle, config.deps, raw_output)
++            strategy_result = await asyncio.to_thread(score_reply, puzzle, raw_output)
+         except Exception as e:
+             error_type = str(type(e))
+             trace = traceback.format_exc()
+@@ -222,13 +225,14 @@
+             total_requests=len(request_usages),
+             parsed_moves=strategy_result.parsed_moves,
+             error_type=error_type,
+-            exception_traceback=trace,
++            exception_traceback=None,  # keep provider error bodies out of artifacts
+         ),
+         request_usages=request_usages,
+         full_history=full_history,
+         logs=logs,
+         detail_data={
+-            "raw_output": strategy_result.raw_output,
++            "raw_output": raw_output,
++            "metrics": summarize(requests),
+             **strategy_result.detail_data,
+         },
+     )
