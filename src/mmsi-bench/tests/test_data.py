@@ -31,6 +31,27 @@ ROWS = [
 ]
 
 
+class ParitySubsetTests(unittest.TestCase):
+    def test_packaged_parity_subset_has_100_questions(self):
+        ids = data.load_parity_ids()
+        self.assertEqual(len(ids), 100)
+        self.assertEqual(ids, sorted(set(ids)))
+        self.assertTrue(all(0 <= i < 1000 for i in ids))
+
+    def test_load_parity_ids_reads_one_index_per_line(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "ids.txt"
+            path.write_text("3\n10\n", encoding="utf-8")
+            self.assertEqual(data.load_parity_ids(path), [3, 10])
+
+    def test_load_parity_ids_reads_the_file_constant_at_call_time(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "ids.txt"
+            path.write_text("7\n", encoding="utf-8")
+            with mock.patch.object(data, "PARITY_FILE", path):
+                self.assertEqual(data.load_parity_ids(), [7])
+
+
 class DataTests(unittest.TestCase):
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()

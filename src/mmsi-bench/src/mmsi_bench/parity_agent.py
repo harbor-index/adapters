@@ -5,6 +5,13 @@ instruction, downloads the images from the task environment, sends the same
 chat-completions request as the official VLMEvalKit harness (up to 10
 attempts, as there), and writes the answer where the verifier reads it.
 
+When no attempt gives an answer, the harness records its fail message for the
+question; this agent ends the trial with a Harbor API error instead, which has
+no valid reward. Both count as a failed call, never as a wrong answer.
+
+Options (harbor run --ak key=value), as GPT4V's arguments in the harness:
+max_tokens (default 2048) and timeout (default 60 s, sent as 1.1 times that).
+
 Harbor loads it in its own process, so run Harbor with Pillow installed and
 this package's src/ directory on PYTHONPATH. The OpenAI client reads
 OPENAI_API_KEY, and OPENAI_BASE_URL for an OpenAI-compatible endpoint.
@@ -21,28 +28,48 @@ from pathlib import Path
 import openai
 from harbor.agents.base import BaseAgent
 from harbor.agents.computer_1.runtime import RuntimeRequestError
-from harbor.agents.installed.base import (
-    AgentAuthenticationError,
-    AgentSafetyRefusalError,
-    ApiUsageLimitError,
-    ModelNotFoundError,
-    UnknownApiError,
-)
+from harbor.agents.installed.base import AgentAuthenticationError, ModelNotFoundError, UnknownApiError
 from harbor.environments.base import BaseEnvironment
 from harbor.models.agent.context import AgentContext
-from harbor.models.trial.error_policy import ERROR_POLICIES
-from harbor.trial.errors import AgentTimeoutError
 
-from .official_request import RETRY, TIMEOUT, WAIT, build_payload, image_url, is_success
+from .official_request import (
+    DEFAULT_TIMEOUT,
+    MAX_TOKENS,
+    RETRY,
+    WAIT,
+    build_payload,
+    image_url,
+    is_success,
+    request_timeout,
+)
 from .prompt import parse_instruction
 
 ANSWER_PATH = "/logs/artifacts/answer.txt"
 
 
-def complete_with_retry(client, payload: dict, sleep=time.sleep, rand=random.random) -> tuple[str, object | None, int]:
+class NoAnswerError(Exception):
+    """No attempt gave an answer: the harness records its fail message here."""
+
+    def __init__(self, last_response: object | None, last_error: Exception | None):
+        self.last_response, self.last_error = last_response, last_error
+        super().__init__(f"No answer after {RETRY} attempts; last attempt: {self.reason}")
+
+    @property
+    def reason(self) -> str:
+        exc = self.last_error
+        if exc is None:
+            choices = getattr(self.last_response, "choices", None) or [None]
+            finish = getattr(choices[0], "finish_reason", None)
+            return "empty reply" + (f" (finish_reason {finish})" if finish else "")
+        details = [str(d) for d in (getattr(exc, "status_code", None), getattr(exc, "code", None)) if d]
+        return type(exc).__name__ + (f" ({', '.join(details)})" if details else "")
+
+
+def complete_with_retry(client, payload: dict, sleep=time.sleep, rand=random.random) -> tuple[str, object, int]:
     """Retry like BaseAPI.generate (vlmeval/api/base.py lines 244-266).
 
-    Returns (answer, last response, attempts). Upstream also waits up to 0.5 s
+    Returns (answer, response, attempts), or raises NoAnswerError where the
+    harness would return its fail message. Upstream also waits up to 0.5 s
     before the first attempt; that only spreads load and is left out.
     """
     last_resp, last_exc = None, None
@@ -58,19 +85,22 @@ def complete_with_retry(client, payload: dict, sleep=time.sleep, rand=random.ran
             last_exc = exc
         if attempt + 1 < RETRY:
             sleep(rand() * WAIT * 2)
-    if last_exc is not None:
-        raise last_exc
-    # Upstream answers with its fail message, which scores 0; so does an empty answer.
-    return "", last_resp, RETRY
+    raise NoAnswerError(last_resp, last_exc)
 
 
 class MMSIParityAgent(BaseAgent):
+    def __init__(self, *args, max_tokens: int = MAX_TOKENS, timeout: float = DEFAULT_TIMEOUT, **kwargs):
+        super().__init__(*args, **kwargs)
+        if int(max_tokens) < 1 or float(timeout) <= 0:
+            raise ValueError("max_tokens and timeout must be positive")
+        self.max_tokens, self.timeout = int(max_tokens), timeout
+
     @staticmethod
     def name() -> str:
         return "mmsi-bench-vlmevalkit"
 
     def version(self) -> str:
-        return "1.0.0"
+        return "1.1.0"
 
     async def setup(self, environment: BaseEnvironment) -> None:
         # Nothing is installed in the task container; the request is sent from the host.
@@ -93,30 +123,18 @@ class MMSIParityAgent(BaseAgent):
             urls = await asyncio.to_thread(
                 lambda: [image_url(raw, workdir, str(i)) for i, raw in enumerate(raws)]
             )
-        payload = build_payload(self.model_name, urls, prompt)
+        payload = build_payload(self.model_name, urls, prompt, max_tokens=self.max_tokens)
         try:
-            client = openai.OpenAI(timeout=TIMEOUT, max_retries=0)
+            client = openai.OpenAI(timeout=request_timeout(self.timeout), max_retries=0)
         except openai.OpenAIError as exc:
             # Harbor excludes this pre-inference failure from grading and metrics.
             raise AgentAuthenticationError(str(exc)) from None
         try:
             answer, resp, attempts = await asyncio.to_thread(complete_with_retry, client, payload)
-        except openai.APITimeoutError:
-            raise AgentTimeoutError(f"Request timed out on all {RETRY} attempts") from None
-        except openai.OpenAIError as exc:
-            if getattr(exc, "status_code", None) == 402:
-                raise ApiUsageLimitError("Provider credit limit reached") from None
-            if isinstance(exc, openai.ContentFilterFinishReasonError) or getattr(exc, "code", None) in (
-                "content_filter",
-                "content_policy_violation",
-            ):
-                raise AgentSafetyRefusalError("Provider filtered the request") from None
-            # Harbor looks up exact exception names, not their parent classes.
-            if type(exc).__name__ in ERROR_POLICIES:
-                raise
-            raise UnknownApiError(f"Completion failed ({type(exc).__name__})") from None
-        except Exception as exc:  # noqa: BLE001 - e.g. a malformed response on every attempt
-            raise UnknownApiError(f"Completion failed ({type(exc).__name__})") from None
+        except NoAnswerError as exc:
+            # Timeouts, filters, API errors and empty replies alike: Harbor gives
+            # UnknownApiError no valid reward, as the parity rule needs.
+            raise UnknownApiError(str(exc)) from None
         finally:
             client.close()
 
@@ -127,6 +145,8 @@ class MMSIParityAgent(BaseAgent):
         context.n_output_tokens = getattr(usage, "completion_tokens", None)
         context.metadata = {
             "attempts": attempts,
+            "max_tokens": self.max_tokens,
+            "timeout": self.timeout,
             "served_model": getattr(resp, "model", None),
             "finish_reason": getattr(choices[0], "finish_reason", None),
             "payload_sha256": hashlib.sha256(json.dumps(payload, sort_keys=True).encode("utf-8")).hexdigest(),

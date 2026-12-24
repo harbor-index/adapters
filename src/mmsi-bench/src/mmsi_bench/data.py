@@ -25,6 +25,9 @@ TSV_NAME = "MMSI_bench.tsv"
 # dataset's parquet release at the same revision, whose id is the TSV index; the
 # file records that parquet's URL and SHA-256.
 DIFFICULTY_FILE = Path(__file__).parent / "difficulty.json"
+# The questions of the parity experiments, one index per line. parity/make_subset.py
+# draws them from each category in proportion to its size, with seed 0.
+PARITY_FILE = Path(__file__).parent / "parity_subset.txt"
 COLUMNS = ["index", "image", "question", "answer", "category"]
 CHUNK = 1 << 20
 
@@ -99,6 +102,11 @@ def load_difficulty(path: Path = DIFFICULTY_FILE) -> dict[int, str]:
     with open(path, encoding="utf-8") as f:
         labels = json.load(f)["difficulty"]
     return {int(index): label for index, label in labels.items()}
+
+
+def load_parity_ids(path: Path | None = None) -> list[int]:
+    """The question indices of the parity subset."""
+    return [int(x) for x in (path or PARITY_FILE).read_text(encoding="utf-8").split()]
 
 
 def image_ext(data: bytes) -> str:

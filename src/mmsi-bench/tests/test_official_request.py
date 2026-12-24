@@ -11,7 +11,7 @@ HAS_PILLOW = find_spec("PIL") is not None
 if HAS_PILLOW:
     from PIL import Image
 
-    from mmsi_bench.official_request import FAIL_MSG, build_payload, image_url, is_success
+    from mmsi_bench.official_request import FAIL_MSG, build_payload, image_url, is_success, request_timeout
 
 
 def make_image(fmt: str, mode: str = "RGB") -> bytes:
@@ -84,6 +84,19 @@ class OfficialRequestTests(unittest.TestCase):
         self.assertEqual(payload["max_completion_tokens"], 2048)
         self.assertNotIn("temperature", payload)
         self.assertNotIn("max_tokens", payload)
+
+    def test_build_payload_max_tokens_option(self):
+        # GPT4V(max_tokens=...) in the harness; the parity runs raise it on both sides.
+        payload = build_payload("deepseek-v4.1-flash", ["data:image/jpeg;base64,AA"], "Q?", max_tokens=16384)
+        self.assertEqual(payload["max_tokens"], 16384)
+        self.assertEqual(payload["temperature"], 0)
+        o3 = build_payload("o3-2025-04-16", ["data:image/jpeg;base64,AA"], "Q?", max_tokens=4096)
+        self.assertEqual(o3["max_completion_tokens"], 4096)
+
+    def test_request_timeout_is_the_harness_timeout_times_1_1(self):
+        # OpenAIWrapper sends requests.post(..., timeout=self.timeout * 1.1), with timeout=60 by default.
+        self.assertEqual(request_timeout(), 66.0)
+        self.assertEqual(request_timeout(300), 330.0)
 
     def test_is_success(self):
         self.assertFalse(is_success(None))

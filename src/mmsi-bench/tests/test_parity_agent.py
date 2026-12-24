@@ -16,12 +16,13 @@ if HAS_RUNTIME:
     with patch.dict(os.environ, LITELLM_LOCAL_MODEL_COST_MAP="True"):
         import httpx
         import openai
-        from harbor.agents.installed.base import AgentAuthenticationError
+        from harbor.agents.installed.base import AgentAuthenticationError, UnknownApiError
         from harbor.models.agent.context import AgentContext
+        from harbor.models.trial.error_policy import ERROR_POLICIES
 
         from mmsi_bench import parity_agent
         from mmsi_bench.official_request import image_url
-        from mmsi_bench.parity_agent import MMSIParityAgent, complete_with_retry
+        from mmsi_bench.parity_agent import MMSIParityAgent, NoAnswerError, complete_with_retry
 
     from tests.test_official_request import make_image
 
@@ -79,18 +80,29 @@ class RetryTests(unittest.TestCase):
         self.assertEqual(resp.choices[0].message.content, "``C``")
         self.assertEqual(sleeps, [5.0, 5.0])  # random() * wait 5 * 2, as upstream
 
-    def test_retry_all_empty_returns_empty(self):
+    def test_retry_all_empty_raises_no_answer(self):
+        # The harness records its fail message here (vlmeval/api/base.py line 266).
         client, sleeps = FakeClient([""]), []
-        answer, resp, attempts = complete_with_retry(client, {"model": "m"}, sleep=sleeps.append, rand=lambda: 0.0)
-        self.assertEqual((answer, attempts), ("", 10))
-        self.assertIsNotNone(resp)
-        self.assertEqual((len(client.calls), len(sleeps)), (10, 9))
-
-    def test_retry_all_errors_raises_last(self):
-        client, sleeps = FakeClient([rate_limit_error()]), []
-        with self.assertRaises(openai.RateLimitError):
+        with self.assertRaises(NoAnswerError) as ctx:
             complete_with_retry(client, {"model": "m"}, sleep=sleeps.append, rand=lambda: 0.0)
         self.assertEqual((len(client.calls), len(sleeps)), (10, 9))
+        self.assertIsNone(ctx.exception.last_error)
+        self.assertIn("empty reply", str(ctx.exception))
+
+    def test_retry_all_errors_raises_no_answer_with_last_error(self):
+        client, sleeps = FakeClient([rate_limit_error()]), []
+        with self.assertRaises(NoAnswerError) as ctx:
+            complete_with_retry(client, {"model": "m"}, sleep=sleeps.append, rand=lambda: 0.0)
+        self.assertEqual((len(client.calls), len(sleeps)), (10, 9))
+        self.assertIsInstance(ctx.exception.last_error, openai.RateLimitError)
+        self.assertIn("RateLimitError (429)", str(ctx.exception))
+
+    def test_retry_error_then_empty_reports_the_last_attempt(self):
+        client = FakeClient([rate_limit_error()] * 9 + [""])
+        with self.assertRaises(NoAnswerError) as ctx:
+            complete_with_retry(client, {"model": "m"}, sleep=lambda _: None, rand=lambda: 0.0)
+        self.assertIsNone(ctx.exception.last_error)
+        self.assertIn("empty reply", str(ctx.exception))
 
 
 @unittest.skipUnless(HAS_RUNTIME, "Needs Harbor, openai and Pillow")
@@ -127,13 +139,48 @@ class RunTests(unittest.TestCase):
         self.assertEqual(self.context.metadata["served_model"], "gpt-4.1-2025-04-14")
         self.assertEqual((self.context.n_input_tokens, self.context.n_output_tokens), (2000, 5))
 
-    def test_run_maps_rate_limit(self):
-        client = FakeClient([rate_limit_error()])
+    def assert_failed_call(self, outcome):
+        """No answer after 10 attempts: left out like the harness's fail message, never a 0."""
+        client = FakeClient([outcome])
         with patch("openai.OpenAI", return_value=client), patch.object(parity_agent, "WAIT", 0):
-            with self.assertRaises(openai.RateLimitError):
+            with self.assertRaises(UnknownApiError) as ctx:
                 self.run_agent()
         self.assertEqual(len(client.calls), 10)
         self.assertEqual(self.env.uploads, {})
+        self.assertFalse(ERROR_POLICIES[type(ctx.exception).__name__].has_valid_reward)
+        self.assertIn("No answer after 10 attempts", str(ctx.exception))
+        return ctx.exception
+
+    def test_run_empty_reply_is_a_failed_call(self):
+        self.assert_failed_call("")
+
+    def test_run_missing_content_is_a_failed_call(self):
+        self.assert_failed_call(None)
+
+    def test_run_rate_limit_is_a_failed_call(self):
+        self.assert_failed_call(rate_limit_error())
+
+    def test_run_timeout_is_a_failed_call(self):
+        # Harbor would score AgentTimeoutError as 0; the harness records its fail message.
+        self.assert_failed_call(openai.APITimeoutError(request=httpx.Request("POST", "http://x")))
+
+    def test_run_content_filter_is_a_failed_call(self):
+        # Harbor would score AgentSafetyRefusalError as 0; the harness records its fail message.
+        response = httpx.Response(400, request=httpx.Request("POST", "http://x"))
+        error = openai.BadRequestError("filtered", response=response, body={"code": "content_filter"})
+        self.assert_failed_call(error)
+
+    def test_run_uses_the_max_tokens_and_timeout_options(self):
+        agent = MMSIParityAgent(logs_dir=self.tmp, model_name="deepseek-v4.1-flash", max_tokens=16384, timeout=300)
+        client = FakeClient(["``B``"])
+        with patch("openai.OpenAI", return_value=client) as make_client:
+            asyncio.run(agent.run(render_instruction(PATHS, QUESTION), self.env, self.context))
+        self.assertEqual(make_client.call_args.kwargs, {"timeout": 330.0, "max_retries": 0})
+        self.assertEqual(client.calls[0]["max_tokens"], 16384)
+        self.assertEqual((self.context.metadata["max_tokens"], self.context.metadata["timeout"]), (16384, 300))
+
+    def test_defaults_are_the_harness_settings(self):
+        self.assertEqual((self.agent.max_tokens, self.agent.timeout), (2048, 60))
 
     def test_run_missing_key(self):
         with patch.dict(os.environ):

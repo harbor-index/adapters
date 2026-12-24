@@ -2,6 +2,7 @@
 
 import importlib.util
 import io
+import json
 import logging
 import os
 import subprocess
@@ -112,6 +113,45 @@ class OriginalSubsetTest(unittest.TestCase):
         module = load_original_subset()
         with mock.patch.dict(os.environ, {"OPENAI_API_KEY": KEY}):
             module.check_api_key()
+
+    def test_model_id_gets_the_config_entry_settings(self):
+        # vlmeval/config.py lines 200-207, the "gpt-4.1-2025-04-14" entry, with another model.
+        module = load_original_subset()
+        self.assertEqual(
+            module.config_entry_kwargs("deepseek-v4.1-flash", max_tokens=16384, timeout=300),
+            {"model": "deepseek-v4.1-flash", "temperature": 0, "img_size": -1, "img_detail": "high",
+             "retry": 10, "verbose": False, "max_tokens": 16384, "timeout": 300},
+        )
+
+    def test_model_id_defaults_are_the_harness_defaults(self):
+        kwargs = load_original_subset().config_entry_kwargs("gpt-4.1-2025-04-14")
+        self.assertEqual((kwargs["max_tokens"], kwargs["timeout"]), (2048, 60))
+
+    def test_model_and_model_id_are_exclusive(self):
+        module = load_original_subset()
+        common = ["--ids-file", "ids.txt", "--work-dir", "out"]
+        self.assertEqual(module.parse_args(["--model-id", "m", *common]).model_id, "m")
+        for argv in (["--model", "a", "--model-id", "b", *common], common):
+            with self.assertRaises(SystemExit), mock.patch("sys.stderr", io.StringIO()):
+                module.parse_args(argv)
+
+    def test_writes_one_row_per_question_with_the_failed_flag(self):
+        module = load_original_subset()
+        out = Path(self.enterContext(tempfile.TemporaryDirectory())) / "predictions.jsonl"
+        module.write_predictions(
+            [{"index": 7, "prediction": module.FAIL_MSG, "score": 0.0},
+             {"index": 3, "prediction": "``B``", "score": 1.0}],
+            out,
+        )
+        rows = [json.loads(line) for line in out.read_text().splitlines()]
+        self.assertEqual(rows, [
+            {"index": 3, "prediction": "``B``", "score": 1.0, "failed": False},
+            {"index": 7, "prediction": module.FAIL_MSG, "score": 0.0, "failed": True},
+        ])
+
+    def test_fail_message_is_the_harness_one(self):
+        # vlmeval/inference.py line 8 and BaseAPI's default fail_msg.
+        self.assertEqual(load_original_subset().FAIL_MSG, "Failed to obtain answer via API.")
 
 
 if __name__ == "__main__":

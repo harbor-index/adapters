@@ -17,7 +17,7 @@ from PIL import Image
 
 RETRY = 10  # config entry retry=10
 WAIT = 5  # OpenAIWrapper default wait=5, passed to BaseAPI
-TIMEOUT = 66.0  # OpenAIWrapper timeout=60, sent as timeout * 1.1
+DEFAULT_TIMEOUT = 60  # OpenAIWrapper default timeout=60
 MAX_TOKENS = 2048  # OpenAIWrapper default max_tokens
 TEMPERATURE = 0
 IMG_DETAIL = "high"
@@ -25,6 +25,14 @@ IMG_SIZE = -1
 # OpenAIWrapper sets 'Failed to obtain answer via API. ' and then calls
 # BaseAPI.__init__, which replaces it with its own default below.
 FAIL_MSG = "Failed to obtain answer via API."
+
+
+def request_timeout(timeout: float = DEFAULT_TIMEOUT) -> float:
+    """The HTTP timeout OpenAIWrapper sends: requests.post(..., timeout=self.timeout * 1.1)."""
+    return round(timeout * 1.1, 6)
+
+
+TIMEOUT = request_timeout()  # 66.0 s with the default timeout
 
 
 # vlmeval/smp/vlm.py lines 92-103, unchanged.
@@ -74,8 +82,11 @@ def image_url(raw: bytes, workdir: Path, name: str) -> str:
         return "data:image/jpeg;base64," + encode_image_to_base64(img, target_size=IMG_SIZE)
 
 
-def build_payload(model: str, image_urls: Sequence[str], prompt: str) -> dict:
-    """The request body of OpenAIWrapper.generate_inner for images then text."""
+def build_payload(model: str, image_urls: Sequence[str], prompt: str, max_tokens: int = MAX_TOKENS) -> dict:
+    """The request body of OpenAIWrapper.generate_inner for images then text.
+
+    max_tokens is GPT4V's max_tokens argument (default 2048 in the harness).
+    """
     content = [{"type": "image_url", "image_url": {"url": u, "detail": IMG_DETAIL}} for u in image_urls]
     content.append({"type": "text", "text": prompt})
     payload = {
@@ -85,10 +96,10 @@ def build_payload(model: str, image_urls: Sequence[str], prompt: str) -> dict:
         "temperature": TEMPERATURE,
     }
     if "o1" in model or "o3" in model:
-        payload["max_completion_tokens"] = MAX_TOKENS
+        payload["max_completion_tokens"] = max_tokens
         payload.pop("temperature")
     else:
-        payload["max_tokens"] = MAX_TOKENS
+        payload["max_tokens"] = max_tokens
     return payload
 
 

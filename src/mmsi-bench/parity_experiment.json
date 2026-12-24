@@ -1,25 +1,25 @@
 [
   {
     "adapter_name": "mmsi-bench",
-    "agent": "mmsi-bench-vlmevalkit@1.0.0",
-    "model": "gpt-4.1-2025-04-14",
-    "date": "pending",
+    "agent": "mmsi-bench-vlmevalkit@1.1.0",
+    "model": "deepseek-v4.1-flash",
+    "date": "2026-12-24",
     "adapted_benchmark_size": 1000,
-    "parity_benchmark_size": 1000,
-    "number_of_runs": null,
-    "notes": "Parity pending; runs will be added after the plan is agreed with the Harbor team.",
+    "parity_benchmark_size": 100,
+    "number_of_runs": 3,
+    "notes": "Parity on 100 of the 1,000 questions (src/mmsi_bench/parity_subset.txt, drawn from each category in proportion to its size with seed 0; --split parity generates them), 3 runs per side on 2026-12-24 through the Harbor team's endpoint. (1) Harbor 0.31.0, the latest release. (2) Original side: the official harness, OpenRobotLab/MMSI-Bench at 13e58a2, unchanged, run on the subset by parity/original_subset.py; Harbor side: mmsi_bench.parity_agent:MMSIParityAgent 1.1.0. (3) Model deepseek-v4.1-flash on both sides. (4) Install: parity/setup_original.sh for the harness; uvx --from harbor==0.31.0 --with pillow==13.0.0 for Harbor. (5) Commands: the README's Parity section. (6) Both sides use the GPT4V settings of the harness's gpt-4.1-2025-04-14 config entry (temperature 0, full-size images at detail high, 10 attempts) with max_tokens 16384 and timeout 300 s (sent as 330 s) instead of the defaults 2048 and 60 s, 8 requests at a time; Harbor ran with --agent-timeout-multiplier 4. (7) The official prompt, unchanged on both sides; no other change to the request. (8) Order: a 10-question check on both sides, full run 1 on both sides, then runs 2 and 3. No failed calls on either side, so no reruns and no questions left out; scored with parity/score_runs.py. The model does not answer identically twice at temperature 0: in run 1 the two sides gave the same score on 80 of the 100 questions. Tokens on the Harbor side over the 3 runs and the check: 597,331 input, 1,771,681 output; the original side sends the same requests.",
     "original_parity_repo": "https://github.com/OpenRobotLab/MMSI-Bench/tree/13e58a2b8b30d880d7e8a1e4a6aa1c0feda94cac",
-    "adapter_pr": null,
+    "adapter_pr": ["https://github.com/harbor-index/adapters/pull/125"],
     "dataset_pr": null,
     "parity_pr": null,
     "metrics": [
       {
         "benchmark_name": "MMSI-Bench",
         "metric": "Accuracy",
-        "original": "pending",
-        "harbor": "pending",
-        "original_runs": null,
-        "harbor_runs": null
+        "original": "52.33 ± 1.76",
+        "harbor": "52.00 ± 2.52",
+        "original_runs": [49.0, 53.0, 55.0],
+        "harbor_runs": [55.0, 47.0, 54.0]
       }
     ]
   }

@@ -197,6 +197,28 @@ class AdapterTests(unittest.TestCase):
         self.assertEqual(stop.exception.code, 2)
         self.assertIn("mmsi-bench-77", err.getvalue())
 
+    def test_main_split_parity_writes_only_the_parity_questions(self):
+        ids_file = self.tmp / "parity_subset.txt"
+        ids_file.write_text("1\n", encoding="utf-8")
+        out = io.StringIO()
+        with mock.patch.object(data, "PARITY_FILE", ids_file), redirect_stdout(out):
+            self.assertEqual(main(["--output-dir", str(self.out), "--tsv", str(self.tsv), "--split", "parity"]), 0)
+        self.assertIn("Wrote 1 task(s)", out.getvalue())
+        self.assertEqual(sorted(p.name for p in self.out.iterdir()), ["mmsi-bench-1"])
+
+    def test_main_split_full_writes_every_question(self):
+        with redirect_stdout(io.StringIO()):
+            self.assertEqual(main(["--output-dir", str(self.out), "--tsv", str(self.tsv), "--split", "full"]), 0)
+        self.assertEqual(sorted(p.name for p in self.out.iterdir()), ["mmsi-bench-0", "mmsi-bench-1"])
+
+    def test_main_split_parity_refuses_task_ids(self):
+        err = io.StringIO()
+        with redirect_stderr(err), self.assertRaises(SystemExit) as stop:
+            main(["--output-dir", str(self.out), "--tsv", str(self.tsv), "--split", "parity", "--task-ids", "0"])
+        self.assertEqual(stop.exception.code, 2)
+        self.assertIn("--task-ids cannot be used with --split parity", err.getvalue())
+        self.assertFalse(self.out.exists())
+
 
 if __name__ == "__main__":
     unittest.main()

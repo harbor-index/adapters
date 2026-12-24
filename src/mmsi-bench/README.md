@@ -31,7 +31,7 @@ The official evaluation is a copy of VLMEvalKit in the code repository. It sends
   - each image decoded, saved as JPEG and encoded as JPEG again, as the harness does, with `detail: high`;
   - `temperature` 0, `max_tokens` 2048, a 66 s timeout, and up to 10 attempts with the harness's rule for a successful answer.
 
-  The image helpers are copied unchanged from the harness's `vlmeval/smp/vlm.py`.
+  `--ak max_tokens=N` and `--ak timeout=S` change the last two, as GPT4V's `max_tokens` and `timeout` arguments do in the harness. When no attempt gives an answer, the trial ends with `UnknownApiError`, which Harbor gives no valid reward (see Failed calls under [Parity](#comparison-with-original-benchmark-parity)). The image helpers are copied unchanged from the harness's `vlmeval/smp/vlm.py`.
 - **Request equivalence.** Pointed at a local stub server, the official harness and the parity agent sent identical request bodies for all 1,000 questions, images included. See [Parity](#comparison-with-original-benchmark-parity).
 
 ## Generated Task Structure
@@ -65,13 +65,14 @@ src/mmsi-bench/
 ├── parity_experiment.json
 ├── pyproject.toml
 ├── run_mmsi-bench.yaml
-├── parity/                      # original-side scripts and the request check
+├── parity/                      # original-side scripts, the parity subset and scorer, the request check
 ├── tests/                       # unit tests
 └── src/mmsi_bench/
     ├── adapter.py               # MMSIBenchAdapter: writes one task per question
     ├── main.py                  # command line
     ├── data.py                  # downloads, checks and reads the TSV; loads the difficulty labels
     ├── difficulty.json          # difficulty of each question, from the parquet release
+    ├── parity_subset.txt        # the 100 questions of --split parity
     ├── prompt.py                # instruction text
     ├── official_request.py      # the official harness's request
     ├── parity_agent.py          # MMSIParityAgent
@@ -108,11 +109,11 @@ The parity agent runs inside the Harbor process. It needs Pillow and this packag
 
 ```bash
 OPENAI_API_KEY=... PYTHONPATH=src/mmsi-bench/src \
-  uvx --python 3.12 --from harbor==0.28.0 --with pillow==13.0.0 harbor run \
+  uvx --python 3.12 --from harbor==0.31.0 --with pillow==13.0.0 harbor run \
   -p datasets/mmsi-bench -a mmsi_bench.parity_agent:MMSIParityAgent -m gpt-4.1-2025-04-14 -n 8
 ```
 
-Set `OPENAI_BASE_URL` as well to use an OpenAI-compatible endpoint other than OpenAI.
+Set `OPENAI_BASE_URL` as well to use an OpenAI-compatible endpoint other than OpenAI. The parity runs add options to this command; see [Parity](#comparison-with-original-benchmark-parity).
 
 ### Running Individual Trial
 
@@ -134,6 +135,7 @@ The first run downloads the 1.06 GB TSV once and keeps it in the cache directory
 - `--limit N`: only the first N questions.
 - `--overwrite`: replace existing task directories, which are otherwise skipped.
 - `--task-ids`: only these tasks, given as `mmsi-bench-<index>` or `<index>`.
+- `--split parity`: only the 100 questions of the parity experiments, listed in `src/mmsi_bench/parity_subset.txt` (see [Parity](#comparison-with-original-benchmark-parity)). The default, `--split full`, writes all 1,000.
 - `--tsv PATH`: use a local copy of `MMSI_bench.tsv` instead of downloading it. Its MD5 is still checked.
 - `--cache-dir PATH`: where the downloaded TSV is kept (default `~/.cache/harbor-mmsi-bench`).
 
@@ -141,11 +143,25 @@ Each task is written to a temporary directory and renamed into place, so an inte
 
 ## Comparison with Original Benchmark (Parity)
 
-Parity experiments are pending. The plan, to be confirmed with the Harbor team, is three runs of `gpt-4.1-2025-04-14` on all 1,000 questions on each side: the official harness on one side, and the parity agent in Harbor on the other. A run of `claude-code` on a sample of tasks will show that the tasks also work with a standard agent. For reference, the authors' leaderboard lists GPT-4.1 at 30.9%.
+The official harness and the parity agent in Harbor ran `deepseek-v4.1-flash` on the same 100 questions, three times each, on 2026-12-24 through the Harbor team's endpoint. A check on 10 of the questions on both sides came first, then one full run on both sides, then runs 2 and 3. The run ranges overlap (49 to 55 and 47 to 55), and neither side had a failed call. Accuracy is mean ± sample SEM over the three runs:
 
 | Agent | Model | Metric | Number of Runs | Dataset Size | Original Benchmark Performance | Harbor Adapter Performance |
 |-------|-------|--------|------------------|--------------|------------------------------|----------------------------|
-| mmsi-bench-vlmevalkit@1.0.0 | gpt-4.1-2025-04-14 | Accuracy | pending | 1,000 | pending | pending |
+| mmsi-bench-vlmevalkit@1.1.0 | deepseek-v4.1-flash | Accuracy (%) | 3 | 100 (10%) | 52.33 ± 1.76 | 52.00 ± 2.52 |
+
+| Run | Original | Harbor |
+|-----|----------|--------|
+| 1 | 49.00 | 55.00 |
+| 2 | 53.00 | 47.00 |
+| 3 | 55.00 | 54.00 |
+
+The spread within each side comes from the model, which does not answer the same way twice at `temperature` 0: in run 1 the two sides sent identical requests yet gave the same score on only 80 of the 100 questions. A run of `claude-code` with `claude-haiku-4-5` (the ID on the team's endpoint) on the same tasks will show that the tasks also work with a standard agent. For reference, the authors' leaderboard lists GPT-4.1 at 30.9% on all 1,000 questions.
+
+Links: [original benchmark](https://github.com/OpenRobotLab/MMSI-Bench/tree/13e58a2b8b30d880d7e8a1e4a6aa1c0feda94cac), [adapter PR](https://github.com/harbor-index/adapters/pull/125); the dataset PR and the parity results upload will be linked here once they are open.
+
+**Parity subset.** Parity runs on 100 of the 1,000 questions, the same on both sides. `src/mmsi_bench/parity_subset.txt` lists them, and `--split parity` generates only those tasks. `parity/make_subset.py` drew them from each category in proportion to its size (6 to 20 per category) with seed 0; they are 37 easy, 32 medium and 31 hard questions with 258 images. To check the list, run `python parity/make_subset.py <all 1,000 tasks> --out <file>` and compare: it writes the same list.
+
+**Request settings.** Both sides use the harness's config entry for `gpt-4.1-2025-04-14` with another model: `temperature` 0, full-size images at `detail: high`, 10 attempts. DeepSeek V4.1 Flash counts its thinking toward `max_tokens`, so both sides raise the harness's defaults, 2,048 tokens and a 60 s timeout (sent as 66 s), to 16,384 tokens and 300 s (sent as 330 s). Ten attempts can then take up to about 56 minutes, more than the task's 900 s agent limit, so the Harbor side runs with `--agent-timeout-multiplier 4`; otherwise Harbor would stop the agent before its last attempt.
 
 **Request equivalence (no API cost).** Both sides were pointed at a local stub server (`parity/capture_server.py`) that answers every request with ``` ``A`` ```:
 
@@ -153,20 +169,42 @@ Parity experiments are pending. The plan, to be confirmed with the Harbor team, 
 - **Parity agent in Harbor** (0.28.0, 1,000 trials): all 1,000 request bodies are identical to the official ones, images included. Mean reward 0.265, with no errors.
 - **Per question,** Harbor's reward equals the official score on all 1,000 questions.
 - **`parity/original_subset.py`** on questions 0 to 9 sends the same 10 requests as the full run.
+- **With the parity settings** (model ID `deepseek-v4.1-flash`, 16,384 tokens, 300 s; Harbor 0.31.0 with `--agent-timeout-multiplier 4`): `original_subset.py --model-id` and the parity agent sent identical request bodies for the 100 parity questions, and `parity/score_runs.py` gives both sides 26.00% with no failed calls; 26 of the 100 answers are A.
 
-**Original side.** The official harness is OpenRobotLab/MMSI-Bench at commit `13e58a2b8b30d880d7e8a1e4a6aa1c0feda94cac`, run unchanged:
+**Original side.** The official harness is OpenRobotLab/MMSI-Bench at commit `13e58a2b8b30d880d7e8a1e4a6aa1c0feda94cac`, run unchanged. Set it up once, then run the 100 questions with `parity/original_subset.py`, which calls the harness's own `build_dataset`, `infer_data_api` and `MMSIBenchDataset.evaluate`, and builds the harness's `GPT4V` with the settings above. Use a new work dir for each run:
 
 ```bash
 cd src/mmsi-bench
 bash parity/setup_original.sh <workdir> <path to MMSI_bench.tsv>
-OPENAI_API_KEY=sk-... bash parity/run_original.sh <workdir> gpt-4.1-2025-04-14 <output dir>
+cd <workdir>/mmsi-bench && LMUData=<workdir>/LMUData \
+  OPENAI_API_KEY=sk-... OPENAI_API_BASE=https://<endpoint>/v1/chat/completions \
+  <workdir>/venv/bin/python <adapter>/parity/original_subset.py --model-id deepseek-v4.1-flash \
+  --max-tokens 16384 --timeout 300 --ids-file <adapter>/src/mmsi_bench/parity_subset.txt --work-dir <run dir> --nproc 8
 ```
 
-The harness requires `OPENAI_API_KEY` to start with `sk-`. For another endpoint, set `OPENAI_API_BASE` to its full chat-completions URL. To run only some questions, use `parity/original_subset.py`, which calls the harness's own `infer_data_api` and `MMSIBenchDataset.evaluate`. Give each run of `run_original.sh` a new output dir. It refuses a dir that is not empty, because the harness would reuse the predictions it finds there and make no API calls. The harness prints the API key in its log, and both scripts mask it.
+Besides the harness's result files, the work dir gets `predictions.jsonl`: each question's prediction, the harness's score and whether the call failed. `parity/run_original.sh <workdir> <model> <output dir>` runs the harness's own `run.py` on all 1,000 questions with a model from its config. It refuses an output dir that is not empty, because the harness would reuse the predictions it finds there and make no API calls. The harness requires `OPENAI_API_KEY` to start with `sk-` and prints the key in its log; both scripts mask it. `OPENAI_API_BASE` is the full chat-completions URL of an endpoint other than OpenAI.
 
-**Harbor side.** Use the parity agent command under [Run Evaluation](#run-evaluation--harness), with the same model. A trial's reward is 1 for a correct answer and 0 otherwise.
+**Harbor side.** Generate the 100 tasks, then run the parity agent with the same model and settings, with a new job name for each run:
 
-**Failed calls.** A question counts as failed on the original side when its prediction is `Failed to obtain answer via API.`, and on the Harbor side when its trial ended with an error. Failed questions are run again on that side, with `parity/original_subset.py` or by generating them with `--task-ids` for the parity agent. Each side's accuracy is then taken over the questions answered on both sides, and the number left out is reported with the results.
+```bash
+cd src/mmsi-bench && uv run mmsi-bench --split parity --output-dir ../../datasets/mmsi-bench-parity && cd ../..
+OPENAI_API_KEY=sk-... OPENAI_BASE_URL=https://<endpoint>/v1 PYTHONPATH=src/mmsi-bench/src \
+  uvx --python 3.12 --from harbor==0.31.0 --with pillow==13.0.0 harbor run \
+  -p datasets/mmsi-bench-parity -a mmsi_bench.parity_agent:MMSIParityAgent -m deepseek-v4.1-flash \
+  --ak max_tokens=16384 --ak timeout=300 --agent-timeout-multiplier 4 -n 8 --job-name harbor-run1
+```
+
+A trial's reward is 1 for a correct answer and 0 otherwise.
+
+**Failed calls.** A question is a failed call when none of its 10 attempts gave an answer: an empty reply, a timeout, a filtered request or another API error. The harness then records `Failed to obtain answer via API.` as its prediction, and the parity agent ends the trial with `UnknownApiError`, which Harbor gives no valid reward. Neither counts as a wrong answer. `parity/score_runs.py` applies this rule to both sides: on the original side the fail message, on the Harbor side a trial that ended with an error, has no valid reward or is missing. Failed questions are run again on that side, in a new work dir with an `--ids-file` of those questions or a new Harbor job on those tasks, and the first answer for each question is kept. Every run is then scored on the questions answered in all runs on both sides, and the questions left out are listed with the results:
+
+```bash
+python src/mmsi-bench/parity/score_runs.py --subset src/mmsi-bench/src/mmsi_bench/parity_subset.txt \
+  --original <run 1>/predictions.jsonl,<run 1 rerun>/predictions.jsonl <run 2>/predictions.jsonl <run 3>/predictions.jsonl \
+  --harbor jobs/harbor-run1 jobs/harbor-run2 jobs/harbor-run3 --json parity-summary.json
+```
+
+It prints each side's runs, mean ± sample SEM and failed calls per run, and whether the two sides' run ranges overlap.
 
 **Checking requests.** To compare the two sides' requests without API cost, from the repository root:
 
@@ -188,7 +226,8 @@ python src/mmsi-bench/parity/compare_requests.py capture-orig/requests.jsonl cap
 ## Notes & Caveats
 
 - **Instruction header and footer.** For agents that work with files, the instruction adds a header that lists the image paths and a footer that names the answer file around the official prompt. The parity agent removes both and sends only the images and the official prompt, as the original harness does. Standard agents see the whole instruction and have to open the images themselves.
-- **Failed API calls.** The original harness tries a request up to 10 times. If every attempt fails, it records `Failed to obtain answer via API.` as the prediction, which scores as wrong. The parity agent retries the same way, and an empty reply after 10 attempts also scores 0. If the last attempt raises an error, the trial ends with a Harbor error: Harbor scores a timeout or a content-filter refusal as 0, and leaves rate-limit, server and other API errors without a valid reward. The parity comparison treats failed calls the same way on both sides (see Failed calls under [Parity](#comparison-with-original-benchmark-parity)).
+- **Failed API calls.** The original harness tries a request up to 10 times. If no attempt gives an answer, it records `Failed to obtain answer via API.` as the prediction, which its own `evaluate` scores as wrong. The parity agent retries the same way and then ends the trial with `UnknownApiError`, which Harbor leaves without a valid reward, whatever the last attempt's error was. The parity comparison counts both as failed calls, reruns them and leaves out what still fails (see Failed calls under [Parity](#comparison-with-original-benchmark-parity)).
+- **Output limit and timeout in the parity runs.** The parity runs raise the harness's `max_tokens` (2,048) and timeout (60 s) to 16,384 tokens and 300 s on both sides, because DeepSeek V4.1 Flash counts its thinking toward `max_tokens`. The prompt and everything else in the request are the harness's.
 - **Public answers.** The questions and answers are public on Hugging Face, and the task container keeps network access because agents such as claude-code need it for their model API. An agent could look up the answer.
 - **Repeated question texts.** Five question texts appear twice each (10 tasks), with different images. They are separate questions in the original and separate tasks here.
 - **Categories.** The TSV labels categories in Chinese. `metadata.category` in `task.toml` uses the English names of the same questions in the dataset's parquet release, for example `Motion (Cam.)`, and `MSR` for multi-step reasoning.
@@ -199,11 +238,12 @@ python src/mmsi-bench/parity/compare_requests.py capture-orig/requests.jsonl cap
 ## Installation / Prerequisites
 
 - Docker, running.
-- [uv](https://docs.astral.sh/uv/) and Harbor (tested with 0.28.0 and 0.29.0).
+- [uv](https://docs.astral.sh/uv/) and Harbor (tested with 0.28.0, 0.29.0 and 0.31.0).
 - Task generation uses only the Python 3.12 standard library: `cd src/mmsi-bench && uv sync`.
 - The parity agent needs Pillow 13.0.0 in the Harbor process and an OpenAI API key; see [Run Evaluation](#run-evaluation--harness).
 - The original side needs git, uv and about 2 GB for its virtual environment, which uses CPU-only PyTorch.
-- Unit tests: `uv run python -m unittest discover -s tests`. Add `--with harbor==0.28.0 --with pillow==13.0.0` after `uv run` to include the parity agent's tests. To check the data against the real files, set `MMSI_TSV` to `MMSI_bench.tsv` and `MMSI_PARQUET` to `MMSI_Bench.parquet` from the pinned revision, and add `--with pyarrow==19.0.1`.
+- The parity scripts need Python 3.11 or later; `uv run` in `src/mmsi-bench` provides 3.12.
+- Unit tests: `uv run python -m unittest discover -s tests`. Add `--with harbor==0.31.0 --with pillow==13.0.0` after `uv run` to include the parity agent's tests. To check the data against the real files, set `MMSI_TSV` to `MMSI_bench.tsv` and `MMSI_PARQUET` to `MMSI_Bench.parquet` from the pinned revision, and add `--with pyarrow==19.0.1`.
 
 ## Troubleshooting
 
