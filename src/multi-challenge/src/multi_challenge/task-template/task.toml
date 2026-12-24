@@ -1,0 +1,38 @@
+version = "1.0"
+
+[task]
+name = "{task_name}"
+authors = [
+    { name = "Ved Sirdeshmukh" },
+    { name = "Kaustubh Deshpande" },
+    { name = "Johannes Mols" },
+    { name = "Lifeng Jin" },
+    { name = "Ed-Yeremai Cardona" },
+    { name = "Dean Lee" },
+    { name = "Jeremy Kritz" },
+    { name = "Willow Primack" },
+    { name = "Summer Yue" },
+    { name = "Chen Xing" },
+]
+keywords = ["multi-challenge", "dialogue", "{axis_keyword}"]
+
+[metadata]
+difficulty = "hard"
+category = "dialogue"
+tags = ["multi-challenge", "dialogue", "{axis_keyword}"]
+
+[verifier]
+timeout_sec = 300.0
+
+[verifier.env]
+OPENAI_API_KEY = "${OPENAI_API_KEY}"
+MODEL_NAME = "gpt-4o-2024-08-06"
+
+[agent]
+timeout_sec = 1800.0
+
+[environment]
+build_timeout_sec = 600.0
+cpus = 1
+memory_mb = 2048
+storage_mb = 10240

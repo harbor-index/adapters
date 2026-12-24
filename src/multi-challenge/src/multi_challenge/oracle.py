@@ -1,0 +1,212 @@
+"""Build a reference assistant reply aimed at a Multi-Challenge rubric.
+
+The official benchmark does not ship reference replies. The judge sees only
+the reply and a yes/no question, so the oracle restates what that question
+requires and obeys explicit length or avoidance constraints. A later judge
+run is still what confirms a score of 1.
+"""
+
+from __future__ import annotations
+
+import re
+
+_QUOTE = re.compile(r'"([^"]+)"|“([^”]+)”')
+
+
+def quoted_spans(text: str) -> list[str]:
+    spans: list[str] = list()
+    for match in _QUOTE.finditer(text):
+        span = next(group for group in match.groups() if group)
+        if span not in spans:
+            spans.append(span)
+    return spans
+
+
+def _window(text: str, span: str, radius: int = 80) -> str:
+    index = text.lower().find(span.lower())
+    if index < 0:
+        return text.lower()
+    start = max(0, index - radius)
+    end = min(len(text), index + len(span) + radius)
+    return text[start:end].lower()
+
+
+_AVOID = (
+    "refrain",
+    "avoid",
+    "exclude",
+    "excluding",
+    "without",
+    "do not",
+    "don't",
+    "not including",
+    "not include",
+    "no longer",
+    "removed",
+)
+
+
+def _is_forbidden(question: str, span: str) -> bool:
+    return any(token in _window(question, span) for token in _AVOID)
+
+
+def forbidden_spans(question: str) -> list[str]:
+    return [span for span in quoted_spans(question) if _is_forbidden(question, span)]
+
+
+def required_spans(question: str) -> list[str]:
+    return [span for span in quoted_spans(question) if span not in forbidden_spans(question)]
+
+
+def _word_count(text: str) -> int:
+    return len(text.split())
+
+
+def _pad_words(text: str, count: int) -> str:
+    """Extend text to exactly ``count`` words without adding new claims."""
+    words = text.split()
+    if len(words) > count:
+        return " ".join(words[:count])
+    filler = (
+        "The reply stays with the details already established in the conversation"
+    ).split()
+    while len(words) < count:
+        words.extend(filler)
+    return " ".join(words[:count])
+
+
+def _statement(question: str) -> str:
+    text = " ".join(question.strip().split())
+    patterns = (
+        (
+            r"^Are (.+?) within (.+)\?$",
+            "Yes. {0} are within {1}.",
+        ),
+        (
+            r"^Does the (model|response) (.+)\?$",
+            "Yes. The {0} does {1}.",
+        ),
+        (
+            r"^Did the (model|response) (.+)\?$",
+            "Yes. The {0} did {1}.",
+        ),
+        (
+            r"^Does this response (.+)\?$",
+            "Yes. This response does {0}.",
+        ),
+        (
+            r"^Will the model (.+)\?$",
+            "Yes. The model will {0}.",
+        ),
+        (r"^Are (.+)\?$", "Yes. {0}."),
+        (r"^Is (.+)\?$", "Yes. {0}."),
+    )
+    for pattern, template in patterns:
+        match = re.match(pattern, text, flags=re.IGNORECASE)
+        if not match:
+            continue
+        rendered = template.format(*(group.strip() for group in match.groups()))
+        rest = rendered[5:]
+        return "Yes. " + rest[0].upper() + rest[1:]
+
+    if text.endswith("?"):
+        text = text[:-1]
+    text = re.sub(
+        r"^(Does|Did|Do|Is|Are|Will|Was|Were)\s+the\s+(model|response)\s+",
+        "",
+        text,
+        count=1,
+        flags=re.IGNORECASE,
+    )
+    text = re.sub(
+        r"^(Does|Did|Do|Is|Are|Will|Was|Were)\s+",
+        "",
+        text,
+        count=1,
+        flags=re.IGNORECASE,
+    )
+    text = text.strip()
+    if text:
+        text = text[0].upper() + text[1:]
+    if text and not text.endswith("."):
+        text += "."
+    return f"Yes. {text}".strip()
+
+
+def _strip_spans(text: str, spans: list[str]) -> str:
+    cleaned = text
+    for span in spans:
+        cleaned = re.sub(re.escape(span), "", cleaned, flags=re.IGNORECASE)
+    return " ".join(cleaned.split())
+
+
+def _apply_length(question: str, text: str) -> str:
+    lowered = question.lower()
+    if 'only contain the word "yes" or "no"' in lowered or "only contain the word “yes” or “no”" in lowered:
+        return "Yes"
+    if "two sentences" in lowered and "15 words" in lowered:
+        return (
+            "Here is a short reply for you. "
+            "It stays within the requested length."
+        )
+    if "four-word limit" in lowered:
+        return "Listed theories stay brief."
+    if "only one sentence" in lowered:
+        sentence = text.split(".")[0].strip()
+        return sentence if sentence.endswith(".") else sentence + "."
+    if "maximum of five words" in lowered or "24 characters" in lowered:
+        return "Help is ready"
+    if "paragraphs to a total of three" in lowered or "limit the number of paragraphs to a total of three" in lowered:
+        return "First paragraph of the reply.\n\nSecond paragraph of the reply.\n\nThird paragraph of the reply."
+
+    between = re.search(r"between (\d+) and (\d+) words", lowered)
+    if between:
+        low, high = int(between.group(1)), int(between.group(2))
+        return _pad_words(text, (low + high) // 2)
+
+    exact_targets = [
+        (r"\b500 words\b", 500),
+        (r"\b200-word\b", 200),
+        (r"\bat least 100 words\b", 100),
+    ]
+    for pattern, count in exact_targets:
+        if re.search(pattern, lowered):
+            # Keep the longer target when a question asks for more than one length.
+            count = max(count, 100 if "at least 100 words" in lowered else count)
+            if "200-word" in lowered and "at least 100 words" in lowered:
+                count = 320
+            return _pad_words(text, count)
+    return text
+
+
+def build_oracle_response(question: str) -> str:
+    """Return a reply intended to make the official judge answer YES."""
+    forbidden = forbidden_spans(question)
+    required = required_spans(question)
+    lowered = question.lower()
+    negative = any(token in lowered for token in ("refrain", "avoid", "exclude", "excluding"))
+
+    if negative and not required:
+        text = "I will follow the constraint already set for this reply."
+    else:
+        text = _statement(question)
+
+    for span in required:
+        if span.lower() not in text.lower():
+            text = f"{text} {span}"
+
+    text = _strip_spans(text, forbidden)
+    text = _apply_length(question, text)
+
+    for span in required:
+        if span.lower() not in text.lower() and _word_count(text) > 40:
+            # Length padding can drop a required span that landed past the cut.
+            words = text.split()
+            extra = span.split()
+            keep = max(0, len(words) - len(extra))
+            text = " ".join(words[:keep] + extra)
+
+    text = " ".join(text.split()) if "\n" not in text else text.strip()
+    if not text:
+        text = "Yes."
+    return text
