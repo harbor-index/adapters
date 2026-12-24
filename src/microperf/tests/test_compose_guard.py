@@ -156,7 +156,7 @@ class ComposeGuardTest(unittest.TestCase):
             ({"volumes": [f"{out}:/x:ro"]}, "bind mount"),
             ({"volumes": ["./link:/x:ro"]}, "bind mount"),
             ({"volumes": ["/var/run/docker.sock:/x:ro"]}, "bind mount"),
-            ({"volumes": ["./data:/x"]}, "must be read-only"),
+            ({"volumes": [f"{out}:/x"]}, "bind mount"),
             ({"logging": {"driver": "syslog"}}, "logging driver"),
             ({"labels": {"com.docker.compose.service": "locust"}}, "com.docker.* labels"),
         ):
@@ -167,6 +167,20 @@ class ComposeGuardTest(unittest.TestCase):
             self.with_service({"volumes": ["vol:/x"]}, volumes={"vol": {"driver_opts": {"type": "none", "device": out}}}),
             "volumes.vol: driver_opts is not allowed",
         )
+
+    def test_bind_mounts_become_read_only(self) -> None:
+        (self.dir / "init.js").write_text("x")
+        target = "/docker-entrypoint-initdb.d/init.js"
+        for volume in (
+            f"./init.js:{target}",
+            f"./init.js:{target}:ro",
+            {"type": "bind", "source": "./init.js", "target": target, "read_only": False},
+        ):
+            with self.subTest(volume=volume):
+                mounts = self.accept(self.with_service({"volumes": [volume, "data:/data"]}, volumes={"data": {}}))
+                bind, named = mounts["services"]["extra"]["volumes"]
+                self.assertEqual((bind["source"], bind["read_only"]), (str(self.dir / "init.js"), True))
+                self.assertFalse(named.get("read_only"))
 
     def test_ordinary_changes_are_accepted(self) -> None:
         (self.dir / "conf").write_text("x")
