@@ -1,0 +1,176 @@
+"""Offline checks for the Windows runtime. No cloud accounts or API keys required."""
+
+import json
+import logging
+import tempfile
+import tomllib
+import unittest
+from importlib.util import find_spec
+from pathlib import Path
+from unittest.mock import AsyncMock, Mock, patch
+
+from ale2harbor_v2.cloud import build_provider
+from ale2harbor_v2.cloud.base import Vm, VmSpec
+from ale2harbor_v2.guest.pack import pack
+
+HAS_HARBOR = find_spec("harbor") is not None
+if HAS_HARBOR:
+    from harbor.models.task.config import EnvironmentConfig
+    from harbor.models.trial.paths import TrialPaths
+
+    from ale2harbor_v2.agents import codex
+    from ale2harbor_v2.environments import WindowsVmEnvironment
+    from ale2harbor_v2.plugins import load_plugins
+    from ale2harbor_v2.vm.jobs import JobRunner
+    from ale2harbor_v2.vm.collect import Collector
+    from ale2harbor_v2.vm.cua import ExecResult
+
+
+class ProviderTests(unittest.TestCase):
+    def test_no_implicit_security_group_for_cua(self):
+        for vendor in ("volcengine", "tencent"):
+            with self.subTest(vendor=vendor):
+                net = {
+                    "type": "nat",
+                    "subnet_id": "subnet-example",
+                    "security_group_ids": [],
+                }
+                if vendor == "tencent":
+                    net["vpc_id"] = "vpc-example"
+                cloud = build_provider(
+                    vendor,
+                    {"location": {"region": "test", "zone": "test-a"}, "network": net},
+                )
+                with self.assertRaisesRegex(ValueError, "security_group_ids"):
+                    cloud.validate(VmSpec("test", "image-example", 409600, 4, 16384))
+
+
+class RecordingPool:
+    """A provider loaded through the same import-path API as an external VM pool."""
+
+    label = "test"
+    outbound_check = None
+
+    def __init__(self, name):
+        self.name = name
+        self.release = AsyncMock()
+
+    def validate(self, spec):
+        self.spec = spec
+
+    async def acquire(self, spec):
+        return Vm(self.name, "192.0.2.1")
+
+
+@unittest.skipUnless(HAS_HARBOR, "install Harbor to exercise Harbor bindings")
+class RuntimeTests(unittest.IsolatedAsyncioTestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.root = Path(folder.name)
+
+    async def test_launch_failure_cleans_up_command_directory(self):
+        client = AsyncMock()
+        client.powershell.side_effect = [
+            ExecResult(1, "", "launch failed"),
+            ExecResult(0),
+        ]
+        runner = JobRunner(client, AsyncMock(), logging.getLogger())
+        with self.assertRaisesRegex(RuntimeError, "launch failed"):
+            await runner.run("echo hello", cwd="C:/ale", env={"EXAMPLE": "demo"})
+        launch, cleanup = client.powershell.await_args_list
+        self.assertEqual(launch.kwargs["JobDir"], cleanup.kwargs["Path"])
+
+    def make_env(self, **kwargs):
+        return WindowsVmEnvironment(
+            environment_dir=self.root / "environment",
+            environment_name="kicad",
+            session_id="kicad-trial",
+            trial_paths=TrialPaths(self.root / "trial"),
+            task_env_config=EnvironmentConfig(
+                os="windows", workdir="C:/ale/pcb", docker_image="cpu-free"
+            ),
+            provider=f"{__name__}:RecordingPool",
+            provider_params={"name": "example"},
+            **kwargs,
+        )
+
+    async def test_cua_failure_releases_vm_before_propagating(self):
+        env = self.make_env(cua={"port": 5010})
+        self.assertEqual(env._provider.spec.image, "cpu-free")
+        with patch.object(
+            env, "_wait_for_cua", side_effect=RuntimeError("unreachable")
+        ) as probe:
+            with self.assertRaisesRegex(RuntimeError, "unreachable"):
+                await env.start(force_build=False)
+            probe.assert_awaited_once_with("http://192.0.2.1:5010")
+        await env.stop(delete=True)
+        env._provider.release.assert_awaited_once_with("example")
+
+    async def test_collection_retries_a_corrupt_transfer_before_release(self):
+        guest = self.root / "guest"
+        guest.mkdir()
+        (guest / "board.kicad_pcb").write_bytes(b"pcb")
+        archive, report = self.root / "payload.tar.gz", self.root / "report.json"
+        self.assertEqual(pack(str(guest), str(archive), str(report)), 0)
+        data = archive.read_bytes()
+        client = AsyncMock()
+        client.read_bytes.side_effect = [bytes(len(data)), data]
+        files = AsyncMock()
+        files.read_small.return_value = report.read_bytes()
+        jobs = AsyncMock()
+        jobs.run.return_value = ExecResult(0)
+        python = r"C:\Program Files\Python\python.exe"
+        env = self.make_env(guest_python=python)
+        env._vm = Vm("example", "192.0.2.1")
+        env._collector = Collector(
+            client, files, jobs, env.logger, python=env.guest_python
+        )
+        trial = env.trial_paths.trial_dir
+        target = trial / "artifacts/output"
+        receipt = trial / "collection.json"
+        with self.assertRaisesRegex(RuntimeError, "failed verification"):
+            await env.download_dir("C:/ale/pcb/output", target)
+        self.assertFalse((target / "board.kicad_pcb").exists())
+        self.assertEqual(len(json.loads(receipt.read_text())["not_collected"]), 1)
+        await env.stop(delete=True)
+        env._provider.release.assert_awaited_once_with("example")
+        self.assertEqual((target / "board.kicad_pcb").read_bytes(), b"pcb")
+        record = json.loads(receipt.read_text())
+        self.assertEqual(record["not_collected"], [])
+        self.assertEqual(record["collected"][0]["skipped"], [])
+        jobs.run.assert_awaited_once()
+        self.assertTrue(jobs.run.await_args.args[0].startswith(f'"{python}" '))
+        self.assertIn("--vss", jobs.run.await_args.args[0])
+
+    async def test_egress_uses_the_configured_guest_interpreter(self):
+        (plugin,) = load_plugins([{"plugin": "egress"}])
+        env = self.make_env(guest_python="python.exe")
+        session = Mock(
+            environment=env,
+            upstream_host="api.openai.com",
+            env={},
+            logger=logging.getLogger(),
+        )
+        with patch.object(env, "exec", return_value=ExecResult(0)) as command:
+            await plugin.on_agent_start(session)
+            self.assertIn('-GuestPython "python.exe"', command.await_args.args[0])
+            self.assertTrue(session.env["HTTPS_PROXY"].startswith("http://127.0.0.1:"))
+
+    def test_codex_uses_cli_defaults_unless_given_a_local_model_entry(self):
+        model = {
+            "name": "custom",
+            "base_url": None,
+            "effort": "high",
+            "api_key": "not-a-key",
+        }
+        configs = codex.files(model, codex.PARAMS)
+        config = tomllib.loads(configs[codex.HOME + r"\config.toml"])
+        self.assertNotIn("model_catalog_json", config)
+        self.assertNotIn(model["api_key"], str(configs))
+        entry = self.root / "model.json"
+        entry.write_text('{"slug":"base"}')
+        configs = codex.files(model, {**codex.PARAMS, "model_catalog": str(entry)})
+        catalog = json.loads(configs[codex.HOME + r"\model_catalog.json"])
+        self.assertEqual(catalog["models"][0]["slug"], "custom")
+        self.assertEqual(catalog["models"][0]["default_reasoning_level"], "high")

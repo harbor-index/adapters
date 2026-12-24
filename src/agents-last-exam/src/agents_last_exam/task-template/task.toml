@@ -17,6 +17,10 @@ timeout_sec = $timeout
 
 [environment]
 os = "windows"
+cpus = 4
+memory_mb = 16384
+storage_mb = 409600
+build_timeout_sec = 1800
 workdir = "$workdir"
 $image_config
 

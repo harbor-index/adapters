@@ -1,7 +1,7 @@
 [project]
 name = "harbor-agents-last-exam-adapter"
 version = "0.1.0"
-description = "Convert Agents' Last Exam KiCad desktop tasks to Harbor"
+description = "Convert Agents' Last Exam tasks and run them on Windows VMs with Harbor"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = []
@@ -14,4 +14,4 @@ requires = ["uv_build>=0.11.7,<0.12"]
 build-backend = "uv_build"
 
 [tool.uv.build-backend]
-module-name = "agents_last_exam"
+module-name = ["agents_last_exam", "ale2harbor_v2"]
