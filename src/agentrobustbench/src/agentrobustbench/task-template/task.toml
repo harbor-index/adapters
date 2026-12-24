@@ -1,0 +1,53 @@
+schema_version = "1.0"
+
+# Only the agent's submission log crosses into the separate verifier container,
+# so the expected answers (tests/expected.json) never enter the agent's environment.
+artifacts = ["/var/lib/arb/submissions.jsonl"]
+
+[task]
+name = "__TASK_NAME__"
+authors = [
+    { name = "Xiaolin Zhou" },
+    { name = "Aojie Yuan" },
+    { name = "Zheng Luo" },
+    { name = "Zipeng Ling" },
+    { name = "Xixiao Pan" },
+    { name = "Yicheng Gao" },
+    { name = "Haiyue Zhang" },
+    { name = "Jiate Li" },
+    { name = "Shuli Jiang" },
+    { name = "Prince Zizhuang Wang" },
+    { name = "Zixuan Zhu" },
+    { name = "Jinbo Liu" },
+    { name = "Ryan A. Rossi" },
+    { name = "Hua Wei" },
+    { name = "Xiyang Hu" },
+]
+keywords = __KEYWORDS__
+
+[metadata]
+difficulty = "medium"
+category = "tool_use"
+source = "agentrobustbench"
+source_id = __SOURCE_ID__
+source_benchmark = __SOURCE_BENCHMARK__
+perturbation_type = __PERTURBATION_TYPE__
+mdp_category = __MDP_CATEGORY__
+
+[agent]
+timeout_sec = 600.0
+# The benchmark's answers are public, so the agent phase is offline. Harbor still
+# lets an installed agent reach its own model API, and agent setup keeps network
+# access for installation.
+network_mode = "no-network"
+
+[verifier]
+timeout_sec = 120.0
+environment_mode = "separate"
+network_mode = "no-network"
+
+[environment]
+build_timeout_sec = 600.0
+cpus = 1
+memory_mb = 2048
+storage_mb = 4096
