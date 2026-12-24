@@ -1,0 +1,40 @@
+[
+  {
+    "adapter_name": "ppbench",
+    "adapter_builders": [
+      "Junhua Liu (jeshualiu@gmail.com)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "golden",
+        "size": 300,
+        "harness": "llm",
+        "supported_agents": [
+          "DirectAskStrategy@0.1.0"
+        ],
+        "adaptable": true,
+        "notes": "PPBench direct-ask track at approximatelabs/pencil-puzzle-bench@518012b. The golden split has 15 puzzles of each of 20 types."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "golden",
+        "adapted_benchmark_size": 300,
+        "parity_benchmark_size": 40,
+        "parity_sampling_rate": 0.13333333333333333,
+        "registry_benchmark_size": 0,
+        "added_agents": [
+          "ppbench-direct-ask@1.0"
+        ],
+        "parity_matching_agents": [
+          "ppbench-direct-ask@1.0+deepseek-flash"
+        ],
+        "parity_unmatching_agents": [
+          "None"
+        ],
+        "parity_costs": "$11.22",
+        "notes": "Registry publication is pending. The full adapter generates all 300 golden puzzles. Parity used two puzzles per type and three runs per side with Harbor 0.29.0. The cost estimate uses off-peak rates before cache discounts and excludes the sanity and generalization runs. Terminus-2 solved 1 of the first 5 tasks. Its projected cost for 40 tasks exceeded $10, so the other 35 were skipped. Results are in https://huggingface.co/datasets/harbor-index/parity-experiments-1/discussions/10."
+      }
+    ]
+  }
+]

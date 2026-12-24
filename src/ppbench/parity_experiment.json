@@ -1,0 +1,40 @@
+[
+  {
+    "adapter_name": "ppbench",
+    "agent": "ppbench-direct-ask@1.0",
+    "model": "deepseek-flash",
+    "date": "2026-12-24",
+    "adapted_benchmark_size": 300,
+    "parity_benchmark_size": 40,
+    "number_of_runs": 3,
+    "notes": "Harbor 0.29.0, adapter 019bbd6, PPBench 518012b. The original runner applies parity/upstream.patch to a fresh checkout. Both sides used the same 40 URLs from parity_task_ids.json, two per puzzle type. Each round ran both sides concurrently at six tasks per side. All 255 requests returned deepseek-flash. DeepSeek listed DeepSeek-V4.1-Flash-1214 for this alias on the run date (https://api-docs.deepseek.com/quick_start/pricing). Both sides used the same direct-ask messages, default thinking, no tools, no sampling overrides, max_tokens 131072, a 1800 s request timeout, up to three outer attempts, and zero SDK retries. The shared verifier checks the answer, command budget and puzzle integrity. Final length truncations scored zero. One upstream trial and three Harbor trials exhausted all attempts with reasoning-only replies, recorded as empty-answer errors. All 240 trials were scored. No infrastructure errors remained. Run scores are percentages with sample SEM in percentage points. The ranges overlap at 45%. Outcomes agreed on 98 of 120 paired trials. The dataset_pr link is a search placeholder pending a separate dataset registration PR.",
+    "original_parity_repo": "https://github.com/junhua-l/adapters/tree/019bbd646b5c3f24ded909f112d8bd2b1991f585/src/ppbench/parity",
+    "adapter_pr": [
+      "https://github.com/harbor-index/adapters/pull/93"
+    ],
+    "dataset_pr": [
+      "https://github.com/harbor-framework/harbor-datasets/pulls?q=is%3Apr+ppbench"
+    ],
+    "parity_pr": [
+      "https://huggingface.co/datasets/harbor-index/parity-experiments-1/discussions/10"
+    ],
+    "metrics": [
+      {
+        "benchmark_name": "Pencil Puzzle Bench (PPBench), direct ask",
+        "metric": "Solve rate (%)",
+        "original": "45.00 ± 0.00",
+        "harbor": "46.67 ± 0.83",
+        "original_runs": [
+          45.0,
+          45.0,
+          45.0
+        ],
+        "harbor_runs": [
+          45.0,
+          47.5,
+          47.5
+        ]
+      }
+    ]
+  }
+]

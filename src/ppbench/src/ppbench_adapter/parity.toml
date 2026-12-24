@@ -1,0 +1,6 @@
+endpoint = "https://api.deepseek.com"
+model = "deepseek-flash"
+max_tokens = 131072
+timeout_sec = 1800
+max_retries = 3
+sdk_retries = 0
