@@ -1,0 +1,40 @@
+[
+  {
+    "adapter_name": "explicit-edit",
+    "agent": "codex@0.179.0",
+    "model": "deepseek-flash",
+    "date": "2026-12-23",
+    "adapted_benchmark_size": 226,
+    "parity_benchmark_size": 22,
+    "number_of_runs": 3,
+    "notes": "Frozen 22-task parity subset (one task from each of the 21 families plus literal-1-no-final-newline-unicode; 9.7% of 226 tasks) from pinned upstream commit 6d2769d2fbb547627b6f232541ff82ddfe81680c. Both sides ran on the same Ubuntu 24.04.5 LTS x86_64 GCP VM (4 vCPU, 15 GiB RAM) with Harbor 0.31.0, Node.js v24.24.0, @openai/codex@0.179.0, DeepSeek official Responses API (https://api.deepseek.com, model deepseek-flash = DeepSeek-V4.1-Flash, reasoning_effort=low, web_search=disabled), 120s timeout, 0 recoveries, 0 retries, concurrency 4. Ramp-up order: 6-task sanity on both sides, then Round 1 on both sides, then Rounds 2-3 alternating. Raw and gated first-exact scores were identical on all 6 runs (0 timeouts, 0 non-zero exits, 0 Codex error events, 0 command-not-found). Harbor overhead vs Codex session: mean 3.0-3.6s, max 7.6s. One Harbor Round 3 trial (multi-file-10-unicode) hit AgentSetupTimeoutError during container npm/nvm setup and was legally resumed via `harbor jobs resume --filter-error-type AgentSetupTimeoutError`. Run-score ranges overlap: original [95.45, 100.00] vs Harbor [90.91, 100.00].",
+    "original_parity_repo": "https://github.com/alexshpunt/explicit-edit-benchmark",
+    "adapter_pr": [
+      "https://github.com/harbor-index/adapters/pull/43"
+    ],
+    "dataset_pr": [
+      "https://github.com/harbor-framework/harbor-datasets/pull/407"
+    ],
+    "parity_pr": [
+      "https://huggingface.co/datasets/harbor-index/parity-experiments-1/discussions/6"
+    ],
+    "metrics": [
+      {
+        "benchmark_name": "Explicit Edit Benchmark",
+        "metric": "first exact (%)",
+        "original": "98.48 ± 1.52",
+        "harbor": "95.45 ± 2.62",
+        "original_runs": [
+          100.0,
+          95.45,
+          100.0
+        ],
+        "harbor_runs": [
+          90.91,
+          100.0,
+          95.45
+        ]
+      }
+    ]
+  }
+]

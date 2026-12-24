@@ -1,0 +1,36 @@
+[
+  {
+    "adapter_name": "explicit-edit",
+    "adapter_builders": [
+      "Ziye Huang (ziyehuang69@gmail.com)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "full",
+        "size": 226,
+        "harness": "agent",
+        "supported_agents": [
+          "codex@0.179.0"
+        ],
+        "adaptable": true,
+        "notes": "Explicit Edit Benchmark (pinned commit 6d2769d2fbb547627b6f232541ff82ddfe81680c) has 226 deterministic file-editing tasks across 21 families evaluated by byte-exact workspace comparison."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "full",
+        "adapted_benchmark_size": 226,
+        "parity_benchmark_size": 22,
+        "parity_sampling_rate": 0.097,
+        "registry_benchmark_size": null,
+        "added_agents": [],
+        "parity_matching_agents": [
+          "codex@0.179.0+deepseek-flash"
+        ],
+        "parity_unmatching_agents": null,
+        "parity_costs": "~$0.50",
+        "notes": "Parity verified on the frozen 22-task parity subset (3 alternating rounds per side on the same Ubuntu 24.04.5 LTS x86_64 VM using codex@0.179.0 and DeepSeek official Responses API model deepseek-flash / DeepSeek-V4.1-Flash): original 98.48 ± 1.52% [100.0, 95.45, 100.0] vs Harbor 95.45 ± 2.62% [90.91, 100.0, 95.45], overlapping ranges (raw and gated scores identical, 0 timeouts, 0 non-zero exits, 0 Codex errors). 20/22 tasks passed 3/3 on both sides; delete-subset-100-plain was stochastic on both sides (2/3 original, 1/3 Harbor) and unicode-fix-1-zero-width-unicode passed 3/3 original, 2/3 Harbor."
+      }
+    ]
+  }
+]
