@@ -1,0 +1,72 @@
+[
+  {
+    "adapter_name": "swe-cc",
+    "agent": "mini-swe-agent@2.4.5",
+    "model": "deepseek/deepseek-flash",
+    "date": "2026-12-23",
+    "adapted_benchmark_size": 500,
+    "parity_benchmark_size": 30,
+    "number_of_runs": 3,
+    "notes": "Percentages, three rounds per side. Independent SWE-bench 4.1.0 Original replay and later prompt-aligned Harbor 0.30.0 trials. Resolve and Compliance ranges overlap. Triggering ranges miss by 1/2402 at the closest endpoints. Pylint 7277 saw a one-CPU skip on Harbor. Model alias, no shared random seed. The shared Hugging Face dataset is over its file quota. Public artifacts: https://huggingface.co/datasets/MichaelCaoo/swe-cc-parity-experiments/tree/4370ae190e3909a4969c8467c1fd7882d6e41307/adapters/swe-cc",
+    "original_parity_repo": "https://github.com/MichaelCao0/swe-cc-arxiv/tree/c594bf1da6aa27ff3916effe353bd30f5ab7d160/harbor_parity",
+    "adapter_pr": [
+      "https://github.com/harbor-index/adapters/pull/87"
+    ],
+    "dataset_pr": [
+      "https://github.com/harbor-framework/harbor-datasets/pull/405"
+    ],
+    "parity_pr": [
+      "https://huggingface.co/datasets/harborframework/parity-experiments/discussions/402"
+    ],
+    "metrics": [
+      {
+        "benchmark_name": "SWE-CC",
+        "metric": "resolve_rate",
+        "original": "95.5556 ± 1.1111",
+        "harbor": "96.6667 ± 0.0000",
+        "original_runs": [
+          96.66666666666667,
+          96.66666666666667,
+          93.33333333333333
+        ],
+        "harbor_runs": [
+          96.66666666666667,
+          96.66666666666667,
+          96.66666666666667
+        ]
+      },
+      {
+        "benchmark_name": "SWE-CC",
+        "metric": "compliance_rate",
+        "original": "69.5052 ± 0.5610",
+        "harbor": "69.1915 ± 0.9378",
+        "original_runs": [
+          70.5982905982906,
+          69.17808219178082,
+          68.73920552677029
+        ],
+        "harbor_runs": [
+          67.81818181818181,
+          68.7719298245614,
+          70.98445595854922
+        ]
+      },
+      {
+        "benchmark_name": "SWE-CC",
+        "metric": "triggering_rate",
+        "original": "28.2542 ± 0.0773",
+        "harbor": "27.5465 ± 0.3600",
+        "original_runs": [
+          28.351373855120734,
+          28.309741881765195,
+          28.10158201498751
+        ],
+        "harbor_runs": [
+          26.8526228143214,
+          27.726894254787677,
+          28.059950041631975
+        ]
+      }
+    ]
+  }
+]

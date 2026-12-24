@@ -1,0 +1,41 @@
+[
+  {
+    "adapter_name": "swe-cc",
+    "adapter_builders": [
+      "MichaelCao0 (139663530+MichaelCao0@users.noreply.github.com)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "full",
+        "size": 500,
+        "harness": "agent",
+        "supported_agents": [
+          "mini-swe-agent@40fa36522015a6bc6cf14411382b662b42083bf1",
+          "openhands@f60e4ed11262b667896ce9f554dd487057fd1ef2"
+        ],
+        "adaptable": true,
+        "notes": "SWE-CC (arXiv:2610.06193): 500 end-to-end contribution tasks built on SWE-bench Verified across 12 Python repositories, evaluated against 823 deterministic repository policy checkers (no LLM judge) in both Consolidated and Native policy-provision settings."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "full",
+        "adapted_benchmark_size": 500,
+        "parity_benchmark_size": 30,
+        "parity_sampling_rate": 0.06,
+        "registry_benchmark_size": 0,
+        "added_agents": [
+          "None"
+        ],
+        "parity_matching_agents": [
+          "None"
+        ],
+        "parity_unmatching_agents": [
+          "mini-swe-agent@2.4.5+deepseek/deepseek-flash"
+        ],
+        "parity_costs": null,
+        "notes": "Dataset PR #405 contains 500 Consolidated tasks pending registry publication. Historical Oracle 495/500 with five documented upstream exceptions. The 30-task comparison has three runs per side. Resolve and Compliance ranges overlap. Triggering misses by one activation at the closest endpoints (674 vs 675 of 2402). All 180 submissions retained. The agent reported no reliable dollar cost. The published usage records cover 137359229 tokens."
+      }
+    ]
+  }
+]
