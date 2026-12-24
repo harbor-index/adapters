@@ -2,7 +2,7 @@
 
 ## Overview
 
-This adapter converts two [ALE v1.1](https://github.com/rdi-berkeley/agents-last-exam/tree/2e91edd3cd26baa35a38127c90c8e5241dfbe62f) tasks. Start with PCB layout: it needs only public files. Navswitch also needs approved verifier references. The Python package ships both the converter and the Windows runtime. No gated answers, credentials, cloud accounts or VM images are included.
+This adapter converts two [ALE v1.1](https://github.com/rdi-berkeley/agents-last-exam/tree/2e91edd3cd26baa35a38127c90c8e5241dfbe62f) tasks. Start with PCB layout: it needs only public files. Navswitch also needs approved verifier references. The converter and Windows runtime ship together. [Plugins](#write-the-task-once-change-the-experiment-with-plugins) let you change execution policy without rewriting the benchmark. No gated answers, credentials, cloud accounts or VM images are included.
 
 ## What is Agents' Last Exam?
 
@@ -15,11 +15,40 @@ This adapter converts two [ALE v1.1](https://github.com/rdi-berkeley/agents-last
 - Run upstream `evaluate()` on the guest through a small file and command session. Use the same evaluator and KiCad DRC logic, not a reimplementation of the score. Preserve fractional rewards.
 - Upload only inputs, launcher and preflight to the workdir. Harbor stages verifier files after the agent phase.
 
-The same wheel contains `agents_last_exam.runtime`:
+The wheel includes a [composable agent lifecycle](#write-the-task-once-change-the-experiment-with-plugins) in `agents_last_exam.runtime`:
 
 - `WindowsVmEnvironment` acquires one machine per trial, waits for the guest CUA service, uploads inputs and executes Windows commands. A `VmProvider` supplies and releases the machine.
 - `WindowsAgent` can launch a preinstalled Codex or Claude Code CLI in that guest. It records the CLI exit status and retrieves the session for Harbor's trajectory converter. Oracle and Nop need neither a model nor this agent.
 - The collector packs directories in the VM, transfers ranges, retries interrupted reads and checks SHA-256 before extraction. Inspect `collection.json` for skipped files and failed downloads: a successful process exit alone is not a completeness check.
+
+### Write the task once. Change the experiment with plugins.
+
+**Same schematic. Same KiCad grader. Different execution policies.** Register one Harbor job plugin and select the extensions you want to run. A team can supply its own model gateway, resource monitor or artifact archive as a Python module or file on the runner. It does not have to patch Harbor, fork this adapter or rebuild the task image to load a new hook.
+
+| [Hook](src/agents_last_exam/runtime/plugins/base.py) | When it runs | Example use |
+| --- | --- | --- |
+| `on_agent_setup` | Before the harness configuration is written | Select a gateway or stage a file in the guest. |
+| `on_agent_start` | Immediately before the CLI starts | Start monitoring or set environment variables. |
+| `on_agent_stop` | After the CLI, before grading | Stop monitoring or undo agent-only network settings. |
+| `on_trial_end` | When Harbor emits the trial-end event | Inspect the result and collected artifacts, even for Oracle or Nop. |
+
+The first three hooks belong to [WindowsAgent](src/agents_last_exam/runtime/agents/windows.py). Plugins start in list order and stop in reverse order:
+
+```text
+start A → start B → run agent → stop B → stop A → grade → trial-end B → trial-end A
+```
+
+If B fails during startup, both B and A get a cleanup attempt. The same reverse-order cleanup runs on agent timeout. This is not a guarantee that an external action (e.g. restoring a firewall rule) succeeds. Check plugin logs. One plugin instance can serve concurrent trials, so keep per-trial state on the session or in the trial directory.
+
+**Try the [BoardReceipt example](examples/board_receipt.py).** From the adapters repository root, use the job configuration described below. This example is a standalone file outside the package. It writes `board-receipt.json` next to `result.json` after collection, without changing the score. A missing board produces a null digest.
+
+```bash
+harbor run -c job.local.yaml -y \
+  --plugin agents_last_exam.runtime.plugins:Plugins \
+  --plugin-kwarg 'plugins=[{"plugin":"./src/agents-last-exam/examples/board_receipt.py:BoardReceipt"}]'
+```
+
+Use `package.module:Class` or `./file.py:Class` for your own subclass of `agents_last_exam.runtime.plugins.Plugin`. Each entry accepts `enabled` and `plugin_params`. Only load trusted plugins: they execute on the runner and can access the VM and model configuration. The bundled plugin is [egress](src/agents_last_exam/runtime/plugins/egress.py); monitoring, gateway routing and archiving are extension examples, not bundled services.
 
 ## Generated Task Structure
 
