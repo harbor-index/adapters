@@ -30,7 +30,12 @@ def unpack(payload: str, root: Path) -> None:
             total += item.size
             if count > 20000 or total > 128 * 1024**2:
                 raise ValueError("Stage workspace exceeds limits")
-            if not (item.isfile() or item.isdir()) or Path(item.name).is_absolute() or ".." in Path(item.name).parts:
+            if Path(item.name).is_absolute() or ".." in Path(item.name).parts:
+                raise ValueError("Unsafe stage entry")
+            if item.issym() or item.islnk():
+                # Never materialize or follow links across the grading boundary.
+                continue
+            if not (item.isfile() or item.isdir()):
                 raise ValueError("Unsafe stage entry")
             target = root / item.name
             if item.isdir():

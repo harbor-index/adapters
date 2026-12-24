@@ -420,7 +420,7 @@ class ScenarioController:
                 if ok:
                     succeeded = True
                     break
-                previous_feedback = message
+                previous_feedback = message.replace(str(evalspace), "/workspace")
 
             # Snapshot workspace state at the end of this stage for independent verifier replay.
             safe_copy_full(workspace, self.stages_dir / subtask)
@@ -659,7 +659,7 @@ class ScenarioController:
                 coordinator = self.eval_mod.EvaluationCoordinator
                 feedback = (coordinator._format_feedback(rubric_res)
                             if self.spec.scenario_id == "Research/scenario2"
-                            else coordinator._build_feedback(None, rubric_res))
+                            else coordinator._build_feedback(None, rubric_res)).replace(str(evalspace), "/workspace")
 
                 attempt_records.append(
                     AttemptRecord(

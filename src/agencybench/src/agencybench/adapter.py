@@ -105,6 +105,13 @@ class AgencyBenchAdapter:
             task_ids=self.task_ids,
             limit=self.limit,
         )
+        for spec in scenarios:
+            if not spec.implemented:
+                raise NotImplementedError(
+                    f"Scenario {spec.scenario_id} ({spec.task_id}) is not yet implemented "
+                    f"(external requirements: {list(spec.external_requirements)}). "
+                    "Use --split pilot or --split implemented."
+                )
         self.output_dir.mkdir(parents=True, exist_ok=True)
 
         if self.split == "parity":
@@ -115,12 +122,6 @@ class AgencyBenchAdapter:
 
         generated: list[Path] = []
         for spec in scenarios:
-            if not spec.implemented:
-                raise NotImplementedError(
-                    f"Scenario {spec.scenario_id} ({spec.task_id}) is not yet implemented "
-                    f"(external requirements: {list(spec.external_requirements)}). "
-                    "Use --split pilot or --split implemented."
-                )
             task_dir = self._generate_task(spec, upstream_root)
             generated.append(task_dir)
         return generated
@@ -129,13 +130,7 @@ class AgencyBenchAdapter:
         task_dir = self.output_dir / spec.task_id
         if task_dir.exists():
             if not self.overwrite:
-                check_sources(spec.scenario_id, task_dir / "tests/upstream")
-                test = task_dir / "tests/run_verifier.py"
-                if (self.inner_agent or not test.is_file()
-                        or test.read_bytes() != VERIFIER_MODULE_PATH.read_bytes()
-                        or (task_dir / "task.toml").read_text() != self._render_task_toml(spec)):
-                    raise FileExistsError("Use a fresh directory or explicitly regenerate with --overwrite")
-                return task_dir
+                raise FileExistsError(f"{task_dir} already exists; use --overwrite or a fresh directory")
             shutil.rmtree(task_dir)
 
         upstream_scenario = upstream_root / spec.upstream_rel_path
@@ -213,6 +208,12 @@ ENV PATH="/opt/inner/node_modules/.bin:${PATH}"
             runtime += """RUN python3 -m venv /opt/agency-sii && /opt/agency-sii/bin/pip install --no-cache-dir sii-agent-sdk==0.1.5
 ENV PATH="/opt/agency-sii/bin:${PATH}"
 RUN command -v sii-bridge && python3 -c 'from sii_agent_sdk.session_state import ConversationTurn'
+"""
+        if agent in ("codex", "claude-code"):
+            runtime += """RUN useradd --create-home --shell /bin/sh agencyrunner
+"""
+        if agent == "codex":
+            runtime += """RUN apt-get update && apt-get install -y --no-install-recommends git && rm -rf /var/lib/apt/lists/*
 """
         return tools + base + runtime
 

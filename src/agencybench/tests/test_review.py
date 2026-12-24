@@ -69,7 +69,7 @@ def test_launch_failure_stops(kind):
     ]), upload_file=AsyncMock(), download_file=AsyncMock())
     bridge = agent.HarborContainerTransport(environment=env, model_name="requested",
                                              inner_agent=kind)
-    with pytest.raises(isolated.AgentOutputError, match="127"):
+    with pytest.raises(agent.HealthcheckError, match="127"):
         asyncio.run(bridge.exchange(subtask="subtask1", attempt=1, prompt="task",
                                     workspace_notice="notice", workspace=""))
     env.download_file.assert_not_awaited()

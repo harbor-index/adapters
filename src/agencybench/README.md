@@ -108,7 +108,7 @@ Supported CLI flags:
 
 ## Comparison with Original Benchmark (Parity)
 
-**Completed formal paired SII runs for this nine-task adapter: 0.** The proposed parity split contains Backend/1, Backend/2, Code/1, Code/6, MCP/2 and Research/2 (26 stages). Code/4 appeared in an earlier proposal. Its offline rubric is outside this nine-task adapter and the parity split.
+**Completed formal paired SII runs for this nine-task adapter: 0.** The proposed parity split contains Backend/1, Backend/2, Code/1, Code/6, MCP/2 and Research/2 (26 stages). Code/4 appeared in an earlier proposal. Its offline rubric is outside this nine-task adapter and the parity split. The other 23 catalog entries are not implemented by this release: some need networked tools, nested builds or model/visual judges, and others do not yet have a validated deterministic port. Standard agents run without the custom controller see only the first stage; standalone agent scores are not full multi-stage parity.
 
 | Agent | Model | Metric | Number of Runs | Dataset Size | Original Performance | Harbor Performance |
 |---|---|---|---:|---|---|---|
@@ -116,7 +116,13 @@ Supported CLI flags:
 
 ### Reproduction after approval
 
-Confirm the subset, dated model, round count, credentials, Research/2 search access and budget before running. Match the upstream and Harbor task manifests, SDK and bridge versions, inference settings, history, timeouts and retry limits. Use the native runner in isolation with the same `SII_TARGET_MODEL` in its private environment. Check one paired smoke run before running the complete selection.
+Confirm the subset, dated model, round count, credentials, Research/2 search access and budget before running. Match the upstream and Harbor task manifests, SDK and bridge versions, inference settings, history, timeouts and retry limits. Use the native runner in isolation with the same `SII_TARGET_MODEL` in its private environment. Check one paired smoke run before running the complete selection. For example, in a separate disposable native container (pinned checkout at /up, adapter and SDK installed), run:
+
+```bash
+python -m agencybench.native_checked /out/native-receipt.json /up/AgencyBench-v2/Research/scenario2/eval_task.py --env /run/secrets/native.env
+```
+
+Exclude a native receipt with provider_failed=true before aggregating. Explicit context-window exhaustion counts as an agent limitation, not a provider outage. The stdout of a task's generated program is not a provider receipt.
 
 ```bash
 export SII_TARGET_MODEL=gpt-4o-mini-2024-07-18
@@ -140,19 +146,19 @@ harbor run -p ./paired/agencybench-backend-scenario-01 --env docker \
   - `Code/scenario8/eval_task.py` (`SubtaskVerifier._check_criterion()`) leaves 6/31 acceptance criteria unreachable (`criterion_not_verifiable`, including backtick-wrapped `issues.assigned` and `issue_comment.created`), capping the maximum achievable score at `41.04/50` (`0.821`) under verbatim upstream grading in addition to requiring a local `mongod` service when `USE_MOCK=false`.
   - `Research/scenario2/description.json` stores ground-truth answers inside each subtask dict's `"rubric"` key; matching upstream `_build_prompt()` (L1218), the adapter exposes only `"query"` and `"deliverables"` in `instruction.md` and stage prompts.
   - Upstream ships zero verified reference solutions (`claude/meta_eval.json` contains partial evaluation runs only); stage-by-stage oracle solutions in `solution/solve.sh` were authored and independently verified (`reward = 1.000` on all 9 scenarios).
-- **Known Limitations:** `parity_experiment.json` is intentionally empty (`[]`) until Stage D approval and matched Stage E runs complete.
+- **Known Limitations:** `parity_experiment.json` is intentionally empty (`[]`) until Stage D approval and matched Stage E runs complete. For Code/6 and Code/7, retain the native self-reported loss separately and compare matched outputs rescored with the same pinned measured-loss grader; do not compare self-reports to measured scores.
 
 ### Research prompts and scoring
 
-Research/3 asks the agent to identify companies using the criteria in each stage's rubric. As in the pinned runner, each prompt includes the current rubric, which names expected answers. Interpret this scenario as upstream protocol reproduction. It is outside the proposed parity split. Research/2 keeps its answer rubric private. Both runners receive list deliverables as separate lines.
+Research/3 asks the agent to identify companies using the criteria in each stage's rubric. As in the pinned runner, each prompt includes the current rubric, which names expected answers. Interpret this scenario as upstream protocol reproduction. It is outside the proposed parity split. Research/2 keeps its answer rubric private. The adapter formats list deliverables on separate lines; the pinned Research/3 runner formats its raw Python object.
 
-Before each stage, the Docker worker publishes the completed snapshots and an active-stage marker. On interruption, the verifier replays completed snapshots, grades the active workspace when available and assigns zero to unreached stages using the original denominator. The transfer omits the top-level virtual environment and Python cache. Invalid or oversized workspaces lose credit for the current stage. Backend timeouts retain partial standard output. Invalid submissions produce zero with exit status 0. Infrastructure failures produce a nonzero exit with no reward files. Docker remains mandatory.
+Before each stage, the Docker worker publishes the completed snapshots and an active-stage marker. On interruption, the verifier replays completed snapshots, grades the active workspace when available and assigns zero to unreached stages using the original denominator. The transfer omits the top-level virtual environment, Git metadata and Python caches. The grading worker discards symbolic and hard links without following them; they are absent from the next workspace. Invalid or oversized workspaces lose credit for the current stage. Backend timeouts retain partial standard output. Invalid submissions produce zero with exit status 0. Invalid provider runs are excluded from aggregate rewards. Per-turn exit status, outcome and up to 16384 characters of assistant text are recorded in agencybench-turns.jsonl; forwarded secrets are redacted, and raw bridge stderr and prompts are not logged separately. Treat trial logs as private. Ordinary failed turns in Backend/1–3, Code/1 and Research/2–3 are treated as empty replies; other scenarios stop. Java program probes use a ten-second wall clock cap and retain partial stdout. Docker remains mandatory.
 
 ### SII configuration
 
 Pass credentials through the job environment. Keep them out of task directories and command lines. Set one matched key and URL pair using `SII_AGENT_API_KEY` with `SII_AGENT_API_BASE_URL`, `SII_OPENAI_API_KEY` with `SII_OPENAI_BASE_URL`, or `OPENAI_API_KEY` with `OPENAI_BASE_URL`. Explicit agent settings take precedence over inherited variables. Harbor's `-m` selects the model.
 
-Code/6, Code/7 and MCP/2 default to `USE_OPENAI_WITH_SII_TOOLS` and require `SII_USERNAME` and `SII_PASSWORD`. Other scenarios default to `USE_OPENAI`. The adapter uses the pinned task configuration's helpful-assistant prompt and 1,000 turns. It applies a 180,000 ms bridge timeout across all nine, including the three tool scenarios whose Python builders leave this field to the SDK. Override with `SII_AUTH_TYPE`, `SII_SYSTEM_PROMPT`, `SII_MAX_TURNS` and `BRIDGE_TIMEOUT_MS`. The SDK checks configuration before the first turn. This check cannot confirm live provider access.
+Code/6, Code/7 and MCP/2 default to `USE_OPENAI_WITH_SII_TOOLS` and require `SII_USERNAME` and `SII_PASSWORD`. Other scenarios default to `USE_OPENAI`. The adapter uses the pinned task configuration's helpful-assistant prompt and 1,000 turns. The adapter also enforces 180,000 ms of inactivity (assistant/tool progress resets that timer, so a productive multi-step turn may run longer) across all nine, including the three tool scenarios whose Python builders leave this field to the SDK. Override with `SII_AUTH_TYPE`, `SII_SYSTEM_PROMPT`, `SII_MAX_TURNS` and `BRIDGE_TIMEOUT_MS`. The SDK checks configuration before the first turn. This check cannot confirm live provider access.
 
 ### Offline tests
 
@@ -165,6 +171,8 @@ From `src/agencybench`, run `uv run pytest -q -rs`. Core tests use synthetic inp
 - Docker Engine and Compose for Linux containers
 
 ## Troubleshooting
+
+- **Codex starts but cannot write.** The pinned CLI requires its Linux workspace-write sandbox. The dedicated preflight calls `codex sandbox linux --full-auto -- /bin/true` before sending a prompt. An incompatible runtime is an infrastructure failure, not a zero reward. Use a compatible Linux runner; do not disable sandbox protections. CLI exit status alone is not evidence that a workspace operation succeeded.
 
 - **Missing upstream checkout:** Pass `--upstream-dir /path/to/AgencyBench` or set `AGENCYBENCH_UPSTREAM_ROOT`.
 - **Invalid submissions.** The verifier rejects unsafe inputs and reports a zero reward. Environment failures do not create reward files.

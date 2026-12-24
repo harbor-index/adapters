@@ -68,6 +68,10 @@ def _restricted_command(cmd, cwd=None, input_text=None, timeout=60):
         if item.is_symlink() or not (item.is_file() or item.is_dir()):
             raise VerifierSecurityError("Invalid backend input")
         os.chown(item, 65534, 65534, follow_symlinks=False)
+    # Upstream allows a Java invocation to take the entire verifier budget.
+    # Leave time for the remaining cases and score partial interactive stdout.
+    if cmd and os.path.basename(str(cmd[0])) == "java":
+        timeout = min(timeout, 10)
     try:
         proc = subprocess.run(
             cmd, cwd=root, input=input_text, capture_output=True, text=True,

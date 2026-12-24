@@ -2,7 +2,9 @@
 from __future__ import annotations
 
 import base64
+import json
 import os
+import re
 import shlex
 import subprocess
 import tempfile
@@ -16,7 +18,7 @@ from .registry import SCENARIO_BY_TASK_ID
 
 try:
     from harbor.agents.base import BaseAgent
-    from harbor.agents.installed.base import NonZeroAgentExitCodeError
+    from harbor.agents.installed.base import (ApiError, ContextWindowExceededError, NonZeroAgentExitCodeError)
     from harbor.environments.base import BaseEnvironment, HealthcheckError
     from harbor.models.agent.context import AgentContext
 except ImportError:  # Allow importing module for offline inspection/unit tests
@@ -24,6 +26,12 @@ except ImportError:  # Allow importing module for offline inspection/unit tests
         pass
 
     class NonZeroAgentExitCodeError(RuntimeError):
+        pass
+
+    class ApiError(NonZeroAgentExitCodeError):
+        pass
+
+    class ContextWindowExceededError(NonZeroAgentExitCodeError):
         pass
 
     BaseAgent = object  # type: ignore[misc,assignment]
@@ -34,6 +42,7 @@ except ImportError:  # Allow importing module for offline inspection/unit tests
 # when present (explicit BaseAgent extra_env always takes precedence).
 FORWARDED_ENV_VARS: tuple[str, ...] = (
     "OPENAI_API_KEY",
+    "CODEX_API_KEY",
     "OPENAI_BASE_URL",
     "ANTHROPIC_API_KEY",
     "ANTHROPIC_BASE_URL",
@@ -76,6 +85,7 @@ class HarborContainerTransport:
         extra_env: dict[str, str] | None = None,
         fixture_cmd: str | None = None,
         runner_family: str = "",
+        logs_dir: Path | None = None,
     ) -> None:
         self._sii_history_path = f"/tmp/.agencybench_history_{uuid.uuid4().hex}.json" if inner_agent == "sii" else None
         self._env = environment
@@ -88,7 +98,27 @@ class HarborContainerTransport:
             self._extra_env["SII_TARGET_MODEL"] = model_name
             self._extra_env["SII_OPENAI_MODEL"] = model_name
             self._extra_env["PATH"] = "/opt/agency-sii/bin:/opt/inner/node_modules/.bin:/usr/local/bin:/usr/bin:/bin"
+        if inner_agent in ("codex", "claude-code"):
+            self._extra_env["HOME"] = "/home/agencyrunner"
+        if inner_agent == "codex" and "CODEX_API_KEY" not in self._extra_env and self._extra_env.get("OPENAI_API_KEY"):
+            self._extra_env["CODEX_API_KEY"] = self._extra_env["OPENAI_API_KEY"]
         self._fixture_cmd = fixture_cmd
+        self._continues = runner_family in {"backend_cpp_rubric", "backend_java_rubric",
+            "backend_py_rubric", "code_mse_rubric", "research_rubric"}
+        self._logs_dir = logs_dir
+
+    def _record(self, stage, attempt, code, outcome, assistant_text=""):
+        if self._logs_dir is not None:
+            self._logs_dir.mkdir(parents=True, exist_ok=True)
+            # Never store raw bridge stderr. Redact before truncating.
+            text = assistant_text or ""
+            for key, value in self._extra_env.items():
+                if value and (key.endswith(("_KEY", "_PASSWORD", "_USERNAME", "_URL")) or key.lower().endswith("_proxy")):
+                    text = text.replace(value, "[redacted]")
+            text = re.sub(r"(?i)(bearer\s+)\S+", r"\1[redacted]", text)
+            with (self._logs_dir / "agencybench-turns.jsonl").open("a", encoding="utf-8") as log:
+                log.write(json.dumps(dict(stage=stage, attempt=attempt, agent=self._inner_agent,
+                                          exit_code=code, outcome=outcome, assistant_text=text[:16384])) + "\n")
 
     async def checked(self, command, **kwargs):
         response = await self._env.exec(command, **kwargs)
@@ -116,6 +146,19 @@ class HarborContainerTransport:
             code = Path(__file__).with_name("sii_history.py").read_text(encoding="utf-8")
             await self.checked(shlex.join(["python3", "-I", "-c", code, "--check"]),
                                env=self._extra_env, cwd="/")
+        elif self._inner_agent == "codex":
+            # Some runtimes launch Codex but reject every workspace tool inside
+            # its nested Linux sandbox; the CLI may nevertheless return zero.
+            result = await self._env.exec(
+                "codex sandbox linux --full-auto -- /bin/true", cwd="/tmp",
+                env={"HOME": "/home/agencyrunner"}, user="agencyrunner",
+            )
+            if result.return_code != 0:
+                raise HealthcheckError(
+                    "Codex workspace-write sandbox preflight failed. Use a Linux "
+                    "runner supporting the pinned CLI's Landlock/seccomp sandbox; "
+                    "do not count this trial as a model result."
+                )
 
     async def exchange(self, *, subtask, attempt, prompt, workspace_notice, workspace):
         await self.upload_archive(workspace, "/workspace")
@@ -123,16 +166,35 @@ class HarborContainerTransport:
             message = Path(temp) / "prompt"
             message.write_text("\n\n".join(filter(None, (workspace_notice, prompt))), encoding="utf-8")
             await self._env.upload_file(str(message), "/tmp/.agencybench_prompt.txt")
+            exec_user = {}
+            if self._inner_agent in ("codex", "claude-code"):
+                await self.checked("chown -R -h agencyrunner:agencyrunner /workspace && chmod 0644 /tmp/.agencybench_prompt.txt", cwd="/")
+                exec_user = {"user": "agencyrunner"}
+                if self._inner_agent == "codex":
+                    await self.checked("git init -q", cwd="/workspace", **exec_user)
             try:
-                response = await self._env.exec(self._build_inner_command(), cwd="/workspace",
+                response = await self._env.exec(self._build_inner_command(), cwd="/workspace", **exec_user,
                                                 env=self._extra_env or None)
             except TimeoutError as exc:
                 raise AgentOutputError(f"{self._inner_agent} timed out on {subtask}") from exc
-            if response.return_code != 0:
-                raise AgentOutputError(f"{self._inner_agent} exited with status {response.return_code}")
+            code = response.return_code
+            if self._inner_agent == "sii" and code in (75, 76, 77):
+                outcome = {75: "provider_failure", 76: "context_limit", 77: "bridge_timeout"}[code]
+                self._record(subtask, attempt, code, outcome)
+                if code == 76:
+                    raise ContextWindowExceededError("SII context limit exceeded")
+                raise ApiError(f"SII {outcome} on {subtask}")
+            if code in (126, 127):
+                self._record(subtask, attempt, code, "launch_failure")
+                raise HealthcheckError(f"{self._inner_agent} command could not start ({code})")
+            if code and not self._continues:
+                self._record(subtask, attempt, code, "agent_exit")
+                raise AgentOutputError(f"{self._inner_agent} exited with status {code}")
+            self._record(subtask, attempt, code, "empty_reply" if code else "completed",
+                         "" if code else getattr(response, "stdout", "") or "")
             packed = await self._env.exec(
                 "rm -f /tmp/.agencybench_prompt.txt && "
-                "tar --exclude=./.venv --exclude=./__pycache__ -czf /tmp/agencybench-out.tgz -C /workspace . "
+                "tar --exclude=./.git --exclude=./.venv --exclude=__pycache__ -czf /tmp/agencybench-out.tgz -C /workspace . "
                 "&& test $(stat -c %s /tmp/agencybench-out.tgz) -le 83886080"
             )
             if packed.return_code != 0:
@@ -141,7 +203,7 @@ class HarborContainerTransport:
             await self._env.download_file("/tmp/agencybench-out.tgz", str(archive))
             if archive.is_symlink() or not archive.is_file() or archive.stat().st_size > 80 * 1024**2:
                 raise InvalidWorkspace("Invalid stage archive")
-            return {"output": response.stdout or "",
+            return {"output": "" if code else response.stdout or "",
                     "workspace": base64.b64encode(archive.read_bytes()).decode("ascii")}
 
     def _build_inner_command(self) -> str:
@@ -151,7 +213,7 @@ class HarborContainerTransport:
         if self._inner_agent == "fixture":
             return self._fixture_cmd or "true"
         if self._inner_agent == "claude-code":
-            return f'claude -p "$(cat /tmp/.agencybench_prompt.txt)" --model {model} --dangerously-skip-permissions'
+            return f'claude -p "$(cat /tmp/.agencybench_prompt.txt)" --model {model} --permission-mode acceptEdits'
         if self._inner_agent == "codex":
             return f'codex exec --model {model} --full-auto "$(cat /tmp/.agencybench_prompt.txt)"'
         if self._inner_agent == "sii":
@@ -210,7 +272,7 @@ class AgencyBenchAgent(BaseAgent):
         if self._inner_agent == "fixture":
             return {}
         providers = {"sii": ("SII_", "OPENAI_", "BRIDGE_TIMEOUT_MS"),
-                     "codex": ("OPENAI_",), "claude-code": ("ANTHROPIC_",)}
+                     "codex": ("OPENAI_", "CODEX_API_KEY"), "claude-code": ("ANTHROPIC_",)}
         explicit = getattr(self, "_extra_env", {}) or {}
         env = {}
         for key in FORWARDED_ENV_VARS:
@@ -263,6 +325,7 @@ class AgencyBenchAgent(BaseAgent):
             extra_env=self._collect_forwarded_env(),
             fixture_cmd=self._fixture_cmd,
             runner_family=spec.runner_family,
+            logs_dir=getattr(self, "logs_dir", None),
         )
         attempts = int(self._max_attempts or spec.default_max_attempts)
         if attempts < 1:
