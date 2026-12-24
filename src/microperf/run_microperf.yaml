@@ -1,0 +1,18 @@
+datasets:
+  - path: datasets/microperf
+
+# Default: oracle agent for verification
+agents:
+  - name: oracle
+
+# Parity (Claude Code + DeepSeek v4.1 flash, 6-task subset): see run_microperf_parity.yaml.
+
+environment:
+  type: docker   # needs privileged containers (Docker-in-Docker)
+  delete: true
+
+orchestrator:
+  type: local
+  # Each trial runs a full microservice stack plus load generation and is
+  # latency-sensitive: run trials one at a time to avoid cross-trial noise.
+  n_concurrent_trials: 1

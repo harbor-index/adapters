@@ -1,0 +1,26 @@
+[
+  {
+    "adapter_name": "microperf",
+    "agent": "claude-code@2.1.346",
+    "model": "deepseek-v4-1-flash-261214",
+    "date": "2026-12-20",
+    "adapted_benchmark_size": 18,
+    "parity_benchmark_size": 6,
+    "number_of_runs": 3,
+    "notes": "Published run on Harbor 0.28.0 (release commit 5e117052dfa4a6262c93fc5d5655473b0ce38969), adapter 3c7f39ad887722297d2ea79b6e3fbdf3c22393c0, fork b668a6ef2a167bb93b423bb41152f27bb1aa0e8a and upstream 89c3088a4561890b11a3fe60fb9d1c2038a4214f. These measurements predate the image isolation and tracing header fixes. Metric: mean MicroPerf reward (S/100, S = clamp(100*(L_D-L_O)/(L_D-L_R), 0, 100)) over the 6 parity tasks (hotel-c2, hotel-c2s, hotel-n, hotel-s, martian-c2, martian-nh); one run = one agent trial per task. Model called as deepseek-v4.1-flash via the parity API; it resolved to deepseek-v4-1-flash-261214 before the run and after every round. Both sides ran on the same x86-64 host (8 vCPU, 32 GiB), one trial at a time, interleaved per task (Harbor first in rounds 1 and 3, original first in round 2). Original side: harbor_parity/run_parity.sh in the fork (agent in a container that sees only its workspace; same rendered prompt as Harbor, with section labels removed; upstream scripts/benchmark.sh with the same parsing fixes and scoring rules). No infrastructure retries or regrades on either side. Zero scores: Harbor hotel-c2 round 3 (agent's Go code did not compile); original martian-nh round 1 (error-rate gate). No agent modified the load generator on either side. Hotel latencies on this host are in a queueing regime (reference reaches about 2,200-4,100 of the requested 5,000 req/s), so hotel scores are noisy; see README Notes & Caveats. The score measures latency subject to build, run and error-rate checks. It does not verify API semantics. Harbor oracle on all 18 tasks: 0.9497 mean; nop: 0.0261.",
+    "original_parity_repo": "https://github.com/yc8272/microperf/tree/b668a6ef2a167bb93b423bb41152f27bb1aa0e8a",
+    "adapter_pr": ["https://github.com/harbor-index/adapters/pull/115"],
+    "dataset_pr": ["https://github.com/harbor-framework/harbor-datasets/pull/396"],
+    "parity_pr": ["https://huggingface.co/datasets/harborframework/parity-experiments/discussions/392"],
+    "metrics": [
+      {
+        "benchmark_name": "MicroPerf-Bench",
+        "metric": "mean reward",
+        "original": "0.8813 ± 0.0575",
+        "harbor": "0.7897 ± 0.0881",
+        "original_runs": [0.7746, 0.9716, 0.8977],
+        "harbor_runs": [0.7512, 0.9578, 0.6601]
+      }
+    ]
+  }
+]
