@@ -1,0 +1,22 @@
+jobs_dir: jobs
+n_attempts: 1
+timeout_multiplier: 1.0
+orchestrator:
+  type: local
+  n_concurrent_trials: 4
+  quiet: false
+environment:
+  type: docker
+  force_build: true
+  delete: true
+  env:
+    - OPENAI_API_KEY=${OPENAI_API_KEY}
+agents:
+  - name: oracle
+# Uncomment after the parity plan is confirmed. Use the same agent and model
+# id on the original-benchmark side. The team recommends DeepSeek 4.1 Flash.
+# agents:
+#   - name: codex
+#     model_name: <confirmed-model-id>
+datasets:
+  - path: datasets/multi-challenge
