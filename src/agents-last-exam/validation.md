@@ -30,3 +30,13 @@ Retrieved  be2a9892253e79b94f7933c82253afa6dd5295304d3b8c350c9c077065af3aee
 Follow the [task generation and oracle instructions](README.md#usage-create-task-directories). Run a fresh trial for each agent and compare `verifier/reward.txt` with `result.json`. Check `collection.json`, compare file bytes, and confirm VM release with your provider. Do not publish account-specific configuration, raw guest logs or model credentials.
 
 These two controls cover VM startup, CUA transport, task staging, scoring, artifact transfer and cleanup. They are not evidence of autonomous PCB design or matched ALE/Harbor model performance.
+
+## Separate WindowsAgent integration check
+
+On a third disposable VM, we ran a short, **non-benchmark** task using the bundled `WindowsAgent` and a live Codex CLI. The task asked for a KiCad XML netlist from the same public schematic. It did not provide the PCB oracle, ask the model to perform the full layout, or use any gated material.
+
+- The CLI exited with code 0. This separate netlist check passed; the VM and the temporary forwarding rule were released. The runner retrieved a five-step ATIF v1.7 trajectory.
+- The XML contained 17 components and 12 nets. The 31,847-byte file had the same SHA-256 on the guest and the runner: `34c58d5f51ae39e389bc97811080cf0c9d14b9fec422ec1d9f9f357e0b58c52a`.
+- The egress plugin ran and recorded teardown, but it detected an enabled outbound allow rule and a missing saved rule. **This run does not establish continuous network isolation.** Do not treat it as an offline benchmark result.
+
+For reproducibility, the Nop and Oracle checks preceded a change to scratch-file cleanup in the guest runner. This live agent check used the updated code that removes the launch file before invoking the CLI and handles cleanup on errors.
