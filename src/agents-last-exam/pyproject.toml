@@ -14,4 +14,4 @@ requires = ["uv_build>=0.11.7,<0.12"]
 build-backend = "uv_build"
 
 [tool.uv.build-backend]
-module-name = ["agents_last_exam", "ale2harbor_v2"]
+module-name = "agents_last_exam"

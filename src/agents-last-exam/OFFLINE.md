@@ -14,7 +14,7 @@ Edit the copy. The default Volcengine template needs a configured `ve` CLI,
 a prepared VM image ID in the task's `environment.docker_image`, and matching
 region, zone, subnet, security groups and disk size. A custom
 `environment.kwargs.provider` may point to a `module:Class` or `/file.py:Class`
-implementing `plugin/ale2harbor_v2/cloud/base.py`. Use that provider's own
+implementing `plugin/agents_last_exam/runtime/cloud/base.py`. Use that provider's own
 `provider_params` instead of the Volcengine fields.
 
 Use a disposable Windows desktop with ALE's CUA server, Python 3.12 on PATH,

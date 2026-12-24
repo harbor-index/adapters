@@ -1,7 +1,7 @@
 """The harbor agent: run a model through a harness CLI inside the task's Windows VM.
 
     agents:
-      - import_path: ale2harbor_v2.agents:WindowsAgent
+      - import_path: agents_last_exam.runtime.agents:WindowsAgent
         kwargs: {harness: ..., model: {...}}
 
 ``harness`` names the CLI that drives the VM and ``harness_params`` is what

@@ -15,7 +15,7 @@ This adapter converts two [ALE v1.1](https://github.com/rdi-berkeley/agents-last
 - Run upstream `evaluate()` on the guest through a small file and command session. Use the same evaluator and KiCad DRC logic, not a reimplementation of the score. Preserve fractional rewards.
 - Upload only inputs, launcher and preflight to the workdir. Harbor stages verifier files after the agent phase.
 
-The same wheel contains `ale2harbor_v2`:
+The same wheel contains `agents_last_exam.runtime`:
 
 - `WindowsVmEnvironment` acquires one machine per trial, waits for the guest CUA service, uploads inputs and executes Windows commands. A `VmProvider` supplies and releases the machine.
 - `WindowsAgent` can launch a preinstalled Codex or Claude Code CLI in that guest. It records the CLI exit status and retrieves the session for Harbor's trajectory converter. Oracle and Nop need neither a model nor this agent.
@@ -55,15 +55,15 @@ The first command checks configuration, not guest readiness. The second creates 
 | --- | --- |
 | `volcengine` | A configured `ve` CLI, an `image-…` ID and network type `nat` or `eip`. |
 | `tencent` | `tencentcloud-sdk-python-cvm` installed in the runner environment, SDK credentials, an `img-…` ID, `network.vpc_id` and type `nat` or `public_ip`. |
-| `my_module:Provider` or `/path/provider.py:Provider` | An implementation of [VmProvider](src/ale2harbor_v2/cloud/base.py). Replace `provider_params` with its constructor arguments. It can resolve an ALE snapshot itself. |
+| `my_module:Provider` or `/path/provider.py:Provider` | An implementation of [VmProvider](src/agents_last_exam/runtime/cloud/base.py). Replace `provider_params` with its constructor arguments. It can resolve an ALE snapshot itself. |
 
-**Model trials.** Replace Oracle with the commented `WindowsAgent` entry. Use a Responses endpoint for `codex` or a Messages endpoint for `claude-code`. Supply the API key through the referenced environment variable, never in YAML. Match the [guest paths](src/ale2harbor_v2/agents/image.py) and the selected CLI installation. The host reaches the guest at `cua.port`; the in-guest MCP bridge expects localhost port 5000.
+**Model trials.** Replace Oracle with the commented `WindowsAgent` entry. Use a Responses endpoint for `codex` or a Messages endpoint for `claude-code`. Supply the API key through the referenced environment variable, never in YAML. Match the [guest paths](src/agents_last_exam/runtime/agents/image.py) and the selected CLI installation. The host reaches the guest at `cua.port`; the in-guest MCP bridge expects localhost port 5000.
 
-To limit outbound traffic during the model phase, copy the [policy](src/ale2harbor_v2/plugins/egress.default.yaml), review its domains and include the model endpoint. With Harbor 0.27, register plugins on the command line rather than under a top-level YAML key:
+To limit outbound traffic during the model phase, copy the [policy](src/agents_last_exam/runtime/plugins/egress.default.yaml), review its domains and include the model endpoint. With Harbor 0.27, register plugins on the command line rather than under a top-level YAML key:
 
 ```bash
 harbor run -c job.local.yaml -y \
-  --plugin ale2harbor_v2.plugins:Plugins \
+  --plugin agents_last_exam.runtime.plugins:Plugins \
   --plugin-kwarg 'plugins=[{"plugin":"egress","plugin_params":{"policy":"policy.yaml"}}]'
 ```
 
@@ -117,7 +117,7 @@ python3.12 scripts/build_bundle.py --task "$TASK" \
   --wheelhouse /tmp/ale-wheels --output /tmp/ale-pcb.zip
 ```
 
-The ZIP includes `tasks/`, `plugin/ale2harbor_v2/`, `wheels/`, `harbor-runtime.lock`, `VERSION.json` and `job.example.yaml`. See the enclosed offline instructions. Cloud tools and the actual Windows desktop remain external.
+The ZIP includes `tasks/`, `plugin/agents_last_exam/runtime/`, `wheels/`, `harbor-runtime.lock`, `VERSION.json` and `job.example.yaml`. See the enclosed offline instructions. Cloud tools and the actual Windows desktop remain external.
 
 ## Comparison with Original Benchmark (Parity)
 

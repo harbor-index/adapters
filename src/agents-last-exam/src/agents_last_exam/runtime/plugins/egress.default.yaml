@@ -2,7 +2,7 @@
 # The `egress` plugin uses it when a job config gives the plugin no `policy`.
 #
 # To use your own policy, copy this file and pass the edited file to egress:
-# --plugin ale2harbor_v2.plugins:Plugins --plugin-kwarg 'plugins=[{"plugin":"egress","plugin_params":{"policy":"policy.yaml"}}]'
+# --plugin agents_last_exam.runtime.plugins:Plugins --plugin-kwarg 'plugins=[{"plugin":"egress","plugin_params":{"policy":"policy.yaml"}}]'
 #
 # Format
 #   allow / deny   lists of domains. An entry covers its subdomains too: github.com also

@@ -39,7 +39,7 @@ def _result(result: cua.ExecResult | None) -> ExecResult | None:
 
 
 class WindowsVmEnvironment(BaseEnvironment):
-    """``environment.import_path: ale2harbor_v2.environments:WindowsVmEnvironment``.
+    """``environment.import_path: agents_last_exam.runtime.environments:WindowsVmEnvironment``.
 
     ``kwargs.provider`` names who provides the VM and ``kwargs.provider_params``
     is what that provider needs (see ``cloud.build_provider``); ``kwargs.cua``

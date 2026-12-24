@@ -9,21 +9,21 @@ from importlib.util import find_spec
 from pathlib import Path
 from unittest.mock import AsyncMock, Mock, patch
 
-from ale2harbor_v2.cloud import build_provider
-from ale2harbor_v2.cloud.base import Vm, VmSpec
-from ale2harbor_v2.guest.pack import pack
+from agents_last_exam.runtime.cloud import build_provider
+from agents_last_exam.runtime.cloud.base import Vm, VmSpec
+from agents_last_exam.runtime.guest.pack import pack
 
 HAS_HARBOR = find_spec("harbor") is not None
 if HAS_HARBOR:
     from harbor.models.task.config import EnvironmentConfig
     from harbor.models.trial.paths import TrialPaths
 
-    from ale2harbor_v2.agents import codex
-    from ale2harbor_v2.environments import WindowsVmEnvironment
-    from ale2harbor_v2.plugins import load_plugins
-    from ale2harbor_v2.vm.jobs import JobRunner
-    from ale2harbor_v2.vm.collect import Collector
-    from ale2harbor_v2.vm.cua import ExecResult
+    from agents_last_exam.runtime.agents import codex
+    from agents_last_exam.runtime.environments import WindowsVmEnvironment
+    from agents_last_exam.runtime.plugins import load_plugins
+    from agents_last_exam.runtime.vm.jobs import JobRunner
+    from agents_last_exam.runtime.vm.collect import Collector
+    from agents_last_exam.runtime.vm.cua import ExecResult
 
 
 class ProviderTests(unittest.TestCase):
@@ -80,6 +80,19 @@ class RuntimeTests(unittest.IsolatedAsyncioTestCase):
             await runner.run("echo hello", cwd="C:/ale", env={"EXAMPLE": "demo"})
         launch, cleanup = client.powershell.await_args_list
         self.assertEqual(launch.kwargs["JobDir"], cleanup.kwargs["Path"])
+
+    def test_job_template_import_paths(self):
+        import re
+        from harbor.utils.import_path import import_class
+        from agents_last_exam.runtime.agents import WindowsAgent
+
+        template = Path(__file__).parents[1] / "run_agents-last-exam.yaml"
+        # Include the commented model example: Harbor ignores it during a dry run.
+        paths = re.findall(r"import_path: (\S+)", template.read_text(encoding="utf-8"))
+        self.assertEqual(
+            [import_class(name, label="entry point") for name in paths],
+            [WindowsVmEnvironment, WindowsAgent],
+        )
 
     def make_env(self, **kwargs):
         return WindowsVmEnvironment(

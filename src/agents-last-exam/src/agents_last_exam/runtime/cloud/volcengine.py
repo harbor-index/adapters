@@ -57,7 +57,7 @@ class VolcengineProvider:
         net = settings("network", network, required=("type", "subnet_id", "security_group_ids"),
                        optional=_NETWORK_TYPES[kind])
         machine = settings("instance", instance, optional={
-            "type": None, "family": "ecs.g4i", "disk_type": "ESSD_PL0", "name_prefix": "ale2harbor-hb",
+            "type": None, "family": "ecs.g4i", "disk_type": "ESSD_PL0", "name_prefix": "ale-harbor",
             "tags": {}, "start_timeout_sec": 900})
 
         self.region, self.zone, self.project = where["region"], where["zone"], where["project"]
@@ -72,7 +72,7 @@ class VolcengineProvider:
         self.instance_type, self.instance_family = machine["type"], machine["family"]
         self.disk_type, self.name_prefix = machine["disk_type"], machine["name_prefix"]
         self.start_timeout_sec = machine["start_timeout_sec"]
-        self.tags = {"purpose": "ale2harbor", **machine["tags"]} if isinstance(machine["tags"], dict) else machine["tags"]
+        self.tags = {"purpose": "agents-last-exam", **machine["tags"]} if isinstance(machine["tags"], dict) else machine["tags"]
         self.logger = logging.getLogger(__name__)
         self._ve_bin = shutil.which("ve")
         self._eips: dict[str, str] = {}

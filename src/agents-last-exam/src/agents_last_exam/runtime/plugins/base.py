@@ -1,7 +1,7 @@
 """The plugin slot: one way to add behaviour to a run without changing this package.
 
 Register this slot via the Harbor 0.27 CLI (not a top-level YAML key):
-    --plugin ale2harbor_v2.plugins:Plugins --plugin-kwarg 'plugins=[{"plugin":"egress"}]'
+    --plugin agents_last_exam.runtime.plugins:Plugins --plugin-kwarg 'plugins=[{"plugin":"egress"}]'
 
 Each list entry accepts plugin (built-in or module:Class), enabled (default
 true), and plugin_params (keyword arguments for the plugin).
@@ -161,5 +161,5 @@ def _load(name: str, where: str) -> type[Plugin]:
         raise ValueError(f"{where}: no plugin named {name!r} (built in: {', '.join(_BUILT_IN)}); "
                          "a class is '<module>:<Class>' or '<file.py>:<Class>'")
     if not (isinstance(loaded, type) and issubclass(loaded, Plugin)):
-        raise ValueError(f"{where}: {name} is not a subclass of ale2harbor_v2.plugins.Plugin")
+        raise ValueError(f"{where}: {name} is not a subclass of agents_last_exam.runtime.plugins.Plugin")
     return loaded

@@ -2,7 +2,7 @@
 
 **Task:** `engineering/pcb_layout_kicad_1`, base variant, ALE v1.1. These are execution controls, not model scores. The second task (Navswitch) was not run against the gated references.
 
-**Runtime:** Harbor 0.27.0 on Linux x86-64, two fresh Windows 10 VMs (build 19045, Python 3.12.7). The adapter wheel provided `ale2harbor_v2.environments:WindowsVmEnvironment`. An out-of-tree provider allocated and released each machine via our cloud account. It also supplied the runner-side CUA port. No Harbor source patch or public CUA Cloud pool was used. The built-in Tencent and Volcengine providers were not used in these trials.
+**Runtime:** Harbor 0.27.0 on Linux x86-64, two fresh Windows 10 VMs (build 19045, Python 3.12.7). The adapter wheel supplied `WindowsVmEnvironment`. These cloud trials preceded the Python namespace cleanup. The current entry point is `agents_last_exam.runtime.environments:WindowsVmEnvironment`. An out-of-tree provider allocated and released each machine via our cloud account. It also supplied the runner-side CUA port. No Harbor source patch or public CUA Cloud pool was used. The built-in Tencent and Volcengine providers were not used in these trials.
 
 ## Results on 2026-12-24 (UTC)
 

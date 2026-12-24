@@ -7,7 +7,7 @@ retry:
 datasets:
   - path: datasets/agents-last-exam
 environment:
-  import_path: ale2harbor_v2.environments:WindowsVmEnvironment
+  import_path: agents_last_exam.runtime.environments:WindowsVmEnvironment
   delete: true
   kwargs:
     provider: volcengine
@@ -22,7 +22,7 @@ environment:
 agents:
   - name: oracle  # export with --oracle-dir, or replace oracle with nop
   # To use the actual Windows CLI, replace the line above with:
-  # - import_path: ale2harbor_v2.agents:WindowsAgent
+  # - import_path: agents_last_exam.runtime.agents:WindowsAgent
   #   kwargs:
   #     harness: codex
   #     model:

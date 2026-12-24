@@ -89,7 +89,7 @@ class TencentProvider:
         # S5/S8 hosts break the imported ALE image (S5: session hangs, S8: boot hangs);
         # S3/C3/C4 boot it reliably (2026-10-06/07, ap-singapore-1).
         machine = settings("instance", instance, optional={
-            "type": None, "family": "S3", "disk_type": None, "name_prefix": "ale2harbor-hb",
+            "type": None, "family": "S3", "disk_type": None, "name_prefix": "ale-harbor",
             "tags": {}, "start_timeout_sec": 900})
 
         self.region, self.zone = where["region"], where["zone"]
@@ -105,7 +105,7 @@ class TencentProvider:
         self.instance_type, self.instance_family = machine["type"], machine["family"]
         self.disk_type, self.name_prefix = machine["disk_type"], machine["name_prefix"]
         self.start_timeout_sec = machine["start_timeout_sec"]
-        self.tags = {"purpose": "ale2harbor", **machine["tags"]} if isinstance(machine["tags"], dict) else machine["tags"]
+        self.tags = {"purpose": "agents-last-exam", **machine["tags"]} if isinstance(machine["tags"], dict) else machine["tags"]
         self.logger = logging.getLogger(__name__)
         self._sdk_cache: tuple[Any, Any, type[Exception]] | None = None
 

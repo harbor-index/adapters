@@ -118,7 +118,10 @@ def build(task: Path, wheelhouse: Path, output: Path) -> None:
                 bundle.write(wheel, f"wheels/{wheel.name}")
             with ZipFile(adapter) as built:
                 for name in built.namelist():
-                    if name.startswith("ale2harbor_v2/") and not name.endswith("/"):
+                    if (
+                        name == "agents_last_exam/__init__.py"
+                        or name.startswith("agents_last_exam/runtime/")
+                    ) and not name.endswith("/"):
                         bundle.writestr("plugin/" + name, built.read(name))
             for path in sorted(members):
                 bundle.write(
