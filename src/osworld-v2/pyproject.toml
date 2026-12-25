@@ -1,0 +1,20 @@
+[project]
+name = "harbor-osworld-v2-adapter"
+version = "0.1.0"
+description = "Harbor adapter for OSWorld 2.0 (xlang-ai/OSWorld-V2)"
+readme = "README.md"
+authors = [
+    { name = "Max Lion", email = "maxwell.r.lion@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = []
+
+[project.scripts]
+osworld-v2 = "osworld_v2.main:main"
+
+[build-system]
+requires = ["uv_build>=0.12.11,<0.13.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "osworld_v2"
