@@ -10,7 +10,7 @@ Before posting, read the existing discussion. If someone has already raised the 
 
 **AI-assisted review comments must be easy to understand on the first read.** If you use AI to draft a comment, say how you used it. Before posting, verify each finding and make sure you can explain it yourself. Cut boilerplate and repetition. Rewrite vague or jargon-heavy passages so the author can tell what you found, why it matters, and what to do next.
 
-For examples, common questions and a short checklist, see the optional [review comment skill](../skills/write-review-comment/SKILL.md).
+If you ask an agent to help phrase a comment, point it to the optional [review comment skill](../skills/write-review-comment/SKILL.md).
 
 ## 1. Check structural validation and read the bot report
 

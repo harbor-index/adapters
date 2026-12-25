@@ -1,6 +1,6 @@
 ---
 name: write-review-comment
-description: Draft or lightly edit an adapter PR comment or reply from a reviewer's findings. Use for author-facing wording, examples, and a pre-posting check. Leave technical review and merge decisions to the reviewer.
+description: Use when a community reviewer asks you to draft, shorten, or edit an adapter PR comment or reply. Work from their findings and leave technical judgment to them.
 ---
 
 # Write a review comment
