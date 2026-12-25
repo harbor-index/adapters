@@ -2,7 +2,8 @@
 # Set up the official MMSI-Bench harness (its VLMEvalKit copy) at a pinned commit.
 # Usage: setup_original.sh <workdir> <path to MMSI_bench.tsv>
 set -euo pipefail
-WORKDIR=$(realpath -m "$1")
+# An absolute path without GNU-only realpath -m (macOS has BSD realpath).
+WORKDIR=$(python3 -c 'import os, sys; print(os.path.realpath(sys.argv[1]))' "$1")
 TSV=$2
 COMMIT=13e58a2b8b30d880d7e8a1e4a6aa1c0feda94cac
 TSV_MD5=c473f72a345f616fa68a628580b573b6

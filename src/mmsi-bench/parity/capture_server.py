@@ -60,6 +60,8 @@ def main(argv=None) -> None:
     args = parser.parse_args(argv)
     args.out.mkdir(parents=True, exist_ok=True)
     path = args.out / "requests.jsonl"
+    if path.exists():
+        raise SystemExit(f"{args.out} already holds a capture; use a new --out dir for each run.")
     server = ThreadingHTTPServer(("127.0.0.1", args.port), make_handler(path, args.reply))
     print(f"Listening on 127.0.0.1:{args.port}, writing {path}", flush=True)
     server.serve_forever()

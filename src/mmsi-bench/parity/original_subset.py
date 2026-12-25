@@ -72,6 +72,21 @@ def parse_args(argv=None) -> argparse.Namespace:
     return parser.parse_args(argv)
 
 
+def read_ids(path) -> set[int]:
+    with open(path, encoding="utf-8") as f:
+        ids = {int(x) for x in f.read().split()}
+    if not ids:
+        raise SystemExit(f"{path} lists no question indices.")
+    return ids
+
+
+def check_work_dir(path) -> None:
+    """Refuse a work dir with files in it: the harness reuses the predictions it finds there."""
+    if osp.isdir(path) and os.listdir(path):
+        raise SystemExit(f"{path} is not empty. Use a new --work-dir for each run: the harness would "
+                         "reuse the predictions cached in it (vlmeval/inference.py lines 61-76).")
+
+
 def write_predictions(rows, path) -> None:
     """One JSON line per question, by index: prediction, the harness's score, failed call or not."""
     lines = []
@@ -82,15 +97,18 @@ def write_predictions(rows, path) -> None:
     Path(path).write_text("".join(line + "\n" for line in lines), encoding="utf-8")
 
 
-def main() -> None:
+def main(argv=None) -> None:
+    args = parse_args(argv)
+    wanted = read_ids(args.ids_file)
+    check_work_dir(args.work_dir)
+    check_api_key()
+    mask_api_keys()
+
     from vlmeval.dataset import build_dataset
     from vlmeval.inference import FAIL_MSG as HARNESS_FAIL_MSG
     from vlmeval.inference import infer_data_api
     from vlmeval.smp import dump, load
 
-    args = parse_args()
-    mask_api_keys()
-    check_api_key()
     assert HARNESS_FAIL_MSG == FAIL_MSG, HARNESS_FAIL_MSG
     if args.model_id:
         from vlmeval.api import GPT4V
@@ -100,8 +118,6 @@ def main() -> None:
     else:
         model = model_name = args.model
 
-    with open(args.ids_file, encoding="utf-8") as f:
-        wanted = {int(x) for x in f.read().split()}
     dataset = build_dataset("MMSI_Bench")
     index_set = {x for x in dataset.data["index"] if int(x) in wanted}
     missing = wanted - {int(x) for x in index_set}

@@ -108,6 +108,11 @@ class RetryTests(unittest.TestCase):
 @unittest.skipUnless(HAS_RUNTIME, "Needs Harbor, openai and Pillow")
 class RunTests(unittest.TestCase):
     def setUp(self):
+        env = patch.dict(os.environ)
+        env.start()
+        self.addCleanup(env.stop)
+        for name in ("OPENAI_API_KEY", "OPENAI_BASE_URL"):
+            os.environ.pop(name, None)
         self._tmp = tempfile.TemporaryDirectory()
         self.tmp = Path(self._tmp.name)
         self.images = {PATHS[0]: make_image("JPEG"), PATHS[1]: make_image("PNG")}
@@ -125,7 +130,8 @@ class RunTests(unittest.TestCase):
         client = FakeClient(["``B``"])
         with patch("openai.OpenAI", return_value=client) as make_client:
             self.run_agent()
-        self.assertEqual(make_client.call_args.kwargs, {"timeout": 66.0, "max_retries": 0})
+        self.assertEqual(make_client.call_args.kwargs,
+                         {"api_key": None, "base_url": None, "timeout": 66.0, "max_retries": 0})
         self.assertEqual(self.env.uploads, {"/logs/artifacts/answer.txt": b"``B``"})
         self.assertEqual((self.tmp / "answer.txt").read_bytes(), b"``B``")
         self.assertTrue(client.closed)
@@ -175,12 +181,28 @@ class RunTests(unittest.TestCase):
         client = FakeClient(["``B``"])
         with patch("openai.OpenAI", return_value=client) as make_client:
             asyncio.run(agent.run(render_instruction(PATHS, QUESTION), self.env, self.context))
-        self.assertEqual(make_client.call_args.kwargs, {"timeout": 330.0, "max_retries": 0})
+        self.assertEqual(make_client.call_args.kwargs,
+                         {"api_key": None, "base_url": None, "timeout": 330.0, "max_retries": 0})
         self.assertEqual(client.calls[0]["max_tokens"], 16384)
         self.assertEqual((self.context.metadata["max_tokens"], self.context.metadata["timeout"]), (16384, 300))
 
     def test_defaults_are_the_harness_settings(self):
         self.assertEqual((self.agent.max_tokens, self.agent.timeout), (2048, 60))
+
+    def test_run_takes_the_key_and_endpoint_from_harbor_agent_env(self):
+        # Harbor's --agent-env and the job config's agent env reach the agent as extra_env.
+        agent = MMSIParityAgent(logs_dir=self.tmp, model_name="deepseek-v4.1-flash",
+                                extra_env={"OPENAI_API_KEY": "sk-agent-env", "OPENAI_BASE_URL": "http://127.0.0.1:9/v1"})
+        seen = {}
+
+        def answer(client, payload):
+            seen["key"], seen["base_url"] = client.api_key, str(client.base_url)
+            return "``B``", SimpleNamespace(usage=None, choices=[None], model="m"), 1
+
+        with patch.object(parity_agent, "complete_with_retry", answer):
+            asyncio.run(agent.run(render_instruction(PATHS, QUESTION), self.env, self.context))
+        self.assertEqual(seen["key"], "sk-agent-env")
+        self.assertTrue(seen["base_url"].startswith("http://127.0.0.1:9/v1"), seen["base_url"])
 
     def test_run_missing_key(self):
         with patch.dict(os.environ):

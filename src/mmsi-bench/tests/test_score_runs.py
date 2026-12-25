@@ -1,6 +1,7 @@
 """Tests for scoring both sides' parity runs with one rule for failed calls."""
 
 import contextlib
+import csv
 import importlib.util
 import io
 import json
@@ -126,6 +127,19 @@ class ScoreTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.module.load_harbor(job)
 
+    def test_a_question_listed_twice_in_the_subset_is_refused(self):
+        # Counting question 15 twice would turn 1 of 2 correct into 2 of 3.
+        original = self.runs.original("o1", {15: 1, 43: 0})
+        harbor = self.runs.harbor("h1", {15: 1, 43: 0})
+        with self.assertRaisesRegex(ValueError, r"more than once: \[15\]"):
+            self.module.summarize([[original]], [[harbor]], subset=[15, 15, 43])
+
+    def test_two_rows_for_one_question_in_a_predictions_file_are_refused(self):
+        path = Path(self.runs.original("o1", {0: 1, 1: 0}))
+        path.write_text(path.read_text() + json.dumps({"index": 0, "prediction": "``B``", "score": 0.0, "failed": False}) + "\n")
+        with self.assertRaisesRegex(ValueError, "more than one row for question 0"):
+            self.module.load_original(path)
+
 
 class StatsTests(unittest.TestCase):
     def setUp(self):
@@ -164,6 +178,27 @@ class CliTests(unittest.TestCase):
         self.assertEqual(summary["harbor"], "75.00 ± 25.00")
         self.assertTrue(summary["ranges_overlap"])
         self.assertIn("75.00 ± 25.00", stdout.getvalue())
+
+    def test_writes_per_question_scores_and_failure_flags(self):
+        module = load_score_runs()
+        runs = Runs(self)
+        subset = runs.root / "subset.txt"
+        subset.write_text("0\n1\n2\n")
+        out = runs.root / "per_question.csv"
+        argv = [
+            "--subset", str(subset), "--per-question", str(out),
+            "--original", runs.original("o1", {0: 1, 1: 0, 2: FAIL}),
+            "--harbor", runs.harbor("h1", {0: 0, 1: 0, 2: 1}),
+        ]
+        with contextlib.redirect_stdout(io.StringIO()):
+            module.main(argv)
+        rows = list(csv.DictReader(out.open(encoding="utf-8")))
+        self.assertEqual([r["index"] for r in rows], ["0", "1", "2"])
+        self.assertEqual([(r["original_1_score"], r["original_1_failed"]) for r in rows],
+                         [("1", "0"), ("0", "0"), ("0", "1")])
+        self.assertEqual([(r["harbor_1_score"], r["harbor_1_failed"]) for r in rows],
+                         [("0", "0"), ("0", "0"), ("1", "0")])
+        self.assertEqual([r["scored"] for r in rows], ["1", "1", "0"])
 
 
 if __name__ == "__main__":

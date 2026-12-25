@@ -7,7 +7,8 @@ as the official harness's API check, are counted and ignored.
 
 Usage: python compare_requests.py A.jsonl B.jsonl [--subset]
 With --subset, every request in B must also be in A; without it the two
-captures must hold the same requests. Exits 1 on any difference.
+captures must hold the same requests. Exits 1 on any difference, and when
+there is nothing to compare (no requests with images).
 """
 
 import argparse
@@ -81,6 +82,9 @@ def main(argv=None) -> int:
         else:
             differing.append(key)
     checked = total({k: b[k] for k in keys if k in b}) if args.subset else max(total(a), total(b))
+    if checked == 0:
+        print("Failed: nothing to compare, no requests with images")
+        return 1
     print(f"{matched} of {checked} requests identical ({len(keys)} prompts, {len(differing)} differ)")
 
     for key in differing[:3]:

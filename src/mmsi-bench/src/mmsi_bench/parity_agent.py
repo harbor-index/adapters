@@ -13,8 +13,9 @@ Options (harbor run --ak key=value), as GPT4V's arguments in the harness:
 max_tokens (default 2048) and timeout (default 60 s, sent as 1.1 times that).
 
 Harbor loads it in its own process, so run Harbor with Pillow installed and
-this package's src/ directory on PYTHONPATH. The OpenAI client reads
-OPENAI_API_KEY, and OPENAI_BASE_URL for an OpenAI-compatible endpoint.
+this package's src/ directory on PYTHONPATH. The agent reads OPENAI_API_KEY,
+and OPENAI_BASE_URL for an OpenAI-compatible endpoint, from Harbor's agent env
+(--agent-env, or env in a job config's agent entry) or else the environment.
 """
 
 import asyncio
@@ -125,7 +126,13 @@ class MMSIParityAgent(BaseAgent):
             )
         payload = build_payload(self.model_name, urls, prompt, max_tokens=self.max_tokens)
         try:
-            client = openai.OpenAI(timeout=request_timeout(self.timeout), max_retries=0)
+            # Harbor's agent env (--agent-env, a job's agent env) first, then the process env.
+            client = openai.OpenAI(
+                api_key=self._get_env("OPENAI_API_KEY"),
+                base_url=self._get_env("OPENAI_BASE_URL"),
+                timeout=request_timeout(self.timeout),
+                max_retries=0,
+            )
         except openai.OpenAIError as exc:
             # Harbor excludes this pre-inference failure from grading and metrics.
             raise AgentAuthenticationError(str(exc)) from None

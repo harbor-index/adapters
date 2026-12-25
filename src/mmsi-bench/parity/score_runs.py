@@ -15,10 +15,12 @@ before its reruns:
         --harbor jobs/h1 jobs/h2,jobs/h2-rerun jobs/h3 --json parity-summary.json
 
 Original-side files are the predictions.jsonl that original_subset.py writes;
-Harbor-side arguments are job directories.
+Harbor-side arguments are job directories. --per-question writes a CSV with
+each run's score and failed-call flag for every subset question.
 """
 
 import argparse
+import csv
 import json
 import math
 import re
@@ -35,7 +37,10 @@ def load_original(path: Path) -> Results:
     for line in Path(path).read_text(encoding="utf-8").splitlines():
         if line.strip():
             row = json.loads(line)
-            results[int(row["index"])] = (not row["failed"], float(row["score"]))
+            index = int(row["index"])
+            if index in results:
+                raise ValueError(f"{path} has more than one row for question {index}")
+            results[index] = (not row["failed"], float(row["score"]))
     return results
 
 
@@ -79,12 +84,24 @@ def fmt(xs: list[float]) -> str:
     return f"{mean:.2f}" + (f" ± {sem:.2f}" if sem is not None else "")
 
 
+def load_runs(original: list[list[str]], harbor: list[list[str]], subset: list[int]) -> tuple[list[Results], list[Results]]:
+    """Each side's runs, every run merged over its files (first run, then reruns)."""
+    repeated = sorted({i for i in subset if subset.count(i) > 1})
+    if repeated:
+        raise ValueError(f"the subset lists questions more than once: {repeated}")
+    return ([merge([load_original(Path(p)) for p in run], subset) for run in original],
+            [merge([load_harbor(Path(p)) for p in run], subset) for run in harbor])
+
+
+def scored_questions(runs: list[Results], subset: list[int]) -> list[int]:
+    """The subset questions answered in every run."""
+    return [i for i in subset if all(run[i][0] for run in runs)]
+
+
 def summarize(original: list[list[str]], harbor: list[list[str]], subset: list[int]) -> dict:
     """original and harbor: for each run, its result files in order (first run, then reruns)."""
-    orig_runs = [merge([load_original(Path(p)) for p in run], subset) for run in original]
-    harbor_runs = [merge([load_harbor(Path(p)) for p in run], subset) for run in harbor]
-    every_run = orig_runs + harbor_runs
-    scored = [i for i in subset if all(run[i][0] for run in every_run)]
+    orig_runs, harbor_runs = load_runs(original, harbor, subset)
+    scored = scored_questions(orig_runs + harbor_runs, subset)
 
     def accuracy(run: Results) -> float:
         return round(100 * sum(run[i][1] for i in scored) / len(scored), 4) if scored else float("nan")
@@ -104,15 +121,38 @@ def summarize(original: list[list[str]], harbor: list[list[str]], subset: list[i
     }
 
 
+def write_per_question(path: Path, original: list[list[str]], harbor: list[list[str]], subset: list[int]) -> None:
+    """One row per subset question: each run's score and failed-call flag, and whether it is scored."""
+    orig_runs, harbor_runs = load_runs(original, harbor, subset)
+    scored = set(scored_questions(orig_runs + harbor_runs, subset))
+    sides = [("original", orig_runs), ("harbor", harbor_runs)]
+    header = ["index"]
+    for side, runs in sides:
+        for n in range(1, len(runs) + 1):
+            header += [f"{side}_{n}_score", f"{side}_{n}_failed"]
+    with open(path, "w", newline="", encoding="utf-8") as f:
+        writer = csv.writer(f, lineterminator="\n")
+        writer.writerow(header + ["scored"])
+        for i in subset:
+            row = [i]
+            for _, runs in sides:
+                for run in runs:
+                    answered, score = run[i]
+                    row += [f"{score:g}", int(not answered)]
+            writer.writerow(row + [int(i in scored)])
+
+
 def main(argv=None) -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--subset", type=Path, required=True, help="question indices, one per line")
     parser.add_argument("--original", nargs="+", required=True, help="per run: predictions.jsonl files, comma-joined")
     parser.add_argument("--harbor", nargs="+", required=True, help="per run: Harbor job dirs, comma-joined")
     parser.add_argument("--json", type=Path, help="also write the summary here")
+    parser.add_argument("--per-question", type=Path, help="also write per-question scores and flags here (CSV)")
     args = parser.parse_args(argv)
     subset = [int(x) for x in args.subset.read_text(encoding="utf-8").split()]
-    summary = summarize([r.split(",") for r in args.original], [r.split(",") for r in args.harbor], subset)
+    original, harbor = [r.split(",") for r in args.original], [r.split(",") for r in args.harbor]
+    summary = summarize(original, harbor, subset)
 
     print(f"Scored on {summary['scored_questions']} of {summary['subset_size']} questions"
           f" (left out after reruns: {summary['left_out'] or 'none'})")
@@ -122,6 +162,8 @@ def main(argv=None) -> None:
     print("Ranges overlap: " + ("yes" if summary["ranges_overlap"] else "NO"))
     if args.json:
         args.json.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+    if args.per_question:
+        write_per_question(args.per_question, original, harbor, subset)
 
 
 if __name__ == "__main__":

@@ -20,10 +20,28 @@ KEY = "sk-secret-123"
 STUB_PYTHON = textwrap.dedent("""\
     #!/bin/sh
     printf '%s\\n' "$@" "LMUData=$LMUData" > "$STUB_ARGS"
+    [ -z "${STUB_ENV:-}" ] || echo "MMEVAL_ROOT=${MMEVAL_ROOT-<unset>}" > "$STUB_ENV"
     echo "INFO - ChatAPI - Using API Base: https://example.invalid/v1; API Key: $OPENAI_API_KEY"
     echo "AssertionError: Illegal openai_key $OPENAI_API_KEY. Please set OPENAI_API_KEY" >&2
     exit "${STUB_EXIT:-0}"
 """)
+
+
+# Behaves like macOS's BSD realpath, which has no -m option.
+BSD_REALPATH = textwrap.dedent("""\
+    #!/bin/sh
+    case "$1" in -*) echo "realpath: illegal option -- ${1#-}" >&2; exit 1 ;; esac
+    exec /usr/bin/realpath "$@"
+""")
+
+
+def bsd_path(tmp: Path) -> str:
+    """A PATH whose realpath is BSD_REALPATH."""
+    bin_dir = tmp / "bsd-bin"
+    bin_dir.mkdir(exist_ok=True)
+    (bin_dir / "realpath").write_text(BSD_REALPATH)
+    (bin_dir / "realpath").chmod(0o755)
+    return f"{bin_dir}:{os.environ['PATH']}"
 
 
 class RunOriginalTest(unittest.TestCase):
@@ -39,8 +57,9 @@ class RunOriginalTest(unittest.TestCase):
         python.chmod(0o755)
         self.args_file = self.tmp / "args.txt"
 
-    def run_script(self, out, **env):
-        env = dict(os.environ, OPENAI_API_KEY=KEY, STUB_ARGS=str(self.args_file), **env)
+    def run_script(self, out, **extra):
+        env = dict(os.environ, OPENAI_API_KEY=KEY, STUB_ARGS=str(self.args_file))
+        env.update(extra)
         cmd = ["bash", str(PARITY / "run_original.sh"), str(self.workdir), "gpt-x", str(out)]
         return subprocess.run(cmd, capture_output=True, text=True, env=env, timeout=60)
 
@@ -76,6 +95,42 @@ class RunOriginalTest(unittest.TestCase):
     def test_keeps_the_harness_exit_status(self):
         result = self.run_script(self.tmp / "run1", STUB_EXIT="3")
         self.assertEqual(result.returncode, 3)
+
+    def test_works_without_gnu_realpath(self):
+        out = self.tmp / "run1"
+        result = self.run_script(out, PATH=bsd_path(self.tmp))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn(os.path.realpath(out), self.args_file.read_text().splitlines())
+
+    def test_ignores_mmeval_root(self):
+        # run.py would use MMEVAL_ROOT instead of --work-dir (run.py lines 213-214).
+        env_file = self.tmp / "env.txt"
+        result = self.run_script(self.tmp / "run1", MMEVAL_ROOT=str(self.tmp / "elsewhere"), STUB_ENV=str(env_file))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(env_file.read_text().strip(), "MMEVAL_ROOT=<unset>")
+
+    def test_refuses_a_key_the_harness_would_print(self):
+        # The harness prints such a key and still exits 0 (gpt.py line 98, run.py lines 482-485).
+        result = self.run_script(self.tmp / "run1", OPENAI_API_KEY="team-secret-123")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("sk-", result.stderr)
+        self.assertNotIn("team-secret-123", result.stdout + result.stderr)
+        self.assertFalse(self.args_file.exists())
+
+
+class SetupOriginalTest(unittest.TestCase):
+    def test_works_without_gnu_realpath(self):
+        tmp = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        path = bsd_path(tmp)
+        for tool in ("git", "uv", "md5sum"):  # stand-ins that do nothing
+            (tmp / "bsd-bin" / tool).write_text("#!/bin/sh\nexit 0\n")
+            (tmp / "bsd-bin" / tool).chmod(0o755)
+        tsv = tmp / "MMSI_bench.tsv"
+        tsv.write_text("index\n")
+        result = subprocess.run(["bash", str(PARITY / "setup_original.sh"), str(tmp / "orig"), str(tsv)],
+                                capture_output=True, text=True, timeout=60, env=dict(os.environ, PATH=path))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertTrue((tmp / "orig" / "LMUData" / "MMSI_bench.tsv").exists())
 
 
 def load_original_subset():
@@ -148,6 +203,40 @@ class OriginalSubsetTest(unittest.TestCase):
             {"index": 3, "prediction": "``B``", "score": 1.0, "failed": False},
             {"index": 7, "prediction": module.FAIL_MSG, "score": 0.0, "failed": True},
         ])
+
+    def test_refuses_a_work_dir_that_has_files(self):
+        # After an interrupted run the harness would reuse the predictions it
+        # cached there (vlmeval/inference.py lines 61-76), failed calls included.
+        module = load_original_subset()
+        tmp = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        used = tmp / "used"
+        used.mkdir()
+        (used / "m_MMSI_Bench_supp.pkl").write_bytes(b"cached")
+        with self.assertRaisesRegex(SystemExit, "not empty"):
+            module.check_work_dir(str(used))
+        (tmp / "empty").mkdir()
+        module.check_work_dir(str(tmp / "empty"))
+        module.check_work_dir(str(tmp / "new"))
+
+    def test_refuses_an_ids_file_without_indices(self):
+        module = load_original_subset()
+        ids = Path(self.enterContext(tempfile.TemporaryDirectory())) / "ids.txt"
+        ids.write_text("\n")
+        with self.assertRaisesRegex(SystemExit, "no question indices"):
+            module.read_ids(str(ids))
+        ids.write_text("3 7\n7\n")
+        self.assertEqual(module.read_ids(str(ids)), {3, 7})
+
+    def test_checks_the_inputs_before_starting_the_harness(self):
+        module = load_original_subset()
+        tmp = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        (tmp / "ids.txt").write_text("3\n")
+        (tmp / "out").mkdir()
+        (tmp / "out" / "old.xlsx").write_bytes(b"x")
+        argv = ["--model-id", "m", "--ids-file", str(tmp / "ids.txt"), "--work-dir", str(tmp / "out")]
+        with mock.patch.dict(os.environ, {"OPENAI_API_KEY": KEY}):
+            with self.assertRaisesRegex(SystemExit, "not empty"):
+                module.main(argv)
 
     def test_fail_message_is_the_harness_one(self):
         # vlmeval/inference.py line 8 and BaseAPI's default fail_msg.
