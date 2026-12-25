@@ -2,7 +2,9 @@
 
 import base64
 import io
+import re
 import tempfile
+import tomllib
 import unittest
 from importlib.util import find_spec
 from pathlib import Path
@@ -11,7 +13,17 @@ HAS_PILLOW = find_spec("PIL") is not None
 if HAS_PILLOW:
     from PIL import Image
 
-    from mmsi_bench.official_request import FAIL_MSG, build_payload, image_url, is_success, request_timeout
+    from mmsi_bench.official_request import (
+        FAIL_MSG,
+        RETRY,
+        WAIT,
+        build_payload,
+        image_url,
+        is_success,
+        request_timeout,
+    )
+
+TASK_TOML = Path(__file__).resolve().parents[1] / "src" / "mmsi_bench" / "task-template" / "task.toml"
 
 
 def make_image(fmt: str, mode: str = "RGB") -> bytes:
@@ -103,6 +115,17 @@ class OfficialRequestTests(unittest.TestCase):
         self.assertFalse(is_success(""))
         self.assertFalse(is_success(FAIL_MSG + "x"))
         self.assertTrue(is_success("``A``"))
+
+
+
+@unittest.skipUnless(HAS_PILLOW, "Needs Pillow, which the parity agent uses")
+class AgentTimeLimitTests(unittest.TestCase):
+    def test_agent_time_limit_fits_the_parity_agent_at_the_parity_settings(self):
+        # The parity runs send each request with a 300 s timeout (330 s on the wire).
+        # All 10 attempts and the waits between them must end before Harbor stops the agent.
+        agent = re.search(r"^\[agent\]\n(.*?)^\[", TASK_TOML.read_text(encoding="utf-8"), re.S | re.M).group(1)
+        worst_case = RETRY * request_timeout(300) + (RETRY - 1) * 2 * WAIT
+        self.assertGreaterEqual(tomllib.loads(agent)["timeout_sec"], worst_case)
 
 
 if __name__ == "__main__":

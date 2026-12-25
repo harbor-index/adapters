@@ -155,13 +155,15 @@ The official harness and the parity agent in Harbor ran `deepseek-v4.1-flash` on
 | 2 | 53.00 | 47.00 |
 | 3 | 55.00 | 54.00 |
 
-The spread within each side comes from the model, which does not answer the same way twice at `temperature` 0: in run 1 the two sides sent identical requests yet gave the same score on only 80 of the 100 questions. A run of `claude-code` with `claude-haiku-4-5` (the ID on the team's endpoint) on the same tasks will show that the tasks also work with a standard agent. For reference, the authors' leaderboard lists GPT-4.1 at 30.9% on all 1,000 questions.
+The spread within each side comes from the model, which does not answer the same way twice at `temperature` 0: in run 1 the two sides sent identical requests yet gave the same score on only 80 of the 100 questions. For reference, the authors' leaderboard lists GPT-4.1 at 30.9% on all 1,000 questions.
+
+**Standard agent.** `claude-code` 2.1.358 with `claude-haiku-4-5` (the ID on the team's endpoint) ran on the first 10 parity tasks to show that the tasks work with a standard agent. It opens the images with its Read tool and writes its answer in the requested format, and it answered 3 of the 10 correctly. On 3 tasks the agent time limit, then 900 s, stopped it while it was still cropping and re-reading the images with scripts it had written; those trials score 0. The tasks now allow 3,600 s. The 10 tasks cost $3.13 at Anthropic's list prices.
 
 Links: [original benchmark](https://github.com/OpenRobotLab/MMSI-Bench/tree/13e58a2b8b30d880d7e8a1e4a6aa1c0feda94cac), [adapter PR](https://github.com/harbor-index/adapters/pull/125); the dataset PR and the parity results upload will be linked here once they are open.
 
 **Parity subset.** Parity runs on 100 of the 1,000 questions, the same on both sides. `src/mmsi_bench/parity_subset.txt` lists them, and `--split parity` generates only those tasks. `parity/make_subset.py` drew them from each category in proportion to its size (6 to 20 per category) with seed 0; they are 37 easy, 32 medium and 31 hard questions with 258 images. To check the list, run `python parity/make_subset.py <all 1,000 tasks> --out <file>` and compare: it writes the same list.
 
-**Request settings.** Both sides use the harness's config entry for `gpt-4.1-2025-04-14` with another model: `temperature` 0, full-size images at `detail: high`, 10 attempts. DeepSeek V4.1 Flash counts its thinking toward `max_tokens`, so both sides raise the harness's defaults, 2,048 tokens and a 60 s timeout (sent as 66 s), to 16,384 tokens and 300 s (sent as 330 s). Ten attempts can then take up to about 56 minutes, more than the task's 900 s agent limit, so the Harbor side runs with `--agent-timeout-multiplier 4`; otherwise Harbor would stop the agent before its last attempt.
+**Request settings.** Both sides use the harness's config entry for `gpt-4.1-2025-04-14` with another model: `temperature` 0, full-size images at `detail: high`, 10 attempts. DeepSeek V4.1 Flash counts its thinking toward `max_tokens`, so both sides raise the harness's defaults, 2,048 tokens and a 60 s timeout (sent as 66 s), to 16,384 tokens and 300 s (sent as 330 s). Ten attempts and the waits between them can then take up to 3,390 s, which fits in the task's 3,600 s agent limit. The parity runs were made while that limit was 900 s, with `--agent-timeout-multiplier 4` for the same 3,600 s; no trial took longer than 500 s.
 
 **Request equivalence (no API cost).** Both sides were pointed at a local stub server (`parity/capture_server.py`) that answers every request with ``` ``A`` ```:
 
@@ -169,7 +171,7 @@ Links: [original benchmark](https://github.com/OpenRobotLab/MMSI-Bench/tree/13e5
 - **Parity agent in Harbor** (0.28.0, 1,000 trials): all 1,000 request bodies are identical to the official ones, images included. Mean reward 0.265, with no errors.
 - **Per question,** Harbor's reward equals the official score on all 1,000 questions.
 - **`parity/original_subset.py`** on questions 0 to 9 sends the same 10 requests as the full run.
-- **With the parity settings** (model ID `deepseek-v4.1-flash`, 16,384 tokens, 300 s; Harbor 0.31.0 with `--agent-timeout-multiplier 4`): `original_subset.py --model-id` and the parity agent sent identical request bodies for the 100 parity questions, and `parity/score_runs.py` gives both sides 26.00% with no failed calls; 26 of the 100 answers are A.
+- **With the parity settings** (model ID `deepseek-v4.1-flash`, 16,384 tokens, 300 s; Harbor 0.31.0): `original_subset.py --model-id` and the parity agent sent identical request bodies for the 100 parity questions, and `parity/score_runs.py` gives both sides 26.00% with no failed calls; 26 of the 100 answers are A.
 
 **Original side.** The official harness is OpenRobotLab/MMSI-Bench at commit `13e58a2b8b30d880d7e8a1e4a6aa1c0feda94cac`, run unchanged. Set it up once, then run the 100 questions with `parity/original_subset.py`, which calls the harness's own `build_dataset`, `infer_data_api` and `MMSIBenchDataset.evaluate`, and builds the harness's `GPT4V` with the settings above. Use a new work dir for each run:
 
@@ -191,7 +193,7 @@ cd src/mmsi-bench && uv run mmsi-bench --split parity --output-dir ../../dataset
 OPENAI_API_KEY=sk-... OPENAI_BASE_URL=https://<endpoint>/v1 PYTHONPATH=src/mmsi-bench/src \
   uvx --python 3.12 --from harbor==0.31.0 --with pillow==13.0.0 harbor run \
   -p datasets/mmsi-bench-parity -a mmsi_bench.parity_agent:MMSIParityAgent -m deepseek-v4.1-flash \
-  --ak max_tokens=16384 --ak timeout=300 --agent-timeout-multiplier 4 -n 8 --job-name harbor-run1
+  --ak max_tokens=16384 --ak timeout=300 -n 8 --job-name harbor-run1
 ```
 
 A trial's reward is 1 for a correct answer and 0 otherwise.

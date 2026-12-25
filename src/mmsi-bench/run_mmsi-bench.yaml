@@ -14,8 +14,8 @@ agents:
   # Pillow available (uvx --from harbor==0.31.0 --with pillow==13.0.0 harbor ...),
   # set PYTHONPATH to this adapter's src/ directory, and set OPENAI_API_KEY
   # (plus OPENAI_BASE_URL for an OpenAI-compatible endpoint other than OpenAI).
-  # Parity runs: deepseek-v4.1-flash with kwargs max_tokens 16384 and timeout 300,
-  # and --agent-timeout-multiplier 4 (see the README's Parity section).
+  # Parity runs: deepseek-v4.1-flash with kwargs max_tokens 16384 and timeout 300
+  # (see the README's Parity section).
   # - name: mmsi_bench.parity_agent:MMSIParityAgent
   #   model_name: deepseek-v4.1-flash
   #   kwargs:
