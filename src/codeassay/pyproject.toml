@@ -1,0 +1,20 @@
+[project]
+name = "harbor-codeassay-adapter"
+version = "0.1.0"
+description = "Harbor adapter for CodeAssay: 386 Python programming tasks graded by hidden pytest suites"
+readme = "README.md"
+authors = [
+    { name = "Dengzhe Hou", email = "dengzhe.hou.a5@tohoku.ac.jp" }
+]
+requires-python = ">=3.13"
+dependencies = []
+
+[project.scripts]
+codeassay = "codeassay.main:main"
+
+[build-system]
+requires = ["uv_build>=0.14.0,<0.15.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "codeassay"

@@ -1,0 +1,37 @@
+# One run of the upstream agent on the Harbor side of the parity comparison.
+# Run from the repository root, with OPENROUTER_API_KEY set:
+#   PYTHONPATH=src/codeassay/src harbor run -c src/codeassay/parity_codeassay.yaml
+datasets:
+  - path: datasets/codeassay
+
+# The options are the settings of deepseek-v4-flash in configs/r3_panel.json of CodeAssay 3.2.0.
+agents:
+  - import_path: codeassay.codeassay_agent:CodeAssayAgent
+    model_name: deepseek/deepseek-v4-flash-0731
+    kwargs:
+      provider_only: deepinfra/fp8
+      temperature: 0.0
+      top_p: 1.0
+      seed: 0
+      reasoning: "off"
+      max_output_tokens: 16384
+      # Use the upstream reissue limit for every request, including the first.
+      request_timeout_sec: 900
+
+environment:
+  type: docker
+  delete: true
+
+# Upstream restarts a task up to six times after an error of the provider.
+retry:
+  max_retries: 6
+  min_wait_sec: 30
+  max_wait_sec: 600
+
+n_concurrent_trials: 4
+
+# Keep the verifier score after retries. Check all 386 final results with
+# python -m codeassay.parity before reporting a run.
+override_error_policy:
+  ApiError:
+    has_valid_reward: true

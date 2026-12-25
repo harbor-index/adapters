@@ -1,0 +1,23 @@
+# Reference configuration for the full CodeAssay dataset (386 tasks).
+# Generate the tasks first:  cd src/codeassay && uv run codeassay --output-dir ../../datasets/codeassay
+# Run from the repository root:  harbor run -c src/codeassay/run_codeassay.yaml
+datasets:
+  - path: datasets/codeassay
+
+# Default: the oracle agent, which has to pass every task.
+agents:
+  - name: oracle
+
+# The agent has no network in these tasks except for the hosts that are allowed here:
+# agents:
+#   - name: claude-code
+#     model_name: anthropic/claude-haiku-5-5
+#     extra_allowed_hosts: [api.anthropic.com]
+#     kwargs:
+#       version: "2.1.353"
+
+environment:
+  type: docker
+  delete: true
+
+n_concurrent_trials: 4
