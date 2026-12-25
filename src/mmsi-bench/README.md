@@ -159,7 +159,7 @@ The spread within each side comes from the model, which does not answer the same
 
 **Standard agent.** `claude-code` 2.1.358 with `claude-haiku-4-5` (the ID on the team's endpoint) ran on the first 10 parity tasks to show that the tasks work with a standard agent. It opens the images with its Read tool and writes its answer in the requested format, and it answered 3 of the 10 correctly. On 3 tasks the agent time limit, then 900 s, stopped it while it was still cropping and re-reading the images with scripts it had written; those trials score 0. The tasks now allow 3,600 s. The 10 tasks cost $3.13 at Anthropic's list prices.
 
-Links: [original benchmark](https://github.com/OpenRobotLab/MMSI-Bench/tree/13e58a2b8b30d880d7e8a1e4a6aa1c0feda94cac), [adapter PR](https://github.com/harbor-index/adapters/pull/125); the dataset PR and the parity results upload will be linked here once they are open.
+Links: [original benchmark](https://github.com/OpenRobotLab/MMSI-Bench/tree/13e58a2b8b30d880d7e8a1e4a6aa1c0feda94cac), [adapter PR](https://github.com/harbor-index/adapters/pull/125), [dataset PR](https://github.com/harbor-framework/harbor-datasets/pull/409); the parity results upload will be linked here once it is open.
 
 **Parity subset.** Parity runs on 100 of the 1,000 questions, the same on both sides. `src/mmsi_bench/parity_subset.txt` lists them, and `--split parity` generates only those tasks. `parity/make_subset.py` drew them from each category in proportion to its size (6 to 20 per category) with seed 0; they are 37 easy, 32 medium and 31 hard questions with 258 images. To check the list, run `python parity/make_subset.py <all 1,000 tasks> --out <file>` and compare: it writes the same list.
 
