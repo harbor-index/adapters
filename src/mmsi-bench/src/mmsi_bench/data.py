@@ -13,7 +13,7 @@ import os
 import urllib.request
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Iterator
+from typing import Collection, Iterator
 
 TSV_URL = (
     "https://huggingface.co/datasets/RunsenXu/MMSI-Bench/resolve/"
@@ -117,8 +117,7 @@ def image_ext(data: bytes) -> str:
     raise ValueError(f"unsupported image format (starts with {data[:8]!r})")
 
 
-def iter_questions(tsv: Path) -> Iterator[Question]:
-    """Yield the questions in file order (the official file lists indices 0 to 999)."""
+def _rows(tsv: Path) -> Iterator[list[str]]:
     csv.field_size_limit(2**31 - 1)
     with open(tsv, newline="", encoding="utf-8") as f:
         reader = csv.reader(f, delimiter="\t")
@@ -128,13 +127,28 @@ def iter_questions(tsv: Path) -> Iterator[Question]:
         for row in reader:
             if len(row) != len(COLUMNS):
                 raise ValueError(f"row with {len(row)} fields, expected {len(COLUMNS)}")
-            index, image, question, answer, category = row
-            if answer not in ("A", "B", "C", "D"):
-                raise ValueError(f"question {index}: answer {answer!r} is not one of A, B, C, D")
-            if category not in CATEGORY_EN:
-                raise ValueError(f"question {index}: unknown category {category!r}")
-            encoded = ast.literal_eval(image) if image.startswith("[") else [image]
-            images = tuple(base64.b64decode(s, validate=True) for s in encoded)
-            if not images:
-                raise ValueError(f"question {index}: no images")
-            yield Question(int(index), question, answer, CATEGORY_EN[category], images)
+            yield row
+
+
+def question_indices(tsv: Path) -> list[int]:
+    """The question indices in file order, without decoding any image."""
+    return [int(row[0]) for row in _rows(tsv)]
+
+
+def iter_questions(tsv: Path, indices: Collection[int] | None = None) -> Iterator[Question]:
+    """Yield the questions in file order (the official file lists indices 0 to 999).
+
+    With indices, yield only those questions; other rows' images are not decoded.
+    """
+    for index, image, question, answer, category in _rows(tsv):
+        if indices is not None and int(index) not in indices:
+            continue
+        if answer not in ("A", "B", "C", "D"):
+            raise ValueError(f"question {index}: answer {answer!r} is not one of A, B, C, D")
+        if category not in CATEGORY_EN:
+            raise ValueError(f"question {index}: unknown category {category!r}")
+        encoded = ast.literal_eval(image) if image.startswith("[") else [image]
+        images = tuple(base64.b64decode(s, validate=True) for s in encoded)
+        if not images:
+            raise ValueError(f"question {index}: no images")
+        yield Question(int(index), question, answer, CATEGORY_EN[category], images)

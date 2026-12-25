@@ -170,5 +170,35 @@ class CliTests(unittest.TestCase):
             self.assertEqual(done.returncode, 2)
 
 
+class TestScriptTests(unittest.TestCase):
+    """tests/test.sh, run with its container paths moved into a temporary folder."""
+
+    def run_script(self, grade_source: str, answer: bytes, gold: str = "B"):
+        tmp = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        (tmp / "tests").mkdir()
+        (tmp / "logs" / "artifacts").mkdir(parents=True)
+        (tmp / "logs" / "verifier").mkdir()
+        (tmp / "tests" / "grade.py").write_text(grade_source, encoding="utf-8")
+        (tmp / "logs" / "artifacts" / "answer.txt").write_bytes(answer)
+        stale = tmp / "logs" / "verifier" / "reward.txt"
+        stale.write_text("1\n")  # left by an earlier verifier run
+        script = (GRADE.parent / "test.sh").read_text(encoding="utf-8")
+        script = script.replace("python -I -S", f"{sys.executable} -I -S")
+        script = script.replace("/tests/", f"{tmp}/tests/").replace("/logs/", f"{tmp}/logs/")
+        done = subprocess.run(["sh", "-c", script], capture_output=True, text=True, timeout=60,
+                              env={"GOLD_LETTER": gold, "PATH": "/usr/bin:/bin"})
+        return done, stale
+
+    def test_writes_the_grader_output(self):
+        done, reward = self.run_script(GRADE.read_text(encoding="utf-8"), b"``C``")
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertEqual(reward.read_text(), "0\n")
+
+    def test_writes_no_reward_when_the_grader_fails(self):
+        done, reward = self.run_script("import sys\nsys.exit('grader crashed')\n", b"``B``")
+        self.assertNotEqual(done.returncode, 0)
+        self.assertFalse(reward.exists())
+
+
 if __name__ == "__main__":
     unittest.main()

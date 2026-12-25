@@ -1,12 +1,13 @@
 """Write one Harbor task per MMSI-Bench question."""
 
+import hashlib
 import re
 import secrets
 import shutil
 from pathlib import Path
 from typing import Mapping, Sequence
 
-from .data import Question, image_ext, iter_questions, load_difficulty
+from .data import Question, image_ext, iter_questions, load_difficulty, question_indices
 from .prompt import IMAGE_DIR, render_instruction
 
 ORG = "openrobotlab"
@@ -19,11 +20,27 @@ def task_id(index: int) -> str:
     return f"mmsi-bench-{index}"
 
 
-def normalize_task_id(value: str) -> str:
+def task_index(value: str) -> int:
+    """The question index of a task id given as mmsi-bench-<index> or <index>."""
     match = _TASK_ID.fullmatch(value.strip())
     if match is None:
         raise ValueError(f"not an MMSI-Bench task id: {value!r} (use mmsi-bench-<index> or <index>)")
-    return task_id(int(match.group(1)))
+    return int(match.group(1))
+
+
+def normalize_task_id(value: str) -> str:
+    return task_id(task_index(value))
+
+
+def image_name(position: int, data: bytes) -> str:
+    """A file name that names neither the benchmark nor the question.
+
+    The short hash of the image's bytes keeps the names of different images
+    apart across tasks: Docker can reuse a cached file from another task's
+    build when name, size and modification time match
+    (https://github.com/harbor-framework/harbor/issues/3827).
+    """
+    return f"image-{position}-{hashlib.sha256(data).hexdigest()[:8]}{image_ext(data)}"
 
 
 def toml_str(value: str) -> str:
@@ -56,7 +73,7 @@ def _build(q: Question, root: Path, difficulty: str) -> None:
     images.mkdir(parents=True)
     names = []
     for k, data in enumerate(q.images, 1):
-        name = f"{tid}-{k}{image_ext(data)}"
+        name = image_name(k, data)
         (images / name).write_bytes(data)
         names.append(name)
     shutil.copyfile(TEMPLATE / "environment" / "Dockerfile", root / "environment" / "Dockerfile")
@@ -114,20 +131,17 @@ def generate(
     labels = load_difficulty() if difficulty is None else difficulty
     wanted = None
     if task_ids is not None:
-        wanted = {normalize_task_id(t) for t in task_ids}
-        known = {task_id(q.index) for q in iter_questions(tsv)}
-        unknown = sorted(wanted - known)
+        wanted = {task_index(t) for t in task_ids}
+        unknown = sorted(wanted - set(question_indices(tsv)))
         if unknown:
-            raise ValueError("unknown task ids: " + ", ".join(unknown))
+            raise ValueError("unknown task ids: " + ", ".join(task_id(i) for i in unknown))
     out_dir.mkdir(parents=True, exist_ok=True)
     for stale in out_dir.glob(".mmsi-bench-*.tmp-*"):
         shutil.rmtree(stale, ignore_errors=True)
     written, selected = [], 0
-    for q in iter_questions(tsv):
+    for q in iter_questions(tsv, wanted):
         if limit is not None and selected >= limit:
             break
-        if wanted is not None and task_id(q.index) not in wanted:
-            continue
         selected += 1
         if q.index not in labels:
             raise ValueError(f"question {q.index}: no difficulty label")

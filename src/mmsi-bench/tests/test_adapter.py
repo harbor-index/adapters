@@ -1,5 +1,6 @@
 """Tests for generating Harbor task directories from the MMSI-Bench TSV."""
 
+import hashlib
 import io
 import os
 import shutil
@@ -40,6 +41,15 @@ def files(root: Path) -> set[str]:
     return {str(p.relative_to(root)) for p in root.rglob("*") if p.is_file()}
 
 
+def image_name(position: int, image: bytes, ext: str) -> str:
+    """The expected file name: the position and the first 8 hex digits of the image's SHA-256."""
+    return f"image-{position}-{hashlib.sha256(image).hexdigest()[:8]}{ext}"
+
+
+NAMES_0 = [image_name(1, JPEG, ".jpg"), image_name(2, JPEG + b"1", ".jpg")]
+NAMES_1 = [image_name(1, PNG, ".png"), image_name(2, JPEG, ".jpg"), image_name(3, JPEG + b"x", ".jpg")]
+
+
 class AdapterTests(unittest.TestCase):
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()
@@ -60,12 +70,11 @@ class AdapterTests(unittest.TestCase):
                   "tests/Dockerfile", "tests/test.sh", "tests/grade.py"}
         self.assertEqual(
             files(self.out / "mmsi-bench-0"),
-            common | {"environment/images/mmsi-bench-0-1.jpg", "environment/images/mmsi-bench-0-2.jpg"},
+            common | {f"environment/images/{n}" for n in NAMES_0},
         )
         self.assertEqual(
             files(self.out / "mmsi-bench-1"),
-            common | {"environment/images/mmsi-bench-1-1.png", "environment/images/mmsi-bench-1-2.jpg",
-                      "environment/images/mmsi-bench-1-3.jpg"},
+            common | {f"environment/images/{n}" for n in NAMES_1},
         )
         for script in ("solution/solve.sh", "tests/test.sh"):
             self.assertTrue(os.access(self.out / "mmsi-bench-0" / script, os.X_OK), script)
@@ -109,18 +118,44 @@ class AdapterTests(unittest.TestCase):
     def test_images_byte_identical(self):
         generate(self.tsv, self.out)
         images = self.out / "mmsi-bench-1" / "environment" / "images"
-        self.assertEqual((images / "mmsi-bench-1-1.png").read_bytes(), PNG)
-        self.assertEqual((images / "mmsi-bench-1-2.jpg").read_bytes(), JPEG)
-        self.assertEqual((images / "mmsi-bench-1-3.jpg").read_bytes(), JPEG + b"x")
+        self.assertEqual((images / NAMES_1[0]).read_bytes(), PNG)
+        self.assertEqual((images / NAMES_1[1]).read_bytes(), JPEG)
+        self.assertEqual((images / NAMES_1[2]).read_bytes(), JPEG + b"x")
 
     def test_instruction(self):
         generate(self.tsv, self.out)
         self.assertEqual(
             (self.out / "mmsi-bench-0" / "instruction.md").read_text(encoding="utf-8"),
-            render_instruction(
-                ["/app/images/mmsi-bench-0-1.jpg", "/app/images/mmsi-bench-0-2.jpg"], ROWS[0]["question"]
-            ),
+            render_instruction([f"/app/images/{n}" for n in NAMES_0], ROWS[0]["question"]),
         )
+
+    def test_agent_visible_files_name_neither_the_benchmark_nor_the_question(self):
+        # The repo's review checklist (13b): no benchmark name or upstream
+        # identifier in agent-visible files or file names.
+        tsv = self.tmp / "one.tsv"
+        write_fixture_tsv(tsv, [dict(ROWS[1], index=742)])
+        generate(tsv, self.out)
+        task = self.out / "mmsi-bench-742"
+        visible = [task / "instruction.md", *(task / "environment").rglob("*")]
+        for path in visible:
+            with self.subTest(path=path.name):
+                self.assertNotIn("mmsi", path.name.lower())
+                self.assertNotIn("742", path.name)
+        for path in (task / "instruction.md", task / "environment" / "Dockerfile"):
+            text = path.read_text(encoding="utf-8")
+            self.assertNotIn("mmsi", text.lower())
+            self.assertNotIn("742", text)
+
+    def test_different_images_of_equal_size_get_different_names(self):
+        # Docker can reuse another task's cached file when name, size and
+        # modification time match (harbor-framework/harbor#3827).
+        tsv = self.tmp / "two.tsv"
+        write_fixture_tsv(tsv, [dict(ROWS[0], images=[JPEG + b"1"]), dict(ROWS[1], images=[JPEG + b"2"])])
+        generate(tsv, self.out)
+        [a] = (self.out / "mmsi-bench-0" / "environment" / "images").iterdir()
+        [b] = (self.out / "mmsi-bench-1" / "environment" / "images").iterdir()
+        self.assertEqual(a.stat().st_size, b.stat().st_size)
+        self.assertNotEqual(a.name, b.name)
 
     def test_solution(self):
         generate(self.tsv, self.out)
@@ -174,6 +209,17 @@ class AdapterTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, bad[0]):
                     generate(self.tsv, self.tmp / "c", task_ids=bad)
                 self.assertFalse((self.tmp / "c").exists() and any((self.tmp / "c").iterdir()))
+
+    def test_task_ids_decode_only_the_selected_questions(self):
+        real, calls = data.base64.b64decode, []
+
+        def counting(*args, **kwargs):
+            calls.append(1)
+            return real(*args, **kwargs)
+
+        with mock.patch.object(data.base64, "b64decode", counting):
+            self.assertEqual(generate(self.tsv, self.out, task_ids=["1"]), ["mmsi-bench-1"])
+        self.assertEqual(len(calls), len(ROWS[1]["images"]))
 
     def test_adapter_class_runs_selected_tasks(self):
         adapter = MMSIBenchAdapter(output_dir=self.out, tsv=self.tsv, task_ids=["1"])
