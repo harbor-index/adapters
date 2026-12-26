@@ -1,0 +1,22 @@
+# Harbor side of the AgentSWE parity experiments (see README "Comparison with Original Benchmark").
+# Run from the repository root with the adapter's parity extra:
+#   uv run --project src/agentswe --extra parity harbor run -c src/agentswe/run_agentswe_parity.yaml --yes
+# Provider variables (AGENTSWE_RUNTIME_* / AGENTSWE_JUDGE_* / AGENTSWE_BUILDER_*) come from the environment;
+# runtime and judge: deepseek-v4.1-flash-1017; builder role broker: gpt-5.6-sol, AGENTSWE_BUILDER_EFFORT=xhigh.
+# web-research-report also needs AGENTSWE_SEARCH_API_KEY.
+jobs_dir: jobs
+n_attempts: 3
+n_concurrent_trials: 3
+environment:
+  type: docker
+  force_build: false
+  delete: true
+agents:
+  - import_path: agentswe.codex_agent:AgentSWECodex
+    model_name: gpt-5.6-sol
+    kwargs:
+      version: 0.144.1
+      reasoning_effort: xhigh
+datasets:
+  # uv run agentswe --split parity --output-dir datasets/agentswe-parity
+  - path: datasets/agentswe-parity

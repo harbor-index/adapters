@@ -1,0 +1,390 @@
+diff --git a/agentswe/runners/creation_harbor_v1.py b/agentswe/runners/creation_harbor_v1.py
+index 415b5e3..1f228a5 100644
+--- a/agentswe/runners/creation_harbor_v1.py
++++ b/agentswe/runners/creation_harbor_v1.py
+@@ -224,8 +224,12 @@ def make_search_certificates(out: Path) -> dict[str, str]:
+     system = Path("/etc/ssl/certs/ca-certificates.crt")
+     bundle = out / "ca-bundle.pem"
+     bundle.write_text((system.read_text() if system.is_file() else "") + "\n" + ca_crt.read_text())
++    # The search front runs as root with every capability dropped, so it can read a 0600 key only when the host user
++    # is root. Elsewhere AGENTSWE_SEARCH_FRONT_KEY_MODE=644 opens the key; its directory stays 0700. Unset, nothing
++    # changes.
++    key_mode = int(os.environ.get("AGENTSWE_SEARCH_FRONT_KEY_MODE", "600"), 8)
+     for f in out.iterdir():
+-        f.chmod(0o600 if f.name == "key.pem" else 0o644)
++        f.chmod(key_mode if f.name == "key.pem" else 0o644)
+     subject_hash = util.run(["openssl", "x509", "-noout", "-subject_hash", "-in", str(ca_crt)]).stdout.strip()
+     if len(subject_hash) != 8 or any(c not in "0123456789abcdef" for c in subject_hash):
+         raise SystemExit(f"unexpected CA subject hash {subject_hash!r}")
+diff --git a/images/images.json b/images/images.json
+index dadfca7..7ada449 100644
+--- a/images/images.json
++++ b/images/images.json
+@@ -32,7 +32,7 @@
+     "ubuntu-pinned": {
+       "kind": "pull",
+       "tag": "ubuntu:24.04",
+-      "ref": "docker.io/library/ubuntu@sha256:561618e2c15bf2397621dd04f96926663a3b5616c189cf7e38db7e82f5c538ea",
++      "ref": "docker.1panel.live/library/ubuntu@sha256:561618e2c15bf2397621dd04f96926663a3b5616c189cf7e38db7e82f5c538ea",
+       "used_by": [
+         "templates that keep FROM <registry>/library/ubuntu@sha256:5616…"
+       ],
+@@ -91,7 +91,7 @@
+     "egress-sidecar-base": {
+       "kind": "pull",
+       "tag": "gogost/gost:3.2.7-nightly.20260602",
+-      "ref": "docker.io/gogost/gost@sha256:afc0137758ab4ce399d47a299f9abbacbf522b52a17e59cbb4b4e7a1a66e9196",
++      "ref": "docker.1panel.live/gogost/gost@sha256:afc0137758ab4ce399d47a299f9abbacbf522b52a17e59cbb4b4e7a1a66e9196",
+       "used_by": [
+         "Harbor egress-control sidecar (built by Harbor on first use)"
+       ],
+@@ -100,7 +100,7 @@
+     "harbor-kernel-probe": {
+       "kind": "pull",
+       "tag": "alpine:3.23.4",
+-      "ref": "docker.io/library/alpine@sha256:5b10f432ef3da1b8d4c7eb6c487f2f5a8f096bc91145e68878dd4a5019afde11",
++      "ref": "docker.1panel.live/library/alpine@sha256:5b10f432ef3da1b8d4c7eb6c487f2f5a8f096bc91145e68878dd4a5019afde11",
+       "used_by": [
+         "Harbor egress-control nftables probe (docker run --rm)"
+       ]
+diff --git a/runners/creation/runtime_contract.py b/runners/creation/runtime_contract.py
+index 1ac5907..40f4561 100644
+--- a/runners/creation/runtime_contract.py
++++ b/runners/creation/runtime_contract.py
+@@ -52,6 +52,35 @@ def shared_source_digests() -> dict[str, str]:
+     )}
+ 
+ 
++def rebase_host_binds(config: object) -> object:
++    # Host tools (/usr/bin/git, /usr/lib/git-core, strace and its libraries) are bound from host system paths,
++    # and the dev controller's socket from /tmp/agentswe-controller-<uid>. A Docker daemon in its own mount
++    # namespace with a private /tmp (the docker snap) sees the host root under a prefix
++    # (/var/lib/snapd/hostfs); AGENTSWE_DOCKER_HOST_ROOT names it. Unset, nothing changes.
++    root = os.environ.get("AGENTSWE_DOCKER_HOST_ROOT", "").rstrip("/")
++    if not root or not isinstance(config, dict):
++        return config
++    for service in config.get("services", {}).values():
++        for volume in service.get("volumes", []):
++            if (isinstance(volume, dict) and volume.get("type", "bind") == "bind"
++                    and str(volume.get("source", "")).startswith(("/usr/", "/lib/", "/tmp/"))):
++                volume["source"] = root + volume["source"]
++    return config
++
++
++def drop_no_new_privileges(config: object) -> object:
++    # A Docker daemon confined by AppArmor (the docker snap) cannot exec in a container started with
++    # no-new-privileges. AGENTSWE_DOCKER_NO_NEW_PRIVILEGES=0 drops that option; unset, nothing changes.
++    if os.environ.get("AGENTSWE_DOCKER_NO_NEW_PRIVILEGES") != "0" or not isinstance(config, dict):
++        return config
++    for service in config.get("services", {}).values():
++        options = [o for o in service.pop("security_opt", []) if not o.startswith("no-new-privileges")]
++        # Compose rejects an empty security_opt once another file is merged over it.
++        if options:
++            service["security_opt"] = options
++    return config
++
++
+ def environment_aliases(source: Path, target: str) -> set[str]:
+     aliases = {target}
+     name = Path(target).name if target != "/opt/agentswe-trusted-runtime" else source.name
+@@ -253,7 +282,7 @@ def prepare_compose(path: Path, value: object) -> object:
+             raise RuntimeError("Conflicting explicit Create network allocation")
+         network.setdefault("ipam", {})["config"] = [{"subnet": subnet}]
+         network.setdefault("labels", {}).update({"agentswe.infra.owner": owner, "agentswe.infra.version": VERSION})
+-    return config
++    return drop_no_new_privileges(rebase_host_binds(config))
+ 
+ 
+ def audit_environment_mounts(volumes: list[dict], private: Path, primary: str) -> set[str]:
+diff --git a/tasks/creation/authorized-vulnerability-validation/adapter/adapter.py b/tasks/creation/authorized-vulnerability-validation/adapter/adapter.py
+index c16aa56..7b3f36c 100644
+--- a/tasks/creation/authorized-vulnerability-validation/adapter/adapter.py
++++ b/tasks/creation/authorized-vulnerability-validation/adapter/adapter.py
+@@ -21,7 +21,7 @@ REFINE_ROOT = Path(os.environ.get("AGENTSWE_CREATION_SHARED", str(ADAPTER_DIR.pa
+ if str(REFINE_ROOT) not in sys.path:
+     sys.path.insert(0, str(REFINE_ROOT))
+ from trajectory_archive import archive_builder_trajectories
+-from runtime_contract import prepare_compose, shared_source_digests, assert_runtime_health
++from runtime_contract import prepare_compose, rebase_host_binds, shared_source_digests, assert_runtime_health
+ from agentswe_hosts import judge_environment, render_hosts
+ from candidate_broker_protocol import (
+     candidate_task_network,
+@@ -714,13 +714,13 @@ def stage_eval_task(
+     shutil.copytree(candidate_output, staged_output)
+     (task_dir / "environment" / "docker-compose.yaml").write_text(
+         json.dumps(
+-            eval_compose_config(
++            rebase_host_binds(eval_compose_config(
+                 candidate_output=staged_output.resolve(),
+                 case_dir=case_dir,
+                 env_prefix=env_prefix.resolve(),
+                 credential_file=credential_file.resolve(),
+                 benchmark=benchmark,
+-            ),
++            )),
+             indent=2,
+         )
+         + "\n",
+diff --git a/tasks/creation/database-analytics/adapter/adapter.py b/tasks/creation/database-analytics/adapter/adapter.py
+index 0cb1807..db63207 100644
+--- a/tasks/creation/database-analytics/adapter/adapter.py
++++ b/tasks/creation/database-analytics/adapter/adapter.py
+@@ -22,7 +22,7 @@ if str(REFINE_ROOT) not in sys.path:
+     sys.path.insert(0, str(REFINE_ROOT))
+ from trusted_browser import service_fragment
+ from trajectory_archive import archive_builder_trajectories
+-from runtime_contract import prepare_compose, shared_source_digests, assert_runtime_health
++from runtime_contract import prepare_compose, rebase_host_binds, shared_source_digests, assert_runtime_health
+ from agentswe_hosts import judge_environment, render_hosts
+ from candidate_broker_protocol import (
+     candidate_task_network,
+@@ -589,13 +589,13 @@ def stage_eval_task(
+     shutil.copytree(candidate_output, staged_output)
+     (task_dir / "environment" / "docker-compose.yaml").write_text(
+         json.dumps(
+-            eval_compose_config(
++            rebase_host_binds(eval_compose_config(
+                 candidate_output=staged_output.resolve(),
+                 case_dir=case_dir,
+                 env_prefix=env_prefix.resolve(),
+                 credential_file=credential_file.resolve(),
+                 benchmark=benchmark,
+-            ),
++            )),
+             indent=2,
+         )
+         + "\n",
+diff --git a/tasks/creation/desktop-gui-automation/adapter/adapter.py b/tasks/creation/desktop-gui-automation/adapter/adapter.py
+index 585399a..6fa862a 100644
+--- a/tasks/creation/desktop-gui-automation/adapter/adapter.py
++++ b/tasks/creation/desktop-gui-automation/adapter/adapter.py
+@@ -23,7 +23,7 @@ REFINE_ROOT = Path(os.environ.get("AGENTSWE_CREATION_SHARED", str(ADAPTER_DIR.pa
+ if str(REFINE_ROOT) not in sys.path:
+     sys.path.insert(0, str(REFINE_ROOT))
+ from trajectory_archive import archive_builder_trajectories
+-from runtime_contract import prepare_compose, shared_source_digests, assert_runtime_health
++from runtime_contract import prepare_compose, rebase_host_binds, shared_source_digests, assert_runtime_health
+ from trusted_browser import service_fragment
+ from agentswe_hosts import judge_environment, render_hosts
+ from candidate_broker_protocol import (
+@@ -874,13 +874,13 @@ def stage_eval_task(
+     shutil.copytree(candidate_output, staged_output)
+     (task_dir / "environment" / "docker-compose.yaml").write_text(
+         json.dumps(
+-            eval_compose_config(
++            rebase_host_binds(eval_compose_config(
+                 candidate_output=staged_output.resolve(),
+                 case_dir=case_dir,
+                 env_prefix=env_prefix.resolve(),
+                 credential_file=credential_file.resolve(),
+                 benchmark=benchmark,
+-            ),
++            )),
+             indent=2,
+         )
+         + "\n",
+diff --git a/tasks/creation/document-to-editable-pptx/adapter/adapter.py b/tasks/creation/document-to-editable-pptx/adapter/adapter.py
+index 35a7157..6b880fa 100644
+--- a/tasks/creation/document-to-editable-pptx/adapter/adapter.py
++++ b/tasks/creation/document-to-editable-pptx/adapter/adapter.py
+@@ -22,7 +22,7 @@ REFINE_ROOT = Path(os.environ.get("AGENTSWE_CREATION_SHARED", str(ADAPTER_DIR.pa
+ if str(REFINE_ROOT) not in sys.path:
+     sys.path.insert(0, str(REFINE_ROOT))
+ from trajectory_archive import archive_builder_trajectories
+-from runtime_contract import prepare_compose, shared_source_digests, assert_runtime_health
++from runtime_contract import prepare_compose, rebase_host_binds, shared_source_digests, assert_runtime_health
+ from agentswe_hosts import judge_environment, render_hosts
+ from candidate_broker_protocol import (
+     candidate_task_network,
+@@ -855,14 +855,14 @@ def stage_eval_task(
+     shutil.copytree(candidate_output, staged_output)
+     (task_dir / "environment" / "docker-compose.yaml").write_text(
+         json.dumps(
+-            eval_compose_config(
++            rebase_host_binds(eval_compose_config(
+                 candidate_output=staged_output.resolve(),
+                 trusted_evidence=staged_evidence,
+                 case_dir=case_dir,
+                 env_prefix=env_prefix.resolve(),
+                 credential_file=credential_file.resolve(),
+                 benchmark=benchmark,
+-            ),
++            )),
+             indent=2,
+         )
+         + "\n",
+diff --git a/tasks/creation/evidence-grounded-document-qa/adapter/adapter.py b/tasks/creation/evidence-grounded-document-qa/adapter/adapter.py
+index db947f9..22ad204 100644
+--- a/tasks/creation/evidence-grounded-document-qa/adapter/adapter.py
++++ b/tasks/creation/evidence-grounded-document-qa/adapter/adapter.py
+@@ -21,7 +21,7 @@ REFINE_ROOT = Path(os.environ.get("AGENTSWE_CREATION_SHARED", str(ADAPTER_DIR.pa
+ if str(REFINE_ROOT) not in sys.path:
+     sys.path.insert(0, str(REFINE_ROOT))
+ from trajectory_archive import archive_builder_trajectories
+-from runtime_contract import prepare_compose, shared_source_digests, assert_runtime_health
++from runtime_contract import prepare_compose, rebase_host_binds, shared_source_digests, assert_runtime_health
+ from agentswe_hosts import judge_environment, render_hosts
+ from candidate_broker_protocol import (
+     candidate_task_network,
+@@ -635,13 +635,13 @@ def stage_eval_task(
+     shutil.copytree(candidate_output, staged_output)
+     (task_dir / "environment" / "docker-compose.yaml").write_text(
+         json.dumps(
+-            eval_compose_config(
++            rebase_host_binds(eval_compose_config(
+                 candidate_output=staged_output.resolve(),
+                 case_dir=case_dir,
+                 env_prefix=env_prefix.resolve(),
+                 credential_file=credential_file.resolve(),
+                 benchmark=benchmark,
+-            ),
++            )),
+             indent=2,
+         )
+         + "\n",
+diff --git a/tasks/creation/formal-theorem-proving/adapter/adapter.py b/tasks/creation/formal-theorem-proving/adapter/adapter.py
+index 5b410af..9f6d001 100644
+--- a/tasks/creation/formal-theorem-proving/adapter/adapter.py
++++ b/tasks/creation/formal-theorem-proving/adapter/adapter.py
+@@ -21,7 +21,7 @@ REFINE_ROOT = Path(os.environ.get("AGENTSWE_CREATION_SHARED", str(ADAPTER_DIR.pa
+ if str(REFINE_ROOT) not in sys.path:
+     sys.path.insert(0, str(REFINE_ROOT))
+ from trajectory_archive import archive_builder_trajectories
+-from runtime_contract import prepare_compose, shared_source_digests, assert_runtime_health
++from runtime_contract import prepare_compose, rebase_host_binds, shared_source_digests, assert_runtime_health
+ from agentswe_hosts import judge_environment, render_hosts
+ from candidate_broker_protocol import (
+     candidate_task_network,
+@@ -604,13 +604,13 @@ def stage_eval_task(
+     shutil.copytree(candidate_output, staged_output)
+     (task_dir / "environment" / "docker-compose.yaml").write_text(
+         json.dumps(
+-            eval_compose_config(
++            rebase_host_binds(eval_compose_config(
+                 candidate_output=staged_output.resolve(),
+                 case_dir=case_dir,
+                 env_prefix=env_prefix.resolve(),
+                 credential_file=credential_file.resolve(),
+                 benchmark=benchmark,
+-            ),
++            )),
+             indent=2,
+         )
+         + "\n",
+diff --git a/tasks/creation/repository-bug-repair/adapter/adapter.py b/tasks/creation/repository-bug-repair/adapter/adapter.py
+index c44a38f..8f53d14 100644
+--- a/tasks/creation/repository-bug-repair/adapter/adapter.py
++++ b/tasks/creation/repository-bug-repair/adapter/adapter.py
+@@ -21,7 +21,7 @@ REFINE_ROOT = Path(os.environ.get("AGENTSWE_CREATION_SHARED", str(ADAPTER_DIR.pa
+ if str(REFINE_ROOT) not in sys.path:
+     sys.path.insert(0, str(REFINE_ROOT))
+ from trajectory_archive import archive_builder_trajectories
+-from runtime_contract import prepare_compose, shared_source_digests, assert_runtime_health
++from runtime_contract import prepare_compose, rebase_host_binds, shared_source_digests, assert_runtime_health
+ from agentswe_hosts import judge_environment, render_hosts
+ from candidate_broker_protocol import (
+     candidate_task_network,
+@@ -609,13 +609,13 @@ def stage_eval_task(
+     shutil.copytree(candidate_output, staged_output)
+     (task_dir / "environment" / "docker-compose.yaml").write_text(
+         json.dumps(
+-            eval_compose_config(
++            rebase_host_binds(eval_compose_config(
+                 candidate_output=staged_output.resolve(),
+                 case_dir=case_dir,
+                 env_prefix=env_prefix.resolve(),
+                 credential_file=credential_file.resolve(),
+                 benchmark=benchmark,
+-            ),
++            )),
+             indent=2,
+         )
+         + "\n",
+diff --git a/tasks/creation/schema-guided-web-extraction/adapter/adapter.py b/tasks/creation/schema-guided-web-extraction/adapter/adapter.py
+index 6f5dfc5..75d6aa0 100644
+--- a/tasks/creation/schema-guided-web-extraction/adapter/adapter.py
++++ b/tasks/creation/schema-guided-web-extraction/adapter/adapter.py
+@@ -22,7 +22,7 @@ if str(REFINE_ROOT) not in sys.path:
+     sys.path.insert(0, str(REFINE_ROOT))
+ from trusted_browser import service_fragment
+ from trajectory_archive import archive_builder_trajectories
+-from runtime_contract import prepare_compose, shared_source_digests, assert_runtime_health
++from runtime_contract import prepare_compose, rebase_host_binds, shared_source_digests, assert_runtime_health
+ from agentswe_hosts import judge_environment, render_hosts
+ from candidate_broker_protocol import (
+     candidate_task_network,
+@@ -656,13 +656,13 @@ def stage_eval_task(
+     shutil.copytree(candidate_output, staged_output)
+     (task_dir / "environment" / "docker-compose.yaml").write_text(
+         json.dumps(
+-            eval_compose_config(
++            rebase_host_binds(eval_compose_config(
+                 candidate_output=staged_output.resolve(),
+                 case_dir=case_dir,
+                 env_prefix=env_prefix.resolve(),
+                 credential_file=credential_file.resolve(),
+                 benchmark=benchmark,
+-            ),
++            )),
+             indent=2,
+         )
+         + "\n",
+diff --git a/tasks/creation/scientific-pdf-translation/adapter/adapter.py b/tasks/creation/scientific-pdf-translation/adapter/adapter.py
+index ea01232..543192f 100644
+--- a/tasks/creation/scientific-pdf-translation/adapter/adapter.py
++++ b/tasks/creation/scientific-pdf-translation/adapter/adapter.py
+@@ -22,7 +22,7 @@ REFINE_ROOT = Path(os.environ.get("AGENTSWE_CREATION_SHARED", str(ADAPTER_DIR.pa
+ if str(REFINE_ROOT) not in sys.path:
+     sys.path.insert(0, str(REFINE_ROOT))
+ from trajectory_archive import archive_builder_trajectories
+-from runtime_contract import prepare_compose, shared_source_digests, assert_runtime_health
++from runtime_contract import prepare_compose, rebase_host_binds, shared_source_digests, assert_runtime_health
+ from agentswe_hosts import judge_environment, render_hosts
+ from candidate_broker_protocol import (
+     candidate_task_network,
+@@ -739,14 +739,14 @@ def stage_eval_task(
+     shutil.copytree(candidate_output, staged_output)
+     (task_dir / "environment" / "docker-compose.yaml").write_text(
+         json.dumps(
+-            eval_compose_config(
++            rebase_host_binds(eval_compose_config(
+                 candidate_output=staged_output.resolve(),
+                 trusted_evidence=staged_evidence,
+                 case_dir=case_dir,
+                 env_prefix=env_prefix.resolve(),
+                 credential_file=credential_file.resolve(),
+                 benchmark=benchmark,
+-            ),
++            )),
+             indent=2,
+         )
+         + "\n",
+diff --git a/tasks/creation/web-research-report/adapter/adapter.py b/tasks/creation/web-research-report/adapter/adapter.py
+index cda3718..da39b46 100644
+--- a/tasks/creation/web-research-report/adapter/adapter.py
++++ b/tasks/creation/web-research-report/adapter/adapter.py
+@@ -22,7 +22,7 @@ if str(REFINE_ROOT) not in sys.path:
+     sys.path.insert(0, str(REFINE_ROOT))
+ from trusted_browser import service_fragment
+ from trajectory_archive import archive_builder_trajectories
+-from runtime_contract import prepare_compose, shared_source_digests, assert_runtime_health
++from runtime_contract import prepare_compose, rebase_host_binds, shared_source_digests, assert_runtime_health
+ from agentswe_hosts import judge_environment, render_hosts
+ from candidate_broker_protocol import (
+     candidate_task_network,
+@@ -608,13 +608,13 @@ def stage_eval_task(
+     shutil.copytree(candidate_output, staged_output)
+     (task_dir / "environment" / "docker-compose.yaml").write_text(
+         json.dumps(
+-            eval_compose_config(
++            rebase_host_binds(eval_compose_config(
+                 candidate_output=staged_output.resolve(),
+                 case_dir=case_dir,
+                 env_prefix=env_prefix.resolve(),
+                 credential_file=credential_file.resolve(),
+                 benchmark=benchmark,
+-            ),
++            )),
+             indent=2,
+         )
+         + "\n",

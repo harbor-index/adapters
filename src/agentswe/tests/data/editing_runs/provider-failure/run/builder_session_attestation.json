@@ -1,0 +1,42 @@
+{
+  "schema_version": "aider-builder-session-attestation-v1",
+  "builder_session_id": null,
+  "builder_model": "deepseek-flash",
+  "builder_reasoning_effort": "max",
+  "same_session": false,
+  "native_evidence": {
+    "schema_version": "agentswe-harbor-builder-evidence/v1",
+    "valid": false,
+    "errors": [
+      "no accepted submissions"
+    ],
+    "feedback_received": [],
+    "revision_observed": false,
+    "native_segments": [],
+    "native_segment_count": 1,
+    "native_completed_turns": 0,
+    "mechanism": "harbor_agent_session",
+    "native_thread_id": "49868662-34fd-41a2-b672-f5429ef2b3d0",
+    "source_files": [
+      {
+        "path": "/opt/agentswe-home/runs/editing/formal/codex_xhigh/aider/0905-edit-codex-xhigh-harbor-aider/harbor_builder_session.json",
+        "sha256": "cbc6b7d02299227bb368b5558711607a5508d69ee3d187a220475f6c5c53000f"
+      }
+    ]
+  },
+  "events": [],
+  "candidate_records": [],
+  "feedback_consumed_required": true,
+  "preflight_required": true,
+  "preflight_attempts": 0,
+  "builder_exit_code": 0,
+  "builder_timeout_seconds": 18000,
+  "builder_timed_out": false,
+  "max_dev_rounds_interrupt_accepted": false,
+  "accepted_rounds": 0,
+  "max_dev_rounds": 5,
+  "distinct_digests": true,
+  "public_dev_complete": false,
+  "dev_passed_is_automatic_freeze": false,
+  "freeze": null
+}
