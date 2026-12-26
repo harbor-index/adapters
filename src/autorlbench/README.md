@@ -236,7 +236,11 @@ The same rules apply to both sides:
   is a symlink, not a regular file or not UTF-8 text is the agent's doing and scores 0, like a missing one,
   with `strict_pass` and `tiered_score` 0 in `result.json`.
 - **Network.** With an installed agent, Harbor keeps the agent's model endpoint open during the agent
-  phase and the agent's shell can reach it. Give the agent a key that serves only the model under test.
+  phase and the agent's shell can reach it. Give the agent a key that serves only the model under test, and
+  an endpoint without hosted web search, because the reference answers are public on GitHub.
+  `disable_web_search=true` only removes the agent's own tool. The original's API relay,
+  `autorlbench/runtimes/api_relay.py`, rejects hosted tools and can stand in front of an endpoint that has
+  them.
 
 ## Installation / Prerequisites
 
