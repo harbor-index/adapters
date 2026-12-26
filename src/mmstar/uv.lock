@@ -1041,12 +1041,14 @@ parity = [
 
 [package.dev-dependencies]
 dev = [
+    { name = "harbor" },
     { name = "pytest" },
+    { name = "requests" },
 ]
 
 [package.metadata]
 requires-dist = [
-    { name = "harbor", marker = "extra == 'parity'", specifier = "==0.29.0" },
+    { name = "harbor", marker = "extra == 'parity'", specifier = ">=0.29.0" },
     { name = "huggingface-hub", specifier = ">=0.24.0,<2" },
     { name = "pillow", specifier = ">=10.0.0" },
     { name = "requests", marker = "extra == 'parity'", specifier = ">=2.31.0" },
@@ -1054,7 +1056,11 @@ requires-dist = [
 provides-extras = ["parity"]
 
 [package.metadata.requires-dev]
-dev = [{ name = "pytest", specifier = ">=8,<9" }]
+dev = [
+    { name = "harbor", specifier = ">=0.29.0" },
+    { name = "pytest", specifier = ">=8,<9" },
+    { name = "requests", specifier = ">=2.31.0" },
+]
 
 [[package]]
 name = "hf-xet"

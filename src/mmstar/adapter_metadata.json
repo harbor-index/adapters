@@ -28,7 +28,7 @@
         ],
         "parity_matching_agents": [],
         "parity_unmatching_agents": [],
-        "parity_costs": "pending",
+        "parity_costs": null,
         "notes": "Parity subset: 152 tasks, 10% per sub-capability (l2_category), seed 42. Parity with gpt-4o-mini-2024-07-18, 3 runs per side, is pending."
       }
     ]

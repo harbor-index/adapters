@@ -16,14 +16,17 @@ dependencies = [
 # Running the parity agent under Harbor. The agent sends upstream's request
 # (eval/vlmeval/api/gpt.py) with `requests`, as upstream does.
 parity = [
-    "harbor==0.29.0",
+    "harbor>=0.29.0",
     "requests>=2.31.0",
 ]
 
 [dependency-groups]
-# Offline tests (no API key, no Docker).
+# Offline tests (no API key, no Docker). test_prompt_fidelity imports the
+# parity agent, so harbor and requests are here too.
 dev = [
     "pytest>=8,<9",
+    "harbor>=0.29.0",
+    "requests>=2.31.0",
 ]
 
 [project.scripts]

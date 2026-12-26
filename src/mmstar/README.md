@@ -20,17 +20,9 @@ MMStar ([Chen et al., NeurIPS 2024](https://arxiv.org/abs/2403.20330)) was built
 - **Instruction:** upstream's prompt (`Question: {question}\n`), plus a line that says where the image is and where to save the answer.
 - **Separate verifier:** the verifier runs in a fresh container with no network. Only `/app/response.txt` is handed over. The answer is only in `tests/config.json`, so the agent never sees it.
 - **Grading:** `tests/evaluate.py` applies the `MMStar_eval` rule from `eval/vlmeval/evaluate/mmstar.py`: both strings are lowercased, stripped and newlines become spaces; the response is correct if its first character is the answer letter, or it starts with `(`, `option ` or `the answer is ` followed by the letter. Reward is 1 or 0. Details go to `/logs/verifier/details.json`.
-- **Oracle:** `solution/solve.sh` writes the answer letter. Result: 1,500 / 1,500 tasks get reward 1, with 0 exceptions (Harbor 0.29.0).
-- **Parity agent** (`src/mmstar/parity_agent.py`, `MMStarParityAgent`): upstream has no agent loop, so this agent sends the same single request as upstream's GPT wrapper (`OpenAIWrapper` in `eval/vlmeval/api/gpt.py`): the same prompt, the image saved as JPEG and then thumbnailed to 512 px and re-encoded (`encode_image_to_base64`), `detail: low`, no system prompt, `temperature=0`, `max_tokens=1024`, a 60 s timeout, and the same retry (up to 5 tries, then upstream's fail message, which scores 0). `tests/test_prompt_fidelity.py` checks these.
+- **Oracle:** `solution/solve.sh` writes the answer letter. Result: 1,500 / 1,500 tasks get reward 1, with 0 exceptions (Harbor 0.29.0; details in Notes & Caveats).
+- **Parity agent** (`src/mmstar/parity_agent.py`, `MMStarParityAgent`): upstream has no agent loop, so this agent sends the same single request as upstream's GPT wrapper (`OpenAIWrapper` in `eval/vlmeval/api/gpt.py`): the same prompt, the image saved as JPEG and then thumbnailed to 512 px and re-encoded (`encode_image_to_base64`), `detail: low`, no system prompt, `temperature=0`, `max_tokens=1024`, a 60 s timeout, and the same retry (up to 5 tries). `tests/test_prompt_fidelity.py` checks these. One deliberate difference: when every try fails at the API level (HTTP error, timeout, no connection), upstream scores its fail message as a wrong answer, but the parity agent raises `ApiError` (`ApiRateLimitError` for HTTP 429). Harbor then shows the trial as an error, leaves it out of the mean, and `harbor jobs resume` reruns it. Five empty answers still score 0, as upstream.
 - **Parity split:** `--split parity` writes 152 tasks: 10% per sub-capability (`l2_category`), seed 42.
-
-## Oracle
-
-| Agent | Tasks | Mean reward | Exceptions |
-|-------|-------|-------------|------------|
-| oracle | 1,500 | 1.000 (1,500 / 1,500) | 0 |
-
-Harbor 0.29.0, Docker on Linux (2 CPUs, 16 concurrent trials, about 2 hours). During the run, 104 trials failed before the agent started because Docker ran out of network address pools (`all predefined address pools have been fully subnetted`) after an interrupted earlier run left networks behind. These trials were removed and rerun with `harbor jobs resume -f RuntimeError`, and all passed. A `nop` agent (no response file) gets reward 0 on all 10 tasks checked.
 
 ## Generated Task Structure
 
@@ -83,6 +75,9 @@ uv run mmstar --task-ids 0 17 mmstar-0042 --output-dir /tmp/some           # ups
 
 Flags: `--output-dir`, `--limit`, `--overwrite`, `--task-ids`, `--split {full,parity}`, `--tsv` (use a local copy of `MMStar.tsv` instead of downloading it).
 
+- `--limit N` (N ≥ 1) takes the first N selected tasks, so a rerun without `--overwrite` covers the same N tasks and writes nothing new.
+- `--task-ids` accepts upstream indices (`17`), Harbor names (`mmstar-0017`) and full task names (`mmstar/mmstar__mmstar-0017`). An id that is not in MMStar (or not in the parity split, with `--split parity`) is an error.
+
 ## Comparison with Original Benchmark (Parity)
 
 **Pending.** Parity will run on the 152-task parity subset with gpt-4o-mini-2024-07-18, 3 runs per side, reported as mean ± sample SEM. Results will be added here and in `parity_experiment.json`.
@@ -112,26 +107,39 @@ cd ../.. && OPENAI_API_KEY=... uv run --project src/mmstar --extra parity harbor
 
 ## Notes & Caveats
 
+- **Oracle run:** Harbor 0.29.0, Docker on Linux (2 CPUs, 16 concurrent trials, about 2 hours): 1,500 / 1,500 tasks get reward 1, with 0 exceptions. During the run, 104 trials failed before the agent started because Docker ran out of network address pools (`all predefined address pools have been fully subnetted`) after an interrupted earlier run left networks behind. These trials were removed and rerun with `harbor jobs resume -f RuntimeError`, and all passed. A `nop` agent (no response file) gets reward 0 on all 10 tasks checked.
 - **Upstream GPT path does not run as-is:** `eval/vlmeval/config.py` registers only local models, so the GPT wrapper cannot be selected from `eval/run.py`, and `infer_data_api` calls `generate(image_path=..., prompt=..., dataset=...)`, which only `GPT4V.generate` accepts, and that method asserts `model == 'gpt-4-vision-preview'`. The [parity fork](https://github.com/smsnobin77/MMStar/tree/harbor-parity) registers `GPT4V` with `gpt-4o-mini-2024-07-18` and removes that assert, with no other change to the request (both marked `harbor-parity`).
-- **First-character scoring:** upstream's rule only checks the start of the response. A response such as `The correct option is B` scores 0 under upstream and here. The instruction asks agents to start the file with the letter, so this mainly matters for agents that ignore it.
+- **First-character scoring:** upstream's rule only checks the start of the response, so it can be wrong both ways, here as in upstream:
+  - A right answer can score 0: `The correct option is B` scores 0 when the answer is B.
+  - A wrong answer can score 1: `Based on the image, the answer is D.` scores 1 when the answer is B, because it starts with `b`. Starting every response this way, with a wrong letter, gives 447 / 1,500 (29.8%), and 51 / 152 (33.6%) on the parity subset.
+  - The instruction asks agents to start the file with the letter. The parity prompt is upstream's and does not, so the parity results report how many responses start with an answer form (`B`, `(B)`, `option B`, `the answer is B`).
+- **MathVista hint:** 342 of the 1,500 questions (35 of the 152 parity tasks) come from MathVista and include upstream's hint "provide the correct option letter, e.g., A, B, C, D, at the end". A model that follows it and ends with the letter scores 0 on both sides, because only the start is scored. For agents, the instruction's "start the file with the letter" overrides the hint.
+- **Known source data issues (kept as in upstream):** the adapter copies upstream's text and images exactly, and the oracle cannot reveal these, because it writes the stored letter:
+  - 6 questions refer to more than one image (`<image 2>` or later), but each task has only the first image: 1257, 1305, 1332, 1352, 1361, 1395 (none in the parity subset). In 1257, 1352, 1361 and 1395 the options themselves are images.
+  - 176 questions (23 in the parity subset) have at least one option that reads `nan`. In 2 of them the correct option reads `nan`: 0268, 0273.
+  - 2 questions have the correct option's text repeated under another letter, and only one letter scores: 1025 (A and C), 1236 (C and D). 4 more have repeated wrong options: 1039, 1435, 1469, 1484 (1484's options A and B read `{}`).
+- **API failures:** a trial whose API calls all fail raises `ApiError` instead of scoring 0 (see Parity agent). Rerun these with `harbor jobs resume` until none are left. The original side's `score.py` counts the same failures as `api_failures`; relaunch until it is 0 for every run.
 - **No upstream code is copied:** the MMStar repository and dataset card have no license. The scoring rule and prompt are re-implemented (a few lines each) and checked by the tests, and the data is downloaded from Hugging Face at build time.
 - **Missing response:** if `/app/response.txt` does not exist, the reward is 0.
 - **Network:** the agent phase keeps network access, because CLI agents call their model API. MMStar is public with its answers, so an agent could search the web for them; the parity agent does not. Users who need to rule this out can limit the agent's network to their model API host.
 - **Dataset size:** about 120 MB for all 1,500 tasks.
+- **Base image:** the task Dockerfile pins `python:3.12-slim` to a digest, so every run uses the same image.
 
 ## Installation / Prerequisites
 
 - Docker and [uv](https://docs.astral.sh/uv/).
-- Harbor 0.29.0 (`uv tool install harbor==0.29.0`, or `uv sync --extra parity` in `src/mmstar`).
+- Harbor 0.29.0 or newer (`uv tool install harbor`, or `uv sync --extra parity` in `src/mmstar`). `uv.lock` pins 0.29.0, the version used for the oracle run.
+- Original side (parity fork): Python 3.11, because `torch==2.1.2` has no Python 3.12 wheel, and `tiktoken>=0.7.0`. The GPT wrapper calls `tiktoken.encoding_for_model("gpt-4o-mini-2024-07-18")`, which older versions do not know; the error is raised inside the retry loop, so every answer would become the fail message.
 - Hugging Face access to `Lin-Chen/MMStar` (public, no login needed).
 - For parity or agent runs: `OPENAI_API_KEY` (and optionally `OPENAI_BASE_URL`).
 
 ## Troubleshooting
 
-- **Parity tasks score 0:** check `agent/response.json` in the trial folder. A non-empty `error` means the API call failed (for example a missing key or rate limit). Lower `n_concurrent_trials` if you see rate limits.
+- **Parity trials end with `ApiError` or `ApiRateLimitError`:** every try failed. `agent/response.json` in the trial folder has the HTTP status and message in `error`. Lower `n_concurrent_trials` for rate limits, then rerun the failed trials with `harbor jobs resume`.
+- **Parity agent fails at once with `OPENAI_API_KEY is not set`:** export the key where Harbor runs (the agent calls the API from the host).
 - **Every trial fails before grading with `cannot change network policy after start`:** the verifier uses `network_mode = "no-network"`, which Harbor enforces with nftables rules. This needs `CONFIG_NFT_FIB_INET` in the Docker host kernel. Update Docker Desktop or use a Linux host.
 - **Docker Hub rate limit (429) at the start of a large run:** pull the images once before running with high concurrency.
-- **Tests:** `uv run --extra parity --group dev pytest`.
+- **Tests:** `uv run pytest` (offline; no API key or Docker needed).
 
 ## Citation
 
