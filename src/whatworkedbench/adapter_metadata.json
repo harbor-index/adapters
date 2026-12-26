@@ -1,0 +1,40 @@
+[
+  {
+    "adapter_name": "whatworkedbench",
+    "adapter_builders": [
+      "Picrew (97456314+Picrew@users.noreply.github.com)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "full",
+        "size": 36,
+        "harness": "agent",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "All 36 code-visible conditions at one budget each. The B=4 runs and opaque-view ablation are excluded to keep one protocol per condition."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "full",
+        "adapted_benchmark_size": 36,
+        "parity_benchmark_size": 3,
+        "parity_sampling_rate": 0.08333333333333333,
+        "registry_benchmark_size": 0,
+        "added_agents": [
+          "whatworkedbench-four-tools@0.1.5"
+        ],
+        "parity_matching_agents": [
+          "None"
+        ],
+        "parity_unmatching_agents": [
+          "whatworkedbench-four-tools@0.1.5+deepseek-v4-1-flash-261214"
+        ],
+        "parity_costs": "$1.74",
+        "notes": "Docker Compose with an isolated measurement service and host-side model calls. Oracle verified. On the three-task subset the effect_recovery ranges do not overlap across three paired rounds. The five sanity tasks are disjoint. Cost estimates use 4,885,341 input and 226,497 output tokens across the 18 scored episodes at DeepSeek peak uncached rates ($0.30 and $1.20 per million). Actual 2077AI billing may differ. Dataset and parity archive publication pending."
+      }
+    ]
+  }
+]

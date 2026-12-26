@@ -1,0 +1,31 @@
+version = "1.0"
+
+[task]
+name = "whatworkedbench/@NAME@"
+authors = [{name="Jingjie Ning"}, {name="Xueqi Li"}, {name="Yibo Kong"}, {name="Dongting Li"}]
+
+[metadata]
+instance = "@INSTANCE@"
+measurement_budget = @BUDGET@
+difficulty = "hard"
+category = "experimental-design"
+tags = ["machine-learning", "experimental-design", "attribution"]
+
+[environment]
+cpus = 2
+memory_mb = 2048
+build_timeout_sec = 900.0
+
+# Start the measurement clock at readiness, before agent setup and deliberation.
+[environment.healthcheck]
+command = "/usr/local/bin/wwb status >/dev/null"
+interval_sec = 1.0
+retries = 5
+
+[agent]
+user = "scientist"
+timeout_sec = 1800.0
+
+[verifier]
+user = "root"
+timeout_sec = 120.0

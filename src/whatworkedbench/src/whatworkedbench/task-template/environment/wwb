@@ -1,0 +1,78 @@
+#!/usr/local/bin/python -I
+"""Terminal transport for status, measurement, calculation and submission."""
+
+import argparse
+import json
+import subprocess
+import sys
+from pathlib import Path
+from urllib.error import HTTPError
+from urllib.request import ProxyHandler, build_opener
+
+
+def request(action, payload=None):
+    try:
+        with build_opener(ProxyHandler({})).open(
+            f"http://measurements:8080/{action}",
+            json.dumps(payload).encode(),
+            timeout=10,
+        ) as response:
+            return json.load(response)
+    except HTTPError as exc:
+        raise SystemExit(exc.read().decode()) from exc
+
+
+def unique(pairs):
+    result = dict(pairs)
+    if len(result) != len(pairs):
+        raise ValueError("Duplicate prediction key")
+    return result
+
+
+def observations(receipt):
+    return [{"mask": m, "utility": v} for m, v in receipt["observations"].items()]
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(dest="action", required=True)
+    commands.add_parser("status")
+    commands.add_parser("observe_many").add_argument("masks", nargs="+")
+    commands.add_parser("calculate_python").add_argument("script")
+    commands.add_parser("submit_diagnosis").add_argument("answer")
+    args = parser.parse_args()
+    if args.action == "status":
+        print(json.dumps(request("status")))
+    elif args.action == "observe_many":
+        print(json.dumps(request("observe", args.masks)))
+    elif args.action == "calculate_python":
+        receipt = request("calculate")
+        print(json.dumps(receipt), flush=True)
+        code = """
+import json, resource, runpy, sys
+resource.setrlimit(resource.RLIMIT_CPU, (30, 30))
+resource.setrlimit(resource.RLIMIT_AS, (2000000000, 2000000000))
+resource.setrlimit(resource.RLIMIT_FSIZE, (2000000, 2000000))
+runpy.run_path(sys.argv[1], init_globals={"observations": json.load(sys.stdin)}, run_name="__main__")
+"""
+        subprocess.run(
+            [sys.executable, "-I", "-c", code, args.script],
+            check=True,
+            input=json.dumps(observations(receipt)),
+            text=True,
+            timeout=min(45, receipt["remaining"]),
+        )
+    else:
+        if args.answer in {"ridge_main", "ridge_pair"}:
+            payload = {"estimator": args.answer}
+        else:
+            payload = {
+                "predictions_json": json.loads(
+                    Path(args.answer).read_text(), object_pairs_hook=unique
+                )
+            }
+        print(json.dumps(request("submit", payload)))
+
+
+if __name__ == "__main__":
+    main()
