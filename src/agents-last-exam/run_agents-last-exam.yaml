@@ -1,5 +1,5 @@
-# Run from the adapters repository root. Use the same image when generating tasks.
-# Use a prepared, disposable Windows VM. Restrict CUA access to trusted runners.
+# Run from the directory containing datasets/. Export with the provider image ID.
+# Each trial uses two disposable Windows VMs in sequence. Keep CUA private.
 jobs_dir: jobs
 n_concurrent_trials: 1
 retry:
@@ -20,7 +20,7 @@ environment:
     cua: {port: 5000, ready_timeout_sec: 900}
     guest_python: python.exe
 agents:
-  - name: oracle  # export with --oracle-dir, or replace oracle with nop
+  - name: oracle  # public PCB builder; use nop for the negative control
   # To use the actual Windows CLI, replace the line above with:
   # - import_path: agents_last_exam.runtime.agents:WindowsAgent
   #   kwargs:

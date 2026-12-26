@@ -1,46 +1,27 @@
-# Agents' Last Exam: Windows KiCad tasks and the ALE 2.0 VM runtime
+# Agents' Last Exam: Windows KiCad tasks
 
 ## Overview
 
-This adapter converts two [ALE v1.1](https://github.com/rdi-berkeley/agents-last-exam/tree/2e91edd3cd26baa35a38127c90c8e5241dfbe62f) tasks. Start with PCB layout: it needs only public files. Navswitch also needs approved verifier references. The converter and Windows runtime ship together. [Plugins](#write-the-task-once-change-the-experiment-with-plugins) let you change execution policy without rewriting the benchmark. No gated answers, credentials, cloud accounts or VM images are included.
+Convert the public PCB layout task from [Agents' Last Exam v1.1](https://github.com/rdi-berkeley/agents-last-exam/tree/2e91edd3cd26baa35a38127c90c8e5241dfbe62f) to Harbor. The task asks an agent to design a board from a schematic. Harbor collects the submission, stops the agent VM and runs the original ALE evaluator on a **fresh Windows VM**.
+
+This is a work in progress, not a registry release. Conversion needs no credentials. Running a trial requires a prepared Windows image and a VM provider. A second, private task (Navswitch) requires authorized reference files. No model parity is claimed.
 
 ## What is Agents' Last Exam?
 
-[Agents' Last Exam](https://agents-last-exam.org/) evaluates agents on professional work in real applications. These two tasks use KiCad on a Windows desktop. One asks for a routed circuit board; the other asks for a repaired project and fabrication outputs.
+[ALE](https://agents-last-exam.org/) evaluates agents doing professional work in real applications. The two KiCad tasks cover PCB layout and repairing a project for fabrication. Both use the upstream base variant.
 
 ## Adapter Features
 
-- Fetch a fixed set of files from the pinned ALE code and [public data](https://huggingface.co/datasets/agents-last-exam/agents-last-exam-data) revisions. Check SHA-256 before importing any task code.
-- Render the instruction using upstream `load()`. For example, the runtime Navswitch prompt includes a library-qualified footprint constraint missing from the shorter task card.
-- Run upstream `evaluate()` on the guest through a small file and command session. Use the same evaluator and KiCad DRC logic, not a reimplementation of the score. Preserve fractional rewards.
-- Upload only inputs, launcher and preflight to the workdir. Harbor stages verifier files after the agent phase.
+- Fetch only the public files pinned in [sources.json](src/agents_last_exam/sources.json). Verify every SHA-256 before importing task code. Render the prompt with ALE's `load()`, not a shortened task card.
+- Run unmodified ALE `evaluate()` on a second desktop. Only the verifier receives `tests/`. Harbor restores the declared output to its original path. Collection failure prevents grading; an empty submission is still gradable.
+- Keep valid fractional scores and zeros. Write `verifier/scorer.json` to distinguish a scorer error from a scored submission. A missing tool or broken scorer protocol leaves **no reward**.
+- Build an independent Oracle board from the public schematic using KiCad 10. Alternatively, replay a locally supplied solution. Neither path uses gated answers.
 
-The wheel includes a [composable agent lifecycle](#write-the-task-once-change-the-experiment-with-plugins) in `agents_last_exam.runtime`:
+### Optional Windows agent and plugins
 
-- `WindowsVmEnvironment` acquires one machine per trial, waits for the guest CUA service, uploads inputs and executes Windows commands. A `VmProvider` supplies and releases the machine.
-- `WindowsAgent` can launch a preinstalled Codex or Claude Code CLI in that guest. It records the CLI exit status and retrieves the session for Harbor's trajectory converter. Oracle and Nop need neither a model nor this agent.
-- The collector packs directories in the VM, transfers ranges, retries interrupted reads and checks SHA-256 before extraction. Inspect `collection.json` for skipped files and failed downloads: a successful process exit alone is not a completeness check.
+The [WindowsAgent](src/agents_last_exam/runtime/agents/windows.py) launches a preinstalled Codex or Claude Code CLI. In a local job config, replace the Oracle block with the commented model example. Use an HTTPS Responses endpoint for `codex` or Messages endpoint for `claude-code`. Supply `ALE_AGENT_API_KEY` through the runner environment. Harbor's `-m` overrides `kwargs.model.name`. Match the [guest CLI and MCP paths](src/agents_last_exam/runtime/agents/image.py) to the image.
 
-### Write the task once. Change the experiment with plugins.
-
-**Same schematic. Same KiCad grader. Different execution policies.** Register one Harbor job plugin and select the extensions you want to run. A team can supply its own model gateway, resource monitor or artifact archive as a Python module or file on the runner. It does not have to patch Harbor, fork this adapter or rebuild the task image to load a new hook.
-
-| [Hook](src/agents_last_exam/runtime/plugins/base.py) | When it runs | Example use |
-| --- | --- | --- |
-| `on_agent_setup` | Before the harness configuration is written | Select a gateway or stage a file in the guest. |
-| `on_agent_start` | Immediately before the CLI starts | Start monitoring or set environment variables. |
-| `on_agent_stop` | After the CLI, before grading | Stop monitoring or undo agent-only network settings. |
-| `on_trial_end` | When Harbor emits the trial-end event | Inspect the result and collected artifacts, even for Oracle or Nop. |
-
-The first three hooks belong to [WindowsAgent](src/agents_last_exam/runtime/agents/windows.py). Plugins start in list order and stop in reverse order:
-
-```text
-start A → start B → run agent → stop B → stop A → grade → trial-end B → trial-end A
-```
-
-If B fails during startup, both B and A get a cleanup attempt. The same reverse-order cleanup runs on agent timeout. This is not a guarantee that an external action (e.g. restoring a firewall rule) succeeds. Check plugin logs. One plugin instance can serve concurrent trials, so keep per-trial state on the session or in the trial directory.
-
-**Try the [BoardReceipt example](examples/board_receipt.py).** From the adapters repository root, use the job configuration described below. This example is a standalone file outside the package. It writes `board-receipt.json` next to `result.json` after collection, without changing the score. A missing board produces a null digest.
+Register one [job plugin](src/agents_last_exam/runtime/plugins/base.py) with a list of trusted extensions. Setup and start run in order, stop in reverse order, including partial startup failures. Those hooks apply to WindowsAgent; trial-end also runs for Nop and Oracle. File plugins may use relative imports. From the repository root, with the job prepared below:
 
 ```bash
 harbor run -c job.local.yaml -y \
@@ -48,140 +29,110 @@ harbor run -c job.local.yaml -y \
   --plugin-kwarg 'plugins=[{"plugin":"./src/agents-last-exam/examples/board_receipt.py:BoardReceipt"}]'
 ```
 
-Use `package.module:Class` or `./file.py:Class` for your own subclass of `agents_last_exam.runtime.plugins.Plugin`. Each entry accepts `enabled` and `plugin_params`. Only load trusted plugins: they execute on the runner and can access the VM and model configuration. The bundled plugin is [egress](src/agents_last_exam/runtime/plugins/egress.py); monitoring, gateway routing and archiving are extension examples, not bundled services.
+The [receipt example](examples/board_receipt.py) records the returned board's hash without changing the score. The optional `egress` plugin provides **best-effort logging**, not isolation. It sets process-local proxy variables for clients that honor them. It does not change the Windows firewall or system proxy. It accepts HTTPS CONNECT to public destinations on port 443, logs the host and decision, and does not inspect tunnel payloads. The [default policy](src/agents_last_exam/runtime/plugins/egress.default.yaml) covers only the two model API domains and their subdomains. To use a different endpoint, pass `{"plugin":"egress","plugin_params":{"policy":"policy.yaml"}}`. Enforce any required isolation outside the guest.
 
 ## Generated Task Structure
 
 ```text
 ale-engineering-pcb-layout-kicad-1/
-  task.toml                  # Windows workdir, timeout, source revisions, output artifact
-  instruction.md
-  environment/               # input/, software/, preflight.py
-  tests/                     # test.bat, verify.py, case.json, upstream tasks/
-  solution/                  # optional, only with --oracle-dir
+  task.toml                  # Windows, separate verifier, output artifact
+  instruction.md             # upstream runtime prompt
+  environment/               # input/, software/, preflight.py, CLI replay Dockerfile
+  solution/                  # solve.bat and independent builder or supplied output/
+  tests/                     # test.bat, verify.py, provenance.py, case.json, tasks/
 ```
 
 ## Run Evaluation / Harness
 
-Run these commands from `src/agents-last-exam/`. Generate one task (next section), then install the plugin and Harbor **in the same environment**. Keep the runtime separate from the converter's uv environment.
+**Registry:** not yet published. There is no working registry name or dataset tag. Use the local path below until publication.
+
+From the adapters repository root, create the task as described in the next section, then:
 
 ```bash
-python3.12 -m venv /tmp/ale-harbor-env
-source /tmp/ale-harbor-env/bin/activate
-python -m pip install 'harbor==0.27.0' .
-cp run_agents-last-exam.yaml ../../job.local.yaml
+cd src/agents-last-exam
+UV_PROJECT_ENVIRONMENT=../../tmp/ale-runtime uv sync --locked --extra runtime --python 3.12
+source ../../tmp/ale-runtime/bin/activate
 cd ../..
-# Configure the provider and the requested agent before running.
+cp src/agents-last-exam/run_agents-last-exam.yaml job.local.yaml
+# Edit the local copy: provider, region, zone, subnet, security groups.
 harbor run -c job.local.yaml --dry-run -y
+```
+
+The dry run checks job configuration only. The following command **provisions billable VMs**. Use a fresh one for each phase, not a static machine shared between phases.
+
+```bash
 harbor run -c job.local.yaml -y
 ```
 
-The first command checks configuration, not guest readiness. The second creates a billable machine. Use `nop` for the empty-output control. For `oracle`, first supply a known-good submission using `--oracle-dir`. The verifier writes `C:/logs/verifier/reward.txt` and Harbor retrieves `artifacts/output/`.
-
-**Choosing a VM.** The example uses a private subnet with existing NAT. Set region, zone, subnet and security groups in `environment.kwargs.provider_params`. The image must be large enough for the installed tools; adjust `storage_mb` in the local task config to match the image's minimum disk size.
-
-| Provider | Operator supplies |
-| --- | --- |
-| `volcengine` | A configured `ve` CLI, an `image-…` ID and network type `nat` or `eip`. |
-| `tencent` | `tencentcloud-sdk-python-cvm` installed in the runner environment, SDK credentials, an `img-…` ID, `network.vpc_id` and type `nat` or `public_ip`. |
-| `my_module:Provider` or `/path/provider.py:Provider` | An implementation of [VmProvider](src/agents_last_exam/runtime/cloud/base.py). Replace `provider_params` with its constructor arguments. It can resolve an ALE snapshot itself. |
-
-**Model trials.** Replace Oracle with the commented `WindowsAgent` entry. Use a Responses endpoint for `codex` or a Messages endpoint for `claude-code`. Supply the API key through the referenced environment variable, never in YAML. Match the [guest paths](src/agents_last_exam/runtime/agents/image.py) and the selected CLI installation. The host reaches the guest at `cua.port`; the in-guest MCP bridge expects localhost port 5000.
-
-To limit outbound traffic during the model phase, copy the [policy](src/agents_last_exam/runtime/plugins/egress.default.yaml), review its domains and include the model endpoint. With Harbor 0.27, register plugins on the command line rather than under a top-level YAML key:
-
-```bash
-harbor run -c job.local.yaml -y \
-  --plugin agents_last_exam.runtime.plugins:Plugins \
-  --plugin-kwarg 'plugins=[{"plugin":"egress","plugin_params":{"policy":"policy.yaml"}}]'
-```
-
-The guest firewall policy is not a substitute for network isolation. It does not cover Oracle, Nop or verification. Use disposable, isolated VMs; never expose the unauthenticated CUA service publicly. Store provider configuration outside the source tree.
+The example selects Oracle. For the negative control change its name to `nop` in a separate copy. Check `result.json`, `verifier/reward.txt`, `verifier/scorer.json`, `artifacts/manifest.json`, `collection.json` and provider-side deletion for **both** instances. Do not publish job secrets or unredacted guest logs.
 
 ## Usage: Create Task Directories
 
-From `src/agents-last-exam/`, set `WINDOWS_IMAGE` to a prepared VM image ID. Omit the image flag to use the upstream label with your own provider:
+From the repository root:
 
 ```bash
-uv sync --locked
-uv run agents-last-exam --output-dir ../../datasets/agents-last-exam --image "$WINDOWS_IMAGE"
+cd src/agents-last-exam
+uv run --locked agents-last-exam --output-dir ../../datasets/agents-last-exam
+cd ../..
 ```
 
-| ALE task ID | Selection | Verifier inputs |
-| --- | --- | --- |
-| `engineering/pcb_layout_kicad_1` | Default | Public schematic, KiCad CLI on the guest |
-| `engineering/kicad_navswitch_library_integration_release_002` | Added when passing `--reference-dir` | Approved local `gold_project/` and `expected_outputs/` |
+This exports `engineering/pcb_layout_kicad_1` with ALE's snapshot label `cpu-free`. For a built-in provider, add `--image "$WINDOWS_IMAGE"` to the conversion command and use the appropriate provider image ID. Add `--overwrite` to regenerate an existing export. Use `--task-ids` to specify an ordered selection and `--limit N` to cap it.
 
-Use `--task-ids` with one or more IDs to restrict selection, `--limit N` to take the first N, and `--overwrite` to regenerate matching tasks. For providers that take an image ID use `--image IMAGE_ID`; by default `docker_image` carries the ALE snapshot label `cpu-free`.
+**Oracle.** By default the [PCB builder](src/agents_last_exam/task-template/solution/build_mini_encabulator.py) runs under KiCad's Python on the agent VM. It checks the board against the schematic before submission. To replay an existing independent solution instead, provide `--oracle-dir DIR` containing `DIR/<task-id>/base/output/` for each selected task. Solutions are staged in `solution/`, not in the agent workdir.
+
+**Navswitch (private only).** With approval for the [reference revision](https://huggingface.co/datasets/agents-last-exam/agents-last-exam-reference/tree/e6a990308d79da249d596871c2cc9a40396e4e22), from `src/agents-last-exam/`:
 
 ```bash
-# Optional Navswitch export for authorized operators. Keep this destination private.
-uv run agents-last-exam --output-dir /path/to/private-tasks \
+uv run --locked agents-last-exam --output-dir /path/to/private-tasks \
   --task-ids engineering/kicad_navswitch_library_integration_release_002 \
   --reference-dir /path/to/kicad_navswitch_library_integration_release_002/base/reference
 ```
 
-Use the [ALE v1.1 reference revision](https://huggingface.co/datasets/agents-last-exam/agents-last-exam-reference/tree/e6a990308d79da249d596871c2cc9a40396e4e22) only with approval. This option copies locally supplied reference files into **tests/reference/**. Do not publish that export, mount it in the solver, or give an agent access to the host task tree.
+The 36 files under `gold_project/` and `expected_outputs/` are checked against published Git blob IDs or LFS SHA-256 values, both before conversion and in the verifier. The converter never fetches gated files. Passing a reference directory without explicit task IDs selects both tasks. Keep this export private; do not upload it to the registry. Navswitch has no bundled Oracle: use an authorized independent solution for Oracle runs.
 
-To replay independent known-good submissions, pass `--oracle-dir DIR` where each solution lives under `DIR/<ALE task ID>/base/output/`. The generated Oracle copies those files into the same output directory the agent uses. No solution is synthesized or taken from verifier references.
-
-**Reproducing the PCB oracle.** The independent generator uses the public schematic and standard KiCad libraries. Run it with KiCad 10's Python bindings, matching CLI on PATH, installed footprints and initialized global footprint table. Set `--footprints` if necessary. This is a reference replay, not a model submission.
-
-```bash
-DATASET=../../datasets/agents-last-exam
-TASK=$DATASET/ale-engineering-pcb-layout-kicad-1
-/usr/bin/python3 scripts/build_mini_encabulator.py \
-  --schematic "$TASK/environment/input/mini_encabulator.kicad_sch" \
-  --output-dir ./oracle/engineering/pcb_layout_kicad_1/base/output
-uv run agents-last-exam --output-dir "$DATASET" --overwrite \
-  --image "$WINDOWS_IMAGE" --oracle-dir ./oracle
-```
-
-**Optional offline bundle.** On Linux x86-64 with Python 3.12, download the locked wheels once. The builder checks their hashes, adds the locally built adapter wheel, and writes an installable ZIP. It rejects gated tasks. Keep bundles with non-public configuration or solutions private.
-
-```bash
-python3.12 -m pip download --only-binary=:all: --no-deps --require-hashes \
-  -r harbor-runtime.lock -d /tmp/ale-wheels
-python3.12 scripts/build_bundle.py --task "$TASK" \
-  --wheelhouse /tmp/ale-wheels --output /tmp/ale-pcb.zip
-```
-
-The ZIP includes `tasks/`, `plugin/agents_last_exam/runtime/`, `wheels/`, `harbor-runtime.lock`, `VERSION.json` and `job.example.yaml`. See the enclosed offline instructions. Cloud tools and the actual Windows desktop remain external.
+**Offline use.** See [OFFLINE.md](OFFLINE.md) for the locked Linux runner and public task bundle.
 
 ## Comparison with Original Benchmark (Parity)
 
-Native Windows checks on the public PCB task: **Oracle 1.0; Nop 0.0**. Both used Harbor 0.27.0 and the bundled VM environment. The board returned from Windows matched the submitted file byte for byte. See [validation details](validation.md). These controls are not matched agent/model parity runs. No registry release or parity result is claimed.
+No matched runs have been performed. Oracle, Nop and simulated transports are controls, not model scores. See the [validation record](validation.md).
 
-| Agent | Model | Metric | Runs | Dataset Size | Original (mean ± SEM) | Harbor (mean ± SEM) |
+| Agent | Model | Metric | Runs per side | Dataset Size | Original (mean ± SEM) | Harbor (mean ± SEM) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Pending | Pending | Mean ALE score | 0 | 2 tasks | Not run | Not run |
+| Pending | Pending | Mean ALE score | 0 | Not selected | Not run | Not run |
 
-To check conversion from this directory:
+After agreement on tasks, agent, model and run count, prepare matching configs using the [upstream guide](https://github.com/rdi-berkeley/agents-last-exam/blob/2e91edd3cd26baa35a38127c90c8e5241dfbe62f/docs/quickstart.md) and the local harness above. These are entry points, not a completed experiment:
 
 ```bash
-uv run python -m unittest discover -s tests -v
-# In the Harbor environment above, from src/agents-last-exam/:
-ALE_PUBLIC_TESTS=1 PYTHONPATH=src python -m unittest discover -s tests -v
+# From the pinned ALE checkout, with the agreed Windows experiment
+uv run python -m ale_run run my_experiment.yaml --dry-run
+uv run python -m ale_run run my_experiment.yaml
+
+# From the adapters root, with the matched WindowsAgent job
+harbor run -c job.parity.yaml --dry-run -y
+harbor run -c job.parity.yaml -y
 ```
 
-The second command downloads public files. Its synthetic markers check staging and missing-reference errors, not answers or scores.
+Record the Harbor upstream revision used for parity separately from the local compatibility pin. Keep original attempts, exclude confirmed infrastructure failures from the valid-score denominator on both sides, and retain genuine agent failures. Inspect ambiguous CLI rejections before aggregating. Report raw run ranges and mean ± sample SEM. No parity or dataset PR exists yet.
 
 ## Notes & Caveats
 
-- This slice covers only the two KiCad tasks, not the other 120 selected tasks. It assumes the upstream base variant. Both use the default setup without required credentials.
-- The guest uses `C:/ale` instead of ALE's default E: drive. A local guest session supplies just the calls these evaluators need. A Harbor backend must stage the environment directory in the configured workdir and use a fresh desktop per trial.
-- The default export is image-only: including a Dockerfile would suppress Harbor's workdir upload. For **non-interactive verifier replay only**, `--container-base IMAGE` instead generates a Windows Dockerfile using your preconfigured KiCad CLI image. A container does not stand in for an interactive desktop evaluation.
-- No benchmark or Harbor core modifications are needed. The two exports are experimental; a dry run does not establish that the desktop, CLI or oracle works.
+- This converter covers 2 of the 122 ALE v1.1 tasks. The other 120 are excluded because this adapter implements only the two Windows KiCad workflows. Only PCB layout is publicly reproducible.
+- The workdir is under `C:/ale` rather than ALE's E: drive. The VM provider stages the environment directly. A Windows Dockerfile is also emitted for CLI replay with an operator-supplied KiCad base (`--build-arg KICAD_BASE=...`); `--container-base IMAGE` selects a container-only export. A container is not an interactive Windows parity run.
+- The guest runs as the image's desktop user, not a Harbor-selected user. VM IDs are not OCI digests. Record the actual image identity, account privileges, tool versions and provider before interpreting results. Never grant the agent access to the host task tree or to the verifier VM.
+- The collector limits each transfer to 2 GiB, extracted data to 4 GiB and 50,000 entries, and small control files to 16 MiB. It rejects links, junctions and incomplete archives.
 
 ## Installation / Prerequisites
 
-Python 3.11+ and uv for conversion; Harbor 0.27.0 for the local checks. For execution, use a Windows desktop with Python 3.11+ on PATH, PowerShell, KiCad 10.0.0 (including `kicad-cli`), a configured KiCad user profile and ALE's CUA server. Set `guest_python` to the Python executable used for file collection. The model agent additionally needs its CLI and the CUA MCP bridge.
+- Converter: Python 3.11+ and uv. Runtime: Python 3.12, Harbor 0.30.0 via the `runtime` extra. For Tencent also select `--extra tencent`.
+- Disposable Windows image with ALE's CUA server, PowerShell, Python 3.11+, KiCad 10 (including CLI, Python bindings, official footprints and initialized library table). Navswitch's upstream launcher requires the per-user KiCad 10 installation. Set `guest_python` to a bare Python executable or absolute local executable path.
+- Volcengine requires `ve`, an `image-…` ID and NAT or EIP networking. Tencent requires an `img-…` ID, VPC and NAT or public-IP networking. Match disk size to the image. External [providers](src/agents_last_exam/runtime/cloud/base.py) must allocate fresh machines.
+- **CUA is unauthenticated HTTP.** Use a trusted private network or authenticated tunnel and restrict inbound rules to the runner. Only private IPv4, IPv6 ULA and loopback literals are accepted. Public IP modes are for outbound traffic only. Do not expose the service publicly.
 
 ## Troubleshooting
 
-- Missing input at preflight: check environment-directory upload and the configured workdir.
-- Missing verifier file: check the authorized reference root. Missing references are configuration failures, not zero-scoring submissions.
-- No solution: use `nop` for a smoke test or supply your own known-good outputs before selecting `oracle`.
+- Missing input: confirm VM workdir upload, image ID and KiCad installation.
+- Missing reward: check collection and `scorer.json` before retrying. Never convert a verifier error into a zero.
+- Release error: use the reported provider and instance ID to verify deletion. On ambiguous creation failures check the provider by instance name before retrying.
 
 ## Citation
 
@@ -194,8 +145,8 @@ Python 3.11+ and uv for conversion; Harbor 0.27.0 for the local checks. For exec
 }
 ```
 
-See the [upstream software and data licenses](https://github.com/rdi-berkeley/agents-last-exam#license) and the separate reference access conditions.
+See the [upstream software and data licenses](https://github.com/rdi-berkeley/agents-last-exam#license) and separate reference access conditions.
 
 ## Authors & Contributions
 
-Benchmark: the Agents' Last Exam authors. Windows KiCad adapter and ALE 2.0 execution runtime: 智能知识 ([@richer421](https://github.com/richer421)).
+Benchmark: the Agents' Last Exam authors. Windows KiCad conversion and execution integration: 智能知识 ([@richer421](https://github.com/richer421)).

@@ -1,15 +1,20 @@
 [
   {
     "adapter_name": "agents-last-exam",
-    "adapter_builders": ["智能知识 (250634899+richer421@users.noreply.github.com)"],
+    "adapter_builders": [
+      "智能知识 (250634899+richer421@users.noreply.github.com)"
+    ],
     "original_benchmark": [
       {
         "split": "windows-kicad",
         "size": 2,
         "harness": "agent",
-        "supported_agents": ["None"],
+        "supported_agents": [
+          "codex@0.163.0",
+          "claude-code@2.1.280"
+        ],
         "adaptable": true,
-        "notes": "Two KiCad tasks selected from the 122 tasks of ALE v1.1. No agent versions pinned for parity yet."
+        "notes": "Two of 122 ALE v1.1 tasks. Agents listed are the upstream defaults for the two harnesses covered here, not the full ALE catalog or measured runs."
       }
     ],
     "harbor_adapter": [
@@ -19,11 +24,17 @@
         "parity_benchmark_size": 0,
         "parity_sampling_rate": 0,
         "registry_benchmark_size": 0,
-        "added_agents": ["None"],
-        "parity_matching_agents": ["None"],
-        "parity_unmatching_agents": ["None"],
+        "added_agents": [
+          "WindowsAgent"
+        ],
+        "parity_matching_agents": [
+          "None"
+        ],
+        "parity_unmatching_agents": [
+          "None"
+        ],
         "parity_costs": "$0",
-        "notes": "Draft. PCB layout uses public inputs. Navswitch also requires locally approved verifier references. No parity runs or registry submission."
+        "notes": "WIP. PCB layout is public. Navswitch requires approved verifier inputs and is not for redistribution. No matched runs or registry submission yet."
       }
     ]
   }
