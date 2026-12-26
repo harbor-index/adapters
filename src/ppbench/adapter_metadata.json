@@ -4,6 +4,9 @@
     "adapter_builders": [
       "Junhua Liu (jeshualiu@gmail.com)"
     ],
+    "dataset_pr": [
+      "https://github.com/harbor-framework/harbor-datasets/compare/main...junhua-l:add-ppbench?expand=1"
+    ],
     "original_benchmark": [
       {
         "split": "golden",
