@@ -1,0 +1,23 @@
+# Parity, Harbor side (348 tasks: 174 questions x 2 settings).
+#   cd src/mmmu-pro && uv sync --extra parity
+#   uv run mmmu-pro --split parity --output-dir ../../datasets/mmmu-pro-parity
+#   cd ../.. && OPENAI_API_KEY=... uv run --project src/mmmu-pro --extra parity harbor run -c src/mmmu-pro/mmmu-pro-parity.yaml
+# The parity agent sends upstream's infer_gpt.py request from the host
+# (src/mmmu_pro/parity_agent.py). Run this config once per parity run.
+schema_version: 2
+jobs_dir: jobs
+n_samples: 1
+timeout_multiplier: 1.0
+n_concurrent_trials: 16
+quiet: true
+environment:
+  type: docker
+  force_build: false
+  delete: true
+agents:
+  - import_path: mmmu_pro.parity_agent:MMMUProParityAgent
+    model_name: openai/gpt-4o-mini-2024-07-18
+    kwargs:
+      mode: cot
+datasets:
+  - path: datasets/mmmu-pro-parity

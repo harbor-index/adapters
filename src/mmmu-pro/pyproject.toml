@@ -1,0 +1,46 @@
+[project]
+name = "harbor-mmmu-pro-adapter"
+version = "0.1.0"
+description = "MMMU-Pro: a more robust multi-discipline multimodal understanding benchmark (standard 10-option and vision settings)."
+readme = "README.md"
+authors = [
+    { name = "Shubhashis Roy Dipta", email = "iamdipta@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "datasets>=3.2.0,<5",
+    "pillow>=10.0.0",
+]
+
+[project.optional-dependencies]
+# Running the parity agent under Harbor. The agent sends upstream's request
+# (mmmu-pro/infer/infer_gpt.py) with `requests`, as upstream does.
+parity = [
+    "harbor>=0.29.0",
+    "requests>=2.31.0",
+]
+
+[dependency-groups]
+# Offline tests (no API key, no Docker). numpy is only used to run upstream's
+# own evaluate.py next to the verifier for comparison.
+dev = [
+    "pytest>=8,<9",
+    "numpy>=1.26.0",
+    "pyyaml>=6.0",
+    # test_prompt_fidelity imports the parity agent.
+    "harbor>=0.29.0",
+    "requests>=2.31.0",
+]
+
+[project.scripts]
+mmmu-pro = "mmmu_pro.main:main"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[build-system]
+requires = ["uv_build>=0.11.0,<0.13.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "mmmu_pro"

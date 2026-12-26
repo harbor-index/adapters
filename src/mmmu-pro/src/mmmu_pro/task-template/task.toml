@@ -1,0 +1,58 @@
+version = "1.0"
+
+# The verifier runs in a fresh copy of the environment. Only the agent's
+# response is handed over; the answer stays in tests/.
+artifacts = [{ source = "/app/response.txt" }]
+
+[task]
+name = "mmmu/mmmu-pro__{task_name}"
+authors = [
+    { name = "Xiang Yue" },
+    { name = "Tianyu Zheng" },
+    { name = "Yuansheng Ni" },
+    { name = "Yubo Wang" },
+    { name = "Kai Zhang" },
+    { name = "Shengbang Tong" },
+    { name = "Yuxuan Sun" },
+    { name = "Botao Yu" },
+    { name = "Ge Zhang" },
+    { name = "Huan Sun" },
+    { name = "Yu Su" },
+    { name = "Wenhu Chen" },
+    { name = "Graham Neubig" },
+]
+keywords = ["mmmu-pro", "multimodal", "multiple-choice", "{setting}", "{subject_keyword}"]
+
+[metadata]
+category = "multimodal-reasoning"
+difficulty = "{difficulty}"
+setting = "{setting}"
+upstream_setting = "{upstream_setting}"
+upstream_id = "{upstream_id}"
+subject = "{subject}"
+num_options = {num_options}
+num_images = {num_images}
+
+[verifier]
+environment_mode = "separate"
+network_mode = "no-network"
+timeout_sec = 60.0
+
+# Start the verifier offline, so no provider has to switch the network after start.
+[verifier.environment]
+network_mode = "no-network"
+build_timeout_sec = 600.0
+cpus = 1
+memory_mb = 2048
+storage_mb = 4096
+gpus = 0
+
+[agent]
+timeout_sec = 900.0
+
+[environment]
+build_timeout_sec = 600.0
+cpus = 1
+memory_mb = 2048
+storage_mb = 4096
+gpus = 0

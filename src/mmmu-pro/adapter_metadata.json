@@ -1,0 +1,40 @@
+[
+  {
+    "adapter_name": "mmmu-pro",
+    "adapter_builders": [
+      "Shubhashis Roy Dipta (iamdipta@gmail.com)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "full",
+        "size": 3460,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "Test split of MMMU/MMMU_Pro: standard (10 options) 1,730 + vision 1,730, the two settings of the official score. standard (4 options) is an ablation and is not adapted. Upstream calls each model directly (mmmu-pro/infer/infer_gpt.py)."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "full",
+        "adapted_benchmark_size": 3460,
+        "parity_benchmark_size": 348,
+        "parity_sampling_rate": 0.1006,
+        "registry_benchmark_size": 3460,
+        "added_agents": [
+          "mmmu-pro-parity-agent@1.0.0"
+        ],
+        "parity_matching_agents": [
+          "mmmu-pro-parity-agent@1.0.0+gpt-4o-mini-2024-07-18"
+        ],
+        "parity_unmatching_agents": [
+          "None"
+        ],
+        "parity_costs": "$9",
+        "notes": "Parity on the 348-task parity subset: 174 questions (10% per subject, seed 42) in both settings, 3 runs per side with gpt-4o-mini-2024-07-18 and CoT prompts. Original 40.23 ± 0.72 vs Harbor 40.71 ± 0.42 accuracy (%), run ranges overlap. parity_costs is the gpt-4o-mini cost of the 6 parity runs from token totals at list prices ($0.15/M input, $0.60/M output). codex@0.179.0 with the same model was also run once on the parity subset to show that a standard CLI agent can solve the tasks: 35.92% (125 / 348)."
+      }
+    ]
+  }
+]
