@@ -1,0 +1,39 @@
+version = "1.0"
+
+[task]
+name = "rdi-berkeley/$slug"
+authors = [{ name = "Yiyou Sun et al. (Agents' Last Exam)" }]
+
+[metadata]
+category = "engineering"
+tags = ["agents-last-exam", "windows", "kicad"]
+ale_task = "$task_id"
+ale_variant = "base"
+ale_revision = "$revision"
+ale_data_revision = "$data_revision"
+
+[agent]
+timeout_sec = $timeout
+
+[environment]
+os = "windows"
+cpus = 4
+memory_mb = 16384
+storage_mb = 409600
+build_timeout_sec = 1800
+workdir = "$workdir"
+$image_config
+
+[environment.healthcheck]
+command = '"%HARBOR_GUEST_PYTHON%" -I -S "$workdir/preflight.py"'
+retries = 1
+
+[verifier]
+environment_mode = "separate"
+
+[verifier.env]
+ALE_REQUIRED_ARTIFACT = "$workdir/output"
+
+[[artifacts]]
+source = "$workdir/output"
+destination = "output"

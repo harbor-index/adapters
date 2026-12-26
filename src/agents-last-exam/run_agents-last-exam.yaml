@@ -1,0 +1,31 @@
+# Run from the directory containing datasets/. Export with the provider image ID.
+# Each trial uses two disposable Windows VMs in sequence. Keep CUA private.
+jobs_dir: jobs
+n_concurrent_trials: 1
+retry:
+  max_retries: 0
+datasets:
+  - path: datasets/agents-last-exam
+environment:
+  import_path: agents_last_exam.runtime.environments:WindowsVmEnvironment
+  delete: true
+  kwargs:
+    provider: volcengine
+    provider_params:
+      location: {region: "<REGION>", zone: "<ZONE>"}
+      network:
+        type: nat
+        subnet_id: "<SUBNET_ID>"
+        security_group_ids: ["<SECURITY_GROUP_ID>"]
+    cua: {port: 5000, ready_timeout_sec: 900}
+    guest_python: python.exe
+agents:
+  - name: oracle  # public PCB builder; use nop for the negative control
+  # To use the actual Windows CLI, replace the line above with:
+  # - import_path: agents_last_exam.runtime.agents:WindowsAgent
+  #   kwargs:
+  #     harness: codex
+  #     model:
+  #       name: "<MODEL>"
+  #       base_url: "<RESPONSES_BASE_URL>"
+  #       api_key: "${ALE_AGENT_API_KEY}"

@@ -1,0 +1,8 @@
+# Best-effort logging for applications honoring HTTPS_PROXY. No firewall rules.
+# Only CONNECT to public addresses on port 443 is supported. Rules match DNS
+# names and their subdomains. Deny wins and an empty allow list blocks all.
+# For other endpoints, use plugin_params.policy to provide your own YAML.
+allow:
+  - api.openai.com
+  - api.anthropic.com
+deny: []
