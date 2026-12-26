@@ -1,6 +1,6 @@
 """The plugin slot: one way to add behaviour to a run without changing this package.
 
-Register this slot via the Harbor 0.27 CLI (not a top-level YAML key):
+Register this slot via the Harbor CLI (not a top-level YAML key):
     --plugin agents_last_exam.runtime.plugins:Plugins --plugin-kwarg 'plugins=[{"plugin":"egress"}]'
 
 Each list entry accepts plugin (built-in or module:Class), enabled (default
@@ -22,30 +22,39 @@ import importlib
 import json
 import logging
 import tempfile
+from collections.abc import Mapping
+from contextvars import ContextVar, Token
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Mapping
+from typing import Any
 
 from ..config import load_class, settings
 
 # Plugins that ship with this package: name -> (module in this directory, class).
 _BUILT_IN: dict[str, tuple[str, str]] = {"egress": ("egress", "EgressPlugin")}
-_active: list[Plugin] = []     # the plugins of the job this process runs
+# Harbor creates trial tasks in the job context. No global plugin list shared
+# across jobs, and each active agent captures a snapshot before it runs.
+_active: ContextVar[tuple[Plugin, ...]] = ContextVar("ale_plugins", default=())
 
 
 @dataclass
 class AgentSession:
-    """What a plugin can see and change about one agent run."""
+    """Shared by a single agent's setup, start, and stop hooks.
 
-    environment: Any                    # harbor's BaseEnvironment: exec, upload_file, ensure_dirs, ...
-    harness: str                        # "codex" or "claude-code"
-    upstream: Mapping[str, Any]         # the model as the job config gave it; read-only
-    upstream_host: str                  # the host of that model's API
-    model: dict[str, Any]               # the model the harness will talk to; a plugin may point it elsewhere
-    harness_params: dict[str, Any]      # the harness's own settings; a plugin may change them
-    logs_dir: Path                      # this trial's agent directory on this machine
+    The caller's model configuration remains read-only in upstream. Setup
+    hooks may change the model and harness parameters. Start hooks can add
+    environment variables for the harness process.
+    """
+
+    environment: Any
+    harness: str
+    upstream: Mapping[str, Any]
+    upstream_host: str
+    model: dict[str, Any]
+    harness_params: dict[str, Any]
+    logs_dir: Path
     logger: logging.Logger
-    env: dict[str, str] = field(default_factory=dict)   # extra environment variables for the harness command
+    env: dict[str, str] = field(default_factory=dict)
 
     async def put(self, text: str, target: str) -> None:
         """Write ``text`` to the file ``target`` on the VM."""
@@ -57,13 +66,13 @@ class AgentSession:
 
 @dataclass
 class TrialEnd:
-    """A trial that has ended: scored or failed, its files pulled back, its VM deleted."""
+    """Trial result and local artifacts available at Harbor's trial-end event."""
 
     trial_name: str
     task_name: str
-    trial_dir: Path                     # on this machine: result.json, agent/, verifier/, artifacts/
-    job_dir: Path                       # the job's directory, which holds every trial of the job
-    result: dict[str, Any]              # the trial's result.json
+    trial_dir: Path  # on this machine: result.json, agent/, verifier/, artifacts/
+    job_dir: Path  # the job's directory, which holds every trial of the job
+    result: dict[str, Any]  # the trial's result.json
     logger: logging.Logger
 
 
@@ -72,7 +81,9 @@ class Plugin:
 
     def __init__(self, **params: Any) -> None:
         if params:
-            raise ValueError(f"{type(self).__name__} takes no plugin_params, got {', '.join(sorted(params))}")
+            raise ValueError(
+                f"{type(self).__name__} takes no plugin_params, got {', '.join(sorted(params))}"
+            )
 
     async def on_agent_setup(self, session: AgentSession) -> None:
         """Before the harness is configured on the VM. For putting files in
@@ -90,8 +101,8 @@ class Plugin:
         task has not been scored yet."""
 
     async def on_trial_end(self, trial: TrialEnd) -> None:
-        """After the trial ended, whatever became of it, and whoever the agent
-        was: the VM is gone and everything the trial left is in ``trial.trial_dir``."""
+        """After the trial, for any agent, even on failure."""
+
 
 class Plugins:
     """The slot: the one harbor job plugin a job config names for this package.
@@ -101,26 +112,41 @@ class Plugins:
     def __init__(self, *, plugins: Any = None) -> None:
         self.plugins = load_plugins(plugins, where="plugins[].kwargs.plugins")
         self.logger = logging.getLogger(__name__)
+        self._token: Token | None = None
 
     async def on_job_start(self, job: Any) -> None:
-        global _active
-        _active = self.plugins
+        if self._token is not None:
+            raise RuntimeError("Plugin slot is already attached to a job")
         job.on_trial_ended(self._trial_ended)
+        self._token = _active.set(tuple(self.plugins))
 
     async def on_job_end(self, job_result: Any) -> None:
-        pass
+        if self._token is not None:
+            _active.reset(self._token)
+            self._token = None
 
     async def _trial_ended(self, event: Any) -> None:
         job_dir = Path(event.config.trials_dir)
         trial_dir = job_dir / event.config.trial_name
-        trial = TrialEnd(trial_name=event.config.trial_name, task_name=event.task_name, trial_dir=trial_dir, job_dir=job_dir,
-                         result=json.loads((trial_dir / "result.json").read_text(encoding="utf-8")), logger=self.logger)
+        trial = TrialEnd(
+            trial_name=event.config.trial_name,
+            task_name=event.task_name,
+            trial_dir=trial_dir,
+            job_dir=job_dir,
+            result=json.loads((trial_dir / "result.json").read_text(encoding="utf-8")),
+            logger=self.logger,
+        )
         first: Exception | None = None
         for plugin in reversed(self.plugins):
             try:
                 await plugin.on_trial_end(trial)
             except Exception as exc:  # noqa: BLE001 - the others still get the trial
-                self.logger.error("plugin %s failed at the end of %s: %s", type(plugin).__name__, trial.trial_name, exc)
+                self.logger.error(
+                    "plugin %s failed at the end of %s: %s",
+                    type(plugin).__name__,
+                    trial.trial_name,
+                    exc,
+                )
                 first = first or exc
         if first is not None:
             raise first
@@ -129,7 +155,7 @@ class Plugins:
 def active_plugins() -> list[Plugin]:
     """The plugins of the running job, in the order the job config lists them;
     none when the job config has no slot."""
-    return _active
+    return list(_active.get())
 
 
 def load_plugins(configured: Any, *, where: str = "plugins") -> list[Plugin]:
@@ -137,16 +163,21 @@ def load_plugins(configured: Any, *, where: str = "plugins") -> list[Plugin]:
     if configured is None:
         return []
     if not isinstance(configured, list):
-        raise ValueError(f"{where} must be a list, got {type(configured).__name__}")
+        raise TypeError(f"{where} must be a list, got {type(configured).__name__}")
     plugins = []
     for index, item in enumerate(configured):
-        entry = settings(f"{where}[{index}]", item, required=("plugin",), optional={"enabled": True, "plugin_params": {}})
+        entry = settings(
+            f"{where}[{index}]",
+            item,
+            required=("plugin",),
+            optional={"enabled": True, "plugin_params": {}},
+        )
         if type(entry["enabled"]) is not bool:
             raise ValueError(f"{where}[{index}].enabled must be true or false")
         if not isinstance(entry["plugin_params"], dict):
-            raise ValueError(f"{where}[{index}].plugin_params must be a mapping")
-        loaded = _load(str(entry["plugin"]), f"{where}[{index}].plugin")       # a disabled entry is still checked
+            raise TypeError(f"{where}[{index}].plugin_params must be a mapping")
         if entry["enabled"]:
+            loaded = _load(str(entry["plugin"]), f"{where}[{index}].plugin")
             plugins.append(loaded(**entry["plugin_params"]))
     return plugins
 
@@ -158,8 +189,12 @@ def _load(name: str, where: str) -> type[Plugin]:
         module, class_name = _BUILT_IN[name]
         loaded = getattr(importlib.import_module(f"{__package__}.{module}"), class_name)
     else:
-        raise ValueError(f"{where}: no plugin named {name!r} (built in: {', '.join(_BUILT_IN)}); "
-                         "a class is '<module>:<Class>' or '<file.py>:<Class>'")
+        raise ValueError(
+            f"{where}: no plugin named {name!r} (built in: {', '.join(_BUILT_IN)}); "
+            "a class is '<module>:<Class>' or '<file.py>:<Class>'"
+        )
     if not (isinstance(loaded, type) and issubclass(loaded, Plugin)):
-        raise ValueError(f"{where}: {name} is not a subclass of agents_last_exam.runtime.plugins.Plugin")
+        raise TypeError(
+            f"{where}: {name} is not a subclass of agents_last_exam.runtime.plugins.Plugin"
+        )
     return loaded

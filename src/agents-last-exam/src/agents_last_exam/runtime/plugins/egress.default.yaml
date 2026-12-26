@@ -1,63 +1,8 @@
-# The egress policy that ships with this package: what the VM may reach while a model works.
-# The `egress` plugin uses it when a job config gives the plugin no `policy`.
-#
-# To use your own policy, copy this file and pass the edited file to egress:
-# --plugin agents_last_exam.runtime.plugins:Plugins --plugin-kwarg 'plugins=[{"plugin":"egress","plugin_params":{"policy":"policy.yaml"}}]'
-#
-# Format
-#   allow / deny   lists of domains. An entry covers its subdomains too: github.com also
-#                  covers api.github.com. No scheme, port, path or *.
-#   deny wins over allow. An empty allow list means everything except deny is reachable.
-#   The host of the model's API (model.base_url) must be reachable, or the plugin refuses
-#   to start the run and names the host.
-#
-# The policy applies only while the harness runs. Scoring runs with the network open, and
-# harbor's own oracle / nop agents are not restricted.
-
+# Best-effort logging for applications honoring HTTPS_PROXY. No firewall rules.
+# Only CONNECT to public addresses on port 443 is supported. Rules match DNS
+# names and their subdomains. Deny wins and an empty allow list blocks all.
+# For other endpoints, use plugin_params.policy to provide your own YAML.
 allow:
-  # Models and tools
-  - openrouter.ai
-  - anthropic.com
-  - claude.ai
-  - claude.com
-  - openai.com
-  - chatgpt.com
-  - github.com
-  - githubusercontent.com
-  - githubassets.com
-  # Cloud vendors (Ark, ark.cn-beijing.volces.com, is under volces.com)
-  - volces.com
-  - volcengine.com
-  - aliyun.com
-  - aliyuncs.com
-  - alicdn.com
-  - alibabacloud.com
-  - tencent.com
-  - qcloud.com
-  - tencentcloud.com
-  - myqcloud.com
-  # Search
-  - google.com
-  - googleapis.com
-  - gstatic.com
-  - baidu.com
-  - bdstatic.com
-  - bing.com
-  - bing.net
-  # Certificate revocation checks (OCSP / CRL). Windows drops a TLS connection whose revocation
-  # status it cannot check, so without these the sites above do not open either.
-  - lencr.org
-  - pki.goog
-  - sectigo.com
-  - usertrust.com
-  - comodoca.com
-  - digicert.com
-  - globalsign.com
-  - entrust.net
-  - amazontrust.com
-  - msocsp.com
-  - crl.microsoft.com
-  - oneocsp.microsoft.com
-  - ctldl.windowsupdate.com
-
+  - api.openai.com
+  - api.anthropic.com
 deny: []
