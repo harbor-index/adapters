@@ -1,6 +1,7 @@
 schema_version = "1.4"
-# The diagnosis is the only file that travels from the agent's container to the verifier's.
-artifacts = ["{answer_path}"]
+# The folder of the diagnosis is all that travels from the agent's container to the verifier's. Listing
+# the file instead makes Harbor record it as skipped, and `harbor job regrade` then refuses the trial.
+artifacts = ["{results_dir}"]
 
 [task]
 name = "autorlbench/{task_id}"

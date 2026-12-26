@@ -54,6 +54,7 @@ def test_task_config(dataset, original):
         config = tomllib.loads((task_dir / "task.toml").read_text())
         assert config["task"]["name"] == f"autorlbench/{task_dir.name}"
         assert config["task"]["authors"] == [{"name": original.tasks[name].author}]
+        assert config["artifacts"] == ["/logs/artifacts"]
         assert config["agent"]["network_mode"] == "no-network"
         assert config["verifier"]["environment_mode"] == "separate"
         env = config["environment"]["env"]
@@ -105,7 +106,13 @@ def test_no_unrendered_placeholder_or_original_name(dataset):
             "tests/test.sh",
         ):
             text = (task_dir / relative).read_text(encoding="utf-8")
-            for placeholder in ("{task_id}", "{image}", "{answer_path}", "{agent_env}"):
+            for placeholder in (
+                "{task_id}",
+                "{image}",
+                "{answer_path}",
+                "{results_dir}",
+                "{agent_env}",
+            ):
                 assert placeholder not in text
             for name in TASK_NAMES:
                 assert name not in text
@@ -194,6 +201,8 @@ def test_answers_that_need_no_judge_score_zero(dataset, tmp_path):
         assert float((output_dir / "reward.txt").read_text()) == 0.0
         report = json.loads((output_dir / "result.json").read_text())
         assert report["metrics"]["status"] == status
+        assert report["metrics"]["strict_pass"] == 0
+        assert report["metrics"]["tiered_score"] == 0.0
 
 
 def test_judge_failure_writes_no_reward(dataset, tmp_path):

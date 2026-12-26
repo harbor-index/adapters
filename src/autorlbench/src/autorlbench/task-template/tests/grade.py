@@ -11,7 +11,7 @@ def unreadable_reason(answer: Path) -> str | None:
     """Why the original grader could not read this answer, when the agent is the cause.
 
     The original reports these cases as an unavailable evaluation. They are the agent's doing and
-    repeat on every retry, so here they score 0 like a missing answer.
+    repeat on every retry, so here they score 0 in every metric, like a missing answer.
     """
     if answer.is_symlink():
         return "agent_answer.md is a symlink"
@@ -40,7 +40,12 @@ def main() -> None:
         result = {
             "passed": False,
             "score": 0.0,
-            "metrics": {"status": "unreadable_answer", "failure": reason},
+            "metrics": {
+                "status": "unreadable_answer",
+                "failure": reason,
+                "strict_pass": 0,
+                "tiered_score": 0.0,
+            },
         }
         result_file.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
         reward_file.write_text("0.0\n", encoding="utf-8")

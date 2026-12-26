@@ -187,6 +187,7 @@ class AutorlbenchAdapter:
             "task_id": task_id,
             "author": json.dumps(task.author, ensure_ascii=False),
             "answer_path": ANSWER_PATH,
+            "results_dir": RESULTS_DIR,
             "upstream_commit": upstream.COMMIT,
             "image": task.image,
             "hf_endpoint": self.hf_endpoint,
