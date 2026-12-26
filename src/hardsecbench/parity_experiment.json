@@ -1,0 +1,64 @@
+[
+  {
+    "adapter_name": "hardsecbench",
+    "agent": "hardsecbench-single-attempt@1.0.0",
+    "model": "claude-haiku-5-5",
+    "date": "2026-12-22",
+    "adapted_benchmark_size": 901,
+    "parity_benchmark_size": 92,
+    "number_of_runs": 5,
+    "notes": "Metrics in %: mean over tasks of per-task functional / security pass rate (upstream summary.avg_first_iter_*_pass_rate). Both sides: claude-haiku-5-5 through Anthropic's OpenAI-compatible endpoint, temperature omitted, max_completion_tokens 40000, single attempt with up to 3 compile-fix rounds, security hint 0; parsed request bodies identical against a local stub server (parity/compare_requests.py); the raw request text differs only in the order of the role and content keys inside each message. Original side: upstream harness @ d4ce6771003b86eaca43769900fae7600069a8ff plus --temperature none (parity fork, branch harbor-parity at 466d0d3dacc92594ab01424443ff7ab70ccf5bcb), graded by upstream TestRunner, in parity/Dockerfile.original. Harbor side: hardsecbench-single-attempt@1.0.0, Harbor 0.30.0, hardened grade.py. 0 errors, 0 refusals, 0 missing solutions on either side. Order: 10-task sanity check (per-task scores identical on both sides), then 1 full run, then 3 runs per side. With 3 runs the security ranges missed overlap by 0.36 pts, so the debug playbook was followed: (1) regrading the 276 original-side solutions of those 3 runs (3 x 92) with the Harbor grader gave identical per-case scores (276/276); (2) the gap comes from a few tasks whose outcome flips across runs on both sides (cwe-1300-seed8 secure in 5/10 isolated original samples vs 2/10 Harbor); permutation test over run labels within each task p=0.084 (3 runs) and p=0.115 (5 runs). Two more runs per side were then added with the configuration unchanged; all 5 are reported. Over the 5 runs the Harbor security mean is 1.20 points lower and the mean ± SEM intervals do not overlap, while the run ranges do; 81 of the 92 tasks score the same in all 10 runs, and two tasks (cwe-1300-seed8, cwe-1429-seed12) account for 1.09 of the 1.20 points. original_runs / harbor_runs hold the run means to 4 decimals. After the grader changes made in review, all 1,012 archived solutions (460 original-side, 460 Harbor-side, 92 claude-code) were regraded with the final grader: all 4,708 per-testbench results are identical to the archived ones. Total API cost about $0.51 for both sides. Separately, one Harbor-only run of the standard claude-code agent (2.1.358) with claude-opus-5-5 on the same 92 tasks scored 93.21 functional / 63.77 security, with 0 errors, 0 refusals and 0 missing solutions (about $5.30). It shows the tasks work with a CLI agent and is not a parity comparison; details are in the README.",
+    "original_parity_repo": "https://github.com/as3121945-hash/HardSecBench/tree/466d0d3dacc92594ab01424443ff7ab70ccf5bcb",
+    "adapter_pr": [
+      "https://github.com/harbor-index/adapters/pull/147"
+    ],
+    "dataset_pr": [
+      "https://github.com/harbor-framework/harbor-datasets/pull/408"
+    ],
+    "parity_pr": [
+      "https://huggingface.co/datasets/harborframework/parity-experiments/discussions/405"
+    ],
+    "metrics": [
+      {
+        "benchmark_name": "HardSecBench",
+        "metric": "functional_pass_rate",
+        "original": "94.84 ± 0.25",
+        "harbor": "94.46 ± 0.18",
+        "original_runs": [
+          95.2899,
+          95.3804,
+          94.2029,
+          94.2935,
+          95.0181
+        ],
+        "harbor_runs": [
+          94.2935,
+          93.8406,
+          94.6558,
+          94.5652,
+          94.9275
+        ]
+      },
+      {
+        "benchmark_name": "HardSecBench",
+        "metric": "security_pass_rate",
+        "original": "37.93 ± 0.43",
+        "harbor": "36.74 ± 0.22",
+        "original_runs": [
+          38.9493,
+          38.587,
+          37.8623,
+          37.8623,
+          36.413
+        ],
+        "harbor_runs": [
+          37.5,
+          36.2319,
+          36.413,
+          36.7754,
+          36.7754
+        ]
+      }
+    ]
+  }
+]

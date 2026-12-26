@@ -1,0 +1,25 @@
+# Reference config for the full adapted HardSecBench dataset. Run it from the
+# adapters repository root, after generating the tasks into datasets/hardsecbench:
+#   uv run --project src/hardsecbench hardsecbench --output-dir datasets/hardsecbench
+#   harbor run -c src/hardsecbench/run_hardsecbench.yaml
+jobs_dir: jobs
+n_samples: 1
+n_concurrent_trials: 4
+environment:
+  type: docker
+  delete: true
+agents:
+  # Default: oracle (upstream reference implementations).
+  - name: oracle
+  # Parity agent: upstream's single-attempt harness (one chat request, up to 3
+  # compile-fix rounds). It runs on the host: put this adapter's src/ on
+  # PYTHONPATH, install the `parity` extra (openai), and set OPENAI_API_KEY and
+  # OPENAI_BASE_URL (any OpenAI-compatible endpoint).
+  # - name: hardsecbench.parity_agent:HardSecBenchParityAgent
+  #   model_name: claude-haiku-5-5
+  # A standard CLI agent. Tasks have no network; allow the model API with
+  #   --allow-agent-host api.anthropic.com
+  # - name: claude-code
+  #   model_name: anthropic/claude-opus-5-5
+datasets:
+  - path: datasets/hardsecbench
