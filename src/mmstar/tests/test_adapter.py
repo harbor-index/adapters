@@ -61,3 +61,37 @@ def test_rejects_unknown_answer(tmp_path):
     tsv = write_tsv(tmp_path / "MMStar.tsv", bad)
     with pytest.raises(ValueError):
         MMStarAdapter(tmp_path / "out", tsv_path=tsv).run()
+
+
+def test_limit_is_stable_and_validated(tmp_path):
+    tsv = write_tsv(tmp_path / "MMStar.tsv", rows(2))
+    first = [p.name for p in MMStarAdapter(tmp_path / "l", tsv_path=tsv, limit=3).run()]
+    assert first == ["mmstar-0000", "mmstar-0001", "mmstar-0002"]
+    # A rerun without --overwrite keeps the same first 3 tasks and writes nothing new.
+    assert MMStarAdapter(tmp_path / "l", tsv_path=tsv, limit=3).run() == []
+    assert sorted(p.name for p in (tmp_path / "l").iterdir()) == first
+    for bad in (0, -1):
+        with pytest.raises(ValueError):
+            MMStarAdapter(tmp_path / "l", tsv_path=tsv, limit=bad)
+
+
+def test_task_ids_prefix_and_unknown(tmp_path):
+    tsv = write_tsv(tmp_path / "MMStar.tsv", rows(2))
+    written = MMStarAdapter(tmp_path / "o", tsv_path=tsv, task_ids=["mmstar/mmstar__mmstar-0004"]).run()
+    assert [p.name for p in written] == ["mmstar-0004"]
+    with pytest.raises(ValueError, match="mmstar-9999"):
+        MMStarAdapter(tmp_path / "o", tsv_path=tsv, task_ids=["mmstar-0004", "mmstar-9999"]).run()
+    # An id outside the parity split is unknown there.
+    keep = parity_indices(rows(2))
+    outside = next(str(i) for i in range(36) if str(i) not in keep)
+    with pytest.raises(ValueError):
+        MMStarAdapter(tmp_path / "p", tsv_path=tsv, split="parity", task_ids=[outside]).run()
+
+
+def test_stale_partial_dirs_are_removed(tmp_path):
+    tsv = write_tsv(tmp_path / "MMStar.tsv", rows(1)[:1])
+    stale = tmp_path / "out" / ".mmstar-0099.partial"
+    stale.mkdir(parents=True)
+    MMStarAdapter(tmp_path / "out", tsv_path=tsv).run()
+    assert not stale.exists()
+    assert sorted(p.name for p in (tmp_path / "out").iterdir()) == ["mmstar-0000"]
