@@ -1,0 +1,179 @@
+╭───────────────────── Traceback (most recent call last) ──────────────────────╮
+│ /home/ruoke/.local/share/uv/tools/harbor/lib/python3.12/site-packages/harbor │
+│ /cli/jobs.py:2328 in start                                                   │
+│                                                                              │
+│   2325 │   options.apply_defaults()                                          │
+│   2326 │   try:                                                              │
+│   2327 │   │   config = build_job_config(**options.arguments)                │
+│ ❱ 2328 │   │   return _execute_job(                                          │
+│   2329 │   │   │   config,                                                   │
+│   2330 │   │   │   add_leaderboard=options.arguments["add_leaderboard"],     │
+│   2331 │   │   │   diff_sources=options.arguments["diff_sources"],           │
+│                                                                              │
+│ /home/ruoke/.local/share/uv/tools/harbor/lib/python3.12/site-packages/harbor │
+│ /cli/jobs.py:2698 in _execute_job                                            │
+│                                                                              │
+│   2695 │   # (when --upload is set) so everything stays on one event loop.   │
+│        See                                                                   │
+│   2696 │   # the long comment in `HarborHubUploadPlugin.on_job_end` for why  │
+│        this matters.                                                         │
+│   2697 │   try:                                                              │
+│ ❱ 2698 │   │   job, job_result = run_async(_run_job())                       │
+│   2699 │   except DATASET_RESOLUTION_ERRORS as exc:                          │
+│   2700 │   │   abort_dataset_resolution(console, exc, "No job was started.") │
+│   2701                                                                       │
+│                                                                              │
+│ /home/ruoke/.local/share/uv/tools/harbor/lib/python3.12/site-packages/harbor │
+│ /cli/utils.py:164 in run_async                                               │
+│                                                                              │
+│   161 │   │   return asyncio.run(                                            │
+│   162 │   │   │   _with_command_cleanup(coro),                               │
+│       loop_factory=asyncio.ProactorEventLoop                                 │
+│   163 │   │   )                                                              │
+│ ❱ 164 │   return asyncio.run(_with_command_cleanup(coro))                    │
+│   165                                                                        │
+│   166                                                                        │
+│   167 def parse_kwargs(kwargs_list: list[str] | None) -> dict[str, Any]:     │
+│                                                                              │
+│ /usr/lib/python3.12/asyncio/runners.py:194 in run                            │
+│                                                                              │
+│   191 │   │   │   "asyncio.run() cannot be called from a running event       │
+│       loop")                                                                 │
+│   192 │                                                                      │
+│   193 │   with Runner(debug=debug, loop_factory=loop_factory) as runner:     │
+│ ❱ 194 │   │   return runner.run(main)                                        │
+│   195                                                                        │
+│   196                                                                        │
+│   197 def _cancel_all_tasks(loop):                                           │
+│                                                                              │
+│ /usr/lib/python3.12/asyncio/runners.py:118 in run                            │
+│                                                                              │
+│   115 │   │                                                                  │
+│   116 │   │   self._interrupt_count = 0                                      │
+│   117 │   │   try:                                                           │
+│ ❱ 118 │   │   │   return self._loop.run_until_complete(task)                 │
+│   119 │   │   except exceptions.CancelledError:                              │
+│   120 │   │   │   if self._interrupt_count > 0:                              │
+│   121 │   │   │   │   uncancel = getattr(task, "uncancel", None)             │
+│                                                                              │
+│ /usr/lib/python3.12/asyncio/base_events.py:687 in run_until_complete         │
+│                                                                              │
+│    684 │   │   if not future.done():                                         │
+│    685 │   │   │   raise RuntimeError('Event loop stopped before Future      │
+│        completed.')                                                          │
+│    686 │   │                                                                 │
+│ ❱  687 │   │   return future.result()                                        │
+│    688 │                                                                     │
+│    689 │   def stop(self):                                                   │
+│    690 │   │   """Stop running the event loop.                               │
+│                                                                              │
+│ /home/ruoke/.local/share/uv/tools/harbor/lib/python3.12/site-packages/harbor │
+│ /cli/utils.py:149 in _with_command_cleanup                                   │
+│                                                                              │
+│   146                                                                        │
+│   147 async def _with_command_cleanup[T](coro: Awaitable[T]) -> T:           │
+│   148 │   async with api_client_scope():                                     │
+│ ❱ 149 │   │   return await with_async_cleanup(coro)                          │
+│   150                                                                        │
+│   151                                                                        │
+│   152 def run_async[T](coro: Awaitable[T]) -> T:                             │
+│                                                                              │
+│ /home/ruoke/.local/share/uv/tools/harbor/lib/python3.12/site-packages/harbor │
+│ /utils/async_cleanup.py:40 in with_async_cleanup                             │
+│                                                                              │
+│   37 │   │   async with stack:                                               │
+│   38 │   │   │   token = _exit_stack.set(stack)                              │
+│   39 │   │   │   try:                                                        │
+│ ❱ 40 │   │   │   │   return await coro                                       │
+│   41 │   │   │   finally:                                                    │
+│   42 │   │   │   │   _exit_stack.reset(token)                                │
+│   43 │   finally:                                                            │
+│                                                                              │
+│ /home/ruoke/.local/share/uv/tools/harbor/lib/python3.12/site-packages/harbor │
+│ /cli/jobs.py:2628 in _run_job                                                │
+│                                                                              │
+│   2625 │   │   │   if upload                                                 │
+│   2626 │   │   │   else False                                                │
+│   2627 │   │   )                                                             │
+│ ❱ 2628 │   │   job = await Job.create(config)                                │
+│   2629 │   │   _confirm_host_env_access(                                     │
+│   2630 │   │   │   job,                                                      │
+│   2631 │   │   │   console,                                                  │
+│                                                                              │
+│ /home/ruoke/.local/share/uv/tools/harbor/lib/python3.12/site-packages/harbor │
+│ /job.py:192 in create                                                        │
+│                                                                              │
+│    189 │   │   cls._resolve_agent_skills(config)                             │
+│    190 │   │   if not config.source_jobs:                                    │
+│    191 │   │   │   cls._preflight_agents(config, config.agents)              │
+│ ❱  192 │   │   task_configs = await cls._resolve_task_configs(config)        │
+│    193 │   │                                                                 │
+│        EnvironmentFactory.validate_resource_policies(config.environment)     │
+│    194 │   │   transfer_id = str(uuid4())                                    │
+│    195 │   │   metrics, datasets = await cls._resolve_metrics(               │
+│                                                                              │
+│ /home/ruoke/.local/share/uv/tools/harbor/lib/python3.12/site-packages/harbor │
+│ /job.py:457 in _resolve_task_configs                                         │
+│                                                                              │
+│    454 │                                                                     │
+│    455 │   @staticmethod                                                     │
+│    456 │   async def _resolve_task_configs(config: JobConfig) ->             │
+│        list[TaskConfig]:                                                     │
+│ ❱  457 │   │   return await JobPlan.resolve_task_configs(config)             │
+│    458 │                                                                     │
+│    459 │   def _init_trial_configs(self):                                    │
+│    460 │   │   if self.config.is_regrade:                                    │
+│                                                                              │
+│ /home/ruoke/.local/share/uv/tools/harbor/lib/python3.12/site-packages/harbor │
+│ /job_plan.py:133 in resolve_task_configs                                     │
+│                                                                              │
+│   130 │   │                                                                  │
+│   131 │   │   for dataset in config.datasets:                                │
+│   132 │   │   │   task_configs.extend(                                       │
+│ ❱ 133 │   │   │   │   await dataset.get_task_configs(                        │
+│   134 │   │   │   │   │   disable_verification=config.verifier.disable       │
+│   135 │   │   │   │   )                                                      │
+│   136 │   │   │   )                                                          │
+│                                                                              │
+│ /home/ruoke/.local/share/uv/tools/harbor/lib/python3.12/site-packages/harbor │
+│ /models/job/config.py:174 in get_task_configs                                │
+│                                                                              │
+│   171 │   │   if self.is_repo():                                             │
+│   172 │   │   │   return await self._get_repo_task_configs()                 │
+│   173 │   │   elif self.is_local():                                          │
+│ ❱ 174 │   │   │   return await                                               │
+│       self._get_local_task_configs(disable_verification)                     │
+│   175 │   │   elif self.is_package():                                        │
+│   176 │   │   │   return await self._get_package_task_configs()              │
+│   177 │   │   else:                                                          │
+│                                                                              │
+│ /home/ruoke/.local/share/uv/tools/harbor/lib/python3.12/site-packages/harbor │
+│ /models/job/config.py:197 in _get_local_task_configs                         │
+│                                                                              │
+│   194 │   │   │   │   path=task_id.path,                                     │
+│   195 │   │   │   │   source=self.path.expanduser().resolve().name,          │
+│   196 │   │   │   )                                                          │
+│ ❱ 197 │   │   │   for task_id in self._filter_task_ids(task_ids)             │
+│   198 │   │   │   if isinstance(task_id, LocalTaskId)                        │
+│   199 │   │   ]                                                              │
+│   200                                                                        │
+│                                                                              │
+│ /home/ruoke/.local/share/uv/tools/harbor/lib/python3.12/site-packages/harbor │
+│ /models/job/config.py:141 in _filter_task_ids                                │
+│                                                                              │
+│   138 │   │   │   ]                                                          │
+│   139 │   │   │   if not filtered_ids:                                       │
+│   140 │   │   │   │   available = sorted(tid.get_name() for tid in task_ids) │
+│ ❱ 141 │   │   │   │   raise ValueError(                                      │
+│   142 │   │   │   │   │   f"No tasks matched the filter(s)                   │
+│       {self.task_names}. "                                                   │
+│   143 │   │   │   │   │   f"There are {len(available)} tasks available in    │
+│       this dataset. "                                                        │
+│   144 │   │   │   │   │   f"Example task names: {available[:5]}"             │
+╰──────────────────────────────────────────────────────────────────────────────╯
+ValueError: No tasks matched the filter(s) 
+['spatialviz-bench/spatialviz-bench__paperfolding-level2-26-5-5-3-3']. There are
+1180 tasks available in this dataset. Example task names: 
+['2drotation-level0-0-2-3', '2drotation-level0-1-2-3', 
+'2drotation-level0-10-2-3', '2drotation-level0-11-2-3', 
+'2drotation-level0-12-2-3']

@@ -1,0 +1,30 @@
+[
+  {
+    "adapter_name": "spatialviz-bench",
+    "adapter_builders": ["Ruoke Zhang (jaade1107@gmail.com)"],
+    "original_benchmark": [
+      {
+        "split": "full",
+        "size": 1180,
+        "harness": "llm",
+        "supported_agents": ["None"],
+        "adaptable": true,
+        "notes": "1,180 four-option multiple-choice image questions in 12 tasks (Hugging Face release PLM-Team/Spatial-Visualization-Benchmark at revision c722d00b, code at commit c27f9111). Upstream's evaluation/evaluate.py makes one chat completion per question (system prompt, image and prompt; no temperature or max_tokens), up to three attempts, and its get_answer extracts the chosen option (from <answer> tags or a bare letter; tail fallback off) and scores it by exact match, no LLM judge."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "full",
+        "adapted_benchmark_size": 1180,
+        "parity_benchmark_size": 1180,
+        "parity_sampling_rate": 1.0,
+        "registry_benchmark_size": 1180,
+        "added_agents": ["spatialviz-original@c27f911"],
+        "parity_matching_agents": ["None"],
+        "parity_unmatching_agents": ["None"],
+        "parity_costs": null,
+        "notes": "Parity not yet run, so parity_experiment.json is absent; the plan is openai/gpt-4o-2024-08-06 through OpenRouter on all 1,180 questions, three runs per side, estimated at $43-80. A paired sanity run of 10 questions passed on both sides. The added agent spatialviz_bench.parity_agent:OriginalEvaluateAgent makes the original get_response call with the original retries. Grading runs in a separate verifier container with the original evaluate.py and get_answer (tail_fallback=False)."
+      }
+    ]
+  }
+]

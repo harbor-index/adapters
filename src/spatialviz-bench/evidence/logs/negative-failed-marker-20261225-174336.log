@@ -1,0 +1,40 @@
+EXPECT: reward 0, report status failed_call_marker (solve.sh changed to write exactly Failed!!!)
+--- original solve.sh
+#!/bin/bash
+set -euo pipefail
+
+# The reference option in the reply format the original prompt asks for.
+cat > /app/answer.txt <<'END_OF_REFERENCE_REPLY'
+<think>The reference answer of the benchmark.</think>
+<answer>A</answer>
+END_OF_REFERENCE_REPLY
+--- changed solve.sh
+#!/bin/bash
+set -euo pipefail
+
+# The reference option in the reply format the original prompt asks for.
+cat > /app/answer.txt <<'END_OF_REFERENCE_REPLY'
+<think>The reference answer of the benchmark.</think>
+<answer>A</answer>
+END_OF_REFERENCE_REPLY
+
+Job Info
+Total runtime: 2m 0s
+Results written to jobs/negative-failed-marker-20261225-174336/result.json
+Inspect results by running `harbor view jobs`
+Share results by running `harbor upload 
+jobs/negative-failed-marker-20261225-174336`
+
+--- answer.txt
+<think>The reference answer of the benchmark.</think>
+<answer>A</answer>
+
+--- reward.txt
+1
+--- report.json
+{
+  "status": "scored",
+  "gold": "A",
+  "final_answer": "A",
+  "reward": 1
+}

@@ -1,0 +1,8 @@
+PRE-REGISTRATION 20261225-154509
+  N=10 questions, 1 run per side, model openai/gpt-4o-2024-08-06 via OpenRouter, upstream defaults (no temperature, no max_tokens)
+  SELECTION RULE: the 1180 Harbor task ids sorted, indices 0,118,...,1062; gives 10 distinct tasks
+  TASK IDS: 2drotation-level0-0-2-3 3drotation-level0-8-3-3-1-7 3viewprojection-level1-cad3view-00008958 blockmoving-level0-21-3-3-1-2 crosssection-level1-2-frustum-square-frustum-triangle-triangular-prism cubeassembly-level1-18-2-3-3-12-3 cubecounting-level2-16-4-4-4-21 cubereconstruction-level2-14 cubeunfolding-level2-12 paperfolding-level0-10-3-3-2-1
+  ORIGINAL SIDE: upstream evaluate.py at c27f9111, one --run_mode modify pass, scored with get_answer tail_fallback=False
+  HARBOR SIDE: spatialviz_bench.parity_agent:OriginalEvaluateAgent, same model
+  GOAL: both sides complete 10/10 calls with no failed calls; report per-question agreement of extracted answers
+  NOT A SCORE COMPARISON: N=10 is too small to compare accuracy

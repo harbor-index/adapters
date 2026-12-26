@@ -1,0 +1,52 @@
+verifier_started verifier_finished trial_started task exception
+2026-12-26T02:43:25.864767Z 2026-12-26T02:44:20.768384Z 2026-12-26T02:42:44.957748Z spatialviz-bench/spatialviz-bench__3viewprojection-level1-cad3view-00001213 -
+2026-12-26T02:43:28.544163Z 2026-12-26T02:44:24.619388Z 2026-12-26T02:42:38.759225Z spatialviz-bench/spatialviz-bench__3viewprojection-level1-cad3view-00000126 -
+2026-12-26T02:43:30.982382Z 2026-12-26T02:44:43.118023Z 2026-12-26T02:42:45.380689Z spatialviz-bench/spatialviz-bench__3viewprojection-level1-cad3view-00003676 -
+2026-12-26T02:43:31.024670Z 2026-12-26T02:44:43.063557Z 2026-12-26T02:42:43.571281Z spatialviz-bench/spatialviz-bench__3viewprojection-level1-cad3view-00001009 -
+2026-12-26T02:43:32.337952Z 2026-12-26T02:44:30.697028Z 2026-12-26T02:42:45.194839Z spatialviz-bench/spatialviz-bench__3viewprojection-level1-cad3view-00002512 -
+2026-12-26T02:43:33.713897Z 2026-12-26T02:44:43.061403Z 2026-12-26T02:42:45.065979Z spatialviz-bench/spatialviz-bench__3viewprojection-level1-cad3view-00001614 -
+2026-12-26T02:43:33.758427Z 2026-12-26T02:44:43.118459Z 2026-12-26T02:42:45.158671Z spatialviz-bench/spatialviz-bench__3viewprojection-level1-cad3view-00001971 -
+2026-12-26T02:43:33.804865Z 2026-12-26T02:44:20.766627Z 2026-12-26T02:42:45.344815Z spatialviz-bench/spatialviz-bench__3viewprojection-level1-cad3view-00003444 -
+2026-12-26T02:43:33.848470Z 2026-12-26T02:44:43.063243Z 2026-12-26T02:42:45.309149Z spatialviz-bench/spatialviz-bench__3viewprojection-level1-cad3view-00003443 -
+2026-12-26T02:43:33.905576Z 2026-12-26T02:44:43.118276Z 2026-12-26T02:42:45.226118Z spatialviz-bench/spatialviz-bench__3viewprojection-level1-cad3view-00002694 -
+2026-12-26T02:43:33.959239Z 2026-12-26T02:44:43.116272Z 2026-12-26T02:42:45.017954Z spatialviz-bench/spatialviz-bench__3viewprojection-level1-cad3view-00001378 -
+2026-12-26T02:43:34.003847Z 2026-12-26T02:44:43.116033Z 2026-12-26T02:42:45.266215Z spatialviz-bench/spatialviz-bench__3viewprojection-level1-cad3view-00003419 -
+2026-12-26T02:43:34.065660Z 2026-12-26T02:44:43.117549Z 2026-12-26T02:42:45.107627Z spatialviz-bench/spatialviz-bench__3viewprojection-level1-cad3view-00001926 -
+2026-12-26T02:43:34.142216Z 2026-12-26T02:44:43.118591Z 2026-12-26T02:42:41.203901Z spatialviz-bench/spatialviz-bench__3viewprojection-level1-cad3view-00000168 -
+2026-12-26T02:47:30.644527Z 2026-12-26T02:57:29.231614Z 2026-12-26T02:44:20.814830Z spatialviz-bench/spatialviz-bench__3viewprojection-level1-cad3view-00003847 VerifierTimeoutError: Verifier execution timed out after 120.0 seconds
+2026-12-26T02:47:30.758414Z 2026-12-26T02:57:29.172343Z 2026-12-26T02:44:30.724752Z spatialviz-bench/spatialviz-bench__3viewprojection-level1-cad3view-00005017 VerifierTimeoutError: Verifier execution timed out after 120.0 seconds
+2026-12-26T02:47:30.813079Z 2026-12-26T02:57:29.144938Z 2026-12-26T02:44:43.932263Z spatialviz-bench/spatialviz-bench__3viewprojection-level1-cad3view-00010109 VerifierTimeoutError: Verifier execution timed out after 120.0 seconds
+2026-12-26T02:47:42.619048Z 2026-12-26T02:57:29.111484Z 2026-12-26T02:44:20.862382Z spatialviz-bench/spatialviz-bench__3viewprojection-level1-cad3view-00004640 VerifierTimeoutError: Verifier execution timed out after 120.0 seconds
+2026-12-26T02:47:54.378211Z 2026-12-26T02:57:29.225006Z 2026-12-26T02:44:24.649774Z spatialviz-bench/spatialviz-bench__3viewprojection-level1-cad3view-00004677 VerifierTimeoutError: Verifier execution timed out after 120.0 seconds
+2026-12-26T02:48:26.535208Z 2026-12-26T02:57:29.229565Z 2026-12-26T02:44:44.038982Z spatialviz-bench/spatialviz-bench__3viewprojection-level1-cad3view-00010530 VerifierTimeoutError: Verifier execution timed out after 120.0 seconds
+2026-12-26T02:48:26.596867Z 2026-12-26T02:57:29.222419Z 2026-12-26T02:44:43.271075Z spatialviz-bench/spatialviz-bench__3viewprojection-level1-cad3view-00005338 VerifierTimeoutError: Verifier execution timed out after 120.0 seconds
+2026-12-26T02:48:26.656991Z 2026-12-26T02:57:29.137770Z 2026-12-26T02:44:43.111424Z spatialviz-bench/spatialviz-bench__3viewprojection-level1-cad3view-00005081 VerifierTimeoutError: Verifier execution timed out after 120.0 seconds
+2026-12-26T02:48:26.698731Z 2026-12-26T02:57:29.122766Z 2026-12-26T02:44:44.124620Z spatialviz-bench/spatialviz-bench__3viewprojection-level1-cad3view-00010531 VerifierTimeoutError: Verifier execution timed out after 120.0 seconds
+2026-12-26T02:48:26.764285Z 2026-12-26T02:57:29.155204Z 2026-12-26T02:44:43.310500Z spatialviz-bench/spatialviz-bench__3viewprojection-level1-cad3view-00005894 VerifierTimeoutError: Verifier execution timed out after 120.0 seconds
+2026-12-26T02:48:26.825453Z 2026-12-26T02:57:24.234651Z 2026-12-26T02:44:43.397012Z spatialviz-bench/spatialviz-bench__3viewprojection-level1-cad3view-00006645 VerifierTimeoutError: Verifier execution timed out after 120.0 seconds
+2026-12-26T02:48:26.880460Z 2026-12-26T02:57:29.165512Z 2026-12-26T02:44:43.436343Z spatialviz-bench/spatialviz-bench__3viewprojection-level1-cad3view-00007280 VerifierTimeoutError: Verifier execution timed out after 120.0 seconds
+2026-12-26T02:48:26.949262Z 2026-12-26T02:57:29.227309Z 2026-12-26T02:44:43.832720Z spatialviz-bench/spatialviz-bench__3viewprojection-level1-cad3view-00008958 VerifierTimeoutError: Verifier execution timed out after 120.0 seconds
+2026-12-26T02:48:27.033006Z 2026-12-26T02:57:26.758769Z 2026-12-26T02:44:43.702028Z spatialviz-bench/spatialviz-bench__3viewprojection-level1-cad3view-00008897 VerifierTimeoutError: Verifier execution timed out after 120.0 seconds
+2026-12-26T02:48:27.110209Z 2026-12-26T02:57:29.128033Z 2026-12-26T02:44:43.571108Z spatialviz-bench/spatialviz-bench__3viewprojection-level1-cad3view-00008298 VerifierTimeoutError: Verifier execution timed out after 120.0 seconds
+2026-12-26T02:48:27.175917Z 2026-12-26T02:57:29.132378Z 2026-12-26T02:44:43.227684Z spatialviz-bench/spatialviz-bench__3viewprojection-level1-cad3view-00005321 VerifierTimeoutError: Verifier execution timed out after 120.0 seconds
+2026-12-26T02:58:08.383741Z 2026-12-26T02:59:24.872102Z 2026-12-26T02:57:29.626362Z spatialviz-bench/spatialviz-bench__3viewprojection-level1-cad3view-00025181 -
+2026-12-26T02:58:08.441582Z 2026-12-26T02:59:24.826348Z 2026-12-26T02:57:29.298747Z spatialviz-bench/spatialviz-bench__3viewprojection-level1-cad3view-00012224 -
+2026-12-26T02:58:08.521826Z 2026-12-26T02:59:03.039790Z 2026-12-26T02:57:26.787235Z spatialviz-bench/spatialviz-bench__3viewprojection-level1-cad3view-00010775 -
+2026-12-26T02:58:08.593958Z 2026-12-26T02:59:24.874096Z 2026-12-26T02:57:29.218317Z spatialviz-bench/spatialviz-bench__3viewprojection-level1-cad3view-00011960 -
+2026-12-26T02:58:08.643104Z 2026-12-26T02:59:24.872504Z 2026-12-26T02:57:24.309803Z spatialviz-bench/spatialviz-bench__3viewprojection-level1-cad3view-00010555 -
+2026-12-26T02:58:11.060719Z 2026-12-26T02:59:24.873565Z 2026-12-26T02:57:29.663527Z spatialviz-bench/spatialviz-bench__3viewprojection-level1-cad3view-00025183 -
+2026-12-26T02:58:13.508376Z 2026-12-26T02:59:24.873997Z 2026-12-26T02:57:29.488090Z spatialviz-bench/spatialviz-bench__3viewprojection-level1-cad3view-00021071 -
+2026-12-26T02:58:14.874618Z 2026-12-26T02:59:21.003401Z 2026-12-26T02:57:29.723365Z spatialviz-bench/spatialviz-bench__3viewprojection-level1-cad3view-00026398 -
+2026-12-26T02:58:14.908809Z 2026-12-26T02:59:24.826044Z 2026-12-26T02:57:29.695314Z spatialviz-bench/spatialviz-bench__3viewprojection-level1-cad3view-00026396 -
+2026-12-26T02:58:14.946996Z 2026-12-26T02:59:24.822714Z 2026-12-26T02:57:29.518908Z spatialviz-bench/spatialviz-bench__3viewprojection-level1-cad3view-00021816 -
+2026-12-26T02:58:14.992475Z 2026-12-26T02:59:24.873870Z 2026-12-26T02:57:29.261635Z spatialviz-bench/spatialviz-bench__3viewprojection-level1-cad3view-00011994 -
+2026-12-26T02:58:15.036604Z 2026-12-26T02:59:24.872357Z 2026-12-26T02:57:29.453587Z spatialviz-bench/spatialviz-bench__3viewprojection-level1-cad3view-00020955 -
+2026-12-26T02:58:15.074556Z 2026-12-26T02:59:24.826216Z 2026-12-26T02:57:29.597605Z spatialviz-bench/spatialviz-bench__3viewprojection-level1-cad3view-00022276 -
+2026-12-26T02:58:15.121629Z 2026-12-26T02:59:23.510166Z 2026-12-26T02:57:29.417674Z spatialviz-bench/spatialviz-bench__3viewprojection-level1-cad3view-00020739 -
+2026-12-26T02:58:15.188491Z 2026-12-26T02:59:24.824832Z 2026-12-26T02:57:29.334188Z spatialviz-bench/spatialviz-bench__3viewprojection-level1-cad3view-00012350 -
+2026-12-26T02:58:15.235864Z 2026-12-26T02:59:03.038950Z 2026-12-26T02:57:29.382279Z spatialviz-bench/spatialviz-bench__3viewprojection-level1-cad3view-00020047 -
+2026-12-26T02:59:57.429714Z 2026-12-26T03:00:43.188126Z 2026-12-26T02:59:21.031074Z spatialviz-bench/spatialviz-bench__3viewprojection-level1-cad3view-00029078 -
+2026-12-26T02:59:59.961591Z 2026-12-26T03:00:45.690841Z 2026-12-26T02:59:23.538169Z spatialviz-bench/spatialviz-bench__3viewprojection-level1-cad3view-00029419 -
+2026-12-26T03:00:07.167108Z 2026-12-26T03:00:58.604543Z 2026-12-26T02:59:03.161627Z spatialviz-bench/spatialviz-bench__3viewprojection-level1-cad3view-00026994 -
+2026-12-26T03:00:07.214097Z 2026-12-26T03:00:58.649468Z 2026-12-26T02:59:03.102464Z spatialviz-bench/spatialviz-bench__3viewprojection-level1-cad3view-00026583 -
+trials 50 with exception 16

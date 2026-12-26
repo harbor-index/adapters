@@ -1,0 +1,1 @@
+nop-20261225-174151 had 1 RuntimeError (paperfolding-level2-26-5-5-3-3: docker build "parent snapshot ... does not exist", while check_built_images ran docker rmi concurrently). Rerun that task alone as nop-rerun-20261226-021300. Pre-registered: 1 trial, reward 0, 0 exceptions.

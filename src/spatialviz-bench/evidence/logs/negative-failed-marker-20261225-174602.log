@@ -1,0 +1,33 @@
+EXPECT: reward 0, report status failed_call_marker (solve.sh changed to write exactly Failed!!!)
+NOTE: negative-failed-marker-20261225-174336.log is a botched attempt: noclobber kept the original solve.sh, so it ran the reference reply and scored 1
+--- changed solve.sh
+#!/bin/bash
+printf %s "Failed!!!" > /app/answer.txt
+│      1 │          0 │ 0.000 │
+└────────┴────────────┴───────┘
+
+┏━━━━━━━━┳━━━━━━━┓
+┃ Reward ┃ Count ┃
+┡━━━━━━━━╇━━━━━━━┩
+│ 0.0    │     1 │
+└────────┴───────┘
+
+Job Info
+Total runtime: 1m 11s
+Results written to jobs/negative-failed-marker-20261225-174602/result.json
+Inspect results by running `harbor view jobs`
+Share results by running `harbor upload 
+jobs/negative-failed-marker-20261225-174602`
+
+--- answer.txt (artifact)
+0000000   F   a   i   l   e   d   !   !   !
+0000011
+--- reward.txt
+0
+--- report.json
+{
+  "status": "failed_call_marker",
+  "gold": "A",
+  "final_answer": null,
+  "reward": 0
+}

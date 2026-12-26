@@ -1,0 +1,5 @@
+EXPECT: MISMATCH on environment, exit 1
+PREREGISTERED tasks=1 checks_per_task=2 (agent image.png, verifier question.json)
+MISMATCH 2drotation-level1-23-3-3 environment expected 4354f2cfc6d6ef8580cff0f35bd3c6d7b02be55e54f9ace000783e3c8a741d7a got 14ef9559d295426a3b816e97b1467ffa0d747d0c43257a5128ae2bb542059967
+checks 2 mismatches 1
+exit 1

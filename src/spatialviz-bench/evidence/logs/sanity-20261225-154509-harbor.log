@@ -1,0 +1,36 @@
+START 20261225T154631Z
+/home/ruoke/sv/spatialviz-bench/.venv/lib/python3.12/site-packages/harbor/cli/tasks.py:112: SyntaxWarning: invalid escape sequence '\['
+  Option("--no-package", help="Do not include \[task] section in task.toml."),
+Agent 'spatialviz-original' exposes no native web search or fetch tools for Harbor to disable; continuing. Sandbox network policy still applies.
+Agent 'spatialviz-original' exposes no native web search or fetch tools for Harbor to disable; continuing. Sandbox network policy still applies.
+Agent 'spatialviz-original' exposes no native web search or fetch tools for Harbor to disable; continuing. Sandbox network policy still applies.
+Agent 'spatialviz-original' exposes no native web search or fetch tools for Harbor to disable; continuing. Sandbox network policy still applies.
+Agent 'spatialviz-original' exposes no native web search or fetch tools for Harbor to disable; continuing. Sandbox network policy still applies.
+Agent 'spatialviz-original' exposes no native web search or fetch tools for Harbor to disable; continuing. Sandbox network policy still applies.
+Agent 'spatialviz-original' exposes no native web search or fetch tools for Harbor to disable; continuing. Sandbox network policy still applies.
+Agent 'spatialviz-original' exposes no native web search or fetch tools for Harbor to disable; continuing. Sandbox network policy still applies.
+Agent 'spatialviz-original' exposes no native web search or fetch tools for Harbor to disable; continuing. Sandbox network policy still applies.
+Agent 'spatialviz-original' exposes no native web search or fetch tools for Harbor to disable; continuing. Sandbox network policy still applies.
+  10/10 Mean: 0.600 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:06:44 0:00:00
+sanity-20261225-154509 • spatialviz-original • openai/gpt-4o-2024-08-06
+┏━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━┓
+┃ Trials ┃ Exceptions ┃  Mean ┃
+┡━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━┩
+│     10 │          0 │ 0.600 │
+└────────┴────────────┴───────┘
+
+┏━━━━━━━━┳━━━━━━━┓
+┃ Reward ┃ Count ┃
+┡━━━━━━━━╇━━━━━━━┩
+│ 0.0    │     4 │
+│ 1.0    │     6 │
+└────────┴───────┘
+
+Job Info
+Total runtime: 6m 44s
+Results written to /home/ruoke/sv/jobs/sanity-20261225-154509-harbor/result.json
+Inspect results by running `harbor view /home/ruoke/sv/jobs`
+Share results by running `harbor upload 
+/home/ruoke/sv/jobs/sanity-20261225-154509-harbor`
+
+END 20261225T155323Z

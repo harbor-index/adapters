@@ -1,0 +1,6 @@
+START 20261225T154531Z
+[Modify] model=openai/gpt-4o-2024-08-06
+No base file found at /home/ruoke/sv/parity/sanity-20261225-154509/original/results_gpt-4o-2024-08-06.jsonl. Running fresh evaluation first.
+[Evaluate] model=openai/gpt-4o-2024-08-06
+Evaluating gpt-4o-2024-08-06:   0%|          | 0/10 [00:00<?, ?it/s]Evaluating gpt-4o-2024-08-06:  10%|█         | 1/10 [00:05<00:49,  5.51s/it]Evaluating gpt-4o-2024-08-06:  20%|██        | 2/10 [00:09<00:35,  4.46s/it]Evaluating gpt-4o-2024-08-06:  30%|███       | 3/10 [00:14<00:32,  4.70s/it]Evaluating gpt-4o-2024-08-06:  40%|████      | 4/10 [00:17<00:25,  4.29s/it]Evaluating gpt-4o-2024-08-06:  50%|█████     | 5/10 [00:21<00:20,  4.11s/it]Evaluating gpt-4o-2024-08-06:  60%|██████    | 6/10 [00:25<00:16,  4.12s/it]Evaluating gpt-4o-2024-08-06:  70%|███████   | 7/10 [00:28<00:11,  3.76s/it]Evaluating gpt-4o-2024-08-06:  80%|████████  | 8/10 [00:32<00:07,  3.72s/it]Evaluating gpt-4o-2024-08-06:  90%|█████████ | 9/10 [00:36<00:03,  3.89s/it]Evaluating gpt-4o-2024-08-06: 100%|██████████| 10/10 [00:41<00:00,  4.18s/it]Evaluating gpt-4o-2024-08-06: 100%|██████████| 10/10 [00:41<00:00,  4.16s/it]
+END 20261225T154613Z

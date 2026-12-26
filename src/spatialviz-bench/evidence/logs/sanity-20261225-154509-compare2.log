@@ -1,0 +1,13 @@
+task_id | gold | original | harbor | same answer | harbor attempts
+2drotation-level0-0-2-3 | A | A | C | False | ['ok']
+3drotation-level0-8-3-3-1-7 | A | A | A | True | ['ok']
+3viewprojection-level1-cad3view-00008958 | B | B | B | True | ['ok']
+blockmoving-level0-21-3-3-1-2 | D | B | B | True | ['ok']
+crosssection-level1-2-frustum-square-frustum-triangle-triangular-prism | C | C | C | True | ['ok']
+cubeassembly-level1-18-2-3-3-12-3 | A | A | B | False | ['ok']
+cubecounting-level2-16-4-4-4-21 | B | B | B | True | ['ok']
+cubereconstruction-level2-14 | A | B | A | False | ['ok']
+cubeunfolding-level2-12 | B | A | B | False | ['ok']
+paperfolding-level0-10-3-3-2-1 | C | D | D | True | ['ok']
+questions 10; original correct 6; harbor correct 6; same extracted answer 6/10
+exit 0

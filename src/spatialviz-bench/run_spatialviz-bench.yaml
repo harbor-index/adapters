@@ -1,0 +1,21 @@
+datasets:
+  - path: datasets/spatialviz-bench
+
+# Default: oracle agent for verification
+agents:
+  - name: oracle
+
+# The parity agent: replace the agents above with these. Run from src/spatialviz-bench with
+# `uv run --extra parity harbor run -c run_spatialviz-bench.yaml` so its module is importable, and change the
+# dataset path above to ../../datasets/spatialviz-bench.
+# agents:
+#   - import_path: spatialviz_bench.parity_agent:OriginalEvaluateAgent
+#     model_name: openrouter/openai/gpt-4o-2024-08-06
+#     base_url: https://openrouter.ai/api/v1
+#     model_api_key_name: OPENROUTER_API_KEY
+
+environment:
+  type: docker
+  delete: true
+
+n_concurrent_trials: 16
