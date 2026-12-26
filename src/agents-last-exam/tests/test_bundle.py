@@ -61,9 +61,23 @@ class BundleTests(unittest.TestCase):
                 }
             )
         )
+        for name in (
+            "instruction.md",
+            "environment/preflight.py",
+            "environment/Dockerfile",
+            "tests/verify.py",
+            "tests/provenance.py",
+            "tests/test.bat",
+            "solution/solve.bat",
+            "solution/build_mini_encabulator.py",
+        ):
+            path = self.root / name
+            path.parent.mkdir(exist_ok=True, parents=True)
+            path.touch()
         with patch.dict(bundle["export_files"].__globals__, ROOT=root):
             paths = bundle["export_files"](self.root)
-        self.assertEqual(len(paths), 6)
+        self.assertIn(self.root / "solution/build_mini_encabulator.py", paths)
+        self.assertIn(self.root / "tests/provenance.py", paths)
         self.assertFalse(
             {".env", "job.yaml", "debug.log"}.intersection(p.name for p in paths)
         )

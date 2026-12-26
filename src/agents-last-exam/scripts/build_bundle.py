@@ -50,15 +50,14 @@ def export_files(task: Path) -> list[Path]:
         raise ValueError("Do not redistribute exports containing gated references")
     if task.is_symlink() or any(f.is_symlink() for f in task.rglob("*")):
         raise ValueError("Symlinks are not supported in a bundle")
-    if (
-        not config["environment"].get("docker_image")
-        or (task / "environment/Dockerfile").exists()
-    ):
+    if not config["environment"].get("docker_image"):
         raise ValueError("Offline VM bundles require image mode, not container replay")
     names = [
         "task.toml",
         "instruction.md",
         "environment/preflight.py",
+        "environment/Dockerfile",
+        "tests/provenance.py",
         "tests/case.json",
         "tests/test.bat",
         "tests/verify.py",
@@ -72,10 +71,15 @@ def export_files(task: Path) -> list[Path]:
     for name, expected in pinned.items():
         if sha256(task / name) != expected:
             raise ValueError(f"Changed upstream file: {name}")
-    if (task / "solution/solve.bat").is_file():
-        names.extend(
-            ["solution/solve.bat", "solution/output/mini_encabulator.kicad_pcb"]
-        )
+    names.append("solution/solve.bat")
+    if (task / "solution/output").is_dir():
+        # Do not publish the rest of a local operator's solution directory.
+        names.extend(f"solution/output/{name}" for name in spec["oracle_outputs"])
+    else:
+        names.append("solution/build_mini_encabulator.py")
+    for name in names:
+        if not (task / name).is_file():
+            raise ValueError(f"Incomplete VM export: {name}")
     return [task / name for name in [*names, *pinned]]
 
 
@@ -85,12 +89,6 @@ def build(task: Path, wheelhouse: Path, output: Path) -> None:
         raise ValueError("Write the ZIP outside the task tree")
     lock = (ROOT / "harbor-runtime.lock").read_text(encoding="utf-8")
     wheels = runtime_wheels(wheelhouse, lock)
-    template = (ROOT / "run_agents-last-exam.yaml").read_text(encoding="utf-8")
-    template = template.replace("datasets/agents-last-exam", "tasks").replace(
-        "adapters repository", "bundle"
-    )
-    if not (task / "solution/solve.bat").is_file():
-        template = template.replace("- name: oracle ", "- name: nop ")
     with TemporaryDirectory() as temp:
         subprocess.run(
             ["uv", "build", "--wheel", "--out-dir", temp], cwd=ROOT, check=True
@@ -113,7 +111,7 @@ def build(task: Path, wheelhouse: Path, output: Path) -> None:
             bundle.write(ROOT / "OFFLINE.md", "README.md")
             bundle.writestr("VERSION.json", json.dumps(manifest, indent=2))
             bundle.writestr("harbor-runtime.lock", lock)
-            bundle.writestr("job.example.yaml", template)
+            bundle.write(ROOT / "run_agents-last-exam.yaml", "job.example.yaml")
             for wheel in [*wheels, adapter]:
                 bundle.write(wheel, f"wheels/{wheel.name}")
             with ZipFile(adapter) as built:
@@ -125,7 +123,8 @@ def build(task: Path, wheelhouse: Path, output: Path) -> None:
                         bundle.writestr("plugin/" + name, built.read(name))
             for path in sorted(members):
                 bundle.write(
-                    path, f"tasks/{task.name}/{path.relative_to(task).as_posix()}"
+                    path,
+                    f"datasets/agents-last-exam/{task.name}/{path.relative_to(task).as_posix()}",
                 )
 
         with output.open("xb") as dest, archive.open("rb") as source:

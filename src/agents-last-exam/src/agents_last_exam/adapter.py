@@ -11,8 +11,11 @@ from dataclasses import dataclass
 from pathlib import Path, PureWindowsPath
 from string import Template
 from tempfile import TemporaryDirectory
+from urllib.error import HTTPError
 from urllib.parse import quote
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
+
+from .provenance import verify_reference
 
 PACKAGE = Path(__file__).parent
 TEMPLATE = PACKAGE / "task-template"
@@ -30,8 +33,21 @@ ROOT = PureWindowsPath("C:/ale")
 def fetch(base: str, files: dict[str, str], dest: Path) -> None:
     """Copy only pinned, public files. Verify the Python sources before import."""
     for name, digest in files.items():
-        with urlopen(f"{base}/{quote(name)}", timeout=60) as response:
-            data = response.read()
+        url = f"{base}/{quote(name)}"
+        try:
+            with urlopen(url, timeout=60) as response:
+                data = response.read()
+        except HTTPError as exc:
+            if not url.startswith(CODE + "/") or exc.code not in {502, 503, 504}:
+                raise
+            # GitHub's raw CDN and Contents API serve the same pinned object.
+            api = "https://api.github.com/repos/rdi-berkeley/agents-last-exam/contents/tasks"
+            request = Request(
+                f"{api}{url[len(CODE) :]}?ref={SOURCES['revision']}",
+                headers={"Accept": "application/vnd.github.raw+json"},
+            )
+            with urlopen(request, timeout=60) as response:
+                data = response.read()
         if hashlib.sha256(data).hexdigest() != digest:
             raise ValueError(f"SHA-256 mismatch for {name}")
         path = dest / name
@@ -39,9 +55,11 @@ def fetch(base: str, files: dict[str, str], dest: Path) -> None:
         path.write_bytes(data)
 
 
-def render(folder: Path, name: str, **values: str) -> None:
+def render(
+    folder: Path, name: str, *, target: str | None = None, **values: str
+) -> None:
     text = Template((TEMPLATE / name).read_text(encoding="utf-8")).substitute(values)
-    path = folder / name
+    path = folder / (target or name)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(
         text, encoding="utf-8", newline="\r\n" if name.endswith(".bat") else "\n"
@@ -69,8 +87,36 @@ class AgentsLastExamAdapter:
             r"[a-zA-Z0-9._:/@-]+", self.container_base
         ):
             raise ValueError("Invalid Windows container base image")
+        selected = ids[: self.limit]
+        # Validate the whole local selection before making network requests or
+        # replacing an earlier export of the first task.
+        for task_id in selected:
+            self._validate_inputs(task_id)
         self.output_dir.mkdir(parents=True, exist_ok=True)
-        return [self._convert(task_id) for task_id in ids[: self.limit]]
+        return [self._convert(task_id) for task_id in selected]
+
+    def _validate_inputs(self, task_id: str) -> None:
+        if self.oracle_dir:
+            base = self.oracle_dir / task_id / "base/output"
+            if not base.is_dir() or not any(p.is_file() for p in base.rglob("*")):
+                raise ValueError(
+                    f"Expected an independently prepared solution under {base}"
+                )
+            if (
+                not base.resolve().is_relative_to(self.oracle_dir.resolve())
+                or base.is_symlink()
+                or any(p.is_symlink() for p in base.rglob("*"))
+            ):
+                raise ValueError(f"Solution must not contain symlinks: {base}")
+
+        references = SOURCES["tasks"][task_id]["references"]
+        if references:
+            if not self.reference_dir:
+                raise ValueError(
+                    f"{task_id} requires an approved local --reference-dir"
+                )
+            for name, digest in references.items():
+                verify_reference(self.reference_dir, name, digest)
 
     def _convert(self, task_id: str) -> Path:
         slug = "ale-" + task_id.replace("/", "-").replace("_", "-")
@@ -101,22 +147,11 @@ class AgentsLastExamAdapter:
 
         # Harbor sends tests/ only to the verifier. Never fetch gated references
         # or put them in the guest image, prompt, or agent-visible environment.
-        for name in spec["references"]:
-            if not self.reference_dir:
-                raise ValueError(
-                    f"{task_id} requires an approved local --reference-dir"
-                )
-            src = self.reference_dir / name
-            if (
-                self.reference_dir.resolve() not in src.resolve().parents
-                or src.is_symlink()
-            ):
-                raise ValueError(f"Invalid verifier file: {src}")
-            if not src.is_file() or not src.stat().st_size:
-                raise ValueError(f"Missing verifier file: {src}")
-            dest = tests / "reference" / name
-            dest.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(src, dest)
+        if self.reference_dir:
+            for name in spec["references"]:
+                dest = tests / "reference" / name
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(self.reference_dir / name, dest)
 
         fetch(CODE, SOURCES["common"], tests / "tasks")
         fetch(f"{CODE}/{task_id}", spec["code"], source)
@@ -132,6 +167,7 @@ class AgentsLastExamAdapter:
         }
         (tests / "case.json").write_text(json.dumps(case, indent=2), encoding="utf-8")
         shutil.copyfile(TEMPLATE / "tests/verify.py", tests / "verify.py")
+        shutil.copyfile(PACKAGE / "provenance.py", tests / "provenance.py")
         render(folder, "tests/test.bat")
 
         render(folder, "environment/preflight.py")
@@ -145,15 +181,13 @@ class AgentsLastExamAdapter:
 
         image = self.image or card["vm"]["snapshot"]
         image_config = f"docker_image = {json.dumps(image, ensure_ascii=False)}"
+        # A VM ID is not a Docker image. The alternate Windows CLI recipe
+        # accepts a prepared KiCad base from the operator at build time.
+        base = "ARG KICAD_BASE\nFROM ${KICAD_BASE}"
         if self.container_base:
-            # Harbor uploads environment/ to prebuilt VMs only when no Dockerfile exists.
             image_config = ""
-            render(
-                folder,
-                "environment/Dockerfile",
-                base=self.container_base,
-                workdir=workdir.as_posix(),
-            )
+            base = f"FROM {self.container_base}"
+        render(folder, "environment/Dockerfile", base=base, workdir=workdir.as_posix())
         render(
             folder,
             "task.toml",
@@ -167,12 +201,16 @@ class AgentsLastExamAdapter:
         )
 
         if self.oracle_dir:
-            oracle = self.oracle_dir / task_id / "base/output"
-            if not oracle.is_dir() or not any(p.is_file() for p in oracle.rglob("*")):
-                raise ValueError(
-                    f"Expected an independently prepared solution under {oracle}"
-                )
-            if oracle.is_symlink() or any(p.is_symlink() for p in oracle.rglob("*")):
-                raise ValueError(f"Solution must not contain symlinks: {oracle}")
-            shutil.copytree(oracle, folder / "solution/output")
-            render(folder, "solution/solve.bat", output=str(workdir / "output"))
+            shutil.copytree(
+                self.oracle_dir / task_id / "base/output", folder / "solution/output"
+            )
+            render(
+                folder,
+                "solution/replay.bat",
+                target="solution/solve.bat",
+                output=str(workdir / "output"),
+            )
+        elif task_id == PCB:
+            render(folder, "solution/solve.bat", workdir=str(workdir))
+            generator = "solution/build_mini_encabulator.py"
+            shutil.copyfile(TEMPLATE / generator, folder / generator)

@@ -1,6 +1,5 @@
-import asyncio
+import hashlib
 import os
-import runpy
 import subprocess
 import sys
 import tempfile
@@ -9,6 +8,7 @@ import unittest
 from io import BytesIO
 from pathlib import Path
 from unittest.mock import patch
+from urllib.error import HTTPError
 
 from agents_last_exam.adapter import NAV, PCB, SOURCES, AgentsLastExamAdapter, fetch
 
@@ -35,35 +35,54 @@ class AdapterTests(unittest.TestCase):
         with patch("agents_last_exam.adapter.urlopen") as request:
             with self.assertRaisesRegex(ValueError, "reference-dir"):
                 AgentsLastExamAdapter(self.dest, task_ids=[NAV]).run()
-            with self.assertRaisesRegex(ValueError, "Missing verifier file"):
+            with self.assertRaisesRegex(FileNotFoundError, "Missing verifier file"):
                 AgentsLastExamAdapter(
                     self.dest, task_ids=[NAV], reference_dir=self.root
                 ).run()
             request.assert_not_called()
-        self.assertEqual(list(self.dest.iterdir()), [])
+        self.assertFalse(self.dest.exists())
 
     def test_checksum_mismatch_does_not_write_file(self):
-        with patch(
-            "agents_last_exam.adapter.urlopen", return_value=BytesIO(b"unexpected")
+        with (
+            patch(
+                "agents_last_exam.adapter.urlopen", return_value=BytesIO(b"unexpected")
+            ),
+            self.assertRaisesRegex(ValueError, "SHA-256"),
         ):
-            with self.assertRaisesRegex(ValueError, "SHA-256"):
-                fetch("https://example.invalid", {"main.py": "0" * 64}, self.dest)
+            fetch("https://example.invalid", {"main.py": "0" * 64}, self.dest)
         self.assertFalse((self.dest / "main.py").exists())
 
-    def test_powershell_fallback_for_renamed_board(self):
-        verifier = (
-            Path(__file__).parents[1]
-            / "src/agents_last_exam/task-template/tests/verify.py"
-        )
-        session = runpy.run_path(str(verifier))["GuestSession"]()
-        script = "Get-ChildItem -Filter *.kicad_pcb | Select-Object -First 1"
-        with patch("subprocess.run") as run:
-            asyncio.run(
-                session.run_command(f"powershell -NoProfile -Command '{script}'")
+    def test_raw_outage_fallback_is_pinned_and_verified(self):
+        from agents_last_exam.adapter import CODE
+
+        data = b"trusted bytes"
+        error = HTTPError(CODE, 503, "unavailable", {}, None)
+        with patch(
+            "agents_last_exam.adapter.urlopen", side_effect=[error, BytesIO(data)]
+        ) as request:
+            fetch(
+                CODE, {"common_config.py": hashlib.sha256(data).hexdigest()}, self.dest
             )
-        self.assertEqual(
-            run.call_args.args[0], ["powershell", "-NoProfile", "-Command", script]
-        )
+        fallback = request.call_args.args[0]
+        self.assertIn(f"ref={SOURCES['revision']}", fallback.full_url)
+        self.assertEqual((self.dest / "common_config.py").read_bytes(), data)
+
+    def test_reject_bad_oracle_before_download(self):
+        with patch("agents_last_exam.adapter.urlopen") as request:
+            with self.assertRaisesRegex(ValueError, "independently prepared"):
+                AgentsLastExamAdapter(self.dest, oracle_dir=self.root).run()
+            request.assert_not_called()
+
+    def test_invalid_reference_rejected_before_converting_either_task(self):
+        relative = next(iter(SOURCES["tasks"][NAV]["references"]))
+        path = self.root / relative
+        path.parent.mkdir(parents=True)
+        path.write_bytes(b"not the pinned file")
+        with patch("agents_last_exam.adapter.urlopen") as request:
+            with self.assertRaisesRegex(ValueError, "revision mismatch"):
+                AgentsLastExamAdapter(self.dest, reference_dir=self.root).run()
+            request.assert_not_called()
+        self.assertFalse(self.dest.exists())
 
     def test_overwrite_protects_unrelated_directory(self):
         existing = self.dest / "ale-engineering-pcb-layout-kicad-1"
@@ -100,14 +119,20 @@ class AdapterTests(unittest.TestCase):
         self.assertEqual(config["environment"]["os"], "windows")
         self.assertEqual(config["agent"]["timeout_sec"], 7200)
         self.assertFalse(list(task.rglob("*.pyc")))
-        self.assertFalse((task / "solution").exists())
+        self.assertEqual(config["verifier"]["environment_mode"], "separate")
+        self.assertEqual(
+            config["verifier"]["env"]["ALE_REQUIRED_ARTIFACT"],
+            config["artifacts"][0]["source"],
+        )
+        self.assertTrue((task / "solution/solve.bat").is_file())
+        self.assertTrue((task / "solution/build_mini_encabulator.py").is_file())
         self.assertTrue(
             (task / "environment/input/mini_encabulator.kicad_sch").is_file()
         )
         self.assertIn(
             "mini_encabulator.kicad_pcb", (task / "instruction.md").read_text()
         )
-        self.assertFalse((task / "environment/Dockerfile").exists())
+        self.assertIn("COPY input/", (task / "environment/Dockerfile").read_text())
         with self.assertRaises(FileExistsError):
             AgentsLastExamAdapter(self.dest).run()
 
@@ -119,9 +144,14 @@ class AdapterTests(unittest.TestCase):
             target = refs / file
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_text("staging-marker")
-        (task,) = AgentsLastExamAdapter(
-            self.dest, task_ids=[NAV], reference_dir=refs
-        ).run()
+        # Substitute only the digest fixture. Staging and the guest verifier
+        # must both perform the real identity check, even on a test marker.
+        digest = "sha256:" + hashlib.sha256(b"staging-marker").hexdigest()
+        pins = dict.fromkeys(SOURCES["tasks"][NAV]["references"], digest)
+        with patch.dict(SOURCES["tasks"][NAV], references=pins):
+            (task,) = AgentsLastExamAdapter(
+                self.dest, task_ids=[NAV], reference_dir=refs
+            ).run()
         self.assertTrue((task / "tests/reference/gold_project").is_dir())
         self.assertFalse((task / "environment/reference").exists())
         self.assertFalse((task / "solution").exists())
@@ -135,9 +165,10 @@ class AdapterTests(unittest.TestCase):
             cwd=task / "tests",
             capture_output=True,
             text=True,
+            check=False,
         )
         self.assertNotEqual(failed.returncode, 0)
-        self.assertIn("Missing ALE verifier input", failed.stderr)
+        self.assertIn("Missing verifier file", failed.stderr)
 
 
 if __name__ == "__main__":

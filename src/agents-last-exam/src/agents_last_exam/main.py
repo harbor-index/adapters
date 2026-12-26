@@ -20,7 +20,7 @@ def main() -> None:
     parser.add_argument(
         "--oracle-dir",
         type=Path,
-        help="Local expected outputs under <task-id>/base/output",
+        help="Replay local outputs under <task-id>/base/output instead of building the PCB",
     )
     images = parser.add_mutually_exclusive_group()
     images.add_argument(

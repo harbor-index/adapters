@@ -25,8 +25,14 @@ workdir = "$workdir"
 $image_config
 
 [environment.healthcheck]
-command = 'python -I -S "$workdir/preflight.py"'
+command = '"%HARBOR_GUEST_PYTHON%" -I -S "$workdir/preflight.py"'
 retries = 1
+
+[verifier]
+environment_mode = "separate"
+
+[verifier.env]
+ALE_REQUIRED_ARTIFACT = "$workdir/output"
 
 [[artifacts]]
 source = "$workdir/output"

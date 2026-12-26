@@ -1,3 +1,5 @@
 @echo off
-xcopy "%~dp0output\*" "$output" /E /I /Q /Y >NUL
+setlocal
+if not defined HARBOR_GUEST_PYTHON set "HARBOR_GUEST_PYTHON=python.exe"
+"%HARBOR_GUEST_PYTHON%" -I -S "$workdir\preflight.py" --run-pcbnew "%~dp0build_mini_encabulator.py"
 exit /b %errorlevel%
