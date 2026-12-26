@@ -23,6 +23,29 @@ This is a work in progress, not a registry release. Conversion needs no credenti
 
 To move the PCB task from Volcengine to Tencent Cloud or a private VM pool, change the provider settings and export with the corresponding `--image` ID. The schematic, prompt, Oracle and ALE evaluator stay the same.
 
+```mermaid
+flowchart TB
+    accTitle: Pluggable VM providers and agent hooks in a Harbor trial
+    accDescr: The agent and verifier each use WindowsVmEnvironment on a separate VM acquired from the selected provider. Plugins receive agent lifecycle hooks and the Harbor trial-end event.
+
+    job([Harbor job]) -.->|Trial end| plugins["Plugins<br/>egress · BoardReceipt"]
+    job -->|1 · Run| agent["WindowsAgent<br/>Codex or Claude Code"]
+    job -->|2 · Grade| verifier["ALE verifier<br/>KiCad evaluator"]
+    agent -.->|Setup, start, stop| plugins
+    agent -->|Agent VM| env["WindowsVmEnvironment<br/>Commands and file transfer"]
+    verifier -->|Fresh verifier VM| env
+    env -->|Acquire and release VMs| provider["VmProvider<br/>Volcengine · Tencent<br/>or a private VM pool"]
+
+    classDef runtime fill:#eaf2ff,stroke:#3667ac,color:#142e53
+    classDef resource fill:#dcf6ed,stroke:#188164,color:#124f40
+    classDef optional fill:#fff3da,stroke:#b27924,color:#66410a
+    class agent,env runtime
+    class provider resource
+    class plugins optional
+```
+
+**Solid arrows** show the execution path. The agent and verifier use the same environment class but run on **separate VMs**. **Dotted arrows** show optional plugin hooks. Only the trial-end hook also fires for Oracle and Nop.
+
 | Component | Responsibility |
 | --- | --- |
 | [`VmProvider`](src/agents_last_exam/runtime/cloud/base.py) | Validate the image and resource request (`VmSpec`), acquire a machine, return its ID and address, report its state and release it. The interface has no Windows commands or KiCad dependencies. |
