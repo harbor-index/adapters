@@ -6,12 +6,25 @@ readme = "README.md"
 requires-python = ">=3.11"
 dependencies = []
 
+[project.optional-dependencies]
+# The converter is stdlib-only. Harbor runs on the Python 3.12+ host.
+runtime = [
+    "harbor==0.30.0; python_version >= '3.12'",
+    "httpx>=0.27",
+    "tenacity>=8",
+    "PyYAML>=6.0.2",
+]
+tencent = ["tencentcloud-sdk-python-cvm"]
+
 [project.scripts]
 agents-last-exam = "agents_last_exam.main:main"
 
 [build-system]
-requires = ["uv_build>=0.11.7,<0.12"]
+requires = ["uv_build>=0.11.7,<0.14"]
 build-backend = "uv_build"
 
 [tool.uv.build-backend]
 module-name = "agents_last_exam"
+
+[tool.ruff.lint.isort]
+known-first-party = ["agents_last_exam"]
