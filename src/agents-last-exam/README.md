@@ -19,32 +19,29 @@ This is a work in progress, not a registry release. Conversion needs no credenti
 - Keep valid fractional scores and zeros. Write `verifier/scorer.json` to distinguish a scorer error from a scored submission. A missing tool or broken scorer protocol leaves **no reward**.
 - Build an independent Oracle board from the public schematic using KiCad 10. Alternatively, replay a locally supplied solution. Neither path uses gated answers.
 
+### Architecture
+
+```mermaid
+flowchart LR
+    accTitle: Agent, Environment, Provider and Plugin
+    accDescr: The Agent acts through the Environment. The Environment delegates resource management to the Provider. The Agent can also invoke optional Plugin hooks.
+
+    agent("<b>Agent</b><br/>Chooses actions") --> env("<b>Environment</b><br/>Executes actions")
+    env --> provider("<b>Provider</b><br/>Manages resources")
+    agent -.-> plugin("<b>Plugin</b><br/>Handles lifecycle hooks")
+
+    classDef core fill:#edf4ff,stroke:#4974b8,color:#143566
+    classDef extension fill:#e5f7f1,stroke:#16836d,color:#115548
+    class agent,env core
+    class provider,plugin extension
+    style plugin stroke-dasharray:5 4
+```
+
+The agent depends on the environment, not on a particular provider. The dotted branch is optional: plugins can extend behavior independently of how resources are provisioned.
+
 ### Pluggable VM providers
 
 To move the PCB task from Volcengine to Tencent Cloud or a private VM pool, change the provider settings and export with the corresponding `--image` ID. The schematic, prompt, Oracle and ALE evaluator stay the same.
-
-```mermaid
-flowchart TB
-    accTitle: Pluggable VM providers and agent hooks in a Harbor trial
-    accDescr: The agent and verifier each use WindowsVmEnvironment on a separate VM acquired from the selected provider. Plugins receive agent lifecycle hooks and the Harbor trial-end event.
-
-    job([Harbor job]) -.->|Trial end| plugins["Plugins<br/>egress · BoardReceipt"]
-    job -->|1 · Run| agent["WindowsAgent<br/>Codex or Claude Code"]
-    job -->|2 · Grade| verifier["ALE verifier<br/>KiCad evaluator"]
-    agent -.->|Setup, start, stop| plugins
-    agent -->|Agent VM| env["WindowsVmEnvironment<br/>Commands and file transfer"]
-    verifier -->|Fresh verifier VM| env
-    env -->|Acquire and release VMs| provider["VmProvider<br/>Volcengine · Tencent<br/>or a private VM pool"]
-
-    classDef runtime fill:#eaf2ff,stroke:#3667ac,color:#142e53
-    classDef resource fill:#dcf6ed,stroke:#188164,color:#124f40
-    classDef optional fill:#fff3da,stroke:#b27924,color:#66410a
-    class agent,env runtime
-    class provider resource
-    class plugins optional
-```
-
-**Solid arrows** show the execution path. The agent and verifier use the same environment class but run on **separate VMs**. **Dotted arrows** show optional plugin hooks. Only the trial-end hook also fires for Oracle and Nop.
 
 | Component | Responsibility |
 | --- | --- |
