@@ -2,6 +2,7 @@ import hashlib
 import os
 import subprocess
 import sys
+import tarfile
 import tempfile
 import tomllib
 import unittest
@@ -52,20 +53,35 @@ class AdapterTests(unittest.TestCase):
             fetch("https://example.invalid", {"main.py": "0" * 64}, self.dest)
         self.assertFalse((self.dest / "main.py").exists())
 
-    def test_raw_outage_fallback_is_pinned_and_verified(self):
-        from agents_last_exam.adapter import CODE
+    def test_raw_outage_uses_one_pinned_archive_and_checks_each_file(self):
+        from agents_last_exam.adapter import CODE, _code_archive, _public_file
 
+        for fn in (_code_archive, _public_file):
+            fn.cache_clear()
+            self.addCleanup(fn.cache_clear)
+
+        stream = BytesIO()
+        prefix = f"agents-last-exam-{SOURCES['revision']}/tasks/"
         data = b"trusted bytes"
+        with tarfile.open(fileobj=stream, mode="w:gz") as archive:
+            for name in ("common_config.py", "common_setup.py", "not-requested"):
+                info = tarfile.TarInfo(prefix + name)
+                info.size = len(data)
+                archive.addfile(info, BytesIO(data))
+        stream.seek(0)
         error = HTTPError(CODE, 503, "unavailable", {}, None)
         with patch(
-            "agents_last_exam.adapter.urlopen", side_effect=[error, BytesIO(data)]
+            "agents_last_exam.adapter.urlopen", side_effect=[error, stream, error]
         ) as request:
             fetch(
                 CODE, {"common_config.py": hashlib.sha256(data).hexdigest()}, self.dest
             )
-        fallback = request.call_args.args[0]
-        self.assertIn(f"ref={SOURCES['revision']}", fallback.full_url)
+            with self.assertRaisesRegex(ValueError, "SHA-256"):
+                fetch(CODE, {"common_setup.py": "0" * 64}, self.dest)
+        self.assertIn(SOURCES["revision"], request.call_args_list[1].args[0])
+        self.assertNotIn("not-requested", _code_archive())
         self.assertEqual((self.dest / "common_config.py").read_bytes(), data)
+        self.assertFalse((self.dest / "common_setup.py").exists())
 
     def test_reject_bad_oracle_before_download(self):
         with patch("agents_last_exam.adapter.urlopen") as request:

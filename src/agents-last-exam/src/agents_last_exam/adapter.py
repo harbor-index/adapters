@@ -6,14 +6,16 @@ import re
 import shutil
 import subprocess
 import sys
+import tarfile
 import tomllib
 from dataclasses import dataclass
+from functools import cache, lru_cache
 from pathlib import Path, PureWindowsPath
 from string import Template
 from tempfile import TemporaryDirectory
 from urllib.error import HTTPError
 from urllib.parse import quote
-from urllib.request import Request, urlopen
+from urllib.request import urlopen
 
 from .provenance import verify_reference
 
@@ -30,26 +32,61 @@ NAV = "engineering/kicad_navswitch_library_integration_release_002"
 ROOT = PureWindowsPath("C:/ale")
 
 
+@cache
+def _code_archive() -> dict[str, bytes]:
+    """One streaming GitHub fallback per process, without REST credentials or quotas."""
+    revision = SOURCES["revision"]
+    url = f"https://codeload.github.com/rdi-berkeley/agents-last-exam/tar.gz/{revision}"
+    prefix = f"agents-last-exam-{revision}/tasks/"
+    wanted = set(SOURCES["common"])
+    for task_id, spec in SOURCES["tasks"].items():
+        wanted.update(f"{task_id}/{name}" for name in spec["code"])
+
+    # Never unpack a repository onto the host. Retain only small allowlisted
+    # source files; the same SHA-256 check applies to both download paths.
+    files = {}
+    with (
+        urlopen(url, timeout=60) as stream,
+        tarfile.open(fileobj=stream, mode="r|gz") as archive,
+    ):
+        for member in archive:
+            if not member.name.startswith(prefix):
+                continue
+            name = member.name[len(prefix) :]
+            if name not in wanted:
+                continue
+            if not member.isreg() or not 0 < member.size <= 1 << 20:
+                raise ValueError(f"Unexpected archive member: {name}")
+            with archive.extractfile(member) as entry:
+                files[name] = entry.read()
+            wanted.remove(name)
+            if not wanted:
+                break
+    return files
+
+
+@lru_cache(maxsize=32)
+def _public_file(url: str, digest: str) -> bytes:
+    try:
+        with urlopen(url, timeout=60) as response:
+            data = response.read()
+    except HTTPError as exc:
+        if not url.startswith(CODE + "/") or exc.code not in {502, 503, 504}:
+            raise
+        name = url.removeprefix(CODE + "/")
+        try:
+            data = _code_archive()[name]
+        except KeyError as error:
+            raise ValueError(f"Missing pinned ALE source: {name}") from error
+    if hashlib.sha256(data).hexdigest() != digest:
+        raise ValueError(f"SHA-256 mismatch for {url}")
+    return data
+
+
 def fetch(base: str, files: dict[str, str], dest: Path) -> None:
     """Copy only pinned, public files. Verify the Python sources before import."""
     for name, digest in files.items():
-        url = f"{base}/{quote(name)}"
-        try:
-            with urlopen(url, timeout=60) as response:
-                data = response.read()
-        except HTTPError as exc:
-            if not url.startswith(CODE + "/") or exc.code not in {502, 503, 504}:
-                raise
-            # GitHub's raw CDN and Contents API serve the same pinned object.
-            api = "https://api.github.com/repos/rdi-berkeley/agents-last-exam/contents/tasks"
-            request = Request(
-                f"{api}{url[len(CODE) :]}?ref={SOURCES['revision']}",
-                headers={"Accept": "application/vnd.github.raw+json"},
-            )
-            with urlopen(request, timeout=60) as response:
-                data = response.read()
-        if hashlib.sha256(data).hexdigest() != digest:
-            raise ValueError(f"SHA-256 mismatch for {name}")
+        data = _public_file(f"{base}/{quote(name)}", digest)
         path = dest / name
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(data)
