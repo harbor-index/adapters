@@ -1,0 +1,67 @@
+version = "1.0"
+
+# The verifier runs in a container of its own (tests/Dockerfile) and gets this file from the
+# agent's one, so the agent never sees the reference answer or the judge's API key.
+artifacts = [{ source = "/app/answer.txt" }]
+
+[task]
+name = "unipat-ai/{task_name}"
+authors = [
+    { name = "Liang Chen" },
+    { name = "Weichu Xie" },
+    { name = "Yiyan Liang" },
+    { name = "Hongfeng He" },
+    { name = "Hans Zhao" },
+    { name = "Zhibo Yang" },
+    { name = "Zhiqi Huang" },
+    { name = "Haoning Wu" },
+    { name = "Haoyu Lu" },
+    { name = "Y. charles" },
+    { name = "Yiping Bao" },
+    { name = "Yuantao Fan" },
+    { name = "Guopeng Li" },
+    { name = "Haiyang Shen" },
+    { name = "Xuanzhong Chen" },
+    { name = "Wendong Xu" },
+    { name = "Shuzheng Si" },
+    { name = "Zefan Cai" },
+    { name = "Wenhao Chai" },
+    { name = "Ziqi Huang" },
+    { name = "Fangfu Liu" },
+    { name = "Tianyu Liu" },
+    { name = "Baobao Chang" },
+    { name = "Ming Wu" },
+    { name = "Xiaobo Hu" },
+    { name = "Kaiyuan Chen" },
+    { name = "Yixin Ren" },
+    { name = "Yang Liu" },
+    { name = "Yuan Gong" },
+    { name = "Kuan Li" },
+]
+keywords = ["babyvision", "vision", "multimodal", "{subtype_keyword}"]
+
+[metadata]
+difficulty = "unknown"
+category = "visual-reasoning"
+babyvision_id = {task_id}
+babyvision_type = "{type}"
+babyvision_subtype = "{subtype}"
+answer_type = "{answer_type}"
+
+[agent]
+timeout_sec = 1800.0
+
+[verifier]
+environment_mode = "separate"
+timeout_sec = 900.0
+
+[verifier.env]
+OPENAI_API_KEY = "${OPENAI_API_KEY}"
+OPENAI_BASE_URL = "${OPENAI_BASE_URL:-https://api.openai.com/v1}"
+JUDGE_MODEL = "${JUDGE_MODEL:-gpt-5.2-2025-12-11}"
+
+[environment]
+build_timeout_sec = 600.0
+cpus = 1
+memory_mb = 2048
+storage_mb = 4096

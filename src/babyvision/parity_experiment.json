@@ -1,0 +1,26 @@
+[
+  {
+    "adapter_name": "babyvision",
+    "agent": "babyvision-llm@1.0.0",
+    "model": "pending",
+    "date": "pending",
+    "adapted_benchmark_size": 388,
+    "parity_benchmark_size": 39,
+    "number_of_runs": null,
+    "notes": "Parity is pending; the model is agreed with the Harbor team first. Planned: 3 runs per side on the 39 questions of --split parity, and one run of a standard CLI agent on the same questions.",
+    "original_parity_repo": "https://github.com/UniPat-AI/BabyVision/tree/7f92fd4b1dc1c68b7b936a9bc09c68b4a944a55a",
+    "adapter_pr": null,
+    "dataset_pr": null,
+    "parity_pr": null,
+    "metrics": [
+      {
+        "benchmark_name": "BabyVision",
+        "metric": "Accuracy (%)",
+        "original": "pending",
+        "harbor": "pending",
+        "original_runs": null,
+        "harbor_runs": null
+      }
+    ]
+  }
+]
