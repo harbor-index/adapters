@@ -77,17 +77,22 @@ paper's metric definition.
   network settings in `task.toml`).
 - Parity agent (`pbench_parity_agent.py`, `pbench-parity-agent`): reproduces
   Fisher-R1's `evaluation/run_benchmark.py` loop — upstream's system prompt and
-  bare question (not this adapter's `instruction.md`), the model's chat
-  template rendered for an OpenAI-compatible `/v1/completions` endpoint, one
-  persistent R session per task with upstream's sink/`R_ERROR` wrapper, and
-  upstream's final-answer parsing, written to `answer.json`. Upstream's
+  bare question (not this adapter's `instruction.md`), one persistent R
+  session per task with upstream's sink/`R_ERROR` wrapper, and upstream's
+  final-answer parsing, written to `answer.json`. `--ak api_mode=completions`
+  (default) renders the model's chat template for `/v1/completions`, as
+  upstream does; `--ak api_mode=chat` sends the same messages to
+  `/v1/chat/completions` (see the parity section). Upstream's
   prompt text and tool schema are read from a local Fisher-R1 checkout
   (`--ak fisher_r1_dir=...`, hash-checked against `968dd38`) rather than
-  copied. Needs `openai` and `transformers` in Harbor's Python environment.
+  copied. Needs `openai` (and `transformers` in completions mode) in Harbor's
+  Python environment.
 - Parity scoring (`score_parity_subset.py`): scores original-side run
   directories and Harbor job directories on exactly the frozen 22 IDs
-  (`src/p_bench/parity_task_ids.txt`), denominator 22 on both sides, missing
-  results counted as failures.
+  (`src/p_bench/parity_task_ids.txt`), denominator 22 on both sides. A rollout
+  that finished without a usable answer scores 0. A rollout that did not
+  finish (API, container, timeout or verifier error) is listed and the script
+  exits 1 without scores, so it is rerun first, as upstream's runner requires.
 
 ## Generated Task Structure
 
@@ -118,7 +123,7 @@ adapters/p-bench/
 ├── uv.lock
 ├── pbench_parity_agent.py      # custom parity agent (Fisher-R1 loop)
 ├── score_parity_subset.py      # Raw/Strict on the frozen 22 parity IDs
-├── tests/test_p_bench.py
+├── tests/{test_p_bench.py, test_parity_scoring.py}
 └── src/p_bench/
     ├── __init__.py
     ├── adapter.py
@@ -178,52 +183,54 @@ upstream task_id, sanitized folder name, or full Harbor registry name), and
 
 ## Comparison with Original Benchmark (Parity)
 
-**Not yet run.** Scope confirmed by the organizer 2026-12-07: Hard-only
-(222 tasks), Strict reward confirmed as primary metric. Per the
-contribution policy, the parity plan below is proposed and awaiting
-organizer confirmation on model/endpoint before any real-model or paid
-call:
-
-- 22-task frozen stratified subset of Hard: the IDs are listed in
-  `src/p_bench/parity_task_ids.txt` (derived once with seed 42,
-  largest-remainder by category; `--split parity` reads this file).
-- Both sides are scored by `score_parity_subset.py` on exactly these 22 IDs
-  (Raw/Strict formulas unchanged, denominator 22, missing results count as
-  failures). Upstream's `evaluate.py` is not used for the subset: it would
-  divide by 222, or by zero for the empty Easy split.
-- 3 runs per side, matched model/settings, once an organizer-approved model
-  and endpoint are confirmed.
-- **Open question for the organizer:** upstream's `evaluation/run_benchmark.py`
-  calls an OpenAI-compatible **`/completions`** endpoint (not chat),
-  rendering the prompt via `tokenizer.apply_chat_template(...)`. This needs
-  either a completions-compatible model on the 2077AI endpoint, or an
-  identical, symmetrical chat-mode adaptation applied to both the
-  original-side runner and the Harbor custom agent.
-- Harbor side uses the custom `pbench-parity-agent` (above), which receives
-  upstream's payload (system prompt + bare question), not `instruction.md`.
-  No-model mock-endpoint prechecks of this agent are summarized in the PR;
-  they are engineering checks, not parity results.
-
-No `original_runs`/`harbor_runs` values exist yet; `parity_experiment.json`
-reflects that (nulls, not placeholder numbers). This table is unfilled by
-design — it will be populated with measured `mean ± sample SEM` once real
-runs are approved and completed:
-
 | Agent | Model | Metric | Number of Runs | Dataset Size | Original Benchmark Performance | Harbor Adapter Performance |
 |-------|-------|--------|------------------|--------------|------------------------------|----------------------------|
-| *(not yet run — awaiting organizer approval)* | | | | 222 (100%, Hard) / 22 (parity, 9.9%) | | |
+| pbench-parity-agent@0.3.0 | deepseek-v4-1-flash-261214 | Strict pass@1 (%) | 3 | 22 (9.9% of 222) | 62.12 ± 4.01 | 65.15 ± 1.52 |
+| pbench-parity-agent@0.3.0 | deepseek-v4-1-flash-261214 | Raw pass@1 (%) | 3 | 22 (9.9% of 222) | 84.85 ± 4.01 | 87.88 ± 1.52 |
 
-Reproduction commands (once approved):
+Scores are mean ± sample SEM over runs. Per-run values are in
+`parity_experiment.json`.
+
+Protocol:
+
+- Tasks: the frozen 22-task subset of Hard in `src/p_bench/parity_task_ids.txt`
+  (seed 42, largest remainder by category; `--split parity` reads this file).
+- Original side: Fisher-R1's `evaluation/run_benchmark.py` @ `968dd38` with the
+  `--api-mode chat` patch, one container per task from the same R image layers.
+- Harbor side: `pbench-parity-agent` with `--ak api_mode=chat`. It receives
+  upstream's payload (system prompt and bare question), not `instruction.md`.
+- Chat adaptation, identical on both sides: the model is not served on
+  `/v1/completions`, which upstream uses. The same messages go to
+  `/v1/chat/completions`, observations are user turns, thinking is off
+  (`reasoning_effort="none"`, the counterpart of upstream's
+  `enable_thinking=False`) and no tool schema is sent.
+- Settings on both sides: temperature 0.3, top_p 0.9, max_tokens 4096, stop
+  `</code>` and `</answer>`, 20 turns, 120 s per R call, client timeout 600 s
+  with 3 retries, 1 CPU and 2 GB per task, no internet.
+- Before the paid runs, both sides ran all 22 tasks against one scripted mock
+  endpoint: all 154 request bodies were identical.
+- Order: 5-task sanity check, run 1, then runs 2 and 3, both sides each time.
+- Rollouts that did not finish were rerun on either side, never by score.
+- `score_parity_subset.py` scores both sides on these 22 IDs. Upstream's
+  `evaluate.py` is not used for the subset: it would divide by 222, or by zero
+  for the empty Easy split.
+
+Reproduction commands:
+
 ```bash
-# Original-side: pinned Fisher-R1 fork/commit (TBD once a fork is made)
+# Original side: see harbor_parity/README.md in the Fisher-R1 fork linked in
+# parity_experiment.json (original_parity_repo)
 
-# Harbor-side: generate the frozen 22-task parity subset, then run it
+# Harbor side: generate the frozen 22-task parity subset, then run it
 cd src/p-bench
 uv run p-bench --split parity --output-dir ../../datasets/p-bench-parity
+export OPENAI_API_KEY=<key>
 PYTHONPATH=. harbor run -p ../../datasets/p-bench-parity \
-    -a pbench_parity_agent:PBenchParityAgent -m "<served-model>" \
-    --ak endpoint=<endpoint>/v1 --ak tokenizer=<hf-tokenizer> \
+    -a pbench_parity_agent:PBenchParityAgent -m deepseek-v4.1-flash \
+    --ak api_mode=chat --ak endpoint=https://app.ppapi.ai/v1 \
     --ak fisher_r1_dir=<FisherR1 checkout @ 968dd38>
+# Rerun only trials that did not finish (error types are listed by the scorer)
+PYTHONPATH=. harbor job resume -p <job> -f <error type>
 
 # Score each side on the same 22 IDs (one directory per run)
 uv run python score_parity_subset.py original <run1> <run2> <run3>
@@ -236,7 +243,7 @@ uv run python score_parity_subset.py harbor <job1> <job2> <job3>
   excluded -- the organizer indicated it is already ~70% saturated by
   current models. This adapter can still generate it locally
   (`--split easy`/`--split full`) for anyone who wants it, but the
-  published/registered dataset and the parity plan both target Hard only.
+  published/registered dataset and the parity runs both cover Hard only.
 - **Oracle is reference-output, not an executable analysis.** `solution/solve.sh`
   writes the known-correct `answer.json` directly; it does not run R code.
   The 222/222 oracle therefore shows that generation, the answer key and the
@@ -247,6 +254,15 @@ uv run python score_parity_subset.py harbor <job1> <job2> <job3>
   `network_mode = "no-network"` (model endpoint still reachable, see Adapter
   Features). Environments without network-policy support cannot run these
   tasks as-is.
+- **The 120 s R limit matters for two parity tasks.** On
+  `ols_coefficient_test/v10_simpsons__dfeep__paper_157__task_6` the model often
+  fits `lm()` with a 7,839-level factor, which cannot finish in 120 s;
+  `ols_coefficient_test/dfeep__paper_187__task_5` times out when it adds a fixed
+  effect per firm.
+  Upstream aborts such a rollout without a result and asks for a rerun, so both
+  sides reran them until they finished. Over three runs that took 27 attempts
+  (original) and 24 (Harbor) on the first task, 4 and 10 on the second. Scores
+  on these tasks are therefore conditional on the model avoiding slow fits.
 - **R version**: upstream's own `evaluation/README.md` states "Requires
   Python 3.12 and R 4.4"; this adapter pins `rocker/r-ver:4.4.3` to match
   exactly.
@@ -276,12 +292,14 @@ uv sync
 
 - Docker installed and running (tasks use `rocker/r-ver:4.4.3`; the shared
   R-package-install layer is cached after the first task build).
-- Harbor `0.27.0` from PyPI (tag `v0.27.0` = `harbor-framework/harbor`
-  commit `96c86af3bc6d7e92f21fc771d21273be4714c8e9`) was used for every run
-  reported here. The adapter contract's compatibility baseline,
-  `99218a4611e3bd76e49ce3b5f977e8c8134ad3ac`, is an ancestor of that tag
-  and already supports the task fields used (including per-phase
-  `network_mode`); runs were not repeated on the baseline itself.
+- Harbor `0.31.0` from PyPI (tag `v0.31.0` = `harbor-framework/harbor`
+  commit `15914b6bf3ada75f581c65bcf7c0715e786c13d7`) was used for the oracle,
+  parity and standard-agent runs reported here. The adapter contract's
+  compatibility baseline, `99218a4611e3bd76e49ce3b5f977e8c8134ad3ac`, already
+  supports the task fields used; runs were not repeated on it.
+- Each Docker trial creates its own networks. Docker's default address pools
+  hold about 30 networks per host, so keep `-n` well below that on a shared
+  machine.
 - No API keys or model credentials are required for oracle generation or
   verification — only for real-agent/parity runs.
 
@@ -311,6 +329,4 @@ This adapter is developed and maintained by
 
 ## Acknowledgement
 
-[PENDING HUMAN AUTHORSHIP — add the 2077AI acknowledgement once parity
-experiments have actually used their API, per
-`adapters/parity_api_instructions.md`.]
+API inference compute for running parity tests is generously supported by [2077AI](https://www.2077ai.com/) (https://www.2077ai.com/).

@@ -1,27 +1,35 @@
 """Harbor custom agent for P-Bench parity: Fisher-R1's evaluation loop.
 
 Mirrors the interaction protocol of Fisher-R1's `evaluation/run_benchmark.py`
-(commit 968dd38): chat-template prompt rendered with the model's tokenizer and
-sent to an OpenAI-compatible /v1/completions endpoint, at most one <code> block
-per turn executed in ONE persistent R session (dataset pre-loaded as `data`),
-<observation> replies, and the final <answer> / FINAL ANSWER parsed into
-answer.json for the standard verifier.
+(commit 968dd38): at most one <code> block per turn executed in ONE persistent
+R session (dataset pre-loaded as `data`), <observation> replies, and the final
+<answer> / FINAL ANSWER parsed into answer.json for the standard verifier.
+
+Two transports, selected with `--ak api_mode=...`:
+  completions (default)  upstream's own: the prompt is rendered with the model's
+                         tokenizer and sent to /v1/completions.
+  chat                   for endpoints without /v1/completions: the same messages
+                         go to /v1/chat/completions with observations as user
+                         turns, thinking off (reasoning_effort="none") and no tool
+                         schema. The original side needs the matching
+                         `run_benchmark.py --api-mode chat` patch.
 
 Fisher-R1 has no LICENSE file, so its prompt text and tool schema are not
 copied here. They are read (parsed with `ast`, never executed) from a local
 checkout given by `fisher_r1_dir`, and checked against the pinned hash.
 
-Requires `openai` and `transformers` in the Python environment running Harbor.
-Example (from this directory):
+Requires `openai` (and `transformers` for completions mode) in the Python
+environment running Harbor. Example (from this directory):
 
   PYTHONPATH=. harbor run -p ../../datasets/p-bench-parity \\
       -a pbench_parity_agent:PBenchParityAgent \\
       -m <served-model-name> \\
-      --ak endpoint=https://<endpoint>/v1 --ak tokenizer=<hf-tokenizer-id> \\
+      --ak api_mode=chat --ak endpoint=https://<endpoint>/v1 \\
       --ak fisher_r1_dir=/path/to/FisherR1
 """
 
 import ast
+import asyncio
 import hashlib
 import json
 import os
@@ -31,7 +39,6 @@ import uuid
 from pathlib import Path
 
 from openai import OpenAI
-from transformers import AutoTokenizer
 
 from harbor.agents.base import BaseAgent
 from harbor.environments.base import BaseEnvironment
@@ -88,6 +95,12 @@ def user_prompt(question: str) -> str:
     return f"## Research Question\n{question}\n\n## Dataset\nThe dataset has been pre-loaded as `data`."
 
 
+def chat_messages(messages: list[dict]) -> list[dict]:
+    """/chat/completions form of the conversation: observations are user turns."""
+    roles = {"tool": "user"}
+    return [{"role": roles.get(m["role"], m["role"]), "content": m["content"]} for m in messages]
+
+
 def truncate_output(text: str, max_chars: int = 2000) -> str:
     if len(text) <= max_chars:
         return text
@@ -135,6 +148,13 @@ def parse_final_answer(trajectory: list[dict]) -> dict:
     return {}
 
 
+class RTimeout(RuntimeError):
+    """R exceeded its time limit; upstream aborts the task (rerun, not a score).
+
+    Not a TimeoutError: Harbor would relabel that as an agent-phase timeout.
+    """
+
+
 class PersistentR:
     """One long-lived R process in the task container, fed through a FIFO.
 
@@ -166,7 +186,7 @@ class PersistentR:
             timeout_sec=timeout_sec + 30,
         )
         if result.return_code != 0:
-            raise TimeoutError(f"R did not finish within {timeout_sec} seconds")
+            raise RTimeout(f"R did not finish within {timeout_sec} seconds")
 
     async def start(self) -> None:
         await self._sh(
@@ -217,7 +237,7 @@ class PBenchParityAgent(BaseAgent):
         return "pbench-parity-agent"
 
     def version(self) -> str:
-        return "0.2.0"
+        return "0.3.0"
 
     def __init__(
         self,
@@ -226,6 +246,7 @@ class PBenchParityAgent(BaseAgent):
         endpoint: str | None = None,
         tokenizer: str | None = None,
         fisher_r1_dir: str | None = None,
+        api_mode: str = "completions",
         api_key_env: str = "OPENAI_API_KEY",
         max_turns: str | int = 20,
         max_new_tokens: str | int = 4096,
@@ -234,14 +255,27 @@ class PBenchParityAgent(BaseAgent):
         **kwargs,
     ):
         super().__init__(logs_dir=logs_dir, model_name=model_name, **kwargs)
-        if not (endpoint and tokenizer and fisher_r1_dir):
+        if api_mode not in ("completions", "chat"):
+            raise ValueError(f"api_mode must be 'completions' or 'chat', got {api_mode!r}")
+        if not (endpoint and fisher_r1_dir) or (api_mode == "completions" and not tokenizer):
             raise ValueError(
-                "pbench-parity-agent needs --ak endpoint=... --ak tokenizer=... "
-                "--ak fisher_r1_dir=..."
+                "pbench-parity-agent needs --ak endpoint=... --ak fisher_r1_dir=... "
+                "and, in completions mode, --ak tokenizer=..."
             )
+        self._api_mode = api_mode
         self._system_prompt, self._tool_schema = load_upstream_constants(fisher_r1_dir)
-        self._tokenizer = AutoTokenizer.from_pretrained(tokenizer)
-        self._client = OpenAI(base_url=endpoint, api_key=os.environ.get(api_key_env, "EMPTY"))
+        self._tokenizer = None
+        if api_mode == "completions":
+            from transformers import AutoTokenizer
+
+            self._tokenizer = AutoTokenizer.from_pretrained(tokenizer)
+        # Same client timeout and retry count as upstream.
+        self._client = OpenAI(
+            base_url=endpoint,
+            api_key=os.environ.get(api_key_env, "EMPTY"),
+            timeout=600,
+            max_retries=3,
+        )
         self._max_turns = int(max_turns)
         self._max_new_tokens = int(max_new_tokens)
         self._temperature = float(temperature)
@@ -259,6 +293,29 @@ class PBenchParityAgent(BaseAgent):
             tokenize=False,
         )
 
+    def _request(self, messages: list[dict]) -> dict:
+        """Exact request body for the next turn."""
+        body = {
+            "model": self.model_name,
+            "max_tokens": self._max_new_tokens,
+            "temperature": self._temperature,
+            "top_p": self._top_p,
+            "stop": list(STOP_TAGS),
+        }
+        if self._api_mode == "chat":
+            return body | {"messages": chat_messages(messages), "reasoning_effort": "none"}
+        return body | {"prompt": self._render(messages)}
+
+    async def _complete(self, request: dict):
+        """(text, choice, response) without blocking other trials' event loop."""
+        if self._api_mode == "chat":
+            response = await asyncio.to_thread(self._client.chat.completions.create, **request)
+            choice = response.choices[0]
+            return choice.message.content or "", choice, response
+        response = await asyncio.to_thread(self._client.completions.create, **request)
+        choice = response.choices[0]
+        return choice.text or "", choice, response
+
     async def run(
         self, instruction: str, environment: BaseEnvironment, context: AgentContext
     ) -> None:
@@ -273,17 +330,21 @@ class PBenchParityAgent(BaseAgent):
         await r.start()
         try:
             for turn in range(1, self._max_turns + 1):
-                prompt = self._render(messages)
-                requests.append({"turn": turn, "prompt": prompt})
-                choice = self._client.completions.create(
-                    model=self.model_name,
-                    prompt=prompt,
-                    max_tokens=self._max_new_tokens,
-                    temperature=self._temperature,
-                    top_p=self._top_p,
-                    stop=list(STOP_TAGS),
-                ).choices[0]
-                text = choice.text or ""
+                request = self._request(messages)
+                requests.append({"turn": turn, "request": request})
+                text, choice, response = await self._complete(request)
+                usage = response.usage
+                requests[-1] |= {
+                    "served_model": response.model,
+                    "finish_reason": choice.finish_reason,
+                    "prompt_tokens": usage.prompt_tokens if usage else None,
+                    "completion_tokens": usage.completion_tokens if usage else None,
+                }
+                if usage:
+                    context.n_input_tokens = (context.n_input_tokens or 0) + usage.prompt_tokens
+                    context.n_output_tokens = (
+                        context.n_output_tokens or 0
+                    ) + usage.completion_tokens
                 stop_tag = getattr(choice, "stop_reason", None)
                 if stop_tag in STOP_TAGS and not text.endswith(stop_tag):
                     text += stop_tag
