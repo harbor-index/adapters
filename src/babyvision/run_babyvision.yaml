@@ -1,0 +1,21 @@
+# All 388 BabyVision tasks. Run from the repository root:
+#   (cd src/babyvision && uv run babyvision --output-dir ../../datasets/babyvision)
+#   OPENAI_API_KEY=... harbor run -c src/babyvision/run_babyvision.yaml
+# The key pays for the LLM judge, which the oracle run needs too. Upstream reaches the
+# same judge through OpenRouter. To do that, use an OpenRouter key and set
+#   OPENAI_BASE_URL=https://openrouter.ai/api/v1 JUDGE_MODEL=openai/gpt-5.2
+jobs_dir: jobs
+n_concurrent_trials: 4
+environment:
+  type: docker
+  delete: true
+agents:
+  - name: oracle
+  # Other agents need a model that can read images:
+  # - name: nop
+  # - name: codex
+  #   model_name: openai/<model>
+  # - name: claude-code
+  #   model_name: anthropic/<model>
+datasets:
+  - path: datasets/babyvision

@@ -1,0 +1,29 @@
+[project]
+name = "harbor-babyvision-adapter"
+version = "0.1.0"
+description = "Harbor adapter for BabyVision: 388 image questions on basic visual skills"
+requires-python = ">=3.12"
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "regex==2026.9.29", # for verify.py, as in task-template/tests/Dockerfile
+]
+
+[project.scripts]
+babyvision = "babyvision.main:main"
+babyvision-parity = "babyvision.parity:main"
+
+[build-system]
+requires = ["uv_build>=0.11.1,<0.15"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "babyvision"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
