@@ -33,6 +33,16 @@ environment_mode = "separate"
 network_mode = "no-network"
 timeout_sec = 60.0
 
+# Start the verifier offline, so no provider has to switch the network after start.
+# This table replaces [environment] for the verifier, so the limits are repeated.
+[verifier.environment]
+network_mode = "no-network"
+build_timeout_sec = 600.0
+cpus = 1
+memory_mb = 2048
+storage_mb = 4096
+gpus = 0
+
 [agent]
 timeout_sec = 600.0
 
