@@ -25,7 +25,7 @@
           "claude-code"
         ],
         "adaptable": false,
-        "notes": "Repair the run, which the harness then trains again: up to about 258 GPU-hours per pass by the declared limits, plus two tasks without a limit; five tasks need 4 to 8 GPUs."
+        "notes": "Repair the run, which the harness then trains again: up to about 264 GPU-hours per pass by the declared limits; five tasks need 4 to 8 GPUs."
       }
     ],
     "harbor_adapter": [
@@ -41,7 +41,7 @@
         "parity_matching_agents": null,
         "parity_unmatching_agents": null,
         "parity_costs": null,
-        "notes": "All 30 public tasks at commit 82a315f. Parity has not been run."
+        "notes": "All 30 public tasks at commit 82a315f. Parity is not finished."
       }
     ]
   }

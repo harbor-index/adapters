@@ -12,9 +12,9 @@ code, logs and evaluation results. The agent reads this evidence and submits a w
 - **Original size**: 30 public tasks. All 30 have an *issue* level (diagnose the run); 15 also have a
   *solution* level (repair the run, which is then trained again).
 - **This adapter**: the issue level, 30 tasks. The solution level is not included (see Notes & Caveats).
-- **Changes to the original**: neutral task names, no GPU, and two edge cases in how a failed grading is
-  reported. Instructions, workspaces, prepare scripts, reference data and grading code are the
-  original's, unmodified.
+- **Changes to the original**: neutral task names, no GPU, limits on CPU, memory, storage and agent time,
+  and two edge cases in how a failed grading is reported (see Notes & Caveats). Instructions, workspaces,
+  prepare scripts, reference data and grading code are the original's, unmodified.
 
 ## What is AutoRLBench?
 
@@ -42,10 +42,12 @@ public.
   staged in `/workspace`, Git histories and package caches. A diff against a clean copy would show the
   defect.
 - **Separate verifier.** Grading runs in its own container, which holds the ground truth and the judge
-  key. Only `/logs/artifacts/agent_answer.md` moves from the agent's container to the verifier's.
+  key. Only `/logs/artifacts`, the folder of `agent_answer.md`, moves from the agent's container to the
+  verifier's.
 - **No network for the agent.** The agent phase has `network_mode = "no-network"`, as in the original.
 - **Judge failures are not scores.** When the judge cannot be reached or returns invalid output, no
-  reward is written and Harbor reports a verifier error.
+  reward is written and Harbor reports a verifier error. `harbor job regrade` then grades the saved
+  answer without running the agent again.
 - **Oracle.** `solution/solve.sh` submits the original's reference diagnosis, `oracle.md`. All 30 tasks
   reach reward 1.0 with the default judge (Harbor 0.27.0).
 
@@ -138,23 +140,39 @@ The first run clones the original repository at the pinned commit, without its w
 
 ## Comparison with Original Benchmark (Parity)
 
-Parity has not been run. The original's harness runs Harbor-compatible agents (Codex, Claude Code and
-others) on the same images, instructions and grader, so both sides can use the same agent and model:
+Parity is not finished. The original's harness runs Harbor-compatible agents (Codex, Claude Code and
+others) on the same images, instructions and grader, so both sides use the same agent, model and limits:
 
 ```bash
 # Original side, from a checkout at the pinned commit
 python3 -m autorlbench harbor-evaluate tasks/* --evaluation-level issue \
-  --judge-model gpt-5.6-terra --issue-votes 3 --agent <agent> --model <model>
+  --judge-model gpt-5.6-terra --issue-votes 3 --output-root outputs/round-1 \
+  --agent claude-code --agent-kwarg version=2.1.330 --agent-kwarg reasoning_effort=max \
+  --model <model> --override-cpus 16 --override-memory-mb 65536
 
 # Harbor side, from the root of this repository
-harbor run -c src/autorlbench/run_autorlbench.yaml -a <agent> -m <model>
+harbor run -c src/autorlbench/run_autorlbench.yaml --job-name round-1 \
+  -a claude-code --agent-kwarg version=2.1.330 --agent-kwarg reasoning_effort=max \
+  --agent-kwarg disable_web_search=true -m <model> --agent-timeout-multiplier 6
 ```
+
+The same rules apply to both sides:
+
+- **Rounds.** Every round has its own output folder and is collected on its own, because the original's
+  `collect-results.py` reports only the newest result per task and model in a folder.
+- **Time.** The original has no agent time limit and does not count a trial that ended with an exception.
+  Harbor keeps the score of a timed-out trial that left an answer. The multiplier raises the limit here to
+  24 hours, and a trial that still ends with an exception is run again on either side, whatever its score.
+- **Failed gradings.** They are graded again from the saved answer, here with `harbor job regrade` and in
+  the original with `python3 -m autorlbench.issue_eval`. The agent does not run again.
+- **Missing and unreadable answers.** They count as 0 in the pass rate and in `tiered_score`. The original
+  reports an unreadable answer as `unavailable`; it is counted as 0 there too.
 
 ## Notes & Caveats
 
 - **Issue level only.** At the solution level the harness trains the repaired run again. By the limits
-  the tasks declare, one pass over the 15 tasks takes up to about 258 GPU-hours, two more tasks declare
-  no limit, and five tasks need 4 to 8 GPUs.
+  the tasks declare, one pass over the 15 tasks takes up to about 264 GPU-hours, and five tasks need 4 to
+  8 GPUs.
 - **The original can also run through Harbor.** Its `harbor-evaluate` command builds a temporary Harbor
   task from the repository for each run and prepares it on the host. It publishes no Harbor tasks. This
   adapter produces static, self-contained tasks that need nothing from the original repository.
@@ -198,6 +216,9 @@ harbor run -c src/autorlbench/run_autorlbench.yaml -a <agent> -m <model>
 - **No GPU.** The original reserves the task's GPUs for the agent container at the issue level too. The
   instructions forbid training, and in the 60 issue-level transcripts the original publishes (GPT-6.3-Astra
   and Claude-Opus-5.5, one per task) no agent had a working CUDA device. The tasks here reserve none.
+- **Resource limits.** A task gets 16 CPUs, 64 GB of memory and 100 GB of storage, and the agent has 4
+  hours. The original sets none of these. `--override-cpus`, `--override-memory-mb`,
+  `--override-storage-mb` and `--agent-timeout-multiplier` change them for a run.
 - **Size.** The six base images are 12 to 27 GB compressed, and the models the prepare scripts put into the
   images add up to 29 GB each. The agents in the published transcripts load these models on the CPU, so
   they stay in the images. All builds together download about 150 GB of models and datasets; a BuildKit
@@ -212,13 +233,17 @@ harbor run -c src/autorlbench/run_autorlbench.yaml -a <agent> -m <model>
   Scores are comparable only between runs with the same judge model.
 - **Failed gradings.** The original writes score 0 with status `unavailable` both when the judge fails and
   when the answer cannot be read. Here a judge failure is a verifier error without a reward. An answer that
-  is a symlink, not a regular file or not UTF-8 text is the agent's doing and scores 0, like a missing one.
+  is a symlink, not a regular file or not UTF-8 text is the agent's doing and scores 0, like a missing one,
+  with `strict_pass` and `tiered_score` 0 in `result.json`.
 - **Network.** With an installed agent, Harbor keeps the agent's model endpoint open during the agent
   phase and the agent's shell can reach it. Give the agent a key that serves only the model under test.
 
 ## Installation / Prerequisites
 
 - Docker with BuildKit, and Harbor 0.27.0 or newer (`uv tool install harbor`).
+- 16 CPUs and 64 GB of memory for each task that runs at the same time. Docker does not start a task that
+  asks for more CPUs than the machine has; lower the limits with `--override-cpus` and
+  `--override-memory-mb`.
 - `uv sync` in `src/autorlbench`. The generator uses only the Python standard library.
 - `git` and access to GitHub for the first generation, or `--upstream-dir`.
 - For the image builds: access to Docker Hub, `ghcr.io`, Hugging Face, PyPI, GitHub and `sqlite.org`.
@@ -230,7 +255,11 @@ harbor run -c src/autorlbench/run_autorlbench.yaml -a <agent> -m <model>
   checkout given by `--upstream-dir` or `AUTORLBENCH_UPSTREAM_DIR` is not the pinned revision. Remove
   the option to let the adapter clone its own copy.
 - **A trial ends with a verifier error and no reward**: the judge failed. `verifier/result.json` has the
-  reason. `harbor run --max-retries 3` runs such trials again.
+  reason. Once the judge works, `harbor job regrade jobs/<job-name> -p datasets/autorlbench` grades the
+  saved answers of the whole job into a new job, without running the agent again. `--max-retries` does not
+  help: Harbor does not retry a missing reward.
+- **"range of CPUs is from 0.01 to …"**: the machine has fewer CPUs than the task's limit. Add
+  `--override-cpus <n>`.
 - **The image build stops in `prepare.sh`**: a download failed. Finished downloads stay in the build
   cache, so start the build again. For mirrors, generate the tasks with `--hf-endpoint` and
   `--pip-index-url`.
