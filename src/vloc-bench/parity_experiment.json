@@ -1,0 +1,40 @@
+[
+  {
+    "adapter_name": "vloc-bench",
+    "agent": "claude-code@2.1.353",
+    "model": "claude-haiku-5-5",
+    "date": "2026-12-23",
+    "adapted_benchmark_size": 497,
+    "parity_benchmark_size": 25,
+    "number_of_runs": 3,
+    "notes": "Phase A only; 25-entry ecosystem-stratified subset (--split parity: go 11, maven 5, npm 4, pip 3, rust 2), 3 runs per side, one attempt per entry per run. Metric: mean File F1 over the 25 entries, in percent. instruction.md carries upstream's system-prompt rules (tool wording adapted). Harbor side: Harbor 0.28.0, claude-code 2.1.353, claude-haiku-5-5 (alias; the API returned claude-haiku-5-5 in all assistant messages and no dated snapshot ID was pinned), agent phase limited to LLM API hosts, separate verifier. Original side: scripts/parity_run.py in the fork (parity ran at commit 5e9c97f; the pinned commit b757968 adds only the fork README and a broader exception clause) runs the same pinned CLI, model and instruction.md in a sandbox built from upstream's Dockerfile and scores with upstream's scoring.py and manifest ground truth; its container has unrestricted network, but WebSearch and WebFetch are disabled (--disallowedTools) so the tool lists match; the init events of both sides list the same tools. Upstream's own tool-calling loop (command whitelist, 15 terminal calls) is not replicated on either side; 29 of 75 original and 22 of 75 Harbor runs used more than 15 Bash calls (medians 13 and 12). Harbor infrastructure failures: in run 2, 23 of 25 slots failed before scoring on host-network errors (21 RuntimeError, 2 NetworkConnectionError) and were recovered by re-running only those 23 entries with --agent-setup-timeout-multiplier 3 (parity-run2-recovery); runs 1 and 3 had no exceptions; original side had no infrastructure errors. First attempts are preserved in the upload. No scored result was replaced. Run ranges overlap (original 31.20-41.82, Harbor 36.75-44.44); run scores are stored unrounded (4 decimals), and mean and sample SEM are computed from them. 21 of 25 entries have a per-entry mean difference below 0.34 between sides; four differ more (vloc-pj7lhxq4 and vloc-ezlburhq: original 0.00 vs Harbor 0.67; vloc-okgftpas: 0.56 vs 1.00; vloc-nxihkkeo: 0.78 vs 0.22). Six entries score 0 in every run on both sides. Harbor's mean is about 5 points higher; with 3 runs on 25 entries this is within run-to-run variation (original run SD 5.9, Harbor 3.9). Costs are Claude Code's own estimates: $2.27 for the scored runs of this parity (about $1.05 original and $1.22 Harbor, failed slots cost $0); cumulative spend including the earlier prior-prompt parity kept under prompt_v1 (about $1.93 original, at least $0.93 Harbor) and the pilot is about $5.14. Results are mirrored at https://huggingface.co/datasets/tingchen123/vloc-bench-parity because the shared parity-experiments repo is over the Hugging Face file limit. The parity runs used the task files generated before three later adapter changes that do not alter the instruction, the repository contents or the scoring result: a linear-time answer-path normalizer in the verifier, the repository ownership and permission commands moved into the same Docker layer as the unpack, and the exclusion of three tasks outside the parity subset.",
+    "original_parity_repo": "https://github.com/diediexiaomogu/vulnerability-localization-benchmark/tree/b757968d4b699f5254547e008851e7ab4fb2f8c6",
+    "adapter_pr": [
+      "https://github.com/harbor-index/adapters/pull/144"
+    ],
+    "dataset_pr": [
+      "https://github.com/harbor-framework/harbor-datasets/pull/406"
+    ],
+    "parity_pr": [
+      "https://huggingface.co/datasets/harborframework/parity-experiments/discussions/400"
+    ],
+    "metrics": [
+      {
+        "benchmark_name": "VLoc Bench (Phase A)",
+        "metric": "mean File F1 (%)",
+        "original": "35.0497 \u00b1 3.3934",
+        "harbor": "40.2624 \u00b1 2.2444",
+        "original_runs": [
+          41.8152,
+          31.2004,
+          32.1336
+        ],
+        "harbor_runs": [
+          39.6,
+          44.4384,
+          36.7488
+        ]
+      }
+    ]
+  }
+]
