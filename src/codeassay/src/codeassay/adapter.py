@@ -112,7 +112,16 @@ class CodeAssayAdapter:
     # ------------------------------------------------------------------ source
     @staticmethod
     def _git(*args: str) -> str:
-        return subprocess.run(["git", *args], check=True, stdout=subprocess.PIPE, text=True).stdout.strip()
+        try:
+            return subprocess.run(
+                ["git", *args], check=True, capture_output=True, text=True
+            ).stdout.strip()
+        except FileNotFoundError as exc:
+            raise RuntimeError(
+                "git is required to read the CodeAssay checkout"
+            ) from exc
+        except subprocess.CalledProcessError as exc:
+            raise RuntimeError(f"git failed: {exc.stderr.strip()}") from exc
 
     def _source(self, tmp: Path) -> Path:
         """The CodeAssay checkout to read: ``codeassay_dir`` or a fresh clone, at the pinned commit."""

@@ -16,7 +16,6 @@ check counts a final provider failure as zero.
 from __future__ import annotations
 
 import json
-import os
 import re
 import tempfile
 import textwrap
@@ -213,7 +212,7 @@ class CodeAssayAgent(BaseAgent):
             await environment.download_file("/app/tests_public/test_solution.py", public_test)
             prompt = build_prompt(task_yaml, public_test)
 
-        base_url = os.environ.get("OPENROUTER_BASE_URL", OPENROUTER_BASE_URL)
+        base_url = self._get_env("OPENROUTER_BASE_URL") or OPENROUTER_BASE_URL
         async with AsyncOpenAI(api_key=self._get_env("OPENROUTER_API_KEY"), base_url=base_url) as client:
             code, truncated = await self._generate(client, prompt, 1, context)
             if not code:

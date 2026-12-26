@@ -52,7 +52,10 @@ def main() -> None:
         codeassay_dir=args.codeassay_dir,
     )
 
-    adapter.run()
+    try:
+        adapter.run()
+    except RuntimeError as exc:
+        parser.error(str(exc))
 
 
 if __name__ == "__main__":

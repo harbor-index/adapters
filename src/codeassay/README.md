@@ -6,7 +6,7 @@ This adapter converts the extended version of [CodeAssay](https://github.com/Cod
 
 - **Tasks:** 386, which is every task of upstream release 3.2.0 (tag `extension-2026`, commit [`9daf254`](https://github.com/Code-Assay/CodeAssay/tree/9daf254942962995886a4dff1979045b0e070724)). 185 of them come from the conference version and 201 from the extension. No task is excluded.
 - **Task type:** write a self-contained Python module. The tasks fall into ten categories of 31 to 41 tasks, from algorithms and text processing to concurrency, databases and testing.
-- **Grading:** the upstream hidden test file of the task, run with the upstream command. The reward is 1 if every hidden test passes and 0 otherwise. The mean reward is the hidden-test pass rate, which is the main metric of CodeAssay. It is the share of tasks whose program passes every hidden test.
+- **Grading:** the upstream hidden test file of the task, run with the upstream command. The reward is 1 if every hidden test passes and 0 otherwise. The mean reward is the share of tasks whose program passes every hidden test, the main metric of CodeAssay.
 - **Bench-pool:** `bp-004081` on the [Harbor bench-pool board](https://harbor-index.github.io/bench-pool/#/board).
 - **License:** MIT (upstream).
 
@@ -109,6 +109,8 @@ export OPENROUTER_API_KEY=...
 PYTHONPATH=src/codeassay/src harbor run -c src/codeassay/parity_codeassay.yaml -p datasets/codeassay -i "*task018"
 ```
 
+The task generator needs only the Python standard library, so `pyproject.toml` has no runtime dependencies. The parity agent runs inside Harbor's Python environment, which supplies `harbor` and `openai`; `PYTHONPATH` makes the adapter module available there.
+
 ## Usage: Create Task Directories
 
 ```bash
@@ -168,6 +170,7 @@ Links: [original benchmark](https://github.com/Code-Assay/CodeAssay/tree/9daf254
   - [task413](https://github.com/Code-Assay/CodeAssay/blob/9daf254942962995886a4dff1979045b0e070724/tasks/python/task413/tests_hidden/test_solution.py#L47-L48) `grouped_percentiles` must raise `TypeError` for a tuple of rows.
 
 - **Early exit of a program.** Upstream accepts pytest exit code 0. A program can print a fake success summary and exit with that code. The grader stages a final test that always fails. It requires exit code 1, exactly one closing summary, at least one pass and only that final test failing.
+- **Process cleanup.** After grading, cleanup makes at most 50 kill-and-scan sweeps, waiting 0.1 seconds after each unsuccessful sweep, with a final scan after the last wait. If live processes remain, grading fails with an infrastructure error and writes no reward. The hidden-test limit remains 180 seconds and the verifier limit remains 300 seconds.
 - **One process for tests and program.** The hidden tests import the program into the pytest process, as they do upstream. The program cannot write the reward file, but code written to manipulate pytest from inside that process could still pass. The upstream tests work directly with the objects of the module, so the program cannot run in a process of its own unless the tests are changed.
 - **Grading platform.** The published upstream grades were produced on the macOS computer of the authors. For the extended study, upstream later graded all 76,130 distinct final programs again in a Linux container with the Python and package versions used here. 51 of them got a different grade, and the pass rate of a model under one prompt changed by at most 0.31 percentage points.
 - **Third-party packages.** The image contains PyYAML, toml, numpy and requests, as the upstream grading container does. The prompt asks for the standard library only, but the description of one task (`task10`) asks for PyYAML.

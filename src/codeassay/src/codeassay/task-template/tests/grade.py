@@ -24,6 +24,7 @@ import signal
 import stat
 import subprocess
 import sys
+import time
 
 import pytest
 
@@ -40,8 +41,13 @@ EXPECTED = re.compile(r"1 failed, [1-9]\d* passed(?:, \d+ warnings?)? in .+")
 
 
 def kill_leftovers() -> None:
-    """Only the cleanup child may be signalled by a process running as nobody."""
-    while True:
+    """Stop nobody's processes, or fail grading after 50 unsuccessful sweeps.
+
+    Only the cleanup child may be signalled by a process running as nobody.
+    A process stuck in kernel sleep or still forking must not cause an endless loop.
+    Exhaustion is an infrastructure error, so no reward is written.
+    """
+    for _ in range(50):
         pid = os.fork()
         if pid == 0:
             os.setgroups([])
@@ -68,6 +74,21 @@ def kill_leftovers() -> None:
                 continue
         else:
             return
+        time.sleep(0.1)  # Allow killed processes to exit before checking again.
+    # The final wait may have let the last live process exit. Do not kill again.
+    for entry in os.scandir("/proc"):
+        if not entry.name.isdigit():
+            continue
+        try:
+            if entry.stat().st_uid == NOBODY.pw_uid:
+                with open(entry.path + "/stat") as f:
+                    if f.read().rsplit(")", 1)[1].split()[0] != "Z":
+                        break
+        except (FileNotFoundError, ProcessLookupError):
+            continue
+    else:
+        return
+    raise RuntimeError("cleanup failed: nobody processes remain after 50 sweeps")
 
 
 def stage() -> None:
