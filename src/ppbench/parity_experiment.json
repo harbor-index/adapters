@@ -13,7 +13,7 @@
       "https://github.com/harbor-index/adapters/pull/93"
     ],
     "dataset_pr": [
-      "https://github.com/harbor-framework/harbor-datasets/compare/main...junhua-l:add-ppbench?expand=1"
+      "https://github.com/harbor-framework/harbor-datasets/pull/412"
     ],
     "parity_pr": [
       "https://huggingface.co/datasets/harbor-index/parity-experiments-1/discussions/10"
