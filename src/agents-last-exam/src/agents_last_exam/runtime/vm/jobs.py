@@ -30,48 +30,87 @@ class JobRunner:
     async def install(self) -> None:
         """Put the runner on the VM. Once per VM, before the first job."""
         await self._files.mkdirs([TOOLKIT_DIR, SCRATCH_DIR])
-        await self._files.write_checked(script("runner.ps1").encode("utf-8"), _RUNNER_PATH)
+        await self._files.write_checked(
+            script("runner.ps1").encode("utf-8"), _RUNNER_PATH
+        )
 
-    async def run(self, command: str, *, cwd: str, env: dict[str, str], timeout_sec: int | None = None) -> ExecResult:
+    async def run(
+        self,
+        command: str,
+        *,
+        cwd: str,
+        env: dict[str, str],
+        timeout_sec: int | None = None,
+    ) -> ExecResult:
         job_dir = f"{SCRATCH_DIR}\\{uuid.uuid4().hex}"
         await self._files.mkdirs([job_dir])
         try:
             return await self._execute(job_dir, command, cwd, env, timeout_sec)
         finally:
-            try:
-                await asyncio.shield(self._client.powershell(script("remove.ps1"), Path=job_dir))
-            except Exception as error:
-                self._logger.warning("could not remove command directory %s: %s", job_dir, error)
+            await asyncio.shield(self._cleanup("remove.ps1", Path=job_dir))
 
-    async def _execute(self, job_dir: str, command: str, cwd: str, env: dict[str, str],
-                       timeout_sec: int | None) -> ExecResult:
-        job = {"cmd": command, "env": env, "cwd": cwd}
-        await self._client.write_bytes(f"{job_dir}\\job.json", json.dumps(job).encode("utf-8"))
-        launched = await self._client.powershell(script("launch.ps1"), JobDir=job_dir, Runner=_RUNNER_PATH)
-        if launched.return_code != 0:
-            raise RuntimeError(f"could not launch job (rc={launched.return_code}): {launched.stderr or launched.stdout}")
-
-        deadline = None if timeout_sec is None else time.monotonic() + timeout_sec
-        delay = _POLL_MIN
-        finished = False
+    async def _cleanup(self, name: str, **params: str) -> None:
+        """One bounded cleanup attempt. The job's failure remains primary."""
         try:
+            async with asyncio.timeout(30):
+                result = await self._client.powershell(script(name), **params)
+            if result.return_code:
+                self._logger.warning(
+                    "job cleanup %s failed for %s (rc=%s)",
+                    name,
+                    params,
+                    result.return_code,
+                )
+        except Exception:
+            self._logger.exception("job cleanup %s failed for %s", name, params)
+
+    async def _execute(
+        self,
+        job_dir: str,
+        command: str,
+        cwd: str,
+        env: dict[str, str],
+        timeout_sec: int | None,
+    ) -> ExecResult:
+        job = {"cmd": command, "env": env, "cwd": cwd}
+        await self._client.write_bytes(
+            f"{job_dir}\\job.json", json.dumps(job).encode("utf-8")
+        )
+        # A missing response may still mean the process started. Mark it as
+        # possibly running before the launch RPC, not after the first poll.
+        running = True
+        try:
+            launched = await self._client.powershell(
+                script("launch.ps1"), JobDir=job_dir, Runner=_RUNNER_PATH
+            )
+            if launched.return_code != 0:
+                running = False
+                raise RuntimeError(
+                    f"could not launch job (rc={launched.return_code}): {launched.stderr or launched.stdout}"
+                )
+            deadline = None if timeout_sec is None else time.monotonic() + timeout_sec
+            delay = _POLL_MIN
             while not await self._client.exists(f"{job_dir}\\done", kind="file"):
                 if deadline is not None and time.monotonic() >= deadline:
                     raise RuntimeError(f"Command timed out after {timeout_sec} seconds")
                 await asyncio.sleep(delay)
                 delay = min(delay * 1.5, _POLL_MAX)
-            finished = True
+            running = False
         finally:
-            if not finished:
-                await asyncio.shield(self._kill(job_dir))
+            if running:
+                await asyncio.shield(self._cleanup("kill.ps1", JobDir=job_dir))
 
-        result = json.loads((await self._files.read_small(f"{job_dir}\\result.json")).decode("utf-8-sig"))
+        result = json.loads(
+            (await self._files.read_small(f"{job_dir}\\result.json")).decode(
+                "utf-8-sig"
+            )
+        )
         if "runner_error" in result:
-            raise RuntimeError(f"runner failed to execute the command: {result['runner_error']}")
-        return ExecResult(return_code=result["return_code"], stdout=result["stdout"], stderr=result["stderr"])
-
-    async def _kill(self, job_dir: str) -> None:
-        try:
-            await self._client.powershell(script("kill.ps1"), JobDir=job_dir)
-        except Exception as e:  # noqa: BLE001 - the original error is what matters
-            self._logger.error("could not kill job %s: %s", job_dir, e)
+            raise RuntimeError(
+                f"runner failed to execute the command: {result['runner_error']}"
+            )
+        return ExecResult(
+            return_code=result["return_code"],
+            stdout=result["stdout"],
+            stderr=result["stderr"],
+        )

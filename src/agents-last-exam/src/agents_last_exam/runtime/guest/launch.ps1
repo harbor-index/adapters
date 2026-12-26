@@ -1,7 +1,18 @@
-# Starts the runner detached from the cua-server request. Re-sent on transport
-# retries; the `launched` marker and the runner's lock keep it single-shot.
+# The runner claims 'launched' atomically. A duplicate request is harmless.
 param([Parameter(Mandatory = $true)][string]$JobDir, [Parameter(Mandatory = $true)][string]$Runner)
-if (Test-Path -LiteralPath (Join-Path $JobDir 'launched')) { exit 0 }
+$ErrorActionPreference = 'Stop'
+$launched = Join-Path $JobDir 'launched'
+if (Test-Path -LiteralPath $launched) { return }
 $p = Start-Process -FilePath powershell.exe -WindowStyle Hidden -PassThru -ArgumentList `
     '-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', $Runner, '-JobDir', $JobDir
-[IO.File]::WriteAllText((Join-Path $JobDir 'launched'), [string]$p.Id)
+$deadline = [DateTime]::UtcNow.AddSeconds(30)
+while (-not (Test-Path -LiteralPath $launched)) {
+    if ($p.HasExited -or [DateTime]::UtcNow -ge $deadline) {
+        if (-not (Test-Path -LiteralPath $launched)) {
+            [IO.File]::WriteAllText((Join-Path $JobDir 'cancel'), '')
+            throw 'Runner failed to start'
+        }
+        break
+    }
+    Start-Sleep -Milliseconds 100
+}

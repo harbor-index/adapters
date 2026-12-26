@@ -9,15 +9,22 @@
 # are read with sharing so such a program keeping them open does not block.
 # The outer process comes from Process.Start, which keeps the CreateProcess
 # handle, so the exit code of an instantly exiting command is not lost.
-# `lock` makes a duplicate launch a no-op.
+# Publish the runner identity before executing anything; no lock is held at completion.
 param([Parameter(Mandatory = $true)][string]$JobDir)
 $ErrorActionPreference = 'Stop'
-try {
-    $lock = [IO.File]::Open((Join-Path $JobDir 'lock'), 'CreateNew', 'Write', 'None')
-} catch {
-    exit 0
-}
 $utf8 = New-Object Text.UTF8Encoding $false
+$self = [Diagnostics.Process]::GetCurrentProcess()
+$identity = @{ id = $PID; ticks = $self.StartTime.ToUniversalTime().Ticks }
+$ticket = Join-Path $JobDir "launch-$PID"
+$launched = Join-Path $JobDir 'launched'
+[IO.File]::WriteAllText($ticket, ($identity | ConvertTo-Json -Compress), $utf8)
+try {
+    # Same volume, no overwrite. Only the winning runner can start a command.
+    [IO.File]::Move($ticket, $launched)
+} catch [IO.IOException] {
+    if (Test-Path -LiteralPath $launched) { exit 0 }
+    throw
+}
 $oem = [Text.Encoding]::GetEncoding([Globalization.CultureInfo]::CurrentCulture.TextInfo.OEMCodePage)
 $inPath = Join-Path $JobDir 'stdin.bin'
 $outPath = Join-Path $JobDir 'stdout.bin'
@@ -33,15 +40,18 @@ function Read-Output([string]$path) {
         $fs.Dispose()
     }
 }
-[IO.File]::WriteAllBytes($inPath, [byte[]]@())
+$stage = 'loading job'
 try {
+    if (Test-Path -LiteralPath (Join-Path $JobDir 'cancel')) { throw 'Cancelled' }
+    [IO.File]::WriteAllBytes($inPath, [byte[]]@())
     # The launch envelope can contain API keys. Delete it before starting the CLI.
     $jobPath = Join-Path $JobDir 'job.json'
     try {
         $job = [IO.File]::ReadAllText($jobPath, $utf8) | ConvertFrom-Json
     } finally {
-        Remove-Item -LiteralPath $jobPath -Force -ErrorAction SilentlyContinue
+        Remove-Item -LiteralPath $jobPath -Force
     }
+    $stage = 'preparing command'
     if ($job.env) {
         foreach ($p in $job.env.PSObject.Properties) {
             [Environment]::SetEnvironmentVariable($p.Name, [string]$p.Value, 'Process')
@@ -56,16 +66,19 @@ try {
     $psi.WorkingDirectory = if ($job.cwd) { $job.cwd } else { $env:SystemDrive + '\' }
     $psi.UseShellExecute = $false
     $psi.CreateNoWindow = $true
+    $stage = 'executing command'
     $proc = [Diagnostics.Process]::Start($psi)
-    [IO.File]::WriteAllText((Join-Path $JobDir 'pid'), [string]$proc.Id, $utf8)
     $proc.WaitForExit()
+    $stage = 'reading output'
     $result = [ordered]@{
         return_code = [int]$proc.ExitCode
         stdout = Read-Output $outPath
         stderr = Read-Output $errPath
     }
 } catch {
-    $result = [ordered]@{ return_code = -1; stdout = ''; stderr = ''; runner_error = $_.ToString() }
+    # Conversion errors can include the entire command envelope, including credentials.
+    $message = "$stage failed ($($_.Exception.GetType().Name))"
+    $result = [ordered]@{ return_code = -1; stdout = ''; stderr = ''; runner_error = $message }
 }
 [IO.File]::WriteAllText((Join-Path $JobDir 'result.json'), ($result | ConvertTo-Json -Compress), $utf8)
 [IO.File]::WriteAllText((Join-Path $JobDir 'done'), '', $utf8)

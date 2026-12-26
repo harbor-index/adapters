@@ -1,3 +1,6 @@
-# Best-effort cleanup of a scratch file or directory.
+# Deleting a missing path is a successful retry. Report other failures.
 param([Parameter(Mandatory = $true)][string]$Path)
-Remove-Item -LiteralPath $Path -Recurse -Force -ErrorAction SilentlyContinue
+$ErrorActionPreference = 'Stop'
+if (Test-Path -LiteralPath $Path) {
+    Remove-Item -LiteralPath $Path -Recurse -Force
+}

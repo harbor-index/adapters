@@ -21,7 +21,9 @@ async def check_outbound(client: CuaServerClient, target: str) -> None:
     host, _, port = target.rpartition(":")
     detail = ""
     for attempt in range(1, _ATTEMPTS + 1):
-        result = await client.powershell(script("outbound_check.ps1"), HostName=host, Port=port)
+        result = await client.powershell(
+            script("outbound_check.ps1"), HostName=host, Port=port
+        )
         if result.return_code == 0:
             return
         detail = (result.stdout or result.stderr).strip()

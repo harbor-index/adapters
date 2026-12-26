@@ -21,9 +21,9 @@ if HAS_HARBOR:
     from agents_last_exam.runtime.agents import codex
     from agents_last_exam.runtime.environments import WindowsVmEnvironment
     from agents_last_exam.runtime.plugins import load_plugins
-    from agents_last_exam.runtime.vm.jobs import JobRunner
     from agents_last_exam.runtime.vm.collect import Collector
     from agents_last_exam.runtime.vm.cua import ExecResult
+    from agents_last_exam.runtime.vm.jobs import JobRunner
 
 
 class ProviderTests(unittest.TestCase):
@@ -59,7 +59,7 @@ class RecordingPool:
         self.spec = spec
 
     async def acquire(self, spec):
-        return Vm(self.name, "192.0.2.1")
+        return Vm(self.name, "10.0.0.12")
 
 
 @unittest.skipUnless(HAS_HARBOR, "install Harbor to exercise Harbor bindings")
@@ -83,7 +83,9 @@ class RuntimeTests(unittest.IsolatedAsyncioTestCase):
 
     def test_job_template_import_paths(self):
         import re
+
         from harbor.utils.import_path import import_class
+
         from agents_last_exam.runtime.agents import WindowsAgent
 
         template = Path(__file__).parents[1] / "run_agents-last-exam.yaml"
@@ -116,9 +118,40 @@ class RuntimeTests(unittest.IsolatedAsyncioTestCase):
         ) as probe:
             with self.assertRaisesRegex(RuntimeError, "unreachable"):
                 await env.start(force_build=False)
-            probe.assert_awaited_once_with("http://192.0.2.1:5010")
+            probe.assert_awaited_once_with("http://10.0.0.12:5010")
         await env.stop(delete=True)
         env._provider.release.assert_awaited_once_with("example")
+
+    async def test_only_grade_a_complete_submission(self):
+        env = self.make_env()
+        env._files = AsyncMock()
+        env._jobs = AsyncMock()
+        env._jobs.run.return_value = ExecResult(0)
+        env._files.is_dir.return_value = True
+        manifest = env.trial_paths.artifacts_manifest_path
+        manifest.parent.mkdir(parents=True, exist_ok=True)
+        source = "C:/ale/pcb/output"
+        required = {"ALE_REQUIRED_ARTIFACT": source}
+        entry = {"type": "directory", "status": "ok", "source": source}
+        manifest.write_text(json.dumps([entry, dict(entry, status="failed")]))
+        with self.assertRaisesRegex(RuntimeError, "complete artifact"):
+            await env.exec("test.bat", env=required)
+        manifest.write_text(json.dumps([entry]))
+        env._files.is_dir.return_value = False
+        with self.assertRaisesRegex(RuntimeError, "not staged"):
+            await env.exec("test.bat", env=required)
+        env._jobs.run.assert_not_awaited()
+        env._files.is_dir.return_value = True
+        await env.exec("test.bat", env=required)
+        env._jobs.run.assert_awaited_once()
+
+    async def test_stale_directory_cannot_be_reused_on_cleanup_failure(self):
+        env = self.make_env()
+        env._files = AsyncMock()
+        env._jobs = AsyncMock()
+        env._files.empty_dirs.return_value = ExecResult(1)
+        with self.assertRaisesRegex(RuntimeError, "Could not empty"):
+            await env.empty_dirs(["C:/ale/pcb/output"])
 
     async def test_collection_retries_a_corrupt_transfer_before_release(self):
         guest = self.root / "guest"
@@ -128,6 +161,7 @@ class RuntimeTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(pack(str(guest), str(archive), str(report)), 0)
         data = archive.read_bytes()
         client = AsyncMock()
+        client.powershell.return_value = ExecResult(0)
         client.read_bytes.side_effect = [bytes(len(data)), data]
         files = AsyncMock()
         files.read_small.return_value = report.read_bytes()
@@ -135,17 +169,17 @@ class RuntimeTests(unittest.IsolatedAsyncioTestCase):
         jobs.run.return_value = ExecResult(0)
         python = r"C:\Program Files\Python\python.exe"
         env = self.make_env(guest_python=python)
-        env._vm = Vm("example", "192.0.2.1")
+        env._vm = Vm("example", "10.0.0.12")
         env._collector = Collector(
             client, files, jobs, env.logger, python=env.guest_python
         )
         trial = env.trial_paths.trial_dir
         target = trial / "artifacts/output"
         receipt = trial / "collection.json"
-        with self.assertRaisesRegex(RuntimeError, "failed verification"):
+        with self.assertLogs(env.logger, level="WARNING"):
             await env.download_dir("C:/ale/pcb/output", target)
-        self.assertFalse((target / "board.kicad_pcb").exists())
-        self.assertEqual(len(json.loads(receipt.read_text())["not_collected"]), 1)
+        self.assertEqual(client.read_bytes.await_count, 2)
+        self.assertEqual((target / "board.kicad_pcb").read_bytes(), b"pcb")
         await env.stop(delete=True)
         env._provider.release.assert_awaited_once_with("example")
         self.assertEqual((target / "board.kicad_pcb").read_bytes(), b"pcb")
@@ -162,6 +196,7 @@ class RuntimeTests(unittest.IsolatedAsyncioTestCase):
         session = Mock(
             environment=env,
             upstream_host="api.openai.com",
+            model={"base_url": None},
             env={},
             logger=logging.getLogger(),
         )
