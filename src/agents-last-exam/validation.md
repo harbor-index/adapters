@@ -2,7 +2,7 @@
 
 ## 2026-12-26 — separate-verifier revision
 
-Code under test: `0698c4a`, Harbor 0.30.0, Python 3.12. The [source manifest](src/agents_last_exam/sources.json) pins ALE v1.1, public data and reference identities. This run used **no cloud accounts, licensed reference contents or model calls**. No current Windows end-to-end score or matched parity result is claimed.
+Code under test: `ea05d7b`, Harbor 0.30.0, Python 3.12. The [source manifest](src/agents_last_exam/sources.json) pins ALE v1.1, public data and reference identities. This run used **no cloud accounts, licensed reference contents or model calls**. No current Windows end-to-end score or matched parity result is claimed.
 
 | Check | Result | What was exercised |
 | --- | --- | --- |
@@ -14,6 +14,8 @@ Code under test: `0698c4a`, Harbor 0.30.0, Python 3.12. The [source manifest](sr
 | Navswitch scoring | Pass in simulation | Pinned upstream evaluator, synthetic reference markers and mocked nested scorer. Valid 0 and 0.5 retained. Exit 9 and non-JSON output produced error records without rewards |
 | Packaging | Pass | Installed the bundle with networking disabled on Linux x86-64 / Python 3.12. Wheel and exported source imports, `pip check`, task lint and dry run passed |
 | Static checks | Pass | Ruff 0.17.8 check and format, plus 12 repository script tests. PowerShell 7 parsed the guest scripts; cross-platform checks covered process metadata and file manifests |
+
+A clean-checkout repeat encountered a GitHub Raw outage and an anonymous Contents API rate limit. The converter now streams the pinned GitHub archive on a Raw 502–504 and still checks each selected SHA-256. With that change, all 67 tests passed in a fresh environment; the PCB export was byte-identical to the original verified export.
 
 ### Reproduce the public checks
 

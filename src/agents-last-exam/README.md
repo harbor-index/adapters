@@ -12,7 +12,7 @@ This is a work in progress, not a registry release. Conversion needs no credenti
 
 ## Adapter Features
 
-- Fetch only the public files pinned in [sources.json](src/agents_last_exam/sources.json). Verify every SHA-256 before importing task code. Render the prompt with ALE's `load()`, not a shortened task card.
+- Select the public files pinned in [sources.json](src/agents_last_exam/sources.json). If GitHub Raw returns 502–504, stream the same commit's source archive once and keep only the listed code files. Verify every SHA-256 before importing task code. Render the prompt with ALE's `load()`, not a shortened task card.
 - Run unmodified ALE `evaluate()` on a second desktop. Only the verifier receives `tests/`. Harbor restores the declared output to its original path. Collection failure prevents grading; an empty submission is still gradable.
 - Keep valid fractional scores and zeros. Write `verifier/scorer.json` to distinguish a scorer error from a scored submission. A missing tool or broken scorer protocol leaves **no reward**.
 - Build an independent Oracle board from the public schematic using KiCad 10. Alternatively, replay a locally supplied solution. Neither path uses gated answers.
