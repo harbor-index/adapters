@@ -1,0 +1,24 @@
+[project]
+name = "harbor-longrca-bench-adapter"
+version = "0.1.0"
+description = "Generate Harbor tasks from LongRCA Bench failure traces."
+authors = [
+    { name = "Picrew", email = "97456314+Picrew@users.noreply.github.com" }
+]
+requires-python = ">=3.11"
+dependencies = ["pyarrow>=18,<25"]
+
+[project.scripts]
+longrca-bench = "longrca_bench.main:main"
+
+[build-system]
+requires = ["uv_build>=0.11.1,<0.12.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "longrca_bench"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+]

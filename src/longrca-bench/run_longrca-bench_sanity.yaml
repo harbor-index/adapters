@@ -1,0 +1,10 @@
+# Offline oracle check only. Generate with --split sanity in this dedicated directory.
+schema_version: 2
+n_concurrent_trials: 5
+environment:
+  type: docker
+  delete: true
+agents:
+  - name: oracle
+datasets:
+  - path: datasets/longrca-bench-sanity
