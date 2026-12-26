@@ -19,6 +19,7 @@ from PIL import Image
 from .upstream import HF_DATASET, HF_FILE, HF_REVISION, build_prompt
 
 TEMPLATE_DIR = Path(__file__).parent / "task-template"
+TASK_PREFIX = "mmstar/mmstar__"
 PARITY_RATE = 0.1
 PARITY_SEED = 42
 LETTERS = ("A", "B", "C", "D")
@@ -70,10 +71,13 @@ class MMStarAdapter:
         split: str = "full",
         tsv_path: Path | None = None,
     ):
+        if limit is not None and limit < 1:
+            raise ValueError(f"--limit must be at least 1, got {limit}")
         self.output_dir = Path(output_dir)
         self.limit = limit
         self.overwrite = overwrite
-        self.task_ids = set(task_ids) if task_ids else None
+        # Accept full task names (mmstar/mmstar__mmstar-0017) as well as mmstar-0017 and 17.
+        self.task_ids = {t.removeprefix(TASK_PREFIX) for t in task_ids} if task_ids else None
         self.split = split
         self.tsv_path = tsv_path
 
@@ -84,18 +88,31 @@ class MMStarAdapter:
             return True
         return index in self.task_ids or task_name(index) in self.task_ids
 
+    def _check_task_ids(self, rows: list[dict], keep: set[str] | None) -> None:
+        if self.task_ids is None:
+            return
+        known = {key for row in rows if keep is None or row["index"] in keep for key in (row["index"], task_name(row["index"]))}
+        unknown = sorted(self.task_ids - known)
+        if unknown:
+            where = "the parity split" if keep is not None else "MMStar"
+            raise ValueError(f"unknown task ids (not in {where}): {', '.join(unknown)}")
+
     def run(self) -> list[Path]:
         rows = load_rows(self.tsv_path)
         keep = parity_indices(rows) if self.split == "parity" else None
+        self._check_task_ids(rows, keep)
+        # Select first, then apply --limit, so a rerun always covers the same first N tasks.
+        selected = [row for row in rows if self._wanted(row["index"], keep)]
+        if self.limit is not None:
+            selected = selected[: self.limit]
         self.output_dir.mkdir(parents=True, exist_ok=True)
+        # A killed run cannot clean up its staging dirs.
+        for stale in self.output_dir.glob(".*.partial"):
+            shutil.rmtree(stale)
 
         written: list[Path] = []
         seen: set[str] = set()
-        for row in rows:
-            if self.limit is not None and len(written) >= self.limit:
-                break
-            if not self._wanted(row["index"], keep):
-                continue
+        for row in selected:
             name = task_name(row["index"])
             if name in seen:
                 raise ValueError(f"duplicate task name {name}")

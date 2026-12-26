@@ -16,13 +16,13 @@ DEFAULT_OUTPUT_DIR = Path(__file__).resolve().parents[4] / "datasets" / "mmstar"
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--output-dir", type=Path, default=DEFAULT_OUTPUT_DIR, help="Directory to write generated tasks")
-    parser.add_argument("--limit", type=int, default=None, help="Generate only the first N tasks")
+    parser.add_argument("--limit", type=int, default=None, help="Generate only the first N selected tasks (N >= 1); a rerun covers the same N")
     parser.add_argument("--overwrite", action="store_true", help="Overwrite existing tasks")
     parser.add_argument(
         "--task-ids",
         nargs="+",
         default=None,
-        help="Only generate these tasks: Harbor names (mmstar-0017) or upstream indices (17)",
+        help="Only generate these tasks: Harbor names (mmstar-0017 or mmstar/mmstar__mmstar-0017) or upstream indices (17). Unknown ids are an error",
     )
     parser.add_argument(
         "--split",

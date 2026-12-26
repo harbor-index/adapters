@@ -13,6 +13,10 @@ request from the Harbor host:
   max_tokens 1024, n 1, POST {base_url}/chat/completions with a 60 s timeout;
 - like BaseAPI.generate, a failed or empty answer is retried up to 5 times and then
   becomes upstream's fail message, which the scoring rule counts as wrong.
+  Unlike upstream, a non-2xx reply is recorded as an error, and a trial whose API
+  calls all failed raises ApiError (ApiRateLimitError for HTTP 429). Harbor then
+  reports the trial as an error, leaves it out of the mean and reruns it on
+  `harbor jobs resume`, instead of scoring an API failure as a wrong answer.
 
 The original side runs upstream's eval/run.py in a fork that registers the GPT
 wrapper (upstream's config.py lists only local models) and calls it with
@@ -36,6 +40,7 @@ from pathlib import Path
 from typing import Any
 
 from harbor.agents.base import BaseAgent
+from harbor.agents.installed.base import ApiError, ApiRateLimitError
 from harbor.environments.base import BaseEnvironment
 from harbor.models.agent.context import AgentContext
 from PIL import Image
@@ -46,6 +51,7 @@ TASK_DIR = "/app/task"
 RESPONSE_PATH = "/app/response.txt"
 DEFAULT_BASE_URL = "https://api.openai.com/v1"
 FAIL_MSG = "Failed to obtain answer via API. "
+EMPTY_ANSWER = "empty answer"
 RETRY = 5
 WAIT = 5
 
@@ -90,14 +96,22 @@ def load_request_inputs(task_dir: Path) -> tuple[str, bytes]:
     return build_prompt(record["question"]), (task_dir / record["image"]).read_bytes()
 
 
+class HTTPStatusError(RuntimeError):
+    def __init__(self, status: int, body: str):
+        super().__init__(f"HTTP {status}: {body[:500]}")
+        self.status = status
+
+
 def post_once(payload: dict[str, Any], base_url: str, api_key: str, timeout: int) -> tuple[str, dict[str, Any] | None]:
     import requests
 
     headers = {"Content-Type": "application/json", "Authorization": f"Bearer {api_key}"}
     response = requests.post(f"{base_url}/chat/completions", headers=headers, data=json.dumps(payload), timeout=timeout * 1.1)
-    raw = response.json()
     if not 200 <= response.status_code < 300:
-        return FAIL_MSG, raw
+        # Upstream returns its fail message here and retries; raising keeps the
+        # same retries but records why the call failed.
+        raise HTTPStatusError(response.status_code, response.text)
+    raw = response.json()
     return raw["choices"][0]["message"]["content"].strip(), raw
 
 
@@ -110,10 +124,19 @@ def generate(payload: dict[str, Any], base_url: str, api_key: str, timeout: int,
             answer, raw = post_once(payload, base_url, api_key, timeout)
             if answer and FAIL_MSG not in answer:
                 return answer, raw, attempt, None
+            error = EMPTY_ANSWER
         except Exception as e:  # upstream logs the error and retries
             error = str(e)
         time.sleep(random.random() * wait * 2)
     return (FAIL_MSG if answer in ("", None) else answer), raw, RETRY, error
+
+
+def api_failure(error: str | None, attempts: int) -> ApiError:
+    """The exception a trial raises when every try failed."""
+    message = f"model API failed after {attempts} tries: {error}"
+    if error and error.startswith("HTTP 429"):
+        return ApiRateLimitError(message)
+    return ApiError(message)
 
 
 class MMStarParityAgent(BaseAgent):
@@ -136,8 +159,10 @@ class MMStarParityAgent(BaseAgent):
         if not self.model_name:
             raise RuntimeError("model_name is required for MMStarParityAgent")
         model = self.model_name.split("/", 1)[1] if self.model_name.startswith("openai/") else self.model_name
-        base_url = os.environ.get("OPENAI_BASE_URL") or DEFAULT_BASE_URL
+        base_url = (os.environ.get("OPENAI_BASE_URL") or DEFAULT_BASE_URL).rstrip("/")
         api_key = os.environ.get("OPENAI_API_KEY", "")
+        if not api_key:
+            raise RuntimeError("OPENAI_API_KEY is not set where Harbor runs; the parity agent needs it")
 
         with tempfile.TemporaryDirectory() as tmp:
             task_dir = Path(tmp) / "task"
@@ -171,3 +196,9 @@ class MMStarParityAgent(BaseAgent):
                 indent=2,
             )
         )
+        if FAIL_MSG in completion and error != EMPTY_ANSWER:
+            # The API call itself failed (HTTP error, timeout, no connection).
+            # Upstream would score this as a wrong answer. Raise so Harbor shows the
+            # trial as an error and `harbor jobs resume` reruns it. Five empty
+            # answers stay a wrong answer, as upstream, since a rerun would repeat them.
+            raise api_failure(error, attempts)
