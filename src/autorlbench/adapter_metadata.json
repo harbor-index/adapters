@@ -1,0 +1,48 @@
+[
+  {
+    "adapter_name": "autorlbench",
+    "adapter_builders": [
+      "Zixuan Wang (zixuan.alex.wang@gmail.com)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "issue",
+        "size": 30,
+        "harness": "agent",
+        "supported_agents": [
+          "codex",
+          "claude-code"
+        ],
+        "adaptable": true,
+        "notes": "Diagnose a recorded RL post-training run. Graded by an LLM judge (default gpt-5.6-terra) against a structured ground truth."
+      },
+      {
+        "split": "solution",
+        "size": 15,
+        "harness": "agent",
+        "supported_agents": [
+          "codex",
+          "claude-code"
+        ],
+        "adaptable": false,
+        "notes": "Repair the run, which the harness then trains again: up to about 264 GPU-hours per pass by the declared limits; five tasks need 4 to 8 GPUs."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "issue",
+        "adapted_benchmark_size": 30,
+        "parity_benchmark_size": null,
+        "parity_sampling_rate": null,
+        "registry_benchmark_size": 30,
+        "added_agents": [
+          "None"
+        ],
+        "parity_matching_agents": null,
+        "parity_unmatching_agents": null,
+        "parity_costs": null,
+        "notes": "All 30 public tasks at commit 82a315f. Parity is not finished."
+      }
+    ]
+  }
+]
