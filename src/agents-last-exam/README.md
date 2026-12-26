@@ -4,6 +4,8 @@
 
 Convert the public PCB layout task from [Agents' Last Exam v1.1](https://github.com/rdi-berkeley/agents-last-exam/tree/2e91edd3cd26baa35a38127c90c8e5241dfbe62f) to Harbor. The task asks an agent to design a board from a schematic. Harbor collects the submission, stops the agent VM and runs the original ALE evaluator on a **fresh Windows VM**.
 
+**Windows is the first guest environment.** The [VM provider interface](#pluggable-vm-providers) is independent of the guest OS: the provider supplies the machine, and the environment runs the task on it.
+
 This is a work in progress, not a registry release. Conversion needs no credentials. Running a trial requires a prepared Windows image and a VM provider. A second, private task (Navswitch) requires authorized reference files. No model parity is claimed.
 
 ## What is Agents' Last Exam?
@@ -16,6 +18,28 @@ This is a work in progress, not a registry release. Conversion needs no credenti
 - Run unmodified ALE `evaluate()` on a second desktop. Only the verifier receives `tests/`. Harbor restores the declared output to its original path. Collection failure prevents grading; an empty submission is still gradable.
 - Keep valid fractional scores and zeros. Write `verifier/scorer.json` to distinguish a scorer error from a scored submission. A missing tool or broken scorer protocol leaves **no reward**.
 - Build an independent Oracle board from the public schematic using KiCad 10. Alternatively, replay a locally supplied solution. Neither path uses gated answers.
+
+### Pluggable VM providers
+
+To move the PCB task from Volcengine to Tencent Cloud or a private VM pool, change the provider settings and export with the corresponding `--image` ID. The schematic, prompt, Oracle and ALE evaluator stay the same.
+
+| Component | Responsibility |
+| --- | --- |
+| [`VmProvider`](src/agents_last_exam/runtime/cloud/base.py) | Validate the image and resource request (`VmSpec`), acquire a machine, return its ID and address, report its state and release it. The interface has no Windows commands or KiCad dependencies. |
+| [`WindowsVmEnvironment`](src/agents_last_exam/runtime/environments/windows_vm.py) | Wait for CUA, stage inputs, run commands through the Windows guest tools and collect artifacts. Harbor uses a fresh instance for grading. |
+| [Agent and lifecycle plugins](#optional-windows-agent-and-plugins) | Choose how the agent runs and what to do before or after execution, independently of the VM provider. |
+
+The [example job](run_agents-last-exam.yaml) uses `volcengine`. The [provider loader](src/agents_last_exam/runtime/cloud/__init__.py) accepts two built-in names (`volcengine` and `tencent`) and trusted external classes (`module:Class` or `/path/to/file.py:Class`). For example, if your lab supplies `DesktopPool`, replace the two provider fields under `environment.kwargs`:
+
+```yaml
+provider: my_lab.pool:DesktopPool
+provider_params:
+  pool: kicad-desktops
+```
+
+The runner constructs `DesktopPool(pool="kicad-desktops")`. No adapter changes are required. The pool must supply a clean Windows VM with a reachable private CUA endpoint for each phase and reclaim it on release.
+
+**Adding another operating system is a different change.** A Linux environment could reuse the provider contract, but would need its own guest execution, file handling and task scripts. This adapter currently runs Windows guests only.
 
 ### Optional Windows agent and plugins
 
@@ -117,7 +141,7 @@ Record the Harbor upstream revision used for parity separately from the local co
 ## Notes & Caveats
 
 - This converter covers 2 of the 122 ALE v1.1 tasks. The other 120 are excluded because this adapter implements only the two Windows KiCad workflows. Only PCB layout is publicly reproducible.
-- The workdir is under `C:/ale` rather than ALE's E: drive. The VM provider stages the environment directly. A Windows Dockerfile is also emitted for CLI replay with an operator-supplied KiCad base (`--build-arg KICAD_BASE=...`); `--container-base IMAGE` selects a container-only export. A container is not an interactive Windows parity run.
+- The workdir is under `C:/ale` rather than ALE's E: drive. `WindowsVmEnvironment` stages the inputs directly. A Windows Dockerfile is also emitted for CLI replay with an operator-supplied KiCad base (`--build-arg KICAD_BASE=...`); `--container-base IMAGE` selects a container-only export. A container is not an interactive Windows parity run.
 - The guest runs as the image's desktop user, not a Harbor-selected user. VM IDs are not OCI digests. Record the actual image identity, account privileges, tool versions and provider before interpreting results. Never grant the agent access to the host task tree or to the verifier VM.
 - The collector limits each transfer to 2 GiB, extracted data to 4 GiB and 50,000 entries, and small control files to 16 MiB. It rejects links, junctions and incomplete archives.
 
