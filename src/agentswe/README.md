@@ -35,8 +35,8 @@ fixed runtime model, so the scores reflect what the Builder built.
   ported to Harbor; the parity experiments use it. It reaches its model through a broker in the sidecar, and in
   Optimization tasks it resumes the Codex session after an early exit, as upstream's `ResumableCodex` does.
 - **Failures are not zeros:** a provider or evaluator failure withholds the reward instead of scoring 0, as upstream
-  does. For the Builder's own provider this needs `AgentSWECodex`, which records how its session ended; a session that
-  reached its limit counts as finished.
+  does. A Builder that delivered no accepted submission is scored only when its
+  [session record](#session-record) says that it finished or reached its limit.
 - **Isolation:** no `--privileged` container and no Docker socket. The `evaluator` sidecar of the Editing tasks has
   `CAP_SYS_ADMIN` and `CAP_NET_ADMIN` and runs without AppArmor or seccomp profiles; the Builder's container never does.
 
@@ -149,8 +149,9 @@ that task's mean rests on one build per side.
   [dataset](https://github.com/harbor-framework/harbor-datasets/pull/322).
 - **Adapter revision:** the Harbor runs used task directories byte-identical to those generated at `b30dda3`. Later
   commits change where the Builder's environment is archived (in the evaluator, not in the Builder's container), mount
-  the controller volume read-only and withhold the score of a failed `AgentSWECodex` session. Prompts, cases and
-  evaluators of the Creation tasks are the same, and all 15 counted Harbor sessions finished or reached their limit.
+  the controller volume read-only and withhold the score of a session that failed or left no evidence of its end.
+  Prompts, cases and evaluators of the Creation tasks are the same, and all 15 counted Harbor sessions had accepted
+  submissions and finished or reached their limit.
 - Harbor's built-in `codex` agent also works as the Builder: one run with `deepseek-v4.1-flash-1017` as the Builder's
   model scored 16.7 on `db` and 20.0 on `qa`.
 
@@ -201,8 +202,9 @@ uv run --project src/agentswe --extra parity harbor run -c src/agentswe/run_agen
 ## Notes & Caveats
 
 - **Oracle:** AgentSWE has no reference solutions: the paper prescribes no reference implementation, and upstream
-  publishes no deliveries. `solution/solve.sh` submits a delivery through the dev controller as a Builder would, so
-  the oracle run checks that submission, freezing and held-out scoring work end to end. The delivery implements
+  publishes no deliveries. `solution/solve.sh` delivers as a Builder would, so the oracle run checks that submission,
+  freezing and held-out scoring work end to end. In Creation tasks it leaves its delivery in the workspace without
+  asking for dev feedback, and writes the [session record](#session-record) itself. The delivery implements
   nothing (Creation: a valid null agent; Editing: a minimal delivery, or upstream's reference patch for `deeptutor`
   and `dyad`; Optimization: the starter, for the 5 required rounds), so the reward is 0 on most tasks.
   `ai-scientist` scores its held-out cases only for a product that runs, so its delivery is a small one written from
@@ -229,8 +231,14 @@ uv run --project src/agentswe --extra parity harbor run -c src/agentswe/run_agen
     each step keeps its own mounts, user and network policy.
   - Editing tasks: the host's systemd and Docker, which upstream's Editing evaluators use, are replaced inside the
     sidecar (cgroup v2 scopes, bubblewrap containers). The Builder is the Harbor agent, so a submission is bound to
-    the Harbor agent session instead of a Codex rollout. A Builder that fails after submitting is scored on its last
-    submission; most of upstream's Editing tasks withhold such a run unless every dev round was used.
+    the Harbor agent session instead of a Codex rollout.
+  - <a id="session-record"></a>Upstream reads from its own Builder trial whether the Builder failed, and gives a failed
+    run no score. Harbor does not tell a verifier that the agent failed, so the verifier reads
+    `/logs/agent/agentswe_session.json`: `{"status": "started"}` while the session runs, then `"completed"` or
+    `"session_limit"`. `AgentSWECodex` writes it, and another agent can. A record that still says `started` withholds
+    the score, before and after a submission. Without a record, a run with no accepted submission (Optimization: fewer
+    than the 5 required rounds) is withheld, and a run with one is scored on its delivery, even if the agent failed
+    later: that case cannot be told from a finished session, and upstream would withhold it.
   - The Builder session is 2 h for Creation and Editing (upstream: 8 h and 5 h; `--agent-timeout-multiplier 4` or
     `2.5` restores them) and 16 h for Optimization, as upstream. As upstream, an Optimization run is scored only
     after its 5 dev rounds.
@@ -258,10 +266,10 @@ uv run --project src/agentswe --extra parity harbor run -c src/agentswe/run_agen
 
 - **The verifier exits without a reward:** an evaluator-side failure (provider error, broker failure, missing
   evidence) withholds the score; see `verify.log` in the trial's `verifier/` directory.
-- **A trial with an agent error has a reward:** a failed `AgentSWECodex` session (provider or configuration error)
-  withholds the score, except in an Editing task where it had already submitted. Other agents leave no record of a
-  failure, so their trial is scored on what they delivered, 0 for nothing; check `exception_info` in the trial's
-  `result.json`.
+- **A trial without an accepted submission has no reward:** the agent left no [session record](#session-record), so the
+  verifier cannot tell whether it finished or failed, or the record says that it failed.
+- **A trial with an agent error has a reward:** an agent without a session record failed after an accepted submission,
+  and the trial is scored on what it delivered; check `exception_info` in the trial's `result.json`.
 - **Image builds behind a proxy or mirror:** set `AGENTSWE_DOCKER_REGISTRY` and `AGENTSWE_BUILD_PROXY`;
   `AGENTSWE_APT_MIRROR`, `AGENTSWE_UBUNTU_MIRROR`, `AGENTSWE_CONDA_CHANNEL`, `AGENTSWE_PIP_INDEX_URL`,
   `AGENTSWE_NODE_DIST_URL`, `AGENTSWE_NPM_REGISTRY` and `AGENTSWE_CFT_BASE_URL` follow upstream's build arguments.

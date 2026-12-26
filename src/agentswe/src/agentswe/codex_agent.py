@@ -29,7 +29,8 @@ TOKEN_ENV = "AGENTSWE_BUILDER_API_KEY"
 CONTINUATION_POLL_SEC = 60
 MAX_CONTINUATIONS = 20
 # How the session ended, for the task's verifier: "started" (it never ended properly: a provider or configuration
-# failure), "completed" or "session_limit". Upstream ends a run whose Builder failed without a score.
+# failure), "completed" or "session_limit". Upstream ends a run whose Builder failed without a score. Any Builder agent
+# can write this record; without one a run is scored only once the Builder has submitted.
 SESSION_FILE = "agentswe_session.json"
 CONTINUATION_FILE = "builder_continuation_state.json"
 
