@@ -1,0 +1,151 @@
+#!/usr/bin/env python3
+"""Control the desktop computer: look at its screen, use its mouse and keyboard, run commands on it.
+
+  desktop screenshot [FILE]            save the screen as a PNG (default: screen.png)
+  desktop click X Y [--button B] [--count N]   B: left, right, middle
+  desktop move X Y
+  desktop drag X1 Y1 X2 Y2
+  desktop scroll AMOUNT [X Y]          positive scrolls up, negative down
+  desktop type TEXT                    type text at the keyboard focus
+  desktop key KEYS                     one key or a combination, e.g. enter, ctrl+s, alt+f4
+  desktop bash COMMAND [--timeout S]   run a shell command on the desktop computer
+  desktop upload LOCAL REMOTE          copy a file to the desktop computer
+  desktop download REMOTE LOCAL        copy a file from the desktop computer
+
+The screen is 1920x1080; coordinates are pixels from the top-left corner.
+"""
+import argparse
+import json
+import mimetypes
+import os
+import sys
+import urllib.parse
+import urllib.request
+import uuid
+
+BASE = os.environ.get("DESKTOP_URL", "http://vm:5000")
+
+# Typing symbols that need Shift is wrong in stock pyautogui on Linux; same correction the
+# desktop's own tooling applies.
+PREFIX = (
+    "import pyautogui, time\n"
+    "pyautogui.FAILSAFE = False\n"
+    "_shift = '~!@#$%^&*()_+' + chr(123) + chr(125) + '|:\">?'\n"
+    "pyautogui.isShiftCharacter = lambda c: c.isupper() or c in _shift\n"
+)
+
+
+def _request(path, data=None, headers=None, timeout=120):
+    req = urllib.request.Request(BASE + path, data=data, headers=headers or {})
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return resp.read()
+
+
+def _post_json(path, payload, timeout=120):
+    body = _request(path, json.dumps(payload).encode(), {"Content-Type": "application/json"}, timeout)
+    return json.loads(body.decode() or "{}")
+
+
+def gui(code):
+    """Run pyautogui code on the desktop computer."""
+    out = _post_json("/execute", {"command": ["python3", "-c", PREFIX + code], "shell": False})
+    if out.get("returncode") not in (0, None) or out.get("status") == "error":
+        sys.exit(f"desktop: action failed: {out.get('error') or out.get('message') or out}")
+
+
+def cmd_screenshot(a):
+    data = _request("/screenshot", timeout=60)
+    with open(a.file, "wb") as f:
+        f.write(data)
+    print(f"saved {a.file} ({len(data)} bytes)")
+
+
+def cmd_click(a):
+    gui(f"pyautogui.click({a.x}, {a.y}, clicks={a.count}, interval=0.1, button={a.button!r})")
+
+
+def cmd_move(a):
+    gui(f"pyautogui.moveTo({a.x}, {a.y}, duration=0.2)")
+
+
+def cmd_drag(a):
+    gui(f"pyautogui.moveTo({a.x1}, {a.y1}); pyautogui.dragTo({a.x2}, {a.y2}, duration=0.6, button='left')")
+
+
+def cmd_scroll(a):
+    where = f", x={a.x}, y={a.y}" if a.x is not None and a.y is not None else ""
+    gui(f"pyautogui.scroll({a.amount}{where})")
+
+
+def cmd_type(a):
+    gui(f"pyautogui.write({a.text!r}, interval=0.02)")
+
+
+def cmd_key(a):
+    keys = [k.strip().lower() for k in a.keys.split("+") if k.strip()]
+    gui(f"pyautogui.hotkey(*{keys!r})" if len(keys) > 1 else f"pyautogui.press({keys[0]!r})")
+
+
+def cmd_bash(a):
+    out = _post_json("/run_bash_script", {"script": a.command, "timeout": a.timeout, "working_dir": None},
+                     timeout=a.timeout + 60)
+    if out.get("output"):
+        sys.stdout.write(out["output"])
+    if out.get("error"):
+        sys.stderr.write(out["error"])
+    sys.exit(out.get("returncode") or 0)
+
+
+def cmd_upload(a):
+    boundary = uuid.uuid4().hex
+    with open(a.local, "rb") as f:
+        content = f.read()
+    ctype = mimetypes.guess_type(a.local)[0] or "application/octet-stream"
+    name = os.path.basename(a.local)
+    body = (
+        f"--{boundary}\r\nContent-Disposition: form-data; name=\"file_path\"\r\n\r\n{a.remote}\r\n"
+        f"--{boundary}\r\nContent-Disposition: form-data; name=\"file_data\"; filename=\"{name}\"\r\n"
+        f"Content-Type: {ctype}\r\n\r\n"
+    ).encode() + content + f"\r\n--{boundary}--\r\n".encode()
+    _request("/setup/upload", body, {"Content-Type": f"multipart/form-data; boundary={boundary}"}, 600)
+    print(f"uploaded {a.local} -> {a.remote}")
+
+
+def cmd_download(a):
+    data = _request("/file", urllib.parse.urlencode({"file_path": a.remote}).encode(), timeout=600)
+    with open(a.local, "wb") as f:
+        f.write(data)
+    print(f"downloaded {a.remote} -> {a.local} ({len(data)} bytes)")
+
+
+def main():
+    p = argparse.ArgumentParser(prog="desktop", description=__doc__,
+                                formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = p.add_subparsers(dest="cmd", required=True)
+
+    s = sub.add_parser("screenshot"); s.add_argument("file", nargs="?", default="screen.png"); s.set_defaults(fn=cmd_screenshot)
+    s = sub.add_parser("click"); s.add_argument("x", type=int); s.add_argument("y", type=int)
+    s.add_argument("--button", choices=["left", "right", "middle"], default="left")
+    s.add_argument("--count", type=int, default=1); s.set_defaults(fn=cmd_click)
+    s = sub.add_parser("move"); s.add_argument("x", type=int); s.add_argument("y", type=int); s.set_defaults(fn=cmd_move)
+    s = sub.add_parser("drag")
+    for n in ("x1", "y1", "x2", "y2"):
+        s.add_argument(n, type=int)
+    s.set_defaults(fn=cmd_drag)
+    s = sub.add_parser("scroll"); s.add_argument("amount", type=int)
+    s.add_argument("x", type=int, nargs="?"); s.add_argument("y", type=int, nargs="?"); s.set_defaults(fn=cmd_scroll)
+    s = sub.add_parser("type"); s.add_argument("text"); s.set_defaults(fn=cmd_type)
+    s = sub.add_parser("key"); s.add_argument("keys"); s.set_defaults(fn=cmd_key)
+    s = sub.add_parser("bash"); s.add_argument("command"); s.add_argument("--timeout", type=int, default=120); s.set_defaults(fn=cmd_bash)
+    s = sub.add_parser("upload"); s.add_argument("local"); s.add_argument("remote"); s.set_defaults(fn=cmd_upload)
+    s = sub.add_parser("download"); s.add_argument("remote"); s.add_argument("local"); s.set_defaults(fn=cmd_download)
+
+    args = p.parse_args()
+    try:
+        args.fn(args)
+    except OSError as exc:
+        sys.exit(f"desktop: {exc}")
+
+
+if __name__ == "__main__":
+    main()

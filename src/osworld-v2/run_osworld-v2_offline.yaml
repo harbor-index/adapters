@@ -1,0 +1,100 @@
+jobs_dir: jobs
+n_attempts: 1
+retry:
+  max_retries: 1
+  include_exceptions: [HealthcheckError]
+timeout_multiplier: 1.0
+orchestrator:
+  type: local
+  n_concurrent_trials: 4
+  quiet: false
+environment:
+  type: docker
+  # type: daytona
+  force_build: true
+  delete: true
+  # env:
+  #   ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}
+  #   ANTHROPIC_BASE_URL: ${ANTHROPIC_BASE_URL}
+  #   DAYTONA_API_KEY: ${DAYTONA_API_KEY}
+agents:
+  - name: oracle
+  # - name: claude-code
+  #   model_name: anthropic/claude-haiku-4-5
+datasets:
+  - path: datasets/osworld-v2
+    # osworld-v2.1: evaluation_examples/test_v2_offline_no_internet.json intersected with adapted_tasks.txt
+    task_names:
+      - osworld-v2__001
+      - osworld-v2__002
+      - osworld-v2__003
+      - osworld-v2__004
+      - osworld-v2__005
+      - osworld-v2__007
+      - osworld-v2__008
+      - osworld-v2__010
+      - osworld-v2__012
+      - osworld-v2__013
+      - osworld-v2__018
+      - osworld-v2__021
+      - osworld-v2__022
+      - osworld-v2__024
+      - osworld-v2__025
+      - osworld-v2__026
+      - osworld-v2__028
+      - osworld-v2__029
+      - osworld-v2__030
+      - osworld-v2__031
+      - osworld-v2__034
+      - osworld-v2__035
+      - osworld-v2__038
+      - osworld-v2__040
+      - osworld-v2__042
+      - osworld-v2__043
+      - osworld-v2__044
+      - osworld-v2__045
+      - osworld-v2__046
+      - osworld-v2__047
+      - osworld-v2__048
+      - osworld-v2__049
+      - osworld-v2__050
+      - osworld-v2__051
+      - osworld-v2__052
+      - osworld-v2__053
+      - osworld-v2__054
+      - osworld-v2__057
+      - osworld-v2__058
+      - osworld-v2__059
+      - osworld-v2__060
+      - osworld-v2__061
+      - osworld-v2__063
+      - osworld-v2__064
+      - osworld-v2__065
+      - osworld-v2__066
+      - osworld-v2__067
+      - osworld-v2__068
+      - osworld-v2__069
+      - osworld-v2__070
+      - osworld-v2__072
+      - osworld-v2__073
+      - osworld-v2__080
+      - osworld-v2__081
+      - osworld-v2__082
+      - osworld-v2__084
+      - osworld-v2__085
+      - osworld-v2__087
+      - osworld-v2__088
+      - osworld-v2__089
+      - osworld-v2__090
+      - osworld-v2__091
+      - osworld-v2__094
+      - osworld-v2__098
+      - osworld-v2__100
+      - osworld-v2__101
+      - osworld-v2__102
+      - osworld-v2__103
+      - osworld-v2__104
+      - osworld-v2__105
+      - osworld-v2__106
+      - osworld-v2__107
+      - osworld-v2__108

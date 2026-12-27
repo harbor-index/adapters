@@ -1,0 +1,76 @@
+services:
+  main:
+    depends_on:
+      controller:
+        condition: service_healthy
+    volumes:
+      - taskinfo:/taskinfo:ro
+
+  vm:
+    image: happysixd/osworld-docker@sha256:0e6497a9295647cf05bf2b2af522fdd79bdeba2737595259cab310a3bcf6baa9
+    environment:
+      DISK_SIZE: "{disk_size}G"
+      RAM_SIZE: "4G"
+      CPU_CORES: "4"
+    cap_add:
+      - NET_ADMIN
+    devices:
+      - /dev/kvm
+    volumes:
+      - {qcow2_path}:/System.qcow2:ro
+    expose:
+      - "5000"
+      - "9222"
+      - "8006"
+      - "8080"
+
+  controller:
+    build:
+      context: ./controller
+    depends_on:
+      - vm
+    environment:
+      - WEBSITE_HOST_SUFFIX={website_host_suffix}
+      # Settings for scorers that call a judge model and for tasks with a simulated
+      # user. A name without a value is passed through from the environment the run is
+      # started in, and stays unset when it is not set there. Only the controller
+      # receives them; the agent's container does not.
+      - OSWORLD_EVAL_MODEL_PROVIDER
+      - OSWORLD_EVAL_MODEL_NAME
+      - OSWORLD_EVAL_MODEL_API_KEY
+      - OSWORLD_EVAL_MODEL_API_KEY_ENV
+      - OSWORLD_EVAL_MODEL_BASE_URL
+      - OSWORLD_EVAL_MODEL_TEMPERATURE
+      - OSWORLD_EVAL_MODEL_MAX_OUTPUT_TOKENS
+      - OSWORLD_EVAL_MODEL_REASONING_EFFORT
+      - OSWORLD_EVAL_MODEL_IMAGE_DETAIL
+      - OSWORLD_EVAL_MODEL_RETRY_ATTEMPTS
+      - OSWORLD_EVAL_MODEL_RETRY_DELAY
+      - OSWORLD_USER_SIM_PROVIDER
+      - OSWORLD_USER_SIM_MODEL
+      - OSWORLD_USER_SIM_API_KEY
+      - OSWORLD_USER_SIM_API_KEY_ENV
+      - OSWORLD_USER_SIM_BASE_URL
+      - OSWORLD_USER_SIM_TEMPERATURE
+      - OSWORLD_USER_SIM_MAX_TOKENS
+      - OPENAI_API_KEY
+      - OPENAI_BASE_URL
+      - ANTHROPIC_API_KEY
+      # Upstream's task-scoped proxy; off unless set (see daemon.py).
+      - OSWORLD_ENABLE_PROXY
+      # Upstream's self-hosted GitLab, for the task classes that load
+      # desktop_env/controllers/gitlab.py; it stops with an error when either is unset.
+      - GITLAB_URL
+      - GITLAB_PRIVATE_TOKEN
+    volumes:
+      - taskinfo:/taskinfo
+    healthcheck:
+      # Unblock main once the controller has published the setup outcome.
+      test: ["CMD", "curl", "-sf", "http://127.0.0.1:7000/setup-complete"]
+      interval: 10s
+      timeout: 5s
+      retries: {health_retries}
+      start_period: 30s
+
+volumes:
+  taskinfo:

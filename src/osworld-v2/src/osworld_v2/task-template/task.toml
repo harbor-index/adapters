@@ -1,0 +1,76 @@
+version = "1.0"
+
+artifacts = [
+    { source = "/result", service = "controller" },
+]
+
+[task]
+name = "xlang-ai/osworld-v2__{task_id}"
+description = "Desktop task scored by the original benchmark's scorer."
+# From the benchmark's BibTeX citation (arXiv 2606.29537).
+authors = [
+    { name = "Mengqi Yuan" },
+    { name = "Zilong Zhou" },
+    { name = "Xinzhuang Xiong" },
+    { name = "Weiming Wu" },
+    { name = "Jiayang Sun" },
+    { name = "Jiamin Song" },
+    { name = "Kaiqian Cui" },
+    { name = "Bowen Wang" },
+    { name = "Haoyuan Wu" },
+    { name = "Yitong Li" },
+    { name = "Dunjie Lu" },
+    { name = "Haikong Lu" },
+    { name = "Qi Zhen" },
+    { name = "Xinyuan Wang" },
+    { name = "Jiaqi Deng" },
+    { name = "Yuhao Yang" },
+    { name = "Cheng Chen" },
+    { name = "Boyuan Zheng" },
+    { name = "Alex Su" },
+    { name = "Xiao Yu" },
+    { name = "Hao Zou" },
+    { name = "Saaket Agashe" },
+    { name = "Xing Han Lu" },
+    { name = "Manpreet Kaur" },
+    { name = "Zhengyang Qi" },
+    { name = "Vincent Sunn Chen" },
+    { name = "Frederic Sala" },
+    { name = "Dayiheng Liu" },
+    { name = "Junyang Lin" },
+    { name = "Zhou Yu" },
+    { name = "Yu Su" },
+    { name = "Siva Reddy" },
+    { name = "Xin Eric Wang" },
+    { name = "Peng Qi" },
+    { name = "Tianbao Xie" },
+    { name = "Tao Yu" },
+]
+
+[metadata]
+source_task_id = "{task_id}"
+
+[verifier]
+timeout_sec = 300.0
+environment_mode = "separate"
+
+[[verifier.collect]]
+service = "controller"
+command = "curl -s -X POST http://127.0.0.1:7000/evaluate -o /result/result.json"
+timeout_sec = 3600.0
+
+[agent]
+# The session limit of upstream's Claude Code runner (run_multienv_claude_code.py, --cc_timeout).
+# Upstream also stops a session after 1800 s without activity; Harbor has no idle limit.
+timeout_sec = 82800.0
+
+[environment]
+build_timeout_sec = {build_timeout}
+cpus = 1
+memory_mb = 2048
+
+# Compose has already waited for setup. Reject a failed desktop before agent setup.
+[environment.healthcheck]
+command = "grep -qx ready /taskinfo/setup-status"
+start_period_sec = 0
+retries = 1
