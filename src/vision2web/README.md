@@ -45,7 +45,7 @@ flowchart LR
 | GUI / functional judge | `claude-sonnet-4-5-20250929` through Claude Code + Playwright CLI | Claude Code 2.1.221; high effort; 64,000 output-token limit; 200,000-token compaction-window setting |
 | Visual judge | `gemini-3-pro-preview` through an OpenAI-compatible endpoint | 64,000 max output tokens; temperature, top-p and seed are not explicitly set by the visual call |
 
-The GUI judge reports Pass/Fail/Blocked for workflow validations. The visual judge divides each page into blocks and assigns 0, 0.25, 0.5, 0.75 or 1 with reasons. This measures resemblance to a supplied design, but model judgments can vary.
+The GUI judge reports Pass/Fail/Blocked for workflow validations. The visual prompt requests block scores of 0, 0.25, 0.5, 0.75 or 1 with reasons. As in the upstream average, valid fractional scores between those marks also count. This measures resemblance to a supplied design, but model judgments can vary.
 
 Within each level, upstream pools per-prototype visual scores and scored functional cases. L1 uses visual score; L2/L3 average visual and functional scores; Overall averages the three levels equally. **A flat mean of Harbor task rewards is not the official Overall.** Raw denominators are retained for `tools/aggregate.py`.
 
@@ -100,11 +100,11 @@ The [reference YAML](run_vision2web.yaml) runs the oracle agent on `datasets/vis
 
 Provide `VISION2WEB_VISUAL_API_KEY` and `VISION2WEB_VISUAL_BASE_URL` at every level. Use an OpenAI-compatible endpoint including `/v1`. For L2 and L3, provide `VISION2WEB_FUNCTIONAL_API_KEY` and an Anthropic-compatible `VISION2WEB_FUNCTIONAL_BASE_URL` on both harnesses. Keep credentials in runtime environment variables.
 
-To reproduce the recorded judge choices, explicitly override the released model IDs. After [staging the references](#usage-create-task-directories), run this command from the adapter directory. It makes paid judge calls for every task in the directory.
+To use the judges from the repeated five-site pilot, explicitly override the released model IDs. After [staging the references](#usage-create-task-directories), run this command from the adapter directory. It makes paid judge calls for every task in the directory.
 
 ```bash
 export VISION2WEB_ENABLE_MODEL_GRADING=1
-export VISION2WEB_FUNCTIONAL_MODEL=claude-sonnet-4-6
+export VISION2WEB_FUNCTIONAL_MODEL=claude-haiku-5-5
 export VISION2WEB_VISUAL_MODEL=gemini-3.1-pro-preview
 harbor run -c run_vision2web.yaml
 ```
@@ -143,21 +143,21 @@ Inputs and reference exports use the layout `<root>/<webpage|frontend|website>/<
 | `full` (default) | 100 / 66 / 27 | All tasks. Use `webpage`, `frontend` or `website` for one level. |
 | `references` | 1 / 1 / 1 | Replay RecipeCloud, Anomali and Film Movement. |
 | `pilot` | 2 / 2 / 1 | Check five paired projects. Repeat the same subset for up to three diagnostic rounds. |
-| `parity` | 5 / 4 / 1 | Compare independent builds on the [same ten projects](src/vision2web/data/parity_subset.json) each round. |
+| `parity` | 5 / 4 / 1 | Historical [ten-project selection](src/vision2web/data/parity_subset.json), kept for reproducibility. |
 
 ## Comparison with Original Benchmark (Parity)
 
-**Pilot in progress.** The [first five projects](validation/paired-runs.md#interrupted-builds-and-valid-zeros) have attempts on both sides. None has two eligible scores yet. The current [local pilot](validation/paired-runs.md#repeated-pilot) targets three paired rounds on those five projects. The table below describes the separate ten-project comparison. The [adapter PR](https://github.com/harbor-index/adapters/pull/18) originally proposed 19. Scores and `parity_experiment.json` await verified evidence.
+**Local pilot in progress.** The [fixed five-site sample](validation/paired-runs.md#sample) covers 2.59% of the full benchmark. It includes two static pages, two interactive frontends and one full-stack website. The [original PR](https://github.com/harbor-index/adapters/pull/18) proposed 19 projects. Acceptance of the revised scope, models and oracle evidence is pending.
 
 | Agent | Model | Metric | Runs | Dataset Size | Original (mean ± SEM) | Harbor (mean ± SEM) |
 |---|---|---|---|---|---|---|
-| claude-code@2.1.221 | deepseek-v4.1-flash | Overall (0–1) | 3 planned per side | 10/193 (5.18%) | Pending | Pending |
+| claude-code@2.1.221 | claude-haiku-5-5 | Overall (0–1) | 3 planned per side | 5/193 (2.59%) | Pending | Pending |
 
-The model column records the requested ID. Both [VoucherCodes sessions](validation/paired-runs.md#vouchercodes-model-versions) received replies from two different model versions. We have excluded this pair pending review.
+The earlier [DeepSeek attempts](validation/paired-runs.md#interrupted-builds-and-valid-zeros), model-selection probes, fixed-site replays and blank-page checks are separate from this comparison.
 
-Each harness builds a fresh site from the same upstream instructions. The ten projects have 47 prototypes and 56 scored GUI cases per round. Start with five pilot pairs and complete round one with the remaining five pairs. Then run all ten projects twice more on both sides. That gives 30 pairs in total. Fixed website replays never enter these rounds.
+Each harness builds a fresh site from the same instructions for every project in every round. Each side has 26 design checkpoints and 41 functional checks per round. Three paired rounds give 15 pairs and 30 independent builds.
 
-Follow the [paired launch and collection commands](validation/paired-runs.md#running-the-comparison) with the [upstream checkout](https://github.com/zai-org/Vision2Web/tree/d80a4a3d0ea7326541ad87314294269a633789e4), [original runner](tools/run_original.py) and [Harbor configuration](run_vision2web_parity.yaml). The coding agent needs `ANTHROPIC_BASE_URL` and `ANTHROPIC_AUTH_TOKEN` in addition to the judge settings. Omit `--candidate-dir` for coding runs. Both harnesses use Claude Sonnet 4.6 for GUI workflows and Gemini 3.1 Pro Preview for visual comparisons.
+Follow the [paired launch and collection commands](validation/paired-runs.md#running-the-comparison) with the [upstream checkout](https://github.com/zai-org/Vision2Web/tree/d80a4a3d0ea7326541ad87314294269a633789e4), [original runner](tools/run_original.py) and [Harbor configuration](run_vision2web_parity.yaml). The coding agent needs `ANTHROPIC_BASE_URL` and `ANTHROPIC_AUTH_TOKEN` in addition to the judge settings. Omit `--candidate-dir` for coding runs. Both harnesses use Haiku 5.5 for GUI workflows and Gemini 3.1 Pro Preview for visual comparisons.
 
 Summarize the five pairs after collecting both sides. For interrupted grading, supply the [native evidence](validation/paired-runs.md#auditing-a-native-scoring-recovery) or [Harbor evidence](validation/paired-runs.md#auditing-a-harbor-verifier-retry) when applicable. Each build counts once.
 
@@ -165,23 +165,25 @@ Summarize the five pairs after collecting both sides. For interrupted grading, s
 uv run python tools/parity_summary.py --split pilot --original jobs/native-1 --harbor jobs/harbor-1
 ```
 
-For all three rounds, the [summary tool](tools/parity_summary.py) reports the raw Overall scores, their mean and sample SEM, and whether the observed score ranges overlap. For MSE, average each project's rewards over the three rounds on each side, square the difference between those two means, then average over the ten projects. Real deployment failures count as zero. Missing evidence and transport failures require investigation.
+For all three rounds, the [summary tool](tools/parity_summary.py) reports the raw Overall scores, their mean and sample SEM, and whether the observed score ranges overlap. For MSE, average each project's rewards over the three rounds on each side, square the difference between those two means, then average over the five projects. Real deployment failures count as zero. Missing evidence and transport failures require investigation.
 
 ## Notes & Caveats
 
 - **Oracle coverage.** [All 193 public reference sites started](validation/all-193.json) on ARM64 Docker. The verifier captured 397 initial screenshots without calling any models. Only [three fixed sites](validation/paired-runs.md) have paired judge results. The 193-site check awards no oracle credit.
 - **Workflow coverage.** [919 screenshots are requested for 918 designs](validation/paired-runs.md#workflow-checks). The Company action in `1daycloud` still requires a screenshot. The upstream analyzer has no matching design to score. The verifier also quotes the screenshot path containing a space in `fsb`.
-- **Reference scores.** [Three websites](validation/reference-checks.json) were graded once on each harness. The judges agreed on all 25 GUI verdicts, including two failures. Only 12 of 16 screenshot pairs were byte-identical. RecipeCloud received different visual scores on identical screenshots. The [replay notes](validation/paired-runs.md#reference-checks) record the difference in deployment users.
-- **Judge substitutions.** The gateway did not serve the released judge IDs. The [substitute models](validation/paired-runs.md#model-choices-and-recovery) support a comparison of the two harnesses under these settings. They cannot establish agreement with the paper's leaderboard. Actual API costs remain pending.
-- **Known candidate defects:** RecipeCloud adds CAPTCHA/cookie UI absent from its prototype. Anomali's scroll-reveal blocks are hidden in an initial full-page screenshot. A Film Movement submission omits `src/data` and fails seeding. Raw observations are retained rather than presented as quality scores.
-- **ARM evidence is limited.** A controlled fixed-site experiment matched 18 image pairs across native ARM and locally emulated amd64, and a separate Harbor plumbing fixture matched six image pairs. This is not live-model parity or a native x86 performance test.
-- **Runtime limits.** The generator defaults to 8 GiB. The coding pilot sets 2 CPUs and 3,072 MiB per container on both sides, with 36,000 seconds each for generation and grading. [Swap allowances differ](validation/paired-runs.md#docker-resource-limits). Elapsed times serve only for scheduling. The [pilot exclusions](validation/paired-runs.md#pilot-memory-incident) identify infrastructure interruptions separately from website failures.
+- **Reference scores.** In the [current Haiku calibration](validation/paired-runs.md#reference-checks) the two GUI agents agreed on 24 of 25 verdicts. The visual scores differed on 11 of 12 byte-identical image pairs. The [earlier Sonnet calibration](validation/reference-checks.json) had 25 of 25 matching GUI verdicts. Both calibrations used the same three projects. Each is a separate check of judge variability.
+- **Models.** The [paper](https://arxiv.org/html/2603.26648v1) used GLM-4.6V for GUI checks. The released code defaults to Sonnet 4.5. Our earlier controls used Sonnet 4.6. The repeated pilot uses `claude-haiku-5-5` with low effort for coding and upstream high effort for GUI checks. For visual scoring it uses `gemini-3.1-pro-preview` in place of Gemini 3 Pro Preview. The gateway returns aliases without immutable snapshot IDs. The comparison cannot establish agreement with Table 3 of the paper.
+- **Deployment permissions.** The release starts websites as root. Both pilot harnesses run them as UID 1000 with a writable npm prefix to protect the judges and results. In [cross-deployment checks](validation/paired-runs.md#deployment-diagnostic), the original Foerster Group site required `sudo` in both harnesses and started only as root. Its pilot score remains zero. The Harbor site started in both harnesses.
+- **Known candidate defects.** RecipeCloud adds CAPTCHA/cookie UI absent from its prototype. Anomali's scroll-reveal blocks are hidden in an initial full-page screenshot. A Film Movement submission omits `src/data` and fails seeding. We retain the observations in the validation notes.
+- **ARM evidence is limited.** A controlled fixed-site experiment matched 18 image pairs across native ARM and locally emulated amd64, and a separate Harbor plumbing fixture matched six image pairs. Live model runs on native x86 hardware remain untested.
+- **Runtime limits.** The generator defaults to 8 GiB. The coding pilot sets 2 CPUs and 3,072 MiB per container on both sides, with 86,400 seconds each for generation and grading in this pilot. Both builders use a 200,000-token context window, 64,000 output tokens and `API_TIMEOUT_MS=720000`. [Swap allowances differ](validation/paired-runs.md#docker-resource-limits). Elapsed times serve only for scheduling. The [pilot exclusions](validation/paired-runs.md#pilot-memory-incident) identify infrastructure interruptions separately from website failures.
+- **Network and data leakage.** The agent has network access as in the released harness. The local generation environment excludes the workflow and verifier. Public copies of workflows and completed sites remain available in the [dataset](https://huggingface.co/datasets/zai-org/Vision2Web) and [leaderboard](https://huggingface.co/datasets/zai-org/Vision2Web-Leaderboard). We inspect recorded tool inputs and submitted sources for reference use. These records cannot rule out every network request.
 - **Runtime reproducibility.** Some Docker build dependencies float. Record the shared image ID and CLI, browser and font versions. The local Node 20 runtime differs from the declared requirement of the pinned Claude package.
-- **Publication is pending.** Upstream license labels differ between its dataset header and README. No generated datasets, website implementations or prototype images are included in this adapter PR; clarify terms before redistribution/registration.
+- **Publication is pending.** Upstream license labels differ between its dataset header and README. No generated datasets, website implementations or prototype images are included in this adapter PR. Clarify terms before redistribution or registration.
 
 ## Installation / Prerequisites
 
-Python 3.12+, uv, Git and Docker. The adapter is an independent uv project. Task generation uses the standard library; generated verifiers install the SDK dependencies in their own image.
+Python 3.12+, uv, Git and Docker. The adapter is an independent uv project. Task generation uses the standard library. Generated verifiers install the SDK dependencies in their own image.
 
 ```bash
 uv run pytest -q

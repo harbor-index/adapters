@@ -12,7 +12,8 @@
         "supported_agents": [
           "claude-code@2.1.221",
           "codex@0.170.0",
-          "gemini-cli@0.68.0"
+          "gemini-cli@0.68.0",
+          "openhands@1.16.0"
         ],
         "adaptable": true,
         "notes": "100 L1 / 66 L2 / 27 L3. Versions reflect the inspected local runtime, not completed model runs."

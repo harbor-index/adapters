@@ -16,19 +16,19 @@ The [audit](all-193.json) keeps the verifier hash used for the 193 startup check
 
 ### Sample
 
-Three different selections are available.
+The current comparison uses `--split pilot` for all three rounds. The original proposal covered 19 projects. A later ten-project plan and the earlier DeepSeek attempts are preserved for review. The smaller scope and the changed builder and GUI judge need independent review.
 
 | Generator option | L1 / L2 / L3 | Purpose |
 | --- | --- | --- |
 | `--split references` | 1 / 1 / 1 | Replay public candidates with the oracle agent. This replaces the initial draft's three-site pilot selector. |
 | `--split pilot` | 2 / 2 / 1 | The same five paired projects in each pilot round. Inspect cost, transport and scoring before continuing. |
-| `--split parity` | 5 / 4 / 1 | Complete round one with the remaining five pairs. Run all ten projects twice more on both sides. |
+| `--split parity` | 5 / 4 / 1 | Historical ten-project selection, kept for reproducibility. |
 
 The original 19-project pool was frozen before evaluation. L1 supplied the ten lowest hash ranks. L2 and L3 were each sorted by scored case count, workflow count, prototype count and task ID, then divided into three equal groups. The two lowest ranks per group entered for L2, and the lowest entered for L3. The rank is the SHA-256 of the UTF-8 string `vision2web-parity-v1|20261120|<level>/<task>`.
 
 During the incomplete five-project pilot, we reduced the [comparison to ten projects](../src/vision2web/data/parity_subset.json) to fit a USD 200 budget. Allocating ten places proportionally to the full benchmark's 100/66/27 projects by largest remainder gives 5/4/1. We retained all five pilot IDs. Within each level we filled the remaining places using the shortest public coding times among the original pool, breaking ties by task ID and preserving the original manifest order. This added USGS, BackupAssist and Makeshift at L1, and Caplugs and Forum Vectorworks at L2. Scenario is the sole L3 project. Each round covers 47 prototypes and 56 scored GUI cases.
 
-The [timing inputs](parity-build-times.json) identify the pinned leaderboard submission and individual source hashes. Each duration measures generation with `deepseek-v4-flash-vision-exp` in Claude Code. Our parity runs use `deepseek-v4.1-flash` and also include grading. No local scores, live timings or deployment outcomes entered the task ranking. The additions favor shorter public builds, so these ten projects do not estimate runtime or quality for all 193. To reproduce the selection offline from the adapter directory, run:
+The [timing inputs](parity-build-times.json) identify the pinned leaderboard submission and individual source hashes. Each duration measures generation with `deepseek-v4-flash-vision-exp` in Claude Code. Our earlier attempts used `deepseek-v4.1-flash` and also include grading. No local scores, live timings or deployment outcomes entered the task ranking. The additions favor shorter public builds, so these ten projects do not estimate runtime or quality for all 193. To reproduce the selection offline from the adapter directory, run:
 
 ```bash
 python3 tools/select_parity.py | diff - src/vision2web/data/parity_subset.json
@@ -36,11 +36,15 @@ python3 tools/select_parity.py | diff - src/vision2web/data/parity_subset.json
 
 ### Counting trials
 
-Before the first paired coding score, we designated the five preselected pilot tasks as the start of round one. The three rounds together contain 30 pairs (60 independent coding trials). The five-task report is an interim view of round one and adds no observations to the final statistics. Each round uses exactly one original and one Harbor result for each of the same ten IDs.
+Each round includes Classic Clashes, VoucherCodes, Foerster Group, Blackbelt AC and Electric, and Scenario. The same selection was fixed before the new model comparison. Run one independent generation on each side for each of the five project IDs. Collect all five pairs before starting the second and third rounds. Do not substitute a different model, site or generation after observing a score.
 
 Include all complete trials under the agreed configuration, including genuine deployment failures and low or zero scores. Keep incomplete runs and transport failures outside the score table and record why. A change affecting generation, execution or grading requires new trials for the affected comparison. Keep both sides on the same protocol. The fixed-candidate replays and blank-page control never enter these rounds.
 
 ## Reference checks
+
+The historical Sonnet 4.6 controls below and the newer Haiku 5.5 controls used separate executions. On Haiku, the three original and Harbor reference scores were 0.5986 and 0.6121 for RecipeCloud, 0.8071 and 0.8157 for Anomali, and 0.6946 and 0.7316 for Film Movement. The GUI agents agreed on 24 of 25 checks. In Film Movement workflow 2, case 4, one agent stayed in the trailer tab while the other closed the overlay and opened a photo. Of 12 byte-identical image pairs, 11 received different visual scores. The Haiku controls predate a change to the website user's npm prefix. They are separate calibration runs.
+
+### Earlier controls
 
 [Recorded scores, screenshot hashes and individual case verdicts](reference-checks.json) cover one replay per website on each harness. The [leaderboard snapshot](https://huggingface.co/datasets/zai-org/Vision2Web-Leaderboard/tree/dd464e60b02f836e768fd9d21baa49c97a53edf6) supplies public submissions without certified scores.
 
@@ -92,14 +96,16 @@ The original runner takes `--candidate-dir "$CANDIDATES" --split references`. Fo
 
 | Role | [Paper](https://arxiv.org/html/2603.26648v1) | [Released configuration](https://github.com/zai-org/Vision2Web/blob/d80a4a3d0ea7326541ad87314294269a633789e4/vision2web/core/config.py) | Both local harnesses |
 | --- | --- | --- | --- |
-| GUI checks | GLM-4.6V | Claude Sonnet 4.5 | `claude-sonnet-4-6` |
+| GUI checks | GLM-4.6V | Claude Sonnet 4.5 | `claude-haiku-5-5` in the pilot, `claude-sonnet-4-6` in the earlier controls |
 | Visual scoring | Gemini 3 Pro Preview | Gemini 3 Pro Preview | `gemini-3.1-pro-preview` |
 
 The gateway returned `model_not_found` for both released judge IDs on December 4. The replacements use the pinned prompts and scoring rules. This comparison measures agreement under the selected judges. It cannot establish equivalence to the paper's leaderboard.
 
+### Previous DeepSeek experiments
+
 The first Classic Clashes coding attempt on each side ended in a connection error after long image histories. Neither attempt produced an eligible score. We then tried `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE=25` for generation in both harnesses. Four sessions across Foerster Group and VoucherCodes stopped with `rapid_refill_breaker`. The token-count endpoint also returned HTTP 503 on these runs. We cannot isolate the effect of either factor from these observations.
 
-The current configuration removes that percentage override on both sides and keeps `API_TIMEOUT_MS=720000` for generation. It retains the upstream 200,000-token window, 64,000-token output budget, high effort and task deadline. The relay does not remove images or rewrite prompts. Both harnesses initially resolved `deepseek-v4.1-flash` to `deepseek-v4-1-flash-261017`. The native Blackbelt and Scenario sessions both edited files after the first automatic compaction. Final rewards require separate verification. Keep the early-compaction trials separate.
+The subsequent DeepSeek configuration removed that percentage override on both sides and keeps `API_TIMEOUT_MS=720000` for generation. It retains the upstream 200,000-token window, 64,000-token output budget, high effort and task deadline. The relay does not remove images or rewrite prompts. Both harnesses initially resolved `deepseek-v4.1-flash` to `deepseek-v4-1-flash-261017`. The native Blackbelt and Scenario sessions both edited files after the first automatic compaction. Final rewards require separate verification. Keep the early-compaction trials separate.
 
 ### VoucherCodes model versions
 
@@ -149,7 +155,7 @@ For a completed build with this failure, preserve the source trial directory and
 ```bash
 harbor trials regrade "$SOURCE_TRIAL" -p "$SAME_TASK" --env docker \
   --trial-name "$RESERVED_NAME" --trials-dir "$REGRADES" \
-  --verifier-env VISION2WEB_FUNCTIONAL_MODEL=claude-sonnet-4-6 \
+  --verifier-env VISION2WEB_FUNCTIONAL_MODEL=claude-haiku-5-5 \
   --verifier-env VISION2WEB_VISUAL_MODEL=gemini-3.1-pro-preview
 ```
 
@@ -161,15 +167,15 @@ To audit a recovery, retain the following evidence privately.
 2. Keep the regrade trial's `result.json`, `lock.json`, `task.toml`, agent transcript and verifier metrics together. Under `<trial>/grading-recovery/`, keep `authorization.json`, `incident.json`, `source-result.json`, `source-lock.json`, `source-failure.json`, `source-files.json` and `restored-files.json`. Use a separate analysis directory so the original files remain untouched.
 3. Pass `--harbor-recovery-sha256 AUTH:REGRADE_LOCK` to the summary. The [validator](../src/vision2web/harbor_recovery.py) checks the failed verification, source UUID, build transcript, file hashes and renewed judge configuration. The [test fixture](../tests/test_parity_summary.py) shows the manifest format. Report the recovery alongside the result. Never count the verifier retry as an additional generation.
 
-### Local request cap
+### Historical DeepSeek request cap
 
-An early local request cap interrupted the native VoucherCodes and Blackbelt builds before verification. Keep their logs and costs outside the score table. Replace only interrupted builds on their original task and round. The project budget guard applies to subsequent launches. The 36,000-second benchmark deadline is unchanged.
+An early local request cap interrupted the native VoucherCodes and Blackbelt builds before verification. Their logs and charges remain outside the current comparison. The earlier runs used a 36,000-second phase budget. The new pilot sets 86,400 seconds on both sides.
 
 ### Interrupted builds and valid zeros
 
-The first five-project pilot under the restored context settings produced four sites that started, five interrupted builds and one valid deployment failure. No project has two eligible scores yet.
+The earlier DeepSeek five-project pilot under the restored context settings produced four sites that started, five interrupted builds and one valid deployment failure. No project in this earlier cohort had two eligible scores at that checkpoint.
 
-| Project | Original | Harbor | Treatment |
+| Project | Original | Harbor | Historical decision for DeepSeek |
 | --- | --- | --- | --- |
 | Classic Clashes | API error after 25 replies | API error after 17 replies | Retry both builds. |
 | VoucherCodes | Site started | Site started | Hold both for [model version review](#vouchercodes-model-versions). Visual scores are pending. |
@@ -179,7 +185,7 @@ The first five-project pilot under the restored context settings produced four s
 
 Three Harbor verifiers returned zero for a missing `start.sh`. In Blackbelt, `result.json` recorded `AgentTimeoutError` and `reward_valid=true`. In Classic Clashes and Foerster Group, it recorded `NetworkConnectionError` and `reward_valid=false`. The agent transcripts ended with `api_error` in both cases. We excluded both fallback zeros and kept every attempt in the cost ledger.
 
-For Classic Clashes, each agent made 11 attempts at its final step without a complete reply. The original waited about 58 minutes and Harbor about 57 minutes at this step. Both failures occurred during generation, before either judge ran. Retry interrupted builds on the same projects with the same settings once the service recovers.
+For Classic Clashes, each agent made 11 attempts at its final step without a complete reply. The original waited about 58 minutes and Harbor about 57 minutes at this step. Both failures occurred during generation, before either judge ran. These incomplete DeepSeek runs remain excluded from the Haiku pilot.
 
 ### First-request alignment
 
@@ -191,11 +197,26 @@ We checked all ten project workspaces offline. For each one, we ran Claude Code 
 
 For Blackbelt and Scenario, the actual Harbor launcher had also been tested against a local stub. Its normalized request hashes matched the offline checks. The live relay forwarded each request unchanged. Each of those two live Harbor requests used one extra input token. These checks cover the initial request only. Later steps depend on the agent's own outputs.
 
+### Deployment diagnostic
+
+In round one, the native Foerster Group agent finished successfully and exported a Vite site. Its evaluation container could not be created while Docker was releasing the build container name. Docker recorded removal 17.85 ms after the failed creation ended. We pinned the generation, tree and new evaluation receipt before grading. All 3,229 recorded paths, modes and file digests matched. No judge had run.
+
+The native site called `sudo apt-get update` unconditionally. The script exited when authentication was required. It never passed the 600-second readiness check and received a deployment zero. An initial root launch on one CPU with 1 GiB of RAM returned HTTP 200 in 9.41 seconds.
+
+We then ran both unchanged sites with each launcher in fresh containers at the pilot limit of two CPUs and 3,072 MiB. Both launchers ran as UID 1000. A fifth check used the upstream root user with the same resources. These deployment checks omitted model calls and retained the original scores.
+
+| Round-one submission | Native launcher | Harbor launcher | Upstream root |
+| --- | --- | --- | --- |
+| Foerster Group, original | Password required by `sudo` | Password required by `sudo` | HTTP 200 in 8.87 s |
+| Foerster Group, Harbor | HTTP 200 in 2.47 s | HTTP 200 in 2.49 s | Untested |
+
+The Harbor site's index had the same SHA-256 digest in both launchers. Changing the launch user affected the original site. Startup alone cannot establish the score that a root-based evaluation would have awarded. This comparison measures parity under the shared website user.
+
 ## Running the comparison
 
 Both entry points verify the selected projects against the same pinned file inventories, including the workflow, before launching an agent. The native evaluation wrapper starts the GUI judge and Playwright in `/logs/verifier/qa`, matching the separate Harbor verifier. This keeps project-local instructions in the submitted website out of the judge's working directory. It preserves the upstream prompt, absolute result paths and copy-back command. The earlier reference checks used the original native working directory, `/workspace`. Keep those receipts separate from runs with the new setting.
 
-Use the same Linux Docker image and host architecture for both harnesses. The local ARM64 runtime has Claude Code 2.1.221, Playwright CLI 0.1.24 and Python Playwright 1.65.2. Build once, verify those versions and record the actual image ID. Both jobs use two CPUs, 3072 MiB per container, a 600-second site readiness deadline and 36,000 seconds each for generation and grading. Use the same limits for all three rounds.
+Use the same Linux Docker image and host architecture for both harnesses. The local ARM64 runtime has Claude Code 2.1.221, Playwright CLI 0.1.24 and Python Playwright 1.65.2. Build once, verify those versions and record the actual image ID. Both jobs use two CPUs, 3072 MiB per container, a 600-second site readiness deadline and 86,400 seconds each for generation and grading in this pilot. Use the same limits for all three rounds.
 
 Start in the adapter directory. Set `UPSTREAM` to the pinned upstream checkout and `DATA` to the extracted files. Use distinct Python environments because both packages import as `vision2web`. The original runner imports the upstream inference engine, evaluator and analyzer from the validated checkout. It configures the site user, readiness probes and resource limits at runtime. The Harbor verifier uses separate protected outputs and invokes the pinned GUI prompts, visual scorer and analyzer.
 
@@ -205,27 +226,38 @@ uv venv --python 3.12 /tmp/vision2web-harbor
 uv pip install --python /tmp/vision2web-harbor/bin/python harbor==0.28.0
 uv venv --python 3.12 /tmp/vision2web-native
 uv pip install --python /tmp/vision2web-native/bin/python \
-  'click>=8' pyyaml==6.0.3 openai==3.54.0 playwright==1.65.2 Pillow==12.3.0
+  click==8.5.1 pyyaml==6.0.3 openai==3.54.0 playwright==1.65.2 Pillow==13.0.0
 IMAGE=vision2web-sandbox:d80a4a3-arm64-browser
 docker build -t "$IMAGE" -f docker/Dockerfile docker
 docker image inspect "$IMAGE" --format '{{.Id}} {{.Architecture}}'
 docker run --rm "$IMAGE" sh -c 'claude --version && playwright-cli --version && playwright --version'
 uv run vision2web --download --upstream-dir "$UPSTREAM" --dataset-dir "$DATA" \
   --split pilot --memory-mb 3072 --output-dir datasets/vision2web-parity
+uv run python - <<'PY'
+from pathlib import Path
+specs = sorted(Path("datasets/vision2web-parity").glob("*/task.toml"))
+assert len(specs) == 5
+for p in specs:
+    text = p.read_text()
+    assert text.count("timeout_sec = 36000") == 2
+    p.write_text(text.replace("timeout_sec = 36000", "timeout_sec = 86400"))
+PY
 ```
 
 Inject the coding credential in `ANTHROPIC_AUTH_TOKEN`, the GUI credential in `VISION2WEB_FUNCTIONAL_API_KEY` and the visual credential in `VISION2WEB_VISUAL_API_KEY`. Set `ANTHROPIC_BASE_URL` and `VISION2WEB_FUNCTIONAL_BASE_URL` to the Anthropic-compatible gateway and `VISION2WEB_VISUAL_BASE_URL` to its OpenAI-compatible endpoint including `/v1`. The Docker containers must be able to reach the gateway. Keep credentials, raw transcripts and task assets private. Use scoped credentials for each process.
 
-The commands below make paid requests. Launch one pair per project. This example runs the first five pairs sequentially, with both sides of each pair running together. To overlap different pairs, use a separate pinned checkout per native worker and distinct task IDs because the upstream container names include the project name. All commands assume a fresh job directory.
+The commands below make paid requests. Always set both model variables explicitly. The historical native fallback IDs differ from this pilot. Launch one pair per project. This example runs the first five pairs sequentially, with both sides of each pair running together. To overlap different pairs, use a separate pinned checkout per native worker and distinct task IDs because the upstream container names include the project name. All commands assume a fresh job directory.
 
 ```bash
 set -euo pipefail
 umask 077
-export ANTHROPIC_MODEL=deepseek-v4.1-flash
-export VISION2WEB_FUNCTIONAL_MODEL=claude-sonnet-4-6
+export ANTHROPIC_MODEL=claude-haiku-5-5
+export VISION2WEB_FUNCTIONAL_MODEL=claude-haiku-5-5
 export VISION2WEB_VISUAL_MODEL=gemini-3.1-pro-preview
 export VISION2WEB_ENABLE_MODEL_GRADING=1
-mkdir -p jobs/native-1/metrics jobs/harbor-1
+mkdir -p jobs/native-1/metrics jobs/harbor-1 jobs/docker-cli
+cp tools/native-docker.sh jobs/docker-cli/docker
+chmod 0700 jobs/docker-cli/docker
 uv run python - <<'PY' > jobs/pilot-tasks.txt
 import json
 from vision2web.adapter import slug
@@ -241,9 +273,11 @@ while read -r id task; do
   config="jobs/$task.yaml"
   sed "s/^datasets:/tasks:/;s#datasets/vision2web-parity#$PWD/datasets/vision2web-parity/$task#" \
     run_vision2web_parity.yaml > "$config"
-  /tmp/vision2web-native/bin/python tools/run_original.py \
+  V2W_DOCKER_CLI="$(command -v docker)" \
+  V2W_EXPECTED_NAME="$(printf '%s' "$id" | tr / _)_claude_code_$ANTHROPIC_MODEL" \
+  PATH="$PWD/jobs/docker-cli:$PATH" /tmp/vision2web-native/bin/python tools/run_original.py \
     --upstream-dir "$UPSTREAM" --dataset-dir "$DATA" --split pilot --task-id "$id" \
-    --runtime-image "$IMAGE" --memory-mb 3072 --output-dir "$native" &
+    --runtime-image "$IMAGE" --memory-mb 3072 --timeout 86400 --output-dir "$native" &
   native_pid=$!
   /tmp/vision2web-harbor/bin/harbor run -c "$config" --jobs-dir jobs --job-name "$harbor_job" --yes </dev/null
   wait "$native_pid"
@@ -266,10 +300,10 @@ if lock["name"] != task.name or lock["digest"] != "sha256:" + digest:
     raise SystemExit("The generated task differs from the trial lock")
 PY
     cp "datasets/vision2web-parity/$task/task.toml" "$out/"
-    cp "$result" "$out/"
+    cp "$result" "$trial/lock.json" "$out/"
     cp "$trial/agent/claude-code.txt" "$out/agent/"
     if test -f "$trial/exception.txt"; then cp "$trial/exception.txt" "$out/"; fi
-    cp "$trial/verifier/metrics.json" "$out/verifier/"
+    cp "$trial/verifier/metrics.json" "$trial/verifier/reward.txt" "$out/verifier/"
   done
 done < jobs/pilot-tasks.txt
 uv run python tools/parity_summary.py --split pilot \
@@ -278,20 +312,20 @@ uv run python tools/parity_summary.py --split pilot \
 
 ### Repeated pilot
 
-The local pilot uses the first five project IDs for all three rounds. Each side covers 26 prototypes and 41 scored GUI cases per round. This gives 15 pairs across five distinct projects. Keep a separate directory for each side and round. Preserve the original attempts, including genuine timeouts and deployment failures. Record technical interruptions separately and keep missing scores out of the summary. A restored diagnostic session with an added continuation message cannot fill an independent trial slot.
+The local pilot uses the five frozen `pilot_ids` for all three rounds. Each side covers 26 prototypes and 41 scored GUI cases per round. This gives 15 pairs across five distinct projects. Keep a separate directory for each side and round. Preserve the original attempts, including genuine timeouts and deployment failures. Record technical interruptions separately and keep missing scores out of the summary. A restored diagnostic session with an added continuation message cannot fill an independent trial slot.
 
 Once both sides have completed the same rounds, supply their directories in order. For two rounds, omit the final pair of arguments.
 
 ```bash
 uv run python tools/parity_summary.py --split pilot \
-  --original jobs/pilot/native-1 --harbor jobs/pilot/harbor-1 \
-  --original jobs/pilot/native-2 --harbor jobs/pilot/harbor-2 \
-  --original jobs/pilot/native-3 --harbor jobs/pilot/harbor-3
+  --original jobs/native-1 --harbor jobs/harbor-1 \
+  --original jobs/native-2 --harbor jobs/harbor-2 \
+  --original jobs/native-3 --harbor jobs/harbor-3
 ```
 
 Repeated pilots require the same run identity and resource evidence as the larger comparison. Inspect the returned model revision for every response before admitting a run. A shared request alias alone cannot establish version alignment. The summary reports per-round scores, sample SEM and range overlap. It always leaves `formal_range_match` unset for the pilot.
 
-### Ten-project comparison
+### Historical ten-project comparison
 
 Follow the [required order](https://github.com/harbor-index/adapters/blob/14a4abbc33abcbb2eb39609e03a99eeff6565a9c/docs/adapters.mdx#L391-L408). After checking the five pilot pairs, generate `--split parity` in a fresh directory. Update the task path in the example and use `--split parity` on the native side. For round one, select only `[key for key in rows if key not in plan["pilot_ids"]]` and add these five results to the pilot results on each side.
 
@@ -314,6 +348,6 @@ Before aggregating, inspect each agent's terminal event, transport and artifact 
 
 If Claude Code reports `rapid_refill_breaker`, inspect the completed model requests and the exported workspace. A confirmed stop can leave a deployable site. The native runner sends that site through the same evaluator as other submissions. A confirmed export without `start.sh` receives the upstream deployment-failure score. A missing export or an unavailable judge remains an error. Preserve the original private agent log and the Harbor exception and reward policy with the trial.
 
-At the 36,000-second generation deadline, keep the exported site and do not restart the agent. The [native engine](https://github.com/zai-org/Vision2Web/blob/d80a4a3d0ea7326541ad87314294269a633789e4/vision2web/inference/engine.py#L214-L236) stops after the timed-out attempt. Its [evaluator](https://github.com/zai-org/Vision2Web/blob/d80a4a3d0ea7326541ad87314294269a633789e4/vision2web/evaluation/engine.py#L48-L97) discovers exported sites by their files. Harbor 0.28.0 also permits grading after an `AgentTimeoutError`. Record `agent_timeout` separately, verify the elapsed time, and require the same deployment and grading evidence as for other submissions. A transport error or verifier timeout never establishes a coding deadline.
+At the configured generation deadline, keep the exported site and do not restart the agent. The [native engine](https://github.com/zai-org/Vision2Web/blob/d80a4a3d0ea7326541ad87314294269a633789e4/vision2web/inference/engine.py#L214-L236) stops after the timed-out attempt. Its [evaluator](https://github.com/zai-org/Vision2Web/blob/d80a4a3d0ea7326541ad87314294269a633789e4/vision2web/evaluation/engine.py#L48-L97) discovers exported sites by their files. Harbor 0.28.0 also permits grading after an `AgentTimeoutError`. Record `agent_timeout` separately, verify the elapsed time, and require the same deployment and grading evidence as for other submissions. A transport error or verifier timeout never establishes a coding deadline.
 
 Read `grading_coverage` alongside the scores. For each level it counts how many paired trials reached grading in both harnesses, one side only or neither side, and how many involved an early agent stop. All valid zeros remain in MSE and `overall.ranges_overlap`. As a local reporting precaution, `formal_range_match` stays null until all three rounds are complete and each level has at least one pair graded on both sides without an early stop. That minimum alone cannot establish parity. The diagnostic breakdown of MSE uses the same full task denominator for both groups.
