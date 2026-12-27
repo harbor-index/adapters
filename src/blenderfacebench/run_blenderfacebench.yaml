@@ -1,0 +1,14 @@
+jobs_dir: jobs
+n_attempts: 1
+n_concurrent_trials: 4
+environment:
+  type: docker
+  force_build: true
+  delete: true
+agents:
+  - name: oracle
+  # For Codex + DeepSeek parity use this adapter's scripts/run_parity.sh
+  # with --split parity tasks; this full-split job remains Oracle-only.
+datasets:
+  - path: datasets/blenderfacebench
+  - path: datasets/blenderfacebench-easy

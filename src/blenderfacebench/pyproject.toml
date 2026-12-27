@@ -1,0 +1,20 @@
+[project]
+name = "harbor-blenderfacebench-adapter"
+version = "0.1.0"
+description = "Generate portable, isolated BlenderFaceBench v1.2 tasks for Harbor"
+readme = "README.md"
+authors = [
+    { name = "Haochen Zhao" }
+]
+requires-python = ">=3.12"
+dependencies = ["tomli-w>=1.2,<2"]
+
+[project.scripts]
+blenderfacebench = "blenderfacebench.main:main"
+
+[build-system]
+requires = ["uv_build>=0.9.18,<0.10.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "blenderfacebench"
