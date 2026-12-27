@@ -6,6 +6,10 @@
 
 The generator checks a SHA-256 digest of each project's sorted JSON map from relative paths to file digests. Extract and generate on case-sensitive filesystems. The Home Instead project contains two different WebP files whose names differ only by case. Copying either tree onto a typical case-insensitive Mac volume can lose one.
 
+### Framework compatibility
+
+We kept Harbor 0.28.0 for the live experiment. In an isolated [Harbor 0.31.0](https://github.com/harbor-framework/harbor/releases/tag/v0.31.0) environment, we regenerated all 193 tasks and parsed them with `Task`. The relative paths, file hashes and executable bits matched the 0.28.0 audit across 41,007 files. Each task used a separate verifier. All five live pilot task digests matched under 0.31.0, and `JobConfig` accepted the five single-task job configurations. This compatibility check had no model calls or live trials on 0.31.0.
+
 ### Workflow checks
 
 We compared the commands each harness prepared, stopping before model execution. After accounting for the result directory and prompt transport, all 615 GUI prompts matched. Of 304 screenshot-only commands, 303 matched. The remaining command in `frontend/fsb` uses a filename with a space. The upstream shell splits the argument. Harbor quotes it and saved `Climate-related Risks_actual.png` in a fresh offline capture.
@@ -122,6 +126,8 @@ We also started each submission separately under both launch procedures. For a g
 
 ### Docker resource limits
 
+The [contribution page](https://www.harbor-index.org/contribute) describes the team’s Daytona environment and recommends DeepSeek 4.1 Flash. These measurements used local ARM64 Docker on both sides, the 2077ai gateway and Haiku. They do not establish results on Daytona. The revised scope, environment and models need maintainer confirmation.
+
 Both coding containers use two CPUs and 3,072 MiB of RAM. The native runner disables swap. Harbor inherits Docker's swap allowance, which was 3,072 MiB on the pilot host. We observed some swap use on the Harbor side. Record memory peaks, out-of-memory events and timeouts when investigating deployment or grading differences. Use elapsed times for scheduling only. The resource difference limits any comparison of raw speed.
 
 ### Pilot memory incident
@@ -169,7 +175,7 @@ To audit a recovery, retain the following evidence privately.
 
 ### Historical DeepSeek request cap
 
-An early local request cap interrupted the native VoucherCodes and Blackbelt builds before verification. Their logs and charges remain outside the current comparison. The earlier runs used a 36,000-second phase budget. The new pilot sets 86,400 seconds on both sides.
+An early local request cap interrupted the native VoucherCodes and Blackbelt builds before verification. Their logs and charges remain outside the current comparison. The earlier runs used a 36,000-second phase budget. The Haiku pilot used 86,400 seconds on each side.
 
 ### Interrupted builds and valid zeros
 
@@ -178,7 +184,7 @@ The earlier DeepSeek five-project pilot under the restored context settings prod
 | Project | Original | Harbor | Historical decision for DeepSeek |
 | --- | --- | --- | --- |
 | Classic Clashes | API error after 25 replies | API error after 17 replies | Retry both builds. |
-| VoucherCodes | Site started | Site started | Hold both for [model version review](#vouchercodes-model-versions). Visual scores are pending. |
+| VoucherCodes | Site started | Site started | Hold both for [model version review](#vouchercodes-model-versions). Visual scores were pending at that checkpoint. |
 | Foerster Group | API error | API error after 66 replies | Retry both builds. |
 | Blackbelt | API error | No `start.sh` at the 36,000-second deadline | Retain the Harbor zero. Retry only the original. |
 | Scenario | Site started. Score held after a [browser incident](#pilot-memory-incident). | Site started. The GUI judge completed 2 of 24 checks. | Retain both sites. Exclude the partial evaluation. |
@@ -197,6 +203,55 @@ We checked all ten project workspaces offline. For each one, we ran Claude Code 
 
 For Blackbelt and Scenario, the actual Harbor launcher had also been tested against a local stub. Its normalized request hashes matched the offline checks. The live relay forwarded each request unchanged. Each of those two live Harbor requests used one extra input token. These checks cover the initial request only. Later steps depend on the agent's own outputs.
 
+### Live coding settings
+
+For the first VoucherCodes pair, both processes ran in `/workspace` with the same Claude Code 2.1.221 executable (SHA-256 `d3c59d6bcc4adcf4cd85abca3bc13fa1131a34cb32f982bdf030d83a3b11e700`). Both used the installation baked into the shared image. We sampled the live processes and removed prompt text, credentials and session identifiers.
+
+| Setting | Original | Harbor |
+| --- | --- | --- |
+| Output | `--print --verbose --output-format stream-json` | `--verbose --output-format stream-json --print` |
+| Permissions | `--dangerously-skip-permissions` | `--permission-mode bypassPermissions` |
+| Coding effort | `CLAUDE_CODE_EFFORT_LEVEL=low` | Same environment and `--effort low` |
+| Model and Haiku, Sonnet, Opus aliases | `claude-haiku-5-5` | Same |
+| Fable and subagent aliases | Unset | Cleared |
+| Output and context limits | 64,000 output, 200,000 context and compaction | Same |
+| Timeouts | API 720,000 ms, stream idle 3,600,000 ms | Same |
+| Sandbox and traffic flags | `IS_SANDBOX=1`, `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1`, `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1` | Same |
+
+After the same normalization as above, the first live coding requests had the same SHA-256 digest, `8b640cecb9012692fb5d575a6a384fcdbc3f913f165e966d63d19145f4dd94d5`. They contained 24 tool definitions, adaptive thinking at low effort and no temperature override. The gateway reported the requested aliases on successful responses. An immutable backend revision was unavailable. The experiment archive retains per-request role, model, response status, token counts and timings.
+
+### Infrastructure exclusions
+
+We apply the same rule to both sides. After a confirmed terminal generation infrastructure error, keep the failed attempt and its costs and launch one replacement under identical settings for that slot. If the replacement fails, investigate the cause before another launch. An internal CLI retry of a single request is part of the same session. A grading infrastructure interruption after a valid generation calls for one [frozen native recovery](#auditing-a-native-scoring-recovery) or [Harbor verifier retry](#auditing-a-harbor-verifier-retry), with the evidence checks above. Zeros for deployment failures and ordinary model errors in the generated site stay in the denominator.
+
+The first original Classic Clashes generation terminated with an HTTP 400. The first two Harbor Scenario generations each stopped after eleven HTTP 503 responses to the same request within that session. All three interrupted generations stopped on the first request after automatic compaction. The original run had no grade. Both Harbor fallback rewards were invalid. We compared the CLI, task input and normalized initial request hashes across both Harbor attempts and the native Scenario session. They agreed. The failing payloads differed between sessions, and the native agent received successful replies following its own compactions. The gateway did not disclose the cause. The replacements kept the same model and coding configuration.
+
+In round two, Harbor recorded an `UnknownApiError` for Classic Clashes after the last coding request returned HTTP 400. The CLI reported `is_error=true`. The exclusion was recorded before a grade appeared. The verifier later produced 0.804630, with `reward_valid=false`. The incident record includes the three visual components, telemetry and the exclusion decision. This grade does not enter the comparison.
+
+The first round-three Harbor Classic Clashes agent ended with HTTP 400. After the history decreased from 106 messages to four, the CLI recovered from one HTTP 400, received a successful response, then stopped on a second HTTP 400. Harbor recorded an invalid fallback zero. All Classic Clashes launches had the same project and initial request digests. Other sessions received successful replies for this model during the preceding minute. The gateway did not establish a cause. The same-configuration replacement followed the rule above.
+
+### Round three interruption
+
+The next Harbor Classic Clashes build and the original Scenario evaluation both stopped around a host wake. The relay recorded automatic holds, including a local 402 on the coding request. The service still reported credit. The logs do not identify which local check caused the hold. In Classic Clashes the CLI recorded an API error and Harbor marked the reward invalid. Neither a final score nor a successful agent handoff exists. We compared the generated task, CLI digest, visible inputs and first request against the other runs before reserving a fresh launch with the same settings. We preserved both interruptions.
+
+The Scenario agent had finished. Its first evaluation saved six of eight visual results and 27 workflow files, including setup steps. The local relay recorded one unanswered GUI request and two subsequent holds. The upstream outer status was success. The native wrapper correctly returned a nonzero exit with `failure.json` and no metrics. All 3,995 entries matched an export inventory saved before the interruption.
+
+The [recovery procedure](#auditing-a-native-scoring-recovery) uses the first automatic hold event as the incident time. The incident summary also records its later compilation time. We reserved a single fresh evaluation of the exact same website. Only a complete new assessment supplies metrics. All previous observations stay separate. The recorded costs and elapsed time include the interrupted assessment and the wait to resume.
+
+The next Harbor Classic Clashes generation stopped on HTTP 403 after 153 successful coding responses. The provider cited frequent disconnects or model risk controls without specifying which applied. The same model continued serving GUI requests. We recorded the exclusion before a grading result, checked the CLI, input and first-request hashes against the paired original run, and paused new coding launches. The relay refused 15 visual calls locally. Harbor returned `UnknownApiError` with `reward_valid=false` and no metrics. The next independent generation completed normally. All 123 exported entries matched the inventory taken during grading. Its three visual checks yielded a mean reward of 0.892857.
+
+### Blackbelt navigation check
+
+In the first Blackbelt pair the original passed 12 of 12 GUI cases and Harbor passed 9. The Harbor site linked to Blog from the header but omitted it from the footer. The next two cases were blocked. We replayed the four footer links starting at Services on each frozen site with Chromium in network-isolated Docker, calling no models. After the absent Blog link, the next Back action reached a blank tab. Contact Us and AC Repair worked from a fresh homepage on the same site. The original site reached all four targets in sequence. This partial replay identifies a possible cascade and leaves the recorded judge verdicts unchanged.
+
+### Scenario navigation check
+
+The replacement assessment completed on the frozen original export, scoring 14/24 functional cases. Harbor scored 12/24. The interrupted and complete original evaluations shared 21 non-setup cases. All 21 had identical scores. The verdicts agreed on 20, with a single change from Fail to Blocked. Four screenshot pairs were byte-identical and all four visual scores changed. The mean absolute difference was 0.059375. Only the completed evaluation counts.
+
+The initial observations in the third pair showed two sources of GUI disagreement. In the [interrupted native assessment](#round-three-interruption) the original judge used the visible email form and selected Model Hub. The Harbor judge stopped at the absent Sign In button during the Models setup. The four scored steps that depended on that setup were blocked. In Explore the same search returned cards on the original site and an empty list on the Harbor site. Both agents built a Create menu that required a second click, so both failed the immediate redirect test.
+
+We checked the three paths in fresh Chromium contexts using isolated copies of the submissions, with external networking disabled. We kept the installed dependencies, reset the databases and rebuilt the front ends. Both sites reached the hub using the email form and submenu. Only the original site retained visible cards after the Explore query. This diagnostic made no model calls. It gives no credit for skipped steps and does not change the scores.
+
 ### Deployment diagnostic
 
 In round one, the native Foerster Group agent finished successfully and exported a Vite site. Its evaluation container could not be created while Docker was releasing the build container name. Docker recorded removal 17.85 ms after the failed creation ended. We pinned the generation, tree and new evaluation receipt before grading. All 3,229 recorded paths, modes and file digests matched. No judge had run.
@@ -211,6 +266,19 @@ We then ran both unchanged sites with each launcher in fresh containers at the p
 | Foerster Group, Harbor | HTTP 200 in 2.47 s | HTTP 200 in 2.49 s | Untested |
 
 The Harbor site's index had the same SHA-256 digest in both launchers. Changing the launch user affected the original site. Startup alone cannot establish the score that a root-based evaluation would have awarded. This comparison measures parity under the shared website user.
+
+In the first Scenario pair, the original site served the same index in both launchers. The Harbor submission invoked `sudo` during startup, before the GUI or visual judge could run. Each unprivileged launcher reported a missing password. The unchanged script ran as root in a fresh, disposable container without a host mount or model credentials. That control received HTTP 200 in 13.27 seconds.
+
+| Round-one submission | Native launcher | Harbor launcher | Upstream root |
+| --- | --- | --- | --- |
+| Scenario, original | HTTP 200 in 2.47 s | HTTP 200 in 4.69 s | Untested |
+| Scenario, Harbor | Password required by `sudo` | Password required by `sudo` | HTTP 200 in 13.27 s |
+
+The deployment instructions ask agents to install required system packages. This common launch restriction can change the result even when both launchers agree. With six of twelve L2 designs and five of seventeen L2 functional checks, Foerster Group can contribute at most `(6/12 + 5/17) / 6 = 0.132353` to one round's Overall. Scenario is the only L3 project and can contribute up to one third. The failures affect opposite sides with different weights. We keep all observed scores and estimate no missing grades.
+
+### Missing startup scripts
+
+In round two the Harbor Scenario session recovered from earlier request errors and ended normally with `end_turn`. Its final message described the frontend as a next step. A builder snapshot recorded 10.4 seconds before that message contained no root-level `start.sh`, and the transcript shows no later tool calls. All 17 regular files compared with the export matched byte for byte. The verifier received the backend, documentation and eight unchanged designs without a launch script and recorded `missing_start_script`. This zero remains in the comparison.
 
 ## Running the comparison
 

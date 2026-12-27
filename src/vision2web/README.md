@@ -4,7 +4,7 @@
 
 **Draft.** Each Vision2Web project becomes one Harbor task. Its workflows are internal verification steps. Harbor 0.28.0 parsed [all 193 generated tasks](validation/all-193.json), covering 100 static pages, 66 interactive frontends and 27 full-stack websites.
 
-We replayed [three fixed websites](validation/paired-runs.md#reference-checks) on both harnesses with live judges. The separate [coding-agent pilot](#comparison-with-original-benchmark-parity) is in progress. Full oracle acceptance and the three-round parity comparison remain open.
+We replayed [three fixed websites](validation/paired-runs.md#reference-checks) on both harnesses with live judges. The [five-site coding pilot](#comparison-with-original-benchmark-parity) has three complete paired rounds. Review of the comparison and oracle coverage is pending.
 
 Sources: [benchmark](https://github.com/zai-org/Vision2Web/tree/d80a4a3d0ea7326541ad87314294269a633789e4), [task data](https://huggingface.co/datasets/zai-org/Vision2Web/tree/8f03299d92b9bd852e93852d0c21e8a4848ab661), [paper](https://arxiv.org/abs/2603.26648).
 
@@ -147,11 +147,13 @@ Inputs and reference exports use the layout `<root>/<webpage|frontend|website>/<
 
 ## Comparison with Original Benchmark (Parity)
 
-**Local pilot in progress.** The [fixed five-site sample](validation/paired-runs.md#sample) covers 2.59% of the full benchmark. It includes two static pages, two interactive frontends and one full-stack website. The [original PR](https://github.com/harbor-index/adapters/pull/18) proposed 19 projects. Acceptance of the revised scope, models and oracle evidence is pending.
+**Three paired pilot rounds complete.** The [fixed five-site sample](validation/paired-runs.md#sample) covers 2.59% of the full benchmark. It includes two static pages, two interactive frontends and one full-stack website. The [original PR](https://github.com/harbor-index/adapters/pull/18) proposed 19 projects. Acceptance of the revised scope, models and oracle evidence is pending.
 
 | Agent | Model | Metric | Runs | Dataset Size | Original (mean ± SEM) | Harbor (mean ± SEM) |
 |---|---|---|---|---|---|---|
-| claude-code@2.1.221 | claude-haiku-5-5 | Overall (0–1) | 3 planned per side | 5/193 (2.59%) | Pending | Pending |
+| claude-code@2.1.221 | claude-haiku-5-5 | Overall (0–1) | 3 per side | 5/193 (2.59%) | 0.705186 ± 0.040196 | 0.585438 ± 0.064579 |
+
+The observed ranges overlap on this sample (original 0.627178 to 0.761022, Harbor 0.489927 to 0.708490). Task-mean MSE was 0.04652662. See the [recorded runs](parity_experiment.json) and [project breakdown](validation/haiku-pilot.md). The original runs used the [upstream checkout](https://github.com/zai-org/Vision2Web/tree/d80a4a3d0ea7326541ad87314294269a633789e4) and the adapter's native launcher. Dataset registration and the parity evidence upload are pending.
 
 The earlier [DeepSeek attempts](validation/paired-runs.md#interrupted-builds-and-valid-zeros), model-selection probes, fixed-site replays and blank-page checks are separate from this comparison.
 
@@ -173,7 +175,7 @@ For all three rounds, the [summary tool](tools/parity_summary.py) reports the ra
 - **Workflow coverage.** [919 screenshots are requested for 918 designs](validation/paired-runs.md#workflow-checks). The Company action in `1daycloud` still requires a screenshot. The upstream analyzer has no matching design to score. The verifier also quotes the screenshot path containing a space in `fsb`.
 - **Reference scores.** In the [current Haiku calibration](validation/paired-runs.md#reference-checks) the two GUI agents agreed on 24 of 25 verdicts. The visual scores differed on 11 of 12 byte-identical image pairs. The [earlier Sonnet calibration](validation/reference-checks.json) had 25 of 25 matching GUI verdicts. Both calibrations used the same three projects. Each is a separate check of judge variability.
 - **Models.** The [paper](https://arxiv.org/html/2603.26648v1) used GLM-4.6V for GUI checks. The released code defaults to Sonnet 4.5. Our earlier controls used Sonnet 4.6. The repeated pilot uses `claude-haiku-5-5` with low effort for coding and upstream high effort for GUI checks. For visual scoring it uses `gemini-3.1-pro-preview` in place of Gemini 3 Pro Preview. The gateway returns aliases without immutable snapshot IDs. The comparison cannot establish agreement with Table 3 of the paper.
-- **Deployment permissions.** The release starts websites as root. Both pilot harnesses run them as UID 1000 with a writable npm prefix to protect the judges and results. In [cross-deployment checks](validation/paired-runs.md#deployment-diagnostic), the original Foerster Group site required `sudo` in both harnesses and started only as root. Its pilot score remains zero. The Harbor site started in both harnesses.
+- **Deployment permissions.** The release starts websites as root. Both pilot harnesses run them as UID 1000 with a writable npm prefix to protect the judges and results. In [cross-deployment checks](validation/paired-runs.md#deployment-diagnostic), the first original Foerster Group site and first Harbor Scenario submission each required `sudo` under both launchers. Both served HTTP 200 under the upstream root setting. The comparison retains deployment zeros. The startup checks give no information about potential judge scores.
 - **Known candidate defects.** RecipeCloud adds CAPTCHA/cookie UI absent from its prototype. Anomali's scroll-reveal blocks are hidden in an initial full-page screenshot. A Film Movement submission omits `src/data` and fails seeding. We retain the observations in the validation notes.
 - **ARM evidence is limited.** A controlled fixed-site experiment matched 18 image pairs across native ARM and locally emulated amd64, and a separate Harbor plumbing fixture matched six image pairs. Live model runs on native x86 hardware remain untested.
 - **Runtime limits.** The generator defaults to 8 GiB. The coding pilot sets 2 CPUs and 3,072 MiB per container on both sides, with 86,400 seconds each for generation and grading in this pilot. Both builders use a 200,000-token context window, 64,000 output tokens and `API_TIMEOUT_MS=720000`. [Swap allowances differ](validation/paired-runs.md#docker-resource-limits). Elapsed times serve only for scheduling. The [pilot exclusions](validation/paired-runs.md#pilot-memory-incident) identify infrastructure interruptions separately from website failures.

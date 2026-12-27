@@ -23,20 +23,20 @@
       {
         "split": "full",
         "adapted_benchmark_size": 193,
-        "parity_benchmark_size": 0,
-        "parity_sampling_rate": 0,
+        "parity_benchmark_size": 5,
+        "parity_sampling_rate": 0.025906735751295335,
         "registry_benchmark_size": 0,
         "added_agents": [
           "None"
         ],
         "parity_matching_agents": [
-          "None"
+          "claude-code@2.1.221+claude-haiku-5-5"
         ],
         "parity_unmatching_agents": [
           "None"
         ],
-        "parity_costs": null,
-        "notes": "All 193 tasks generated and checked with Harbor 0.28.0. Early compaction trials and reference replays are recorded separately. No formal comparison under the upstream compaction settings has been completed. Registry submission and oracle acceptance remain pending."
+        "parity_costs": "$40.90",
+        "notes": "The two observed Overall ranges overlap on the fixed five-site pilot (3 paired rounds, 30 independent grades including deployment zeros). Cost includes interrupted pilot attempts and excludes calibration and model selection. All 193 tasks passed the offline generation audit. The proposed scope, model substitutions and oracle evidence await review. Registry and evidence publication are pending."
       }
     ]
   }

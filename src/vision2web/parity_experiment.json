@@ -1,0 +1,36 @@
+[
+  {
+    "adapter_name": "vision2web",
+    "agent": "claude-code@2.1.221",
+    "model": "claude-haiku-5-5",
+    "date": "2026-12-27",
+    "adapted_benchmark_size": 193,
+    "parity_benchmark_size": 5,
+    "number_of_runs": 3,
+    "original_parity_repo": "https://github.com/zai-org/Vision2Web/tree/d80a4a3d0ea7326541ad87314294269a633789e4",
+    "adapter_pr": [
+      "https://github.com/harbor-index/adapters/pull/18"
+    ],
+    "dataset_pr": null,
+    "parity_pr": null,
+    "metrics": [
+      {
+        "benchmark_name": "Vision2Web",
+        "metric": "Overall",
+        "original": "0.705186 ± 0.040196",
+        "harbor": "0.585438 ± 0.064579",
+        "original_runs": [
+          0.6271784466101256,
+          0.7610215498236332,
+          0.7273594075677409
+        ],
+        "harbor_runs": [
+          0.4899265840595497,
+          0.5578965498236331,
+          0.70849041005291
+        ]
+      }
+    ],
+    "notes": "Five fixed projects (2 L1, 2 L2, 1 L3) out of 193, three independent paired rounds. Local pilot scope. Range overlap = True. Task-mean MSE = 0.04652662. Scored trials cost an estimated USD 36.18, plus USD 4.73 for interrupted attempts. Includes 3 deployment zeros and 2 scoring recoveries. Coding uses low effort. GUI uses claude-haiku-5-5 with the upstream GUI effort. Visual scoring uses gemini-3.1-pro-preview. The gateway reported model names without immutable dated revisions. See the receipts for all returned IDs. Linux ARM64 Docker, two CPUs, 3072 MiB, 86400 s per phase. Website UID 1000 with user-local npm prefix on each side. Docker swap allowances differ. The original checkout is pinned and run via the local adapter wrapper. Sample scope, model substitutions, local Docker use in place of Daytona and oracle coverage are pending maintainer review. Dataset and evidence PRs have not been created."
+  }
+]
