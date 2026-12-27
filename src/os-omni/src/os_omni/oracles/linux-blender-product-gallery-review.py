@@ -1,9 +1,10 @@
 """Build a product gallery from the initialized seed using Blender's Python API."""
+
 import shlex
 
 from common import controller
 
-script = '''
+script = """
 import bpy
 from math import radians
 
@@ -61,10 +62,19 @@ block = bpy.context.object
 block.name = "ReviewBlock"
 set_material(block, (0.12, 0.75, 0.28), "ReviewGreen")
 bpy.ops.wm.save_as_mainfile(filepath='/tmp/helloworld_blender_workspace/blender_product_gallery/product_gallery_review.blend')
-'''
+"""
 command = shlex.join(
-    ["blender", "--background", '/tmp/helloworld_blender_workspace/blender_product_gallery/product_stage_seed.blend', "--threads", "2",
-     "--python-exit-code", "1", "--python-expr", script]
+    [
+        "blender",
+        "--background",
+        "/tmp/helloworld_blender_workspace/blender_product_gallery/product_stage_seed.blend",
+        "--threads",
+        "2",
+        "--python-exit-code",
+        "1",
+        "--python-expr",
+        script,
+    ]
 )
 result = controller().run_bash_script(command, timeout=120)
 if result["returncode"] != 0:

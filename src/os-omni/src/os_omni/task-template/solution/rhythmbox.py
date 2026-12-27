@@ -1,11 +1,12 @@
 """Import a seeded library and select its requested track using Rhythmbox."""
+
 import shlex
 
 from common import controller
 
 
 def play_library(folder, track):
-    script = '''
+    script = """
 from pathlib import Path
 import subprocess
 import sys
@@ -28,7 +29,7 @@ paths = sorted(library.rglob("*.wav"))
 subprocess.run([*client, "--enqueue", *(path.as_uri() for path in paths)], check=True)
 subprocess.run([*client, "--clear-queue"], check=True)
 subprocess.run([*client, "--play-uri", track.as_uri()], check=True)
-'''
+"""
     command = shlex.join(["/usr/bin/python3", "-c", script, folder, track])
     result = controller().run_bash_script(command, timeout=75)
     if result["returncode"] != 0:

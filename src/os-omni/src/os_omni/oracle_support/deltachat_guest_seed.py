@@ -15,7 +15,6 @@ import subprocess
 import threading
 import time
 
-
 SELF_CONTACT_ID = 1
 
 
@@ -85,16 +84,23 @@ class RpcClient:
             raise RuntimeError(f"{method} failed: {response['error']}")
         return response.get("result")
 
-    def wait_event(self, account_id: int, event_kind: str, *, timeout: int = 120) -> dict:
+    def wait_event(
+        self, account_id: int, event_kind: str, *, timeout: int = 120
+    ) -> dict:
         deadline = time.time() + timeout
         while time.time() < deadline:
             remaining = max(1, int(deadline - time.time()))
             batch = self.call("get_next_event_batch", [], timeout=remaining)
             for item in batch:
                 event = item.get("event") or {}
-                if item.get("contextId") == account_id and event.get("kind") == event_kind:
+                if (
+                    item.get("contextId") == account_id
+                    and event.get("kind") == event_kind
+                ):
                     return event
-        raise TimeoutError(f"Timed out waiting for {event_kind} on account {account_id}")
+        raise TimeoutError(
+            f"Timed out waiting for {event_kind} on account {account_id}"
+        )
 
     def close(self) -> None:
         self._process.kill()
@@ -119,27 +125,43 @@ def seed_incoming_messages(
     messages: list[str],
 ) -> dict:
     main_vcard = main_client.call("make_vcard", [main_profile["id"], [SELF_CONTACT_ID]])
-    sender_vcard = temp_client.call("make_vcard", [sender_profile["id"], [SELF_CONTACT_ID]])
+    sender_vcard = temp_client.call(
+        "make_vcard", [sender_profile["id"], [SELF_CONTACT_ID]]
+    )
 
-    imported_on_main = main_client.call("import_vcard_contents", [main_profile["id"], sender_vcard])
+    imported_on_main = main_client.call(
+        "import_vcard_contents", [main_profile["id"], sender_vcard]
+    )
     sender_contact_id_on_main = int(imported_on_main[0])
 
-    imported_on_sender = temp_client.call("import_vcard_contents", [sender_profile["id"], main_vcard])
+    imported_on_sender = temp_client.call(
+        "import_vcard_contents", [sender_profile["id"], main_vcard]
+    )
     main_contact_id_on_sender = int(imported_on_sender[0])
 
     chat_id_on_sender = int(
-        temp_client.call("create_chat_by_contact_id", [sender_profile["id"], main_contact_id_on_sender])
+        temp_client.call(
+            "create_chat_by_contact_id",
+            [sender_profile["id"], main_contact_id_on_sender],
+        )
     )
     chat_id_on_main: int | None = None
     for message_text in messages:
-        temp_client.call("misc_send_text_message", [sender_profile["id"], chat_id_on_sender, message_text])
-        incoming_event = main_client.wait_event(main_profile["id"], "IncomingMsg", timeout=180)
+        temp_client.call(
+            "misc_send_text_message",
+            [sender_profile["id"], chat_id_on_sender, message_text],
+        )
+        incoming_event = main_client.wait_event(
+            main_profile["id"], "IncomingMsg", timeout=180
+        )
         if chat_id_on_main is None:
             chat_id_on_main = int(incoming_event["chatId"])
             main_client.call("accept_chat", [main_profile["id"], chat_id_on_main])
 
     if chat_id_on_main is None:
-        raise RuntimeError(f"No messages were seeded for sender {sender_profile['info']['displayName']}")
+        raise RuntimeError(
+            f"No messages were seeded for sender {sender_profile['info']['displayName']}"
+        )
 
     return {
         "sender_contact_id_on_main": sender_contact_id_on_main,
@@ -158,7 +180,9 @@ def build_manifest(
 ) -> dict:
     db_candidates = sorted((profile_root / "accounts").glob("*/dc.db"))
     if len(db_candidates) != 1:
-        raise RuntimeError(f"Expected exactly one main account db, found {len(db_candidates)}")
+        raise RuntimeError(
+            f"Expected exactly one main account db, found {len(db_candidates)}"
+        )
 
     main_db = db_candidates[0]
     manifest = {
@@ -234,16 +258,28 @@ def main() -> None:
             contact_results[key] = seed_result
 
         group_name = str(group_spec["name"])
-        group_chat_id = int(main_client.call("create_group_chat", [main_profile["id"], group_name, False]))
+        group_chat_id = int(
+            main_client.call(
+                "create_group_chat", [main_profile["id"], group_name, False]
+            )
+        )
         for member_key in group_spec.get("members", []):
             contact_address = contact_profiles[member_key]["info"]["addr"]
-            contact_id = main_client.call("lookup_contact_id_by_addr", [main_profile["id"], contact_address])
+            contact_id = main_client.call(
+                "lookup_contact_id_by_addr", [main_profile["id"], contact_address]
+            )
             if contact_id is None:
                 raise RuntimeError(f"Missing contact for group member {member_key}")
-            main_client.call("add_contact_to_chat", [main_profile["id"], group_chat_id, int(contact_id)])
+            main_client.call(
+                "add_contact_to_chat",
+                [main_profile["id"], group_chat_id, int(contact_id)],
+            )
         group_messages = [str(item) for item in group_spec.get("messages") or []]
         for message_text in group_messages:
-            main_client.call("misc_send_text_message", [main_profile["id"], group_chat_id, message_text])
+            main_client.call(
+                "misc_send_text_message",
+                [main_profile["id"], group_chat_id, message_text],
+            )
 
         manifest = build_manifest(
             profile_root=profile_root,
@@ -257,8 +293,15 @@ def main() -> None:
             },
         )
         manifest_path = profile_root / "benchmark_manifest.json"
-        manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        print(json.dumps({"status": "ok", "manifest_path": str(manifest_path)}, ensure_ascii=False))
+        manifest_path.write_text(
+            json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+        )
+        print(
+            json.dumps(
+                {"status": "ok", "manifest_path": str(manifest_path)},
+                ensure_ascii=False,
+            )
+        )
     finally:
         main_client.close()
         temp_client.close()

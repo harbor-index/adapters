@@ -1,7 +1,8 @@
 """Write the meeting notes and insert that document in a new presentation."""
+
 from native_office import run_office
 
-run_office('''
+run_office("""
 writer = new_doc("swriter")
 paragraph(writer, "Weekly Team Meeting Notes")
 cursor = writer.Text.createTextCursorByRange(writer.Text.End)
@@ -32,4 +33,4 @@ document.Size = Size(slide.Width - 3800, slide.Height - 5000)
 embedded = document.Model
 embedded.Text.createTextCursor().insertDocumentFromURL(file_url("meeting_notes.odt"), ())
 save(deck, "meeting_presentation.odp")
-''')
+""")

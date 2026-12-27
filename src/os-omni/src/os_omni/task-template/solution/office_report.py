@@ -1,10 +1,11 @@
 """Build the Calc workbook and derive the Writer report using LibreOffice."""
+
 import json
 import shlex
 
 from common import controller
 
-SCRIPT = '''
+SCRIPT = """
 import json
 import sys
 import time
@@ -67,7 +68,7 @@ for index, line in enumerate(lines):
     text.insertString(cursor, line, False)
     cursor.gotoEnd(False)
 save(doc, data["document"])
-'''
+"""
 
 
 def write_report(report):

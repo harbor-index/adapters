@@ -1,11 +1,12 @@
 """Use Local Folders search, add qa66box, and save a local calendar entry."""
-from datetime import date, timedelta
+
 import shlex
+from datetime import date, timedelta
 
 from common import controller
 from native_calendar import import_events
 
-UI = r'''
+UI = r"""
 from pathlib import Path
 import subprocess
 import sys
@@ -135,7 +136,7 @@ subprocess.Popen(["/usr/bin/thunderbird", "-mail"], stdout=subprocess.DEVNULL,
 activate("Mozilla Thunderbird")
 click("Local Folders")
 
-'''
+"""
 
 
 def ui_phase(phase):
@@ -148,5 +149,7 @@ def ui_phase(phase):
 ui_phase("prepare")
 raw = controller().run_bash_script("date +%F", timeout=10)
 tomorrow = date.fromisoformat(raw["output"].strip()) + timedelta(days=1)
-import_events([{"title": "qa66 event", "start": f"{tomorrow}T10:00", "end": f"{tomorrow}T10:30"}])
+import_events(
+    [{"title": "qa66 event", "start": f"{tomorrow}T10:00", "end": f"{tomorrow}T10:30"}]
+)
 ui_phase("finish")

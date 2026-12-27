@@ -1,11 +1,12 @@
 """Use the local Zotero JavaScript API and its BibTeX export translator."""
+
 import json
-from pathlib import Path
 import shlex
+from pathlib import Path
 
 from common import controller
 
-CREATE = '''
+CREATE = """
 await Zotero.initializationPromise;
 await record("Library initialized");
 const libraryID = Zotero.Libraries.userLibraryID;
@@ -56,9 +57,9 @@ if (typeof translation.string !== "string" || !translation.string.trim()) {
     throw new Error("BibTeX translator returned an empty result");
 }
 await Zotero.File.putContentsAsync(spec.path, translation.string);
-'''
+"""
 
-OPEN_CONSOLE = '''
+OPEN_CONSOLE = """
 import json
 from pathlib import Path
 import subprocess
@@ -194,13 +195,17 @@ for _ in range(140):
 else:
     last_step = progress_path.read_text() if progress_path.exists() else "none"
     raise RuntimeError(f"Zotero script did not finish. Last step: {last_step}")
-'''
+"""
 
 
 def export_collection(collection, filename, items, *, folders=()):
-    spec = {"collection": collection, "folders": list(folders), "items": items,
-            "path": f"/home/user/Documents/{filename}",
-            "translator": "/tmp/os-omni-zotero-bibtex.js"}
+    spec = {
+        "collection": collection,
+        "folders": list(folders),
+        "items": items,
+        "path": f"/home/user/Documents/{filename}",
+        "translator": "/tmp/os-omni-zotero-bibtex.js",
+    }
     marker = "/tmp/os-omni-zotero-reference-result"
     progress = marker + "-progress"
     content = (
@@ -208,16 +213,30 @@ def export_collection(collection, filename, items, *, folders=()):
         "if (globalThis.osOmniZoteroReferenceActive) return;\n"
         "globalThis.osOmniZoteroReferenceActive = true;\n"
         "const spec = " + json.dumps(spec) + ";\n"
-        "const record = value => Zotero.File.putContentsAsync(" + json.dumps(progress) + ", value);\n"
-        "try {\nawait record('Script started');\n" + CREATE
+        "const record = value => Zotero.File.putContentsAsync("
+        + json.dumps(progress)
+        + ", value);\n"
+        "try {\nawait record('Script started');\n"
+        + CREATE
         + f"\nawait Zotero.File.putContentsAsync({json.dumps(marker)}, 'OK');"
         + f"\n}} catch (error) {{ await Zotero.File.putContentsAsync({json.dumps(marker)}, String(error) + String(error.stack || '')); }}\n"
         "})();\n"
     )
-    command = shlex.join(["/usr/bin/python3", "-c", OPEN_CONSOLE, "/tmp/os-omni-zotero-reference.js", marker])
+    command = shlex.join(
+        [
+            "/usr/bin/python3",
+            "-c",
+            OPEN_CONSOLE,
+            "/tmp/os-omni-zotero-reference.js",
+            marker,
+        ]
+    )
     shell = (
         f"mkdir -p /home/user/Documents\nrm -f -- {shlex.quote(marker)} {shlex.quote(progress)}\n"
-        "cat >/tmp/os-omni-zotero-reference.js <<'ZOTERO_JS'\n" + content + "ZOTERO_JS\n" + command
+        "cat >/tmp/os-omni-zotero-reference.js <<'ZOTERO_JS'\n"
+        + content
+        + "ZOTERO_JS\n"
+        + command
     )
     client = controller()
     client.upload_file(str(Path(__file__).with_name("BibTeX.js")), spec["translator"])

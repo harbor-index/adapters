@@ -1,10 +1,11 @@
 """Use the local Zotero JavaScript API and its BibTeX export translator."""
+
 import json
 import shlex
 
 from common import controller
 
-CREATE = '''
+CREATE = """
 await Zotero.initializationPromise;
 const libraryID = Zotero.Libraries.userLibraryID;
 
@@ -50,9 +51,9 @@ translation.setTranslator(bibtex.translatorID);
 translation.setItems(items);
 translation.setLocation(Zotero.File.pathToFile(spec.path));
 await translation.translate();
-'''
+"""
 
-OPEN_CONSOLE = '''
+OPEN_CONSOLE = """
 import json
 from pathlib import Path
 import subprocess
@@ -172,24 +173,40 @@ for _ in range(140):
     time.sleep(1)
 else:
     raise RuntimeError("Zotero script did not report completion")
-'''
+"""
 
 
 def export_collection(collection, filename, items, *, folders=()):
-    spec = {"collection": collection, "folders": list(folders), "items": items,
-            "path": f"/home/user/Documents/{filename}"}
+    spec = {
+        "collection": collection,
+        "folders": list(folders),
+        "items": items,
+        "path": f"/home/user/Documents/{filename}",
+    }
     marker = "/tmp/os-omni-zotero-reference-result"
     content = (
         "(async () => {\nconst spec = " + json.dumps(spec) + ";\n"
-        "try {\n" + CREATE
+        "try {\n"
+        + CREATE
         + f"\nawait Zotero.File.putContentsAsync({json.dumps(marker)}, 'OK');"
         + f"\n}} catch (error) {{ await Zotero.File.putContentsAsync({json.dumps(marker)}, String(error)); }}\n"
         "})();\n"
     )
-    command = shlex.join(["/usr/bin/python3", "-c", OPEN_CONSOLE, "/tmp/os-omni-zotero-reference.js", marker])
+    command = shlex.join(
+        [
+            "/usr/bin/python3",
+            "-c",
+            OPEN_CONSOLE,
+            "/tmp/os-omni-zotero-reference.js",
+            marker,
+        ]
+    )
     shell = (
         f"mkdir -p /home/user/Documents\nrm -f -- {shlex.quote(marker)}\n"
-        "cat >/tmp/os-omni-zotero-reference.js <<'ZOTERO_JS'\n" + content + "ZOTERO_JS\n" + command
+        "cat >/tmp/os-omni-zotero-reference.js <<'ZOTERO_JS'\n"
+        + content
+        + "ZOTERO_JS\n"
+        + command
     )
     result = controller().run_bash_script(shell, timeout=325)
     if result["returncode"] != 0:

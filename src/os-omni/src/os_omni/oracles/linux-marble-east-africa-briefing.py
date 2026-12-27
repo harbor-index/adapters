@@ -1,4 +1,5 @@
 """Save the requested city bookmarks and load the OpenStreetMap theme in Marble."""
+
 from common import controller
 
 script = """set -e

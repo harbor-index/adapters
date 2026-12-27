@@ -1,11 +1,12 @@
 """Import RFC 5545 events through Thunderbird's local calendar UI."""
-from datetime import datetime, timezone
+
 import shlex
+from datetime import UTC, datetime
 from uuid import uuid4
 
 from common import controller
 
-IMPORT = '''
+IMPORT = """
 import re
 import subprocess
 import sys
@@ -138,37 +139,64 @@ focus_import()
 click("Start Import", "push button")
 print("Started native calendar import", flush=True)
 click("Finish", "push button")
-'''
+"""
 
 
 def _ical_text(text):
-    return text.replace("\\", "\\\\").replace("\n", "\\n").replace(",", "\\,").replace(";", "\\;")
+    return (
+        text.replace("\\", "\\\\")
+        .replace("\n", "\\n")
+        .replace(",", "\\,")
+        .replace(";", "\\;")
+    )
 
 
 def import_events(events):
-    contents = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//OS-Omni//Task Calendar//EN"]
+    contents = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//OS-Omni//Task Calendar//EN",
+    ]
     for event in events:
-        contents.extend([
-            "BEGIN:VEVENT", f"UID:{uuid4()}@os-omni.test",
-            f"DTSTAMP:{datetime.now(timezone.utc):%Y%m%dT%H%M%SZ}",
-            "DTSTART;TZID=Asia/Hong_Kong:" + datetime.fromisoformat(event["start"]).strftime("%Y%m%dT%H%M%S"),
-            "DTEND;TZID=Asia/Hong_Kong:" + datetime.fromisoformat(event["end"]).strftime("%Y%m%dT%H%M%S"),
-            "SUMMARY:" + _ical_text(event["title"]),
-        ])
-        for key, prop in [("location", "LOCATION"), ("description", "DESCRIPTION"),
-                          ("category", "CATEGORIES"), ("visibility", "CLASS")]:
+        contents.extend(
+            [
+                "BEGIN:VEVENT",
+                f"UID:{uuid4()}@os-omni.test",
+                f"DTSTAMP:{datetime.now(UTC):%Y%m%dT%H%M%SZ}",
+                "DTSTART;TZID=Asia/Hong_Kong:"
+                + datetime.fromisoformat(event["start"]).strftime("%Y%m%dT%H%M%S"),
+                "DTEND;TZID=Asia/Hong_Kong:"
+                + datetime.fromisoformat(event["end"]).strftime("%Y%m%dT%H%M%S"),
+                "SUMMARY:" + _ical_text(event["title"]),
+            ]
+        )
+        for key, prop in [
+            ("location", "LOCATION"),
+            ("description", "DESCRIPTION"),
+            ("category", "CATEGORIES"),
+            ("visibility", "CLASS"),
+        ]:
             if event.get(key):
                 contents.append(f"{prop}:{_ical_text(event[key])}")
         if event.get("attendee"):
-            contents.append("ATTENDEE;ROLE=REQ-PARTICIPANT;PARTSTAT=NEEDS-ACTION;RSVP=TRUE:mailto:" +
-                            _ical_text(event["attendee"]))
+            contents.append(
+                "ATTENDEE;ROLE=REQ-PARTICIPANT;PARTSTAT=NEEDS-ACTION;RSVP=TRUE:mailto:"
+                + _ical_text(event["attendee"])
+            )
         if event.get("disallow_counter"):
             contents.append("X-MICROSOFT-DISALLOW-COUNTER:TRUE")
         if event.get("weekly"):
             contents.append("RRULE:FREQ=WEEKLY")
         if event.get("alarm"):
-            contents.extend(["BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:Event reminder",
-                             f"TRIGGER:-PT{event['alarm']}M", "END:VALARM"])
+            contents.extend(
+                [
+                    "BEGIN:VALARM",
+                    "ACTION:DISPLAY",
+                    "DESCRIPTION:Event reminder",
+                    f"TRIGGER:-PT{event['alarm']}M",
+                    "END:VALARM",
+                ]
+            )
         contents.append("END:VEVENT")
     contents.extend(["END:VCALENDAR", ""])
     path = "/tmp/os-omni-reference-events.ics"

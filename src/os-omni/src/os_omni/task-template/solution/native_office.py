@@ -1,9 +1,10 @@
 """Run an independent LibreOffice reference in the guest using UNO."""
+
 import shlex
 
 from common import controller
 
-SESSION = '''
+SESSION = """
 from pathlib import Path
 import time
 
@@ -97,7 +98,7 @@ def slide_picture(doc, slide, filename, top=1300):
     slide.add(picture)
     picture.Position = Point((slide.Width - width) // 2, top)
     picture.Size = Size(width, height)
-'''
+"""
 
 
 def run_office(script, *, before=""):
@@ -114,14 +115,16 @@ cleanup() {
 }
 trap cleanup EXIT
 """
-    result = controller().run_bash_script("set -e\n" + before + "\n" + shell + command, timeout=200)
+    result = controller().run_bash_script(
+        "set -e\n" + before + "\n" + shell + command, timeout=200
+    )
     if result["returncode"] != 0:
         raise RuntimeError(f"LibreOffice reference failed: {result}")
 
 
 def packet_counts(filters):
     """Return guest code that counts packets in the task's local capture."""
-    return f'''
+    return f"""
 import subprocess
 
 capture = "/tmp/helloworld_wireshark/retail_mix.pcapng"
@@ -131,4 +134,4 @@ counts = [
     ]).splitlines())
     for rule in {tuple(filters)!r}
 ]
-'''
+"""

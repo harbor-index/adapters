@@ -1,13 +1,13 @@
 """Import the requested library and keep the top-level track playing."""
+
 import shlex
 
 from common import controller
 
-
 folder = "Workbench/Reference Sets/Night Shift/Focus Capsule"
 filename = "midnight_loop_take2.wav"
 
-script = '''
+script = """
 from pathlib import Path
 import subprocess
 import sys
@@ -89,7 +89,7 @@ for _ in range(20):
         break
 else:
     raise RuntimeError("Rhythmbox did not start repeating the requested track")
-'''
+"""
 command = shlex.join(["/usr/bin/python3", "-c", script, folder, filename])
 result = controller().run_bash_script(command, timeout=120)
 if result["returncode"] != 0:

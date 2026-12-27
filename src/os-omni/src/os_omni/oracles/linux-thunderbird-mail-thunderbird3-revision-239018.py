@@ -1,10 +1,11 @@
 """Create, revise, and mark two drafts in Thunderbird without sending them."""
-from pathlib import Path
+
 import shlex
+from pathlib import Path
 
 from common import controller
 
-DRAFTS = r'''
+DRAFTS = r"""
 from pathlib import Path
 import mailbox
 import subprocess
@@ -192,7 +193,7 @@ if not final_flags & 0x0001:
     gui.press("m")
 if not final_flags & 0x0004:
     gui.press("s")
-'''
+"""
 
 
 command = shlex.join(["/usr/bin/python3", "-c", DRAFTS])
@@ -201,5 +202,7 @@ result = client.run_bash_script(command, timeout=300)
 if result["returncode"] != 0:
     screen = client.observe(include_ui_tree=False)
     if screen.screenshot_data:
-        Path("/logs/artifacts/thunderbird-drafts.png").write_bytes(screen.screenshot_data)
+        Path("/logs/artifacts/thunderbird-drafts.png").write_bytes(
+            screen.screenshot_data
+        )
     raise RuntimeError(f"Thunderbird draft reference failed: {result}")

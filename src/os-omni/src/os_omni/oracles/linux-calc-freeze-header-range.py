@@ -1,7 +1,9 @@
 """Format the initialized Calc workbook and write the two requested handoffs."""
+
 from common import controller
 
-result = controller().run_bash_script("""set -e
+result = controller().run_bash_script(
+    """set -e
 cd ~
 /usr/bin/python3 - <<'UNO'
 from pathlib import Path
@@ -36,6 +38,8 @@ root = Path("/tmp/helloworld_office")
     "freeze=A1:B1\\nstatus=ready-for-review\\n"
 )
 UNO
-""", timeout=60)
+""",
+    timeout=60,
+)
 if result["returncode"] != 0:
     raise RuntimeError(f"Calc reference failed: {result}")

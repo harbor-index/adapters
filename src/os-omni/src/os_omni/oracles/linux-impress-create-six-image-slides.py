@@ -1,7 +1,9 @@
 """Build the requested kiosk deck from the Desktop images in Impress."""
+
 from common import controller
 
-result = controller().run_bash_script("""set -e
+result = controller().run_bash_script(
+    """set -e
 cd ~
 /usr/bin/python3 - <<'UNO'
 from pathlib import Path
@@ -52,6 +54,8 @@ manifest.extend(f"{index},pic{index}.png,pic{index}.png,placed" for index in ran
     "owner=media-desk\\nstatus=ready-for-preview\\n"
 )
 UNO
-""", timeout=90)
+""",
+    timeout=90,
+)
 if result["returncode"] != 0:
     raise RuntimeError(f"Impress reference failed: {result}")

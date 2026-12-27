@@ -1,9 +1,10 @@
 """Build the pedestal scene and keep HeroSphere selected in the saved Blender file."""
+
 import shlex
 
 from common import controller
 
-script = '''
+script = """
 import bpy
 from math import radians
 
@@ -63,10 +64,19 @@ Path("/home/user/Desktop/Blender/00_task_history/blender_pedestal_orbit").mkdir(
     parents=True, exist_ok=True
 )
 bpy.ops.wm.save_as_mainfile(filepath='/home/user/Desktop/Blender/00_task_history/blender_pedestal_orbit/pedestal_orbit_study.blend')
-'''
+"""
 command = shlex.join(
-    ["blender", "--background", "--factory-startup", "--threads", "2",
-     "--python-exit-code", "1", "--python-expr", script]
+    [
+        "blender",
+        "--background",
+        "--factory-startup",
+        "--threads",
+        "2",
+        "--python-exit-code",
+        "1",
+        "--python-expr",
+        script,
+    ]
 )
 result = controller().run_bash_script(command, timeout=120)
 if result["returncode"] != 0:

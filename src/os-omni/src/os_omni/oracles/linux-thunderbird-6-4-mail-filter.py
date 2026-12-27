@@ -1,9 +1,10 @@
 """Create native Local Folders filters and run the billing filter from Thunderbird."""
+
 import shlex
 
 from common import controller
 
-FILTERS = r'''
+FILTERS = r"""
 from pathlib import Path
 import subprocess
 import time
@@ -131,7 +132,7 @@ except RuntimeError:
 gui.click(*target)
 gui.click(*locate("Run Now", ("push button", "button"), dialog=True))
 time.sleep(3)
-'''
+"""
 
 
 command = shlex.join(["/usr/bin/python3", "-c", FILTERS])

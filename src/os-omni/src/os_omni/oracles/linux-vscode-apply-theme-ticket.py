@@ -6,10 +6,10 @@ workspace = "/tmp/helloworld_vscode_workspace/vscode_theme_ticket"
 replace_document(
     workspace + "/web/src/header.html",
     '<header class="app-header">\n'
-    '  <h1>Harbor Ops Console</h1>\n'
+    "  <h1>Harbor Ops Console</h1>\n"
     '  <span class="status-badge">Ready for QA</span>\n'
     '  <button class="shortcut-button">Open Runbook</button>\n'
-    '</header>\n',
+    "</header>\n",
     tab=2,
 )
 replace_document(

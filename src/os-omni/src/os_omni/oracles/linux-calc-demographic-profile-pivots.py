@@ -1,4 +1,5 @@
 """Summarize the source data using three native Calc pivot tables."""
+
 from common import controller
 
 command = """set -e
