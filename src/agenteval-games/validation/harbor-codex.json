@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "id": "63344cd2-3adf-4853-a63d-727ae8350c26",
+  "started_at": "2026-11-21T21:20:08.482154",
+  "updated_at": "2026-11-21T21:57:37.138657",
+  "finished_at": "2026-11-21T21:57:37.138657",
+  "n_total_trials": 50,
+  "stats": {
+    "n_completed_trials": 50,
+    "n_errored_trials": 0,
+    "n_running_trials": 0,
+    "n_pending_trials": 0,
+    "n_cancelled_trials": 0,
+    "n_retries": 0,
+    "evals": {
+      "codex__<gateway-model-alias>__agenteval-games": {
+        "n_trials": 50,
+        "n_errors": 0,
+        "metrics": [
+          {
+            "mean": 1.0
+          }
+        ],
+        "pass_at_k": {},
+        "reward_stats": {
+          "reward": {
+            "1.0": [
+              "agenteval-maze-00__E7tNB76",
+              "agenteval-maze-01__mjRAb8o",
+              "agenteval-maze-02__iLN7c82",
+              "agenteval-maze-03__9otYtFR",
+              "agenteval-maze-04__q74sQ9M",
+              "agenteval-maze-05__Q7VBMmw",
+              "agenteval-maze-06__Fd4aSeK",
+              "agenteval-maze-07__xKQBQje",
+              "agenteval-maze-08__o6F52Bo",
+              "agenteval-maze-09__9xrqYzV",
+              "agenteval-maze-10__bYvYJ2E",
+              "agenteval-maze-11__iAifoC4",
+              "agenteval-maze-12__dEmGgZq",
+              "agenteval-maze-13__NHicwcC",
+              "agenteval-maze-14__xymGLmB",
+              "agenteval-maze-15__aiEQ96M",
+              "agenteval-maze-16__U47D9Bj",
+              "agenteval-maze-17__5krXyKU",
+              "agenteval-maze-18__47ZJCbt",
+              "agenteval-maze-19__vwQwTHb",
+              "agenteval-maze-20__boDiEiE",
+              "agenteval-maze-21__oXmZJdM",
+              "agenteval-maze-22__K6sT2RD",
+              "agenteval-maze-23__4sMh99D",
+              "agenteval-maze-24__ujkaPeK",
+              "agenteval-wordle-00__K9rBWXY",
+              "agenteval-wordle-01__DAWz4Td",
+              "agenteval-wordle-02__WcvgBBL",
+              "agenteval-wordle-03__6ATD3hX",
+              "agenteval-wordle-04__hSnRWzA",
+              "agenteval-wordle-05__TumF47M",
+              "agenteval-wordle-06__HWQ5Xqv",
+              "agenteval-wordle-07__spY4ZNF",
+              "agenteval-wordle-08__kRgyAqL",
+              "agenteval-wordle-09__jjgxSqG",
+              "agenteval-wordle-10__ZptmB7H",
+              "agenteval-wordle-11__BoE6wZk",
+              "agenteval-wordle-12__3Xox2Ug",
+              "agenteval-wordle-13__NhNCoxo",
+              "agenteval-wordle-14__MorLiis",
+              "agenteval-wordle-15__6qpDGZa",
+              "agenteval-wordle-16__abNVvjK",
+              "agenteval-wordle-17__esVcwU7",
+              "agenteval-wordle-18__6fbGXPM",
+              "agenteval-wordle-19__NRZ2nB2",
+              "agenteval-wordle-20__VnRcG5Z",
+              "agenteval-wordle-21__3ZuDdi7",
+              "agenteval-wordle-22__CVrQnRJ",
+              "agenteval-wordle-23__mhRFzZ8",
+              "agenteval-wordle-24__zWFekoQ"
+            ]
+          }
+        },
+        "exception_stats": {}
+      }
+    },
+    "n_input_tokens": 5273714,
+    "n_cache_tokens": 4537853,
+    "n_output_tokens": 27363,
+    "cost_usd": null
+  }
+}
