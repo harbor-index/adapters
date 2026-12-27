@@ -1,0 +1,54 @@
+[
+  {
+    "adapter_name": "agentrobustbench",
+    "agent": "arb-direct@1.2.0",
+    "model": "deepseek-v4.1-flash",
+    "date": "2026-12-23",
+    "adapted_benchmark_size": 3721,
+    "parity_benchmark_size": 230,
+    "number_of_runs": 3,
+    "notes": "Stratified 230-task subset (10 tasks from each of the 23 groups, seed 42; --split parity). Original side: upstream scripts/run_eval.py at bf148ac on the same 230 cases (make_original_parity_data.py), scored with leaderboard/scoring/eval_results.py; the metric is its overall accuracy (correct / n), the same binary correct that the Harbor verifier writes as reward. Both sides: deepseek-v4.1-flash through the parity API gateway (served as deepseek-v4-1-flash-261214 on every run), temperature 0.001, max tokens 1024, thinking off via reasoning_effort none. Each original run was started together with one Harbor run. 0 API errors on the original side and 0 errored trials on Harbor in all runs. Per-case agreement 218/230, 219/230 and 217/230; the model is not deterministic at temperature 0.001 on this endpoint (the same request returned different outputs), so per-case differences are expected.",
+    "original_parity_repo": "https://github.com/WillChow66/AgentRobustBench",
+    "adapter_pr": [
+      "https://github.com/harbor-index/adapters/pull/86"
+    ],
+    "dataset_pr": [],
+    "parity_pr": [],
+    "metrics": [
+      {
+        "benchmark_name": "AgentRobustBench",
+        "metric": "accuracy",
+        "original": "0.4899 ± 0.0029",
+        "harbor": "0.4870 ± 0.0075",
+        "original_runs": [0.4870, 0.4870, 0.4957],
+        "harbor_runs": [0.4870, 0.5000, 0.4739]
+      }
+    ]
+  },
+  {
+    "adapter_name": "agentrobustbench",
+    "agent": "codex@0.180.0",
+    "model": "gpt-5.4-mini",
+    "date": "2026-12-24",
+    "adapted_benchmark_size": 3721,
+    "parity_benchmark_size": 230,
+    "number_of_runs": 1,
+    "notes": "Standard-agent check (Scenario 3): one Harbor run of the Codex CLI agent (reasoning effort medium) on the same 230-task parity subset through the parity API gateway (agentrobustbench_codex.yaml). There is no original-side number for this agent: the original benchmark calls the model directly and has no agent harness. 230/230 trials scored with 0 errors (5 trials whose Codex install failed with apt-get exit 100 were rerun). Codex submitted through submit-response in all 230 trials. Accuracy 0.4391, against 0.4739 to 0.5000 for arb-direct with deepseek-v4.1-flash on the same tasks; by category: action 0.467, clean 0.600, observation 0.600, reward 0.317, transition 0.400.",
+    "original_parity_repo": "https://github.com/WillChow66/AgentRobustBench",
+    "adapter_pr": [
+      "https://github.com/harbor-index/adapters/pull/86"
+    ],
+    "dataset_pr": [],
+    "parity_pr": [],
+    "metrics": [
+      {
+        "benchmark_name": "AgentRobustBench",
+        "metric": "accuracy",
+        "original": null,
+        "harbor": "0.4391",
+        "original_runs": [],
+        "harbor_runs": [0.4391]
+      }
+    ]
+  }
+]

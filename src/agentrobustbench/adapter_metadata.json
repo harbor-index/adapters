@@ -1,0 +1,38 @@
+[
+  {
+    "adapter_name": "agentrobustbench",
+    "adapter_builders": [
+      "Xiaolin Zhou (xzhou226@asu.edu)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "full",
+        "size": 3721,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "2,527 single-turn static records (clean + 16 observation/action/reward files; the 191 multi-turn records are skipped by the upstream runner by default) plus 1,194 runtime Transition cases (199 clean tasks x 6 injected errors). The original runner calls an OpenAI-compatible endpoint directly; there is no agent harness."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "full",
+        "adapted_benchmark_size": 3721,
+        "parity_benchmark_size": 230,
+        "parity_sampling_rate": 0.0618,
+        "registry_benchmark_size": 3721,
+        "added_agents": [
+          "arb-direct@1.2.0"
+        ],
+        "parity_matching_agents": [
+          "arb-direct@1.2.0+deepseek-v4.1-flash"
+        ],
+        "parity_unmatching_agents": [],
+        "parity_costs": "$6",
+        "notes": "Parity on a stratified 230-task subset (10 tasks from each of the 23 groups, seed 42), generated with --split parity; 3 runs per side with deepseek-v4.1-flash, thinking off, on the parity API key. The 6 parity runs plus 2 sanity runs per side used about 1.8M input and 0.23M output tokens in total (under $1 at DeepSeek's list prices). Standard-agent check on the same subset: codex@0.180.0 with gpt-5.4-mini, one Harbor run (no original-side equivalent), accuracy 0.4391; it and the sanity and earlier runs made while fixing the task instruction cost about $4.4 (Harbor's cost estimate)."
+      }
+    ]
+  }
+]
