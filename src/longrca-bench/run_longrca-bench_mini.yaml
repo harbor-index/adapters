@@ -1,0 +1,10 @@
+# Offline oracle check only. Generate with --split mini in this dedicated directory.
+schema_version: 2
+n_concurrent_trials: 6
+environment:
+  type: docker
+  delete: true
+agents:
+  - name: oracle
+datasets:
+  - path: datasets/longrca-bench-mini

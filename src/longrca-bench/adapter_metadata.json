@@ -1,0 +1,50 @@
+[
+  {
+    "adapter_name": "longrca-bench",
+    "adapter_builders": [
+      "Picrew (97456314+Picrew@users.noreply.github.com)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "full",
+        "size": 1140,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "The proposed parity sample takes the first 12 SHA-256-ranked IDs per source from Full."
+      },
+      {
+        "split": "mini",
+        "size": 200,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "Official Mini subset of Full. Its records are included in the 1,140 unique tasks and are not counted again."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "full",
+        "adapted_benchmark_size": 1140,
+        "parity_benchmark_size": 60,
+        "parity_sampling_rate": 0.05263157894736842,
+        "registry_benchmark_size": 0,
+        "added_agents": [
+          "longrca-all-at-once@0.1.0"
+        ],
+        "parity_matching_agents": [
+          "None"
+        ],
+        "parity_unmatching_agents": [
+          "None"
+        ],
+        "parity_costs": "$14.26",
+        "notes": "Proposed parity sample and estimated peak model cost only. Team confirmation, parity and publication are pending."
+      }
+    ]
+  }
+]
