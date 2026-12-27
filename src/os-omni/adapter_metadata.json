@@ -33,7 +33,7 @@
           "None"
         ],
         "parity_costs": null,
-        "notes": "Development comparison only: the two complete run ranges overlap. The third run is incomplete and excluded. The 48 bundled references passed on historical TCG and KVM setups, including retries, not a clean run of the revised template. No registry publication or maintainer approval is implied."
+        "notes": "Development comparison only: the score ranges for runs 1 and 2 overlap. Run 3 has 48 scored pairs after recovery but is supplemental because the client and history policy changed. The 48 bundled references passed on historical TCG and KVM setups, including retries, not a clean run of the revised template. No registry publication or maintainer approval is implied."
       }
     ]
   }

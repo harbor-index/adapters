@@ -90,7 +90,7 @@ Use a separate directory for a subset.
 ## Comparison with Original Benchmark (Parity)
 
 These are **development results** for [the adapter PR](https://github.com/harbor-index/adapters/pull/79).
-Only the two complete runs are included. Each percentage is passes divided by
+The table covers runs 1 and 2. Each percentage is passes divided by
 48, multiplied by 100. Uncertainty is the sample standard deviation of the run
 percentages divided by √2, in percentage points.
 
@@ -149,12 +149,21 @@ Check that both point to the same model configuration before a paired run.
 
 ## Notes & Caveats
 
-- **Run 3 is excluded in full.** After 57 usable episodes, the client switched
-  to Cursor ACP (`gpt-6.2-sol-low`) for 39 episodes. Twenty completed normally.
-  Nineteen contained `Upgrade your plan to continue` instead of model actions.
-  The batch still produced zero rewards. Those entries have blank scores and
-  nonzero `plan_notices` in the CSV; genuine zero scores remain zero. There are
-  37 complete pairs, not 48. A filled result file alone is not sufficient.
+- **Run 3 (supplemental): Harbor 38/48, native 36/48.** Both sides passed
+  35 tasks, Harbor alone passed three, native alone passed one, and both
+  failed nine. We exclude this run from the mean and SEM because the inference
+  client and the history available to the model changed during recovery.
+  The original client supplied 57 scores and Cursor ACP supplied 20.
+  After quota exhaustion, 19 ACP attempts returned subscription notices
+  instead of actions. We reran only those episodes with `gpt-6.2-sol-low`
+  in separate conversations that retained context throughout each episode.
+  Of the 19 retries, 17 passed; the Calc demographic pivots task failed on
+  both sides. For the native GIMP-to-Writer retry, we staged the same upstream
+  JPEG after two download timeouts before the first action.
+  To reconstruct all 48 pairs, fill only the blank scores in the
+  [original ledger](evidence/gui-results.csv) using the
+  [retry records](evidence/gui-run3-retries.csv) keyed by `run`, `task` and
+  `side`. `replaced_unscored_sha256` identifies the original unscored result.
 - Historical KVM runs used Harbor 0.31.0 and prepared disk SHA-256
   `4816cb75c3e053e5b27c3c1f5360132f8ae8e6a68ec029e7d101fc4caf2018f4`.
   [Oracle attempts](evidence/oracle-kvm.csv) include errors and retries:

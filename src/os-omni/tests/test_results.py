@@ -5,6 +5,7 @@ import json
 import math
 import statistics
 import unittest
+from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -50,6 +51,37 @@ class EvidenceTests(unittest.TestCase):
             sem = statistics.stdev(rates) / math.sqrt(len(rates))
             self.assertEqual(metric[label], f"{statistics.mean(rates):.4f} ± {sem:.4f}")
             self.assertIn(metric[label], (ROOT / "README.md").read_text())
+
+    def test_supplemental_run_replaces_only_unscored_attempts(self):
+        with (ROOT / "evidence/gui-results.csv").open() as stream:
+            rows = [r for r in csv.DictReader(stream) if r["run"] == "3"]
+        tasks = {r["task"] for r in rows}
+        self.assertEqual(len(tasks), 48)
+        scores = {(r["task"], r["side"]): r["score"] for r in rows}
+        missing = {
+            (r["task"], r["side"]): r["result_sha256"]
+            for r in rows
+            if int(r["plan_notices"])
+        }
+        self.assertEqual(len(missing), 19)
+        with (ROOT / "evidence/gui-run3-retries.csv").open() as stream:
+            retries = list(csv.DictReader(stream))
+        for row in retries:
+            key = row["task"], row["side"]
+            self.assertEqual(row["run"], "3")
+            self.assertEqual(scores[key], "")
+            self.assertEqual(row["replaced_unscored_sha256"], missing.pop(key))
+            self.assertRegex(row["result_sha256"], r"^[0-9a-f]{64}$")
+            self.assertNotEqual(row["result_sha256"], row["replaced_unscored_sha256"])
+            self.assertEqual(row["plan_notices"], "0")
+            self.assertTrue(0 < int(row["steps"]) <= 300)
+            scores[key] = row["score"]
+        self.assertFalse(missing)
+        self.assertEqual(Counter(r["score"] for r in retries), {"1": 17, "0": 2})
+        pairs = Counter((scores[t, "harbor"], scores[t, "native"]) for t in tasks)
+        self.assertEqual(
+            pairs, {("1", "1"): 35, ("1", "0"): 3, ("0", "1"): 1, ("0", "0"): 9}
+        )
 
     def test_oracle_coverage_excludes_exceptions(self):
         with (ROOT / "evidence/oracle-kvm.csv").open() as stream:
