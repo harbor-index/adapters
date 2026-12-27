@@ -1,0 +1,150 @@
+[
+  {
+    "adapter_name": "olymmath",
+    "agent": "mini-swe-agent@2.4.7",
+    "model": "gpt-5.4-mini-2026-03-17",
+    "date": "2026-12-21",
+    "adapted_benchmark_size": 396,
+    "parity_benchmark_size": 396,
+    "number_of_runs": 2,
+    "notes": "Harbor 0.29.0 stock CLI, low effort, independent sessions. All 792 prompt pairs and Harbor cross-grades matched. DNS failures yielded zero records on both sides of r1-s23 and r2-s19; only those shards were rerun. Two empty Harbor submissions counted as zero. Adapter f3026c9; replay at 6580985 matched all 1,584 scores including the empty-normalization safeguard. Run: https://github.com/2018cx/adapters/actions/runs/50771720435 | HF archive: https://huggingface.co/datasets/daodandaodan/olymmath-harbor-parity/tree/ef6b0835b5283949e75b374b8669f850c50c1e2e/adapters/olymmath | Receipts and runner: https://github.com/2018cx/adapters/tree/7a83010a855403625424b2aab9822ad10145a0d2/b2/full396-evidence",
+    "original_parity_repo": "https://github.com/2018cx/adapters",
+    "adapter_pr": [
+      "https://github.com/harbor-index/adapters/pull/121"
+    ],
+    "dataset_pr": [
+      "https://github.com/harbor-framework/harbor-datasets/pull/384"
+    ],
+    "parity_pr": [
+      "https://huggingface.co/datasets/harborframework/parity-experiments/discussions/382"
+    ],
+    "metrics": [
+      {
+        "benchmark_name": "OlymMATH",
+        "metric": "pass@1",
+        "original": "63.383838 \u00b1 0.252525",
+        "harbor": "61.868687 \u00b1 1.262626",
+        "original_runs": [
+          63.13131313131313,
+          63.63636363636363
+        ],
+        "harbor_runs": [
+          63.13131313131313,
+          60.60606060606061
+        ]
+      }
+    ]
+  },
+  {
+    "adapter_name": "olymmath",
+    "agent": "mini-swe-agent@2.4.7",
+    "model": "gpt-5.4-mini-2026-03-17",
+    "date": "2026-12-19",
+    "adapted_benchmark_size": 396,
+    "parity_benchmark_size": 40,
+    "number_of_runs": 3,
+    "notes": "Stock Harbor 0.29.0 CLI, dated model requested at low effort. Same Docker launcher, independent sessions, 40 EN/ZH tasks per arm per round. Native data and upstream grading vs generated tasks and offline verifier. All 120 full prompt hashes and 120 Harbor cross-grades matched. One empty Harbor answer scored zero. Both arms of round 2 shard 3 replaced after an incomplete primary shard. HF archive of all three rounds, paired scores and replay audit: https://huggingface.co/datasets/daodandaodan/olymmath-harbor-parity/tree/ef6b0835b5283949e75b374b8669f850c50c1e2e/adapters/olymmath | GitHub evidence: https://github.com/2018cx/adapters/tree/010e9b893fb56c4fdf54a8d0c9ee37b06ec8890f/b2/evidence Runner: https://github.com/2018cx/adapters/blob/010e9b893fb56c4fdf54a8d0c9ee37b06ec8890f/b2/paired.py. On a parser exception Harbor rejects empty-normalized answers before upstream substring matching; all recorded Harbor cross-grades agreed with upstream.",
+    "original_parity_repo": "https://github.com/2018cx/adapters",
+    "adapter_pr": [
+      "https://github.com/harbor-index/adapters/pull/121"
+    ],
+    "dataset_pr": [
+      "https://github.com/harbor-framework/harbor-datasets/pull/384"
+    ],
+    "parity_pr": [
+      "https://huggingface.co/datasets/harborframework/parity-experiments/discussions/382"
+    ],
+    "metrics": [
+      {
+        "benchmark_name": "OlymMATH",
+        "metric": "pass@1",
+        "original": "53.333333 \u00b1 3.004626",
+        "harbor": "53.333333 \u00b1 3.004626",
+        "original_runs": [
+          57.5,
+          47.5,
+          55
+        ],
+        "harbor_runs": [
+          57.5,
+          47.5,
+          55
+        ]
+      }
+    ]
+  },
+  {
+    "adapter_name": "olymmath",
+    "agent": "olymmath-luna-single-completion@1.0.0",
+    "model": "gpt-6-luna",
+    "date": "2026-12-19",
+    "adapted_benchmark_size": 396,
+    "parity_benchmark_size": 40,
+    "number_of_runs": 3,
+    "notes": "Luna Low. Percent correct (pass@1). Independent completions in both arms; same byte-exact native user prompt, max_output_tokens=32768, no tools. Harbor 0.29.0 Ubuntu/Docker; host-side wrapper, separate verifier. Model alias is the ID returned by the API; no dated snapshot asserted. 120/120 prompt matches and 120/120 Harbor answers cross-scored identically by the pinned upstream-style scorer, with zero capped responses or Harbor exceptions. Raw records for rounds 1\u20132 in luna_results.json; artifact: https://github.com/2018cx/adapters/actions/runs/50438533463/artifacts/17290666217; round 3 artifact: https://github.com/2018cx/adapters/actions/runs/50442251693/artifacts/17290578905 OpenAI initially released GPT-6 Luna on 2026-09-22; the release date is not a pinned model ID. Permanent archive of the published Low trial records and release Oracle receipts proposed in https://huggingface.co/datasets/harborframework/parity-experiments/discussions/382. Immutable raw evidence mirror: https://huggingface.co/datasets/daodandaodan/olymmath-harbor-parity/tree/ef6b0835b5283949e75b374b8669f850c50c1e2e/adapters/olymmath Runner: https://github.com/2018cx/adapters/blob/3e6c787808ed2abe65ceeb51bf6bb431f9b7aba8/.github/workflows/olymmath-luna-low.yml. On a parser exception Harbor rejects empty-normalized answers before upstream substring matching; all recorded Harbor cross-grades agreed with upstream.",
+    "original_parity_repo": "https://github.com/2018cx/adapters",
+    "adapter_pr": [
+      "https://github.com/harbor-index/adapters/pull/121"
+    ],
+    "dataset_pr": [
+      "https://github.com/harbor-framework/harbor-datasets/pull/384"
+    ],
+    "parity_pr": [
+      "https://huggingface.co/datasets/harborframework/parity-experiments/discussions/382"
+    ],
+    "metrics": [
+      {
+        "benchmark_name": "OlymMATH",
+        "metric": "pass@1",
+        "original": "41.666667 \u00b1 3.004626",
+        "harbor": "40.833333 \u00b1 5.464532",
+        "original_runs": [
+          40.0,
+          37.5,
+          47.5
+        ],
+        "harbor_runs": [
+          45.0,
+          30.0,
+          47.5
+        ]
+      }
+    ]
+  },
+  {
+    "adapter_name": "olymmath",
+    "agent": "olymmath-luna-single-completion@1.0.0",
+    "model": "gpt-6-luna",
+    "date": "2026-12-19",
+    "adapted_benchmark_size": 396,
+    "parity_benchmark_size": 396,
+    "number_of_runs": 2,
+    "notes": "Luna Low, 396 released tasks per arm per round; independent completions, byte-identical prompts, no tools, max_output_tokens=32768. Harbor 0.29.0 with separately executed Docker verifier. All eight artifact hashes, task coverage and 1,584 unique completion IDs independently checked; 792 matching prompt pairs and 792 cross-grades. One capped Harbor response in round 1 retained and graded. The exact returned model is an undated alias; no immutable snapshot is asserted. Evidence: https://github.com/2018cx/adapters/actions/runs/50444051926 OpenAI initially released GPT-6 Luna on 2026-09-22; the release date is not a pinned model ID. Permanent archive of the published Low trial records and release Oracle receipts proposed in https://huggingface.co/datasets/harborframework/parity-experiments/discussions/382. Immutable raw evidence mirror: https://huggingface.co/datasets/daodandaodan/olymmath-harbor-parity/tree/ef6b0835b5283949e75b374b8669f850c50c1e2e/adapters/olymmath Runner: https://github.com/2018cx/adapters/blob/c09db6befc9bf29783b8fe212daab7f6af08f6e1/.github/workflows/olymmath-luna-low-full396.yml. On a parser exception Harbor rejects empty-normalized answers before upstream substring matching; all recorded Harbor cross-grades agreed with upstream.",
+    "original_parity_repo": "https://github.com/2018cx/adapters",
+    "adapter_pr": [
+      "https://github.com/harbor-index/adapters/pull/121"
+    ],
+    "dataset_pr": [
+      "https://github.com/harbor-framework/harbor-datasets/pull/384"
+    ],
+    "parity_pr": [
+      "https://huggingface.co/datasets/harborframework/parity-experiments/discussions/382"
+    ],
+    "metrics": [
+      {
+        "benchmark_name": "OlymMATH",
+        "metric": "pass@1",
+        "original": "54.545455 \u00b1 2.777778",
+        "harbor": "52.651515 \u00b1 1.641414",
+        "original_runs": [
+          57.323232323232325,
+          51.76767676767677
+        ],
+        "harbor_runs": [
+          54.292929292929294,
+          51.01010101010101
+        ]
+      }
+    ]
+  }
+]

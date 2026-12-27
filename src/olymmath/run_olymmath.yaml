@@ -1,0 +1,8 @@
+datasets:
+  - path: datasets/olymmath
+agents:
+  - name: oracle
+environment:
+  type: docker
+  delete: true
+n_concurrent_trials: 4
