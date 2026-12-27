@@ -59,6 +59,8 @@ timeout_sec = 900.0
 OPENAI_API_KEY = "${OPENAI_API_KEY}"
 OPENAI_BASE_URL = "${OPENAI_BASE_URL:-https://api.openai.com/v1}"
 JUDGE_MODEL = "${JUDGE_MODEL:-gpt-5.2-2025-12-11}"
+# "false" gives upstream's score, without the second question about accepted answers
+RECHECK = "${RECHECK:-true}"
 
 [environment]
 build_timeout_sec = 600.0

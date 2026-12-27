@@ -3,7 +3,8 @@
 Harbor side: parity_agent.py sends the request built here, the one evaluate_model.py
 sends. The prompt is cut out of the task's instruction, so the instruction is what is
 being tested. One label can differ: upstream takes an image's MIME type from its file
-extension, which is wrong for ten images. None of them is a parity question.
+extension, which is wrong for ten images. None of them is a parity question. The job sets
+RECHECK=false, so both sides are scored by upstream's rules.
 
 Original side: evaluate_model.py runs unchanged on the parity questions. Write them to
 data/babyvision_data/parity.jsonl of an upstream checkout with its data unzipped:

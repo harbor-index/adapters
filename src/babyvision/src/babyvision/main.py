@@ -35,15 +35,15 @@ def main() -> None:
     )
     args = parser.parse_args()
 
-    adapter = BabyVisionAdapter(
-        args.output_dir,
-        limit=args.limit,
-        overwrite=args.overwrite,
-        task_ids=args.task_ids,
-        split=args.split,
-        checkout=args.upstream_dir,
-    )
     try:
+        adapter = BabyVisionAdapter(
+            args.output_dir,
+            limit=args.limit,
+            overwrite=args.overwrite,
+            task_ids=args.task_ids,
+            split=args.split,
+            checkout=args.upstream_dir,
+        )
         written = adapter.run()
     except (OSError, ValueError) as error:  # download and file errors, bad arguments
         parser.exit(1, f"babyvision: {error}\n")

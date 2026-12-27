@@ -82,6 +82,7 @@ class VerifierTest(unittest.TestCase):
             "OPENAI_API_KEY": "test-key",
             "OPENAI_BASE_URL": f"http://127.0.0.1:{self.server.server_port}/v1/",
             "JUDGE_MODEL": "judge",
+            "RECHECK": "true",
         }
 
     def score(self, answer, *replies):
@@ -103,6 +104,9 @@ class VerifierTest(unittest.TestCase):
             code = verify.main()
         reward = logs / "reward.txt"
         return code, int(reward.read_text()) if reward.exists() else None
+
+    def details(self):
+        return json.loads((self.root / "logs" / "details.json").read_text(encoding="utf-8"))
 
     def judged(self):
         """Return the answers the judge was asked about."""
@@ -137,7 +141,7 @@ class VerifierTest(unittest.TestCase):
                 with self.subTest(limit):
                     self.assertEqual(self.score(text), (0, 0))
                     self.assertEqual(self.server.seen, [])
-                    self.assertIn(limit, json.loads((self.root / "logs" / "details.json").read_text())["note"])
+                    self.assertIn(limit, self.details()["note"])
 
     def test_symlink_scores_zero(self):
         target = self.root / "elsewhere.txt"
@@ -154,6 +158,13 @@ class VerifierTest(unittest.TestCase):
         self.assertEqual(self.score("\\boxed{same as R}", (200, "True"), (200, "False")), (0, 0))
         second = self.server.seen[1][2]["messages"][0]["content"]
         self.assertTrue(second.endswith("Question: Where?\nFirst reply: (4,7)\nSecond reply: same as R"))
+        self.assertTrue(self.details()["recheck_enabled"])
+
+    def test_recheck_can_be_left_out(self):
+        self.env["RECHECK"] = "false"
+        self.assertEqual(self.score("\\boxed{same as R}", (200, "True")), (0, 1))
+        self.assertEqual(self.judged(), ["same as R"])
+        self.assertFalse(self.details()["recheck_enabled"])
 
     def test_reference_in_other_words_passes(self):
         self.assertEqual(self.score("\\boxed{row 4, column 7}", (200, "True"), (200, "True")), (0, 1))
@@ -162,6 +173,12 @@ class VerifierTest(unittest.TestCase):
     def test_outage_during_the_recheck_gives_no_reward(self):
         replies = [(200, "True"), *[(500, "")] * verify.TRIES]
         self.assertEqual(self.score("\\boxed{row 4, column 7}", *replies), (1, None))
+
+    def test_answer_refused_in_the_recheck_scores_zero(self):
+        replies = [(200, "True"), (400, ""), (200, "False"), (400, "")]
+        self.assertEqual(self.score("\\boxed{row 4, column 7}", *replies), (0, 0))
+        asked = [body["messages"][0]["content"].split("Second reply: ")[-1] for _, _, body in self.server.seen[1:]]
+        self.assertEqual(asked, ["row 4, column 7", "None", "row 4, column 7"])
 
     def test_temporary_failures_are_retried(self):
         failures = [(429, ""), (402, WAIT), (502, CUT_OFF), (200, CUT_OFF), (200, None)]

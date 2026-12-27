@@ -4,12 +4,14 @@ import json
 import tomllib
 import unittest
 import zipfile
+from contextlib import redirect_stderr
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 from babyvision import upstream
 from babyvision.adapter import TEMPLATE, BabyVisionAdapter, parity_ids, parse_task_id, task_name
+from babyvision.main import main
 from babyvision.parity import chat_request, split_instruction, write_original_subset
 
 PNG = b"\x89PNG\r\n\x1a\n pixels"
@@ -73,7 +75,13 @@ class AdapterTest(unittest.TestCase):
         self.assertEqual(config["metadata"]["babyvision_subtype"], "Maze")
         self.assertEqual(config["artifacts"], [{"source": "/app/answer.txt"}])
         self.assertEqual(config["verifier"]["environment_mode"], "separate")
-        self.assertEqual(config["verifier"]["env"]["OPENAI_API_KEY"], "${OPENAI_API_KEY}")
+        env = {
+            "OPENAI_API_KEY": "${OPENAI_API_KEY}",
+            "OPENAI_BASE_URL": "${OPENAI_BASE_URL:-https://api.openai.com/v1}",
+            "JUDGE_MODEL": "${JUDGE_MODEL:-gpt-5.2-2025-12-11}",
+            "RECHECK": "${RECHECK:-true}",
+        }
+        self.assertEqual(config["verifier"]["env"], env)
         for name in ("Dockerfile", "test.sh", "verify.py"):
             self.assertEqual((task / "tests" / name).read_text(), (TEMPLATE / "tests" / name).read_text())
         self.assertEqual((task / "environment" / "image.png").read_bytes(), PNG)
@@ -125,8 +133,20 @@ class AdapterTest(unittest.TestCase):
         self.assertEqual(self.generate(limit=2), ["babyvision-0003", "babyvision-0001"])
         self.assertEqual(self.generate(limit=2), [])
         self.assertEqual(self.generate(limit=2, overwrite=True), ["babyvision-0003", "babyvision-0001"])
-        with self.assertRaisesRegex(ValueError, "--limit"):
-            self.generate(limit=0)
+
+    def test_wrong_limit_is_refused_before_the_download(self):
+        errors = io.StringIO()
+        with (
+            patch.dict("os.environ", {"XDG_CACHE_HOME": str(self.root / "cache")}),
+            patch.object(upstream.urllib.request, "urlopen") as download,
+            patch("sys.argv", ["babyvision", "--limit", "0", "--output-dir", str(self.root / "x")]),
+            redirect_stderr(errors),
+            self.assertRaises(SystemExit) as stopped,
+        ):
+            main()
+        self.assertEqual((stopped.exception.code, errors.getvalue()), (1, "babyvision: --limit must be at least 1\n"))
+        download.assert_not_called()
+        self.assertFalse((self.root / "x").exists())
 
     def test_task_ids(self):
         self.use([blank(i) for i in (445, 464, 507)])
@@ -148,6 +168,29 @@ class AdapterTest(unittest.TestCase):
         with patch.object(BabyVisionAdapter, "write_task", write_half), self.assertRaises(RuntimeError):
             self.generate()
         self.assertEqual(list((self.root / "tasks").iterdir()), [])
+
+    def test_failed_move_keeps_the_old_task(self):
+        def fail(path, target):
+            if path.name == "new":
+                raise PermissionError
+            return rename(path, target)
+
+        rename = Path.rename
+        self.use([blank(445)])
+        self.generate()
+        old = self.root / "tasks" / "babyvision-0445" / "old.txt"
+        old.touch()
+        with patch.object(Path, "rename", fail), self.assertRaises(PermissionError):
+            self.generate(overwrite=True)
+        self.assertTrue(old.exists())
+        self.assertEqual(self.generate(overwrite=True), ["babyvision-0445"])
+        self.assertFalse(old.exists())
+
+    def test_leftovers_of_a_killed_run_are_removed(self):
+        self.use([blank(445)])
+        (self.root / "tasks" / ".partial" / "new").mkdir(parents=True)
+        self.generate()
+        self.assertEqual([p.name for p in (self.root / "tasks").iterdir()], ["babyvision-0445"])
 
     def test_parity_draws_from_every_subtype(self):
         self.use([blank(i, subtype="Maze") for i in range(30)] + [blank(i, subtype="Metro map") for i in range(30, 34)])

@@ -4,14 +4,17 @@ Upstream takes the last \\boxed{...} in the model's reply and asks an LLM judge
 whether it matches the reference answer. The extraction rule, the judge prompt
 and the reading of the verdict are upstream's. What differs:
 
-- Without a usable \\boxed{...} (see read_answer) the score is 0 and the judge is not
-  called. Upstream asks the judge about the text "None".
+- Without a usable \\boxed{...} the score is 0 and the judge is not called. Upstream asks
+  the judge about the text "None". Not usable are a symlink, a file over 5,000,000 bytes, an
+  answer over 10,000 characters and braces that take over 20 seconds to parse (see
+  read_answer). Upstream has no limits.
 - If the judge can't be reached, the script fails and writes no reward, so the trial
   ends in an error and not in a wrong answer.
 - An empty verdict is asked for again and only counts as wrong on the last try.
-- An answer that the judge's API refuses to process scores 0 (see judge_answer).
+- An answer that the judge's API refuses to process scores 0 (see ask_about).
 - An answer that the judge accepts scores 0 if it only points to the reference answer
-  (see RECHECK_PROMPT).
+  (see RECHECK_PROMPT). RECHECK=false leaves this second question out, so the score is
+  upstream's; the parity runs use that.
 - A backspace character before "oxed{" is read as "\\b". Shells and Python make
   one out of an unescaped "\\b" when an agent writes the file.
 """
@@ -23,6 +26,7 @@ import sys
 import time
 import urllib.error
 import urllib.request
+from collections.abc import Callable
 from pathlib import Path
 
 import regex  # as upstream; on an unclosed \boxed{ Python's re can run for hours
@@ -152,28 +156,33 @@ def ask_judge(prompt: str) -> dict:
     raise JudgeError(f"no verdict from {model}: {error}")
 
 
-def judge_answer(task: dict, answer: str) -> dict:
-    """Return the judge's reply to one answer.
+def ask_about(answer: str, build: Callable[[str], str]) -> dict:
+    """Ask the judge one of the two questions about the agent's answer.
 
     An API can refuse a request because of the answer in it, for example with a content
     filter. Such a trial would never get a reward, however often it is run, and an agent
     could avoid a wrong answer that way. So the answer scores 0 if it is refused twice
     while the same request goes through with "None" in its place.
     """
-    template = (TESTS_DIR / "judge_prompt.txt").read_text(encoding="utf-8")
-
-    def ask(text: str) -> dict:
-        return ask_judge(template.format(question=task["question"], groundtruth=task["answer"], modeloutput=text))
-
     try:
-        return ask(answer)
+        return ask_judge(build(answer))
     except Refused as e:
         print(f"Judge request refused: {e}", file=sys.stderr)
-    ask("None")  # refused as well if the answer is not the reason
+    ask_judge(build("None"))  # refused as well if the answer is not the reason
     try:
-        return ask(answer)
+        return ask_judge(build(answer))
     except Refused as e:
         raise ZeroScore(f"the judge's API refuses this answer: {e}") from e
+
+
+def judge_prompt(task: dict, answer: str) -> str:
+    """Fill in upstream's prompt."""
+    template = (TESTS_DIR / "judge_prompt.txt").read_text(encoding="utf-8")
+    return template.format(question=task["question"], groundtruth=task["answer"], modeloutput=answer)
+
+
+def recheck_prompt(task: dict, answer: str) -> str:
+    return RECHECK_PROMPT.format(question=task["question"], reference=task["answer"], answer=answer)
 
 
 def says_true(judge: dict) -> bool:
@@ -194,15 +203,15 @@ def record(reward: int, details: dict) -> None:
 
 def main() -> int:
     task = json.loads((TESTS_DIR / "task.json").read_text(encoding="utf-8"))
+    recheck = os.environ.get("RECHECK", "").lower() != "false"
     LOG_DIR.mkdir(parents=True, exist_ok=True)
-    details = {"task_id": task["task_id"], "reference": task["answer"], "answer": None}
+    details = {"task_id": task["task_id"], "reference": task["answer"], "answer": None, "recheck_enabled": recheck}
     try:
         details["answer"] = answer = read_answer()
-        details["judge"] = judge_answer(task, answer)
+        details["judge"] = ask_about(answer, lambda text: judge_prompt(task, text))
         correct = says_true(details["judge"])
-        if correct and plain(answer) != plain(task["answer"]):
-            prompt = RECHECK_PROMPT.format(question=task["question"], reference=task["answer"], answer=answer)
-            details["recheck"] = ask_judge(prompt)
+        if correct and recheck and plain(answer) != plain(task["answer"]):
+            details["recheck"] = ask_about(answer, lambda text: recheck_prompt(task, text))
             correct = says_true(details["recheck"])
     except ZeroScore as e:
         record(0, {**details, "note": str(e)})

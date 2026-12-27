@@ -1,8 +1,10 @@
 # All 388 BabyVision tasks. Run from the repository root:
 #   (cd src/babyvision && uv run babyvision --output-dir ../../datasets/babyvision)
 #   OPENAI_API_KEY=... harbor run -c src/babyvision/run_babyvision.yaml
-# The key pays for the LLM judge, which the oracle run needs too. Upstream reaches the
-# same judge through OpenRouter. To do that, use an OpenRouter key and set
+# The key pays for the LLM judge, which the oracle run needs too (about $0.40). An accepted
+# answer that isn't literally the reference gets a second question (RECHECK=false leaves that
+# one out). Upstream reaches the same judge through OpenRouter. To do that, use an OpenRouter
+# key and set
 #   OPENAI_BASE_URL=https://openrouter.ai/api/v1 JUDGE_MODEL=openai/gpt-5.2
 jobs_dir: jobs
 n_concurrent_trials: 4

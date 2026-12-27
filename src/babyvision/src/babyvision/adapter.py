@@ -58,6 +58,20 @@ def write_text(path: Path, text: str) -> None:
         path.chmod(0o755)
 
 
+def move_into_place(new: Path, path: Path, old: Path) -> None:
+    """Put a finished task at its path. The task that was there is only deleted after that."""
+    if path.exists():
+        path.rename(old)
+    try:
+        new.rename(path)
+    except OSError:
+        if old.exists():
+            old.rename(path)
+        raise
+    if old.exists():
+        shutil.rmtree(old)
+
+
 class BabyVisionAdapter:
     def __init__(
         self,
@@ -68,6 +82,8 @@ class BabyVisionAdapter:
         split: str = "full",
         checkout: Path | None = None,
     ):
+        if limit is not None and limit < 1:
+            raise ValueError("--limit must be at least 1")
         self.output_dir = Path(output_dir)
         self.limit = limit
         self.overwrite = overwrite
@@ -86,34 +102,28 @@ class BabyVisionAdapter:
             if missing:
                 raise ValueError(f"not in the {self.split} split: {', '.join(map(str, sorted(missing)))}")
             questions = [q for q in questions if q.task_id in wanted]
-        if self.limit is not None:
-            if self.limit < 1:
-                raise ValueError("--limit must be at least 1")
-            questions = questions[: self.limit]
-        return questions
+        return questions[: self.limit]
 
     def run(self) -> list[Path]:
         """Write the selected tasks and return the ones that were written."""
         questions = self.select(load_questions(self.checkout))
         judge_prompt = load_judge_prompt(self.checkout)
-        self.output_dir.mkdir(parents=True, exist_ok=True)
+        # Tasks are built in a folder that Harbor doesn't take for a task, so an interrupted run
+        # leaves no half-made one. If the run is killed, the next one removes the folder.
+        partial = self.output_dir / ".partial"
+        shutil.rmtree(partial, ignore_errors=True)
+        partial.mkdir(parents=True)
         written = []
-        for question in questions:
-            path = self.output_dir / task_name(question.task_id)
-            if path.exists() and not self.overwrite:
-                continue
-            # Build next to the target, so an interrupted run leaves no half-made task.
-            partial = self.output_dir / f".{path.name}.partial"
+        try:
+            for question in questions:
+                path = self.output_dir / task_name(question.task_id)
+                if path.exists() and not self.overwrite:
+                    continue
+                self.write_task(question, judge_prompt, partial / "new")
+                move_into_place(partial / "new", path, partial / "old")
+                written.append(path)
+        finally:
             shutil.rmtree(partial, ignore_errors=True)
-            try:
-                self.write_task(question, judge_prompt, partial)
-            except BaseException:
-                shutil.rmtree(partial, ignore_errors=True)
-                raise
-            if path.exists():
-                shutil.rmtree(path)
-            partial.rename(path)
-            written.append(path)
         return written
 
     def write_task(self, question: Question, judge_prompt: str, path: Path) -> None:

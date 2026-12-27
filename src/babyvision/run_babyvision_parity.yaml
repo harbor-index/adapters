@@ -11,6 +11,9 @@ n_concurrent_trials: 8 # upstream's NUM_PROCESSES
 environment:
   type: docker
   delete: true
+verifier:
+  env:
+    RECHECK: "false" # upstream's scoring, as on the original side
 agents:
   - import_path: babyvision.parity_agent:BabyVisionLLM
     model_name: to-be-agreed # sent to the endpoint as written

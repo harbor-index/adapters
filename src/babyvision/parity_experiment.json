@@ -9,7 +9,7 @@
     "number_of_runs": null,
     "notes": "Parity is pending; the model is agreed with the Harbor team first. Planned: 3 runs per side on the 39 questions of --split parity, and one run of a standard CLI agent on the same questions.",
     "original_parity_repo": "https://github.com/UniPat-AI/BabyVision/tree/7f92fd4b1dc1c68b7b936a9bc09c68b4a944a55a",
-    "adapter_pr": null,
+    "adapter_pr": ["https://github.com/harbor-index/adapters/pull/156"],
     "dataset_pr": null,
     "parity_pr": null,
     "metrics": [
