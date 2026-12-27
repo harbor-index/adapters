@@ -1,0 +1,30 @@
+schema_version: 2
+jobs_dir: jobs
+n_samples: 1
+n_concurrent_trials: 4
+retry:
+  max_retries: 0
+environment:
+  type: docker
+  force_build: false
+  delete: true
+agents:
+  - name: oracle
+  # Replace the oracle entry with one of the following.
+  # Set PYTHONPATH="$PWD/src", LMB_API_KEY and LMB_BASE_URL=https://openrouter.ai/api/v1 on the host.
+  # - name: livemathematicianbench.agent:SingleTurnAgent
+  #   model_name: deepseek/deepseek-v4.1-flash-1214
+  #   kwargs:
+  #     profile: deepinfra-fp8
+  # Use Harbor with the dspy extra, Deno and OPENROUTER_API_KEY on the host.
+  # - name: dspy-rlm
+  #   model_name: openrouter/openai/gpt-4.1-mini
+  #   kwargs:
+  #     working_dir: /workspace
+# For dspy-rlm, set n_concurrent_trials above to 1, use the sanity path
+# datasets/livemathematicianbench-sanity below and uncomment this top-level key.
+# It applies to every agent in the job. Remove it before using SingleTurnAgent.
+# extra_instructions:
+#   - Use the provided write_file tool to save /logs/artifacts/answer.txt in the task container before SUBMIT. Python open() writes to a different filesystem.
+datasets:
+  - path: datasets/livemathematicianbench

@@ -1,0 +1,45 @@
+version = "1.0"
+
+[task]
+name = "livemathematicianbench/{slug}"
+authors = [
+    { name = "Linyang He" },
+    { name = "Qiyao Yu" },
+    { name = "Hanze Dong" },
+    { name = "Baohao Liao" },
+    { name = "Xinxing Xu" },
+    { name = "Micah Goldblum" },
+    { name = "Jiang Bian" },
+    { name = "Nima Mesgarani" },
+]
+keywords = ["mathematics", "multiple-choice"]
+
+[metadata]
+difficulty = "hard"
+category = "mathematics"
+source_id = "{source_id}"
+split = "{month}"
+source = "{url}"
+license = "CC-BY-4.0"
+
+[agent]
+timeout_sec = 900.0
+
+[verifier]
+environment_mode = "separate"
+# Pass the answer only at verifier runtime. All tasks share one verifier image.
+env = { GOLD_LETTER = "{gold}" }
+timeout_sec = 60.0
+
+[environment]
+build_timeout_sec = 300.0
+network_mode = "no-network"
+cpus = 1
+memory_mb = 512
+storage_mb = 1024
+
+[verifier.environment]
+network_mode = "no-network"
+cpus = 1
+memory_mb = 256
+storage_mb = 1024

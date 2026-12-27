@@ -1,0 +1,40 @@
+[
+  {
+    "adapter_name": "livemathematicianbench",
+    "agent": "lmb-single-turn@0.2.0",
+    "model": "deepseek/deepseek-v4.1-flash-1214",
+    "date": "2026-12-15",
+    "adapted_benchmark_size": 116,
+    "parity_benchmark_size": 116,
+    "number_of_runs": 3,
+    "notes": "Three independent rounds per side on all 116 June v7 hard questions. OpenRouter, DeepInfra FP8 only, medium reasoning requested, max_tokens 65536, one attempt, timeout 600 s. Harbor main 6b3b66fc9ee9fd28523931a008284630bd07d635. Paired round MSE 0.00121383 on [0,1]. Request hashes match for 348 pairs. Both graders agree on all 696 answers. Docker network allocation failures were recovered without repeating inference. Round two uses Harbor regrade on the 116 saved answers. The shared collection was over its file limit. Full records and source trials at https://huggingface.co/datasets/TrickyRex/livemathematicianbench-parity-experiments/tree/d7c273ae58c5d6f5bface6775df12af2beb5cda7/adapters/livemathematicianbench. The measured runs used adapter 3c3fc27 and dataset 88a06a0. Offline replay with verifier-only runtime keys and the updated whitespace rule reproduced all 696 scores. See https://huggingface.co/datasets/TrickyRex/livemathematicianbench-parity-experiments/blob/d7c273ae58c5d6f5bface6775df12af2beb5cda7/adapters/livemathematicianbench/packed-linear/replay/README.md",
+    "original_parity_repo": "https://github.com/Robby955/LiveMathematicianBench/tree/48d546dbbc0bd4599e0d0449a0143a8201140e92/harbor-parity",
+    "adapter_pr": [
+      "https://github.com/harbor-index/adapters/pull/101"
+    ],
+    "dataset_pr": [
+      "https://github.com/harbor-framework/harbor-datasets/pull/371"
+    ],
+    "parity_pr": [
+      "https://huggingface.co/datasets/harborframework/parity-experiments/discussions/368"
+    ],
+    "metrics": [
+      {
+        "benchmark_name": "LiveMathematicianBench v7 June 2026 hard",
+        "metric": "accuracy (%)",
+        "original": "44.8276 \u00b1 1.3168",
+        "harbor": "43.3908 \u00b1 1.0361",
+        "original_runs": [
+          46.55172414,
+          42.24137931,
+          45.68965517
+        ],
+        "harbor_runs": [
+          41.37931034,
+          44.82758621,
+          43.96551724
+        ]
+      }
+    ]
+  }
+]

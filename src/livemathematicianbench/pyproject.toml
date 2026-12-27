@@ -1,0 +1,18 @@
+[project]
+name = "harbor-livemathematicianbench-adapter"
+version = "0.1.0"
+description = "Convert LiveMathematicianBench v7 hard questions into offline Harbor tasks."
+readme = "README.md"
+authors = [{ name = "Rob Sneiderman" }]
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+livemathematicianbench = "livemathematicianbench.main:main"
+
+[build-system]
+requires = ["uv_build>=0.13.8,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "livemathematicianbench"
