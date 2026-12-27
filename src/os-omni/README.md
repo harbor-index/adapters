@@ -1,216 +1,221 @@
-## OS-Omni → Harbor Adapter
-
-**Notice:**
-1. This is the template file for harbor adapter README. Please follow this structure and fill the contents and/or replace parts if necessary. If a prior version of the adapter code and README exists (i.e., under the `terminal-bench` repo), you could reuse some sections, but make sure they align with the new requirements and commands.
-2. Make sure your default task preparation dir is `datasets/os-omni` instead of other default paths like `tasks/os-omni`. If the prior version is using a different path, please update it accordingly.
-3. Read and understand our tutorial before you go — [agent version](https://www.harborframework.com/docs/datasets/adapters) or [human version](https://www.harborframework.com/docs/datasets/adapters-human).
+# OS-Omni v1 Linux → Harbor
 
 ## Overview
 
-Describe at a high level what OS-Omni evaluates. Include:
-- Task types, domains, languages, dataset size/splits
-- Provenance (paper/repo), licensing notes, known constraints
-- Any differences from similarly named benchmarks
-- Explicitly state how many tasks are in this adapter and how that number is derived from the source benchmark
-- Briefly mention the main modifications for adaptation (e.g., prompt changes for agents vs. LLMs, excluded tasks and reasons)
+This adapter covers the **48 Linux desktop tasks** in
+[the v1 Linux execution list](https://github.com/OS-Copilot/OS-Omni/blob/7dbf4b63a8bc1ea6c68f154caceb3ace5aa5ade1/executions/v1/linux.yaml).
+The full v1 inventory has 300 tasks. The generator selects `track == "linux"` from
+`tasks/v1/manifest.json`, reads the pinned Git objects, and preserves the English
+instructions. Report scores as **OS-Omni v1 Linux**, not full OS-Omni.
 
 ## What is OS-Omni?
 
-Write a short paragraph explaining the original benchmark, goals, and audience. Link to the paper and/or site. Clarify scoring/metrics used in the original.
+[OS-Omni](https://github.com/OS-Copilot/OS-Omni) evaluates computer-use agents
+on real applications. Tasks range from editing a document to transferring data
+between applications. The original evaluator checks the final state. A genuine
+`PASS` earns 1; a genuine `FAIL` earns 0. Setup and evaluator errors do not
+measure task success and must be resolved before comparing scores.
 
 ## Adapter Features
 
-Bullet the notable features your adapter implements. Examples to tailor/remove:
-- Automatic repo/data management (clone, cache, cleanup)
-- Comprehensive task generation (schema extraction, solution validation, id mapping)
-- Dockerized environments; language/toolchain support
-- Evaluation specifics (pytest, judge, diff checks, speedups, resource limits)
-- Prompt adaptations vs. the original harness (if any)
+- Each Docker trial boots a fresh QEMU overlay over a read-only, checksum-verified
+  Linux disk. KVM is the default. TCG is opt-in.
+- The [host-side agent](src/os_omni/agent.py) uses the pinned Linux prompt builder
+  and reflection planner with `screenshot_only`, `code_adapter`, history 3 and
+  at most 300 steps. It waits for a rendered 1920×1080 desktop. Only GUI commands
+  reach the guest; the helper checks direct PyAutoGUI calls and `time.sleep`.
+  This is an action contract, not a sandbox.
+- The task agent runs as `osomni-agent`. The verifier runs as root in the same
+  controller so it can observe the same VM. The agent does not own the runtime,
+  disk, QMP socket or verifier files. The verifier clears both reward formats
+  before loading the original evaluators with isolated Python.
+- All 48 tasks include reference scripts. Some use application APIs or write
+  files directly. Oracle coverage measures solvability and grading, not GUI-agent
+  performance.
 
 ## Generated Task Structure
 
-Show the on-disk layout produced by this adapter. Replace or extend as needed:
-```
-os-omni/
-├── {task_id}/
-│   ├── task.toml                 # Task configuration
-│   ├── instruction.md            # Task instructions for the agent
-│   ├── environment/              # Container definition
-│   │   └── Dockerfile
-│   ├── solution/                 # Oracle/golden solution (optional if original benchmark doesn't have one)
-│   │   └── solve.sh
-│   └── tests/                    # Test assets and scripts
-│       └── test.sh               # Test execution script
+```text
+datasets/os-omni/<task>/
+  task.toml                    # name, upstream revision, limits and execution roles
+  instruction.md               # original task text
+  environment/                 # Docker, QEMU, guest initialization and GUI helper
+  solution/solve.sh            # runs the bundled reference.py
+  tests/test.sh                # verifier entry point
+  tests/task.yaml              # pinned original specification
+  tests/upstream-evaluators.tar.gz
+  tests/provenance.json
 ```
 
-And make sure your adapter code has a task-template directory that includes these files, even if they are empty or dummy. The adapter reads from the `task-template/` directory to replace/add contents and generate task directories correspondingly.
-
-The adapter is scaffolded as a Python package via `uv init --package`. A typical adapter code directory looks as follows:
-```
-adapters/os-omni/
-├── README.md
-├── adapter_metadata.json
-├── parity_experiment.json
-├── pyproject.toml
-└── src/os_omni/
-    ├── __init__.py
-    ├── adapter.py
-    ├── main.py
-    └── task-template/
-        ├── task.toml
-        ├── instruction.md
-        ├── environment/
-        │   └── Dockerfile
-        ├── solution/
-        │   └── solve.sh
-        └── tests/
-            └── test.sh
-```
-
-> **Note:** `adapter.py` should define a `<Benchmark>Adapter` class with a `run()` method if possible; `main.py` constructs the adapter and calls `run()` through the standard CLI flags.
-
+Office comparison files, where required, are under `tests/`, outside the image
+build context. `generation_report.json` at the dataset root records the selected
+IDs and reference availability, not runtime results.
 
 ## Run Evaluation / Harness
-Harbor Registry & Datasets makes running adapter evaluation easy and flexible.
 
-### Running with Datasets Registry
-
- Simply run
-
-```bash
-# Use oracle agent (reference solution)
-uv run harbor run -d os-omni
-
-# Use your specified agent and model
-uv run harbor run -d os-omni -a <agent_name> -m "<model_name>"
-```
-from the harbor root to evaluate on the entire dataset.
-
-> [For adapter creators]: You will need to (1) upload the prepared task directories to https://github.com/laude-institute/harbor-datasets (2) Add your dataset entries to [registry.json](../../../registry.json) following a similar format as others. Only after all the PRs are merged, can you run the above scripts (otherwise the datasets are not yet registered). At development time, use the scripts below to run experiments.
-
-However, if you choose to prepare the task directories locally and/or with custom versions/subsets for evaluation, you may either use `harbor run` or `harbor trial`. Instructions for using the adapter code to prepare task directories are provided in the [Usage](#usage-create-task-directories) session.
-
-### Using Job Configurations
-The example configuration file(s) for the adapter is provided under `harbor/adapters/os-omni`. You may either use `-c path/to/configuration.yaml` or `-p path/to/dataset` to run evaluation on the entire benchmark after preparing the task directories locally.
-
-> [For adapter creators]: Please specify the file(s), e.g., `run_os-omni.yaml`, `run_os-omni-python.yaml` for subsets/versions. Examples of config yaml can be seen from [harbor/examples/configs](../../../examples/configs/).
+The proposed registry command is `harbor run -d os-copilot/os-omni-linux -a oracle`.
+The dataset is **not registered**. Use local paths until publication.
+Commands below start at the adapters repository root. First follow
+[VM setup](VM_SETUP.md) to prepare the guest and export `OS_OMNI_VM_DIR` and
+`OS_OMNI_VM_SHA256`. Generate tasks as described below.
 
 ```bash
-# From the repository root
-# Run a job with the default adapter configuration
-uv run harbor run -c adapters/os-omni/run_os-omni.yaml -a <agent_name> -m "<model_name>"
-
-# Or run a job without configuration yaml but instead with locally prepared dataset path
-uv run harbor run -p datasets/os-omni -a <agent_name> -m "<model_name>"
-
-# Resume a previously started job
-uv run harbor job resume -p /path/to/jobs/directory
+harbor run -a oracle -n 1 -p datasets/os-omni/linux-vscode-update-heading
+harbor run -c src/os-omni/run_os-omni.yaml
 ```
 
-Results are saved in the `jobs/` directory by default (configurable via `jobs_dir` in the YAML config).
-
-### Running Individual Trial
-
-For quick testing or debugging a single task:
-
-```bash
-# Run a single task with oracle (pre-written solution)
-uv run harbor trial start -p datasets/os-omni/<task_id>
-
-# Run a single task with a specific agent and model
-uv run harbor trial start -p datasets/os-omni/<task_id> -a <agent_name> -m "<model_name>"
-```
-
-Trial outputs are saved in the `trials/` directory by default (configurable via `--trials-dir`).
-
+The job defaults to one local Docker trial at a time. For a CLI agent,
+`/workspace` is the controller, not the desktop. Read `/workspace/AGENTS.md`;
+use `os-omni-computer screenshot --output /workspace/screen.png` and
+`os-omni-computer action '{"type":"tap","target":[500,300]}'`.
+Generic CLI runs are not comparable to the dedicated GUI agent.
 
 ## Usage: Create Task Directories
 
 ```bash
-cd adapters/os-omni
-uv run os-omni --output-dir ../../datasets/os-omni
+uv run --project src/os-omni --locked os-omni \
+  --output-dir datasets/os-omni --require-oracles
 ```
 
-Available flags:
-- `--output-dir` — Directory to write generated tasks (defaults to `datasets/os-omni` at the repo root)
-- `--limit` — Generate only the first N tasks
-- `--overwrite` — Overwrite existing tasks
-- `--task-ids` — Only generate specific task IDs
-
-Tasks are written to `datasets/os-omni/` with one directory per task. Each task follows the structure shown in ["Generated Task Structure"](#generated-task-structure) above.
+`--output-dir` defaults to `datasets/os-omni` in an editable checkout.
+`--source-dir` accepts an existing upstream Git repository containing the pin.
+Otherwise the generator fetches it. `--split linux` selects the full desktop
+track; `--split parity` selects a deterministic five-task development subset,
+not the scope of the results below. `--task-ids` accepts upstream IDs and
+`--limit` caps the selection. `--oracle-dir` supplies extra `<slug>.py` scripts;
+`--require-oracles` rejects incomplete coverage. `--overwrite` replaces
+selected directories and refuses an output containing unrelated tasks.
+Use a separate directory for a subset.
 
 ## Comparison with Original Benchmark (Parity)
 
-Summarize how you validated fidelity to the original benchmark. Include a small table of headline metrics and a pointer to `parity_experiment.json`. Report each score as **mean ± sample SEM**.
+These are **development results** for [the adapter PR](https://github.com/harbor-index/adapters/pull/79).
+Only the two complete runs are included. Each percentage is passes divided by
+48, multiplied by 100. Uncertainty is the sample standard deviation of the run
+percentages divided by √2, in percentage points.
 
-| Agent | Model | Metric | Number of Runs | Dataset Size | Original Benchmark Performance | Harbor Adapter Performance |
-|-------|-------|--------|------------------|--------------|------------------------------|----------------------------|
-| \<agent\>@\<agent_version\> | \<model\> | \<metric\> | \<n\> | \<size\> | \<x% ± y%\> | \<x% ± y%\> |
+| Agent | Model | Metric | Runs | Dataset Size | Original (mean ± SEM) | Harbor (mean ± SEM) |
+|---|---|---|---:|---:|---:|---:|
+| os-omni-gui@7dbf4b63a8bc | gpt-6.2-sol | pass@1 (%) | 2 | 48 | 75.0000 ± 2.0833 | 77.0833 ± 2.0833 |
 
-If there's a prior version parity experiment done in `terminal-bench`:
-- If your parity for Harbor is a direct comparison to the original benchmark (which we recommend if claude-4.5-haiku is easily supported), then you may only include these scores and do not need to include the `terminal-bench` parity.
-- However, if you are comparing to `terminal-bench` adapters, then please include both parity scores to show that "original <--> terminal bench adapter" and then "terminal bench adapter <--> harbor adapter".
+Native passed 37 and 35 tasks; Harbor passed 38 and 36. The ranges overlap.
+Harbor alone passed 2 and 3 tasks; native alone passed 1 and 2. No task
+favored the same side exclusively in both runs. See
+[metrics](parity_experiment.json) and [episode records](evidence/gui-results.csv).
+The dataset and parity artifact PRs are pending.
 
-Reproduction requirements and steps (mandatory):
-- Which repo/fork and commit to use for the original benchmark; which scripts/commands to run; any env variables needed
-- Which commands to run in Harbor to reproduce adapter-side results:
-  ```bash
-  uv run harbor run -c adapters/os-omni/run_os-omni.yaml -a <agent> -m "<model>"
-  ```
-- How to interpret the results/scores; if metrics are non-trivial, briefly explain their computation
+For a new comparison, agree on the provider, model, cost and run order first.
+Use the same registered model key, endpoint, generation settings and history
+on both sides. The recorded model is the requested ID, not a dated provider
+snapshot. Historical runs used a private screenshot relay; the following
+commands use an upstream provider instead and cannot recreate that service.
+
+```bash
+git clone https://github.com/OS-Copilot/OS-Omni.git ../OS-Omni
+git -C ../OS-Omni switch --detach 7dbf4b63a8bc1ea6c68f154caceb3ace5aa5ade1
+export PYTHONPATH="$PWD/src/os-omni/src:$PWD/../OS-Omni"
+export HELLOWORLD_IMAGE_HISTORY_WINDOW=3
+# Set OS_OMNI_MODEL to a key in configs/models.yaml, and set its provider
+# variables on the host. Do not copy credentials into the generated tasks.
+: "${OS_OMNI_MODEL:?Choose an approved registry key}"
+uv run --no-project --python 3.12 --with harbor==0.31.0 --with pillow \
+  --with python-dotenv --with openai --with requests --with pyyaml \
+  --with anthropic --with google-genai \
+  harbor run -p datasets/os-omni --agent os_omni.agent:OSOmniAgent \
+  -m "$OS_OMNI_MODEL" -n 1
+```
+
+For native execution, follow the [upstream Linux guide](https://github.com/OS-Copilot/OS-Omni/blob/7dbf4b63a8bc1ea6c68f154caceb3ace5aa5ade1/docs/linux_headless.md)
+in a separate upstream environment. Prepare a clean `baseline` snapshot, a
+loopback runtime port and the QMP socket. Set `OS_OMNI_LINUX_RUNTIME_TOKEN`.
+Use a fresh output directory per run.
+
+```bash
+cp src/os-omni/src/os_omni/oracle_support/deltachat_guest_seed.py \
+   ../OS-Omni/initializers/linux/deltachat_guest_seed.py
+cd ../OS-Omni
+python scripts/run_linux_qemu_batch.py --execution executions/v1/linux.yaml \
+  --model "$OS_OMNI_MODEL" --output-dir runs/linux-1 \
+  --qmp-socket "$QMP_SOCKET" --snapshot baseline --runtime-port "$RUNTIME_PORT"
+```
+
+The stock batch command is a baseline, not the historical wrapper. The measured
+native side used `EpisodeRunner` with Docker transport to a fresh KVM guest,
+the GUI code check, a rendered-screen gate and network disconnection after
+setup. Both sides used the same planner modes, Office startup allowance, music
+staging and Delta Chat helper. The agent supports an alternate registry via
+`OS_OMNI_MODELS_YAML`; the stock native CLI reads its own `configs/models.yaml`.
+Check that both point to the same model configuration before a paired run.
 
 ## Notes & Caveats
 
-Call out known limitations, failing instances, large downloads, platform caveats, time/memory constraints, or evaluation differences vs. the original benchmark.
+- **Run 3 is excluded in full.** After 57 usable episodes, the client switched
+  to Cursor ACP (`gpt-6.2-sol-low`) for 39 episodes. Twenty completed normally.
+  Nineteen contained `Upgrade your plan to continue` instead of model actions.
+  The batch still produced zero rewards. Those entries have blank scores and
+  nonzero `plan_notices` in the CSV; genuine zero scores remain zero. There are
+  37 complete pairs, not 48. A filled result file alone is not sufficient.
+- Historical KVM runs used Harbor 0.31.0 and prepared disk SHA-256
+  `4816cb75c3e053e5b27c3c1f5360132f8ae8e6a68ec029e7d101fc4caf2018f4`.
+  [Oracle attempts](evidence/oracle-kvm.csv) include errors and retries:
+  45 tasks passed in the main set and three Delta Chat tasks passed separately
+  with offline setup. The [earlier TCG job](evidence/oracle-tcg.json) reports
+  48/48 after reference corrections and resume. Neither is a clean verification
+  of the revised template.
+- The pinned release lacks `deltachat_guest_seed.py`. The adapter restores the
+  helper from `a83222a1298936362d0714f21f7a6877ce7e3912`. A fresh setup may
+  contact `ci-chatmail.testrun.org`. No live account profile is distributed.
+  The historical offline setup is not guaranteed by a fresh disk.
+- LibreOffice gets at least 45 seconds at startup. The Rhythmbox tasks use
+  the upstream music synthesis script on the controller, then transfer files
+  to the guest. This avoids slow synthesis under emulation.
+- Harbor's Docker network policy blocks external access during the agent and
+  verifier phases. Use host-side inference. Plain `docker compose up` does not
+  apply Harbor's phase policies.
+  The shared controller assumes an unprivileged agent; privileged or unrestricted
+  shell agents are outside this evaluation profile. Office references are read
+  on the controller; submitted files are read from the guest.
+- Web tasks use the same guest but are a separate execution track. Browser
+  setup and grading were not validated here. Other platforms require different
+  runtimes. None of those tasks contribute to the Linux scores.
 
 ## Installation / Prerequisites
 
-Adapters are managed as standalone uv Python packages. You can add or remove dependencies using `uv add` / `uv remove` from the adapter directory:
-
-```bash
-cd adapters/os-omni
-uv add datasets  # add a dependency
-uv remove datasets  # remove a dependency
-```
-
-List environment setup specific to this adapter (edit as needed):
-- Docker installed and running
-- Harbor installed and working (see main repository README)
-- Python environment with dependencies:
-  ```bash
-  cd adapters/os-omni
-  uv sync
-  ```
-- Dataset-specific steps (e.g., creds, downloads):
-  - API keys for agents/models (export as environment variables)
-  - Large docker images, toolchains, or dataset downloads
-  - Any benchmark-specific dependencies
+Use Python 3.12, `uv`, Git, Docker Compose v2 and an x86-64 Linux Docker host.
+Install the CLI with `uv tool install harbor==0.31.0`. See [VM setup](VM_SETUP.md)
+for disk provisioning, resource requirements, the archive checksum and the
+explicit `OS_OMNI_ACCEL=tcg` option. Generation downloads pinned Office
+comparison files and the Zotero BibTeX translator even with `--source-dir`.
+Container builds and some guest initializers also require network access.
 
 ## Troubleshooting
 
-List frequent issues and fixes (docker cleanup, timeouts, flaky tests, etc.).
+If a disk hash differs, verify the trusted preparation manifest. Do not skip
+the check. If the desktop does not start, check KVM access and the guest
+runtime, display resolution and `/var/log/os-omni/qemu.log`. For scoring,
+inspect `verifier/evaluation.json` and `verifier/error.txt` in the trial.
+Command-check failures with return code 126 or 127 are evaluation errors.
+Do not replace an infrastructure failure with zero or retry a genuine failure.
 
 ## Citation
 
-Provide BibTeX or links to cite the original benchmark (and this adapter if desired):
+Credit [OS-Copilot/OS-Omni](https://github.com/OS-Copilot/OS-Omni/tree/7dbf4b63a8bc1ea6c68f154caceb3ace5aa5ade1)
+([Apache-2.0](https://github.com/OS-Copilot/OS-Omni/blob/7dbf4b63a8bc1ea6c68f154caceb3ace5aa5ade1/LICENSE)).
+Each task redistributes the original YAML and evaluator archive in `tests/`.
+The VM and third-party application assets are separate inputs.
+
 ```bibtex
-@article{<key>,
-  title={<benchmark_name>: <paper title>},
-  author={<authors>},
-  year={<year>},
-  url={<paper_or_repo_url>}
+@misc{osomni-v1-linux,
+  author = {{OS-Copilot}},
+  title = {{OS-Omni} v1: Linux desktop execution inventory},
+  year = {2026},
+  howpublished = {\url{https://github.com/OS-Copilot/OS-Omni/tree/7dbf4b63a8bc1ea6c68f154caceb3ace5aa5ade1}}
 }
 ```
 
 ## Authors & Contributions
-This adapter is developed and maintained by [<your_name>](mailto:<your_email>) from the Harbor team.
 
-**Issues and Contributions:**
-- Submit Issues and Pull Requests to the main repository
-- Follow the project's coding style and commit guidelines
-
-## Acknowledgement
-
-If you used API keys provided via [adapters/parity_api_instructions.md](../parity_api_instructions.md) for running parity experiments, please include the following acknowledgement:
-
-> API inference compute for running parity tests is generously supported by [2077AI](https://www.2077ai.com/) (https://www.2077ai.com/).
+Adapter: Jing Xiong. Original benchmark authors are credited in each
+`task.toml`. Code, documentation and result checks were prepared with AI
+assistance. Please report the task ID, versions and sanitized verifier output
+when filing an issue.
