@@ -1,0 +1,28 @@
+[project]
+name = "harbor-testprism-adapter"
+version = "0.1.0"
+description = "Convert TestPrism test-generation tasks to Harbor."
+readme = "README.md"
+authors = [
+    { name = "Han Li", email = "231220161@smail.nju.edu.cn" },
+    { name = "Lingxiang Hu", email = "lingxianghu@smail.nju.edu.cn" },
+]
+requires-python = ">=3.12"
+dependencies = [
+    "huggingface-hub>=0.31,<2",
+    "pyyaml>=6.0.2,<7",
+    "tomli-w>=1.2,<2",
+]
+
+[project.scripts]
+testprism = "testprism.main:main"
+
+[dependency-groups]
+dev = ["pytest>=8.0"]
+
+[build-system]
+requires = ["uv_build>=0.10.9,<0.11.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "testprism"

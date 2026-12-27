@@ -1,0 +1,48 @@
+[
+  {
+    "adapter_name": "testprism",
+    "adapter_builders": [
+      "Han Li (231220161@smail.nju.edu.cn)",
+      "Lingxiang Hu (lingxianghu@smail.nju.edu.cn)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "test-300",
+        "size": 300,
+        "harness": "agent",
+        "supported_agents": [
+          "claude-code@2.1.233",
+          "kimi-code@0.36.1",
+          "qwen-code@0.21.12",
+          "codex@0.147.0",
+          "deepseek-harness@0.1.0-rc.6",
+          "zcode@2026-08-28",
+          "terminus-2@harbor-0.21.0"
+        ],
+        "adaptable": true,
+        "notes": "Public 300-task evaluation split across 17 sources. Agent versions describe the upstream baseline configurations."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "test-300",
+        "adapted_benchmark_size": 211,
+        "parity_benchmark_size": 46,
+        "parity_sampling_rate": 0.218,
+        "registry_benchmark_size": null,
+        "added_agents": [
+          "testprism-codex",
+          "testprism-kimi-code"
+        ],
+        "parity_matching_agents": [
+          "codex@0.172.0+gpt-6.2-sol"
+        ],
+        "parity_unmatching_agents": [
+          "None"
+        ],
+        "parity_costs": "$100",
+        "notes": "The adapted split contains 211 Oracle-verified tasks from test-300.txt and excludes 89 upstream tasks with reference test, candidate panel, or build environment failures. The 46-task parity subset covers 21.8% of the adapted split. Six of seven metrics satisfy range overlap, including all core scoring metrics (JSF, RAR, VAR, IRR, H) and Change Coverage; Entry Coverage differs because V8 coverage failed under the upstream Node 22 overlay on four Svelte JS/Node tasks. Total cost was $100 across the paired 60-task runs, with $36.50 measured across 92 Harbor trials in the 46-task subset. Registry publication is pending."
+      }
+    ]
+  }
+]
