@@ -103,7 +103,10 @@ def verify_evaluation_recovery(folder, task, original, metrics, pins, round_numb
     )
     plan = read(plan_path, sha256=pin)
     kind = plan.get("kind", "grading_interruption")
-    require(kind in ("grading_interruption", "first_grade_after_timeout"), "evaluation type")
+    require(
+        kind in ("grading_interruption", "first_grade_after_timeout", "container_creation_failure"),
+        "evaluation type",
+    )
     deferred = kind == "first_grade_after_timeout"
 
     def bound(filename, evidence, key):
@@ -290,10 +293,40 @@ def verify_evaluation_recovery(folder, task, original, metrics, pins, round_numb
     approved = epoch(plan.get("authorized_at"))
     if not deferred:
         old_start, old_finish = interval(prior, timezone)
-        require(
-            built <= old_start <= detected <= filed <= old_finish <= approved,
-            "initial evaluation chronology",
-        )
+        if kind == "container_creation_failure":
+            # Docker stop may finish before --rm releases the deterministic build name.
+            # This incident is only visible after the evaluator exits, before any grade.
+            failure = bound("generation-failure.json", plan, "generation_failure_sha256")
+            require(
+                failure
+                == {
+                    "id": task_id,
+                    "status": "infrastructure_error",
+                    "category": "workflow_runner",
+                    "reason": "Native evaluator or judge did not complete",
+                }
+                and prior.get("status") == "error"
+                and prior.get("error") == "Failed to create container"
+                and type(affected.get("prior_judge_requests")) is int
+                and affected["prior_judge_requests"] == 0,
+                "expected a failed container creation with no evaluation",
+            )
+            events = incident.get("events_ns")
+            expected_name = f"{level}_{name}_claude_code_{original['coding_model']}"
+            require(
+                isinstance(events, dict)
+                and "create" not in events
+                and all(type(events.get(k)) is int for k in ("die", "destroy"))
+                and incident.get("container") == expected_name
+                and events["die"] / 1e9 <= old_start < old_finish <= events["destroy"] / 1e9
+                and built <= old_start < old_finish <= detected <= filed <= approved,
+                "Docker removal timing or container identity",
+            )
+        else:
+            require(
+                built <= old_start <= detected <= filed <= old_finish <= approved,
+                "initial evaluation chronology",
+            )
     require(
         built
         <= detected

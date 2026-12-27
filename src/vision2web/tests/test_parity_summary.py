@@ -1823,3 +1823,61 @@ def test_first_evaluation_after_confirmed_generation_timeout(tmp_path, manifest,
         assert result["tasks"]["website/shop"]["score"]["original"]["runs"] == [0]
         [detail] = result["generation"]["native_evaluation_recoveries"]
         assert detail["kind"] == "first_grade_after_timeout"
+
+
+@pytest.mark.parametrize(
+    "fault", ["", "prior_grade", "wrong_name", "bad_time", "judge", "create", "wrong_failure"]
+)
+def test_native_creation_race_requires_independent_docker_evidence(tmp_path, manifest, fault):
+    original, harbor, folder, old = recovery_fixture(tmp_path, manifest)
+    base = 1_740_000_000
+    auth = summary.read_json(folder / "authorization.json")
+    incident = summary.read_json(folder / "incident.json")
+    prior = summary.read_json(folder / "prior-evaluation-result.json")
+    prior.update(status="error", error="Failed to create container")
+    incident.update(
+        time=base + 43,
+        container="website_shop_claude_code_coding-fixture",
+        events_ns={"die": (base + 11) * 10**9, "destroy": (base + 41) * 10**9},
+    )
+    incident["trials"]["first"].update(when=base + 42, prior_judge_requests=0)
+    failure = {
+        "id": "website/shop",
+        "status": "infrastructure_error",
+        "category": "workflow_runner",
+        "reason": "Native evaluator or judge did not complete",
+    }
+    if fault == "prior_grade":
+        prior.update(status="success", error=None)
+    elif fault == "wrong_name":
+        incident["container"] = "another-container"
+    elif fault == "bad_time":
+        incident["events_ns"]["destroy"] = (base + 35) * 10**9
+    elif fault == "judge":
+        incident["trials"]["first"]["prior_judge_requests"] = 1
+    elif fault == "create":
+        incident["events_ns"]["create"] = (base + 30) * 10**9
+    elif fault == "wrong_failure":
+        failure["id"] = "website/other"
+
+    def put(name, value):
+        raw = json.dumps(value).encode()
+        (folder / name).write_bytes(raw)
+        return hashlib.sha256(raw).hexdigest()
+
+    auth.update(
+        kind="container_creation_failure",
+        prior_evaluation_result_sha256=put("prior-evaluation-result.json", prior),
+        incident_sha256=put("incident.json", incident),
+        generation_failure_sha256=put("generation-failure.json", failure),
+    )
+    pins = {put("authorization.json", auth): next(iter(old.values()))}
+    if fault:
+        with pytest.raises(ValueError, match="native evaluation recovery"):
+            summary.summarize("parity", [original], [harbor], manifest, native_recovery_pins=pins)
+    else:
+        report = summary.summarize(
+            "parity", [original], [harbor], manifest, native_recovery_pins=pins
+        )
+        [recovery] = report["generation"]["native_evaluation_recoveries"]
+        assert recovery["kind"] == "container_creation_failure"
