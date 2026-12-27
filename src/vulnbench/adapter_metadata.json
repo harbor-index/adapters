@@ -1,0 +1,41 @@
+[
+  {
+    "adapter_name": "vulnbench",
+    "adapter_builders": [
+      "Saiteja Utpala (saitejautpala@gmail.com)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "attacker-reachable-find-vulns",
+        "size": 20,
+        "harness": "agent",
+        "supported_agents": [
+          "claude-code",
+          "codex",
+          "codex-security",
+          "deepsec"
+        ],
+        "adaptable": true,
+        "notes": "Upstream snyk-labs/snyk-vulnbench at commit 385a3751046b62f30b61f9dfadb26d6d7dfc52aa: the 20 VulnBench 2.0 attacker-reachable tasks (one per app-project fixture, 108 reference vulnerabilities). Upstream runs Claude Code through the Agent SDK (0.3.251, bundled Claude Code 2.1.251), plus Codex, Codex Security, DeepSec and Snyk Code configs. The VulnBench 1.0 find/fix tasks in the same repository are not included."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "attacker-reachable-find-vulns",
+        "adapted_benchmark_size": 20,
+        "parity_benchmark_size": 20,
+        "parity_sampling_rate": 1.0,
+        "registry_benchmark_size": 20,
+        "added_agents": [
+          "None"
+        ],
+        "parity_matching_agents": [],
+        "parity_unmatching_agents": [
+          "claude-code@2.1.353+claude-haiku-5-5"
+        ],
+        "parity_costs": "$3.70",
+        "notes": "Parity on all 20 tasks, 3 runs per side. Run ranges do not overlap (original 66.75 ± 0.99, Harbor 75.22 ± 0.81); see the README for the likely cause."
+      }
+    ]
+  }
+]
