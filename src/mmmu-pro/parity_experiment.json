@@ -1,0 +1,40 @@
+[
+  {
+    "adapter_name": "mmmu-pro",
+    "agent": "mmmu-pro-parity-agent@1.0.0",
+    "model": "gpt-4o-mini-2024-07-18",
+    "date": "2026-12-18",
+    "adapted_benchmark_size": 3460,
+    "parity_benchmark_size": 348,
+    "number_of_runs": 3,
+    "notes": "CoT prompts. 348 tasks = 174 questions (10% per subject, seed 42) x 2 settings (standard (10 options), vision). Both sides: same request (prompt, images, upstream system prompt, max_tokens 4096, no temperature, 60 s timeout), 16 concurrent requests, network errors without a response retried up to 2 times, run at the same time on the same machine. Harbor 0.29.0, harbor-index/adapters main 197a6d2, datasets 4.8.5, Pillow 13.0.0, requests 2.34.2 (the versions in uv.lock). Scores are accuracy (%) over all 348 tasks. Per setting, original vs harbor: standard 43.68 +/- 1.45 vs 43.30 +/- 0.51, vision 36.78 +/- 0.33 vs 38.12 +/- 0.38 (standard ranges overlap; vision ranges touch at 37.36). 0 API errors in all 6 runs. Parity ran on tasks whose question.json also had the upstream id and subject; these fields were removed afterwards, and the parity agent never reads them, so its requests are unchanged. Also afterwards, 2 tasks (standard-validation-pharmacy-4 and -22) stopped shipping 3 images that no <image N> tag uses; upstream and the parity agent never sent them. Original-side token usage is not saved by upstream; the cost assumes it equals the Harbor side. A one-run codex@0.179.0 check on the same tasks (not a parity comparison) is in the README.",
+    "original_parity_repo": "https://github.com/dipta007/MMMU/tree/harbor-parity",
+    "adapter_pr": [
+      "https://github.com/harbor-index/adapters/pull/134"
+    ],
+    "dataset_pr": [
+      "https://huggingface.co/datasets/harborframework/harbor-datasets/discussions/77"
+    ],
+    "parity_pr": [
+      "https://huggingface.co/datasets/harbor-index/parity-experiments-1/discussions/11"
+    ],
+    "metrics": [
+      {
+        "benchmark_name": "MMMU-Pro",
+        "metric": "accuracy (%)",
+        "original": "40.23 ± 0.72",
+        "harbor": "40.71 ± 0.42",
+        "original_runs": [
+          39.37,
+          39.66,
+          41.67
+        ],
+        "harbor_runs": [
+          41.38,
+          40.8,
+          39.94
+        ]
+      }
+    ]
+  }
+]
