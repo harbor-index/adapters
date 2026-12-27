@@ -20,10 +20,10 @@
         "parity_sampling_rate": 1.0,
         "registry_benchmark_size": 0,
         "added_agents": ["None"],
-        "parity_matching_agents": [],
+        "parity_matching_agents": ["codex@0.166.0+gpt-5.4-2026-03-05"],
         "parity_unmatching_agents": [],
-        "parity_costs": "$9.41",
-        "notes": "Three paired passes on T01–T25 with codex@0.166.0+gpt-5.4-mini-2026-03-17. The ranges meet at 56%. Agent classification awaits maintainer review of ACP vs codex exec and installation differences. Registry submission is pending. Estimated total includes the full study ($8.0385), pilot ($0.7357) and separate diagnostic ($0.6388). Three interrupted requests lacked usage."
+        "parity_costs": "$21.23",
+        "notes": "Four symmetric aligned passes on T01–T25 with codex@0.166.0+gpt-5.4-2026-03-05 using identical installers, codex exec commands and solver permissions on both sides ($21.0242 across 100 clean pairs plus $0.2032 for one UTC-midnight-interrupted pair). Original 70.00 ± 3.46% vs Harbor 73.00 ± 3.42% (identical [64%, 80%] ranges). Earlier exploratory gpt-5.4-mini runs ($17.35 total) are kept separate. Companion dataset submitted in harbor-framework/harbor-datasets#418."
       }
     ]
   }

@@ -2,17 +2,19 @@
   {
     "adapter_name": "adsbench",
     "agent": "codex@0.166.0",
-    "model": "gpt-5.4-mini-2026-03-17",
-    "date": "2026-12-21",
+    "model": "gpt-5.4-2026-03-05",
+    "date": "2026-12-26",
     "adapted_benchmark_size": 25,
     "parity_benchmark_size": 25,
-    "number_of_runs": 3,
-    "notes": "Provisional comparison for review. Strict pass@1 in percent, with sample SEM across three complete passes on T01–T25. Both sides used the same file prompt, Codex version, model, medium effort and 600-second budget. The reference used Verifiers 0.4.1 with Codex ACP 2.5.0 under the image default user. Harbor 0.30.0 used codex exec as solver. The relay normalized the skill path and offline notice. The Hugging Face PR links to a verified GitHub ZIP because the shared repository exceeded its file limit. The ranges meet at 56%. Maintainer review of the installation and launch differences under Step 5 items 4–5 is pending. Both graders agreed on all 150 saved answers. Quoted numbers alone cost Harbor T14 in passes 1–2 and T10, T13 and T15 in pass 3. The five-task pilot and separate aligned diagnostic (reference 5/8, Harbor 4/8) are excluded.",
+    "number_of_runs": 4,
+    "notes": "Aligned parity comparison satisfying Step 5 checklist items 1–8. Strict pass@1 in percent with sample SEM across four symmetric passes on all 25 offline test tasks (T01–T25, 100 pairs / 200 trials). Both sides ran the exact same SHA-256-verified codex@0.166.0 binary archive, container installer, codex exec command, codex.toml, solver user (UID 1000), /workspace directory, Docker base image, 1 CPU / 2 GiB RAM / 10 GiB disk limits, 600-second timeout, medium reasoning effort, file-submission prompt, inputs and unmodified upstream strict grader. Verifiers 0.4.1 used an aligned CLI harness in place of ACP. All 100 launch proofs and Turn-1 request fingerprints matched; both graders agreed on all 200 raw submissions (included in the verified GitHub release archive linked in README and HF #403). One pass-1 T02 trial crossed UTC midnight (2026-12-25 -> 2026-12-26) and was cleanly replaced (both the interrupted and replacement pairs scored 1/1 on both sides). Run ranges match identically ([64%, 80%] vs [64%, 80%]), with 62 both-pass, 19 both-fail, 8 original-only and 11 Harbor-only pairs.",
     "original_parity_repo": "https://github.com/jayaraopratik/adapters/tree/916888ac3f41933ea5abc63c594ed68e0f5c863b/src/adsbench/parity",
     "adapter_pr": [
       "https://github.com/harbor-index/adapters/pull/127"
     ],
-    "dataset_pr": null,
+    "dataset_pr": [
+      "https://github.com/harbor-framework/harbor-datasets/pull/418"
+    ],
     "parity_pr": [
       "https://huggingface.co/datasets/harborframework/parity-experiments/discussions/403"
     ],
@@ -20,17 +22,19 @@
       {
         "benchmark_name": "AdsBench",
         "metric": "pass@1",
-        "original": "58.6667 ± 1.3333",
-        "harbor": "50.6667 ± 2.6667",
+        "original": "70.0 ± 3.4641",
+        "harbor": "73.0 ± 3.4157",
         "original_runs": [
-          56,
-          60,
-          60
+          68,
+          68,
+          64,
+          80
         ],
         "harbor_runs": [
-          56,
-          48,
-          48
+          80,
+          72,
+          76,
+          64
         ]
       }
     ]

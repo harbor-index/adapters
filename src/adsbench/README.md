@@ -122,59 +122,56 @@ first so it can catch stale files.
 
 ## Comparison with Original Benchmark (Parity)
 
-**Awaiting maintainer review of the two launchers.** On 21 December 2026,
-both sides ran all 25 offline test tasks once per pass at [`916888a`](https://github.com/jayaraopratik/adapters/commit/916888ac3f41933ea5abc63c594ed68e0f5c863b).
-Each strict pass@1 score is the percentage of tasks passed. The table reports
-the mean and sample standard error across three passes.
+On 25–26 December 2026, both sides ran four symmetric passes across all 25
+offline test tasks (`T01`–`T25`, 100 pairs / 200 trials) at [`916888a`](https://github.com/jayaraopratik/adapters/commit/916888ac3f41933ea5abc63c594ed68e0f5c863b)
+with aligned `codex@0.166.0` (`codex exec`) launchers on both sides. Each
+strict pass@1 score is the percentage of tasks passed. The table reports the
+mean and sample standard error of the mean across four passes.
 
 | Agent | Model | Metric | Runs | Dataset Size | Original (mean ± SEM) | Harbor (mean ± SEM) |
 |-------|-------|--------|------|--------------|-----------------------|---------------------|
-| codex@0.166.0 | gpt-5.4-mini-2026-03-17 | strict pass@1 (%) | 3 | 25 (100%) | 58.67 ± 1.33 | 50.67 ± 2.67 |
+| codex@0.166.0 | gpt-5.4-2026-03-05 | strict pass@1 (%) | 4 | 25 (100%) | 70.00 ± 3.46 | 73.00 ± 3.42 |
 
-The reference passed 14, 15 and 15 tasks (56%, 60%, 60%). Harbor passed
-14, 12 and 12 (56%, 48%, 48%). The ranges meet at 56%. The reference mean
-was eight percentage points higher. Both sides passed 35 pairs
-and failed 28. Only the reference passed in nine pairs. Only Harbor passed
-in three.
+The reference passed 17, 17, 16 and 20 tasks (68%, 68%, 64%, 80%). Harbor
+passed 20, 18, 19 and 16 tasks (80%, 72%, 76%, 64%). Both sides span the exact
+same range (**64%–80%**), satisfying the range-overlap criterion, with means
+within 1 SEM. Across all 100 pairs, both sides passed 62 and failed 19, with 8
+reference-only passes and 11 Harbor-only passes.
 
-[Adapter PR](https://github.com/harbor-index/adapters/pull/127) · [Reference implementation](https://github.com/jayaraopratik/adapters/tree/916888ac3f41933ea5abc63c594ed68e0f5c863b/src/adsbench/parity) · [Hugging Face evidence PR](https://huggingface.co/datasets/harborframework/parity-experiments/discussions/403) · [Results and commands (ZIP)](https://github.com/user-attachments/files/36774539/adsbench-916888a-parity.zip?download=1)
+[Adapter PR](https://github.com/harbor-index/adapters/pull/127) · [Dataset PR](https://github.com/harbor-framework/harbor-datasets/pull/418) · [Reference implementation](https://github.com/jayaraopratik/adapters/tree/916888ac3f41933ea5abc63c594ed68e0f5c863b/src/adsbench/parity) · [Hugging Face evidence PR](https://huggingface.co/datasets/harborframework/parity-experiments/discussions/403) · [Verified parity archive with raw submissions (ZIP)](https://github.com/jayaraopratik/adapters/releases/download/adsbench-gpt54-parity-20261226/adsbench-gpt54-parity.zip)
 
-Harbor’s shared Hugging Face repository exceeded its file limit. The evidence PR
-links to the verified GitHub archive. Under `adapters/adsbench/`, `commands.md`
-records both installers and launch commands, `per_task.csv` contains all 75 pairs,
-and `diagnostic/` holds the eight-task check.
+Harbor’s shared Hugging Face repository exceeded its file limit, so the
+verified public archive (222 files, SHA-256
+`2303e4d4aaa2555c787195c608677d4be2f71d9c5ac728b1ebc064a3d3dfeef8`) is hosted
+as a GitHub release asset and linked from HF #403. Under `adapters/adsbench/`,
+`commands.md` records the identical installer and launch commands,
+`per_task.csv` contains all 100 pairs, `results_collection/` holds all eight
+run summaries, `oracle/` holds both controls, and `submissions/` includes all
+200 raw `answer.json` submissions for independent regrading.
 
-The dataset PR is pending. The [parity record](parity_experiment.json)
-includes only the three complete passes. A five-task pilot preceded the
-first pass. Both sides completed that pass before the next two began.
+**Execution.** Both sides ran inside identical Docker environments built from
+the pinned Harbor Dockerfile up to `COPY inputs/`, using the exact same
+SHA-256-verified `@openai/codex` `0.166.0` Linux ARM64 archive
+(`9044e840397864fc6c539d13719b25fb26abb35d5353366cbabf7b4555406acd`), identical
+container-side installer, identical `codex exec` arguments and `codex.toml`,
+non-root user `solver` (UID 1000), `/workspace`, 1 CPU, 2 GiB RAM, 10 GiB disk,
+medium reasoning effort and a 600-second budget. Verifiers 0.4.1 retained its
+task setup, interception, trace and strict scoring while using an aligned CLI
+harness in place of ACP so Step 5 checklist items 4–5 match identically.
 
-**Execution.** The [upstream taskset](https://github.com/parallel-ai-inc/google-ads-ai-agent-benchmark/tree/8f932be1c5824300170811299b5b64df7c0cdba3/environments/adsbench)
-ran through Verifiers 0.4.1 with Codex ACP 2.5.0 as the image's default user.
-Harbor 0.30.0 used `codex exec` as `solver`. Both used Docker, `/workspace`,
-one CPU, about 2 GB of RAM, medium reasoning and a 600-second limit.
-Installation, launch flags, permissions and storage settings differed.
-The [Step 5 checklist](https://github.com/harbor-index/adapters/blob/af734972504189309b7be7546f698612a91917b6/docs/adapters.mdx#L399-L408)
-calls for identical installation and execution commands.
+All 100 launch proofs (`uid`, `gid`, `cwd`, `argv`, `env`, binary/config/input
+digests) and Turn-1 request fingerprints (`instructions`, `environment`, `task`,
+`tools`, `sampling`) matched within every pair before any request was forwarded
+to OpenAI. One Pass 1 `T02` trial crossed UTC midnight (`2026-12-25` →
+`2026-12-26`), causing Codex to inject a date-change context message mid-run
+(both sides had already passed `T02`); that pair was cleanly replaced right
+afterward (also 1/1 both sides).
 
-The local relay expressed the skills path through `CODEX_HOME` and added
-the reference offline notice to Harbor. Across 1,056 requests from the scored
-trials, the recorded instructions, task prompts, tool definitions and sampling
-settings matched within each pair. The agents generated their own histories.
-Only interrupted attempts without final submissions were replaced. All completed
-scores are included.
-
-**Grading.** Both graders agreed on all 150 original submissions. In five of
-the nine reference-only passes, Harbor wrote the right numbers as JSON strings.
-This affected T14 in passes 1 and 2, then T10, T13 and T15 in pass 3.
-The official strict grader rejected those strings. All five remain failures.
-
-**Separate diagnostic.** The eight-task check on 22 December
-used the same installer, executable, `codex exec` command, working directory
-and `solver` permissions on both sides. A CLI harness replaced ACP in Verifiers.
-The reference passed 5/8 and Harbor passed 4/8. Both graders agreed on all
-16 submissions. Quoted numbers alone cost the reference T07 and T15 and Harbor
-T10. This check shows both sides can make that error with the same launcher.
-It cannot establish the cause of the full-pass difference.
+**Grading.** Both grading implementations agreed on all 200 raw submissions.
+Quoted-number-only strict failures were symmetric across sides (2 on Reference,
+3 on Harbor); all remain scored as submitted. Earlier exploratory runs on
+`gpt-5.4-mini-2026-03-17` (including the Dec 21 ACP vs `codex exec` runs and
+Dec 22 aligned 8-task check) are excluded from the final parity record above.
 
 **Offline reproduction checks.** The reference uses the [upstream workspace configuration](https://github.com/parallel-ai-inc/google-ads-ai-agent-benchmark/blob/8f932be1c5824300170811299b5b64df7c0cdba3/environments/adsbench/configs/workspace-files.toml)
 with strict scoring and thinking-tag stripping disabled.
@@ -211,7 +208,7 @@ starting model inference. The paired experiment used task-specific selections,
 the relay and the settings documented above.
 
 ```bash
-MODEL=gpt-5.4-mini-2026-03-17
+MODEL=gpt-5.4-2026-03-05
 version=0.166.0
 (
   cd "$(mktemp -d)" || exit 1
