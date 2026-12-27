@@ -267,3 +267,23 @@ def test_static_capture_distinguishes_setup_and_page_errors(verifier, monkeypatc
     script = command.await_args.args[0][-1].splitlines()
     assert script[1].endswith(" || exit 1") and script[2].endswith(" || exit 1")
     assert script[3].endswith(" || rc=42")
+
+
+def test_website_global_npm_installs_stay_scoped_to_the_site(verifier, monkeypatch):
+    """Only the website user can use the per-site package prefix."""
+    account = SimpleNamespace(pw_uid=1000, pw_gid=1000)
+    monkeypatch.setattr(verifier.pwd, "getpwnam", lambda name: account)
+    monkeypatch.setattr(verifier.os, "chown", Mock())
+    popen = Mock()
+    monkeypatch.setattr(verifier.subprocess, "Popen", popen)
+    _, log = verifier.deploy()
+    log.close()
+    command = popen.call_args.args[0]
+    assert command[:6] == ["runuser", "-u", "website", "--", "env", "-i"]
+    assert command[-2:] == ["bash", "start.sh"]
+    site = dict(entry.split("=", 1) for entry in command[6:-2])
+    assert set(site) == {"HOME", "NPM_CONFIG_PREFIX", "PATH", "LANG", "TZ"}
+    assert site["NPM_CONFIG_PREFIX"] == site["HOME"] + "/.local"
+    assert site["PATH"].split(":")[0] == site["NPM_CONFIG_PREFIX"] + "/bin"
+    assert "NPM_CONFIG_PREFIX" not in popen.call_args.kwargs["env"]
+    assert popen.call_args.kwargs["cwd"] == verifier.WORKSPACE

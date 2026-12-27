@@ -139,7 +139,9 @@ def deploy() -> tuple[subprocess.Popen, object]:
             "env",
             "-i",
             "HOME=/home/website",
-            "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+            # Keep global npm installs local to the unprivileged website user.
+            "NPM_CONFIG_PREFIX=/home/website/.local",
+            "PATH=/home/website/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
             "LANG=en_US.UTF-8",
             "TZ=UTC",
             "bash",

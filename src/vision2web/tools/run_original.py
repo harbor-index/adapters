@@ -224,7 +224,8 @@ cat >start.sh <<'LAUNCH'
 set -eu
 mv -f -- /run/vision2web-launch/start.sh /workspace/start.sh
 exec runuser -u website -- env -i HOME=/home/website \
-    PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \
+    NPM_CONFIG_PREFIX=/home/website/.local \
+    PATH=/home/website/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \
     LANG=en_US.UTF-8 TZ=UTC bash start.sh
 LAUNCH
 chmod 0700 start.sh

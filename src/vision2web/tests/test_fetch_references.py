@@ -162,7 +162,16 @@ def test_reference_selection_matches_the_audit():
     scoring = audit["scoring_revision"]
     assert scoring["compared_to_startup_sha256"] == checks["verifier_sha256"]
     assert scoring["prior_workflow_verifier_sha256"] == workflow["current_verifier_sha256"]
-    assert hashlib.sha256(verifier).hexdigest() == scoring["verifier_sha256"]
+    runtime = audit["deployment_revision"]
+    assert runtime["prior_scoring_verifier_sha256"] == scoring["verifier_sha256"]
+    assert hashlib.sha256(verifier).hexdigest() == runtime["verifier_sha256"]
+    assert runtime["generated_and_parsed"] == len(tasks)
+    assert runtime["files_checked"] == scoring["files_checked"]
+    assert runtime["model_calls"] == 0 and runtime["score"] is None
+    assert runtime["changed_functions_since_scoring_audit"] == ["deploy"]
+    control = runtime["startup_control"]
+    assert control["harbor_initial_captures"] == 3
+    assert control["fixed_uid_1000"] == control["upstream_root"] == "served exact index"
     assert scoring["generated_and_parsed"] == len(tasks)
     assert scoring["files_checked"] == workflow["files_compared"]
     assert scoring["model_calls"] == 0 and scoring["score"] is None
@@ -178,9 +187,9 @@ def test_reference_selection_matches_the_audit():
         ast.dump(node)
         for node in ast.parse(verifier).body
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
-        and node.name not in allowed
+        and node.name != "deploy"
     )
-    assert hashlib.sha256(other.encode()).hexdigest() == scoring["unchanged_definitions_sha256"]
+    assert hashlib.sha256(other.encode()).hexdigest() == runtime["unchanged_definitions_sha256"]
     assert workflow["generated_tasks"] == len(tasks)
     assert workflow["model_calls"] == 0 and workflow["score"] is None
     assert (

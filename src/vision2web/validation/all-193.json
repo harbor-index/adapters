@@ -240,5 +240,33 @@
     "model_calls": 0,
     "score": null,
     "unchanged_definitions_sha256": "29976f3b6fdffb3fd942ae9d87e3062f9a52f616983a540c3d7fdd4edbf186cc"
+  },
+  "deployment_revision": {
+    "prior_scoring_verifier_sha256": "07ded69ed09c74019dc42e66e00ba2108c973855d497cab9396349477bd78675",
+    "verifier_sha256": "3c9472750f49a45e378e108075d07edd54f2e7e9f1feea1740c442e9d342b1f5",
+    "changed_functions_since_scoring_audit": [
+      "deploy"
+    ],
+    "unchanged_definitions_sha256": "cc2df9c7c340fc20db992c4077f2733b38dbdd138a6f882a290c6bcb84e1f294",
+    "generated_and_parsed": 193,
+    "files_checked": 41007,
+    "changed_bytes_per_task": [
+      "tests/verify.py"
+    ],
+    "model_calls": 0,
+    "score": null,
+    "startup_control": {
+      "task_id": "webpage/vouchercodes",
+      "origin": "one frozen Claude Haiku 4.5 diagnostic submission",
+      "start_sha256": "b05c954736eb60462f6c8418d2f11c0999cfe03b957d7c400aa2c7993de794fe",
+      "index_sha256": "1893cd06b8f3d088b9a5f87174330821e961ffd9d3ca603b43c3561f99ea2379",
+      "prior_uid_1000": "npm EACCES",
+      "fixed_uid_1000": "served exact index",
+      "upstream_root": "served exact index",
+      "npm_package": "http-server@14.1.1",
+      "harbor_initial_captures": 3,
+      "model_calls": 0,
+      "score": null
+    }
   }
 }

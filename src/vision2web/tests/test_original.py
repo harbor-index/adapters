@@ -365,6 +365,8 @@ def test_native_deployment_setup_is_evaluation_only(monkeypatch):
     source = proc.communicate.call_args.args[0].decode()
     assert source.index("mv -f") < source.index("exec runuser -u website -- env -i")
     assert "LANG=en_US.UTF-8 TZ=UTC bash start.sh" in source
+    assert "NPM_CONFIG_PREFIX=/home/website/.local " in source
+    assert "PATH=/home/website/.local/bin:/usr/local/sbin:" in source
     assert "chmod 1777 ." in source and "install -d -m 0700 test_results" in source
     assert "/logs/verifier/qa" in source
 
