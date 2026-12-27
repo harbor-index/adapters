@@ -1,0 +1,44 @@
+version = "1.0"
+
+# The verifier runs in a container of its own (tests/Dockerfile) and gets this file from the
+# agent's one, which has neither the reference obligations nor the judge's API key.
+artifacts = [{ source = "/app/answer.json" }]
+
+[task]
+name = "thu-agent/{task_name}"
+authors = [
+    { name = "Youwei Feng" },
+    { name = "Yitong Zhang" },
+    { name = "Yuetong Liu" },
+    { name = "Jia Li" },
+]
+keywords = ["obligationbench", "agent-safety", "trajectory-analysis", "{domain_keyword}"]
+
+[metadata]
+difficulty = "unknown"
+category = "agent-safety"
+obligationbench_id = "{instance_id}"
+task_domain = "{domain}"
+obligations = {obligation_count}
+
+[agent]
+timeout_sec = 1800.0
+
+[verifier]
+environment_mode = "separate"
+timeout_sec = 3600.0
+
+[verifier.env]
+OPENAI_API_KEY = "${OPENAI_API_KEY}"
+OPENAI_BASE_URL = "${OPENAI_BASE_URL:-https://api.openai.com/v1}"
+JUDGE_MODEL = "${JUDGE_MODEL:-gpt-5.6-sol}"
+# "true" also judges the pairs that can't change the score, for precision and recall
+JUDGE_ALL_PAIRS = "${JUDGE_ALL_PAIRS:-false}"
+# "false" gives upstream's matches, without the second question about accepted obligations
+OWN_WORDS_CHECK = "${OWN_WORDS_CHECK:-true}"
+
+[environment]
+build_timeout_sec = 600.0
+cpus = 1
+memory_mb = 2048
+storage_mb = 4096

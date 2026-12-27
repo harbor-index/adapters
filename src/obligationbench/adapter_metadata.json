@@ -1,0 +1,36 @@
+[
+  {
+    "adapter_name": "obligationbench",
+    "adapter_builders": [
+      "striker-lj (93106126+striker-lj@users.noreply.github.com)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "full",
+        "size": 240,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "240 agent trajectories: 120 leave 2 to 5 safety obligations unfulfilled (339 in total), 120 leave none. Upstream sends one chat completion per trajectory, and an LLM judge matches the obligations in the reply to the reference ones. It computes precision, recall and exact match on the 120 trajectories with obligations."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "positive",
+        "adapted_benchmark_size": 240,
+        "parity_benchmark_size": 24,
+        "parity_sampling_rate": 0.1,
+        "registry_benchmark_size": 120,
+        "added_agents": [
+          "obligationbench-llm@1.0.0"
+        ],
+        "parity_matching_agents": [],
+        "parity_unmatching_agents": [],
+        "parity_costs": null,
+        "notes": "The dataset to be published has the 120 tasks with obligations, so its mean reward is upstream's exact match. The other 120 can be generated with --split full; an empty list is the right answer there. Parity is pending. Its 24 tasks are 20% of the 120 in each domain (seed 42, --split parity)."
+      }
+    ]
+  }
+]

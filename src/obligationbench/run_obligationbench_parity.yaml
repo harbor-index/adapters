@@ -1,0 +1,28 @@
+# Harbor side of the parity runs: 24 trajectories, one chat completion each.
+# Set model_name below, then run from the repository root:
+#   (cd src/obligationbench && uv run obligationbench --split parity --output-dir ../../datasets/obligationbench-parity)
+#   PYTHONPATH=src/obligationbench/src harbor run -c src/obligationbench/run_obligationbench_parity.yaml
+#   (cd src/obligationbench && uv run obligationbench-parity metrics ../../jobs/<job>)
+# MODEL_API_KEY and MODEL_BASE_URL are for the model. Without them it uses the judge's
+# OPENAI_API_KEY and OPENAI_BASE_URL. If the judge runs on OpenRouter, it needs JUDGE_MODEL
+# too, see run_obligationbench.yaml.
+jobs_dir: jobs
+n_concurrent_trials: 8
+environment:
+  type: docker
+  delete: true
+verifier:
+  env:
+    JUDGE_ALL_PAIRS: "true" # for precision and recall
+    OWN_WORDS_CHECK: "false" # upstream's scoring, as on the original side
+agents:
+  - import_path: obligationbench.parity_agent:ObligationBenchLLM
+    model_name: to-be-agreed # sent to the endpoint as written
+    override_timeout_sec: 7200 # upstream only limits single requests, to 600 s
+    kwargs: # the model's entry in upstream's configs/models.json, here DeepSeek-V4.1-Flash's
+      max_output_tokens: 4096
+      parameters:
+        thinking: { type: enabled }
+        reasoning_effort: high
+datasets:
+  - path: datasets/obligationbench-parity

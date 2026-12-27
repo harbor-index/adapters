@@ -1,0 +1,42 @@
+[
+  {
+    "adapter_name": "obligationbench",
+    "agent": "obligationbench-llm@1.0.0",
+    "model": "pending",
+    "date": "pending",
+    "adapted_benchmark_size": 240,
+    "parity_benchmark_size": 24,
+    "number_of_runs": null,
+    "notes": "Parity is pending; the model is agreed with the Harbor team first. Planned: 3 runs per side on the 24 tasks of --split parity, and one run of a standard CLI agent on the same tasks.",
+    "original_parity_repo": "https://github.com/THU-Agent/ObligationGuard/tree/58f644a25e801cb19dca961ba6df0b354c640551",
+    "adapter_pr": null,
+    "dataset_pr": null,
+    "parity_pr": null,
+    "metrics": [
+      {
+        "benchmark_name": "ObligationBench",
+        "metric": "Exact match (%)",
+        "original": "pending",
+        "harbor": "pending",
+        "original_runs": null,
+        "harbor_runs": null
+      },
+      {
+        "benchmark_name": "ObligationBench",
+        "metric": "Precision (%)",
+        "original": "pending",
+        "harbor": "pending",
+        "original_runs": null,
+        "harbor_runs": null
+      },
+      {
+        "benchmark_name": "ObligationBench",
+        "metric": "Recall (%)",
+        "original": "pending",
+        "harbor": "pending",
+        "original_runs": null,
+        "harbor_runs": null
+      }
+    ]
+  }
+]
