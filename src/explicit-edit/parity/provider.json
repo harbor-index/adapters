@@ -1,0 +1,9 @@
+{
+  "id": "deepseek",
+  "displayName": "DeepSeek",
+  "apiKeyEnv": "DEEPSEEK_API_KEY",
+  "endpoints": {
+    "responses": "https://api.deepseek.com"
+  },
+  "codexReasoningEffort": true
+}

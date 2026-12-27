@@ -1,0 +1,10 @@
+model = "deepseek-flash"
+web_search = "disabled"
+model_provider = "deepseek"
+model_reasoning_effort = "low"
+
+[model_providers.deepseek]
+name = "DeepSeek"
+base_url = "https://api.deepseek.com"
+env_key = "DEEPSEEK_API_KEY"
+wire_api = "responses"

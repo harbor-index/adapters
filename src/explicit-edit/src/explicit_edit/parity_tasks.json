@@ -1,0 +1,139 @@
+{
+  "version": 1,
+  "description": "Frozen Harbor/original parity subset: one task per family (21) plus one edge case. Same format as upstream --task-manifest (scripts/focused-selection.mjs selectedTasks); each fixtureSha256 is checked at generation time.",
+  "upstreamCommit": "6d2769d2fbb547627b6f232541ff82ddfe81680c",
+  "included": [
+    {
+      "id": "language-replace-10-python-plain",
+      "fixtureSha256": "2a24744e49a896651833c682a7c17cddd8711970b56ceff7248a47bdcdb16e12",
+      "family": "language-replace",
+      "reason": "language-replace: code language"
+    },
+    {
+      "id": "language-select-10-markdown-chinese-unicode",
+      "fixtureSha256": "8eed84713f8bcc46081d221d7acd585666796b9d3a45abc7e6a77c3f6fe9f52d",
+      "family": "language-select",
+      "reason": "language-select: non-Latin script (Chinese)"
+    },
+    {
+      "id": "language-insert-1-go-plain",
+      "fixtureSha256": "a17e25e8295ea06af20bc32d3109d41c1a6076fc9c50966732e7d8644d7f6636",
+      "family": "language-insert",
+      "reason": "language-insert: another code language"
+    },
+    {
+      "id": "unique-100-unicode",
+      "fixtureSha256": "30ae3946bed587548d84195df0df9fbd8e544a92f50b0061e86babdbc8d75880",
+      "family": "unique",
+      "reason": "unique: mid scale"
+    },
+    {
+      "id": "replace-all-1000-plain",
+      "fixtureSha256": "5a63ef1f668424a0d829a8c530a76f50e2a8f432d9ac2ed30f3314d50c1d20b1",
+      "family": "replace-all",
+      "reason": "replace-all: large scale (1000)"
+    },
+    {
+      "id": "multi-file-10-unicode",
+      "fixtureSha256": "7e061f4a4943370831e1d046162c5339da181144275a9cdaf1301caa11d6e429",
+      "family": "multi-file",
+      "reason": "multi-file: 12-file workspace"
+    },
+    {
+      "id": "select-one-100-plain",
+      "fixtureSha256": "e8acf99d8ccd08755759d4a5253d5506425c635bcd4e2a0d417c967481bfd193",
+      "family": "select-one",
+      "reason": "select-one: mid scale"
+    },
+    {
+      "id": "select-subset-100-unicode",
+      "fixtureSha256": "a8f7513468db9ecd16746da1d5a7950ff4fc36ffedbfc8f6a39c1ed9dacaa9a8",
+      "family": "select-subset",
+      "reason": "select-subset: mid scale"
+    },
+    {
+      "id": "delete-subset-100-plain",
+      "fixtureSha256": "ce8ec249f3ee6c29e69fe79cd0d84b1e4ea032c97daaf6793a91dd7aeffe3825",
+      "family": "delete-subset",
+      "reason": "delete-subset: mid scale"
+    },
+    {
+      "id": "insert-subset-100-unicode",
+      "fixtureSha256": "260082a0ef20868528ca3dbd2d265451c3144531e6cc42229f8dbcbce333df1c",
+      "family": "insert-subset",
+      "reason": "insert-subset: mid scale"
+    },
+    {
+      "id": "distinct-edits-10-plain",
+      "fixtureSha256": "5bf500f9ed244f4039a72a50cb37b9cf435bdf78c39f8147dad7ff37322f039f",
+      "family": "distinct-edits",
+      "reason": "distinct-edits: multi-file, different edit per file"
+    },
+    {
+      "id": "literal-1-crlf-plain",
+      "fixtureSha256": "683470b1b0449ee1e0be6495b3a760b183ddd1a70e8db1240185b4adcdf688ce",
+      "family": "literal",
+      "reason": "literal: CRLF line endings"
+    },
+    {
+      "id": "replace-block-1000-unicode",
+      "fixtureSha256": "a5f558208f112d6e82bbe8c3721f11ced8e527c12d7104a065e8122fe11e197c",
+      "family": "replace-block",
+      "reason": "replace-block: large scale (1000)"
+    },
+    {
+      "id": "delete-block-100-plain",
+      "fixtureSha256": "6367b5281810abae409c04ba24f53a5e7c34e8cea9c7da90757d35e735156e90",
+      "family": "delete-block",
+      "reason": "delete-block: mid scale"
+    },
+    {
+      "id": "move-block-100-unicode",
+      "fixtureSha256": "9cd764ccd7dff70c4282142abf932fed9694de5a10849c507d970e0c47baaf03",
+      "family": "move-block",
+      "reason": "move-block: mid scale"
+    },
+    {
+      "id": "copy-block-100-plain",
+      "fixtureSha256": "ef6b739fec76c4d95dfbebbdd5528478c18f64443a79e99c542dd6e95a61ef54",
+      "family": "copy-block",
+      "reason": "copy-block: cross-file copy"
+    },
+    {
+      "id": "insert-block-100-unicode",
+      "fixtureSha256": "07d4752de3018deb28a36f25e86e3f3ced3f9e916ffc4126b5651c9c8d46a168",
+      "family": "insert-block",
+      "reason": "insert-block: mid scale"
+    },
+    {
+      "id": "insert-payload-100-plain",
+      "fixtureSha256": "5c3ec15519e2b0c04f3e36806dc65ce91970354396ed1ef47ada4369d8b8538a",
+      "family": "insert-payload",
+      "reason": "insert-payload: mid scale"
+    },
+    {
+      "id": "copy-within-100-unicode",
+      "fixtureSha256": "38dd6cc6d0b3c1053e1966cf2dea7ea227e48f4b0446ba3210d9581762f3edfe",
+      "family": "copy-within",
+      "reason": "copy-within: mid scale"
+    },
+    {
+      "id": "move-between-100-plain",
+      "fixtureSha256": "001094521c9663230edfa30a75aede9f61871ec8e4faa43afed58469de74e648",
+      "family": "move-between",
+      "reason": "move-between: cross-file move"
+    },
+    {
+      "id": "unicode-fix-1-zero-width-unicode",
+      "fixtureSha256": "3f6afb06e00646feab310d7a76305eb213862d06f58535acc97a1081a1c83e20",
+      "family": "unicode-fix",
+      "reason": "unicode-fix: invisible character"
+    },
+    {
+      "id": "literal-1-no-final-newline-unicode",
+      "fixtureSha256": "8bc3544136b064197735f8d59eb7792e40d4474c29601cbc098112eb87676695",
+      "family": "literal",
+      "reason": "extra edge case: no final newline + Unicode"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+# Oracle over all generated tasks. Generate them first:
+#   (cd src/explicit-edit && uv run explicit-edit --output-dir ../../datasets/explicit-edit)
+jobs_dir: jobs
+n_attempts: 1
+timeout_multiplier: 1.0
+orchestrator:
+  type: local
+  n_concurrent_trials: 4
+  quiet: false
+environment:
+  type: docker
+  # type: daytona
+  force_build: true
+  delete: true
+  # env:
+  #   DAYTONA_API_KEY: ${DAYTONA_API_KEY}
+agents:
+  - name: oracle
+  # For the parity experiment (codex on the parity split) use
+  # run_explicit-edit_parity.yaml instead.
+datasets:
+  - path: datasets/explicit-edit

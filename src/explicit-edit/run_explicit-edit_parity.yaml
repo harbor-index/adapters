@@ -1,0 +1,61 @@
+# Explicit Edit parity run (Harbor side): codex on the frozen 22-task parity split.
+#
+# Generate the split first (from src/explicit-edit/):
+#   uv run explicit-edit --split parity --output-dir ../../datasets/explicit-edit-parity
+#
+# Run from the adapters repo root, with the parity key exported as DEEPSEEK_API_KEY:
+#   harbor run -c src/explicit-edit/run_explicit-edit_parity.yaml
+#
+# The codex launch is aligned with the original benchmark's codex-cli-default harness:
+# - parity/codex-config.toml is rendered by upstream's own makeAdapter()
+#   (parity/render_upstream_codex.mjs), and the original side uses the same
+#   parity/provider.json, so both run the identical config.toml (direct DeepSeek
+#   Responses provider, web_search disabled, model_reasoning_effort).
+# - Same Codex CLI version on both sides (exact npm version).
+# - Harbor also passes --enable unified_exec (already on by default in this version)
+#   and omits --ignore-rules (its fresh CODEX_HOME has no rules files). See README.
+
+jobs_dir: jobs
+n_attempts: 1
+timeout_multiplier: 1.0
+# Score first attempts only, as on the original side: no automatic retries (a
+# retried provider failure would replace a trial the original scores 0).
+# Rerun infrastructure failures by hand; parity/score.py lists them.
+retry:
+  max_retries: 0
+
+orchestrator:
+  type: local
+  # Use the same --concurrency on the original side.
+  n_concurrent_trials: 4
+  quiet: false
+
+environment:
+  type: docker
+  force_build: true
+  delete: true
+
+agents:
+  - name: codex
+    model_name: openai/deepseek-flash
+    # Installing Node.js 22 + @openai/codex inside 4 concurrent fresh containers can
+    # exceed Harbor's default 360s setup timeout; does not affect the 120s task timeout.
+    override_setup_timeout_sec: 900
+    kwargs:
+      version: "0.179.0"
+      config: src/explicit-edit/parity/codex-config.toml
+      reasoning_effort: low
+      web_search: disabled
+    env:
+      # The custom provider reads DEEPSEEK_API_KEY (env_key in codex-config.toml).
+      # Harbor clears OPENAI_API_KEY on the codex command line, so the provider
+      # cannot use that name; OPENAI_API_KEY only satisfies Harbor's resolver.
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY}
+      OPENAI_API_KEY: ${DEEPSEEK_API_KEY}
+      # The original's bubblewrap sandbox sets these for the agent process.
+      CI: "true"
+      LANG: C.UTF-8
+      TERM: dumb
+
+datasets:
+  - path: datasets/explicit-edit-parity
