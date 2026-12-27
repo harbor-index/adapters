@@ -12,7 +12,9 @@
     "adapter_pr": [
       "https://github.com/harbor-index/adapters/pull/146"
     ],
-    "dataset_pr": [],
+    "dataset_pr": [
+      "https://github.com/harbor-framework/harbor-datasets/pull/417"
+    ],
     "parity_pr": [
       "https://huggingface.co/datasets/harbor-index/parity-experiments-1/discussions/7"
     ],
