@@ -15,7 +15,9 @@
     "dataset_pr": [
       "https://github.com/harbor-framework/harbor-datasets/pull/416"
     ],
-    "parity_pr": [],
+    "parity_pr": [
+      "https://huggingface.co/datasets/harbor-index/parity-experiments-1/discussions/14"
+    ],
     "metrics": [
       {
         "benchmark_name": "P-Bench (Hard)",

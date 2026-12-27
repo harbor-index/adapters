@@ -279,9 +279,9 @@ uv run python score_parity_subset.py harbor <job1> <job2> <job3>
   upstream `evaluation/evaluate.py` numerically (same floor, transform, cap
   and threshold). The parity agent reproduces upstream's protocol and reads
   upstream's prompt text from a user-supplied checkout instead of copying
-  it. Licensing has not yet been confirmed with the Fisher-R1 authors.
-  [PENDING HUMAN AUTHORSHIP — any further licensing/attribution notes.]
-- [PENDING HUMAN AUTHORSHIP — any additional known limitations.]
+  it. Licensing has not yet been confirmed with the Fisher-R1 authors. The
+  original-side parity runner is a public GitHub fork of that repository with a
+  small patch, linked in `parity_experiment.json`.
 
 ## Installation / Prerequisites
 
