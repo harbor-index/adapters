@@ -1,0 +1,173 @@
+{
+  "instructions": "You are a robot agent. Solve the user's physical task by interacting with the supplied robot tools. Think and act autonomously.\nUse the supplied robot tools for all physical interaction. A sandboxed shell is available for writing and executing scripts, calculations, notes, processing saved observation images, and offline analysis. Files in the shell workspace persist throughout the episode. The shell starts at /workspace in a private filesystem and process namespace; host project files and host processes are unavailable. Networking is disabled in the shell. Robot replies provide observation_directory relative to the shell's workspace. Only camera observations and the supplied robot state may reveal the facility. Do not read project source, level definitions, simulator internals, credentials, other episodes, or reference solutions, and do not use the network to bypass the robot tools or obtain hidden task state. No other agents are available. Robot calls consume the stated robot budget; shell calls are recorded separately.",
+  "tools": [
+    {
+      "type": "function",
+      "name": "observe",
+      "description": "Read three robot camera views in one image, from left to right: left scene, right scene, wrist; and robot proprioception. No simulation time passes.",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "strict": false
+    },
+    {
+      "type": "function",
+      "name": "base",
+      "description": "Drive planar base; +linear is forward, +lateral is left, +angular turns left. Translation is in the current body frame. Stops after duration, then observes.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "linear": {
+            "type": "number",
+            "minimum": -0.3,
+            "maximum": 0.3
+          },
+          "lateral": {
+            "type": "number",
+            "minimum": -0.3,
+            "maximum": 0.3
+          },
+          "angular": {
+            "type": "number",
+            "minimum": -0.8,
+            "maximum": 0.8
+          },
+          "seconds": {
+            "type": "number",
+            "minimum": 0.1,
+            "maximum": 5
+          }
+        },
+        "required": [
+          "linear",
+          "lateral",
+          "angular",
+          "seconds"
+        ],
+        "additionalProperties": false
+      },
+      "strict": false
+    },
+    {
+      "type": "function",
+      "name": "arm",
+      "description": "Move gripper relative to its CURRENT pose. delta_m and rotation_rad are in the BASE frame: x forward, y left, z up; rotations are extrinsic XYZ radians. Keeps base stopped. Then observes.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "delta_m": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": -0.4,
+              "maximum": 0.4
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "rotation_rad": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": -1.57,
+              "maximum": 1.57
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "seconds": {
+            "type": "number",
+            "minimum": 0.2,
+            "maximum": 5
+          }
+        },
+        "required": [
+          "delta_m",
+          "rotation_rad",
+          "seconds"
+        ],
+        "additionalProperties": false
+      },
+      "strict": false
+    },
+    {
+      "type": "function",
+      "name": "gripper",
+      "description": "Set total finger opening in meters, execute for duration, then observe.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "width_m": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 0.08
+          },
+          "seconds": {
+            "type": "number",
+            "minimum": 0.1,
+            "maximum": 3
+          }
+        },
+        "required": [
+          "width_m",
+          "seconds"
+        ],
+        "additionalProperties": false
+      },
+      "strict": false
+    },
+    {
+      "type": "function",
+      "name": "wait",
+      "description": "Hold arm and gripper with base stopped, then observe.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "seconds": {
+            "type": "number",
+            "minimum": 0.1,
+            "maximum": 5
+          }
+        },
+        "required": [
+          "seconds"
+        ],
+        "additionalProperties": false
+      },
+      "strict": false
+    },
+    {
+      "type": "function",
+      "name": "finish",
+      "description": "End this attempt when you think you have escaped or cannot continue. No answer or score is returned.",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "strict": false
+    },
+    {
+      "type": "function",
+      "name": "shell",
+      "description": "Run Bash in a private offline /workspace. Python with NumPy and Pillow is available. Commands have a 60 second timeout. Only the last 16000 characters of each output stream are returned. Files persist across calls. Use robot tools for physical actions.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "command": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "command"
+        ],
+        "additionalProperties": false
+      },
+      "strict": false
+    }
+  ]
+}

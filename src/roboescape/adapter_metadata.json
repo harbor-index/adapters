@@ -1,0 +1,42 @@
+[
+  {
+    "adapter_name": "roboescape",
+    "adapter_builders": [
+      "Zongzheng Zhang (zzongzheng0918@gmail.com)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "full",
+        "size": 100,
+        "harness": "agent",
+        "supported_agents": [
+          "codex",
+          "claude-code",
+          "antigravity"
+        ],
+        "adaptable": true,
+        "notes": "FudanCVL/RoboEscape release 09e972677244e83b437f7c4c903a3b011c831b60. Each of five difficulty tiers contains 20 levels. The supported agents are unversioned upstream harness names. The separate installed-agent checks used Codex CLI 0.177.3 and Claude Code 2.1.347. Both parity arms used the shared Responses controller."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "full",
+        "adapted_benchmark_size": 100,
+        "parity_benchmark_size": 5,
+        "parity_sampling_rate": 0.05,
+        "registry_benchmark_size": 100,
+        "added_agents": [
+          "roboescape-responses@0.1.0"
+        ],
+        "parity_matching_agents": [
+          "roboescape-responses@0.1.0+gpt-6.2-sol"
+        ],
+        "parity_unmatching_agents": [
+          "None"
+        ],
+        "parity_costs": "$56.86",
+        "notes": "The registry count reflects the 100 tasks submitted in harbor-framework/harbor-datasets#367. Registry publication is pending. Two paired rounds on five Basic levels selected by ascending SHA-256 of release-relative YAML paths. Estimated cost covers all returned usage across both revisions. The earlier experiments cost USD 34.09. The new evaluation cost USD 22.76, including USD 20.67 for scored trials, USD 1.99 for interruptions and USD 0.10 for installed-agent checks. Twelve requests lack usage across both revisions. Costs exclude those requests. Only the 20 current completed episodes enter the metrics. The reference controller for gen-421-0173 releases the aligned star above the pocket to prevent slippage. This Easy level is outside the parity subset. The upstream simulator and goal check are unchanged."
+      }
+    ]
+  }
+]
