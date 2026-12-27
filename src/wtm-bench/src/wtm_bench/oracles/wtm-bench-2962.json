@@ -1,0 +1,13 @@
+{
+  "upstream_id": "Backward_EnronFuse.2962",
+  "source": "rollouts/benchmark_enronfuse150/python/run2/Gpt41Mini_rollouts.jsonl",
+  "source_line": 148,
+  "recorded_cell_grade": 1.0,
+  "status": "Minimized successful public edits; final Harbor validation pending",
+  "codes": [
+    "import openpyxl\nfrom openpyxl.chart import LineChart, Reference\n\nwb = openpyxl.load_workbook('sheet.xlsx')\nws = wb['APRIL3-15']\n\n# Create LineChart object\nchart = LineChart()\nchart.title = \"Dissolved O2 over Time\"\nchart.style = 10\nchart.y_axis.title = 'Dissolved O2 (mg/L)'\nchart.x_axis.title = 'Date Time'\n\n# Data for chart: Dissolved O2 values from E5 to E61\ndata = Reference(ws, min_col=5, min_row=4, max_row=61)  # including column header\n# Categories (x-axis): Date Time from A5 to A61\ncats = Reference(ws, min_col=1, min_row=5, max_row=61)\n\nchart.add_data(data, titles_from_data=True)\nchart.set_categories(cats)\n\nws.add_chart(chart, 'G3')\n\nwb.save('sheet.xlsx')\nprint('Chart added')"
+  ],
+  "retained_public_operation_indices": [
+    0
+  ]
+}

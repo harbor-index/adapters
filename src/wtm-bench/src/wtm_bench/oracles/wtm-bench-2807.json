@@ -1,0 +1,13 @@
+{
+  "upstream_id": "Backward_EnronFuse.2807",
+  "source": "rollouts/benchmark_enronfuse150/python/run2/Gpt54Mini_rollouts.jsonl",
+  "source_line": 8,
+  "recorded_cell_grade": 1.0,
+  "status": "Minimized successful public edits; final Harbor validation pending",
+  "codes": [
+    "import openpyxl\nwb = openpyxl.load_workbook('sheet.xlsx')\nws = wb['Sheet1']\n\n# Fill redistributed revenue (25% of revenue) and remaining for deficit reduction (75% of revenue)\nfor row in range(3, 8):\n    ws[f'F{row}'] = f'=E{row}*25%'\n    ws[f'G{row}'] = f'=E{row}-F{row}'\n\n# Total the deficit reduction column\nws['G8'] = '=SUM(G3:G7)'\n\nwb.save('sheet.xlsx')\nprint('Done')\nprint('F3:F8 and G3:G8 updated')\n"
+  ],
+  "retained_public_operation_indices": [
+    0
+  ]
+}

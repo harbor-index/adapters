@@ -1,0 +1,11 @@
+{
+  "upstream_id": "Backward_EnronFuse.2702",
+  "source": "rollouts/benchmark_enronfuse150/python/run3/Gpt54Reasoning_rollouts.jsonl",
+  "source_line": 13,
+  "recorded_cell_grade": 0.4333,
+  "status": "reference-developed editing operations; replay validation pending",
+  "codes": [
+    "import sys\nsys.path.insert(0, '/solution')\nfrom edit_workbook import apply_edits\napply_edits('sheet.xlsx', {'new_sheets': [], 'cells': [['Mario Kart', 'B10', '=C9-B9'], ['Mario Kart', 'B20', '=C19-B19'], ['Mario Kart', 'B30', '=C29-B29'], ['Mario Kart', 'B40', '=C39-B39'], ['Mario Kart', 'A49', 'Average'], ['Mario Kart', 'B49', '=AVERAGE(B46:B48)'], ['Mario Kart', 'C49', '=AVERAGE(C46:C48)'], ['Mario Kart', 'B50', '=C49-B49'], ['Mario Kart', 'B60', '=C59-B59']], 'charts': [], 'conditional_formatting': []})\n"
+  ],
+  "reference_development": "Formula expressions and artifact definitions from pinned target fixtures; no cached results or answer files"
+}

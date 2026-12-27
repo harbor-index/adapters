@@ -1,0 +1,11 @@
+{
+  "upstream_id": "Backward_EnronFuse.934",
+  "source": "rollouts/benchmark_enronfuse150/python/run3/Gpt54Reasoning_rollouts.jsonl",
+  "source_line": 82,
+  "recorded_cell_grade": 0.6,
+  "status": "reference-developed editing operations; replay validation pending",
+  "codes": [
+    "import sys\nsys.path.insert(0, '/solution')\nfrom edit_workbook import apply_edits\napply_edits('sheet.xlsx', {'new_sheets': [], 'cells': [['car', 'B6', '=SUM(B4:B5)'], ['car', 'C6', '=SUM(C4:C5)'], ['car', 'B9', '=SUM(B6:B8)'], ['car', 'C9', '=SUM(C6:C8)']], 'charts': [], 'conditional_formatting': []})\n"
+  ],
+  "reference_development": "Formula expressions and artifact definitions from pinned target fixtures; no cached results or answer files"
+}

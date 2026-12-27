@@ -1,0 +1,13 @@
+{
+  "upstream_id": "Backward_EnronFuse.899",
+  "source": "rollouts/benchmark_enronfuse150/python/run1/Gpt54Mini_rollouts.jsonl",
+  "source_line": 87,
+  "recorded_cell_grade": 1.0,
+  "status": "Minimized successful public edits; final Harbor validation pending",
+  "codes": [
+    "import openpyxl\nwb = openpyxl.load_workbook('sheet.xlsx')\nws = wb['Sheet1']\n\n# Add headers for the Sales section\nws['J3'] = 'Shared Losses EST'\nws['K3'] = 'Total Schedule'\n\n# Populate formulas for Sales rows\nfor r in [5, 7, 9, 11, 13, 17]:\n    ws[f'J{r}'] = f'=0.00049*H{r}'\n    ws[f'K{r}'] = f'=SUM(H{r}:J{r})'\n\nwb.save('sheet.xlsx')\nprint('Done')"
+  ],
+  "retained_public_operation_indices": [
+    0
+  ]
+}

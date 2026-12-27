@@ -1,0 +1,11 @@
+{
+  "upstream_id": "Backward_EnronFuse.700",
+  "source": "rollouts/benchmark_enronfuse150/python/run3/ClaudeHaiku45_rollouts.jsonl",
+  "source_line": 9,
+  "recorded_cell_grade": 0.9333,
+  "status": "reference-developed editing operations; replay validation pending",
+  "codes": [
+    "import sys\nsys.path.insert(0, '/solution')\nfrom edit_workbook import apply_edits\napply_edits('sheet.xlsx', {'new_sheets': [], 'cells': [['Sheet1', 'E7', 'PVR Volume'], ['Sheet1', 'F7', 'Avail. After PVR (MMBtu/d)'], ['Sheet1', 'H7', 'Excess'], ['Sheet1', 'E8', '= SUM(C8*D8)'], ['Sheet1', 'F8', '= SUM(C8-E8)'], ['Sheet1', 'H8', '= SUM(F8-G8)']], 'charts': [], 'conditional_formatting': []})\n"
+  ],
+  "reference_development": "Formula expressions and artifact definitions from pinned target fixtures; no cached results or answer files"
+}

@@ -1,0 +1,13 @@
+{
+  "upstream_id": "Backward_EnronFuse.1108",
+  "source": "rollouts/benchmark_enronfuse150/python/run3/Gpt54Reasoning_rollouts.jsonl",
+  "source_line": 69,
+  "recorded_cell_grade": 1.0,
+  "status": "Minimized successful public edits; final Harbor validation pending",
+  "codes": [
+    "import openpyxl\n\nwb = openpyxl.load_workbook('sheet.xlsx')\nws = wb['Sheet1']\n\n# Fill missing Malin basis header and values in basis section\nws['K1'] = 'Malin'\nws['K4'] = '=I4-0.5'\nws['K6'] = '=I6-0.15'\nws['K7'] = '=I7-0.15'\nws['K8'] = '=I8-0.15'\nws['K9'] = '=I9-0.15'\n\n# Fill all hub prices using Nymex + basis\nfor row in range(2, 10):\n    ws[f'C{row}'] = f'=B{row}+I{row}'\n    ws[f'D{row}'] = f'=B{row}+J{row}'\n    ws[f'E{row}'] = f'=B{row}+K{row}'\n    ws[f'F{row}'] = f'=B{row}+L{row}'\n    ws[f'G{row}'] = f'=B{row}+M{row}'\n\nwb.save('sheet.xlsx')\nprint('Done')\nfor row in ws.iter_rows(min_row=1, max_row=9, min_col=1, max_col=13, values_only=True):\n    print(row)"
+  ],
+  "retained_public_operation_indices": [
+    0
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "upstream_id": "Backward_EnronFuse.1013",
+  "source": "rollouts/benchmark_enronfuse150/python/run3/Gpt52Reasoning_rollouts.jsonl",
+  "source_line": 120,
+  "recorded_cell_grade": 1.0,
+  "status": "Minimized successful public edits; final Harbor validation pending",
+  "codes": [
+    "import openpyxl\n\nwb = openpyxl.load_workbook('sheet.xlsx')\nws = wb['Utilities']\n\n# Medium Commercial demand charge: charge only kW over 25 at $3.60/kW based on Peak in C16\nws['E22'] = '=MAX(0,(C16-25))*3.6'\n\nwb.save('sheet.xlsx')\nprint('Wrote formula to E22:', ws['E22'].value)\n\n# Verification read back key cells\nfor addr in ['C16','E8','E22']:\n    print(addr, ws[addr].value)\n"
+  ],
+  "retained_public_operation_indices": [
+    0
+  ]
+}

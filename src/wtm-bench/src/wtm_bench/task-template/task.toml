@@ -1,0 +1,28 @@
+version = "1.0"
+artifacts = [
+  { source = "/workspace/workbook.xlsx", destination = "output/workbook.xlsx" },
+  { source = "/workspace/tool-history.json", destination = "output/tool-history.json" },
+]
+
+[task]
+name = "{{TASK_NAME}}"
+authors = [{ name = "Mansi Uniyal, Agamdeep Singh, Ananya Singha, Priyanshu Gupta, Mukul Singh, Gust Verbruggen, Vu Le, and Sumit Gulwani" }]
+
+[metadata]
+difficulty = "hard"
+category = "spreadsheet"
+tags = ["wtm-bench", "excel", "level-5"]
+
+[agent]
+timeout_sec = 900.0
+
+[verifier]
+timeout_sec = 300.0
+environment_mode = "separate"
+
+[environment]
+build_timeout_sec = 600.0
+cpus = 1
+memory_mb = 2048
+storage_mb = 2048
+network_mode = "public"

@@ -1,0 +1,13 @@
+{
+  "upstream_id": "Backward_EnronFuse.2435",
+  "source": "rollouts/benchmark_enronfuse150/python/run3/Gpt41Mini_rollouts.jsonl",
+  "source_line": 105,
+  "recorded_cell_grade": 1.0,
+  "status": "Minimized successful public edits; final Harbor validation pending",
+  "codes": [
+    "import openpyxl\nfrom openpyxl.formatting.rule import CellIsRule\nfrom openpyxl.styles import PatternFill\n\nwb = openpyxl.load_workbook('sheet.xlsx')\nws = wb['Ag Res Sales']\n\n# Find the column index for 'AdjSP' from header row\nheader = [cell.value for cell in ws[1]]\nadjsp_col_idx = header.index('AdjSP') + 1\n\n# Define a fill for highlighting\nhighlight_fill = PatternFill(start_color='FFFF00', end_color='FFFF00', fill_type='solid')\n\n# Create conditional formatting rule: cell value <> 0\nrule = CellIsRule(operator='notEqual', formula=['0'], stopIfTrue=True, fill=highlight_fill)\n\n# Apply rule to the used cell range for the AdjSP column (from row 2 to last row with data)\nstart_row = 2\nend_row = ws.max_row\ncol_letter = openpyxl.utils.get_column_letter(adjsp_col_idx)\nws.conditional_formatting.add(f'{col_letter}{start_row}:{col_letter}{end_row}', rule)\n\nwb.save('sheet.xlsx')\nprint('Conditional formatting applied')"
+  ],
+  "retained_public_operation_indices": [
+    0
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "upstream_id": "Backward_EnronFuse.1230",
+  "source": "rollouts/benchmark_enronfuse150/python/run1/ClaudeOpus46_rollouts.jsonl",
+  "source_line": 14,
+  "recorded_cell_grade": 1.0,
+  "status": "Minimized successful public edits; final Harbor validation pending",
+  "codes": [
+    "import openpyxl\nfrom openpyxl.formatting.rule import CellIsRule\nfrom openpyxl.styles import Font, PatternFill\n\nwb = openpyxl.load_workbook('sheet.xlsx')\nws = wb['Sheet1']\n\n# Define red font for values below 0\nred_font = Font(color=\"FF0000\")\n\n# Apply conditional formatting to East Power customer list (A6:A12)\nws.conditional_formatting.add(\n    'A6:A12',\n    CellIsRule(operator='lessThan', formula=['0'], font=red_font)\n)\n\n# Apply conditional formatting to West Power customer list (A16:A31)\nws.conditional_formatting.add(\n    'A16:A31',\n    CellIsRule(operator='lessThan', formula=['0'], font=red_font)\n)\n\nwb.save('sheet.xlsx')\nprint('Done - conditional formatting applied to both customer sections')\n",
+    "import openpyxl\nwb = openpyxl.load_workbook('sheet.xlsx')\nws = wb['Sheet1']\n\nprint(\"Conditional formatting rules:\")\nfor cf in ws.conditional_formatting:\n    print(f\"  Range: {cf}\")\n    for rule in cf.rules:\n        print(f\"    Type: {rule.type}, Operator: {rule.operator}, Formula: {rule.formula}\")\n        if rule.dxf:\n            if rule.dxf.font:\n                print(f\"    Font color: {rule.dxf.font.color}\")\nprint(\"Verification complete.\")\n"
+  ],
+  "retained_public_operation_indices": [
+    2,
+    4
+  ]
+}

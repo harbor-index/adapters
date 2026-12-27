@@ -1,0 +1,11 @@
+{
+  "upstream_id": "Backward_EnronFuse.1644",
+  "source": "rollouts/benchmark_enronfuse150/python/run1/Gpt54Reasoning_rollouts.jsonl",
+  "source_line": 98,
+  "recorded_cell_grade": 0.6714,
+  "status": "reference-developed editing operations; replay validation pending",
+  "codes": [
+    "import sys\nsys.path.insert(0, '/solution')\nfrom edit_workbook import apply_edits\napply_edits('sheet.xlsx', {'new_sheets': [], 'cells': [['Sheet1', 'E25', '=((+D25*7000*24)/1000000)*0.88'], ['Sheet1', 'G25', '=(+D25*7000*24)/1000000'], ['Sheet1', 'E28', '=+E20*0.55*D28'], ['Sheet1', 'F28', '=+E28*90'], ['Sheet1', 'G28', '=+G20*0.55*D28'], ['Sheet1', 'E30', '=+E23-E25'], ['Sheet1', 'G30', '=+G23-G25']], 'charts': [], 'conditional_formatting': []})\n"
+  ],
+  "reference_development": "Formula expressions and artifact definitions from pinned target fixtures; no cached results or answer files"
+}

@@ -1,0 +1,32 @@
+{
+  "generated_utc": "2026-11-29T07:03:27.648202+00:00",
+  "job": "wtm-full-final-v5",
+  "harbor": "0.27.0",
+  "docker": "29.1.3",
+  "compose": "2.40.3",
+  "expected_tasks": 150,
+  "distinct_completed": 150,
+  "reward_one": 147,
+  "exceptions": 0,
+  "all_final_checksums_match": true,
+  "all_recorded_oracle_operations_succeeded": true,
+  "unmodified_upstream_gate_passed": false,
+  "source_blockers": {
+    "Backward_EnronFuse.1419": 0.0,
+    "Backward_EnronFuse.2183": 0.8,
+    "Backward_EnronFuse.2284": 0.8
+  },
+  "model_api_calls": 0,
+  "parity_runs": 0,
+  "task_exclusions": 0,
+  "working_directory": "/tmp/wtm-bench-work",
+  "exact_command_script": "final-run-commands.sh",
+  "generation_command": "wtm-bench --upstream-dir /mnt/e/paper/harbor/wtm/upstream-wtm --bench-parquet /mnt/e/paper/harbor/wtm/hf-bench.parquet --output-dir datasets/wtm-final-lf",
+  "started_at": "2026-11-28T23:42:41.142552",
+  "finished_at": "2026-11-29T01:03:21.014145",
+  "harbor_timestamp_zone": "CST",
+  "started_at_utc": "2026-11-29T05:42:41.142552+00:00",
+  "finished_at_utc": "2026-11-29T07:03:21.014145+00:00",
+  "run_command": "BUILDX_NO_DEFAULT_ATTESTATIONS=1 HARBOR_TELEMETRY=0 harbor run -p datasets/wtm-final-lf -a oracle -n 6 --no-delete --job-name wtm-full-final-v5",
+  "job_result_sha256": "72cf10751f4fd24b478b1e0e10ac5babdbd2bb247b7cbf7760b884e02978da72"
+}

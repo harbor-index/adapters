@@ -1,0 +1,11 @@
+{
+  "upstream_id": "Backward_EnronFuse.1334",
+  "source": "rollouts/benchmark_enronfuse150/python/run2/Gpt54Mini_rollouts.jsonl",
+  "source_line": 2,
+  "recorded_cell_grade": 0.6,
+  "status": "reference-developed editing operations; replay validation pending",
+  "codes": [
+    "import sys\nsys.path.insert(0, '/solution')\nfrom edit_workbook import apply_edits\napply_edits('sheet.xlsx', {'new_sheets': [], 'cells': [], 'charts': [{'type': 'LineChart', 'attributes': {'grouping': 'standard', 'varyColors': False}, 'series': [{'val': 'MeadMktplace!$D$12:$D$42', 'cat_num': 'MeadMktplace!$B$12:$B$42', 'title': 'Firm On Peak'}, {'val': 'MeadMktplace!$F$12:$F$42', 'cat_num': 'MeadMktplace!$B$12:$B$42', 'title': 'Firm Off Peak'}, {'val': 'MeadMktplace!$H$12:$H$42', 'cat_num': 'MeadMktplace!$B$12:$B$42', 'title': 'Non Firm On Peak'}, {'val': 'MeadMktplace!$J$12:$J$42', 'cat_num': 'MeadMktplace!$B$12:$B$42', 'title': 'Non Firm Off Peak'}], 'combined': [], 'sheet': 'MeadMktplace', 'anchor': 'B53'}], 'conditional_formatting': []})\n"
+  ],
+  "reference_development": "Formula expressions and artifact definitions from pinned target fixtures; no cached results or answer files"
+}

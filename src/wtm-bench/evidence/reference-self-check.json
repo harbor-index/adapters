@@ -1,0 +1,752 @@
+[
+  {
+    "upstream_id": "Backward_EnronFuse.1005",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.1013",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.1079",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.1087",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.1096",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.1099",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.1108",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.1141",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.1188",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.1230",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.1292",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.1296",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.131",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.1321",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.1322",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.1328",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.1329",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.1330",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.1332",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.1333",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.1334",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.1335",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.1349",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.1350",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.1353",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.1355",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.1362",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.1377",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.1382",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.1384",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.1386",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.1389",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.1397",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.1419",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.1421",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.1438",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.1456",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.1583",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.1609",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.1610",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.1622",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.1644",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.1682",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.1684",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.1748",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.1763",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.1771",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.187",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.1882",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.192",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.1933",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.1945",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.2006",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.2035",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.2045",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.2059",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.2075",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.2078",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.2081",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.2094",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.2099",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.2130",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.2134",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.2169",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.2170",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.2171",
+    "raw_total_reward": 0.999999,
+    "rounded_cell_grade": 1.0
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.2172",
+    "raw_total_reward": 0.999999,
+    "rounded_cell_grade": 1.0
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.2183",
+    "raw_total_reward": 0.8,
+    "rounded_cell_grade": 0.8
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.2189",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.2222",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.2224",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.2262",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.2264",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.2284",
+    "raw_total_reward": 0.8,
+    "rounded_cell_grade": 0.8
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.229",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.2309",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.2320",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.2327",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.2342",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.2365",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.2376",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.2386",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.2397",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.2422",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.2427",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.2428",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.2435",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.2466",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.2468",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.2475",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.2485",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.2492",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.2493",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.2517",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.2519",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.2568",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.2574",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.2636",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.2637",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.2638",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.2643",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.2645",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.2646",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.2682",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.2702",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.271",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.2724",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.2766",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.2767",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.2768",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.2769",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.2807",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.2817",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.2825",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.284",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.2842",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.2856",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.2900",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.292",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.2935",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.2936",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.2937",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.2938",
+    "raw_total_reward": 0.999999,
+    "rounded_cell_grade": 1.0
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.2939",
+    "raw_total_reward": 0.999999,
+    "rounded_cell_grade": 1.0
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.2940",
+    "raw_total_reward": 0.999999,
+    "rounded_cell_grade": 1.0
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.2949",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.2962",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.2966",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.2975",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.326",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.372",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.413",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.449",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.566",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.571",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.585",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.626",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.655",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.666",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.669",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.700",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.787",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.859",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.865",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.871",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.899",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.900",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.934",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.939",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  },
+  {
+    "upstream_id": "Backward_EnronFuse.954",
+    "raw_total_reward": 1.0,
+    "rounded_cell_grade": 1
+  }
+]

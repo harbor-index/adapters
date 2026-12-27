@@ -1,0 +1,11 @@
+{
+  "upstream_id": "Backward_EnronFuse.2365",
+  "source": "rollouts/benchmark_enronfuse150/python/run3/ClaudeOpus46_rollouts.jsonl",
+  "source_line": 129,
+  "recorded_cell_grade": 0.1,
+  "status": "reference-developed editing operations; replay validation pending",
+  "codes": [
+    "import sys\nsys.path.insert(0, '/solution')\nfrom edit_workbook import apply_edits\napply_edits('sheet.xlsx', {'new_sheets': [], 'cells': [['Weekly Menu K-5 (3)', 'Q10', '=IF(P10>=0,\"MEETS\",\"DOES NOT MEET\")'], ['Weekly Menu K-5 (3)', 'Q14', '=IF(P14>=0,\"MEETS\",\"DOES NOT MEET\")'], ['Weekly Menu K-5 (3)', 'Q18', '=IF(P18>=0,\"MEETS\",\"DOES NOT MEET\")'], ['Weekly Menu K-5 (3)', 'Q21', '=IF(AND((N21)>=8,(N21)<=9),\"MEETS\",\"DOES NOT MEET\")'], ['Weekly Menu K-5 (3)', 'Q22', '=IF(AND((N22)>=8,(N22)<=9),\"MEETS\",\"DOES NOT MEET\")']], 'charts': [], 'conditional_formatting': []})\n"
+  ],
+  "reference_development": "Formula expressions and artifact definitions from pinned target fixtures; no cached results or answer files"
+}

@@ -1,0 +1,11 @@
+{
+  "upstream_id": "Backward_EnronFuse.1005",
+  "source": "rollouts/benchmark_enronfuse150/python/run3/Gpt52Reasoning_rollouts.jsonl",
+  "source_line": 85,
+  "recorded_cell_grade": 0.5483,
+  "status": "reference-developed editing operations; replay validation pending",
+  "codes": [
+    "import sys\nsys.path.insert(0, '/solution')\nfrom edit_workbook import apply_edits\napply_edits('sheet.xlsx', {'new_sheets': [], 'cells': [['Sheet1', 'I3', 'Expense'], ['Sheet1', 'K3', 'Profit'], ['Sheet1', 'I4', '=(B4*F4)+(B4*C4*E4)'], ['Sheet1', 'K4', '=H4-I4'], ['Sheet1', 'I5', '=(B5*F5)+(B5*C5*E5)'], ['Sheet1', 'K5', '=H5-I5'], ['Sheet1', 'I6', '=(B6*F6)+(B6*C6*E6)'], ['Sheet1', 'K6', '=H6-I6'], ['Sheet1', 'I7', '=(B7*F7)+(B7*C7*E7)'], ['Sheet1', 'K7', '=H7-I7'], ['Sheet1', 'I8', '=(B8*F8)+(B8*C8*E8)'], ['Sheet1', 'K8', '=H8-I8'], ['Sheet1', 'I9', '=(B9*F9)+(B9*C9*E9)'], ['Sheet1', 'K9', '=H9-I9'], ['Sheet1', 'I10', '=(B10*F10)+(B10*C10*E10)'], ['Sheet1', 'K10', '=H10-I10'], ['Sheet1', 'I11', '=(B11*F11)+(B11*C11*E11)'], ['Sheet1', 'K11', '=H11-I11'], ['Sheet1', 'I12', '=(B12*F12)+(B12*C12*E12)'], ['Sheet1', 'K12', '=H12-I12'], ['Sheet1', 'I13', '=(B13*F13)+(B13*C13*E13)'], ['Sheet1', 'K13', '=H13-I13'], ['Sheet1', 'I14', '=(B14*F14)+(B14*C14*E14)'], ['Sheet1', 'K14', '=H14-I14'], ['Sheet1', 'I15', '=(B15*F15)+(B15*C15*E15)'], ['Sheet1', 'K15', '=H15-I15'], ['Sheet1', 'H17', '=SUM(H4:H16)'], ['Sheet1', 'I17', '=SUM(I4:I16)'], ['Sheet1', 'K17', '=SUM(K4:K16)']], 'charts': [], 'conditional_formatting': []})\n"
+  ],
+  "reference_development": "Formula expressions and artifact definitions from pinned target fixtures; no cached results or answer files"
+}

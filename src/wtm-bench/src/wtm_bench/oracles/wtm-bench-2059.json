@@ -1,0 +1,17 @@
+{
+  "upstream_id": "Backward_EnronFuse.2059",
+  "source": "rollouts/benchmark_enronfuse150/python/run1/Qwen3-32B-FP8_rollouts.jsonl",
+  "source_line": 140,
+  "recorded_cell_grade": 1.0,
+  "status": "Minimized successful public edits; final Harbor validation pending",
+  "codes": [
+    "import openpyxl\n\nwb = openpyxl.load_workbook('sheet.xlsx')\nws = wb['Question 3 Percentages']\n\n# Add the 'Combined high' column with proper formulas\ncol_letter = 'H'\nws[col_letter + '1'] = 'Combined high'\n\nfor row in range(2, 77):\n    formula = f'={col_letter[0]}{row}'\n    ws[col_letter + str(row)] = formula\n\nwb.save('sheet.xlsx')\nprint('Combined high column added.')",
+    "import openpyxl\n\nwb = openpyxl.load_workbook('sheet.xlsx')\nws = wb['Question 3 Percentages']\n\n# Insert the new column for 'Combined high' if it doesn't exist\ncol_letter = 'H'\nif col_letter not in [cell.value for cell in ws[1]]:\n    new_col = openpyxl.utils.column_index_from_string(col_letter)\n    if new_col <= len(list(ws.columns)):\n        ws.insert_cols(new_col)\n    else:\n        ws.insert_cols(new_col + 1)\n    ws[col_letter + '1'] = 'Combined high'\n\n# Fill the column with formulas for rows where data exists (rows 5 to 77)\nfor row in range(5, 77):\n    formula = f'={openpyxl.utils.get_column_letter(5)}{row}+{openpyxl.utils.get_column_letter(6)}{row}'\n    ws[col_letter + str(row)] = formula\n\nwb.save('sheet.xlsx')\nprint('Combined high column updated.')",
+    "import openpyxl\n\nwb = openpyxl.load_workbook('sheet.xlsx')\nws = wb['Question 3 Percentages']\n\n# Add the 'Combined high' column with proper formulas\ncol_letter = openpyxl.utils.get_column_letter(ws.max_column + 1)\nws[col_letter + '1'] = 'Combined high'\n\n# Set the formulas for rows 5 to 77\nfor row in range(5, 77):\n    formula = f'={openpyxl.utils.get_column_letter(5)}{row}+{openpyxl.utils.get_column_letter(6)}{row}'\n    ws[col_letter + str(row)] = formula\n\nwb.save('sheet.xlsx')\nprint('Combined high column added.')"
+  ],
+  "retained_public_operation_indices": [
+    3,
+    4,
+    5
+  ]
+}

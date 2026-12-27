@@ -1,0 +1,13 @@
+{
+  "upstream_id": "Backward_EnronFuse.954",
+  "source": "rollouts/benchmark_enronfuse150/python/run1/Gpt54Mini_rollouts.jsonl",
+  "source_line": 93,
+  "recorded_cell_grade": 1.0,
+  "status": "Minimized successful public edits; final Harbor validation pending",
+  "codes": [
+    "import openpyxl\nwb = openpyxl.load_workbook('sheet.xlsx')\nws = wb['Sheet1']\n# Supply section is on the left; count values are in column B for rows 20 and 22.\nws['B26'] = '=SUM(B20,B22)'\nwb.save('sheet.xlsx')\nprint('Done')"
+  ],
+  "retained_public_operation_indices": [
+    0
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "upstream_id": "Backward_EnronFuse.1945",
+  "source": "rollouts/benchmark_enronfuse150/python/run1/Gpt54Mini_rollouts.jsonl",
+  "source_line": 66,
+  "recorded_cell_grade": 0.6,
+  "status": "reference-developed editing operations; replay validation pending",
+  "codes": [
+    "import sys\nsys.path.insert(0, '/solution')\nfrom edit_workbook import apply_edits\napply_edits('sheet.xlsx', {'new_sheets': [], 'cells': [], 'charts': [{'type': 'BarChart3D', 'attributes': {'type': 'col', 'grouping': 'clustered', 'varyColors': False}, 'series': [{'val': 'Sheet1!$B$3:$E$3', 'cat_str': 'Sheet1!$B$2:$E$2', 'title_ref': 'Sheet1!$A$3'}], 'title': 'Total Area', 'combined': [], 'sheet': 'Sheet1', 'anchor': 'Q8'}], 'conditional_formatting': []})\n"
+  ],
+  "reference_development": "Formula expressions and artifact definitions from pinned target fixtures; no cached results or answer files"
+}

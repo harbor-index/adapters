@@ -1,0 +1,1824 @@
+{
+  "expected": 150,
+  "completed": 150,
+  "missing": [],
+  "accepted": 147,
+  "results": [
+    {
+      "upstream_id": "Backward_EnronFuse.1005",
+      "task": "microsoft/wtm-bench-1005",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "02575ec3fc1300f34a1aa1f8377b302ebb3d245ec159a970997be5207e3882fa",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.1013",
+      "task": "microsoft/wtm-bench-1013",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "abc76c772de90553a4e6b66af27afd7788ddbed8e04415b08359657d0c329952",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.1079",
+      "task": "microsoft/wtm-bench-1079",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "4e6881982bbb2ad9ab8836a1380085a408ce7a441695cd3e297905d56ce953b0",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.1087",
+      "task": "microsoft/wtm-bench-1087",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true,
+        true
+      ],
+      "task_checksum": "642d068979274040af574cbe6cce1569bd10de3d1bc7d9b898894bb14eb05b1f",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.1096",
+      "task": "microsoft/wtm-bench-1096",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "fcb3b0701598b85f419b851eec19b2df62afe454f734dc7233c1151f75c9b760",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.1099",
+      "task": "microsoft/wtm-bench-1099",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "c91102806dab3308afdef1714398b4789f0cc1b9a46fc6da80934db1990bff56",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.1108",
+      "task": "microsoft/wtm-bench-1108",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "160107cf54d39aab252f8b538529c7159fd51ed6cf429dd24f6f49eea7504c19",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.1141",
+      "task": "microsoft/wtm-bench-1141",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "a2ce5225e7db52df428c139ff1e5710581c962b6b3d68d821b11e5e7a247d779",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.1188",
+      "task": "microsoft/wtm-bench-1188",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "61f05251901ed05d2200bb63450e3d8dd287f63df9c1fbf070bff7f2d910eaa9",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.1230",
+      "task": "microsoft/wtm-bench-1230",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true,
+        true
+      ],
+      "task_checksum": "235e07e88715f629a4cd8e7a928ce2a39b80b14e831f75c63e7a6ac593762fcc",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.1292",
+      "task": "microsoft/wtm-bench-1292",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "783f21ea7aa2b951c5db22d15bc3109fce82f98c2672a7ae2181bbcf84fd9ca1",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.1296",
+      "task": "microsoft/wtm-bench-1296",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "bf871f17596a6c875c76d147528bd8a5d856d0ba3fe73f8f8e58498405c82448",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.131",
+      "task": "microsoft/wtm-bench-131",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "3cf8652f7b7b589eaaac990e255854bf6d20fb23a70adf8503c56abfd04da6ab",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.1321",
+      "task": "microsoft/wtm-bench-1321",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "a4c1f722626392311df74b20387e6ac0ffc593f9c0a487662a5dde6928b6b5da",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.1322",
+      "task": "microsoft/wtm-bench-1322",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "e2cf990b75ed5dbcb0252e9d968823532d3b277a009ba532ba59e702c42e6f2c",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.1328",
+      "task": "microsoft/wtm-bench-1328",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "c01af9f922864744a26e2e00178c0c3d82b798c45c89070ee6bc07c642cfc2a1",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.1329",
+      "task": "microsoft/wtm-bench-1329",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "6aef5b7a70918f0771a5306bd6a976d4055fd35a8da00ab4f9cba0846e54017c",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.1330",
+      "task": "microsoft/wtm-bench-1330",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "397b84e1db1ffab8bc72b20ad535f76a8a9471a7a98971d9e0245562b4a450aa",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.1332",
+      "task": "microsoft/wtm-bench-1332",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "69dfe4fea1c7057b49daafb3662244f74158671c6ecdb27ba2eb4f8d06c41be7",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.1333",
+      "task": "microsoft/wtm-bench-1333",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "5cc82cc5178faf7107c47d6b77aef3f7fa7ee167b079ce9084a7cb83a838cc2f",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.1334",
+      "task": "microsoft/wtm-bench-1334",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "89eb8ee97e0dfc9407050af016542ebf1620c470f7358921fcbda5296c655568",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.1335",
+      "task": "microsoft/wtm-bench-1335",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "5084258c260d873ad4c6fefda3ecbe58062feac97768126844979ab76ec8e7ff",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.1349",
+      "task": "microsoft/wtm-bench-1349",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "1ede6b026266e3899a2719c36721ee6e8d0f924207503e5ac31bacb7bfcd0767",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.1350",
+      "task": "microsoft/wtm-bench-1350",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "b9ced71bcfd3c926d9e4636d4cd6084f670503b0a793cb262f4dd49fc5190534",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.1353",
+      "task": "microsoft/wtm-bench-1353",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "1155666568761cbccb84bd20d4182fe036e76711c714ec6d4bf430499e31ca5b",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.1355",
+      "task": "microsoft/wtm-bench-1355",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "60e424ff027c8e4129e85c07a93a016f8d17036b423b52141eb3a3b78a4bd92d",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.1362",
+      "task": "microsoft/wtm-bench-1362",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "9f8a5680240fbad387ce1079424363f2251c7489b0c2d5ed60fc21c38c7cf4af",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.1377",
+      "task": "microsoft/wtm-bench-1377",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "6a31a634376b90ad7ffb4aab3f6a8b838d7cb572153e03ec27fe2623c88fa39d",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.1382",
+      "task": "microsoft/wtm-bench-1382",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "8ce12834369b0ce2f6127246086957199ea9faac74d4f830cb81441b4231f1f2",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.1384",
+      "task": "microsoft/wtm-bench-1384",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "23d0607b2d65a5aa82a3cf8c6ae28832ec104fe05ca1f3a69845edc439882f90",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.1386",
+      "task": "microsoft/wtm-bench-1386",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "dfd6dc93fc7ee354875be0da6ca70ae49beb6236e6efb7432a1fee524cb2180f",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.1389",
+      "task": "microsoft/wtm-bench-1389",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "5f30e8510416371c90a242c44c922a22d27a26db6dd47b775fc8c02cd8ec6b78",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.1397",
+      "task": "microsoft/wtm-bench-1397",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "f05d5363dfae41c912631932df6404f1dd230ae397b1ad5ab338d47bcfbf131c",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.1419",
+      "task": "microsoft/wtm-bench-1419",
+      "reward": 0.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "4657e53a452d1a5b366aa2622b87e5e255d8c2e2c3dd8e522befac98d83ef123",
+      "matches_final_task": true,
+      "accepted": false
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.1421",
+      "task": "microsoft/wtm-bench-1421",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "6516aa3d0630623d3cfea4e1d1247de5da36022cd4f9cbaa2e5a7cf3e8a12f30",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.1438",
+      "task": "microsoft/wtm-bench-1438",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "e3ec5f54d24fb96ecb17e9702cdcbbb28fd5457879df0ecbe741f0573ca1471e",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.1456",
+      "task": "microsoft/wtm-bench-1456",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "708f0484f1441ac472b2862dcd33043b1325d71f120816598077ca93c629f6ee",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.1583",
+      "task": "microsoft/wtm-bench-1583",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "8204fbc0828b75bd87a16cc898609e5cfc87aa02a0116e4dc04e3efb76c7a411",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.1609",
+      "task": "microsoft/wtm-bench-1609",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "9b5334c876f0a2c52e91d97b13b773d187e9d5f2fa9f30cb49c6f8f773757571",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.1610",
+      "task": "microsoft/wtm-bench-1610",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "448659af2639b954762eeddaa3c9222e9010d375cafb5c14adc2134a0580980b",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.1622",
+      "task": "microsoft/wtm-bench-1622",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "940daed8556bab31845c97398929f9114d6075978f02ed083deccdf7b44d6e43",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.1644",
+      "task": "microsoft/wtm-bench-1644",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "2aff6548d53281d630be8564bfd0c2383bbb83b348f2034efeaf7aac430affff",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.1682",
+      "task": "microsoft/wtm-bench-1682",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "16f82adbffaec1afe5b43b65562709dd6bc3f540822644d687d5547201f88bf8",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.1684",
+      "task": "microsoft/wtm-bench-1684",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "e205b39e1193aa2f7e35808415208aebe6d5c30cf45504461e59e47457d14f9e",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.1748",
+      "task": "microsoft/wtm-bench-1748",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "cdbdbfe9b7b6a61b7f69b7cc34a836319eafa52e07b3fa4d1b9376ba28f81bab",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.1763",
+      "task": "microsoft/wtm-bench-1763",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "0bc1962bb9e0f093518b5e9fbe284b27097263ee6e30f18a381aea90e604f65b",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.1771",
+      "task": "microsoft/wtm-bench-1771",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "9562d7b1d0d647b864a1c73c872b1fc8676c41f2d5dc80f4df7fc36e0ff18c3c",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.187",
+      "task": "microsoft/wtm-bench-187",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "3897bd82760fc54ec7c3dbec212381b1a606293620ceba5ac6720b00aad8ef3e",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.1882",
+      "task": "microsoft/wtm-bench-1882",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "5f31abff27459bf21f07a19d45675f0c2460bc5b0e5ee2546fd8a759fd6ace92",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.192",
+      "task": "microsoft/wtm-bench-192",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "6f027f709e387f3c694b28a3dbed3ce4f78d5f33a9b16b23b2f7ee93b461309f",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.1933",
+      "task": "microsoft/wtm-bench-1933",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "3628d27a3ba9e801c43b2927f7281d11f97d6af0ce91307599c160056cfef75c",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.1945",
+      "task": "microsoft/wtm-bench-1945",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "9590d6b2dc0500718c5c4dd7319e2e8c9e49c9f6ce18f0361b092482e0492133",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2006",
+      "task": "microsoft/wtm-bench-2006",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "9eab456ab6ce875ce3e46e279a3b4c65e8b58611b3c742bc71694638b67b75f6",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2035",
+      "task": "microsoft/wtm-bench-2035",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "e2268b02763097503dabe7797f2f50317c07d89e805bca47967717dcbed8261c",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2045",
+      "task": "microsoft/wtm-bench-2045",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "b8832630b61999dde77b3748735999a8bac1b0097dd2b30dcc234166e0710b96",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2059",
+      "task": "microsoft/wtm-bench-2059",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true,
+        true,
+        true
+      ],
+      "task_checksum": "fa2e363ba56d3a2e89995dab3c4e7f70c643193a27875b1d6ba6872fc4de6f28",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2075",
+      "task": "microsoft/wtm-bench-2075",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "187638de8de0aa3add3d6420a6527d208d9ce4a9f196d587023158601d25c272",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2078",
+      "task": "microsoft/wtm-bench-2078",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "9ea9d5c5671dad5ab19bac9a4aeaef10dd1a4f0591ac64f3d85bb6b9da715072",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2081",
+      "task": "microsoft/wtm-bench-2081",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "06b6f5145a4ec60f1793a89895e0eee8291a99f43a425f0f7a6a4effaa7a0c68",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2094",
+      "task": "microsoft/wtm-bench-2094",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true,
+        true,
+        true
+      ],
+      "task_checksum": "118736568aebc1318e6eb8e40fe4821b84a64e8885e9961893114f7b4d6b295f",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2099",
+      "task": "microsoft/wtm-bench-2099",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "7175afff4f3a55746384c5b5c73d955028c984c3ea4257fc620be166470cec5f",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2130",
+      "task": "microsoft/wtm-bench-2130",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "c49a7fc7050165733ada81f1eff1755a3744dbad7ad9abc78a966bd7910e3575",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2134",
+      "task": "microsoft/wtm-bench-2134",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "6d92eac5f3f75ca0ac159f7b572011021b8c97e35846ed0a736f4fae4e1f6635",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2169",
+      "task": "microsoft/wtm-bench-2169",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "0e833c1c54da29255b4964408f472ae5876e349f63ee17ec36e520deee227b50",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2170",
+      "task": "microsoft/wtm-bench-2170",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "254223917e97f614a3560eee509cf1d6ba934aa63e5098f244c4fdfd5ac1e179",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2171",
+      "task": "microsoft/wtm-bench-2171",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "9d5368f8d7af417f1b9a21a329f01c4160eb2c0d72b0a432d5f4648c3629847e",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2172",
+      "task": "microsoft/wtm-bench-2172",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "3ab4c441ba4021936b8354bbf026d486951896d9760e7e9711e2d79464b756d2",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2183",
+      "task": "microsoft/wtm-bench-2183",
+      "reward": 0.8,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "c9ecc1aa9fc40887761b7d3d1bc115200160f54ace9850e11479d1920ef36ac3",
+      "matches_final_task": true,
+      "accepted": false
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2189",
+      "task": "microsoft/wtm-bench-2189",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "6750f1001bcd3f5199b875ca12ca9fbcf013d919cae03799ebd24ded426502d0",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2222",
+      "task": "microsoft/wtm-bench-2222",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "cccd42ad7a5353b442dd7e3a6db1b9e3928dc35f38fbb4cee90aec288c3f61d4",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2224",
+      "task": "microsoft/wtm-bench-2224",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "a412ccba987c6227f10f2ccf7c0b8f078d8e1a027a464260f7c07149fc58ac79",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2262",
+      "task": "microsoft/wtm-bench-2262",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "3096b2775d6e62deb9ceb1d3735f4537eaa400a74d56dc8c16b81fc3dc4758bb",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2264",
+      "task": "microsoft/wtm-bench-2264",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "b60512d0d4df20379b9ec42a12570bbd416b8d2fae73d25162b1eec1e989ad93",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2284",
+      "task": "microsoft/wtm-bench-2284",
+      "reward": 0.8,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "f72972579df7d818edc7c3877329a8418d7df6c63d529ecbea4b2627cdcea0f1",
+      "matches_final_task": true,
+      "accepted": false
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.229",
+      "task": "microsoft/wtm-bench-229",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true,
+        true
+      ],
+      "task_checksum": "4b7f0c36168d63698add7f6e7364c3c2c4c062b813469e256579f09892361391",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2309",
+      "task": "microsoft/wtm-bench-2309",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "41d9cc4947de9d7e50bc6b689dead2b14ee8539908436001f7f37ab00cfbc8b8",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2320",
+      "task": "microsoft/wtm-bench-2320",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "696dc930905aed7a94577d291da370c67b07c21b5aaead2263a3cbaf6127a554",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2327",
+      "task": "microsoft/wtm-bench-2327",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true,
+        true
+      ],
+      "task_checksum": "65013f135e33a3e3260e5f92f22d58c00289281032bee71c38204e3c6d3aa648",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2342",
+      "task": "microsoft/wtm-bench-2342",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "8526b9de0f8654f1094a209240df0e47d4b95ab02cc3dbb045ce7f0a5f2a9cfd",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2365",
+      "task": "microsoft/wtm-bench-2365",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "da94a398eee6f6a720f8dad91961bf8425780e57c866ce1d304110b925f9ca71",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2376",
+      "task": "microsoft/wtm-bench-2376",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "caab169438484555f7eee51f213454db86b192779c4f1d65eee408149d856dd7",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2386",
+      "task": "microsoft/wtm-bench-2386",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "fd28b249d0e91b5efd4b09b1338fbd4a39f4ad40900a4428237df6c5a3995b22",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2397",
+      "task": "microsoft/wtm-bench-2397",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "248a89fbee207fcc85a02eb3f34c17942220564df9653953e3987c68b9de8ce5",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2422",
+      "task": "microsoft/wtm-bench-2422",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "49ab8d4893987321935da2e6ff167f2a593ecaf00e5c35b1680ef91e58ff0c68",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2427",
+      "task": "microsoft/wtm-bench-2427",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "255bddf323b459ce4409ec35c3fd2d34c31f37203565ac545891ec919c705570",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2428",
+      "task": "microsoft/wtm-bench-2428",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "2dbac351ac34de38056e3eb4dedbe5473030adc4b2636b7b9b8d3fc1c9675179",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2435",
+      "task": "microsoft/wtm-bench-2435",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "a996da51e36039ccc42f24d449c8ec8171bc926e5efa18e3901a0fc491cf753f",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2466",
+      "task": "microsoft/wtm-bench-2466",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "97354af25ff6b67bfabd328e59ed1ecfaead77d31e6fc3f74a5de0e064c3e2be",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2468",
+      "task": "microsoft/wtm-bench-2468",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "f1f67d970e4f687211a5cc8aabc8ff68ddf5d1c501f418bb1a6cd0a4ecaadb8f",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2475",
+      "task": "microsoft/wtm-bench-2475",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "a2478355abdb71afa8ca9b3c4a50f85f6211b48ab7cdf22113904b495448894b",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2485",
+      "task": "microsoft/wtm-bench-2485",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "ca7de6b12f125d70494f0a20baf4553c343a23e2846a15385174a18b7e2528a8",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2492",
+      "task": "microsoft/wtm-bench-2492",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "d4b0012df81efe316944bea052a3ce4d2e267533ac84c3e6c462acaaf0dde937",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2493",
+      "task": "microsoft/wtm-bench-2493",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "1dc6f24da2748477842dc3165d94d12fdde48bcc482e467769ad9e6efc0eee11",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2517",
+      "task": "microsoft/wtm-bench-2517",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "6aa6550c27d68cac0f5794d82066967e62fb55c515c7354c4ea96a363243dada",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2519",
+      "task": "microsoft/wtm-bench-2519",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "task_checksum": "c41657c1f0bf976692782fc674e31ad0b0f51989681f739e07d6afd4740f8335",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2568",
+      "task": "microsoft/wtm-bench-2568",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "ac7230709868da7d63d25553dacc55eb2dd073b9fd60a3a62b092c6bf0bbafaa",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2574",
+      "task": "microsoft/wtm-bench-2574",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "33261a9a259a59de4346f17a8a0fd2f4a1503e48efdf7baf51043291d26be594",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2636",
+      "task": "microsoft/wtm-bench-2636",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "2d72cf1d93fd8c94ea34c31027dfbb98caa7054402b64f1003f35bce22066daa",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2637",
+      "task": "microsoft/wtm-bench-2637",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "6f6b2cc39eb4344b99e21ca83c342b19f5d5222942149f22ab6c04a2dea6e0ff",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2638",
+      "task": "microsoft/wtm-bench-2638",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "34712716529d391b0c11a2b37738f09e95d76609e9fc5972dd83d50b03ffb766",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2643",
+      "task": "microsoft/wtm-bench-2643",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "06385b8d1a2a547ef5ae26092176b091ed5eda4883fb4d1b20981f1118c392ef",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2645",
+      "task": "microsoft/wtm-bench-2645",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "15ce2d7dfbc79b1ca86723b134da17ee5ea6c2c5a4ae99bfe34a844d03d28066",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2646",
+      "task": "microsoft/wtm-bench-2646",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "d321491d016bfe47c452458dc2187cbdcdb95912ec36ab7fb76a8b266d05d695",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2682",
+      "task": "microsoft/wtm-bench-2682",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true,
+        true
+      ],
+      "task_checksum": "2e40b10462ff58fdcbd95a0fe4a85ebec8be30277987028ba3c6a43966a08f94",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2702",
+      "task": "microsoft/wtm-bench-2702",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "fb3db9eeae65d017765d0b9b828202c8cb0962afc02e826750ea8ddf8519be74",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.271",
+      "task": "microsoft/wtm-bench-271",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "44f846c0829c7bc05be237c4dcf342129944c46a6f042f2b64a3db246669cd89",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2724",
+      "task": "microsoft/wtm-bench-2724",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "9de2543f646239d287659bdcbc2fa55eb7acde3df1a012fe23d831304ee8f99d",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2766",
+      "task": "microsoft/wtm-bench-2766",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "d6aef6ed1218c04c9664e473103a944024fa0c81e44315e6797f337723913596",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2767",
+      "task": "microsoft/wtm-bench-2767",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "48549a620070751cf54547507901100188abc3ca493c8f1da4fb1cd4d740e9f2",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2768",
+      "task": "microsoft/wtm-bench-2768",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "d90719b27e236c93a7611e4e66ca0d02ea5719527e389ba8432c380b2f54490b",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2769",
+      "task": "microsoft/wtm-bench-2769",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "2da66c57c852f9e3eb0994c32d5902f21c772bcbf08975592a548787cf5cba09",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2807",
+      "task": "microsoft/wtm-bench-2807",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "48261fdf564220dedea31f1142181dbe3c6044c23737e1dc8b9c8cf729212020",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2817",
+      "task": "microsoft/wtm-bench-2817",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "879847ff7e73b08a04d85ac10c7bf2f44a29c09b1a8b39eb144bd04f770c7091",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2825",
+      "task": "microsoft/wtm-bench-2825",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "f2b7fca9af1ec82266910ed9b9529d3f260ac2d3e3b6147b2d895073545f9f2c",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.284",
+      "task": "microsoft/wtm-bench-284",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "1094ade6e97dd91b126b8fceea01195a4f7a9d4f4fd10da9c26405fc450e11af",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2842",
+      "task": "microsoft/wtm-bench-2842",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "fc7d8e1713315165506992b69586ad9ce911f7492643519e9228ddeeb8d4a536",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2856",
+      "task": "microsoft/wtm-bench-2856",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true,
+        true,
+        true
+      ],
+      "task_checksum": "83137226cf5ea17b8663d5dfb2c01e5acce7ed8da670a04abcd3175007e87d4f",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2900",
+      "task": "microsoft/wtm-bench-2900",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "b43fd8a597cb766ade12458069754964c8e4f0398d3cbdcd221334a6d352e0fc",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.292",
+      "task": "microsoft/wtm-bench-292",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true,
+        true
+      ],
+      "task_checksum": "07a229a04555cd155bf5ebfd8e88fdce67a0abc74718991bedf7a2a678ff5f00",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2935",
+      "task": "microsoft/wtm-bench-2935",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "a878271f0ce6eb919bd9cd11ccc7b1c74dd359a50f826ff22b32281d01e454be",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2936",
+      "task": "microsoft/wtm-bench-2936",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "c7eb0665f1214a12016297420cf81a38e8e5a172b6b1b6f80c8a13cd01728221",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2937",
+      "task": "microsoft/wtm-bench-2937",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "f83a0b7caf3ef100c11f9293acad7d0512b6dad1e1d08ad1578c8af8c684cc6c",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2938",
+      "task": "microsoft/wtm-bench-2938",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "c61ab8a8a0ba46efc28f0b35d01d8d97d3322e7dd4fcd2c1e5477be6616e9a9c",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2939",
+      "task": "microsoft/wtm-bench-2939",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "f7a7c34fb64392520dbbefe1e1a93f32ba04d2fe01f335f876bf88a285cec64e",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2940",
+      "task": "microsoft/wtm-bench-2940",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "4e8a06841b5a24eef4c1ff74f17b6795bc90267ded948f81879cf24d6208ac36",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2949",
+      "task": "microsoft/wtm-bench-2949",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "73e54faf69c22ed8f077b31858912896792db2be0644682f58291136eb19f593",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2962",
+      "task": "microsoft/wtm-bench-2962",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "b20c4ba429a4cab8ddfd729e3af021537d8661c5fe21c060930cf5eb9d2dc31b",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2966",
+      "task": "microsoft/wtm-bench-2966",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "2ecee9fe6346b136943ce0be928370c9aa0278b15cda9c5c15ad47c34ae2c848",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2975",
+      "task": "microsoft/wtm-bench-2975",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "48f72fcc26ff9157856f3e0095be5f5f3ed063d784551d5c75c32c9e7c603d1e",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.326",
+      "task": "microsoft/wtm-bench-326",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "3259ccac86bfc547f3190c4bf3d8228eedc6ab21643d38931b12042a807f32a9",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.372",
+      "task": "microsoft/wtm-bench-372",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "e87c562920b9c23572681b4915fb7dd6f9937e6ce333919c5dadeb55e66adb81",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.413",
+      "task": "microsoft/wtm-bench-413",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "cc48ebfd4689400b784b00aff09933a10936865a8a3aa18535d5bb5b4f8a106e",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.449",
+      "task": "microsoft/wtm-bench-449",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "69b53a0fc364371d5b22c9581277e470dc417b14c2b97367b0effdc4f0a12e46",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.566",
+      "task": "microsoft/wtm-bench-566",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "18e51c86f9807bd9390b25e8b1e40ca1d8fe98ff848345b27a7597a578d7628a",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.571",
+      "task": "microsoft/wtm-bench-571",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "a8622207978002c0c7bc1391e8de0159c3807c80ed77c815b1c63f1acdd8950a",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.585",
+      "task": "microsoft/wtm-bench-585",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "1ebf73bd32f7b430f21cc935ff5434007b4dbf72d67f63b82e3fcb24834df4ae",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.626",
+      "task": "microsoft/wtm-bench-626",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "04d56d1300bd0cb9bd808bfe45db0e695def8fb9e723e988a037920ef38d1ab6",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.655",
+      "task": "microsoft/wtm-bench-655",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "5a67f8221be966184c31713e788cc904f0fa02165686c65684af96ed588a55fa",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.666",
+      "task": "microsoft/wtm-bench-666",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "d9899128a5eda0c7ca24bcb481bc7d729158f64581afda1af513759958797de3",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.669",
+      "task": "microsoft/wtm-bench-669",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "49df1dff9d17a5ef05d37cb7636d4d19615c16e72ffc3971cdb882644d1930a6",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.700",
+      "task": "microsoft/wtm-bench-700",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "7216580c65ab2324a157db964c0a2758458ac920df28b10f13c1a5237721c48b",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.787",
+      "task": "microsoft/wtm-bench-787",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "ed1b62a400e0f4ee24096459b99d19844a2d2861eb857503efce9b410a7f9252",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.859",
+      "task": "microsoft/wtm-bench-859",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "d5b59e9bf50b9318f6f11a36956b7a92672554473895275e1c3ec5286ccd97ab",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.865",
+      "task": "microsoft/wtm-bench-865",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "927aef23f81feae5498c4435d7cde3223ed3177b7f9a23557ef495e206bf5598",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.871",
+      "task": "microsoft/wtm-bench-871",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "5d5cdc8e494ae5f366cd42c29fd71cdf3283938cbed44491b3aa5a3694f4ef37",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.899",
+      "task": "microsoft/wtm-bench-899",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "10df1db7858f0eed4e87e8bea94eeaaeb9dcf0bea12eb227361fca4eca9193df",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.900",
+      "task": "microsoft/wtm-bench-900",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "f403f265ca4625302f70b368409a797b914dc2a301002081430a7fc9b8254b3b",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.934",
+      "task": "microsoft/wtm-bench-934",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "cef8433d1aa9f2dfe5b40ca8d6ee6b127af34135a189c1e166db174d19f0cd85",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.939",
+      "task": "microsoft/wtm-bench-939",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "0283cc7d56ccd48e62f0c8fd176a86ee2983b5ae09c4d3b9493e6e4c49fb2c08",
+      "matches_final_task": true,
+      "accepted": true
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.954",
+      "task": "microsoft/wtm-bench-954",
+      "reward": 1.0,
+      "exception": null,
+      "tool_successes": [
+        true
+      ],
+      "task_checksum": "d19b7df93bfd9be4ed59e9e53fcf4bce3478fb083cf0b63efe30bfd1819c5701",
+      "matches_final_task": true,
+      "accepted": true
+    }
+  ]
+}

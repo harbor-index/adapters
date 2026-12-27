@@ -1,0 +1,1210 @@
+{
+  "upstream_commit": "83d45ae601f3241ac7246613c67b765e48f93c06",
+  "dataset_revision": "c565125154df4a197611847d4a3197909f75d9b4",
+  "harbor_version": "0.27.0",
+  "split": "bench",
+  "level": 5,
+  "expected_full_count": 150,
+  "tasks": [
+    {
+      "upstream_id": "Backward_EnronFuse.131",
+      "name": "microsoft/wtm-bench-131",
+      "directory": "wtm-bench-131",
+      "input_sha256": "69df2023d13a307de82f98ca1f56a5889e7fa91f35e4d38ef1540de36eb82a52",
+      "prompt_sha256": "2ecb8b704cefd2fc0a09746ee2fb740e1e97c91554b74283532c558c0c04b1cb",
+      "oracle_sha256": "a9b09bd5e1c27bb878002ff23f4b81380f6e16a89c9feb842ec608e3213faeae"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.187",
+      "name": "microsoft/wtm-bench-187",
+      "directory": "wtm-bench-187",
+      "input_sha256": "8efbed62ba88e329ef6294705438880e285b42865927a49b2d4f369bd3f3da09",
+      "prompt_sha256": "f1aeb93fb786964bbf8f859ced974c8c29cc447a5f1a5fe82c4d58ae97ee52cc",
+      "oracle_sha256": "35d1669e7557b39af3054759c96a0540c58bd80845b81a5445ac7b326c6ba299"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.192",
+      "name": "microsoft/wtm-bench-192",
+      "directory": "wtm-bench-192",
+      "input_sha256": "fcf06fdc5a9bf9c143ade4153aca5f32639bdcec595783cc5ee28e44ce73b9de",
+      "prompt_sha256": "bf83f4b0efdbd012de340919bbd70eb3161007d790a3752c119122a5ee355a3a",
+      "oracle_sha256": "50950d35d13e33fd22c196566436eda9eff7b2fb5d296f221e2f75ad3509883e"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.229",
+      "name": "microsoft/wtm-bench-229",
+      "directory": "wtm-bench-229",
+      "input_sha256": "655c1e53a3bda13532c279687d2162b0e40142aa696ed3642d68e3c05ed9c329",
+      "prompt_sha256": "164d3d7fb1828b0a722d9f315c1de1171bc210e1e60dd016b82d1b5420339626",
+      "oracle_sha256": "ff294857912374239cec42d469e238d415f9f603ae045fc3661f0b3704c96fbc"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.271",
+      "name": "microsoft/wtm-bench-271",
+      "directory": "wtm-bench-271",
+      "input_sha256": "2726e813f259b1287ef1a4239f9c8b3acbbaec3af899b4fd7e1019db7bd2cc49",
+      "prompt_sha256": "05b7c661894caf7aa51a645b3a10722a2e8ef2c04f7fd684d34e8899afafb7b6",
+      "oracle_sha256": "518558204cf60ad8a5f5147b5cc552d194e8de1ee251b2bf000caaeaf1106627"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.284",
+      "name": "microsoft/wtm-bench-284",
+      "directory": "wtm-bench-284",
+      "input_sha256": "9057f4a2bde4abd7364e5d2c0cde85622a9e275d1ff26acb17b28a7660ccb024",
+      "prompt_sha256": "9370539a01172c47e9b34f7384b56d131ca54e0397cf0ab8e6c55495f7131973",
+      "oracle_sha256": "8d81bcd61e34a2fe56e3badb8a05aa9772ab26a4928c3a5f239554eea59ac544"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.292",
+      "name": "microsoft/wtm-bench-292",
+      "directory": "wtm-bench-292",
+      "input_sha256": "8b226a4aed72007270d65cd15ac1804750991ae420be3565041e1c5e2665db91",
+      "prompt_sha256": "c456b92dd527d0de57b30c80a0c62d1ac5a4ad9d9a17ae8984ce38c1021ed0c6",
+      "oracle_sha256": "3126a2cea2ee0331069dc58ff090688da9480174b3b8ac977cd4bcb2ad870f81"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.326",
+      "name": "microsoft/wtm-bench-326",
+      "directory": "wtm-bench-326",
+      "input_sha256": "8ebf2c9b68f223004de7b24ce1221e0a13c03ae283479c52f60d97949e8e8704",
+      "prompt_sha256": "342a62eb0e8976db14b3373107b7f0f85ccfcede7a47087dfdccd214bfb3db5d",
+      "oracle_sha256": "6c9cb9beaceab857c51388ac425bdb3ee2eecc1fe8e524dabcea02d86071a7bd"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.372",
+      "name": "microsoft/wtm-bench-372",
+      "directory": "wtm-bench-372",
+      "input_sha256": "184b7d8be45d6e575546d903de4651565ee289fc2e725349261f5594d5120d16",
+      "prompt_sha256": "7c750e486bc2b1f88d0eccbd691b0c2570f047def7172b6086fd3d8a03903b18",
+      "oracle_sha256": "3260f1015dc790284699d3cd600325d52c1dba7288acac1e3c2f4470d46cc397"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.413",
+      "name": "microsoft/wtm-bench-413",
+      "directory": "wtm-bench-413",
+      "input_sha256": "c3bcc28abcf96765e073e3d6d476186bd370400e317866573557598a550f31da",
+      "prompt_sha256": "29794dd7bd407c39dd801781a3e40721b1b578f7d9de23199e496e2673381b1d",
+      "oracle_sha256": "75fd7d9d0c2f984f2c44e23f250ee0a3606405f4e3d6ed178fb42b9eb3d63d35"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.449",
+      "name": "microsoft/wtm-bench-449",
+      "directory": "wtm-bench-449",
+      "input_sha256": "beb2007a691e23381d4037ee2f04d435360c06f2e1ceb0e731c72e910594d863",
+      "prompt_sha256": "4decfb8311d4c02ba9ee5c0426d9587edd55739599e624832df52d2cd85f1b5c",
+      "oracle_sha256": "f10c6cbe2adeadae24bd7a216e4b4ec87a9075a4833395601ef6d17618b7a7f7"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.566",
+      "name": "microsoft/wtm-bench-566",
+      "directory": "wtm-bench-566",
+      "input_sha256": "13c6d4a12bb709274fff37ba1698c4c21ff6d3b797a91b836d54e22a4005f1d4",
+      "prompt_sha256": "952ed2a830b4d8966c1d7404a5421493dd2030be1744ad536e5fa80610f45843",
+      "oracle_sha256": "9f7c199361d01c7ad6e5d59902f18785ec933f13bdd53dcbe22535a15c9f4b0f"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.571",
+      "name": "microsoft/wtm-bench-571",
+      "directory": "wtm-bench-571",
+      "input_sha256": "2a6e0cc0c8685ba52439c9a22b89db8f44e1b447409b938862a407f56af7e517",
+      "prompt_sha256": "d325943536977690bd829d1fc25f01329da5b0071939c4a4d1a0ee965867714b",
+      "oracle_sha256": "52acb534f52aa3dcd9d90417187233640f5ecf55324817d2d595970fe39b7522"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.585",
+      "name": "microsoft/wtm-bench-585",
+      "directory": "wtm-bench-585",
+      "input_sha256": "ab31f1ae25e2a1cb152ef3ebe8d2949d60b92a25b7baab1fc09eb53ba7c3721b",
+      "prompt_sha256": "25d7df9795b0955d554446f509b791aa377b1e9261f01060d2a4914268f78374",
+      "oracle_sha256": "d5bbbd3cab3379e02bfbdf3a9fb3107fd184e38de5488b979bf106f2d2a27684"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.626",
+      "name": "microsoft/wtm-bench-626",
+      "directory": "wtm-bench-626",
+      "input_sha256": "a7555040d3709b5bfb32f1a97f081fa9935254c6fd66554339dda6c9565a2d47",
+      "prompt_sha256": "22e53930e7dd1edffcf78ac128dc78da4b763bd3619a8b9ccc27ce0cff65d31c",
+      "oracle_sha256": "b1321baa54bf9deae0e34a69ac9477793f47353ed7c8551b691fa9562d38e27a"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.655",
+      "name": "microsoft/wtm-bench-655",
+      "directory": "wtm-bench-655",
+      "input_sha256": "1368cee873fecb85d7cdceaf3015fd9862044f5da7b8d337570549cdc37befdc",
+      "prompt_sha256": "fbe3fa8e314bb4239eee25afbfcaa1da7561f3907411494d199e5054f17dfc7d",
+      "oracle_sha256": "3c394ee6d83259ddcf231415dca30f40f26765cf979fe6191cf8264885655f33"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.666",
+      "name": "microsoft/wtm-bench-666",
+      "directory": "wtm-bench-666",
+      "input_sha256": "82c0a9d41dbc3e93410eaf0162167077020ce9940e079a726ebf9715ad1a075d",
+      "prompt_sha256": "32519b0d2522ff4d203354e2a6ec849827fe4d61d3598392b84a56cb420ff90d",
+      "oracle_sha256": "0a67b9702ca97b9666bc16d5c367ed5d19e1a73353539af8c0f71753d4942138"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.669",
+      "name": "microsoft/wtm-bench-669",
+      "directory": "wtm-bench-669",
+      "input_sha256": "03dcbae54ee28080f72715ab88d5c82edf62f1c1b239ecedfadbbf27bb6a6a77",
+      "prompt_sha256": "60cd34268a198b903b5957f98e1ac714cc7f546657df3e5061fa3416af045ae9",
+      "oracle_sha256": "6367ebfa4c2749216f923c45d6589a69de00f92723a75bcdcb7abcdea12574ee"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.700",
+      "name": "microsoft/wtm-bench-700",
+      "directory": "wtm-bench-700",
+      "input_sha256": "30718f8adb40af9047c65a8d9a9f54c35f179907fcd540bfa2e3c4443c189aae",
+      "prompt_sha256": "7f653a916b14867f9b7a70077a9254e9b304a988856e5033f5ac881a99e381b7",
+      "oracle_sha256": "91f6e3c57aee01086595acc665c8857c132de603a0e33beb4f014ad46588d3df"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.787",
+      "name": "microsoft/wtm-bench-787",
+      "directory": "wtm-bench-787",
+      "input_sha256": "bd91572e4e87a094c36ccbeee2cc7fb60d6b00063aa6f36835ee771b6f6f8098",
+      "prompt_sha256": "7270139d57fddf970ee855275fdef8d5847eef129710afdf1f7040f466f13260",
+      "oracle_sha256": "05fd8827cbf09e1e5c898a81291594da9c6ed6cd439765f37f7143ffa3d502f7"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.859",
+      "name": "microsoft/wtm-bench-859",
+      "directory": "wtm-bench-859",
+      "input_sha256": "0e993de6007b7a7423e0073c17da0c7cb627d07576f2495c619c96461deb7a97",
+      "prompt_sha256": "f018669ae9181d4421ab0e987cac4c8bc7be6fd8eaf8907b602c807581521d56",
+      "oracle_sha256": "46a694bd7088e98281e1fd80e7bc8cb99241d0a39484cb4e445d20b14b600a87"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.865",
+      "name": "microsoft/wtm-bench-865",
+      "directory": "wtm-bench-865",
+      "input_sha256": "1b45d58b61a4832fb6e51b6313562038a5c85becd757083f864fe1e14dfd2c72",
+      "prompt_sha256": "efe7aa3d2cef2f3ab16cb118b5076cdb8aab12de1b745dff7547639535ca133a",
+      "oracle_sha256": "513cda822b89c525bf4321b21d1b44dbf5cc3d9ab557af82bf4fadc65728e3ea"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.871",
+      "name": "microsoft/wtm-bench-871",
+      "directory": "wtm-bench-871",
+      "input_sha256": "b86334a0e197a0c1aa9690de860f9bff14f613330f6c94ea4be0184f5d4cff29",
+      "prompt_sha256": "3cc5e42010c1cd9805c726a5e56c0910de12e89c9bf633fb2428bd879f4b81cf",
+      "oracle_sha256": "97f0ae0b4d744025e3ea0f885888861d4b08fc87b05ad0eeaa9213c1a353c3ac"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.899",
+      "name": "microsoft/wtm-bench-899",
+      "directory": "wtm-bench-899",
+      "input_sha256": "a5e869e2aa8d00af66fa121b04b06451b5bdf9c7f0b0455810102f882c6c98dd",
+      "prompt_sha256": "be128355f77e8bfcbead677c953972c9d4b35ba78e342fc439e372c7e1834bca",
+      "oracle_sha256": "3a6eed77b42ad710ec86a7b8dc81a32ec5377dd92bbc1c98fef0acfcd8dfbbfd"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.900",
+      "name": "microsoft/wtm-bench-900",
+      "directory": "wtm-bench-900",
+      "input_sha256": "3bb74152714892e07ccb3e41cae7f3573d1aadeda9fdca2bb9256416deba6e82",
+      "prompt_sha256": "a97de01dc212ea294e86881d806c5bc9568dad5d763c2feab1b908ff804a2024",
+      "oracle_sha256": "7008a6890ca37bac7ca914d67dd7885b4e9ef66e0574bba595fb0f78a91f8699"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.934",
+      "name": "microsoft/wtm-bench-934",
+      "directory": "wtm-bench-934",
+      "input_sha256": "66d2333545cdc2330cfd8c8d7f56b7b8bb5cc0636a1950578bd9adf22360d019",
+      "prompt_sha256": "36f8809d3f6106ca915f69127b890b8f93d6b39f7f3b6af888d3fa3cd21d268a",
+      "oracle_sha256": "2392a09fd3251c72795401591eb224378293063f622d39828e227eca683eac48"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.939",
+      "name": "microsoft/wtm-bench-939",
+      "directory": "wtm-bench-939",
+      "input_sha256": "2bc53720c7a481e78d474e3012342000c05ab352e662a8fd01430d8107805e09",
+      "prompt_sha256": "652e07eada5df49105b9bd049fbda8de2f01ad63a35fe9e9cff284ea1a49d874",
+      "oracle_sha256": "353355bed9a540f0b0ca90a8de116330eea8298bd39fd43b5cfbf314cff9dd97"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.954",
+      "name": "microsoft/wtm-bench-954",
+      "directory": "wtm-bench-954",
+      "input_sha256": "2dbe88fbf64be29e484500cd1c1811027bd871db800de30a55d6135141b796bb",
+      "prompt_sha256": "1ab968acc18666ba157ae8865d9b04d0570fcd70eaf4d8c169f374a96f619081",
+      "oracle_sha256": "5ceba2bceabcdab0f1e3b6f70a8197eab48bbc0a7bf3f1f4565f0d5e5a26298f"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.1005",
+      "name": "microsoft/wtm-bench-1005",
+      "directory": "wtm-bench-1005",
+      "input_sha256": "a00dfeba7ffc5e6e47417fd546fcea3aa5738ee250cf4752459fd89e072b8fba",
+      "prompt_sha256": "9b20e6904b14c5fd627b2f15263ca52af4befbff9b8b1bd3beea389754c01872",
+      "oracle_sha256": "64ed2fac9003f50f7dce2891fd73a2a5c4d7269daee2074168691b33ec7dda0e"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.1013",
+      "name": "microsoft/wtm-bench-1013",
+      "directory": "wtm-bench-1013",
+      "input_sha256": "e11e7e7508c852ed664d77a85c42141c7dcbbddd555640964b25bd97d8c9949a",
+      "prompt_sha256": "925d6f5ea4626af207727456414e005994a1f87927da4009d52426952090b1d5",
+      "oracle_sha256": "4756bd3319e310b550a3741c098d6dab171eb4cefe51b45b8c09887ad96f0080"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.1079",
+      "name": "microsoft/wtm-bench-1079",
+      "directory": "wtm-bench-1079",
+      "input_sha256": "70771629917bc0b46b2740689b0034691416be9cf686d0fbdba1f0ca87300593",
+      "prompt_sha256": "e92ef6fc6ac8bf366a1b5b7ed5195cfe0bfad24bdfaee20002fd5835646a5375",
+      "oracle_sha256": "9dfe3963a262f8f705ae89968cbe8bcf1b79462c1bb810e5d6b600a0321038a2"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.1087",
+      "name": "microsoft/wtm-bench-1087",
+      "directory": "wtm-bench-1087",
+      "input_sha256": "7f8feb50fe97d000fc292c85d973d2b318456bf6e9e4eda88e2da233830e24a1",
+      "prompt_sha256": "731a1b3d0efd25c65e63c5716da66f9fe4360282554eff2790570e26a87935a1",
+      "oracle_sha256": "caef8f4e6be1a88518658ddd67fe600b8eb9209ae3597607038d370b4e68f8e5"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.1096",
+      "name": "microsoft/wtm-bench-1096",
+      "directory": "wtm-bench-1096",
+      "input_sha256": "c2a61eb616b5edfe9d8455493a76c046d1290fe799284f517db291eb6decd874",
+      "prompt_sha256": "1b9c73be15ee9b91d1ec8ed4d4262df8b83dba8e00f3f4c66a1b8986af708abf",
+      "oracle_sha256": "2343e59fa08b5ea73eb5ad7c8185cc726ba4352fc96c2a780b0c4bbd53e0e0ee"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.1099",
+      "name": "microsoft/wtm-bench-1099",
+      "directory": "wtm-bench-1099",
+      "input_sha256": "ca2c781ee494db3616db9a97fb9b99bff80421cfae1cba81252da28f08a176c4",
+      "prompt_sha256": "a999a1a1ce94e80aff26ad71e8cc0d6a9f4581a370c5179dd56abf7a6180b26e",
+      "oracle_sha256": "cb05aaaa5046f72fe3a5000a16b009152d91b96133c204adf27c55b55a82a0a6"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.1108",
+      "name": "microsoft/wtm-bench-1108",
+      "directory": "wtm-bench-1108",
+      "input_sha256": "821b03ed1b0d836a4950840606ea303f4e16f8bc515393424de3cbdcd1ec9d50",
+      "prompt_sha256": "b54e951ccc3928f1c03c36472f244a1e9518d193172e7e8a2e342230a0f53530",
+      "oracle_sha256": "c809944dec34eaf6b7613e54106038500521ea977575565ec087b1105b1f3a16"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.1141",
+      "name": "microsoft/wtm-bench-1141",
+      "directory": "wtm-bench-1141",
+      "input_sha256": "c8b152be5166f33e25c28b5430dc56da6023bbc23d61116dc923253f82b2baf3",
+      "prompt_sha256": "b5c194dc586e2d7b97d258b737f660c206bef098d71de74228d26867386d41c0",
+      "oracle_sha256": "2d61f48cb4eccad322ed2d4d229e03779cb633ec7a36926dba68ba10de05c960"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.1188",
+      "name": "microsoft/wtm-bench-1188",
+      "directory": "wtm-bench-1188",
+      "input_sha256": "46eddc1d7ed25e246f5dd26aba32041f7e152b46ca5bf9d7779041e8f677bd27",
+      "prompt_sha256": "71e13a3cb5097d1b7fc345f3589bffe57675c2191a57ca0918f209eccc70afd4",
+      "oracle_sha256": "29d8a1f7538061ec4de834dce581c85bbe3e76b81acf9c37cc1734fd05c2abec"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.1230",
+      "name": "microsoft/wtm-bench-1230",
+      "directory": "wtm-bench-1230",
+      "input_sha256": "7ab32a1c4efe8a5c6aa54481508e20f3d9a98ec650cfdf87cdb255f9aab0c350",
+      "prompt_sha256": "2916986c8da5eb82a894c97175ca783cd05afc6f225c1f89e1d725e2d38c453b",
+      "oracle_sha256": "ac726b926207f87c9895cbf1c89fc7f71e58f647a83a75f65427e3924fa47d34"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.1292",
+      "name": "microsoft/wtm-bench-1292",
+      "directory": "wtm-bench-1292",
+      "input_sha256": "fe35a54103d682edeb75b95d2dcfe41d16c41d886c72b9885efb7b321f59fccd",
+      "prompt_sha256": "17a95790175d2547f52c87993a228388ee069f1d4e80e80ce087a4ab66739fbd",
+      "oracle_sha256": "6dca4cde40e14202ed1c78e0c6b44faaadddfe6837cec6c3b0a62ff7b8380181"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.1296",
+      "name": "microsoft/wtm-bench-1296",
+      "directory": "wtm-bench-1296",
+      "input_sha256": "fe35a54103d682edeb75b95d2dcfe41d16c41d886c72b9885efb7b321f59fccd",
+      "prompt_sha256": "75bff8fe7492cf3484f9734c7f6ff999ee5671f969371358f105c33e0a19663a",
+      "oracle_sha256": "c0436252bac5404ce0adf928c280ccdb91b852a5a794dd5e9b1e2bc4e82c553f"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.1321",
+      "name": "microsoft/wtm-bench-1321",
+      "directory": "wtm-bench-1321",
+      "input_sha256": "61152bbb11ea92fb3f191dab43b7487f12f5d460047811cf403186d8ba44df79",
+      "prompt_sha256": "872fc22cdb69494a39f902448ebbbe4e630a49176801db2aa59f8cb0417a2658",
+      "oracle_sha256": "290641572ee497624ad4c218b42b0f65fd67cb84dbf36474c2eaf4783ec93195"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.1322",
+      "name": "microsoft/wtm-bench-1322",
+      "directory": "wtm-bench-1322",
+      "input_sha256": "3835cb3ce127b372dd61063987ed9ff258df0f503db7c922a0c3802d23adc9ba",
+      "prompt_sha256": "bf5e5e756717b8aae31d699362ceaff386b40aa61b8119d574d3cdce7bc3c104",
+      "oracle_sha256": "8e679255dbfeaac32673a4e263206f67ba8048db323dca94c16ea532f884f71a"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.1328",
+      "name": "microsoft/wtm-bench-1328",
+      "directory": "wtm-bench-1328",
+      "input_sha256": "8158576f7e1f89769ab3f7b9d8ff81ee1c1ce37626697841f317cd18c6fc19ef",
+      "prompt_sha256": "b8a269e029b1fa30ff81e1ddeb6bfa8ce3f0e02442f3d61378c4c3932a391876",
+      "oracle_sha256": "72b97195f96e4af0d7beb09d224cb0e5c766e15fcb17e236275af9aa9348e7bf"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.1329",
+      "name": "microsoft/wtm-bench-1329",
+      "directory": "wtm-bench-1329",
+      "input_sha256": "9db226e278697b71a6f46e3981b670994f4f78f279eb97ba80d5af192cf3ec61",
+      "prompt_sha256": "d6d89d9c83a19603fa17d4ceeffd87998bcdb53c52083bfc776865eee22806aa",
+      "oracle_sha256": "056a6e09e52b0a3350f737052bacd81cc6a372de62e812fa0de9d16b2521e64a"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.1330",
+      "name": "microsoft/wtm-bench-1330",
+      "directory": "wtm-bench-1330",
+      "input_sha256": "b173e1d5ed28b4f7f8331c2a47f50ade2953891384f71f12bf97670f7338a7d1",
+      "prompt_sha256": "d23b16a37aad6eb30321ff56940189ce1527b788e2d23008d2993aa43d7cf1c7",
+      "oracle_sha256": "187d8d67ccc0cf07c42970e7d8ca9e147a5c9bad6d59f3ce57894aeab59c8328"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.1332",
+      "name": "microsoft/wtm-bench-1332",
+      "directory": "wtm-bench-1332",
+      "input_sha256": "7fddc1e034704235a216a89f449979c6699d0229b1c7a2611d8a6504fe4ff675",
+      "prompt_sha256": "407b733b1bdd4699137cd242dd8adb07e4e42f8542fe4a77bb65b6682e65a488",
+      "oracle_sha256": "0373658284b969a4e374e6f5a95438cace00703f0adbe54def2717458a3e3583"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.1333",
+      "name": "microsoft/wtm-bench-1333",
+      "directory": "wtm-bench-1333",
+      "input_sha256": "ab4eb97638b321d4f63feb3b50f8ae3948b1ec212157369520453dafd697cccd",
+      "prompt_sha256": "3ca7edd8a2de04f3932fc09d48e017aa7a5c301c65f92f862d7f4bd9df267f9c",
+      "oracle_sha256": "191cbcae95d22de7e887bd910ca6854bcd139005b799af2510b04c4e8dc9e425"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.1334",
+      "name": "microsoft/wtm-bench-1334",
+      "directory": "wtm-bench-1334",
+      "input_sha256": "6f3638eb8e1e2e04763e2cb5d77e38a439bc18f3406b44185862de11ba20a73f",
+      "prompt_sha256": "5c8b6768cfc80d7d1a7ec3183d2da30a26866e22bb203dda96d71752041d1233",
+      "oracle_sha256": "fef0719d22ab6dbc976b5e554b3f9cc13340f7ccfbacfe62098498f17a88d0b3"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.1335",
+      "name": "microsoft/wtm-bench-1335",
+      "directory": "wtm-bench-1335",
+      "input_sha256": "c1951a2f488a5b596cc48bc8eec7de4b2dbc9dbf6d69f343eb8fb18555977c46",
+      "prompt_sha256": "15e775c1deba3b5beacec3bee7fb3d6a6cfd01c27da0682346fe0c5a1fcdae4b",
+      "oracle_sha256": "8b4c69cb21c839ab2131328a78c3172411d560c6a9073eed24021bd139e26f7b"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.1349",
+      "name": "microsoft/wtm-bench-1349",
+      "directory": "wtm-bench-1349",
+      "input_sha256": "861233809c3e4937aade8729b042451cdb33c5caf159bf33e61b75a1c1b2e82d",
+      "prompt_sha256": "9fc4b588e9438ac65288e2427f67ba583f3e7e866914e89f0cd263821b14f7c6",
+      "oracle_sha256": "830233366d8dd41678a9d616ef8860158ac883e39edb153f7e8780302ae99cdf"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.1350",
+      "name": "microsoft/wtm-bench-1350",
+      "directory": "wtm-bench-1350",
+      "input_sha256": "f87b8aaa632a43f6f5aecfcca6feafc6000b0c6027b43076f80b69fa4206f25e",
+      "prompt_sha256": "6bd90a8e6b6b8af8ae2b54a5c5b2eeed2ed0c8b6c16a3fb5dafb28cc8f9ff039",
+      "oracle_sha256": "986b6f5e205cc48966f4b7db8e0b1d3f713e6bc90adce8659d34906008cab46e"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.1353",
+      "name": "microsoft/wtm-bench-1353",
+      "directory": "wtm-bench-1353",
+      "input_sha256": "0b09170d94e7d42842712bf18d17115396f3118a1f782dc1c15127459e0af658",
+      "prompt_sha256": "076b1bbe6b1bd6ec821833fbdfe615c651bd25320ec63dd3344657466a2dfb4e",
+      "oracle_sha256": "03df3fef3e5f61f07391954d56a4442fbdad32ecf6489a0fa8aed85e95ca4593"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.1355",
+      "name": "microsoft/wtm-bench-1355",
+      "directory": "wtm-bench-1355",
+      "input_sha256": "9797bad40527748329c99f816f0e40f1e78ee5eedbc74f2b85340d5963c2d694",
+      "prompt_sha256": "c2bb58a48f9d2cfa450dab05ff843f8710eb1897f1b6317446ab7800698231e0",
+      "oracle_sha256": "40aa730b113c7cd55119781ac7d25288db171c940c4376ab741be11cc8223c4f"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.1362",
+      "name": "microsoft/wtm-bench-1362",
+      "directory": "wtm-bench-1362",
+      "input_sha256": "d0af0ec211bfe276f872b45dd68f497636714845ce2a37a6a2282f8285a4ce7f",
+      "prompt_sha256": "4593996778df1c0510a29fe7041c7938059091fcf6909b93f179f05a25737b61",
+      "oracle_sha256": "31848d06ea43d9fd2bfff94d7dbea91925c337ee60e80c23634e213d66c1da3f"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.1377",
+      "name": "microsoft/wtm-bench-1377",
+      "directory": "wtm-bench-1377",
+      "input_sha256": "5702e605e83a7d1422019be7d44d439d1cca5e9c08cf7fab86726fa2e9945d58",
+      "prompt_sha256": "16c06fb3ee2f752d438cce4c508de536d26e1939c03af2cfe4efd92bb1a37304",
+      "oracle_sha256": "6d13c9b45103adf0d59c4ac00b146b32f0ab5fa403de227330c9a0cb1a1055d3"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.1382",
+      "name": "microsoft/wtm-bench-1382",
+      "directory": "wtm-bench-1382",
+      "input_sha256": "81f963094b75c4799d523bda84b947c60a61ceba8e075d1ab7c3e77e854da4d9",
+      "prompt_sha256": "907a9444d6a523ea39a19bb8a642c211ad1220dafaefe0a72c6ba45d65edb6e3",
+      "oracle_sha256": "79821a2061ce0d93862513f0d13e8f0cf1104d79d14fe480756619e8a5895c0c"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.1384",
+      "name": "microsoft/wtm-bench-1384",
+      "directory": "wtm-bench-1384",
+      "input_sha256": "2042de5564d21a5c9891264371be7ddafad38a7007e8334304e1d4f1ab6efb0e",
+      "prompt_sha256": "40eb525319a11d4792805f69ea76253cad9686e378a2a13df5ee408b56f88f76",
+      "oracle_sha256": "57e57133a7c62fcc6d3f9c64db16440fd757e3abdb0b3bc20d08513976d4ef39"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.1386",
+      "name": "microsoft/wtm-bench-1386",
+      "directory": "wtm-bench-1386",
+      "input_sha256": "c8a434aceec676db49667f5d8a1ab50b5399458ce2c19e7e9213878923dfaff7",
+      "prompt_sha256": "84d51966af4bd5b12033398533828364a70a010d730db5a118f5a6819d25818b",
+      "oracle_sha256": "43f1674501f755d52ee3c7563a6ec50b1876059fe8a8e2ec165b133c2e005ce8"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.1389",
+      "name": "microsoft/wtm-bench-1389",
+      "directory": "wtm-bench-1389",
+      "input_sha256": "42b4f42f8bcb0894f7cde032cff75bf7aac45c3e1e905933939c4ebccbe95c94",
+      "prompt_sha256": "53aa3508d3717b82fbebb06249cfc00708c13cceacc288f966bf5866d37d6988",
+      "oracle_sha256": "f0e7a8bde68ad6141d6efb75e226b5bf1f9e1a5f453d45438ed02a94576b6f7d"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.1397",
+      "name": "microsoft/wtm-bench-1397",
+      "directory": "wtm-bench-1397",
+      "input_sha256": "d40cbf00fad23bcde6af6daf0546a8960e13fe0d57fa8dcf70081f72f9786055",
+      "prompt_sha256": "9a548aac1af95ad8d811061c4b146a191235eb914583fb4e478c9119f1961a01",
+      "oracle_sha256": "c85c9ce6dcdac974043b9013a6f9c2a043f52156a5d02f6975034320eb0dc30f"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.1419",
+      "name": "microsoft/wtm-bench-1419",
+      "directory": "wtm-bench-1419",
+      "input_sha256": "a5b54e69fcd18b35fd63fdb6044dfba66a2e3aa0a3aa4620552ea1b4f40e6a83",
+      "prompt_sha256": "3047bdc0509a3e2c1a363a639682392d0b07f7f88923623e21ced1deb99ffb7a",
+      "oracle_sha256": "e0ec4b45afbe481b34936876a6aeee71d7d747200f45e2f0e90c8985b1610a03"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.1421",
+      "name": "microsoft/wtm-bench-1421",
+      "directory": "wtm-bench-1421",
+      "input_sha256": "b9b52d76bcba2febeedace0c7bab8abcf76b3a89a30bc16e0f51a15e6f3afbf4",
+      "prompt_sha256": "266d724f14ab3b4b1cb390f38abc17ec237e15aded65c88d6a4156f9529f9595",
+      "oracle_sha256": "1a5cb95683de9723358816dd8e85457048d513e365697e371730c182d9bd9f3e"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.1438",
+      "name": "microsoft/wtm-bench-1438",
+      "directory": "wtm-bench-1438",
+      "input_sha256": "a979080ac1639ba3a7abe8cf5063981cf4c4149753f5fe8c696b4cc7df28e9c4",
+      "prompt_sha256": "4d2cfb7091ecab6e175df18811887d9aaeb49cf651450f3d6e1c1b01eaa77dd8",
+      "oracle_sha256": "291ea01dfe20d19f7befc3f3abe3d4616ad83149cd9202099b442dfaa18cf82e"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.1456",
+      "name": "microsoft/wtm-bench-1456",
+      "directory": "wtm-bench-1456",
+      "input_sha256": "749847f9c17230ab3781a1c3f82c3d233772852207e55526f92b744ef046d149",
+      "prompt_sha256": "1c8334fedfca95dc011e7243daa35db8ca2037893bd1f57417da1cf9a77fd727",
+      "oracle_sha256": "80f2df01212d76fa99b9bf72b359039ceb9b0d512d05a44eaffff5e9a2aba2c4"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.1583",
+      "name": "microsoft/wtm-bench-1583",
+      "directory": "wtm-bench-1583",
+      "input_sha256": "d361aa7e049d4e87838513c5aa2359587a6877d145f47fae4e5a98571d9c519a",
+      "prompt_sha256": "3b1e243a00095ab2087e47d3c8aa1353595c80312591fc2a471afee4577da01f",
+      "oracle_sha256": "844360a935d23a10bf63f7d650d0a17b8ce1707b955699e2a369c25cec2f35c1"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.1609",
+      "name": "microsoft/wtm-bench-1609",
+      "directory": "wtm-bench-1609",
+      "input_sha256": "d209d63e9f8fe6e6c433c4c0224fcdf1d42a9cab3d4c22704cf9e8b9633645c5",
+      "prompt_sha256": "a6028a11011dd2392e8422eeccb451f8434ff2e15f6bed85e244592be3000bec",
+      "oracle_sha256": "35bb3ead9abacbd64fb18afdba2e3cf714971bb72921f8c46fc201c267893454"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.1610",
+      "name": "microsoft/wtm-bench-1610",
+      "directory": "wtm-bench-1610",
+      "input_sha256": "a345f8ce54e0b0fe7ea49d166cd3dfe956f442c404a2e8e2f76d8c2743c9f092",
+      "prompt_sha256": "3752d3e4e39a56d3062bcfa44f32171bd0f3ceb241f70644fc8f8b7d1cc90b45",
+      "oracle_sha256": "1975460c14e0e07a7a713cbcf91e1fd4016455e8403867449c3865afdfe90615"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.1622",
+      "name": "microsoft/wtm-bench-1622",
+      "directory": "wtm-bench-1622",
+      "input_sha256": "3a400ed23e8c7ff3c051287a795d385c94fd16baee189e4783daaf0a069c6508",
+      "prompt_sha256": "6ebc4f52c919c5a9a1405d4ba45817be2c4d2854c4e5d96990f73e3b3c7743cd",
+      "oracle_sha256": "7b14885b6a7836dc58bba78ca216e006d6c8e7f435a8130a07b2bc5b980231a3"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.1644",
+      "name": "microsoft/wtm-bench-1644",
+      "directory": "wtm-bench-1644",
+      "input_sha256": "a345f8ce54e0b0fe7ea49d166cd3dfe956f442c404a2e8e2f76d8c2743c9f092",
+      "prompt_sha256": "966ac74f7d7bb6d3e9bb68765aea1dcb0fb2cb6c2ffe65dcf68c26a8b6c9b958",
+      "oracle_sha256": "c546b48d4ec4ec215396de68614079992897f89a5f5b20cf3026a7d8bfeaf9eb"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.1682",
+      "name": "microsoft/wtm-bench-1682",
+      "directory": "wtm-bench-1682",
+      "input_sha256": "743f3075981e19bf11353ba3707d3b1753d081054069ffaf7bfbc54e14bda655",
+      "prompt_sha256": "c21d42b65ce6158d955c21ab9fac02762269e7831efe1a4270a6a5aefcb8fe17",
+      "oracle_sha256": "e6c7425c198bab204cfeae0b51a38e95545d2eddf7399b232c429c400c26bc83"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.1684",
+      "name": "microsoft/wtm-bench-1684",
+      "directory": "wtm-bench-1684",
+      "input_sha256": "b536bde53b21aee6d7bfbdfbf8cfd85c7f4ac63d1cf92559b69fddac7464f747",
+      "prompt_sha256": "c3c3ec98d868748ca9e78a79cc36228b1156f34692bd30aefaa8427df6d2ed8d",
+      "oracle_sha256": "8373386486c7b4bf3b1c6cbda0d9237c77a061665cc25b5b40fb39e298f5e734"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.1748",
+      "name": "microsoft/wtm-bench-1748",
+      "directory": "wtm-bench-1748",
+      "input_sha256": "b9a45ad02b7f4744e9011376afb573db9a0c0880b251ddafb1886aa0c6b1aa3d",
+      "prompt_sha256": "cc8dc632c1e6334bc4aa094467493e41a210e280ffba12e5252b79682a24df2e",
+      "oracle_sha256": "2d8ee16cb4aade92c79a106035d58b7a06bc02d702d56e8fc1e491154a71e7da"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.1763",
+      "name": "microsoft/wtm-bench-1763",
+      "directory": "wtm-bench-1763",
+      "input_sha256": "d209d63e9f8fe6e6c433c4c0224fcdf1d42a9cab3d4c22704cf9e8b9633645c5",
+      "prompt_sha256": "301e1bc247a65a61d8d3f219cfe9ec4b5a4e3357a049a3ec6f4c5d2f7a1727f4",
+      "oracle_sha256": "43b7f371283edf69026be69fbd94014ff17da6a7f59955b41bd58d6802d8e179"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.1771",
+      "name": "microsoft/wtm-bench-1771",
+      "directory": "wtm-bench-1771",
+      "input_sha256": "d209d63e9f8fe6e6c433c4c0224fcdf1d42a9cab3d4c22704cf9e8b9633645c5",
+      "prompt_sha256": "3cdbf1f0f595774efcd5dc24d5d07b1b432735e8455e1453008bdf9fe5a85b3b",
+      "oracle_sha256": "2fd54783f2c567e494ccb07d932603392c4c607544cf9c06151c634324104794"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.1882",
+      "name": "microsoft/wtm-bench-1882",
+      "directory": "wtm-bench-1882",
+      "input_sha256": "16f9c44a5b84de3c916b2510e26e5d75e3c0af8f104f703e1a61ecb61596f53b",
+      "prompt_sha256": "b37012a4029e9a36f1ea72799cde7f9ebc3de670f2868ad891b1373fd49ca548",
+      "oracle_sha256": "b0575218deb844e61b7f356481a686f9e8156d9ce7916d231e9f0b287b4b4fb6"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.1933",
+      "name": "microsoft/wtm-bench-1933",
+      "directory": "wtm-bench-1933",
+      "input_sha256": "45600d09dff5308d2d79e3e08347596e89ef23d04ad61e4452271f9c7bd9dd62",
+      "prompt_sha256": "ebec79f1dfea7debb8f5bf0328e1105d714f8fb86da88059544f8e3c59675d2f",
+      "oracle_sha256": "794777babd136546a861a657b9d0833fb43602d569acdb1cd84f49ed2cd15bb1"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.1945",
+      "name": "microsoft/wtm-bench-1945",
+      "directory": "wtm-bench-1945",
+      "input_sha256": "8abdaabfbff4c0b61bca4c250720391208a78166473fd70ae0c9391addee758c",
+      "prompt_sha256": "211f8a277ad51c2de2c8039a18283e914b4bf4295b01a8c63cedad91114e1d88",
+      "oracle_sha256": "99fd46c1624e0abe420671569fe716b10bdd6f247b452cf4a1c0d279d30224b1"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2006",
+      "name": "microsoft/wtm-bench-2006",
+      "directory": "wtm-bench-2006",
+      "input_sha256": "1ad9dc9b40f51b1a45ecaa12b2dc4fb97d474dcaf8c725e5c1143e8e445da468",
+      "prompt_sha256": "04fcd5abff2156c73243c2ee349bb659081da76ba5c01f7d769637281d82b99a",
+      "oracle_sha256": "b39f1d9e23a13bf3b3ee520031cc1bbf32caf144e085b0c9e082058dbe4aab77"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2035",
+      "name": "microsoft/wtm-bench-2035",
+      "directory": "wtm-bench-2035",
+      "input_sha256": "ec4c50194f5be803f8bb62228ca87103dc794a4a6c283dc9dfd5b5d018d134b9",
+      "prompt_sha256": "98c7996900738093d7542f5aaad06d0895f66df65d684352eb4018a22e0810f6",
+      "oracle_sha256": "caae85bb514b6c6bebf7ed0b48d3edae958c862a7c9101842341848fcddf66d4"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2045",
+      "name": "microsoft/wtm-bench-2045",
+      "directory": "wtm-bench-2045",
+      "input_sha256": "b07cdf05c2e5b6e3d1320bfbf5d5dd765340c5d9a2495b42a0a5f62e5889a2e2",
+      "prompt_sha256": "8a0654280d0f3ae9a3d6ddfe58d8177a7a83466e52a17a8f26fc88a8e82d9e86",
+      "oracle_sha256": "e479cd62c28707b90a5aedd25fe3835552a4e6da15f5f53da3983eeb894d9e54"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2059",
+      "name": "microsoft/wtm-bench-2059",
+      "directory": "wtm-bench-2059",
+      "input_sha256": "d6b9661196b5648e6224a5e640426bcc25306933ae8b05961f9fc037994e2330",
+      "prompt_sha256": "58e679d9a9d5506f360b5545f4807d18f5566b8a093bcbba4a3d34d0a35658ca",
+      "oracle_sha256": "66a5f893a700bc466ee8a3a5060ce052e9cb0960a129d7abb46a02be88f18f3b"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2075",
+      "name": "microsoft/wtm-bench-2075",
+      "directory": "wtm-bench-2075",
+      "input_sha256": "bb5a3b78ac5b904531e91c8e29c5c101526968571df5d47910d7291019873ba2",
+      "prompt_sha256": "a6b98cd79c8fa36ec18e9967c5e354f34c0433c47f86bb9c15bccc31a595d444",
+      "oracle_sha256": "aa7cb4b3166e46b33cc9119d377a9c950ced296cbb67152d5d588229060abb68"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2078",
+      "name": "microsoft/wtm-bench-2078",
+      "directory": "wtm-bench-2078",
+      "input_sha256": "79a1323802eef995d01bcdbfc1c9f221f8c61ec4dd69edc60cc788ac4914e452",
+      "prompt_sha256": "3f21863e4e5b7a56c297447bb0173d7cb23536378162c798fdc705adbe4f5dba",
+      "oracle_sha256": "da9edf5728b0418ba936932c9dc492996731624b7a4bb169a16e4e99d24d972c"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2081",
+      "name": "microsoft/wtm-bench-2081",
+      "directory": "wtm-bench-2081",
+      "input_sha256": "79a1323802eef995d01bcdbfc1c9f221f8c61ec4dd69edc60cc788ac4914e452",
+      "prompt_sha256": "0ad2132e844e64b27c997feb8978f60db8a244fe6ef90ac373f3c94754312239",
+      "oracle_sha256": "f0a1075cde7daa9d9a3b3af9ba6eb566e18fba1fa08e171a02540e0cfff2cb30"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2094",
+      "name": "microsoft/wtm-bench-2094",
+      "directory": "wtm-bench-2094",
+      "input_sha256": "a1412f578dc710703dfaecbdd8c978a8ff736fdf9e176fad3a520317fea0bfa8",
+      "prompt_sha256": "3c19f89378922e10e47eb9c0467ae39604ff4896a388ac566eeaa3981c3ae877",
+      "oracle_sha256": "5249c7f762a68de9981f24cd31b1b9ad18661bf0b23cb652e3086b0e45a6b558"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2099",
+      "name": "microsoft/wtm-bench-2099",
+      "directory": "wtm-bench-2099",
+      "input_sha256": "1f923b6ff7ba8eb22a621c12fc6c1e04f5bfc9c8f0eb550cd60ff0e8f49d512c",
+      "prompt_sha256": "0538739881116383e13d5a640952a78e700e453865d2dedcdc5be3c0a07109df",
+      "oracle_sha256": "e9eaeaa6875e48305138fcde2159df41647d2730b374a29405bfcff26bc85692"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2130",
+      "name": "microsoft/wtm-bench-2130",
+      "directory": "wtm-bench-2130",
+      "input_sha256": "592ea5d67d373b1fbbcacdcc02376c14db3fe804f0e47b4c6287ca781173bfb5",
+      "prompt_sha256": "83ce731cf713db775bda3b95d56571ef00c0f487f90c23c8cd00f6227eff9b38",
+      "oracle_sha256": "c87b9010f98dd4585d7b22b40ed741dbb2f9d0ba6e004c2ac184c18f80eae667"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2134",
+      "name": "microsoft/wtm-bench-2134",
+      "directory": "wtm-bench-2134",
+      "input_sha256": "915fd8c48e1f4f108ce59ec724a9f1ba07101299797c52c17a01acd93f2b8d65",
+      "prompt_sha256": "c5ef4f86bf8ba099d8407b5605687da98e95ad7f2f785d2710be8b17a53ce85d",
+      "oracle_sha256": "f8ec49577982ef79b98cb2612ecfdb1958dd390f69d313ba1c81ca6419aea31d"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2169",
+      "name": "microsoft/wtm-bench-2169",
+      "directory": "wtm-bench-2169",
+      "input_sha256": "04830cb383694497fa0634982a00081d53b185c3e1c776d2151a397e0ec528cd",
+      "prompt_sha256": "8a380bf1675198ee7d084f0ec4e146ded457e84d7674e925cd9e826d3b42a543",
+      "oracle_sha256": "56c24d2ec432cbfcc71d056d68a90068293a0e6e7d2a066651cf0136bc197734"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2170",
+      "name": "microsoft/wtm-bench-2170",
+      "directory": "wtm-bench-2170",
+      "input_sha256": "cd6132266ba456490964a87931f68ec92caa7965b5cb36ccbb11b16b97ff3ac1",
+      "prompt_sha256": "bfd3ab74f831ac713065a403f6aab00268f5a886bdae79dbf4508cd908366c96",
+      "oracle_sha256": "3cc5dcdb87daed697df63293f5ccd2e11635e1f9b2551de2b3f368fafb043b50"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2171",
+      "name": "microsoft/wtm-bench-2171",
+      "directory": "wtm-bench-2171",
+      "input_sha256": "04830cb383694497fa0634982a00081d53b185c3e1c776d2151a397e0ec528cd",
+      "prompt_sha256": "d839d886cff36a1ed2a2fc073c6abfd711ac3c1608ffd68a8f8e03a266c1e548",
+      "oracle_sha256": "1fe9e032def16ed9cb299c6b245d6441c2b5ed87e6345a9f08a102aadf69484f"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2172",
+      "name": "microsoft/wtm-bench-2172",
+      "directory": "wtm-bench-2172",
+      "input_sha256": "cd6132266ba456490964a87931f68ec92caa7965b5cb36ccbb11b16b97ff3ac1",
+      "prompt_sha256": "c86bd63526341eac2a779b20680cf8612bee1caad994014e6266e48ff659e401",
+      "oracle_sha256": "4c5353bee34f972bd31e533002598b8bce8aa7987cea3d3c89be28e7eee35fa2"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2183",
+      "name": "microsoft/wtm-bench-2183",
+      "directory": "wtm-bench-2183",
+      "input_sha256": "0a22374e9e4e5539f2c8b503247805c639d20b808bc4623cd1391fab4b1f6472",
+      "prompt_sha256": "d61450b86719e081f7a781e8e8d3dab70189e9de1d178ca4ea4b2b6cb69056b7",
+      "oracle_sha256": "5ab87f72363fdd7dc439c4236500bd8e99235ff0bd4ebc21309e445d502bb979"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2189",
+      "name": "microsoft/wtm-bench-2189",
+      "directory": "wtm-bench-2189",
+      "input_sha256": "401005275657e926f2be55fd9cbe0a128c296c6c7108fa89f43237a2572deece",
+      "prompt_sha256": "48808fb55184fd962f2ac6a18a9132b314bd6265dd73ccb9ae58d431c0ef6c7e",
+      "oracle_sha256": "51ee8606b5a08dfac31df2f1c90ed6680bfae614ea99b9e41127c7d2eb5f84ce"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2222",
+      "name": "microsoft/wtm-bench-2222",
+      "directory": "wtm-bench-2222",
+      "input_sha256": "077b4812e2c4fe59798ca56b8acf0d7d22470997c8816a31348b6ad80c983798",
+      "prompt_sha256": "895ce9d2f10d2114f6302207b9732e31d5e078aa65b92cc00f609f24be108f4e",
+      "oracle_sha256": "b94b6217388400b68f664a85790f074115c6909885598ed26ce8260ca9029854"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2224",
+      "name": "microsoft/wtm-bench-2224",
+      "directory": "wtm-bench-2224",
+      "input_sha256": "53b890df1c2cf662393a2658a7a7f6d24b174bf697270a35e2884b3f3fd4ad8e",
+      "prompt_sha256": "144737a615d1c8823efdccc630bb85560732e9116e0118974f1e1bf28c65c77e",
+      "oracle_sha256": "b073cb0ea88649687f669a67bd91f597c17dce82d23bd853c28c6bb42b628ea4"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2262",
+      "name": "microsoft/wtm-bench-2262",
+      "directory": "wtm-bench-2262",
+      "input_sha256": "db7530a0c5ef66d464224d1b29fc1695e59507cd8e3a03f364bf8f14b4de839f",
+      "prompt_sha256": "bcfa7e454e9bd872faaa5ba1bb1987f2f1292f6407836eced90503d6f42cecc3",
+      "oracle_sha256": "fcb5a1e9b035b4fb94203390416563464bbacb1f65d1d6690f9592c7455b7f9f"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2264",
+      "name": "microsoft/wtm-bench-2264",
+      "directory": "wtm-bench-2264",
+      "input_sha256": "050b8dd5acc18086809191ec61d12bd8da48d0ad9fb5b4cf166ebb30d19a3142",
+      "prompt_sha256": "be23833784d5be891eea409494fca31b7f2eb6d801d1f63c74c7077bcd4d224c",
+      "oracle_sha256": "27efd7874233d552cb07a3b4032a7de0c769ce65e6341f8133a048b869d7ade5"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2284",
+      "name": "microsoft/wtm-bench-2284",
+      "directory": "wtm-bench-2284",
+      "input_sha256": "a435aa679c4510df568706889daef977f23febd8b91e1f5552bebaeadb865487",
+      "prompt_sha256": "1faa4a9f1218e625d3c4631937cb85926d37fd8631358ffc8d0fb90855065404",
+      "oracle_sha256": "9ddc74681540ceb7c404ba1cdf123c8e2ceeb90d47b0d7bf8020048c0a881eff"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2309",
+      "name": "microsoft/wtm-bench-2309",
+      "directory": "wtm-bench-2309",
+      "input_sha256": "1e5053345d97460833519b032fb4fc5cac51e702de1c6ce272c1e122fe20b028",
+      "prompt_sha256": "a2291ad7a213075edb74b89aecdbd22b513470c8d4b3dc95bb48ddb5119c5fd1",
+      "oracle_sha256": "5c525e7010d9262981d23260ac18f93789f4bb99df16da4d02dda82faab50e6f"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2320",
+      "name": "microsoft/wtm-bench-2320",
+      "directory": "wtm-bench-2320",
+      "input_sha256": "2b1a2948b2b84abef9fb8f1355e7b95c5b1b611e291737436234cd62884ec6ec",
+      "prompt_sha256": "447842e5d20207637f2f52abfdb92605a071484ef40fb9f032b0cb1782100bcf",
+      "oracle_sha256": "b28841d5b2e0ae5f7f15fc78842e874e5c06d949fbd4699c1f0058358669586d"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2327",
+      "name": "microsoft/wtm-bench-2327",
+      "directory": "wtm-bench-2327",
+      "input_sha256": "eb17925b6c245094d59455a0dcac64d2c88a84ceed3cc47a95b7baf10bfe9896",
+      "prompt_sha256": "2cd33aa5b863bb629e60db126f693b6d6af150ceed6692d67afdeb4d717da431",
+      "oracle_sha256": "85c450b4809893e5efaf23a35b3910189201fd6205616d24beccbf4b3991ed80"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2342",
+      "name": "microsoft/wtm-bench-2342",
+      "directory": "wtm-bench-2342",
+      "input_sha256": "8d553e525ccf34579555e26d21eed6b6538f6dc1988bd12ea34edab3310a2d59",
+      "prompt_sha256": "1d455cc0865ac9e53797a299ae77e65a76a12486f31e697be43f7f99f588b139",
+      "oracle_sha256": "72c6a9e6459b4dd932f88e75a12740e0e99dcb45cd1120eaefb69e1d4498499e"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2365",
+      "name": "microsoft/wtm-bench-2365",
+      "directory": "wtm-bench-2365",
+      "input_sha256": "4d33900ca736542e54b10ac9f581de623ea4b827bbb08047cb9455375bab0b32",
+      "prompt_sha256": "30598f2d2c25d9f332fc28148ef6cd34437acc638d82f5abb3c022138a2d5b02",
+      "oracle_sha256": "2a18ed9e23729138cff13fa932d0ce78652360e637e869dd6a001bb899b1f5b2"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2376",
+      "name": "microsoft/wtm-bench-2376",
+      "directory": "wtm-bench-2376",
+      "input_sha256": "d9d71fa02d2dbe8e54f04a140f2e48a342cbb366720191117eeba76cd7542fb3",
+      "prompt_sha256": "747c5cc3437b1458f64601e535802919d9e639d1c84a76c48b3d8029f03539a1",
+      "oracle_sha256": "ff469ec6bdaaf79e7c6e5b87b90f9d06350ec87fbcdefea840415f5556504cfd"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2386",
+      "name": "microsoft/wtm-bench-2386",
+      "directory": "wtm-bench-2386",
+      "input_sha256": "8d553e525ccf34579555e26d21eed6b6538f6dc1988bd12ea34edab3310a2d59",
+      "prompt_sha256": "66d62f8376893474116854e49a9ee0c5197b6cf9812485bdc17637e16696bd72",
+      "oracle_sha256": "52fff85968c98d6422c5f3a325961a78a0cc720560e185dbe60c402fa63a1e0d"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2397",
+      "name": "microsoft/wtm-bench-2397",
+      "directory": "wtm-bench-2397",
+      "input_sha256": "161c978d64f823e0f2b84a6dc54bbb6e604c330ebb8611d39f0d822e0168543c",
+      "prompt_sha256": "f58f110a01a60b5986263a6de65087255ef5c6cb09ce7485d41bd6990841127d",
+      "oracle_sha256": "193e36f997163daf8f22ea3d1c8f5f7aa705ff30c7c5a78e11c6c99005c9a3c6"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2422",
+      "name": "microsoft/wtm-bench-2422",
+      "directory": "wtm-bench-2422",
+      "input_sha256": "f3d9b11a6fa3de65b85004c2f7218bbd1403d2e9725f4f8900c5299675e030e5",
+      "prompt_sha256": "50a6ba8c6df4197c4c025462e2686dd302120886dd900414c0b61660688616a2",
+      "oracle_sha256": "0df9db76a5175d018d314d64d38d50e73e1b46113cc9b25564a92d010ea3c67a"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2427",
+      "name": "microsoft/wtm-bench-2427",
+      "directory": "wtm-bench-2427",
+      "input_sha256": "f3d9b11a6fa3de65b85004c2f7218bbd1403d2e9725f4f8900c5299675e030e5",
+      "prompt_sha256": "63d0ba9b9000b5d846366b97efb5dfd367bbaf95351e351b85c6c2f6face6f59",
+      "oracle_sha256": "405d8aa9bb355b90a7697482fbed084657f6b06508cfe297c722ab730f98f9bd"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2428",
+      "name": "microsoft/wtm-bench-2428",
+      "directory": "wtm-bench-2428",
+      "input_sha256": "f3d9b11a6fa3de65b85004c2f7218bbd1403d2e9725f4f8900c5299675e030e5",
+      "prompt_sha256": "54bc9e54705e7576f767697cd6795df4087dc2e40de78059ddd3f3aac092026b",
+      "oracle_sha256": "410c868fc97b521f8ea2905b508806dcf7290f8fe485867e66ecfbca9a6496d7"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2435",
+      "name": "microsoft/wtm-bench-2435",
+      "directory": "wtm-bench-2435",
+      "input_sha256": "8fc4494129cd90234087f3c2a3d973a5cdf0706b09f0565042bef93f1413063f",
+      "prompt_sha256": "fa44552ebf1c196a8efc7bb5258e67f20554e536f9be2492eb844118a247f180",
+      "oracle_sha256": "f0d14218518eb36aab8e59bfd72231e2dbd477a413e168942f59a2c29f9eddf6"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2466",
+      "name": "microsoft/wtm-bench-2466",
+      "directory": "wtm-bench-2466",
+      "input_sha256": "0442832e8f6204de642a67ac1c29970dceae42caeede57dce82009d048edb609",
+      "prompt_sha256": "51b4b7bc6950b57f724b1bfeed67bd4048695a0097283a9f1fce4359668ea445",
+      "oracle_sha256": "9fa6e74f91180f28d64abf3785c17f610399ef8070eb1cd5d15dae9dd34f2c4a"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2468",
+      "name": "microsoft/wtm-bench-2468",
+      "directory": "wtm-bench-2468",
+      "input_sha256": "3519f634f930830eadc0405ba54b8eb14c1e670c5406ca010ceff2275c0dd309",
+      "prompt_sha256": "e956774a787ed3719dfdd7493237aaf3ad9b0997ec7d1304547664fe25fb7737",
+      "oracle_sha256": "35caa95ab8ba2c99d0e35852011d70251b6001940db9cf0c7361b1715b8f3127"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2475",
+      "name": "microsoft/wtm-bench-2475",
+      "directory": "wtm-bench-2475",
+      "input_sha256": "457b08847f2be4243723c451f372ef382f03727adf90dceff7a7571bcea090a4",
+      "prompt_sha256": "c9de305093ef4229c9110c6d4c985d9404eb8005d0d3d7398f189cecf57ca804",
+      "oracle_sha256": "0d1f2159ce4cd35baedb579766938135be16172963fec76ea9cafda0563cb2a5"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2485",
+      "name": "microsoft/wtm-bench-2485",
+      "directory": "wtm-bench-2485",
+      "input_sha256": "9650cb6983692d778679393cc76f64b5d41bebec3572f8994d864e6b280d14c7",
+      "prompt_sha256": "15b2ffbe441012aaed2b7d0a10d2af9624fba4a17e13bab57bb612cbca398ee5",
+      "oracle_sha256": "29d738b5e037809e0aa5a6441a42d93310e3d8757c2e7332eb6a9e9240dba6c5"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2492",
+      "name": "microsoft/wtm-bench-2492",
+      "directory": "wtm-bench-2492",
+      "input_sha256": "9650cb6983692d778679393cc76f64b5d41bebec3572f8994d864e6b280d14c7",
+      "prompt_sha256": "c357685068e676c16de7634fe15835e487e79e477b43eb931a1321375d06f6fb",
+      "oracle_sha256": "d99ecc32a4cc3e2d33864c73e7e142f718ecfa543ea6bc58fe2a32b4d4245f1c"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2493",
+      "name": "microsoft/wtm-bench-2493",
+      "directory": "wtm-bench-2493",
+      "input_sha256": "a6d13744a8be70796e76ca645ae74ff1279de15a194bff5201aa1a85922c37ce",
+      "prompt_sha256": "541d9359d12a0696667c9d2db8f751229993aaa54196092f5ad9b4806bc6180a",
+      "oracle_sha256": "be19024a90d8da432afe9f44c450aeb91ce0aee05d46c9d1c830c7e692d3cbfe"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2517",
+      "name": "microsoft/wtm-bench-2517",
+      "directory": "wtm-bench-2517",
+      "input_sha256": "0442832e8f6204de642a67ac1c29970dceae42caeede57dce82009d048edb609",
+      "prompt_sha256": "11fcf98d57ca88eb74008b8fd1c973f1d4b8c112b49c1d8b356939bbc7c55036",
+      "oracle_sha256": "639d47701c0bad8a3ad973795f823f28c95b4636d2472e17bdd3b5ee3035e250"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2519",
+      "name": "microsoft/wtm-bench-2519",
+      "directory": "wtm-bench-2519",
+      "input_sha256": "9f0815d286964e7904a1c292cb8980cb4e97b341c7e0d50376c8cdcdaebdc986",
+      "prompt_sha256": "c1d68eff597e3aef843ac5124fcf101b2ba2f0a0aa13ebc3bfd478d589646359",
+      "oracle_sha256": "3e631a839da94bd116dcdb9945447796056580de81c6626cf4355f8d5e6ca7f9"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2568",
+      "name": "microsoft/wtm-bench-2568",
+      "directory": "wtm-bench-2568",
+      "input_sha256": "960fff25dec8d651634860ed19cdbb361674498b20ba076c6ebdce13181bbfd7",
+      "prompt_sha256": "26bbd1476376738754627452d9c490351d20762f382c493a501c3796efdedd36",
+      "oracle_sha256": "b3813070ae09a0fd079b26f824938fca85eb0629258def6c4477da2273b5bb04"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2574",
+      "name": "microsoft/wtm-bench-2574",
+      "directory": "wtm-bench-2574",
+      "input_sha256": "314c012896a4841622900a2eed2ff5bc05867997d6d16c30a35ce754c1efea6d",
+      "prompt_sha256": "5ea809135e6dd4dc0c789248e69b5edc6dc9b0388c28f5cb62bb8ebfc17189c8",
+      "oracle_sha256": "2c32d95774d4144c9bd78daff6c73abaff587ff690b86b941e19a0083f3211dd"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2636",
+      "name": "microsoft/wtm-bench-2636",
+      "directory": "wtm-bench-2636",
+      "input_sha256": "36756b993041662f15e66f1441b3aaef83486f40b9a7e125f668828378160ded",
+      "prompt_sha256": "22d339402286fd0bca0400eacf42130ecb6d8c6a358e9b8117adf0836017c997",
+      "oracle_sha256": "8722f3aa1faa37c56f72dd5165e92d3fa243384dd476505a3b3238711c543ac1"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2637",
+      "name": "microsoft/wtm-bench-2637",
+      "directory": "wtm-bench-2637",
+      "input_sha256": "9ce4692cf1f68a4297dc8816e94851fbc70bfb66fa60b50f118cf545e9ae933a",
+      "prompt_sha256": "b685349d1daffd124a40c8e0e898c826e2472c2c129942e669c6c559cb9168a4",
+      "oracle_sha256": "5b37dff85f7013af93dd24a3e73df5e6fc2cc3e362439a28ee963299ba833fb5"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2638",
+      "name": "microsoft/wtm-bench-2638",
+      "directory": "wtm-bench-2638",
+      "input_sha256": "f062e3a2c38bcbb2f2ae0b047ec4da2ac99b262d960f488f06b3ea48e7126b74",
+      "prompt_sha256": "dcf4857067a86d4336e67b848fb38699888657dfa81bab552ed00925c920d6d3",
+      "oracle_sha256": "a8e0a9f73ec02b7590ded1b6814c984f86af1aced21b8633941aebb86c3795b9"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2643",
+      "name": "microsoft/wtm-bench-2643",
+      "directory": "wtm-bench-2643",
+      "input_sha256": "eadd57731fb7157d3c673a9452bf93783dc475040a6c14f21f9a01782070ee25",
+      "prompt_sha256": "da177bdfd315b784bb7259f6d6410b21012249f60ceb5cd505f25c32cdd43384",
+      "oracle_sha256": "47ac0def29508df5fa85bf2b83faa678315188c8bd7dde4833145cfcbf0dbab0"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2645",
+      "name": "microsoft/wtm-bench-2645",
+      "directory": "wtm-bench-2645",
+      "input_sha256": "b4806f691acc869a32108e113160aea95249862c13516ad58c5f8592e3fe5387",
+      "prompt_sha256": "b99b6741941e70b8072dc174779bb7a316d3e73b5f203f517fdeab63703f56d3",
+      "oracle_sha256": "8cb880e63ddbefc990d2cdf8df26c309714440a5d1df08e02f71908c2b7f60ef"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2646",
+      "name": "microsoft/wtm-bench-2646",
+      "directory": "wtm-bench-2646",
+      "input_sha256": "3e8eb885dc1e3a6399c1687765ba7449615027304a4b76a314eec7618ab18a44",
+      "prompt_sha256": "4e48e63be5090ae6395d7517e28b46036e30daefa79f52b5d4125f4074cc6c21",
+      "oracle_sha256": "138e298a4ee6c3d21919f99653fc5c5913dcf8d883aa6279e132dd798885ccb9"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2682",
+      "name": "microsoft/wtm-bench-2682",
+      "directory": "wtm-bench-2682",
+      "input_sha256": "7e06ea78a9247a7257d0a93dbafa0c6561a7ca04def3f765719049e52eee3c2b",
+      "prompt_sha256": "15114855be1c7bd4b2e4c5126d61179088445d433059a1f47df25720b2e60a4c",
+      "oracle_sha256": "c102c5b3aab564cc4e76928334b847e433cd6a669ea9399fbafa3657f7e8960b"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2702",
+      "name": "microsoft/wtm-bench-2702",
+      "directory": "wtm-bench-2702",
+      "input_sha256": "e3147eb23a36ff9265c805f87ee4d7231dc7b1729bf5ec5d8872e4912625ddfa",
+      "prompt_sha256": "eb1e60d572b95b1b437ca28bf8b24daad829aa52b7354a6614d58218e091a4e7",
+      "oracle_sha256": "d6c7dbb2a48edfe51e97376073a307ef5a3233cf524a0066b58dbd2d56e6b2e3"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2724",
+      "name": "microsoft/wtm-bench-2724",
+      "directory": "wtm-bench-2724",
+      "input_sha256": "dee703941e0d8f10d6b5022103ed9d433aaffa4e4c7f58abae58763f8c2f25f1",
+      "prompt_sha256": "69dc446c530a8b6c2cddce8c6858b6b4754fbd468a21da62b024158ccb9bd73b",
+      "oracle_sha256": "780a318cbc3b0cd054bf2d0babbc0bf4b75500bd9be2ad2fc3e1f5fdf4e147aa"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2766",
+      "name": "microsoft/wtm-bench-2766",
+      "directory": "wtm-bench-2766",
+      "input_sha256": "f4acf90285c670a1f3feefed505be984557caab4e79ebe661a00dcabc29c3421",
+      "prompt_sha256": "dd8e17237d94aaad77a46513eb7569ffdc7f349c056e49a2cc0e58c5b802c72a",
+      "oracle_sha256": "f06a57eff8b0aaa6b9f0e24d8204c7f15edfce76e165c36fec9c52026597ee83"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2767",
+      "name": "microsoft/wtm-bench-2767",
+      "directory": "wtm-bench-2767",
+      "input_sha256": "8dd2816b48f5876850f1495aa634eda41f2169817e446e1fedc9a610fcdbd7be",
+      "prompt_sha256": "92237f13f6c28ffccdbcf9ecaaea1e0cf1c56ca1223553952aa9c8fed057bb00",
+      "oracle_sha256": "c9f2a054b8825ea1065082bc1a4ce3e7426b41e3e1326de6c8a338fc31fcd649"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2768",
+      "name": "microsoft/wtm-bench-2768",
+      "directory": "wtm-bench-2768",
+      "input_sha256": "d32a1aaf998c1867073897902743f953ffc6e3a593e9881322b8bb6c98d23a77",
+      "prompt_sha256": "bd517aa855e666e13a209125f7b52044c2ce7d0149af1fa9e8803b67c7ec96e4",
+      "oracle_sha256": "fbdefb8e0079b9408819fd22df7cfa8a84550db475695aabef7c6366237dbfcf"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2769",
+      "name": "microsoft/wtm-bench-2769",
+      "directory": "wtm-bench-2769",
+      "input_sha256": "b9a52e5fc2433a5437a725caf38a7e069bbe19b1b2501f5dbf5ca08e5a4d1daf",
+      "prompt_sha256": "094647a0a9d7af47ebf49238b63ee83376e36858909c7058b237258cb0e72847",
+      "oracle_sha256": "9d8b31319d0d25acc4e6e33d54a6cea09ef194cc0e64fa8ff46a31dbcfc49f1e"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2807",
+      "name": "microsoft/wtm-bench-2807",
+      "directory": "wtm-bench-2807",
+      "input_sha256": "3fbd63a4e309c59f5e4e256103e231bb8a2edbaff48315604fae5cab89f810ef",
+      "prompt_sha256": "2269f4a051c497dafe161ba90568860ba46045dbd64ba2719799af14d4da3b23",
+      "oracle_sha256": "c61f384f7da98c4fd6a85b7c85defac0f28bd2df8c6e046ee7c8de30b4707348"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2817",
+      "name": "microsoft/wtm-bench-2817",
+      "directory": "wtm-bench-2817",
+      "input_sha256": "3a9f1782b1c352d5ac280eefe690a457d2736c1f0ca50e9e453de2e02b7167f1",
+      "prompt_sha256": "a89e75d6b6c1f412719b221173c184ea6036e1d97760eaf20b1978fe3d1e9938",
+      "oracle_sha256": "423d9dfe199045a5da51d31096dc43b7a840e8544326acbba76af1df760aa77e"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2825",
+      "name": "microsoft/wtm-bench-2825",
+      "directory": "wtm-bench-2825",
+      "input_sha256": "0d702e95de07675d3423e2755ab0cc0ed2875519f8c1ca1733e297b2a98faf23",
+      "prompt_sha256": "ff176023de80a22f3811c84aa977e2b355a902f22a0c5e05618736fb23844bf6",
+      "oracle_sha256": "856c9fb857dfbf19597a7f541162b36500e29bab50c076236fc9f18b012ec9ad"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2842",
+      "name": "microsoft/wtm-bench-2842",
+      "directory": "wtm-bench-2842",
+      "input_sha256": "74bd76171649b8f69034117799177043c921f0363c9f648319ed252626abc2c7",
+      "prompt_sha256": "72e7d2ace9b8bb6555c5fcd4e9571832b762f316d4824d2bcc2a9fdd1affb330",
+      "oracle_sha256": "ce9ebf620cc317823ce5486b359d03d7c4ecca8c205cbd9b57684d8a93de5bd5"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2856",
+      "name": "microsoft/wtm-bench-2856",
+      "directory": "wtm-bench-2856",
+      "input_sha256": "d82b3779c5b2364fff214fcefb0c077a685e125c04dbddca91dcb9503afbc7a3",
+      "prompt_sha256": "b7a824758a00a3cfd25af385b5c5dcf2fba1c2d2f616acea861de9bcb964667c",
+      "oracle_sha256": "a2d80432e40109d1f48a2b671af85d55e09214345719735d450034826babf5a7"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2900",
+      "name": "microsoft/wtm-bench-2900",
+      "directory": "wtm-bench-2900",
+      "input_sha256": "3450edefabf7b059e522c0de3bb41adc04eaac6d6f2679f1b8daf476a8a5e9d1",
+      "prompt_sha256": "e4d899bbe90a430dfa2fdde0b512841c6eef1c8eb6482f2f70cb07c1c5cb5fb4",
+      "oracle_sha256": "4fe55c2b185e0d0db89967db2846c2f9f5e70939211ba8c9e48910393174f4ac"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2935",
+      "name": "microsoft/wtm-bench-2935",
+      "directory": "wtm-bench-2935",
+      "input_sha256": "1aa34d5d4c8a180375b9778ec6c09795dde527050ef1bbb5bd23f3c24ea87565",
+      "prompt_sha256": "efd029dcbf1282d2d2499b2606ded2cc469954fe3697fc55f73c509cc89cdca6",
+      "oracle_sha256": "c2fe19eb921afdc32da2ae18db17d992a57ef56637d3352ea0993c9a01289a91"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2936",
+      "name": "microsoft/wtm-bench-2936",
+      "directory": "wtm-bench-2936",
+      "input_sha256": "a140cc44b4450f46d726201fb12261e439831571e41c4e6740bd61b14b9dccbf",
+      "prompt_sha256": "13268ce6b3fd02d4ed01971acdb768344f4a35df3b9073f2f7aff52db4d6cd96",
+      "oracle_sha256": "15e381a47122686af734d9815bac7e60dfa234b96224c65a61978254fa0d71a8"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2937",
+      "name": "microsoft/wtm-bench-2937",
+      "directory": "wtm-bench-2937",
+      "input_sha256": "5fc438514dd6bf4d5195acaf838760f810d2181cec5a3bb748bbf83b24463085",
+      "prompt_sha256": "e202a41c2e75dd06d377d518ef3e900e06079f6526cd622e7060c3daa6d071ca",
+      "oracle_sha256": "ad0c82b6c0920dfbe3fd24bf6a9e490629e14a34cf925b112813665826f9a17f"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2938",
+      "name": "microsoft/wtm-bench-2938",
+      "directory": "wtm-bench-2938",
+      "input_sha256": "1aa34d5d4c8a180375b9778ec6c09795dde527050ef1bbb5bd23f3c24ea87565",
+      "prompt_sha256": "295d5051f2b00a5bcb703aa711ffc435bff7b40cc080be3ee46de79ddb42f5c8",
+      "oracle_sha256": "9ce5bc67d861eccb2611237964bc219da66e67c1d024db384d1585ad434c6301"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2939",
+      "name": "microsoft/wtm-bench-2939",
+      "directory": "wtm-bench-2939",
+      "input_sha256": "a140cc44b4450f46d726201fb12261e439831571e41c4e6740bd61b14b9dccbf",
+      "prompt_sha256": "af3302f2377fd9419fa283200d56e6aff3bdc9e86da5d696760b1b480f2b1efa",
+      "oracle_sha256": "405a4612d9940f7de194bfe011da16a3e8e87826a7dbf34ac1fcd0645a697597"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2940",
+      "name": "microsoft/wtm-bench-2940",
+      "directory": "wtm-bench-2940",
+      "input_sha256": "5fc438514dd6bf4d5195acaf838760f810d2181cec5a3bb748bbf83b24463085",
+      "prompt_sha256": "7ddc0027c1c03a07afe52674778797bf850c548da94c689ff731860b010bf6f8",
+      "oracle_sha256": "7ff13a1826897ef593687e8aae81cadb574807837c3f4d4c9a634791e4ef7996"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2949",
+      "name": "microsoft/wtm-bench-2949",
+      "directory": "wtm-bench-2949",
+      "input_sha256": "45896781a199995e5993c0270c215ec1236269386c735b577446e33be565f8d5",
+      "prompt_sha256": "71e174e9659d93e1276502b8311e2498e79827323146f372c65a1f9db19c8373",
+      "oracle_sha256": "2b4d353067ad1405c0b68ef613f55f1b5ea7b136e1058ae2fd0c3d5c8e512c10"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2962",
+      "name": "microsoft/wtm-bench-2962",
+      "directory": "wtm-bench-2962",
+      "input_sha256": "9d5b9ad560948a96b84e3e7ecd9c79f77e3f834be76c2b46959a915c2d143a1a",
+      "prompt_sha256": "417de1b960d50e0270233fcad1eecbdaf1f7c0d513033bfe710d23b9f31ae6da",
+      "oracle_sha256": "5551a5bdb6092dc48862c61e5d86a658305e11b46cd1f151ce343559a91892f4"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2966",
+      "name": "microsoft/wtm-bench-2966",
+      "directory": "wtm-bench-2966",
+      "input_sha256": "a19bca273b7b831ac52f13ed4e31a58676d63bfdb4e140318a7d58ecccb21078",
+      "prompt_sha256": "859778c638d0c39b0ca144bc7cc085c976cfffc4cb1e68ae870d25c4ce4b34ae",
+      "oracle_sha256": "ac64e3a68566213f364fbe198952fb6a8780d169563cc3e725a75a9f58f6ca3a"
+    },
+    {
+      "upstream_id": "Backward_EnronFuse.2975",
+      "name": "microsoft/wtm-bench-2975",
+      "directory": "wtm-bench-2975",
+      "input_sha256": "60d56490d555095e38a622f757df64831932cb21f22f787d874230e72cf0d427",
+      "prompt_sha256": "90bd0720fa22dc2f147b9670b48fbe1e82e032ca80592466178fbc440f2c0eae",
+      "oracle_sha256": "5c826c8d247e84773abfbf73820522011d4dc767fc815b3f46aff554cad66c24"
+    }
+  ]
+}

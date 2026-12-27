@@ -1,0 +1,15 @@
+{
+  "upstream_id": "Backward_EnronFuse.292",
+  "source": "rollouts/benchmark_enronfuse150/python/run1/Gpt54Reasoning_rollouts.jsonl",
+  "source_line": 88,
+  "recorded_cell_grade": 1.0,
+  "status": "Minimized successful public edits; final Harbor validation pending",
+  "codes": [
+    "import openpyxl\nfrom openpyxl.utils import get_column_letter\n\nwb = openpyxl.load_workbook('sheet.xlsx')\nws = wb['Options']\n\n# Add rows for taxes and after-tax proceeds\nentries = [\n    (7, 'Fed Tax (28%)'),\n    (8, 'Soc Sec (6.2%)'),\n    (9, 'Medicare (1.45%)'),\n    (10, 'PW Fee (.06/sh)'),\n    (11, 'Cash/Share'),\n    (12, 'Vested Options'),\n    (13, 'Cash Earned'),\n]\n\n# Shift existing rows 10-12 down to make room for new tax rows and output rows\nws.insert_rows(7, amount=4)\n\n# Restore / set labels after insertion\nws['B7'] = 'Fed Tax (28%)'\nws['B8'] = 'Soc Sec (6.2%)'\nws['B9'] = 'Medicare (1.45%)'\n# B10 already shifted from original PW Fee\nws['B11'] = 'Cash/Share'\n# B12 already shifted from original Vested Options\nws['B13'] = 'Cash Earned'\n\nfor col in ['C', 'D']:\n    ws[f'{col}7'] = f'=-{col}6*28%'\n    ws[f'{col}8'] = f'=-{col}6*6.2%'\n    ws[f'{col}9'] = f'=-{col}6*1.45%'\n    ws[f'{col}11'] = f'={col}6+{col}7+{col}8+{col}9+{col}10'\n    ws[f'{col}13'] = f'={col}11*{col}12'\n\nwb.save('sheet.xlsx')\nprint('Done')\nprint('Sheet names:', wb.sheetnames)\nfor row in ws.iter_rows(min_row=1, max_row=13, min_col=2, max_col=4, values_only=True):\n    print(row)",
+    "import openpyxl\n\nwb = openpyxl.load_workbook('sheet.xlsx')\nws = wb['Options']\n\n# Move PW Fee and Vested Options values to intended rows and set labels\nws['B10'] = 'PW Fee (.06/sh)'\nws['C10'] = ws['C14'].value\nws['D10'] = ws['D14'].value\n\nws['B12'] = 'Vested Options'\nws['C12'] = ws['C16'].value\nws['D12'] = ws['D16'].value\n\n# Clear old misplaced rows\nfor cell in ['B14','C14','D14','B16','C16','D16']:\n    ws[cell] = None\n\n# Reapply formulas now that references are correct\nfor col in ['C', 'D']:\n    ws[f'{col}11'] = f'={col}6+{col}7+{col}8+{col}9+{col}10'\n    ws[f'{col}13'] = f'={col}11*{col}12'\n\nwb.save('sheet.xlsx')\nprint('Done')\nfor row in ws.iter_rows(min_row=1, max_row=16, min_col=2, max_col=4, values_only=True):\n    print(row)"
+  ],
+  "retained_public_operation_indices": [
+    0,
+    1
+  ]
+}

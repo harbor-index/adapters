@@ -1,0 +1,15 @@
+{
+  "upstream_id": "Backward_EnronFuse.229",
+  "source": "rollouts/benchmark_enronfuse150/python/run2/Gpt54Reasoning_rollouts.jsonl",
+  "source_line": 32,
+  "recorded_cell_grade": 1.0,
+  "status": "Minimized successful public edits; final Harbor validation pending",
+  "codes": [
+    "import openpyxl\n\nwb = openpyxl.load_workbook('sheet.xlsx')\nws = wb[\"Eff Apr '00\"]\n\n# The prior formulas included cached text artifacts. Replace with valid Excel formulas only.\nws['D7'] = '=E7 + (1-E7)*D6'\nws['C7'] = '=D7 + (1-D7)*C5'\nws['B7'] = '=C7 + (1-C7)*B4'\n\nwb.save('sheet.xlsx')\nprint('Rewrote formulas:')\nprint('B7', ws['B7'].value)\nprint('C7', ws['C7'].value)\nprint('D7', ws['D7'].value)",
+    "import openpyxl\n\n# Verify stored formulas in workbook (Excel cache may still show old error values)\nwb = openpyxl.load_workbook('sheet.xlsx', data_only=False)\nws = wb[\"Eff Apr '00\"]\nfor cell in ['B7','C7','D7']:\n    print(cell, ws[cell].value)\n"
+  ],
+  "retained_public_operation_indices": [
+    1,
+    2
+  ]
+}

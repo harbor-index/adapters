@@ -1,0 +1,11 @@
+{
+  "upstream_id": "Backward_EnronFuse.2386",
+  "source": "rollouts/benchmark_enronfuse150/python/run3/Gpt52Reasoning_rollouts.jsonl",
+  "source_line": 133,
+  "recorded_cell_grade": 0.8,
+  "status": "reference-developed editing operations; replay validation pending",
+  "codes": [
+    "import sys\nsys.path.insert(0, '/solution')\nfrom edit_workbook import apply_edits\napply_edits('sheet.xlsx', {'new_sheets': [], 'cells': [['Weekly Menu K-5 (3)', 'N3', 'Actual Totals'], ['Weekly Menu K-5 (3)', 'N6', '=SUM(D6,F6,H6,J6,L6)'], ['Weekly Menu K-5 (3)', 'N9', '=SUM(D9,F9,H9,J9,L9)'], ['Weekly Menu K-5 (3)', 'N10', '=SUM(D10,F10,H10,J10,L10)'], ['Weekly Menu K-5 (3)', 'N11', '=SUM(D11,F11,H11,J11,L11)'], ['Weekly Menu K-5 (3)', 'N12', '=SUM(D12,F12,H12,J12,L12)'], ['Weekly Menu K-5 (3)', 'N13', '=D13+F13+H13+J13+L13'], ['Weekly Menu K-5 (3)', 'N14', '=D15+F15+H15+J15+L15+D16+F16+H16+J16+L16+D17+F17+H17+J17+L17'], ['Weekly Menu K-5 (3)', 'A18', 'VEG TOTALS             (for each day)'], ['Weekly Menu K-5 (3)', 'D18', '=SUM(D9:D17)'], ['Weekly Menu K-5 (3)', 'F18', '=SUM(F9:F17)'], ['Weekly Menu K-5 (3)', 'H18', '=SUM(H9:H17)'], ['Weekly Menu K-5 (3)', 'J18', '=SUM(J9:J17)'], ['Weekly Menu K-5 (3)', 'L18', '=SUM(L9:L17)'], ['Weekly Menu K-5 (3)', 'N18', '=SUM(N9:N17)'], ['Weekly Menu K-5 (3)', 'N21', '=SUM(D21,F21,H21,J21,L21)'], ['Weekly Menu K-5 (3)', 'N22', '=D22+F22+H22+J22+L22'], ['Weekly Menu K-5 (3)', 'N23', '=SUM(D23,F23,H23,J23,L23)'], ['Weekly Menu K-5 (3)', 'N25', '=SUM(D25,F25,H25,J25,L25)'], ['Weekly Menu K-5 (3)', 'N26', '=D26+F26+H26+J26+L26'], ['Weekly Menu K-5 (3)', 'N28', '=SUM(D28,F28,H28,J28,L28)']], 'charts': [], 'conditional_formatting': [{'sheet': 'Weekly Menu K-5 (3)', 'range': 'D18 F18 H18 L18', 'rule_xml': '<cfRule type=\"cellIs\" priority=\"1\" operator=\"lessThan\" dxfId=\"0\"><formula>0.75</formula></cfRule>', 'style_xml': '<dxf><font><b val=\"1\" /><i val=\"1\" /><color rgb=\"FFD1EFFF\" /></font><fill><patternFill><bgColor rgb=\"FFFF0000\" /></patternFill></fill></dxf>'}]})\n"
+  ],
+  "reference_development": "Formula expressions and artifact definitions from pinned target fixtures; no cached results or answer files"
+}

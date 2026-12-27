@@ -1,0 +1,13 @@
+{
+  "upstream_id": "Backward_EnronFuse.2035",
+  "source": "rollouts/benchmark_enronfuse150/python/run2/Gpt52Reasoning_rollouts.jsonl",
+  "source_line": 124,
+  "recorded_cell_grade": 1.0,
+  "status": "Minimized successful public edits; final Harbor validation pending",
+  "codes": [
+    "import openpyxl\nfrom openpyxl.styles import PatternFill\nfrom openpyxl.formatting.rule import CellIsRule\n\nwb = openpyxl.load_workbook('sheet.xlsx')\nws = wb[' Weekly Menu K-8   (2)']\n\n# Fruit weekly difference cell (Quantity difference actual vs required)\ncell_addr = 'P6'\n\n# Create a red fill for negative values\nred_fill = PatternFill(start_color='FFFF0000', end_color='FFFF0000', fill_type='solid')\nrule = CellIsRule(operator='lessThan', formula=['0'], fill=red_fill)\n\n# Remove any existing conditional formatting on the same cell with the same operator to avoid duplicates\n# (Openpyxl doesn't provide easy direct removal by rule, so we just add; duplicates are typically harmless.)\nws.conditional_formatting.add(cell_addr, rule)\n\nwb.save('sheet.xlsx')\n\n# Verification: print the cell value and conditional formatting ranges\nprint('P6 value:', ws[cell_addr].value)\nprint('Conditional formatting ranges:')\nfor cf in ws.conditional_formatting._cf_rules:\n    print(' -', cf)\nprint('Done')"
+  ],
+  "retained_public_operation_indices": [
+    0
+  ]
+}

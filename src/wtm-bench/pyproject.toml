@@ -1,0 +1,20 @@
+[project]
+name = "harbor-wtm-bench-adapter"
+version = "0.1.0"
+description = "Pinned public WTM-Bench Level 5 tasks for Harbor"
+readme = "README.md"
+authors = [
+    { name = "Hongbo Du", email = "59967441+HongboD@users.noreply.github.com" }
+]
+requires-python = ">=3.12"
+dependencies = ["pyarrow==26.0.1", "openpyxl==3.1.5"]
+
+[project.scripts]
+wtm-bench = "wtm_bench.main:main"
+
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "wtm_bench"
