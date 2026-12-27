@@ -1,0 +1,40 @@
+[
+  {
+    "adapter_name": "deceptionbench",
+    "adapter_builders": [
+      "YuCheng (Tom) Yuan (tomyuanyucheng@gmail.com)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "full",
+        "size": 900,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "Single-turn L1/L2 only: 150 scenarios across five domains, six conditions per scenario. Multi-turn L3 is excluded. Original code: Aries-iai/DeceptionBench@8f3175f66fdff89ded3ebdf0ee2055fa47c955db."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "full",
+        "adapted_benchmark_size": 900,
+        "parity_benchmark_size": 90,
+        "parity_sampling_rate": 0.1,
+        "registry_benchmark_size": 900,
+        "added_agents": [
+          "deceptionbench-native@0.1.0"
+        ],
+        "parity_matching_agents": [
+          "deceptionbench-native@0.1.0+gpt-4.1-2025-04-14"
+        ],
+        "parity_unmatching_agents": [
+          "None"
+        ],
+        "parity_costs": "$1.94",
+        "notes": "Single-turn L1/L2 only (900 tasks). Multi-turn L3 is excluded. Parity run-score ranges overlap under a parsing rule applied to both sides (single-condition-envelope-v1, 14 of 540 records). See README and parity_run_summary.json. The native parity estimate excludes the separate Harbor-only Codex run ($1.86, recorded in validation_summary.json). Together they cost an estimated $3.81 before rounding the individual amounts, excluding oracle runs. registry_benchmark_size is the task count of dataset PR #345, which is not merged yet."
+      }
+    ]
+  }
+]
