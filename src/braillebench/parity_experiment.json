@@ -1,0 +1,133 @@
+[
+  {
+    "adapter_name": "braillebench",
+    "agent": "braillebench-vision@0.1.0",
+    "model": "gpt-5.4-2026-03-05",
+    "date": "2026-12-27",
+    "adapted_benchmark_size": 44,
+    "parity_benchmark_size": 44,
+    "number_of_runs": 4,
+    "original_parity_repo": "https://github.com/2018cx/adapters/blob/fb4ef00/braille_full.py",
+    "adapter_pr": [
+      "https://github.com/harbor-index/adapters/pull/157"
+    ],
+    "dataset_pr": [
+      "https://github.com/harbor-framework/harbor-datasets/pull/414"
+    ],
+    "parity_pr": [
+      "https://huggingface.co/datasets/harborframework/parity-experiments/discussions/408",
+      "https://huggingface.co/datasets/harbor-index/parity-experiments-1/discussions/12"
+    ],
+    "metrics": [
+      {
+        "benchmark_name": "BrailleBench Grade-2",
+        "metric": "exact_match",
+        "original": "0.022727 ± 0.000000",
+        "original_runs": [
+          0.022727272727272728,
+          0.022727272727272728,
+          0.022727272727272728,
+          0.022727272727272728
+        ],
+        "harbor": "0.011364 ± 0.006561",
+        "harbor_runs": [
+          0,
+          0.022727272727272728,
+          0,
+          0.022727272727272728
+        ]
+      },
+      {
+        "benchmark_name": "BrailleBench Grade-2",
+        "metric": "normalized_edit_similarity",
+        "original": "0.211620 ± 0.002485",
+        "original_runs": [
+          0.21126770063780131,
+          0.20497165594312294,
+          0.21349339810685486,
+          0.2167476544795213
+        ],
+        "harbor": "0.198024 ± 0.005901",
+        "harbor_runs": [
+          0.18831007395457708,
+          0.20922343247198388,
+          0.1873558654602079,
+          0.20720683020159988
+        ]
+      },
+      {
+        "benchmark_name": "BrailleBench Grade-2",
+        "metric": "normalized_cer",
+        "original": "0.896844 ± 0.021074",
+        "original_runs": [
+          0.8680621630193467,
+          0.8553758325404377,
+          0.919441801458928,
+          0.9444973041547733
+        ],
+        "harbor": "0.938392 ± 0.010275",
+        "harbor_runs": [
+          0.9197589597209007,
+          0.9311766571519188,
+          0.9349825562955915,
+          0.9676498572787822
+        ]
+      },
+      {
+        "benchmark_name": "BrailleBench Grade-2",
+        "metric": "cer",
+        "original": "0.912226 ± 0.022459",
+        "original_runs": [
+          0.8810656517602283,
+          0.8683793212813193,
+          0.9365683476054552,
+          0.9628924833491912
+        ],
+        "harbor": "0.953853 ± 0.008887",
+        "harbor_runs": [
+          0.9346653980336188,
+          0.9492546780843641,
+          0.954012052013955,
+          0.9774817633999365
+        ]
+      },
+      {
+        "benchmark_name": "BrailleBench Grade-2",
+        "metric": "capped_macro_cer",
+        "original": "0.829078 ± 0.002973",
+        "original_runs": [
+          0.822112591614116,
+          0.8350235134346837,
+          0.8262966939649783,
+          0.832879667421994
+        ],
+        "harbor": "0.851510 ± 0.008928",
+        "harbor_runs": [
+          0.860374025318613,
+          0.8305361660612786,
+          0.8710682525949317,
+          0.8440617650387993
+        ]
+      },
+      {
+        "benchmark_name": "BrailleBench Grade-2",
+        "metric": "normalized_capped_macro_cer",
+        "original": "0.814839 ± 0.002158",
+        "original_runs": [
+          0.8107072431356147,
+          0.8207942080045554,
+          0.8130067398855831,
+          0.8148462307070756
+        ],
+        "harbor": "0.832691 ± 0.006352",
+        "harbor_runs": [
+          0.8331675749382325,
+          0.8166450477769781,
+          0.8477281727129815,
+          0.8332223951851628
+        ]
+      }
+    ],
+    "notes": "Four paired rounds on the 44 Grade-2 photographs, using Harbor 0.29.0 on Linux/Docker. Each path calls the same client once per image: high detail, medium reasoning, no tools, API defaults for temperature and output length, 600 s timeout. The direct path uses the upstream PNG and the Harbor path uses the sandbox copy. Both use the adapter prompt and score the full stripped response. The upstream local defaults differ in prompt and 1024-token cap. Five pilot pairs and ten diagnostic repeats per side on image 182 are separate. Rounds 3 and 4 followed disjoint corpus CER ranges in the first two rounds and a normalized CER gap after round 3. All six run ranges overlap across all four rounds. Paired run-level exact-match MSE: 0.00025826. Exact match is the task reward. The upstream OCR metrics and two capped macro CER variants are post-hoc diagnostics. See checks/per_image.csv and checks/ocr_results.json. The standard CLI evaluation is separate. HF #408 tracks the archive on #12. Pinned files: https://huggingface.co/datasets/harbor-index/parity-experiments-1/tree/c88cf832c4255f6b1213bedce2d00f51c6a7104c/adapters/braillebench"
+  }
+]

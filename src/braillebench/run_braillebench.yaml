@@ -1,0 +1,14 @@
+datasets:
+  - path: datasets/braillebench
+agents:
+  - name: oracle
+# For parity, set PYTHONPATH to the absolute src directory and replace agents:
+# agents:
+#   - import_path: braillebench.agent:BrailleAgent
+#     model_name: openai/gpt-5.4-2026-03-05
+# The task network is closed. A container-installed CLI needs a separate
+# network configuration for both installation and inference.
+environment:
+  type: docker
+  delete: true
+n_concurrent_trials: 4
