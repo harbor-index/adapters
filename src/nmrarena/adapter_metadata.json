@@ -1,0 +1,40 @@
+[
+  {
+    "adapter_name": "nmrarena",
+    "adapter_builders": [
+      "Ruoke Zhang (zhang.12783@osu.edu)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "full",
+        "size": 105,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "One chat-completions call per molecule (dataset/llm_track.ipynb), scored by RDKit structure match (analysis/data_analysis.ipynb)."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "full",
+        "adapted_benchmark_size": 105,
+        "parity_benchmark_size": 105,
+        "parity_sampling_rate": 1.0,
+        "registry_benchmark_size": 105,
+        "added_agents": [
+          "nmrarena-original@47e6431"
+        ],
+        "parity_matching_agents": [
+          "nmrarena-original@47e6431+x-ai/grok-4.3-20260430"
+        ],
+        "parity_unmatching_agents": [
+          "None"
+        ],
+        "parity_costs": "$4.45",
+        "notes": "Parity on all 105 molecules, 3 runs per side, Top-1 ranges overlap. A standard-agent check with codex@0.179.0 (same model, Harbor side only, one run, $3.78) scored 6/105 Top-1; see the README's Standard agent paragraph."
+      }
+    ]
+  }
+]
