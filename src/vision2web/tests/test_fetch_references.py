@@ -200,3 +200,20 @@ def test_reference_selection_matches_the_audit():
     exceptions = {workflow[k]["id"] for k in ("quoted_path", "capture_without_design")}
     assert exceptions == set(workflow["capture_only_sha256"])
     assert exceptions.isdisjoint(row["id"] for row in subset["tasks"])
+
+
+@pytest.mark.parametrize("split", ["pilot", "parity", "historical-10"])
+def test_candidate_selection_uses_the_measured_split(monkeypatch, tmp_path, split):
+    plan = json.loads((fetcher.DATA / "parity_subset.json").read_text())
+    expected = plan["pilot_ids"] if split != "historical-10" else [t["id"] for t in plan["tasks"]]
+
+    class Selected(Exception):
+        pass
+
+    def inspect_selection(ids):
+        assert ids == expected
+        raise Selected
+
+    monkeypatch.setattr(fetcher, "candidate_sources", inspect_selection)
+    with pytest.raises(Selected):
+        fetcher.fetch(split, tmp_path / "candidates", tmp_path / "cache")

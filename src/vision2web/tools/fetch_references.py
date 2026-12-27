@@ -181,7 +181,8 @@ def fetch(split, dest, cache):
         "full": [r["id"] for r in catalog["tasks"]],
         "references": manifest["reference_calibration_ids"],
         "pilot": manifest["pilot_ids"],
-        "parity": [r["id"] for r in manifest["tasks"]],
+        "parity": manifest["pilot_ids"],
+        "historical-10": [r["id"] for r in manifest["tasks"]],
     }
     if dest.exists() or dest.is_symlink():
         raise FileExistsError(f"Choose a new candidate directory: {dest}")
@@ -216,7 +217,9 @@ if __name__ == "__main__":
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--cache-dir", type=Path, default=Path.home() / ".cache/vision2web-blobs")
     parser.add_argument(
-        "--split", choices=("references", "pilot", "parity", "full"), default="references"
+        "--split",
+        choices=("references", "pilot", "parity", "historical-10", "full"),
+        default="references",
     )
     args = parser.parse_args()
     fetch(args.split, args.output_dir, args.cache_dir)

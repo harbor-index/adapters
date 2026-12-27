@@ -949,7 +949,12 @@ def summarize(
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--split", required=True, choices=("pilot", "parity"))
+    parser.add_argument(
+        "--split",
+        required=True,
+        choices=("pilot", "parity", "historical-10"),
+        help="parity reports the five measured sites as a pilot. historical-10 uses the original ten-site protocol.",
+    )
     parser.add_argument(
         "--original",
         type=Path,
@@ -996,8 +1001,11 @@ def main():
             if authorization in harbor_pins:
                 raise ValueError("Duplicate Harbor grading recovery authorization")
             harbor_pins[authorization] = lock
+        # Retain the exact protocol names and admission rules from the run receipts.
+        # The public parity selection is the pilot until maintainers approve a change.
+        protocol = "parity" if args.split == "historical-10" else "pilot"
         report = summarize(
-            args.split,
+            protocol,
             args.original,
             args.harbor,
             read_json(MANIFEST),

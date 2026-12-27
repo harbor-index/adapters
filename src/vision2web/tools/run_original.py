@@ -91,7 +91,8 @@ def write_json(path, data):
 
 def task_selection(manifest, split, requested):
     groups = {
-        "parity": [row["id"] for row in manifest["tasks"]],
+        "parity": manifest["pilot_ids"],
+        "historical-10": [row["id"] for row in manifest["tasks"]],
         "pilot": manifest["pilot_ids"],
         "references": manifest["reference_calibration_ids"],
     }
@@ -700,7 +701,9 @@ def main():
         parser.add_argument("--" + option, type=Path, required=True)
     parser.add_argument("--runtime-image", required=True)
     parser.add_argument("--candidate-dir", type=Path, help="Replay sources under <level>/<name>")
-    parser.add_argument("--split", choices=("pilot", "parity", "references"), default="pilot")
+    parser.add_argument(
+        "--split", choices=("pilot", "parity", "historical-10", "references"), default="pilot"
+    )
     parser.add_argument(
         "--task-id", action="append", help="One or more IDs within the chosen split"
     )

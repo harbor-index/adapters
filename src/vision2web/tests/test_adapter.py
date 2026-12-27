@@ -278,7 +278,8 @@ def test_changed_upstream_source_is_detected(tmp_path):
 
 def test_frozen_comparison_splits(tmp_path):
     pilot = adapter(tmp_path, split="pilot").selected()
-    parity = adapter(tmp_path, split="parity").selected()
+    assert adapter(tmp_path, split="parity").selected() == pilot
+    parity = adapter(tmp_path, split="historical-10").selected()
     assert [
         sum(t["level"] == level for t in pilot) for level in ["webpage", "frontend", "website"]
     ] == [2, 2, 1]

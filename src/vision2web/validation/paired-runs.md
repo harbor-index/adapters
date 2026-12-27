@@ -25,8 +25,10 @@ The current comparison uses `--split pilot` for all three rounds. The original p
 | Generator option | L1 / L2 / L3 | Purpose |
 | --- | --- | --- |
 | `--split references` | 1 / 1 / 1 | Replay public candidates with the oracle agent. This replaces the initial draft's three-site pilot selector. |
-| `--split pilot` | 2 / 2 / 1 | The same five paired projects in each pilot round. Inspect cost, transport and scoring before continuing. |
-| `--split parity` | 5 / 4 / 1 | Historical ten-project selection, kept for reproducibility. |
+| `--split parity` or `--split pilot` | 2 / 2 / 1 | The same five paired projects in each pilot round. |
+| `--split historical-10` | 5 / 4 / 1 | Historical ten-project selection, kept for reproducibility. |
+
+The live run used `--split pilot`. The result release maps the public `--split parity` option to those same IDs across the generator, reference fetcher, native launcher and summary CLI. Use `--split pilot` with older snapshots. Earlier snapshots used `--split parity` for ten sites. The summary preserves its original protocol labels (`pilot` for five and `parity` for ten). Both five-site CLI options leave the formal decision unset.
 
 The original 19-project pool was frozen before evaluation. L1 supplied the ten lowest hash ranks. L2 and L3 were each sorted by scored case count, workflow count, prototype count and task ID, then divided into three equal groups. The two lowest ranks per group entered for L2, and the lowest entered for L3. The rank is the SHA-256 of the UTF-8 string `vision2web-parity-v1|20261120|<level>/<task>`.
 
@@ -395,12 +397,12 @@ Repeated pilots require the same run identity and resource evidence as the large
 
 ### Historical ten-project comparison
 
-Follow the [required order](https://github.com/harbor-index/adapters/blob/14a4abbc33abcbb2eb39609e03a99eeff6565a9c/docs/adapters.mdx#L391-L408). After checking the five pilot pairs, generate `--split parity` in a fresh directory. Update the task path in the example and use `--split parity` on the native side. For round one, select only `[key for key in rows if key not in plan["pilot_ids"]]` and add these five results to the pilot results on each side.
+Follow the [required order](https://github.com/harbor-index/adapters/blob/14a4abbc33abcbb2eb39609e03a99eeff6565a9c/docs/adapters.mdx#L391-L408). After checking the five pilot pairs, generate `--split historical-10` in a fresh directory. Update the task path in the example and use `--split historical-10` on the native side. For round one, select only `[key for key in rows if key not in plan["pilot_ids"]]` and add these five results to the pilot results on each side.
 
 Complete round one on both sides before expanding to rounds two and three. Select all ten IDs in `rows` for each of those rounds. Different projects may run concurrently. Finish both sides of a project before starting its next round. Give each job and configuration a fresh name and collect the results under `jobs/native-2`, `jobs/harbor-2`, `jobs/native-3` and `jobs/harbor-3`. Supply the three pairs of paths in round order.
 
 ```bash
-uv run python tools/parity_summary.py --split parity \
+uv run python tools/parity_summary.py --split historical-10 \
   --original jobs/native-1 --harbor jobs/harbor-1 \
   --original jobs/native-2 --harbor jobs/harbor-2 \
   --original jobs/native-3 --harbor jobs/harbor-3

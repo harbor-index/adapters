@@ -17,7 +17,10 @@ def main() -> None:
     parser.add_argument("--overwrite", action="store_true")
     parser.add_argument("--task-ids", nargs="+")
     parser.add_argument(
-        "--split", choices=["full", "references", "pilot", "parity", *LEVELS], default="full"
+        "--split",
+        choices=["full", "references", "pilot", "parity", "historical-10", *LEVELS],
+        default="full",
+        help="parity selects the five measured projects. historical-10 selects the earlier proposal.",
     )
     parser.add_argument("--dataset-dir", type=Path, default=cache / "datasets")
     parser.add_argument("--upstream-dir", type=Path, default=cache / "upstream")

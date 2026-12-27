@@ -1,4 +1,4 @@
-# Harbor 0.28.0. Generate this directory with --split pilot or --split parity first.
+# Harbor 0.28.0. Both --split parity and --split pilot produce the measured five sites.
 # Use a new job directory for each repetition. Supply authentication via environment only.
 schema_version: 2
 datasets:

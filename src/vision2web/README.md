@@ -142,8 +142,8 @@ Inputs and reference exports use the layout `<root>/<webpage|frontend|website>/<
 |---|---|---|
 | `full` (default) | 100 / 66 / 27 | All tasks. Use `webpage`, `frontend` or `website` for one level. |
 | `references` | 1 / 1 / 1 | Replay RecipeCloud, Anomali and Film Movement. |
-| `pilot` | 2 / 2 / 1 | Check five paired projects. Repeat the same subset for up to three diagnostic rounds. |
-| `parity` | 5 / 4 / 1 | Historical [ten-project selection](src/vision2web/data/parity_subset.json), kept for reproducibility. |
+| `parity` or `pilot` | 2 / 2 / 1 | Generate the five measured projects in the order used for all three pilot rounds. |
+| `historical-10` | 5 / 4 / 1 | Historical [ten-project selection](src/vision2web/data/parity_subset.json), kept for reproducibility. |
 
 ## Comparison with Original Benchmark (Parity)
 

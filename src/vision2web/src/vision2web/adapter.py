@@ -108,7 +108,7 @@ class Vision2WebAdapter:
         rows = catalog()
         if len({slug(r) for r in rows}) != len(rows):
             raise ValueError("Sanitized task names collide")
-        if self.split in ("references", "pilot", "parity"):
+        if self.split in ("references", "pilot", "parity", "historical-10"):
             plan = json.loads((PACKAGE_DIR / "data/parity_subset.json").read_text())
             if (
                 plan["catalog_sha256"] != sha256(PACKAGE_DIR / "data/catalog.json")
@@ -120,7 +120,8 @@ class Vision2WebAdapter:
             ids = {
                 "pilot": plan["pilot_ids"],
                 "references": plan["reference_calibration_ids"],
-                "parity": frozen_ids,
+                "parity": plan["pilot_ids"],
+                "historical-10": frozen_ids,
             }[self.split]
             lookup = {r["id"]: r for r in rows}
             if (
