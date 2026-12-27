@@ -1881,3 +1881,34 @@ def test_native_creation_race_requires_independent_docker_evidence(tmp_path, man
         )
         [recovery] = report["generation"]["native_evaluation_recoveries"]
         assert recovery["kind"] == "container_creation_failure"
+
+
+@pytest.mark.parametrize("fault", ["", "native", "argv", "window", "output", "idle", "invalid"])
+def test_coding_effort_and_explicit_cli_limits(tmp_path, manifest, fault):
+    original = write_run(tmp_path / "o", "original", manifest["tasks"], 0.5)
+    harbor = write_run(tmp_path / "h", "harbor", manifest["tasks"], 0.5)
+    env = {"CLAUDE_CODE_EFFORT_LEVEL": "low"}
+    edit(original / "run.json", coding_env_overrides={} if fault == "native" else env)
+    env = dict(env)
+    if fault == "invalid":
+        env["CLAUDE_CODE_EFFORT_LEVEL"] = "untrusted-string"
+    if fault == "window":
+        env["CLAUDE_CODE_AUTO_COMPACT_WINDOW"] = "100000"
+    if fault == "output":
+        env["CLAUDE_CODE_MAX_OUTPUT_TOKENS"] = "32000"
+    if fault == "idle":
+        env["CLAUDE_STREAM_IDLE_TIMEOUT_MS"] = "300"
+    apply_harbor_env(harbor, env)
+    for path in harbor.glob("*/result.json"):
+        receipt = summary.read_json(path)
+        receipt["config"]["agent"]["kwargs"] = {
+            "reasoning_effort": "high" if fault == "argv" else "low"
+        }
+        path.write_text(json.dumps(receipt))
+    if fault:
+        with pytest.raises(ValueError, match="effort|coding environment") as exc:
+            summary.summarize("parity", [original], [harbor], manifest)
+        assert "untrusted-string" not in str(exc.value)
+    else:
+        report = summary.summarize("parity", [original], [harbor], manifest)
+        assert report["generation"]["coding_effort"] == "low"

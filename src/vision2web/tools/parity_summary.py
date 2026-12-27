@@ -131,7 +131,7 @@ def required_object(obj, key):
 
 
 def check_coding_env(env, generation):
-    # Harbor's agent environment can also contain credentials. Read only these two settings.
+    # Harbor's environment can contain credentials. Retain only checked numeric settings and effort.
     if not isinstance(env, dict):
         raise TypeError("Expected a coding environment object")
     overrides = {key: env[key] for key in CODING_ENV_KEYS if key in env}
@@ -140,6 +140,10 @@ def check_coding_env(env, generation):
         for value in overrides.values()
     ):
         raise ValueError("Invalid coding environment override")
+    effort = env.get("CLAUDE_CODE_EFFORT_LEVEL", "high")
+    if effort not in ("low", "medium", "high", "xhigh", "max"):
+        raise ValueError("Invalid coding effort")
+    consistent(generation, "coding_effort", effort)
     consistent(generation, "coding_env_overrides", overrides)
 
 
@@ -467,6 +471,21 @@ def check_harbor(
     consistent(generation, "coding_model", required_text(config, "model_name"))
     env = config.get("env", {})
     check_coding_env(env, generation)
+    kwargs = config.get("kwargs", {})
+    if not isinstance(kwargs, dict) or (
+        kwargs.get("reasoning_effort", generation["coding_effort"]) != generation["coding_effort"]
+    ):
+        raise ValueError("Harbor CLI effort differs from the paired coding environment")
+    # Both controls must track the original launcher's fixed context size. Reject
+    # explicit drift, while legacy receipts without the fields remain readable.
+    for key, expected in (
+        ("CLAUDE_CODE_MAX_CONTEXT_TOKENS", "200000"),
+        ("CLAUDE_CODE_AUTO_COMPACT_WINDOW", "200000"),
+        ("CLAUDE_CODE_MAX_OUTPUT_TOKENS", "64000"),
+        ("CLAUDE_STREAM_IDLE_TIMEOUT_MS", "3600000"),
+    ):
+        if key in env and env[key] != expected:
+            raise ValueError(f"Harbor coding environment differs from original: {key}")
     # Harbor 0.28.0 auto-fills absent aliases. Explicit empty strings retain
     # native Claude Code behavior; the original launcher does not set these keys.
     if any(env.get(key) != "" for key in HARBOR_MODEL_ALIASES):
