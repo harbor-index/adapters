@@ -1,0 +1,22 @@
+services:
+  main:
+    init: true
+    stop_grace_period: 1s
+    depends_on:
+      measurements:
+        condition: service_healthy
+  measurements:
+    build: ./broker
+    init: true
+    stop_grace_period: 1s
+    read_only: true
+    tmpfs:
+      - /tmp
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8080/health')"]
+      interval: 1s
+      timeout: 3s
+      retries: 30
+networks:
+  default:
+    internal: true

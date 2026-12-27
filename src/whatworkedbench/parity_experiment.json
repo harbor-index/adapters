@@ -1,0 +1,84 @@
+[
+  {
+    "adapter_name": "whatworkedbench",
+    "agent": "whatworkedbench-four-tools@0.1.5",
+    "model": "deepseek-v4-1-flash-261214",
+    "date": "2026-12-26",
+    "adapted_benchmark_size": 36,
+    "parity_benchmark_size": 3,
+    "number_of_runs": 3,
+    "notes": "Both sides used commit d066375e0a91af2070d2fddedcf5cc6eac594c3c, Harbor 0.30.0, LiteLLM 1.114.2, Docker and 2077AI via openai/deepseek-v4.1-flash. Every scored response resolved to deepseek-v4-1-flash-261214. Temperature 0.6, thinking disabled, reasoning_effort none, max_tokens 32768, up to 64 turns and 1800 seconds per episode. Identical original role messages and four-tool implementation. The calculator becomes unavailable after 20 calls. Rejected actions include current status. Exhausted limits are reported in tool receipts. WWB_SUBMIT_ON_EXHAUSTION=1 requests the submit_diagnosis tool only when no measurement or calculation credits remain. The model supplies the arguments. There is no default answer or automatic scoring fallback. The source runner invokes the pinned upstream Episode directly. Harbor uses the task's isolated measurement service. Three paired rounds on spambase, scifact__d6 and graph_lesmis__d6 at budgets 8, 20 and 32, respectively. Scores use a 0–1 scale. The five separate sanity tasks and all preliminary diagnostics are excluded. Primary metric is effect_recovery. The other metrics are diagnostics. Primary round ranges do not overlap. Paired round MSE 0.05046620. 18 of 18 valid submissions, 0 truncated turns. The agent requested submission format in 14 episodes after both budgets ran out. Source archive ddb68ea0f59965d2270b0334ed1fb1b4de56dd8c. Calculator image sha256:3f842b0acb1cbb2da683f5c8dfb5a3a110bc9dff5ab8d3b99c7a98f65896f852. Same local Python 3.12 environment and working directory. The source runner uses whatworkedbench.source.run_round, Harbor runs whatworkedbench.agent:FourTools via harbor run with -n 1 -r 0. No infrastructure retries. No pilot, sanity or scripted result is scored. On graph_lesmis__d6, source and Harbor means were 0.3988 and 0.8214, respectively. This task accounts for 84.8% of the net mean difference. Five additional diagnostic pairs on this task used the same settings. Source 0.2268–0.9434 (mean 0.7439, sample SD 0.2960), Harbor 0.3162–0.8783 (mean 0.7514, sample SD 0.2437). These five pairs are excluded from all three planned round scores.",
+    "original_parity_repo": "https://github.com/Picrew/adapters/tree/d066375e0a91af2070d2fddedcf5cc6eac594c3c/src/whatworkedbench",
+    "adapter_pr": [
+      "https://github.com/harbor-index/adapters/pull/122"
+    ],
+    "dataset_pr": null,
+    "parity_pr": null,
+    "metrics": [
+      {
+        "benchmark_name": "WhatWorkedBench",
+        "metric": "effect_recovery",
+        "original": "0.388253 ± 0.065457",
+        "harbor": "0.554362 ± 0.042484",
+        "original_runs": [
+          0.2610725807654504,
+          0.4787282234267766,
+          0.42495902353713566
+        ],
+        "harbor_runs": [
+          0.639265675670135,
+          0.5147868120820113,
+          0.5090326243384058
+        ]
+      },
+      {
+        "benchmark_name": "WhatWorkedBench",
+        "metric": "strict_effect_reconstruction",
+        "original": "0.111111 ± 0.111111",
+        "harbor": "0.333333 ± 0.000000",
+        "original_runs": [
+          0.0,
+          0.3333333333333333,
+          0.0
+        ],
+        "harbor_runs": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ]
+      },
+      {
+        "benchmark_name": "WhatWorkedBench",
+        "metric": "exact_optimal_choice",
+        "original": "0.111111 ± 0.111111",
+        "harbor": "0.222222 ± 0.222222",
+        "original_runs": [
+          0.3333333333333333,
+          0.0,
+          0.0
+        ],
+        "harbor_runs": [
+          0.0,
+          0.6666666666666666,
+          0.0
+        ]
+      },
+      {
+        "benchmark_name": "WhatWorkedBench",
+        "metric": "delivery",
+        "original": "1.000000 ± 0.000000",
+        "harbor": "1.000000 ± 0.000000",
+        "original_runs": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "harbor_runs": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    ]
+  }
+]
