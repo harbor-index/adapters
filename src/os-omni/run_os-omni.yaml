@@ -8,10 +8,10 @@ orchestrator:
   n_concurrent_trials: 1
 agents:
   - name: oracle
-# Other CLI agents require reading /workspace/AGENTS.md for guest tools.
-# Their runs must not be reported as parity with the upstream GUI agent.
+# For screenshot-only evaluation replace the Oracle block above with:
 # agents:
-#   - name: codex
-#     model_name: <exact-model-id>
+#   - name: os-omni-gui
+#     import_path: os_omni.agent:OSOmniAgent
+#     model_name: ${OS_OMNI_MODEL}
 datasets:
   - path: datasets/os-omni

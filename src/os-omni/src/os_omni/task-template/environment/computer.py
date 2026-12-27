@@ -1,9 +1,11 @@
-"""Development CLI tools; not yet an agent for measuring parity."""
+"""GUI interface for the Linux desktop."""
+
 import argparse
 import json
 from pathlib import Path
 
 from common import controller
+from gui_policy import check_code
 
 
 def main():
@@ -14,10 +16,6 @@ def main():
     shot.add_argument("--output", type=Path, required=True)
     action = commands.add_parser("action")
     action.add_argument("json", help="JSON action in the upstream Linux runtime format")
-    for name in ("python", "bash"):
-        command = commands.add_parser(name)
-        command.add_argument("script", type=Path, help="Local file whose code runs inside the guest")
-        command.add_argument("--timeout", type=int, default=30)
     args = parser.parse_args()
     client = controller()
     if args.command == "health":
@@ -27,15 +25,30 @@ def main():
         if not observation.screenshot_data:
             raise RuntimeError("Empty screenshot")
         args.output.write_bytes(observation.screenshot_data)
-        result = {"image": str(args.output), "width": observation.width, "height": observation.height}
+        result = {
+            "image": str(args.output),
+            "width": observation.width,
+            "height": observation.height,
+        }
     elif args.command == "action":
-        result = client.execute_action(json.loads(args.json))
-    else:
-        run = client.run_python_script if args.command == "python" else client.run_bash_script
-        result = run(args.script.read_text(), timeout=args.timeout)
-        code = result.get("returncode", result.get("return_code"))
-        if code is None or int(code) != 0:
-            raise RuntimeError(f"Guest script failed: {result}")
+        action = json.loads(args.json)
+        if action["type"] == "python_code":
+            check_code(action["code"])
+            prelude = "import pyautogui, time\npyautogui.PAUSE = 0\npyautogui.FAILSAFE = False\n"
+            result = client.run_python_script(prelude + action["code"], timeout=120)
+        elif action["type"] in {
+            "wait",
+            "tap",
+            "double_tap",
+            "right_click",
+            "drag",
+            "type_text",
+            "keyboard",
+            "scroll",
+        }:
+            result = client.execute_action(action)
+        else:
+            parser.error("Unsupported GUI action")
     print(json.dumps(result, indent=2))
 
 

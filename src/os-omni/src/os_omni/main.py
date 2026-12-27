@@ -1,4 +1,5 @@
 """CLI for generating OS-Omni Harbor tasks."""
+
 import argparse
 from pathlib import Path
 
@@ -11,18 +12,32 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-dir", type=Path, default=DEFAULT_OUTPUT_DIR)
     parser.add_argument("--limit", type=int)
-    parser.add_argument("--overwrite", action="store_true")
+    parser.add_argument(
+        "--overwrite",
+        action="store_true",
+        help="Replace selected tasks; use a separate directory if it contains other tasks",
+    )
     parser.add_argument("--task-ids", nargs="+")
-    parser.add_argument("--source-dir", type=Path, help="Upstream Git repository containing the pinned revision")
+    parser.add_argument(
+        "--source-dir",
+        type=Path,
+        help="Upstream Git repository containing the pinned revision",
+    )
     parser.add_argument("--split", choices=["linux", "parity"], default="linux")
-    parser.add_argument("--oracle-dir", type=Path, help="Extra reference Python scripts named <sanitized-task-id>.py")
+    parser.add_argument(
+        "--oracle-dir",
+        type=Path,
+        help="Extra reference Python scripts named <sanitized-task-id>.py",
+    )
     parser.add_argument("--require-oracles", action="store_true")
     args = parser.parse_args()
     try:
         report = OSOmniAdapter(**vars(args)).run()
     except (ValueError, FileExistsError) as exc:
         parser.error(str(exc))
-    print(f"Generated {report['generated_tasks']} tasks; {report['oracle_available']} have reference scripts. Harbor trials and parity are not yet verified.")
+    print(
+        f"Generated {report['generated_tasks']} tasks; {report['oracle_available']} have reference scripts."
+    )
 
 
 if __name__ == "__main__":
