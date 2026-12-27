@@ -217,5 +217,28 @@
     },
     "model_calls": 0,
     "score": null
+  },
+  "scoring_revision": {
+    "compared_to_startup_sha256": "b5df37074ae5b4fe96fcbacd5ac0c916d58456192410f7b5771fe331871b5c6b",
+    "prior_workflow_verifier_sha256": "2a522bd90bc320e8bdbffa8ee7ce64c5136b74d9222f73c4ad843f64586caa0a",
+    "verifier_sha256": "07ded69ed09c74019dc42e66e00ba2108c973855d497cab9396349477bd78675",
+    "changed_functions_since_workflow_audit": [
+      "capture_static",
+      "evaluate",
+      "validate_functional_evidence",
+      "validate_visual_evidence"
+    ],
+    "executable_mode_0755_to_0700": {
+      "solution/solve.sh": 193,
+      "tests/test.sh": 193
+    },
+    "changed_bytes_per_task": [
+      "tests/verify.py"
+    ],
+    "generated_and_parsed": 193,
+    "files_checked": 41007,
+    "model_calls": 0,
+    "score": null,
+    "unchanged_definitions_sha256": "29976f3b6fdffb3fd942ae9d87e3062f9a52f616983a540c3d7fdd4edbf186cc"
   }
 }

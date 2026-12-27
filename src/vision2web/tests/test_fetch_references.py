@@ -155,12 +155,32 @@ def test_reference_selection_matches_the_audit():
     for key in ("startup_checks", "static_capture_checks", "replacement_capture_checks"):
         assert audit[key]["verifier_sha256"] == workflow["previous_verifier_sha256"]
     verifier = (fetcher.DATA.parent / "task-template/tests/verify.py").read_bytes()
-    assert hashlib.sha256(verifier).hexdigest() == workflow["current_verifier_sha256"]
-    before, start, remainder = verifier.partition(b"async def evaluate(")
-    _, end, after = remainder.partition(b"def validate_functional_evidence(")
-    assert start and end
-    unchanged = hashlib.sha256(before + end + after).hexdigest()
-    assert unchanged == workflow["unchanged_outside_evaluate_sha256"]
+    # The earlier prompt and capture receipts remain bound to the old revision.
+    # The new audit regenerates the full export without claiming new judge runs.
+    import ast
+
+    scoring = audit["scoring_revision"]
+    assert scoring["compared_to_startup_sha256"] == checks["verifier_sha256"]
+    assert scoring["prior_workflow_verifier_sha256"] == workflow["current_verifier_sha256"]
+    assert hashlib.sha256(verifier).hexdigest() == scoring["verifier_sha256"]
+    assert scoring["generated_and_parsed"] == len(tasks)
+    assert scoring["files_checked"] == workflow["files_compared"]
+    assert scoring["model_calls"] == 0 and scoring["score"] is None
+    assert scoring["changed_bytes_per_task"] == ["tests/verify.py"]
+    allowed = {
+        "capture_static",
+        "evaluate",
+        "validate_functional_evidence",
+        "validate_visual_evidence",
+    }
+    assert set(scoring["changed_functions_since_workflow_audit"]) == allowed
+    other = "\n".join(
+        ast.dump(node)
+        for node in ast.parse(verifier).body
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
+        and node.name not in allowed
+    )
+    assert hashlib.sha256(other.encode()).hexdigest() == scoring["unchanged_definitions_sha256"]
     assert workflow["generated_tasks"] == len(tasks)
     assert workflow["model_calls"] == 0 and workflow["score"] is None
     assert (

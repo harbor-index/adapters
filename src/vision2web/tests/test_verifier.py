@@ -103,15 +103,16 @@ def test_failed_attempt_invalidates_old_scores(verifier, monkeypatch, category):
     "mode,category",
     [
         ("valid-zero", None),
+        ("off-grid", None),
         ("nonzero", "workflow_runner"),
-        ("missing-verdict", "functional_evidence"),
+        ("missing-verdict", None),
         ("malformed-verdict", "functional_evidence"),
-        ("missing-image", "missing_screenshot"),
+        ("missing-image", None),
         ("empty-visual", "visual_evidence"),
         ("invalid-visual", "visual_evidence"),
         ("unwritten-visual", "visual_evidence"),
         ("unscored-capture", None),
-        ("unscored-capture-missing", "missing_screenshot"),
+        ("unscored-capture-missing", None),
         ("unlisted-score", "visual_evidence"),
         ("missing-design", "prototype_inventory"),
         ("extra-design", "prototype_inventory"),
@@ -126,6 +127,8 @@ def test_full_scoring_requires_independent_evidence(verifier, monkeypatch, mode,
     monkeypatch.setenv("IS_SANDBOX", "1")
     test_results = verifier.RESULTS / "test_results"
     scores = [] if mode == "empty-visual" else [{"score": True if mode == "invalid-visual" else 0}]
+    if mode == "off-grid":
+        scores = [{"score": 0.2}]
     tester = Mock()
     tester._build_workflow_prompt.return_value = "test workflow"
     project = verifier.ROOT / "data/frontend/demo"
@@ -155,6 +158,8 @@ def test_full_scoring_requires_independent_evidence(verifier, monkeypatch, mode,
         return 1 if mode == "nonzero" else 0
 
     async def visual(**kwargs):
+        if not kwargs["actual_pages"]:
+            return {}
         path = test_results / "prototypes/main_scores.json"
         path.parent.mkdir(parents=True, exist_ok=True)
         if mode != "unwritten-visual":
@@ -183,6 +188,11 @@ def test_full_scoring_requires_independent_evidence(verifier, monkeypatch, mode,
         assert float((verifier.LOGS / "reward.txt").read_text()) == 0
         record = json.loads((verifier.LOGS / "metrics.json").read_text())
         assert record["status"] == "graded"
+        if mode == "missing-image":
+            assert record["workflow_events"][0]["missing_captures"] == ["main"]
+            assert record["workflow_events"][0]["scored"] == []
+        if mode == "missing-verdict":
+            assert record["workflow_events"][0]["missing_verdicts_blocked"] == [0]
         if mode == "unscored-capture":
             (event,) = record["workflow_events"]
             assert event["captured"] == ["main", "company"]
@@ -247,3 +257,13 @@ def test_each_probe_has_a_deadline_even_for_background_services(
     )
     assert asyncio.run(verifier.wait_for_port(timeout=4)) is eventually_ready
     assert calls == [4.0, 1.0]
+
+
+def test_static_capture_distinguishes_setup_and_page_errors(verifier, monkeypatch):
+    command = AsyncMock(return_value=42)
+    monkeypatch.setattr(verifier, "command", command)
+    result = asyncio.run(verifier.capture_static({"prototype": {"home": {}}}, 0))
+    assert result == 42
+    script = command.await_args.args[0][-1].splitlines()
+    assert script[1].endswith(" || exit 1") and script[2].endswith(" || exit 1")
+    assert script[3].endswith(" || rc=42")

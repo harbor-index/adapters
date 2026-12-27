@@ -302,6 +302,10 @@ def judge_working_directory(tester_module):
             if command[2:4] != ("-w", "/workspace"):
                 raise TrialFailure("Unexpected upstream judge command", "workflow_runner")
             command = (*command[:3], "/logs/verifier/qa", *command[4:])
+            if command[-3:-1] == ("bash", "-c") and "playwright-cli screenshot " in command[-1]:
+                # Separate per-page capture failure from a browser setup failure.
+                # No change to the upstream commands, prompts or collected files.
+                command = (*command[:-1], command[-1].replace(" || rc=1", " || rc=42"))
         return await original.create_subprocess_exec(*command, **kwargs)
 
     # Scope the substitution to the pinned FunctionalTester, never the shared event loop.
@@ -322,6 +326,8 @@ class WorkflowErrors(logging.Handler):
         self.failed = False
 
     def emit(self, record):
+        if record.getMessage().startswith("Screenshot-only run exited with code 42;"):
+            return
         if record.getMessage().startswith(
             (
                 "Error in workflow ",
@@ -385,7 +391,10 @@ def observe_visual(evaluator, observations):
 
     async def score(**kwargs):
         returned = await original(**kwargs)
-        observations[kwargs["workflow_idx"]] = (set(kwargs["actual_pages"]), returned)
+        observations[kwargs["workflow_idx"]] = (
+            {k for k, buf in kwargs["actual_pages"].items() if buf},
+            returned,
+        )
         return returned
 
     evaluator.visual_scorer.score_all_prototypes = score
@@ -395,25 +404,50 @@ def validate_scores(workspace, workflows, observations):
     root = workspace / "test_results"
     events = []
     for index, workflow in enumerate(workflows):
-        seen, returned = observations.get(index, (set(), {}))
+        if index not in observations:
+            raise TrialFailure("Workflow scoring was not invoked", "workflow_runner")
+        seen, returned = observations[index]
+        missing, blocked = [], []
         for i in range(len(workflow.get("content", []))):
             case = root / f"workflow_{index}/test_case_{i}/result.json"
+            try:
+                case.stat()
+            except FileNotFoundError:
+                blocked.append(i)
+                continue
             data = checked_json(case, "functional_evidence")
             if not isinstance(data, dict) or data.get("result") not in ("Pass", "Fail", "Blocked"):
                 raise TrialFailure("Invalid GUI judge result", "functional_evidence")
         names = workflow.get("prototype", {})
         for name in names:
             image = root / "prototypes" / f"{name}_actual.png"
-            if name not in seen or not image.is_file() or not image.stat().st_size:
-                raise TrialFailure("Missing checkpoint screenshot", "missing_screenshot")
+            if name not in seen:
+                if name in returned or (root / "prototypes" / f"{name}_scores.json").exists():
+                    raise TrialFailure("Score without captured checkpoint", "visual_evidence")
+                missing.append(name)
+                continue
+            if not image.is_file() or not image.stat().st_size:
+                raise TrialFailure("Lost checkpoint screenshot", "missing_screenshot")
             items = checked_json(root / "prototypes" / f"{name}_scores.json", "visual_evidence")
             if not isinstance(items, list) or not items or items != returned.get(name):
                 raise TrialFailure("Incomplete visual judge output", "visual_evidence")
             for item in items:
                 value = item.get("score") if isinstance(item, dict) else None
-                if type(value) not in (int, float) or value not in (0, 0.25, 0.5, 0.75, 1):
+                if (
+                    type(value) not in (int, float)
+                    or not 0 <= value <= 1
+                    or not math.isfinite(value)
+                ):
                     raise TrialFailure("Invalid visual component score", "visual_evidence")
-        events.append({"workflow": index, "captured": sorted(seen), "scored": sorted(returned)})
+        events.append(
+            {
+                "workflow": index,
+                "captured": sorted(seen),
+                "scored": sorted(returned),
+                "missing_captures": sorted(missing),
+                "missing_verdicts_blocked": blocked,
+            }
+        )
     return events
 
 

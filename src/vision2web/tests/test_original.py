@@ -191,13 +191,23 @@ def test_visual_and_functional_evidence(tmp_path):
     runner.write_json(score_file, scores)
     observations = {0: ({"desktop"}, {"desktop": scores})}
     assert runner.validate_scores(tmp_path, workflow, observations)[0]["scored"] == ["desktop"]
-    for invalid in ([], [{"score": True}], [{"score": 0.2}], "bad"):
+    runner.write_json(score_file, [{"score": 0.2}])
+    off_grid = {0: ({"desktop"}, {"desktop": [{"score": 0.2}]})}
+    assert runner.validate_scores(tmp_path, workflow, off_grid)[0]["scored"] == ["desktop"]
+    for invalid in ([], [{"score": True}], [{"score": -0.2}], [{"score": 1.1}], "bad"):
         runner.write_json(score_file, invalid)
         with pytest.raises(runner.TrialFailure):
             runner.validate_scores(tmp_path, workflow, {0: ({"desktop"}, {"desktop": invalid})})
     image.unlink()
     with pytest.raises(runner.TrialFailure, match="screenshot"):
         runner.validate_scores(tmp_path, workflow, observations)
+    score_file.unlink()
+    (root / "workflow_0/test_case_1/result.json").unlink()
+    (event,) = runner.validate_scores(tmp_path, workflow, {0: (set(), {})})
+    assert event["missing_captures"] == ["desktop"]
+    assert event["missing_verdicts_blocked"] == [1]
+    with pytest.raises(runner.TrialFailure, match="not invoked"):
+        runner.validate_scores(tmp_path, workflow, {})
 
 
 def test_trace_scrubbing_before_both_native_writers():
@@ -408,3 +418,31 @@ def test_readiness_docker_errors_are_infrastructure(monkeypatch):
     monkeypatch.setattr(asyncio, "create_subprocess_exec", AsyncMock(return_value=proc))
     with pytest.raises(runner.TrialFailure, match="Could not run"):
         asyncio.run(runner.bounded_readiness("fake-container"))
+
+
+def test_native_capture_failure_keeps_only_site_zeros():
+    module = SimpleNamespace(
+        asyncio=SimpleNamespace(create_subprocess_exec=AsyncMock(), subprocess=asyncio.subprocess)
+    )
+    run = module.asyncio.create_subprocess_exec
+    script = (
+        "rc=0\nplaywright-cli open http://localhost:3000 || exit 1\n"
+        "playwright-cli resize 1024 768 || exit 1\nplaywright-cli screenshot x || rc=1\nexit $rc"
+    )
+    with runner.judge_working_directory(module):
+        asyncio.run(
+            module.asyncio.create_subprocess_exec(
+                "docker", "exec", "-w", "/workspace", "trial", "bash", "-c", script
+            )
+        )
+    assert run.await_args.args[-1] == script.replace(" || rc=1", " || rc=42")
+    for code in (1, 42, 137):
+        errors = runner.WorkflowErrors()
+        errors.emit(
+            Mock(
+                getMessage=lambda code=code: (
+                    f"Screenshot-only run exited with code {code}; some screenshots may be missing."
+                )
+            )
+        )
+        assert errors.failed is (code != 42)

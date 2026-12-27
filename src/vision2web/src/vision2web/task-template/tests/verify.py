@@ -10,6 +10,7 @@ import argparse
 import asyncio
 import json
 import logging
+import math
 import os
 import pwd
 import shlex
@@ -205,7 +206,7 @@ async def capture_static(workflow, index):
     for name, conf in workflow.get("prototype", {}).items():
         flag = "--full-page " if conf.get("fullpage", True) else ""
         filename = shlex.quote(str(target / (name + "_actual.png")))
-        lines.append(f"playwright-cli screenshot {flag}--filename={filename} || rc=1")
+        lines.append(f"playwright-cli screenshot {flag}--filename={filename} || rc=42")
     lines += ["playwright-cli close || true", "exit $rc"]
     return await command(["bash", "-c", "\n".join(lines)], f"screenshot-{index}")
 
@@ -242,7 +243,8 @@ async def evaluate(task, workflows, config):
         for name in expected:
             for suffix in ("_actual.png", "_scores.json"):
                 (RESULTS / "test_results/prototypes" / (name + suffix)).unlink(missing_ok=True)
-        if not workflow.get("content") and workflow.get("prototype"):
+        static = not workflow.get("content") and bool(expected)
+        if static:
             code = await capture_static(workflow, index)
         else:
             prompt = tester._build_workflow_prompt(URL, workflow, index, str(RESULTS))
@@ -270,18 +272,13 @@ async def evaluate(task, workflows, config):
                 env,
                 prompt,
             )
-        if code:
+        # A failed screenshot after a successful open/resize keeps the default
+        # prototype zero. Browser startup or a failed GUI runner is not a score.
+        if code and not (static and code == 42):
             raise VerificationError("workflow_runner", f"Workflow {index} runner exited {code}")
-        # Upstream's result collector synthesizes Blocked for a missing or invalid JSON file.
-        # Only an actual, recorded GUI verdict can establish that the website failed a case.
-        validate_functional_evidence(workflow, index)
-        # Files are already local, so no Docker copy-back is needed.
+        blocked = validate_functional_evidence(workflow, index)
         result = tester._collect_results(RESULTS, index, workflow)
         missing = sorted(name for name in expected if not result["screenshots"].get(name))
-        if missing:
-            raise VerificationError(
-                "missing_screenshot", f"Workflow {index} missing screenshots: {missing}"
-            )
         scores = await visual.score_all_prototypes(
             workflow_item=workflow,
             workflow_idx=index,
@@ -289,7 +286,7 @@ async def evaluate(task, workflows, config):
             output_dir=RESULTS,
             actual_pages=result["screenshots"],
         )
-        targets = [name for name in expected if name + ".jpg" in designs]
+        targets = [name for name in expected if name + ".jpg" in designs and name not in missing]
         if set(scores) - set(targets):
             raise VerificationError("visual_evidence", f"Workflow {index} returned extra scores")
         for name in targets:
@@ -298,6 +295,8 @@ async def evaluate(task, workflows, config):
             {
                 "workflow": index,
                 "runner_exit": code,
+                "missing_captures": missing,
+                "missing_verdicts_blocked": blocked,
                 "captured": list(result["screenshots"]),
                 "scored": list(scores),
             }
@@ -306,6 +305,7 @@ async def evaluate(task, workflows, config):
 
 
 def validate_functional_evidence(workflow, index):
+    blocked = []
     for case_index, _ in enumerate(workflow.get("content", [])):
         path = (
             RESULTS
@@ -316,6 +316,11 @@ def validate_functional_evidence(workflow, index):
         )
         try:
             data = json.loads(path.read_text())
+        except FileNotFoundError:
+            # A successful GUI run may not reach every case. The pinned collector
+            # reports Blocked and the analyzer leaves that case at zero.
+            blocked.append(case_index)
+            continue
         except (OSError, ValueError) as exc:
             raise VerificationError(
                 "functional_evidence",
@@ -325,6 +330,7 @@ def validate_functional_evidence(workflow, index):
             raise VerificationError(
                 "functional_evidence", f"Workflow {index}, case {case_index}: invalid verdict"
             )
+    return blocked
 
 
 def validate_visual_evidence(name, index, scores):
@@ -337,7 +343,7 @@ def validate_visual_evidence(name, index, scores):
         )
     for component in scores:
         value = component.get("score") if isinstance(component, dict) else None
-        if type(value) not in (int, float) or value not in (0, 0.25, 0.5, 0.75, 1):
+        if type(value) not in (int, float) or not 0 <= value <= 1 or not math.isfinite(value):
             raise VerificationError(
                 "visual_evidence", f"Workflow {index}, prototype {name}: invalid component score"
             )
