@@ -274,8 +274,6 @@ def build(netlist, lib, output):
         board.Add(zone)
 
     board.BuildListOfNets()
-    board.BuildConnectivity()
-    k.ZONE_FILLER(board).Fill(board.Zones())
     if not k.SaveBoard(str(output), board):
         raise OSError(f"Could not write {output}")
 
@@ -317,6 +315,7 @@ def main():
             check=True,
         )
         build(netlist, args.footprints, board)
+        # Fill and persist copper in the CLI: pcbnew.ZONE_FILLER crashes on Windows 10.0.0.
         subprocess.run(
             [
                 args.cli,
@@ -327,6 +326,8 @@ def main():
                 "--severity-all",
                 "--severity-exclusions",
                 "--schematic-parity",
+                "--refill-zones",
+                "--save-board",
                 "-o",
                 report,
                 board,
