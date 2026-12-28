@@ -1,6 +1,41 @@
-# Public PCB validation — 2026-12-28
+# Public PCB validation: 2026-12-28
 
-Code under test: `e19c250`. Adapter contract v1 at `harbor-index/adapters@7affaea`; Harbor 0.30.0 on Python 3.12.13. The [manifest](src/agents_last_exam/sources.json) pins ALE v1.1 and its public data. **No live Windows VM, cloud API or model was used for this revision.**
+## Live Windows controls
+
+Harbor 0.30.0, CPython 3.12.13 on macOS, [ALE v1.1 and data pins](src/agents_last_exam/sources.json), `engineering/pcb_layout_kicad_1`, base variant. This checks task execution and scoring, **not model parity**.
+
+| Control | Revision | Trial suffix | UTC | Reward |
+| --- | --- | --- | --- | --- |
+| nop | `e39c1e4` | `eaMk6dg` | 06:39:13–06:48:23 | 0 |
+| oracle-first-attempt | `e39c1e4` | `iA9HRdJ` | 06:43:29–06:51:08 | No reward |
+| oracle-fill-error | `7fc28f3` | `EzZHYXp` | 06:58:26–07:05:59 | No reward |
+| oracle-corrected | `9b4ffc9` | `UX3Yi3n` | 07:13:00–07:25:54 | 1 |
+
+Nop returned an empty directory and scored **0**. The corrected Oracle generated a board **on Windows from the public schematic** (no `--oracle-dir`) and scored **1** on a second desktop. Agent and host copies of the 181,231-byte PCB had identical SHA-256:
+
+```text
+8c6dba147401966dc5c467de9d0e1c26c1c2ce37a3b21071c8bac8752e943330
+```
+
+The agent-side DRC and a separate Linux check of the collected board found no violations or unconnected items. The verifier received the submission through the hash-checked upload path. Its KiCad command exited 0 with a report and the ALE evaluator returned 1. An optional second read after scoring failed, so there is no additional verifier-side hash receipt.
+
+A standalone preflight built a separate board in a temporary directory on the Oracle desktop before Harbor ran. It was deleted, not replayed. The exports used by Nop and the final Oracle differed only in `solution/build_mini_encabulator.py`, which Nop never receives.
+
+**Failed attempts retained.** The first Oracle run referenced a missing `VIATYPE_THROUGH` Python constant. Its verifier also failed the desktop readiness check. KiCad 10.0.0 [already constructs a through via](https://github.com/KiCad/kicad-source-mirror/blob/10.0.0/pcbnew/pcb_track.cpp#L102-L109). After removing the redundant setter, `pcbnew.ZONE_FILLER.Fill` crashed with `0xC0000005`. The external provider did not provision a verifier for that failed build. The builder now uses [`kicad-cli pcb drc --refill-zones --save-board`](https://docs.kicad.org/10.0/en/cli/cli.html) to persist the fill. Neither failure counted as a score. No changes to ALE's evaluator or the reward formula.
+
+**Environment and teardown.** An out-of-tree `VmProvider` used on-demand Alibaba Cloud ECS in Singapore, Windows 10 build 19045, guest Python 3.12.7, KiCad CLI and pcbnew 10.0.0. The private image ID's SHA-256 prefix was `7a8c30c804553f1b`. CUA ran behind an authenticated Session Manager tunnel, with no public VM address or DNAT rule. The desktop account had administrator privileges. The provider waited for VM and system disk deletion before allocating the next phase. One Nop cleanup needed a retry. A separate audit at 07:26:34 UTC found no remaining instances or disks across 7 allocations and no active tunnels. These runs do not validate either built-in cloud API.
+
+For the [live procedure](README.md#run-evaluation--harness), generate with the provider image ID and use `nop` or `oracle`, separate grading, one trial per job and no retries. See [PR #150](https://github.com/harbor-index/adapters/pull/150) for sanitized records.
+
+The screenshot shows an offline check of the saved Harbor records and release audit, not the guest grader or a model run.
+
+![Terminal verification of recorded Harbor results and cleanup](validation/windows-controls.png)
+
+## Parity preflight
+
+- [Pinned ALE](https://github.com/rdi-berkeley/agents-last-exam/tree/2e91edd3cd26baa35a38127c90c8e5241dfbe62f): the Linux host check passed (29 Python dependencies, 5 tools and PCB import). ALE and Harbor each enumerated one trial with placeholder credentials and no model call.
+- The image has `codex-cli 0.0.0-agenthle-20260614` and Node 24.12.0. Its preinstalled CUA MCP source and lock differ from ALE's. In an isolated Windows scratch directory, the pinned bridge passed 14 tests. Explicit and default normalized modes listed the same 15 tools. No tool actions were invoked; this did not replace the installed bridge.
+- Before measured runs, match the bridge and effective settings on two clean desktops. Confirm the agent, dated model and single-task pilot with maintainers. Account for the differing paths, CLI working directories, Git setup and verifier isolation.
 
 ## Reproduce from the adapters root
 
@@ -18,9 +53,7 @@ harbor lint datasets/agents-last-exam/ale-engineering-pcb-layout-kicad-1
 harbor run -c src/agents-last-exam/run_agents-last-exam.yaml --dry-run -y
 ```
 
-69 adapter tests (public downloads enabled), 12 repository tests, Ruff, default lint and one-trial dry run passed. The prompt, pinned upstream sources and public inputs matched the previous PCB export byte for byte. Both guest packing tests also passed on Python 3.11.15, where the previous streaming compression argument caused a TypeError.
-
-The model example passed Harbor preflight and dry run with a dummy credential. A separate check confirmed Harbor scrubbed the dummy key from a text log. This does not guarantee redaction of arbitrary or binary outputs. The [offline bundle](OFFLINE.md) installed on Linux x86-64 / Python 3.12 without networking; `pip check`, wheel and plugin imports, task lint and Oracle dry run passed.
+Both the locked version and [Harbor main 40e9424](https://github.com/harbor-framework/harbor/commit/40e942491c849dadf9316b6e8ea66e7735ab33ad) passed 69 adapter tests, default lint and a one-trial dry run. The follow-up checks used cached public inputs with all digests verified. The 12 repository tests, Ruff check and format passed. Only the locked Harbor version was used for live controls. The extended lint and structural results are below.
 
 ## Independent board build
 
@@ -33,25 +66,9 @@ TASK=datasets/agents-last-exam/ale-engineering-pcb-layout-kicad-1
   --output-dir /tmp/ale-pcb-oracle
 ```
 
-The board had **0 violations, 0 unconnected items and 0 schematic parity issues**. Its 174,835 bytes matched the board transferred in the simulation below (SHA-256 `0e87a1e7a90f06ee1c5bc4d446b523b337acf6aab9f7f1b3d44dff289db23dfc`). UUIDs can differ across builds.
-
-## Additional local controls (simulated desktops)
-
-These were separate diagnostic runs, not the unit tests above. Real Harbor trials exercised artifact handling, the adapter's job runner, packing, collection, the exported verifier and ALE's `evaluate()`. A fake provider and HTTP endpoint stood in for Windows guests. The Oracle replayed the Linux board; PowerShell 7.7.1 on macOS ran the ALE scripts with a replay of that board's DRC report. Each case acquired and released two distinct **simulated** instances in sequence.
-
-| Case | Result |
-| --- | --- |
-| Nop, including a stale board pre-placed on the verifier | 0; the stale file was removed |
-| Oracle | 1 |
-| First transfer corrupted | 1 after retry; original bytes recovered |
-| Both transfers corrupted | Failed manifest, no grading or reward |
-| Missing KiCad CLI | Scorer error, no reward |
-| CLI exits 0 without a report | Scorer error, no reward |
-
-PowerShell also parsed the guest scripts and exercised launch-envelope deletion, duplicate startup, cancellation, directory creation and file manifests. This did not exercise native Windows process handling.
+The Linux board passed DRC and schematic checks with no violations or unconnected items. UUIDs can differ between builds. In additional **simulated** desktop tests, a damaged first transfer recovered on retry. Persistent corruption, missing KiCad and a missing DRC report after a successful command each yielded no reward.
 
 ## Outstanding
 
-- Run Nop and Oracle on fresh Windows desktops using the [documented procedure](README.md#run-evaluation--harness). Record the revision, provider, image, account privileges and tool versions. Retain sanitized `result.json`, `collection.json`, manifest, scorer output, terminal screenshot and provider-side confirmation that both instances were deleted. [Earlier live controls](https://github.com/richer421/adapters/blob/23f1cb0764acf574e931ca99780f0cf238669e95/src/agents-last-exam/validation.md#historical-windows-controls--previous-shared-vm-implementation) used Harbor 0.27.0 and a shared verifier; they do not validate this code.
 - `harbor lint --extend-select ALL` flags `root-agent` (the image selects the desktop user) and `unpinned-image` (a VM ID is not an OCI digest).
 - `python scripts/validate_adapter.py src/agents-last-exam`: 28 passed, 1 error, missing `parity_experiment.json`. The experiment plan, matched model runs, results upload and dataset PR are pending.

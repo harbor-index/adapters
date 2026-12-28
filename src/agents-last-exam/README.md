@@ -47,7 +47,7 @@ The loader accepts `module:Class` or `/path/to/file.py:Class` and calls the clas
 
 ### Optional Windows agent and plugins
 
-For a model run, replace the Oracle entry with the commented [WindowsAgent](src/agents_last_exam/runtime/agents/windows.py) example in the job YAML. Use Harbor's `model_name`, `base_url` and `model_api_key_name` fields, not a nested `kwargs.model`. Set `ALE_AGENT_API_KEY` on the host; put **only the variable name** in YAML. Harbor uses this name to redact trial text. Use an HTTPS Responses endpoint for `codex` or Messages endpoint for `claude-code`. For another provider specify its HTTPS endpoint explicitly. Check the [guest CLI and MCP paths](src/agents_last_exam/runtime/agents/image.py) on the image.
+For a model run, replace the Oracle entry with the commented [WindowsAgent](src/agents_last_exam/runtime/agents/windows.py) example in the job YAML. Use Harbor's `model_name`, `base_url` and `model_api_key_name` fields, not a nested `kwargs.model`. Set `ALE_AGENT_API_KEY` on the host; put **only the variable name** in YAML. Harbor uses this name to redact trial text. Use an HTTPS Responses endpoint for `codex` or Messages endpoint for `claude-code`. For another provider specify its HTTPS endpoint explicitly. Check the [guest CLI and MCP paths](src/agents_last_exam/runtime/agents/image.py) on the image. ALE refreshes the CUA bridge at launch, but this agent uses the installed copy. Match the pinned source, dependency lock, coordinates and tool list on both desktops before comparing models.
 
 [Agent hooks](src/agents_last_exam/runtime/plugins/base.py) are instantiated per agent under `agents[].kwargs.plugins`. Setup and start run in order; stop runs in reverse, even after partial startup. A trusted hook can use `plugin: module:Class` or `plugin: /path/to/file.py:Class` and optional `plugin_params`. The built-in `egress` hook only logs proxy-aware HTTPS CONNECT requests on port 443. It does **not** enforce isolation. Its [default policy](src/agents_last_exam/runtime/plugins/egress.default.yaml) covers the two model API domains; set `plugin_params: {policy: policy.yaml}` for another endpoint.
 
@@ -84,7 +84,7 @@ The dry run checks configuration only. The following command **provisions billab
 harbor run -c job.local.yaml -y
 ```
 
-The example selects Oracle. For the negative control use `name: nop`. Check `result.json`, `verifier/reward.txt`, `verifier/scorer.json`, `artifacts/manifest.json`, `collection.json` and provider-side deletion for **both** instances. Do not publish secrets or unredacted guest logs.
+The example selects Oracle. For the negative control use `name: nop`. Check `result.json` (including `reward_valid` and `exception_info`), `verifier/reward.txt`, `verifier/scorer.json`, `artifacts/manifest.json`, `collection.json` and provider-side deletion for **both** instances. Do not publish secrets or unredacted guest logs.
 
 ## Usage: Create Task Directories
 
@@ -130,7 +130,7 @@ Record both revisions and every attempt. Keep genuine submission failures. Inves
 
 ## Installation / Prerequisites
 
-- Converter: Python 3.11+ and uv. Host: Python 3.12 and Harbor 0.30.0 via the `runtime` extra. For Tencent add `--extra tencent`.
+- Converter: Python 3.11+ and uv. Host: Python 3.12. The `runtime` extra accepts Harbor 0.30 and 0.31. Both the project and offline locks select 0.30.0. For Tencent add `--extra tencent`.
 - Disposable Windows image with ALE's CUA server, PowerShell, Python 3.11+, KiCad 10 (CLI, Python bindings, official footprints and initialized library table). `guest_python` is a bare Python executable or absolute local executable path.
 - Volcengine: `ve`, `image-…` ID, NAT or EIP. Tencent: `img-…` ID, VPC, NAT or public-IP networking. Match disk size to the image.
 - **CUA uses unauthenticated HTTP**, including the launch envelope with the CLI credential. It is deleted before execution, but the transport still needs a trusted private network or authenticated tunnel restricted to the runner. Only private IPv4, IPv6 ULA and loopback literals are accepted. Public IP modes are for outbound traffic only.
@@ -138,7 +138,7 @@ Record both revisions and every attempt. Keep genuine submission failures. Inves
 ## Troubleshooting
 
 - Missing input: check VM workdir upload, image ID and KiCad installation.
-- Missing reward: inspect collection and scorer status before retrying.
+- Missing reward: inspect collection and scorer status before retrying. For Oracle, also check `agent/oracle.txt` and `agent/exit-code.txt`; a completed Harbor process alone does not prove the board was built.
 - Release error: use the reported provider and instance ID to verify deletion. On ambiguous creation failures check the instance name before retrying.
 
 ## Citation
