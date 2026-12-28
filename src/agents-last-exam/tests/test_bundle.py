@@ -27,7 +27,6 @@ class BundleTests(unittest.TestCase):
 
     def test_gated_task_cannot_be_bundled(self):
         (self.root / "tests").mkdir()
-        (self.root / "tests/case.json").write_text('{"references":[]}')
         (self.root / "task.toml").write_text(
             '[metadata]\nale_task="engineering/kicad_navswitch_library_integration_release_002"'
         )
@@ -36,7 +35,6 @@ class BundleTests(unittest.TestCase):
 
     def test_local_files_excluded(self):
         (self.root / "tests").mkdir()
-        (self.root / "tests/case.json").write_text(json.dumps({"references": []}))
         (self.root / "task.toml").write_text(
             '[metadata]\nale_task="engineering/pcb_layout_kicad_1"\n[environment]\ndocker_image="vm"'
         )
@@ -55,7 +53,7 @@ class BundleTests(unittest.TestCase):
                         "engineering/pcb_layout_kicad_1": {
                             "inputs": {},
                             "code": {},
-                            "references": [],
+                            "oracle_builder": "build_mini_encabulator.py",
                         }
                     },
                 }
@@ -66,7 +64,6 @@ class BundleTests(unittest.TestCase):
             "environment/preflight.py",
             "environment/Dockerfile",
             "tests/verify.py",
-            "tests/provenance.py",
             "tests/test.bat",
             "solution/solve.bat",
             "solution/build_mini_encabulator.py",
@@ -77,7 +74,9 @@ class BundleTests(unittest.TestCase):
         with patch.dict(bundle["export_files"].__globals__, ROOT=root):
             paths = bundle["export_files"](self.root)
         self.assertIn(self.root / "solution/build_mini_encabulator.py", paths)
-        self.assertIn(self.root / "tests/provenance.py", paths)
+        (self.root / "tests/reference").mkdir()
+        with self.assertRaisesRegex(ValueError, "gated"):
+            bundle["export_files"](self.root)
         self.assertFalse(
             {".env", "job.yaml", "debug.log"}.intersection(p.name for p in paths)
         )

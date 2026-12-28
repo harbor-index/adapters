@@ -11,17 +11,13 @@ BASE = Path(__file__).resolve().parent
 
 def kicad_bin() -> Path:
     local = Path(os.environ["LOCALAPPDATA"]) / "Programs/KiCad/10.0/bin"
-    candidates = [local]
-    # Navswitch's upstream launcher only knows the per-user KiCad 10 path.
-    if not (BASE / "input/project").is_dir():
-        candidates.extend(
-            [
-                Path("C:/Softwares/KiCad/10.0/bin"),
-                Path("C:/Program Files/KiCad/10.0/bin"),
-            ]
-        )
-        if exe := shutil.which("kicad-cli.exe"):
-            candidates.append(Path(exe).parent)
+    candidates = [
+        local,
+        Path("C:/Softwares/KiCad/10.0/bin"),
+        Path("C:/Program Files/KiCad/10.0/bin"),
+    ]
+    if exe := shutil.which("kicad-cli.exe"):
+        candidates.append(Path(exe).parent)
     for folder in candidates:
         if all((folder / name).is_file() for name in ("kicad.exe", "kicad-cli.exe")):
             return folder

@@ -1,10 +1,8 @@
 """Exercise the reward boundary without a cloud account or private files."""
 
 import asyncio
-import hashlib
 import json
 import runpy
-import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -12,7 +10,6 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 
 from agents_last_exam.adapter import TEMPLATE
-from agents_last_exam.provenance import verify_reference
 
 verifier = runpy.run_path(str(TEMPLATE / "tests/verify.py"))
 grade = verifier["grade"]
@@ -33,74 +30,35 @@ class VerifierTests(unittest.TestCase):
         self.logs = Path(tmp.name)
         self.reward = self.logs / "reward.txt"
 
-    def test_git_and_lfs_reference_identity(self):
-        sample = self.logs / "sample"
-        sample.write_bytes(b"hello\n")
-        for identity in (
-            "git-blob:ce013625030ba8dba906f756967f9e9ca394464a",
-            "sha256:" + hashlib.sha256(sample.read_bytes()).hexdigest(),
-        ):
-            self.assertEqual(verify_reference(self.logs, sample.name, identity), sample)
-        sample.write_bytes(b"other\n")
-        with self.assertRaisesRegex(ValueError, "revision mismatch"):
-            verify_reference(self.logs, sample.name, identity)
-
-    def test_navswitch_zero_is_not_a_scorer_error(self):
-        async def evaluate(config, session):
-            result = await session.run_command(
-                r'python "C:\Temp With Spaces\score_outputs.py"'
-            )
-            # Reproduce the upstream evaluator's zero fallback on failures.
-            try:
-                return [
-                    json.loads(result.stdout).get("score", 0.0)
-                    if not result.returncode
-                    else 0.0
-                ]
-            except json.JSONDecodeError:
-                return [0.0]
-
-        task = SimpleNamespace(evaluate=evaluate)
-        cases = [
-            (0, b'{"score": 0.0}', 0.0),
-            (0, b'{"score": 0.25}', 0.25),
-            (9, b'{"score": 0.0}', None),
-            (0, b"not JSON", None),
-            (0, b"{}", None),
-            (0, b'{"score": NaN}', None),
-        ]
-        for code, stdout, expected in cases:
+    def test_publish_only_valid_scores_and_remove_stale_rewards(self):
+        for value, status in [
+            (0, "scored"),
+            (0.5, "scored"),
+            (1, "scored"),
+            (None, "error"),
+            (True, "error"),
+            (-1, "error"),
+            (1.1, "error"),
+            (float("nan"), "error"),
+        ]:
+            task = SimpleNamespace(evaluate=AsyncMock(return_value=[value]))
             with (
-                self.subTest(code=code, stdout=stdout),
-                patch.dict(grade.__globals__, load_task=lambda: (task, None)),
-                patch(
-                    "asyncio.create_subprocess_exec", return_value=process(code, stdout)
-                ) as run,
+                self.subTest(value=value),
+                patch.dict(grade.__globals__, load_task=lambda task=task: (task, None)),
             ):
                 self.reward.write_text("1")
                 (self.logs / "reward.json").write_text("{}")
-                if expected is None:
+                if status == "scored":
+                    grade(self.logs)
+                    self.assertEqual(float(self.reward.read_text()), value)
+                else:
                     with self.assertRaises(ScoringError):
                         grade(self.logs)
                     self.assertFalse(self.reward.exists())
-                else:
-                    grade(self.logs)
-                    self.assertEqual(float(self.reward.read_text()), expected)
                 self.assertFalse((self.logs / "reward.json").exists())
-                record = json.loads((self.logs / "scorer.json").read_text())
                 self.assertEqual(
-                    record["status"], "error" if expected is None else "scored"
-                )
-                self.assertEqual(record["commands"][0]["exit_code"], code)
-                self.assertEqual(
-                    run.call_args.args,
-                    (
-                        sys.executable,
-                        "-I",
-                        "-B",
-                        "-S",
-                        r"C:\Temp With Spaces\score_outputs.py",
-                    ),
+                    json.loads((self.logs / "scorer.json").read_text())["status"],
+                    status,
                 )
 
     def test_powershell_fallback_for_renamed_board(self):
@@ -113,43 +71,49 @@ class VerifierTests(unittest.TestCase):
             run.call_args.args, ("powershell", "-NoProfile", "-Command", script)
         )
 
-    def test_drc_tool_failure_is_not_a_design_violation(self):
+    def test_drc_failures_never_publish_a_fallback_zero(self):
         cmd = (
             r'powershell -NoProfile -ExecutionPolicy Bypass -File "C:\Temp\run_drc.ps1"'
         )
-        with (
-            patch("asyncio.create_subprocess_exec", return_value=process(70)),
-            self.assertRaisesRegex(ScoringError, "CLI unavailable"),
-        ):
-            asyncio.run(GuestSession().run_command(cmd))
 
-        with (
-            patch(
-                "asyncio.create_subprocess_exec",
-                return_value=process(1, stderr=b"Write-Error: kicad-cli not found"),
-            ),
-            self.assertRaisesRegex(ScoringError, "CLI unavailable"),
-        ):
-            asyncio.run(GuestSession().run_command(cmd))
+        async def evaluate(config, session):
+            await session.run_command(cmd)
+            if report.exists():
+                await session.read_bytes(report)
+            return [
+                0.0
+            ]  # ALE may return zero for both a violation and a missing report.
 
-        session = GuestSession()
-        with patch("asyncio.create_subprocess_exec", return_value=process()):
-            asyncio.run(session.run_command(cmd))
-        with self.assertRaisesRegex(ScoringError, "missing"):
-            session.check_drc()
         report = self.logs / "drc_report.json"
-        report.write_text('{"violations":[{}],"unconnected_items":[]}')
-        asyncio.run(session.read_bytes(report))
-        session.check_drc()
-        self.assertEqual(session.commands[0]["outcome"], "report_available")
-
-    def test_bad_board_is_not_automatically_excluded(self):
-        session = GuestSession()
-        cmd = (
-            r'powershell -NoProfile -ExecutionPolicy Bypass -File "C:\Temp\run_drc.ps1"'
-        )
-        with patch("asyncio.create_subprocess_exec", return_value=process(3)):
-            result = asyncio.run(session.run_command(cmd))
-        session.check_drc()
-        self.assertEqual(result.returncode, 3)
-        self.assertEqual(session.commands[0]["outcome"], "cli_rejected_input_or_failed")
+        task = SimpleNamespace(evaluate=evaluate)
+        for code, stderr, body, outcome in [
+            (70, b"", None, None),
+            (1, b"Write-Error: kicad-cli not found", None, None),
+            (0, b"", None, None),
+            (0, b"", "not JSON", None),
+            (0, b"", "{}", None),
+            (0, b"", '{"violations":[{}],"unconnected_items":[]}', "report_available"),
+            (3, b"", None, "cli_rejected_input_or_failed"),
+        ]:
+            with (
+                self.subTest(code=code, report=body),
+                patch.dict(grade.__globals__, load_task=lambda: (task, None)),
+                patch(
+                    "asyncio.create_subprocess_exec",
+                    return_value=process(code, stderr=stderr),
+                ),
+            ):
+                report.unlink(missing_ok=True)
+                if body:
+                    report.write_text(body)
+                self.reward.write_text("1")
+                if outcome is None:
+                    with self.assertRaises(ScoringError):
+                        grade(self.logs)
+                    self.assertFalse(self.reward.exists())
+                else:
+                    grade(self.logs)
+                    self.assertEqual(float(self.reward.read_text()), 0)
+                record = json.loads((self.logs / "scorer.json").read_text())
+                self.assertEqual(record["status"], "scored" if outcome else "error")
+                self.assertEqual(record["commands"][0].get("outcome"), outcome)

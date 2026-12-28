@@ -1,4 +1,4 @@
-"""Assemble an ALE 2.0 offline bundle from one local export and pinned wheels."""
+"""Assemble an ALE offline bundle from one local export and pinned wheels."""
 
 import argparse
 import hashlib
@@ -40,14 +40,13 @@ def runtime_wheels(wheelhouse: Path, lock: str) -> list[Path]:
 def export_files(task: Path) -> list[Path]:
     """Only ship the public files used by this exporter, never arbitrary local state."""
     config = tomllib.loads((task / "task.toml").read_text(encoding="utf-8"))
-    case = json.loads((task / "tests/case.json").read_text(encoding="utf-8"))
     sources = json.loads(
         (ROOT / "src/agents_last_exam/sources.json").read_text(encoding="utf-8")
     )
     task_id = config["metadata"]["ale_task"]
+    if task_id not in sources["tasks"] or (task / "tests/reference").exists():
+        raise ValueError("Cannot bundle unknown or gated tasks")
     spec = sources["tasks"][task_id]
-    if spec["references"] or case["references"] or (task / "tests/reference").exists():
-        raise ValueError("Do not redistribute exports containing gated references")
     if task.is_symlink() or any(f.is_symlink() for f in task.rglob("*")):
         raise ValueError("Symlinks are not supported in a bundle")
     if not config["environment"].get("docker_image"):
@@ -57,8 +56,6 @@ def export_files(task: Path) -> list[Path]:
         "instruction.md",
         "environment/preflight.py",
         "environment/Dockerfile",
-        "tests/provenance.py",
-        "tests/case.json",
         "tests/test.bat",
         "tests/verify.py",
     ]
@@ -76,7 +73,7 @@ def export_files(task: Path) -> list[Path]:
         # Do not publish the rest of a local operator's solution directory.
         names.extend(f"solution/output/{name}" for name in spec["oracle_outputs"])
     else:
-        names.append("solution/build_mini_encabulator.py")
+        names.append("solution/" + spec["oracle_builder"])
     for name in names:
         if not (task / name).is_file():
             raise ValueError(f"Incomplete VM export: {name}")

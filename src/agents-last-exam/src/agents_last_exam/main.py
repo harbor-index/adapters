@@ -3,7 +3,7 @@
 import argparse
 from pathlib import Path
 
-from .adapter import NAV, PCB, AgentsLastExamAdapter
+from .adapter import TASKS, AgentsLastExamAdapter
 
 
 def main() -> None:
@@ -11,12 +11,7 @@ def main() -> None:
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--limit", type=int)
     parser.add_argument("--overwrite", action="store_true")
-    parser.add_argument("--task-ids", nargs="+", choices=[PCB, NAV])
-    parser.add_argument(
-        "--reference-dir",
-        type=Path,
-        help="Stage approved Navswitch files in tests/; keep the resulting task private",
-    )
+    parser.add_argument("--task-ids", nargs="+", choices=TASKS)
     parser.add_argument(
         "--oracle-dir",
         type=Path,
@@ -25,7 +20,7 @@ def main() -> None:
     images = parser.add_mutually_exclusive_group()
     images.add_argument(
         "--image",
-        help="Provider image ID (default: ALE snapshot name); configure Cua Cloud pools separately",
+        help="Provider image ID (default: ALE snapshot name)",
     )
     images.add_argument(
         "--container-base", help="Windows base image for non-GUI verifier replay only"

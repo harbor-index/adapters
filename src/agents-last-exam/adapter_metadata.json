@@ -7,20 +7,20 @@
     "original_benchmark": [
       {
         "split": "windows-kicad",
-        "size": 2,
+        "size": 1,
         "harness": "agent",
         "supported_agents": [
           "codex@0.163.0",
           "claude-code@2.1.280"
         ],
         "adaptable": true,
-        "notes": "Two of 122 ALE v1.1 tasks. Agents listed are the upstream defaults for the two harnesses covered here, not the full ALE catalog or measured runs."
+        "notes": "Public PCB layout only (1 of 122 ALE v1.1 tasks). Agents listed are the upstream defaults for the two harnesses covered here, not the full ALE catalog or measured runs."
       }
     ],
     "harbor_adapter": [
       {
         "split": "windows-kicad",
-        "adapted_benchmark_size": 2,
+        "adapted_benchmark_size": 1,
         "parity_benchmark_size": 0,
         "parity_sampling_rate": 0,
         "registry_benchmark_size": 0,
@@ -34,7 +34,7 @@
           "None"
         ],
         "parity_costs": "$0",
-        "notes": "WIP. PCB layout is public. Navswitch requires approved verifier inputs and is not for redistribution. No matched runs or registry submission yet."
+        "notes": "WIP. Gated tasks excluded. No matched runs or registry submission yet."
       }
     ]
   }

@@ -28,22 +28,8 @@ def validate_score(score):
         raise ScoringError(f"Invalid ALE score: {score!r}")
 
 
-def check_scorer(result):
-    # Navswitch's evaluate() converts both execution failures and malformed
-    # output to zero. Check the protocol here but leave the score to ALE.
-    if result.returncode:
-        raise ScoringError(f"Navswitch scorer exited {result.returncode}")
-    try:
-        payload = json.loads(result.stdout)
-    except json.JSONDecodeError as exc:
-        raise ScoringError("Navswitch scorer returned non-JSON output") from exc
-    if not isinstance(payload, dict) or "score" not in payload:
-        raise ScoringError("Navswitch scorer returned no score")
-    validate_score(payload["score"])
-
-
 class GuestSession:
-    """The local filesystem and command interface used by the two evaluators."""
+    """The local filesystem and command interface used by ALE's PCB evaluator."""
 
     def __init__(self):
         self.commands = []
@@ -72,13 +58,10 @@ class GuestSession:
         return Path(path).is_dir()
 
     async def run_command(self, command, check=False):
-        # Only these three command forms occur at the pinned ALE revision.
+        # Only these two command forms occur at the pinned ALE revision.
         # Tokenize ALE's shell quoting, then launch directly, never via cmd.exe.
         argv = shlex.split(command)
-        if argv[0] == "python":
-            kind = "navswitch"
-            argv[:1] = [sys.executable, "-I", "-B", "-S"]
-        elif argv[:3] == ["powershell", "-NoProfile", "-Command"]:
+        if argv[:3] == ["powershell", "-NoProfile", "-Command"]:
             kind = "find_pcb"
         elif argv[:5] == [
             "powershell",
@@ -107,9 +90,7 @@ class GuestSession:
             stderr.decode(errors="replace"),
         )
         self.commands.append({"stage": kind, "exit_code": result.returncode})
-        if kind == "navswitch":
-            check_scorer(result)
-        elif kind == "find_pcb" and result.returncode:
+        if kind == "find_pcb" and result.returncode:
             raise ScoringError("PCB output lookup failed")
         elif kind == "drc" and (
             result.returncode == 70
@@ -148,20 +129,9 @@ class GuestSession:
 def load_task():
     # -I -S excludes agent-installed packages and the working directory.
     sys.path.insert(0, str(HERE))
-    from provenance import verify_reference
-
-    spec = json.loads((HERE / "case.json").read_text(encoding="utf-8"))
-    os.environ.update(REMOTE_ROOT_DIR=spec["root"], REMOTE_OUTPUT_DIR="output")
-    task = importlib.import_module(f"tasks.engineering.{spec['name']}.main")
+    os.environ.update(REMOTE_ROOT_DIR=r"$root", REMOTE_OUTPUT_DIR="output")
+    task = importlib.import_module("tasks.$module.main")
     (config,) = task.load()
-    if spec["references"]:
-        reference = HERE / "reference"
-        for name, digest in spec["references"].items():
-            verify_reference(reference, name, digest)
-        config.metadata.update(
-            reference_project_dir=str(reference / "gold_project"),
-            reference_outputs_dir=str(reference / "expected_outputs"),
-        )
     return task, config
 
 
