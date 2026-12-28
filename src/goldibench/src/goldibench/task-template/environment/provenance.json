@@ -1,0 +1,11 @@
+{
+  "goldibench_commit": "27aebe08fc2d71c4a9506a87807ad7a764473feb",
+  "dataset_revision": "08614d69faa8d15baaa1d7b87de0f2035b4aa2eb",
+  "channel": "program",
+  "levels": [
+    "L1",
+    "L2",
+    "L3"
+  ],
+  "contains_task_data": false
+}
