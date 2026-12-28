@@ -9,12 +9,12 @@ x86-64 Linux. Use a dedicated, private directory outside the repository. Allow
 roughly 100 GB free for the archive (~13 GB), extracted VMware files (~27 GB),
 50 GiB virtual disk and scratch space. Each VM uses 2 vCPUs and 4096 MiB RAM,
 in addition to container overhead. For Debian/Ubuntu the preparation tools are
-`ca-certificates curl git tar zstd qemu-utils libguestfs-tools`. Install Docker
+`ca-certificates curl git tar zstd qemu-utils libguestfs-tools guestfs-tools`. Install Docker
 Engine with Compose v2 or later, `uv` and Harbor for the smoke trial.
 
 ## 1. Fetch and verify both inputs
 
-The [Linux v3 archive](https://huggingface.co/datasets/Cloudriver/OS-Omni-VM/tree/main/linux/v3)
+The [Linux v3 archive](https://huggingface.co/datasets/Cloudriver/OS-Omni-VM/tree/b9a9f4d94abee86360067d3da7d288c821d10241/linux/v3)
 and [upstream runtime](https://github.com/OS-Copilot/OS-Omni/blob/7dbf4b63a8bc1ea6c68f154caceb3ace5aa5ade1/platforms/linux/guest/runtime_server.py)
 have separate SHA-256 pins. Stop on a mismatch; do not substitute another
 release from `main`.
@@ -29,7 +29,7 @@ mkdir "$work"                 # start with a new directory
 cd "$work"
 archive=os-omni-linux-ubuntu-x86-vm-20260831-v3.tar.zst
 curl -fL --retry 3 -o "$archive" \
-  "https://huggingface.co/datasets/Cloudriver/OS-Omni-VM/resolve/main/linux/v3/$archive"
+  "https://huggingface.co/datasets/Cloudriver/OS-Omni-VM/resolve/b9a9f4d94abee86360067d3da7d288c821d10241/linux/v3/$archive"
 echo "8444f2e7396c3a0d64e989e4ee81906a3cf548b0ec3facdac364a012474381be  $archive" | sha256sum -c -
 revision=7dbf4b63a8bc1ea6c68f154caceb3ace5aa5ade1
 git init -q upstream
@@ -88,7 +88,7 @@ test -x /home/user/os-omni-runtime/start.sh
 test -s /home/user/.config/autostart/os-omni-runtime.desktop
 rm /var/tmp/prepare-guest.sh /var/tmp/runtime_server.py
 GUEST
-virt-customize --no-network --format qcow2 -a "$disk" \
+virt-customize --no-network --format=qcow2 -a "$disk" \
   --upload "$adapter/src/os_omni/guest/prepare-guest.sh:/var/tmp/prepare-guest.sh" \
   --upload "$work/runtime_server.py:/var/tmp/runtime_server.py" \
   --run "$work/provision.sh"

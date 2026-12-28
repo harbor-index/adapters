@@ -127,9 +127,10 @@ uv run --no-project --python 3.12 --with harbor==0.31.0 --with pillow \
 ```
 
 For native execution, follow the [upstream Linux guide](https://github.com/OS-Copilot/OS-Omni/blob/7dbf4b63a8bc1ea6c68f154caceb3ace5aa5ade1/docs/linux_headless.md)
-in a separate upstream environment. Prepare a clean `baseline` snapshot, a
-loopback runtime port and the QMP socket. Set `OS_OMNI_LINUX_RUNTIME_TOKEN`.
-Use a fresh output directory per run.
+in a separate upstream environment. Prepare a clean `baseline` snapshot without
+a Delta Chat cache, a loopback runtime port and the QMP socket. Set
+`OS_OMNI_LINUX_RUNTIME_TOKEN`. Use a fresh output directory per run. Copy the
+same offline initializer helper used by the generated tasks:
 
 ```bash
 cp src/os-omni/src/os_omni/oracle_support/deltachat_guest_seed.py \
@@ -172,10 +173,16 @@ Check that both point to the same model configuration before a paired run.
   with offline setup. The [earlier TCG job](evidence/oracle-tcg.json) reports
   48/48 after reference corrections and resume. Neither is a clean verification
   of the revised template.
-- The pinned release lacks `deltachat_guest_seed.py`. The adapter restores the
-  helper from `a83222a1298936362d0714f21f7a6877ce7e3912`. A fresh setup may
-  contact `ci-chatmail.testrun.org`. No live account profile is distributed.
-  The historical offline setup is not guaranteed by a fresh disk.
+- The pinned release lacks `deltachat_guest_seed.py`. For new runs, both
+  sides use an [offline adaptation](src/os_omni/oracle_support/deltachat_guest_seed.py)
+  of the [earlier helper](https://github.com/OS-Copilot/OS-Omni/blob/a83222a1298936362d0714f21f7a6877ce7e3912/initializers/linux/deltachat_guest_seed.py).
+  The guest's Delta Chat RPC creates six contacts and one group using
+  non-routable `.invalid` addresses. The helper inserts the initializer's
+  incoming messages before the app opens. The original group messages and
+  Oracle replies go through the app's send API. The evaluator reads the
+  latest visible messages, not delivery receipts. No live mail relay or
+  account archive is required. The historical GUI runs used a cached
+  profile, not this new seeder.
 - LibreOffice gets at least 45 seconds at startup. The Rhythmbox tasks use
   the upstream music synthesis script on the controller, then transfer files
   to the guest. This avoids slow synthesis under emulation.

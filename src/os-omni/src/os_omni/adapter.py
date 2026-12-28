@@ -68,6 +68,15 @@ def split_task_inputs(task: dict) -> tuple[dict, list[dict]]:
         if key in task
     }
     init = public.get("init") or {}
+    if init.get("initializer_id") == DELTACHAT_INITIALIZER:
+        # Keep the offline fixture separate from any previous live-relay cache.
+        public["init"] = {
+            **init,
+            "params": {
+                **(init.get("params") or {}),
+                "cache_archive": "/tmp/os-omni-deltachat-offline.tar.gz",
+            },
+        }
     expected = (task.get("evaluation") or {}).get("params", {}).get("expected_path")
     if not expected:
         return public, []
@@ -379,6 +388,10 @@ class OSOmniAdapter:
             provenance["initializer_fixture"] = {
                 "revision": DELTACHAT_SEED_REVISION,
                 "path": f"initializers/linux/{seed}",
+                "modified": "Offline pseudo transports and incoming fixture messages instead of the live mail relay.",
+                "sha256": hashlib.sha256(
+                    (dest / "environment" / seed).read_bytes()
+                ).hexdigest(),
             }
         if oracle:
             shutil.copyfile(oracle, dest / "solution/reference.py")
