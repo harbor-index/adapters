@@ -1120,7 +1120,7 @@ tencent = [
 
 [package.metadata]
 requires-dist = [
-    { name = "harbor", marker = "python_full_version >= '3.12' and extra == 'runtime'", specifier = "==0.30.0" },
+    { name = "harbor", marker = "python_full_version >= '3.12' and extra == 'runtime'", specifier = ">=0.30.0,<0.32" },
     { name = "httpx", marker = "extra == 'runtime'", specifier = ">=0.27" },
     { name = "pyyaml", marker = "extra == 'runtime'", specifier = ">=6.0.2" },
     { name = "tenacity", marker = "extra == 'runtime'", specifier = ">=8" },
