@@ -32,16 +32,20 @@
       {
         "split": "issue",
         "adapted_benchmark_size": 30,
-        "parity_benchmark_size": null,
-        "parity_sampling_rate": null,
+        "parity_benchmark_size": 30,
+        "parity_sampling_rate": 1.0,
         "registry_benchmark_size": 30,
         "added_agents": [
           "None"
         ],
-        "parity_matching_agents": null,
-        "parity_unmatching_agents": null,
-        "parity_costs": null,
-        "notes": "All 30 public tasks at commit 82a315f. Parity is not finished."
+        "parity_matching_agents": [
+          "claude-code@2.1.330+deepseek-flash"
+        ],
+        "parity_unmatching_agents": [
+          "None"
+        ],
+        "parity_costs": "$46",
+        "notes": "All 30 public tasks at commit 82a315f. The parity cost is the agent's, for 180 trials; the judge's requests are not included."
       }
     ]
   }

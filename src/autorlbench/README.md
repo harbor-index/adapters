@@ -13,8 +13,9 @@ code, logs and evaluation results. The agent reads this evidence and submits a w
   *solution* level (repair the run, which is then trained again).
 - **This adapter**: the issue level, 30 tasks. The solution level is not included (see Notes & Caveats).
 - **Changes to the original**: neutral task names, no GPU, limits on CPU, memory, storage and agent time,
-  and two edge cases in how a failed grading is reported (see Notes & Caveats). Instructions, workspaces,
-  prepare scripts, reference data and grading code are the original's, unmodified.
+  the images' environment variables, and two edge cases in how a failed grading is reported (see Notes &
+  Caveats). Instructions, workspaces, prepare scripts, reference data and grading code are the original's,
+  unmodified.
 
 ## What is AutoRLBench?
 
@@ -140,7 +141,25 @@ The first run clones the original repository at the pinned commit, without its w
 
 ## Comparison with Original Benchmark (Parity)
 
-Parity is not finished: the plan is three rounds per side, and the results table follows after the third.
+| Agent | Model | Metric | Runs | Dataset Size | Original (mean ± SEM) | Harbor (mean ± SEM) |
+|-------|-------|--------|------|--------------|-----------------------|---------------------|
+| claude-code@2.1.330 | deepseek-flash (DeepSeek-V4.1-Flash, build 1214) | Accuracy, strict_pass (%) | 3 | 30 (100%) | 25.56 ± 4.01 | 15.56 ± 2.94 |
+
+Accuracy is the share of tasks with `strict_pass` = 1, the original's official issue-level score. The run
+ranges overlap:
+
+| Run | Original | Harbor |
+|---|---|---|
+| 1 | 23.3% (7/30) | 20.0% (6/30) |
+| 2 | 20.0% (6/30) | 10.0% (3/30) |
+| 3 | 33.3% (10/30) | 16.7% (5/30) |
+
+Nine attempts failed before the agent started, because the machine was overloaded, and were run again. No
+answer had to be graded again.
+
+All trials are in the [public mirror](https://huggingface.co/datasets/wannabeyourfriend-hf/autorlbench-parity-experiments/tree/f424b33b0d0021cc63ccec00e92ee3a0870014fd/adapters/autorlbench),
+which is registered in [Hugging Face PR 411](https://huggingface.co/datasets/harborframework/parity-experiments/discussions/411).
+
 The original's harness runs Harbor-compatible agents (Codex, Claude Code and others) on the same images,
 instructions and grader, so both sides use the same agent, model and limits:
 
@@ -226,6 +245,12 @@ The same rules apply to both sides:
 - **Resource limits.** A task gets 16 CPUs, 64 GB of memory and 100 GB of storage, and the agent has 4
   hours. The original sets none of these. `--override-cpus`, `--override-memory-mb`,
   `--override-storage-mb` and `--agent-timeout-multiplier` change them for a run.
+- **Environment variables of the images.** Before the agent starts, the original empties the variables its
+  image sets, except the search paths and GPU selectors (`autorlbench/evaluation/image_environment.py`).
+  Harbor keeps them, in the parity runs too. Most hold CUDA and NCCL package versions. Two can change what
+  a shell command does: `PYTHONPATH=/workspace` stays set in issue-07, 21, 24, 28 and 30, and issue-01 finds
+  the Python of `/opt/.venv` before `/usr/bin/python3`. The variables that the original itself sets for the
+  agent are the same here.
 - **Size.** The six base images are 12 to 27 GB compressed, and the models the prepare scripts put into the
   images add up to 29 GB each. The agents in the published transcripts load these models on the CPU, so
   they stay in the images. All builds together download about 150 GB of models and datasets; a BuildKit
