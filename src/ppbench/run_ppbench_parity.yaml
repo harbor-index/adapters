@@ -1,0 +1,13 @@
+schema_version: 2
+n_concurrent_trials: 6
+
+environment:
+  type: docker
+  delete: true
+
+agents:
+  - import_path: ppbench_adapter.parity_agent:ParityAgent
+    model_name: deepseek/deepseek-flash
+
+datasets:
+  - path: datasets/ppbench-parity
