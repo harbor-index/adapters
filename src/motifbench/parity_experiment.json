@@ -1,0 +1,120 @@
+[
+  {
+    "adapter_name": "motifbench",
+    "agent": "mini-swe-agent@2.2.8",
+    "model": "openai/gpt-5.4-mini-2026-03-17",
+    "date": "2026-12-14",
+    "number_of_runs": 3,
+    "adapted_benchmark_size": 12,
+    "parity_benchmark_size": 12,
+    "original_parity_repo": "https://github.com/Acture/critics-eye/tree/2f2ce1edd85e86150942f3f9e93abdaa226f3837",
+    "adapter_pr": [
+      "https://github.com/harbor-index/adapters/pull/35"
+    ],
+    "dataset_pr": [
+      "https://github.com/harbor-framework/harbor-datasets/pull/301"
+    ],
+    "parity_pr": [
+      "https://huggingface.co/datasets/harborframework/parity-experiments/discussions/302"
+    ],
+    "notes": "Scenario-2 parity: both sides run mini-swe-agent 2.2.8 with the dated snapshot openai/gpt-5.4-mini-2026-03-17, reasoning_effort none, through LiteLLM openai_chat_completions against the official OpenAI endpoint, with an 1800 s agent timeout and concurrency 3. Original side: Acture/critics-eye scripts/motifbench_harbor at 2f2ce1edd85e86150942f3f9e93abdaa226f3837. Harbor side: Harbor 0.27.0 installed from PyPI (uv tool install harbor) with src/motifbench/run_motifbench_parity.yaml. Each side ran 3 full passes of the 12 scene-group tasks (270 queries), interleaved original/Harbor. Primary metric is query-micro Hit@5 (score_sum / total_queries); Hit@5 (macro) is the unweighted mean of task rewards. Values are mean ± sample SEM (stdev / sqrt(3)); run ranges overlap on all six metrics. This fixed-condition interleaved rerun did not reproduce the earlier score and model-call-count gaps. Overlap over 3 runs covers only the tested configuration; it is not a proof of strict equivalence under untested conditions. All 42 original/Harbor step-0 prompt pairs (6-task sanity plus 3x12) are byte-identical, every API response reports gpt-5.4-mini-2026-03-17 with 0 reasoning tokens, and there were no agent errors or regrades. The parity runs used the earlier instruction.md output example, which exposed one gold label (ftln-0004 -> motif_100); no saved ftln-0004 ranking in the six runs contains motif_100, so it earned no direct hits. The example now uses non-query line IDs and placeholder motif IDs. Both sides also ran with motif_28's earlier descriptor, which ended in the citation (iv.iii.138-39) pointing at gold query ftln-1891 (4.3.138); Harbor run 3 ranked motif_28 first there as that query's only top-5 gold (without it: 69 instead of 70 hits, Harbor micro mean 0.2556 instead of 0.2568), and no other run ranked it in the top 5 for ftln-1891. The adapter now strips such citations at generation time. Offline rescore of all saved predictions.json files on both sides against the committed verifiers has max absolute difference 0. API calls per run: original 55/58/55, Harbor 52/54/56. Total spend $1.20 (parity original $0.5083, Harbor $0.5032; 6-task sanity $0.1886). Artifacts: https://huggingface.co/datasets/Acture/motifbench-parity-experiments/tree/7b510fb6d24c50cc80ba1bff5720a79e033e67ba/adapters/motifbench ; Oracle job result: https://huggingface.co/datasets/Acture/motifbench-parity-experiments/blob/7b510fb6d24c50cc80ba1bff5720a79e033e67ba/adapters/motifbench/oracle/job/result.json . The superseded 2026-11-23 snapshot is kept at HF commit 3dd66e1c059dde5ce0fd70b633a61262a13d7d1d.",
+    "metrics": [
+      {
+        "benchmark_name": "MotifBench Macbeth scene-group",
+        "metric": "Hit@5 (micro)",
+        "original": "0.2593 ± 0.0161",
+        "harbor": "0.2568 ± 0.0045",
+        "original_runs": [
+          0.25555557777777776,
+          0.23333336296296295,
+          0.2888889777777778
+        ],
+        "harbor_runs": [
+          0.24814815925925923,
+          0.26296312962962964,
+          0.25925926296296303
+        ]
+      },
+      {
+        "benchmark_name": "MotifBench Macbeth scene-group",
+        "metric": "Hit@1 (micro)",
+        "original": "0.0716 ± 0.0049",
+        "harbor": "0.0790 ± 0.0033",
+        "original_runs": [
+          0.08148156666666667,
+          0.06666663703703704,
+          0.06666672592592593
+        ],
+        "harbor_runs": [
+          0.07407407777777777,
+          0.08518522962962964,
+          0.0777777925925926
+        ]
+      },
+      {
+        "benchmark_name": "MotifBench Macbeth scene-group",
+        "metric": "Hit@10 (micro)",
+        "original": "0.2642 ± 0.0173",
+        "harbor": "0.2568 ± 0.0045",
+        "original_runs": [
+          0.2592592777777778,
+          0.23703706666666666,
+          0.29629638148148146
+        ],
+        "harbor_runs": [
+          0.24814815925925923,
+          0.26296312962962964,
+          0.25925926296296303
+        ]
+      },
+      {
+        "benchmark_name": "MotifBench Macbeth scene-group",
+        "metric": "MRR@20 (micro)",
+        "original": "0.1413 ± 0.0064",
+        "harbor": "0.1427 ± 0.0040",
+        "original_runs": [
+          0.1475309185185185,
+          0.1284567148148148,
+          0.14799832962962964
+        ],
+        "harbor_runs": [
+          0.1382097259259259,
+          0.15061739259259263,
+          0.13938271111111109
+        ]
+      },
+      {
+        "benchmark_name": "MotifBench Macbeth scene-group",
+        "metric": "nDCG@10 (micro)",
+        "original": "0.1271 ± 0.0078",
+        "harbor": "0.1273 ± 0.0042",
+        "original_runs": [
+          0.1281635851851852,
+          0.11299932592592592,
+          0.1400372111111111
+        ],
+        "harbor_runs": [
+          0.1228191037037037,
+          0.1357739074074074,
+          0.12329683703703703
+        ]
+      },
+      {
+        "benchmark_name": "MotifBench Macbeth scene-group",
+        "metric": "Hit@5 (macro)",
+        "original": "0.2661 ± 0.0127",
+        "harbor": "0.2618 ± 0.0083",
+        "original_runs": [
+          0.268477,
+          0.24300783333333334,
+          0.28686483333333335
+        ],
+        "harbor_runs": [
+          0.2486381666666667,
+          0.27709625,
+          0.2595535
+        ]
+      }
+    ]
+  }
+]
