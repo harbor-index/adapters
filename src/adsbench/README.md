@@ -142,15 +142,18 @@ reference-only passes and 11 Harbor-only passes.
 
 Harbor’s shared Hugging Face repository exceeded its file limit, so the
 verified public archive (233 files, SHA-256
-`f0c978c86b8197fe582344a14718449414d4ba7aa9e0be1c35601c5db8b2a14d`) is hosted
+`8a69250265bd41c67d91720d3e1b9bd08cd516318907de5ed372ba54fe57962f`) is hosted
 as a GitHub release asset and linked from HF #403. Under `adapters/adsbench/`,
 `config.yaml` provides the Harbor v2 job configuration, `aligned/` holds the
 pinned aligned launcher scripts, shared installer, Dockerfile and sanitized
 configs (also tracked under [`parity/aligned/`](parity/aligned/)),
 `commands.md` records the identical installer and launch commands,
-`per_task.csv` contains all 100 pairs, `results_collection/` holds all eight
-run summaries, `oracle/` holds both controls, and `submissions/` includes all
-200 raw `answer.json` submissions for independent regrading.
+`per_task.csv` contains all 100 pairs, `original_parity/trial1..4.json` and
+`harbor_parity/trial1..4.json` record per-side `launch_proof_sha256` and
+`request_fingerprints_sha256` (`instructions`, `environment`, `task`, `tools`,
+`sampling`), `results_collection/` holds all eight run summaries, `oracle/`
+holds both controls, and `submissions/` includes all 200 raw `answer.json`
+submissions for independent regrading.
 
 **Execution and ramp-up.** Both sides ran inside identical Docker environments
 built from [`parity/aligned/build/Dockerfile`](parity/aligned/build/Dockerfile)
@@ -169,17 +172,23 @@ Harbor 0.30.0 used the matching subclass
 [`ads_harbor.py`](parity/aligned/ads_harbor.py) (`ads_harbor:AlignedCodex`) so
 Step 5 checklist items 4–5 match identically.
 
-The `gpt-5.4-2026-03-05` experiment followed Step 5's symmetric ramp-up order:
-a zero-cost offline parity gate on `T14` confirmed matching launch proofs with
-zero API calls, followed by Pass 1 across all 25 tasks on both sides (audited
-before scaling), then Passes 2–3 on both sides, and finally Pass 4 on both
-sides. All 100 launch proofs (`uid`, `gid`, `cwd`, `argv`, `env`,
-binary/config/input digests) and Turn-1 request fingerprints (`instructions`,
-`environment`, `task`, `tools`, `sampling`) matched within every pair before
-any request was forwarded to OpenAI. One Pass 1 `T02` trial crossed UTC
-midnight (`2026-12-25` → `2026-12-26`), causing Codex to inject a date-change
-context message mid-run (both sides had already passed `T02`); that pair was
-cleanly replaced right afterward (also 1/1 both sides).
+The aligned launcher itself was first sanity-checked on an 8-task paired subset
+(`T07`, `T08`, `T10`–`T15`) with `gpt-5.4-mini-2026-03-17` on 22 December 2026
+(Original 5/8, Harbor 4/8; documented in the earlier Dec 23 archive). For the
+final `gpt-5.4-2026-03-05` experiment, we ran a zero-cost offline parity gate
+on `T14` confirming matching launch proofs with zero API calls, then ran Pass 1
+across all 25 tasks on both sides (audited before scaling), followed by Passes
+2–3 on both sides, and finally Pass 4 on both sides (noting for maintainers
+that `gpt-5.4-2026-03-05` did not run a separate paid 5–10 task subset after
+the 8-task aligned `gpt-5.4-mini` check and T14 offline gate). All 100 launch
+proofs (`uid`, `gid`, `cwd`, `argv`, `env`, binary/config/input digests) and
+Turn-1 request fingerprints (`instructions`, `environment`, `task`, `tools`,
+`sampling`, saved per side in `original_parity/trial1..4.json` and
+`harbor_parity/trial1..4.json`) matched within every pair before any request
+was forwarded to OpenAI. One Pass 1 `T02` trial crossed UTC midnight
+(`2026-12-25` → `2026-12-26`), causing Codex to inject a date-change context
+message mid-run (both sides had already passed `T02`); that pair was cleanly
+replaced right afterward (also 1/1 both sides).
 
 **Grading.** Both grading implementations agreed on all 200 raw submissions.
 Quoted-number-only strict failures were symmetric across sides (2 on Reference,
@@ -230,16 +239,19 @@ upstream=$(cd "$UPSTREAM" && pwd)
 (cd "$aligned" && mkdir -p artifacts && python3 fetch.py && docker build -t adsbench-align:3ywovmmp build)
 
 # 2. Original (Reference) side via Verifiers 0.4.1 + aligned CLI harness
+# ADS_PROOF accepts a directory (auto-created, writing proof-001.json, ...)
+# or a file path (retaining proof.json, proof-2.json, ... across tasks).
+# The archived study invoked one task per process with a per-pair ADS_PROOF file.
 (
   cd "$(mktemp -d)" || exit 1
   export PYTHONPATH="$aligned:$repo/src/adsbench/parity:$upstream/environments/adsbench"
-  export ADS_PROOF="$PWD/reference-proof.json"
+  export ADS_PROOF="$PWD/proofs/reference"
   uv run --python 3.12 --with verifiers==0.4.1 \
     vf-run adsbench_files @ "$aligned/configs/reference-aligned.toml" --dry-run
 )
 
 # 3. Harbor side via Harbor 0.30.0 + matching AlignedCodex subclass
-PYTHONPATH="$aligned" ADS_PROOF="$PWD/tmp/harbor-proof.json" \
+PYTHONPATH="$aligned" ADS_PROOF="$PWD/tmp/proofs/harbor" \
   harbor run -c "$aligned/config.yaml" --dry-run
 ```
 
