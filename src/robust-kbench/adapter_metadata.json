@@ -1,0 +1,48 @@
+[
+  {
+    "adapter_name": "robust-kbench",
+    "adapter_builders": [
+      "questiondlmarks (255436763+questiondlmarks@users.noreply.github.com)"
+    ],
+    "original_benchmark": [
+      {
+        "name": "robust-kbench",
+        "split": "curated",
+        "size": 13,
+        "harness": "agent",
+        "paper_title": "Towards Robust Agentic CUDA Kernel Benchmarking, Verification, and Optimization",
+        "paper_url": "https://arxiv.org/abs/2509.14279",
+        "repo_url": "https://github.com/SakanaAI/robust-kbench",
+        "supported_agents": [
+          "codex@0.118.0"
+        ],
+        "adaptable": true,
+        "notes": "Grading uses the upstream robust_kbench primitives (cuda_compile, {forward,backward}/cuda_correct.py, cuda_eval.py, torch_eval.py) at pinned upstream SHA 078f5ba. 13 curated operator/pass pairs with multi_input_settings=True and multi_init_settings=True. KernelBench-derived tasks deduplicated (covered by the kernelbench adapter). Upstream ships no agent harness of its own: codex@0.118.0 support was added in the parity fork (questiondlmarks/robust-kbench@bf42be7, parity_runner/) for Scenario 2 parity."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "name": "robust-kbench",
+        "split": "curated",
+        "size": 13,
+        "category": "gpu-kernels",
+        "difficulty": "hard",
+        "adapted_benchmark_size": 13,
+        "parity_benchmark_size": 13,
+        "parity_sampling_rate": 1.0,
+        "registry_benchmark_size": 13,
+        "added_agents": [
+          "None"
+        ],
+        "parity_matching_agents": [
+          "codex@0.118.0+openai/gpt-5-mini"
+        ],
+        "parity_unmatching_agents": [
+          "None"
+        ],
+        "parity_costs": "$45",
+        "notes": "Separate verifier container with network_mode=no-network; candidate compile/correctness/timing run in bounded-timeout subprocesses as UID 65534; /tests and /logs/verifier are not writable by that UID. Pinned pytorch/pytorch:2.9.1-cuda12.8-cudnn9-devel digest, NVIDIA_TF32_OVERRIDE=0, TORCH_ALLOW_TF32_CUBLAS_OVERRIDE=0. Includes the upstream bugfix and a self-written __global__ CUDA oracle for mnist_pool__forward. Parity run with Harbor 0.27.0."
+      }
+    ]
+  }
+]
