@@ -1,0 +1,40 @@
+[
+  {
+    "adapter_name": "gamedevbench",
+    "adapter_builders": [
+      "Tianshi Xu (tianshixu@stu.pku.edu.cn)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "full",
+        "size": 333,
+        "harness": "agent",
+        "supported_agents": [
+          "codex@0.171.0"
+        ],
+        "adaptable": true,
+        "notes": "Parity was evaluated with codex@0.171.0 on the fixed 30-task sample; upstream also implements claude-code and opencode harnesses."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "full",
+        "adapted_benchmark_size": 333,
+        "parity_benchmark_size": 30,
+        "parity_sampling_rate": 0.09009009009009009,
+        "registry_benchmark_size": 333,
+        "added_agents": [
+          "None"
+        ],
+        "parity_matching_agents": [
+          "codex@0.171.0+gpt-6.1-sol"
+        ],
+        "parity_unmatching_agents": [
+          "None"
+        ],
+        "parity_costs": "$75.88",
+        "notes": "Evaluated on Docker + ModelRouter with Harbor 0.28.0 and unmodified public Dockerfiles (30-task parity sample, concurrency 3, 3 runs per side: Original 77.78% ± 1.11 pp, Harbor 74.44% ± 2.22 pp; full oracle passed 333/333). Registry publication and campaign platform confirmation are pending."
+      }
+    ]
+  }
+]

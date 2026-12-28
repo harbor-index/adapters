@@ -1,0 +1,42 @@
+# Standard Harbor 0.28.0 external parity configuration (aligned 2026-12-17).
+# Before running:
+#   1. Replace <modelrouter-host> with your OpenAI Responses-compatible gateway host.
+#   2. Pass ONLY `--allow-agent-host <modelrouter-host>` to `harbor run` (matching Original `web_search = disabled` and 0 external doc requests).
+#   3. Export `OPENAI_API_KEY` in the runtime environment (never hardcode keys).
+jobs_dir: jobs
+n_attempts: 1
+orchestrator:
+  type: local
+  n_concurrent_trials: 3
+retry:
+  max_retries: 2
+  include_exceptions:
+    - NonZeroAgentExitCodeError
+  exclude_exceptions: []
+environment:
+  type: docker
+  force_build: false
+  delete: true
+datasets:
+  - path: datasets/gamedevbench-parity
+agents:
+  - name: codex
+    model_name: openai/gpt-6.1-sol
+    override_timeout_sec: 600
+    kwargs:
+      version: "0.171.0"
+      reasoning_effort: "xhigh"
+      config:
+        web_search: "disabled"
+        features:
+          multi_agent: false
+          multi_agent_v2: false
+          enable_request_compression: false
+        model_provider: "modelrouter"
+        model_providers:
+          modelrouter:
+            name: "ModelRouter"
+            base_url: "https://<modelrouter-host>/v1"
+            wire_api: "responses"
+            env_key: "OPENAI_API_KEY"
+            supports_websockets: false
