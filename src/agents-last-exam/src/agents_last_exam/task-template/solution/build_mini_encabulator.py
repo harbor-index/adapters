@@ -179,8 +179,8 @@ def build(netlist, lib, output):
             )
 
     def via(net, p, diam=0.75, drill=0.35):
+        # PCB_VIA defaults to a through via. KiCad 10.0.0 omits VIATYPE_THROUGH.
         v = k.PCB_VIA(board)
-        v.SetViaType(k.VIATYPE_THROUGH)
         v.SetPosition(pt(*p))
         v.SetWidth(mm(diam))
         v.SetDrill(mm(drill))
