@@ -4,8 +4,8 @@ model = "gpt-5.4-2026-03-05"
 
 [client]
 type = "eval"
-# Use https://api.openai.com/v1 directly, or point at a local parity relay (e.g. http://127.0.0.1:49268/v1).
-base_url = "https://api.openai.com/v1"
+# Local HTTP parity relay holding the real provider key on the host (common.py rejects HTTPS and sk- keys inside containers).
+base_url = "http://127.0.0.1:49268/v1"
 api_key_var = "OPENAI_API_KEY"
 
 [sampling]

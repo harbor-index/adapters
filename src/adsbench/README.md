@@ -255,8 +255,23 @@ PYTHONPATH="$aligned" ADS_PROOF="$PWD/tmp/proofs/harbor" \
   harbor run -c "$aligned/config.yaml" --dry-run
 ```
 
-Remove `--dry-run` and export `OPENAI_API_KEY` (or point `base_url` /
-`--base-url` at a local relay) to execute live paired passes.
+**Live aligned execution requires a local HTTP relay.** By design,
+[`ads_harbor.py`](parity/aligned/ads_harbor.py) and
+[`common.py`](parity/aligned/common.py) reject real `sk-` provider keys and
+HTTPS URLs inside solver containers so provider credentials stay on the host
+relay. To run live trials after starting a local HTTP relay that holds your
+OpenAI API key and forwards `/v1/responses`:
+
+```bash
+# Reference side: point [client].base_url in reference-aligned.toml at http://127.0.0.1:49268/v1
+# and export a scoped, non-sk- relay token as OPENAI_API_KEY before removing --dry-run.
+
+# Harbor side: pass the container-reachable relay URL and a scoped, non-sk- relay token
+PYTHONPATH="$aligned" ADS_PROOF="$PWD/tmp/proofs/harbor" \
+  OPENAI_API_KEY="relay-ephemeral-token" \
+  harbor run -c "$aligned/config.yaml" \
+    --base-url "http://host.docker.internal:49269/v1"
+```
 
 **Audit each Harbor pass.** From the repository root, set `JOB_DIR` to a
 completed single-sample job. The default is the full split. For a pilot, append
