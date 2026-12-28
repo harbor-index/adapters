@@ -1,0 +1,40 @@
+[
+  {
+    "adapter_name": "cmt-benchmark",
+    "adapter_builders": [
+      "Rob Sneiderman (48200016+Robby955@users.noreply.github.com)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "full",
+        "size": 50,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "All 50 indexed rows in CMT-Benchmark v2.1.0. The paper used human review for some unparseable predictions."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "full",
+        "adapted_benchmark_size": 50,
+        "parity_benchmark_size": 50,
+        "parity_sampling_rate": 1.0,
+        "registry_benchmark_size": 50,
+        "added_agents": [
+          "cmt-single-turn@0.1.0"
+        ],
+        "parity_matching_agents": [
+          "cmt-single-turn@0.1.0+deepseek/deepseek-v4.1-flash-1214"
+        ],
+        "parity_unmatching_agents": [
+          "None"
+        ],
+        "parity_costs": "$1.39",
+        "notes": "The dataset PR submits all 50 tasks for registration. Registry publication is pending. The 310 verified charges total USD 1.388471 including 10 sanity calls. The 300 measured calls cost USD 1.346744. Allow up to USD 0.097212 of additional, unattributed usage for a conservative estimate of USD 1.49. Automated grading counts unparsed and missing answers as misses. The human fallback used in the paper was not applied. Separate standard-agent check with codex@0.171.0 and openrouter/openai/gpt-5.4-mini on the five sanity tasks. Five valid rewards, one correct, no retries or errors. Harbor estimated USD 0.064 outside the paired comparison. See https://huggingface.co/datasets/TrickyRex/cmt-benchmark-parity-experiments/blob/42d2bca58349c1169b06e45bd1e0c3e1c069effa/adapters/cmt-benchmark/revision/codex/README.md A second standard-agent check after the reference file rename returned five valid rewards with 1 correct. Harbor estimated USD 0.0570 outside parity. See https://huggingface.co/datasets/TrickyRex/cmt-benchmark-parity-experiments/blob/42d2bca58349c1169b06e45bd1e0c3e1c069effa/adapters/cmt-benchmark/packed/codex/README.md"
+      }
+    ]
+  }
+]
