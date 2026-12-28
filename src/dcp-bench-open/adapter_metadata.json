@@ -1,0 +1,40 @@
+[
+  {
+    "adapter_name": "dcp-bench-open",
+    "adapter_builders": [
+      "Baojian Zhou (baojian.zh@gmail.com)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "full",
+        "size": 164,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "DCP-Bench-Open v0.3.0, Python/CPMpy, 634 distinct native instances."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "full",
+        "adapted_benchmark_size": 164,
+        "parity_benchmark_size": 12,
+        "parity_sampling_rate": 0.07317073170731707,
+        "registry_benchmark_size": 0,
+        "added_agents": [
+          "None"
+        ],
+        "parity_matching_agents": [
+          "terminus-2@2.0.0+deepseek/deepseek-v4.1-flash-1017"
+        ],
+        "parity_unmatching_agents": [
+          "None"
+        ],
+        "parity_costs": "$0.230307335",
+        "notes": "All 164 Python/CPMpy problems are included. The registry count remains zero pending publication of dataset PR #378. Three runs per workflow covered 12 problems and 46 instances. Cost includes smoke trials. The December 18 scores used the original guide and earlier network setting. The revised tasks disable agent networking and retain only the modeling and API sections of the CPMpy guide. The tagged evaluation.check CLI returns a verdict and reason for each submitted program. With tolerate_inconclusive=False, execution or reference timeouts and memory limits are rejections and score zero. Both the parity runner and Harbor exclude invalid evaluations from scoring. Invalid requests, infrastructure or reference errors, unsupported capabilities and unevaluated results require investigation. The no_instance_verified outcome needs skipped instances in tolerant mode and is rejected defensively. The legacy embedded-example eval.py aggregator is outside this multi-instance experiment. See https://github.com/DCP-Bench/DCP-Bench-Open/blob/3f7e121301e0ea4565e20d8ee0660e799686c194/evaluation/check.py#L145-L164 and https://github.com/baojian/DCP-Bench-Open/blob/73bdb2f789d31cf2dc2c154b5cf32b792c0fd957/harbor_parity/run.py#L106-L116."
+      }
+    ]
+  }
+]
