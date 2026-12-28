@@ -1,0 +1,16 @@
+{
+  "formal_result_publishable": true,
+  "result_axis": {
+    "aggregation": "arithmetic mean of selected independent hidden cases",
+    "case_scores": {
+      "test_001": 15,
+      "test_002": 15,
+      "test_003": 0,
+      "test_004": 25,
+      "test_005": 15,
+      "test_006": 25
+    },
+    "maximum": 100,
+    "score": 15.8333
+  }
+}

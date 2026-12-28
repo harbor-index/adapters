@@ -1,0 +1,4 @@
+#!/bin/sh
+# Upstream's adapter.py runs each per-case job with `$AGENTSWE_HARBOR_ROOT/bin/harbor run --config <job>`, whose trials
+# run in the slot services; its TerminalBench controller runs Harbor itself (agentswe_harbor/optimization_native_harbor.py).
+exec "$OPTIMIZATION_PYTHON" -m agentswe_harbor.optimization_native_harbor "$@"

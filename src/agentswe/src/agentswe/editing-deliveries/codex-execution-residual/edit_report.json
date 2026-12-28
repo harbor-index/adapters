@@ -1,0 +1,5 @@
+{
+  "schema_version": "1.0",
+  "summary": "Null delivery: Codex is left unchanged.",
+  "changed_paths": ["docs/null-delivery.md"]
+}

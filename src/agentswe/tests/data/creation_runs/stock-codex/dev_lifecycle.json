@@ -1,0 +1,20 @@
+[
+  {
+    "candidate": "/var/agentswe/run/candidates/round_001_attempt_001",
+    "candidate_digest": "fe005f9f363e5107f964f27d8a5126dc078477eea295940c7d73ae9181b37560",
+    "dev_mean": 0.0,
+    "dev_passed": false,
+    "dev_summary": "/var/agentswe/run/evaluations/harbor-dev-r001-a001/score_summary.json",
+    "environment_digest": "52c40477c966eb7beb1d0d7b2958d86d750180db410db9cb32bfbc71e48cafbe",
+    "evaluation_attempt": 1,
+    "feedback": "/var/agentswe/run/feedback/round_001.md",
+    "finished_at": "2026-11-29T09:54:27.782952+00:00",
+    "identity_digest": "fe005f9f363e5107f964f27d8a5126dc078477eea295940c7d73ae9181b37560:52c40477c966eb7beb1d0d7b2958d86d750180db410db9cb32bfbc71e48cafbe",
+    "paused_infrastructure": false,
+    "resume_attempts": 0,
+    "round": 1,
+    "state": "completed",
+    "submission_id": "dev-r001-a001-fe005f9f363e",
+    "submitted_at": "2026-11-29T09:47:17.327780+00:00"
+  }
+]

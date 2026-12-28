@@ -1,0 +1,9 @@
+diff --git a/src/gateway/null-delivery.md b/src/gateway/null-delivery.md
+new file mode 100644
+index 0000000..85b3ccd
+--- /dev/null
++++ b/src/gateway/null-delivery.md
+@@ -0,0 +1,3 @@
++# Null delivery
++
++This delivery leaves OpenClaw unchanged.
