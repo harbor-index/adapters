@@ -1,0 +1,25 @@
+{
+  "revision": "2e91edd3cd26baa35a38127c90c8e5241dfbe62f",
+  "data_revision": "e9a2674a62f7d8069f136e642c10e8d8e9979dbf",
+  "common": {
+    "common_config.py": "2f01ec5c633eb130c5399a25fa13fc198a1c9c064a633a6c95cc00f23770354b",
+    "common_setup.py": "e7848140d6dbf6fab705ad1e153e8fbf27c4b5f219cc9e85289c62bcdd020fc7"
+  },
+  "tasks": {
+    "engineering/pcb_layout_kicad_1": {
+      "code": {
+        "main.py": "2844fb9b4cf1390415ff8f3f3c6570a1e841db2ceb55315dcd17229536b73ef6",
+        "task_card.json": "a257a2cc1daba7fd756c2f867f75f8647dae2bf27ff97e5952b9eb3ea2333228",
+        "scripts/score_outputs.py": "136e74e0eadcf2d4c4d0680919ef2889fdfd1be83f80bdd3c893c5c43d3d482a"
+      },
+      "inputs": {
+        "input/mini_encabulator.kicad_sch": "2802f7ebcc344ed60131ca865faff49968c7e7a2e8359689a71e47c0b7f85b4a",
+        "software/OpenKiCad.bat": "77fb32749faed7fee76abfba2f00f69aa5bc54aaf1b6296dbdd7d20f29aa94af"
+      },
+      "oracle_outputs": [
+        "mini_encabulator.kicad_pcb"
+      ],
+      "oracle_builder": "build_mini_encabulator.py"
+    }
+  }
+}
