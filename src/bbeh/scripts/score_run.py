@@ -15,8 +15,19 @@ import io
 import json
 from pathlib import Path
 
-from bbeh.adapter import fetch, select
-from bbeh.parity import check_harbor, package, read_json, require_match, validate_profile
+from bbeh.adapter import fetch, instruction, select
+from bbeh.parity import (
+    check_harbor, execution_id, package, read_json, require_match, rerun_count, validate_profile,
+)
+
+
+# Harbor 0.29's graded, non-retryable agent outcomes. Never treat an unknown
+# error or an infrastructure error as a scored failure via a policy override.
+GRADED_AGENT_ERRORS = {
+    "AgentTimeoutError", "ContextWindowExceededError", "ContextLengthExceededError",
+    "OutputTokenExceededError", "OutputLengthExceededError", "NonZeroAgentExitCodeError",
+    "AgentSafetyRefusalError", "ContentPolicyViolationError",
+}
 
 
 def original_scores(directory: Path, source: Path, profile: dict) -> dict:
@@ -30,18 +41,23 @@ def original_scores(directory: Path, source: Path, profile: dict) -> dict:
     with contextlib.redirect_stdout(io.StringIO()):
         exec(compile(fetch("bbeh/evaluate.py", source), "evaluate.py", "exec"), evaluator)
     scores = {}
+    run_id = None
+    reruns = 0
     for key, (row, _) in selection.items():
         record = read_json(directory / f"{key}.json")
         if not isinstance(record, dict):
             raise ValueError(f"Malformed upstream record for {key}")
-        instruction = examples[row - 1]["input"].lstrip("\n") + (
-            "\n\nWrite your final answer to `/workspace/answer.txt` as UTF-8 text.\n"
-        )
+        receipt_id = execution_id(record.get("run_id"))
+        if run_id is None:
+            run_id = receipt_id
+        require_match(receipt_id, run_id, f"{key} run_id")
+        reruns += rerun_count(record.get("reruns"))
+        prompt = instruction(examples[row - 1]["input"]).lstrip("\n")
         expected = {
             "task_id": key, "model": profile["model"], "agent": profile["agent"],
             "version": profile["agent_version"], "timeout_sec": profile["settings"]["timeout_sec"],
             "native_tool_calling": profile["settings"]["native_tool_calling"],
-            "prompt_sha256": hashlib.sha256(instruction.encode()).hexdigest(),
+            "prompt_sha256": hashlib.sha256(prompt.encode()).hexdigest(),
         }
         for field, value in expected.items():
             require_match(record.get(field), value, f"{key} {field}")
@@ -50,20 +66,31 @@ def original_scores(directory: Path, source: Path, profile: dict) -> dict:
         for field, value in profile["settings"].items():
             if field in record:
                 require_match(record[field], value, field)
-        if record.get("completed") is not True or "answer" not in record:
+        if (record.get("completed") is not True or "answer" not in record
+                or record.get("outcome") not in ("completed", "timeout", "context_limit", "agent_error")):
             raise ValueError(f"Incomplete upstream record for {key}")
+        # A first-request timeout or context error may have no response.
+        if record["outcome"] == "completed" or record.get("served_model") is not None:
+            require_match(record.get("served_model"), profile["served_model"], f"{key} served_model")
         answer = record["answer"]
         if answer is not None and not isinstance(answer, str):
             raise ValueError(f"Malformed answer for {key}")
         reference = examples[row - 1]["target"]
         scores[key] = int(answer is not None and evaluator["evaluate_correctness"](answer, reference))
-    return package(profile, scores)
+    return package(profile, scores, run_id, reruns)
 
 
 def harbor_scores(job: Path, profile: dict) -> dict:
     validate_profile(profile, "harbor")
     selection = select("parity")
     scores = {}
+    result = read_json(job / "result.json")
+    if (not isinstance(result, dict) or not result.get("finished_at")
+            or result.get("n_total_trials") != len(selection) or not isinstance(result.get("stats"), dict)):
+        raise ValueError("Expected a completed Harbor parity job")
+    run_id = execution_id(result.get("id"))
+    reruns = rerun_count(result["stats"].get("n_retries"))
+    trial_ids = set()
     for path in sorted(job.glob("*/result.json")):
         trial = read_json(path)
         if not isinstance(trial, dict) or not isinstance(trial.get("task_name"), str):
@@ -72,15 +99,36 @@ def harbor_scores(job: Path, profile: dict) -> dict:
         key = name.removeprefix("google-deepmind/")
         if name == key or key not in selection or key in scores:
             raise ValueError(f"Unexpected or duplicate trial for {name}")
-        if (not trial.get("finished_at") or trial.get("exception_info") is not None
+        trial_id = execution_id(trial.get("id"))
+        if trial_id in trial_ids:
+            raise ValueError(f"Duplicate Harbor trial ID for {name}")
+        trial_ids.add(trial_id)
+        if not isinstance(trial.get("config"), dict):
+            raise ValueError(f"Missing Harbor configuration for {name}")
+        require_match(trial["config"].get("job_id"), run_id, f"{key} job_id")
+        error = trial.get("exception_info")
+        if error is not None and (
+            not isinstance(error, dict) or not isinstance(error.get("exception_type"), str)
+            or error["exception_type"] not in GRADED_AGENT_ERRORS
+        ):
+            raise ValueError(f"Unexpected Harbor failure for {name}")
+        if (not trial.get("finished_at")
                 or trial.get("reward_valid") is not True or trial.get("verifier_environment_mode") != "separate"):
             raise ValueError(f"Invalid trial for {name}")
         check_harbor(trial, profile)
+        # OpenHands 0.56 records the gateway's model in each local completion.
+        # A graded agent failure may precede the first completion.
+        for log in (path.parent / "agent" / "completions").glob("*.json"):
+            completion = read_json(log)
+            response = completion.get("response") if isinstance(completion, dict) else None
+            if not isinstance(response, dict):
+                raise ValueError(f"Malformed Harbor completion for {name}")
+            require_match(response.get("model"), profile["served_model"], f"{key} served_model")
         score = trial["verifier_result"]["rewards"]["reward"]
         if type(score) not in (int, float) or score not in (0, 1):
             raise ValueError(f"Invalid score for {name}")
         scores[key] = int(score)
-    return package(profile, scores)
+    return package(profile, scores, run_id, reruns)
 
 
 def main():

@@ -22,12 +22,17 @@ def load_runs(directory, ids, side):
         raise ValueError(f"{directory} must contain exactly three JSON files")
     runs = {}
     identity = None
+    executions = {}
+    seen = set()
     for path in paths:
         try:
             run = read_json(path)
             if not isinstance(run, dict) or run.keys() != {"manifest", "scores"}:
                 raise ValueError("expected {manifest, scores} from score_run.py")
-            profile = check_manifest(run["manifest"], side, ids)
+            profile, run_id, reruns = check_manifest(run["manifest"], side, ids)
+            if run_id in seen:
+                raise ValueError(f"Duplicate {side} run_id {run_id}")
+            seen.add(run_id)
             if identity is None:
                 identity = profile
             else:
@@ -42,15 +47,21 @@ def load_runs(directory, ids, side):
             if type(score) not in (int, float) or score not in (0, 1):
                 raise ValueError(f"{path}: nonbinary grade for {task}")
         runs[path.name] = data
-    return runs, identity
+        executions[path.name] = {
+            "run_id": run_id, "attempted": len(data) + reruns, "scored": len(data), "reruns": reruns,
+        }
+    return runs, identity, executions
 
 
 def summarize(original, harbor, ids):
     if (not isinstance(ids, list) or not all(isinstance(key, str) for key in ids)
             or sorted(ids) != sorted(select("parity"))):
         raise ValueError("expected exactly the pinned 46 BBEH Mini parity IDs")
-    left, original_profile = load_runs(original, ids, "original")
-    right, harbor_profile = load_runs(harbor, ids, "harbor")
+    left, original_profile, original_executions = load_runs(original, ids, "original")
+    right, harbor_profile, harbor_executions = load_runs(harbor, ids, "harbor")
+    original_ids = {row["run_id"] for row in original_executions.values()}
+    if any(row["run_id"] in original_ids for row in harbor_executions.values()):
+        raise ValueError("Duplicate run_id across evaluation sides")
     # Each side has one pinned driver. Only the driver and the side can differ.
     common = {k: v for k, v in original_profile.items() if k not in ("driver_revision", "side")}
     for field, value in common.items():
@@ -67,6 +78,7 @@ def summarize(original, harbor, ids):
                              "harbor": harbor_profile["driver_revision"]},
         "tasks_per_run": len(ids),
         "run_order": names,
+        "executions": {"original": original_executions, "harbor": harbor_executions},
         "original_runs": a,
         "harbor_runs": b,
         "original": {"mean": mean(a), "sample_sem": stdev(a) / math.sqrt(len(a))},

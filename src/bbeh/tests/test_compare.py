@@ -7,8 +7,8 @@ import sys
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
-
 from unittest.mock import patch
+from uuid import uuid4
 
 from bbeh.adapter import select
 from bbeh.parity import package
@@ -33,7 +33,7 @@ class CompareTests(unittest.TestCase):
             scores = {key: int(i < count) for i, key in enumerate(self.ids)}
             identity = profile(directory.name)
             identity["driver_revision"] = "b9b9bff" if directory == self.left else "0.28.0"
-            run = package(identity, scores)
+            run = package(identity, scores, str(uuid4()))
             (directory / f"{n}.json").write_text(json.dumps(run), encoding="utf-8")
 
     def test_manifest_cli_and_paired_statistics(self):
@@ -56,6 +56,44 @@ class CompareTests(unittest.TestCase):
         self.assertAlmostEqual(result["discordance_rate"], 1 / 6)
         self.assertEqual(result["discordant_runs_by_task"][self.ids[0]], ["1.json"])
         self.assertEqual(result["discordant_runs_by_task"][self.ids[-1]], [])
+
+    def test_renamed_copies_or_repeated_ids_are_not_repetitions(self):
+        for directory in (self.left, self.right):
+            first = directory / "1.json"
+            second = directory / "2.json"
+            saved = second.read_bytes()
+            for copied in (True, False):
+                duplicate = json.loads(first.read_bytes())
+                if not copied:
+                    duplicate["scores"] = dict.fromkeys(self.ids, 1)
+                second.write_text(json.dumps(duplicate), encoding="utf-8")
+                with self.subTest(side=directory.name, copied=copied), patch(
+                    "scripts.compare.mean", side_effect=AssertionError("premature summary")
+                ), self.assertRaisesRegex(ValueError, "Duplicate .* run_id"):
+                    summarize(self.left, self.right, self.ids)
+                second.write_bytes(saved)
+
+    def test_run_id_cannot_be_reused_across_sides(self):
+        path = self.right / "3.json"
+        run = json.loads(path.read_bytes())
+        run["manifest"]["run_id"] = json.loads((self.left / "1.json").read_bytes())["manifest"]["run_id"]
+        path.write_text(json.dumps(run), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "Duplicate run_id across"):
+            summarize(self.left, self.right, self.ids)
+
+    def test_distinct_executions_can_have_identical_scores(self):
+        for directory in (self.left, self.right):
+            self.write_runs(directory, [23] * 3)
+        path = self.left / "2.json"
+        run = json.loads(path.read_bytes())
+        run["manifest"]["reruns"] = 2
+        path.write_text(json.dumps(run), encoding="utf-8")
+        result = summarize(self.left, self.right, self.ids)
+        self.assertEqual(result["original"]["sample_sem"], 0)
+        self.assertEqual(result["harbor"]["sample_sem"], 0)
+        self.assertEqual(result["executions"]["original"]["2.json"], {
+            "run_id": run["manifest"]["run_id"], "attempted": 48, "scored": 46, "reruns": 2,
+        })
 
     def test_overlap_includes_ties(self):
         self.write_runs(self.left, [0, 1, 2])
@@ -85,7 +123,7 @@ class CompareTests(unittest.TestCase):
         scores = dict.fromkeys(self.ids, 1)
         for value in (True, None, 0.5, "1", -1, 2):
             scores[self.ids[0]] = value
-            path.write_text(json.dumps(package(profile("harbor"), scores)), encoding="utf-8")
+            path.write_text(json.dumps(package(profile("harbor"), scores, str(uuid4()))), encoding="utf-8")
             with self.subTest(value=value), self.assertRaisesRegex(ValueError, "nonbinary"):
                 summarize(self.left, self.right, self.ids)
 
@@ -99,7 +137,8 @@ class CompareTests(unittest.TestCase):
                 summarize(self.left, self.right, self.ids)
 
     def test_entire_harbor_side_must_match_original(self):
-        for key, value in (("model", "other/test"), ("agent_version", "0.55.0"),
+        for key, value in (("model", "other/test"), ("served_model", "test-2026-02-01"),
+                           ("agent_version", "0.55.0"),
                            ("temperature", 0.5), ("max_iterations", 12),
                            ("max_output_tokens", 32), ("endpoint", "provider2"),
                            ("system_prompt_sha256", "c" * 64), ("tools_sha256", "d" * 64)):
@@ -116,7 +155,9 @@ class CompareTests(unittest.TestCase):
     def test_missing_metadata_wrong_selection_or_driver_drift(self):
         path = self.left / "3.json"
         run = json.loads(path.read_bytes())
-        for change in ({"driver_revision": "other123"}, {"driver_revision": ""},
+        for change in ({"run_id": None}, {"run_id": ""}, {"run_id": True},
+                       {"run_id": run["manifest"]["run_id"].upper()}, {"reruns": -1},
+                       {"driver_revision": "other123"}, {"driver_revision": ""}, {"served_model": "unknown"},
                        {"task_ids": self.ids[:-1]}, {"side": "harbor"},
                        {"dataset_revision": "wrong"}, {"settings": {}}):
             with self.subTest(change=change), self.assertRaises(ValueError):

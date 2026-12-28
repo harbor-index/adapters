@@ -4,6 +4,7 @@ import json
 import math
 import re
 from pathlib import Path
+from uuid import UUID
 
 from bbeh.adapter import REVISION, select
 
@@ -33,11 +34,13 @@ def _number(value):
 
 def validate_profile(profile, side):
     """Only allow public experiment settings. Do not forward environment or API keys."""
-    fields = {"side", "driver_revision", "model", "agent", "agent_version", "settings"}
+    fields = {"side", "driver_revision", "model", "served_model", "agent", "agent_version", "settings"}
     if not isinstance(profile, dict) or profile.keys() != fields or profile["side"] != side:
         raise ValueError(f"Expected a complete {side} run profile")
     if not all(_label(profile[k]) for k in ("model", "agent_version", "driver_revision")):
         raise ValueError("Missing model or unpinned agent/driver revision")
+    if not _label(profile["served_model"]) or not re.fullmatch(r"\S+", profile["served_model"]):
+        raise ValueError("Missing resolved gateway model")
     if not re.fullmatch(r"[^/\s]+/\S+", profile["model"]) or profile["agent"] != "openhands":
         raise ValueError("Expected a provider-qualified model and the OpenHands agent")
     cfg = profile["settings"]
@@ -60,11 +63,31 @@ def validate_profile(profile, side):
         raise ValueError("Invalid settings for the BBEH Mini protocol")
 
 
-def package(profile, scores):
+def execution_id(value):
+    """Require the canonical UUID4 emitted by the original launcher or Harbor."""
+    if not isinstance(value, str) or not value:
+        raise ValueError("Missing execution UUID")
+    parsed = UUID(value)
+    if parsed.version != 4 or str(parsed) != value:
+        raise ValueError("Expected a canonical execution UUID4")
+    return value
+
+
+def rerun_count(value):
+    if type(value) is not int or value < 0:
+        raise ValueError("Expected a nonnegative integer rerun count")
+    return value
+
+
+def package(profile, scores, run_id, reruns=0):
     ids = sorted(select("parity"))
     if set(scores) != set(ids):
         raise ValueError("Expected all 46 BBEH Mini parity tasks")
-    return {"manifest": {**profile, "dataset_revision": REVISION, "task_ids": ids}, "scores": scores}
+    manifest = {
+        **profile, "dataset_revision": REVISION, "task_ids": ids,
+        "run_id": execution_id(run_id), "reruns": rerun_count(reruns),
+    }
+    return {"manifest": manifest, "scores": scores}
 
 
 def check_manifest(manifest, side, ids):
@@ -73,8 +96,10 @@ def check_manifest(manifest, side, ids):
     profile = manifest.copy()
     if profile.pop("dataset_revision", None) != REVISION or profile.pop("task_ids", None) != sorted(ids):
         raise ValueError("Run manifest does not match the expected dataset and task selection")
+    run_id = execution_id(profile.pop("run_id", None))
+    reruns = rerun_count(profile.pop("reruns", None))
     validate_profile(profile, side)
-    return profile
+    return profile, run_id, reruns
 
 
 def require_match(actual, expected, field):
@@ -98,6 +123,8 @@ def check_harbor(trial, profile):
     if model.get("name") not in (name, profile["model"]):
         raise ValueError("Run profile mismatch: Harbor model")
     config = trial["config"]
+    if config.get("source_trial") is not None:
+        raise ValueError("A Harbor regrade is not an independent execution")
     agent = config["agent"]
     require_match(agent["model_name"], profile["model"], "configured model")
     if agent.get("name") is not None:
