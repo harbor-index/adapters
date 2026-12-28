@@ -1,0 +1,10 @@
+model_provider = "bedrock_mantle"
+web_search = "disabled"
+
+[model_providers.bedrock_mantle]
+name = "Amazon Bedrock Mantle"
+base_url = "https://bedrock-mantle.us-east-1.api.aws/openai/v1"
+env_key = "AWS_BEARER_TOKEN_BEDROCK"
+wire_api = "responses"
+request_max_retries = 0
+stream_max_retries = 0

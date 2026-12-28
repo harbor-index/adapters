@@ -1,0 +1,19 @@
+datasets:
+  - path: full
+
+agents:
+  - name: oracle
+
+# For S@1 replace the agents block above with this one, and set
+# PYTHONPATH and RAILBOUND_CONFIG as in README.md.
+# agents:
+#   - import_path: railbound.agent:RailboundAgent
+#     model_name: openai/gpt-5.4-2026-03-05
+
+environment:
+  type: docker
+  delete: true
+
+orchestrator:
+  type: local
+  n_concurrent_trials: 6
