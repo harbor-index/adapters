@@ -1,0 +1,802 @@
+{
+  "checks": {
+    "diff": {
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "elapsed_seconds": 0.02,
+      "exit_code": 0,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "format": {
+      "command": [
+        "/Users/harshang/Documents/Codex/2026-11-13/sheetmetal-1u-chassis-flatpattern/work/codeclash-venv/bin/ruff",
+        "format",
+        "--check",
+        "src/codeclash"
+      ],
+      "elapsed_seconds": 0.01,
+      "exit_code": 0,
+      "log_sha256": "37c44e3c541f952bfef4bd8a6bef640b548ef20e76674da09517c0dfcb0e512e"
+    },
+    "package": {
+      "command": [
+        "uv",
+        "build",
+        "--project",
+        "src/codeclash",
+        "--out-dir",
+        "/Users/harshang/Documents/Codex/2026-11-13/sheetmetal-1u-chassis-flatpattern/outputs/codeclash-rr-hardening/final-checks/dist"
+      ],
+      "elapsed_seconds": 0.07,
+      "exit_code": 0,
+      "log_sha256": "1075c9a8e6d6127c4ba47c5922d1070c2eaf16624fef4debe3081888586481fb"
+    },
+    "ruff": {
+      "command": [
+        "/Users/harshang/Documents/Codex/2026-11-13/sheetmetal-1u-chassis-flatpattern/work/codeclash-venv/bin/ruff",
+        "check",
+        "src/codeclash"
+      ],
+      "elapsed_seconds": 0.04,
+      "exit_code": 0,
+      "log_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    "structure": {
+      "command": [
+        "/Users/harshang/Documents/Codex/2026-11-13/sheetmetal-1u-chassis-flatpattern/work/harbor-venv/bin/python",
+        "scripts/validate_adapter.py",
+        "codeclash"
+      ],
+      "elapsed_seconds": 0.03,
+      "exit_code": 1,
+      "log_sha256": "3e1811b1a38aa8cf2b77917c417b428e0237e8ec70373a8a5fa2df44ceaf002d"
+    },
+    "unit-tests": {
+      "command": [
+        "/Users/harshang/Documents/Codex/2026-11-13/sheetmetal-1u-chassis-flatpattern/work/harbor-venv/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "src/codeclash/tests",
+        "-v"
+      ],
+      "elapsed_seconds": 0.8,
+      "exit_code": 0,
+      "log_sha256": "2d7a66159a346c5dcc5de876270554b12ac7edb58d7bf1e7a0b0b00caa112676"
+    }
+  },
+  "code_sha256": {
+    "scripts/build_image.py": "59e6e19c38fa7c3286c05d65f81f4dcd73bfc69e069213c4d657a005e6e46cd6",
+    "scripts/check_published_configs.py": "219a88c91f0568ed12cfc437a1582749ab84f1778593eebf3ee517b0834fe8be",
+    "scripts/run_native_references.py": "d869d578e9067c6bab15a6ef6c47379919d3f6c1e2e6ef25b5f85ba2ce5e8c2e",
+    "scripts/summarize_parity.py": "b27cf86d73780968c4001f5c8b8a50c31264ca4a9dff2e69471ad770934c14d5",
+    "src/codeclash/__init__.py": "75ad4f4c2943325f88064ad2beae890b59674be2bf0404b30afc5584dc4de4bb",
+    "src/codeclash/adapter.py": "c769beb621a6997e0c70263faa83a9314be57b0c92f3f629246e34e55a2720b1",
+    "src/codeclash/catalog.py": "98232f3a98b91f5929fb85688f552ecdb75232241e8f23cdf433ae73f1a1184a",
+    "src/codeclash/configuration.py": "0d711830d7b32ef79153f0c0d533f0fbf41ee799fef6668d0df6da72b7d18d0c",
+    "src/codeclash/contract.py": "ad6d2376d3e6832bb9362b1c4472413fdaabda465d8695514617df80c606b8ff",
+    "src/codeclash/evidence.py": "f5030eb48ee56e3f4f758f1a140ca948f91ec43b5ac00e523cb843e2f6ad6606",
+    "src/codeclash/harbor_agent.py": "1079e86f4762396175f78357fbc4ff86041044ab09f69aae7e0dec857625950a",
+    "src/codeclash/main.py": "6c7ad35931154af93647a35b699810cb3768b0cdee766f4f4b96630e4d8dd029",
+    "src/codeclash/runtime/native_runner.py": "67e7ccb066dddc00b5f3b931df13814e9b92252cd27e676903bf1fd35749d487",
+    "src/codeclash/runtime/replay.py": "f573f5e09d1d8a9da0440cd99d0158132d7d1ab1e74f9350d8e75503a78cec05",
+    "src/codeclash/runtime/submissions.py": "98fa2ccd392b89307de9a0880c325b7d810a3394459ad4ad81dacc733524db09",
+    "tests/test_adapter.py": "8246b3e9528b012f232584c40d78314eb4cc15f6a175aab577225eba09a896c6",
+    "tests/test_agent.py": "fea8814eb34c9a1b8e39f5c470214f2ce6e920b7b51f25ca3a091a6a66911eee",
+    "tests/test_catalog.py": "c42fa541a52ef3bda76da3fe800cca79245954303538d1ac0e59a109c71a233c",
+    "tests/test_evidence.py": "7af52623141c62dd7037993011974a61a7fb3eaa74a5eb2f4f793e4bfa84368f",
+    "tests/test_parity.py": "746735fc5932706bb3cae71ed3034253bfee55b24105653ae1cc86960a24d222",
+    "tests/test_reference_validation.py": "c4cdf8f64919281b14a740863f2bb16b1aa6ed39d52aa9bb2a4ac4945ded5578",
+    "tests/test_runtime.py": "b8222ba5644214b82f900ec7a9e3835e6a7b477c760e9f5274e5799372139cab",
+    "tests/test_submissions.py": "02e05083401572e62a44972a8f0532f83654409519de1c5a3906df9d4baa6711"
+  },
+  "configuration_coverage": {
+    "configurations": 168,
+    "per_published_arena": 28,
+    "report": "configuration-coverage.json",
+    "report_sha256": "4a11a8e7550007d97c76668b72b861a16f9c8f4fab523bdfa13ba1fb49340ae4",
+    "status": "passed"
+  },
+  "destination_collision_preflight": {
+    "checks": [
+      {
+        "expected": "reject",
+        "name": "workspace",
+        "observed": "Native submission path /workspace already exists in the arena image",
+        "passed": true
+      },
+      {
+        "expected": "reject",
+        "name": "tmp",
+        "observed": "Native submission path /tmp already exists in the arena image",
+        "passed": true
+      },
+      {
+        "expected": "reject",
+        "name": "root",
+        "observed": "Native submission path /root already exists in the arena image",
+        "passed": true
+      },
+      {
+        "expected": "reject",
+        "name": "cc-dangling",
+        "observed": "Native submission path /cc-dangling already exists in the arena image",
+        "passed": true
+      },
+      {
+        "expected": "accept",
+        "names": [
+          "gemini-2.5-pro",
+          "claude-sonnet-4"
+        ],
+        "passed": true
+      }
+    ],
+    "cleanup_verified": true,
+    "container_id": "be586a86818f8e8d91f375b621acf703b318f5330aa6242cee3db8a17e2427a8",
+    "function_sha256": "4308c1f6ade587a3a89662ea4e9f12ae14d53fa00abcae4c504141a5c2469a11",
+    "model_api_calls": 0,
+    "scope": "Native submission path collision preflight",
+    "status": "passed"
+  },
+  "dotted_player_native_mini": {
+    "artifact_sha256": {
+      "outputs/codeclash-rr-hardening/dotted-runtime/jobs/dotted-native-mini-a1/battlesnake__Vnqz4UP/agent/native-cleanup-audit.json": "645b49757ee9a541989b6fb091507cc599f50e5cb54493133cf9577290b1262a",
+      "outputs/codeclash-rr-hardening/dotted-runtime/jobs/dotted-native-mini-a1/battlesnake__Vnqz4UP/agent/native/containers.json": "3207ff9cb2eb7bfce87902eaa472d6de0a480de28cf3357b20cefdf1aa3d902d",
+      "outputs/codeclash-rr-hardening/dotted-runtime/jobs/dotted-native-mini-a1/battlesnake__Vnqz4UP/agent/native/effective-config.json": "1bb8c09889bc657455c0c86bc01717f320041914b9ed14a4e8fa2e5c3dd24f75",
+      "outputs/codeclash-rr-hardening/dotted-runtime/jobs/dotted-native-mini-a1/battlesnake__Vnqz4UP/agent/native/everything.log": "1c029d7b4d0efe7da355fc065f3f96084e8a98dee1fdf5362c7c211b69ca041f",
+      "outputs/codeclash-rr-hardening/dotted-runtime/jobs/dotted-native-mini-a1/battlesnake__Vnqz4UP/agent/native/game.log": "a6351cfdd6c63ede92b7b65f12a12b7f64c6c3105607af5fb670b4f053e85093",
+      "outputs/codeclash-rr-hardening/dotted-runtime/jobs/dotted-native-mini-a1/battlesnake__Vnqz4UP/agent/native/isolation.json": "70acc0b09bad98f9ccbcfd7f5ed90a879cd3ef5de2972541cae95d9bcb21a862",
+      "outputs/codeclash-rr-hardening/dotted-runtime/jobs/dotted-native-mini-a1/battlesnake__Vnqz4UP/agent/native/metadata.json": "4680d4a7a460427cd806321f24704ec8e9df66389e4ab4708e649b42e21c360d",
+      "outputs/codeclash-rr-hardening/dotted-runtime/jobs/dotted-native-mini-a1/battlesnake__Vnqz4UP/agent/native/players/claude-sonnet-4/changes_r1.json": "1c96ace182197451f639671407409a6a0b28a60158eb0a36f81a6cb7a2b5a82b",
+      "outputs/codeclash-rr-hardening/dotted-runtime/jobs/dotted-native-mini-a1/battlesnake__Vnqz4UP/agent/native/players/claude-sonnet-4/changes_r2.json": "7b12b44c759b521e8a1c4eaee6e6304800b189ed8cdcf9860903d6fbf7419c18",
+      "outputs/codeclash-rr-hardening/dotted-runtime/jobs/dotted-native-mini-a1/battlesnake__Vnqz4UP/agent/native/players/claude-sonnet-4/claude-sonnet-4_r1.traj.json": "7ea0982df1eb3db8d2a9bc8c528c07c23b4591286bf0bb82c016a6ec54367b58",
+      "outputs/codeclash-rr-hardening/dotted-runtime/jobs/dotted-native-mini-a1/battlesnake__Vnqz4UP/agent/native/players/claude-sonnet-4/claude-sonnet-4_r2.traj.json": "0fa45e8c7ed6e75eb4ad2273418b1fcbcfa01532b28aed799f4d0f8a79be2613",
+      "outputs/codeclash-rr-hardening/dotted-runtime/jobs/dotted-native-mini-a1/battlesnake__Vnqz4UP/agent/native/players/claude-sonnet-4/player.log": "aa6f06f081f376723039e686567f153e2f9ddae9437b3af52d749da0244af347",
+      "outputs/codeclash-rr-hardening/dotted-runtime/jobs/dotted-native-mini-a1/battlesnake__Vnqz4UP/agent/native/players/gemini-2.5-pro/changes_r1.json": "4f745014bc300312bd21892a1a630264a9817e6cd7f6d7e3af1c03deb95c33a4",
+      "outputs/codeclash-rr-hardening/dotted-runtime/jobs/dotted-native-mini-a1/battlesnake__Vnqz4UP/agent/native/players/gemini-2.5-pro/changes_r2.json": "a8109fd45298082fddf3ca49814bcdb862c5d2b41912c943c69a18e99dc5e939",
+      "outputs/codeclash-rr-hardening/dotted-runtime/jobs/dotted-native-mini-a1/battlesnake__Vnqz4UP/agent/native/players/gemini-2.5-pro/gemini-2.5-pro_r1.traj.json": "333edd2779ffe137e5b2f02b21e4a1e3686c183fa9aff2ff11fb3a07dbf92d8f",
+      "outputs/codeclash-rr-hardening/dotted-runtime/jobs/dotted-native-mini-a1/battlesnake__Vnqz4UP/agent/native/players/gemini-2.5-pro/gemini-2.5-pro_r2.traj.json": "9c4a703929a83065e0c86b31352a7c4de95ea8d86668f92d550a0b839b1cdba4",
+      "outputs/codeclash-rr-hardening/dotted-runtime/jobs/dotted-native-mini-a1/battlesnake__Vnqz4UP/agent/native/players/gemini-2.5-pro/player.log": "1c835fe6bbc5ceb3609f64de930699502d6d6274817d50e77f7b6b1b23d54021",
+      "outputs/codeclash-rr-hardening/dotted-runtime/jobs/dotted-native-mini-a1/battlesnake__Vnqz4UP/agent/native/provenance.json": "c3768ee67690801362780012c32c09c08a0bccc2c89679d0c2dba6cab6231a90",
+      "outputs/codeclash-rr-hardening/dotted-runtime/jobs/dotted-native-mini-a1/battlesnake__Vnqz4UP/agent/native/request.json": "f3f44edb38de504d6af6439486701ac8c220da2d5cc9311f197fd6af596a6c25",
+      "outputs/codeclash-rr-hardening/dotted-runtime/jobs/dotted-native-mini-a1/battlesnake__Vnqz4UP/agent/native/round-execution.json": "119c9f51e928557285f1ec87b9d78dc1c429499df560075ba4c20127deb964d7",
+      "outputs/codeclash-rr-hardening/dotted-runtime/jobs/dotted-native-mini-a1/battlesnake__Vnqz4UP/agent/native/rounds/round_0.tar.gz": "7fb4984270de306435d41e19d53227b79dc2c2849428e11b2e78cfce40fe14b7",
+      "outputs/codeclash-rr-hardening/dotted-runtime/jobs/dotted-native-mini-a1/battlesnake__Vnqz4UP/agent/native/rounds/round_1.tar.gz": "6d6d0493e2186e5bed33006def92e59fef77f6f0ae11c9da5f80067dd4c23635",
+      "outputs/codeclash-rr-hardening/dotted-runtime/jobs/dotted-native-mini-a1/battlesnake__Vnqz4UP/agent/native/rounds/round_2.tar.gz": "96613bb910566917f9358ebda8b41b4083d954a51feb85dda5a244c113ad68b9",
+      "outputs/codeclash-rr-hardening/dotted-runtime/jobs/dotted-native-mini-a1/battlesnake__Vnqz4UP/agent/native/runner-summary.json": "2a852d04322c64c5533a26d8cc8d44dc77e65d3a7f347b9f1272108a2bbc8c90",
+      "outputs/codeclash-rr-hardening/dotted-runtime/jobs/dotted-native-mini-a1/battlesnake__Vnqz4UP/agent/native/task-config.json": "7d2c673af91ce80a64319922c8e3f615a92ada01057046155a4c2330aa030a15",
+      "outputs/codeclash-rr-hardening/dotted-runtime/jobs/dotted-native-mini-a1/battlesnake__Vnqz4UP/agent/native/tournament.log": "652292fc6f9fe25b458f0a49a76f08b8449f075751fbfd2fa854d2fd6cb3e6af",
+      "outputs/codeclash-rr-hardening/dotted-runtime/jobs/dotted-native-mini-a1/battlesnake__Vnqz4UP/result.json": "129c135f31d72b846c452c6c8a54f1f0ba1c6fc6cf9c5f117f1ae1ed1a8328c0",
+      "outputs/codeclash-rr-hardening/dotted-runtime/jobs/dotted-native-mini-a1/battlesnake__Vnqz4UP/verifier/reward.json": "f22a5ea9f03d6f5e9091345c90b44513c47232313800e54620e26adfb9f001bf",
+      "outputs/codeclash-rr-hardening/dotted-runtime/jobs/dotted-native-mini-a1/battlesnake__Vnqz4UP/verifier/verification.json": "3a61a66a896c9735b3b3bed06273579fd543063ea70442f672abcd96dab20f76",
+      "outputs/codeclash-rr-hardening/dotted-runtime/launch-audit.json": "2b3d5caebf0bd4e8a3d8af4792d6ee227125b63b17f16b523df9032445b7efa3",
+      "work/codeclash-rr-hardening/dotted-runtime/harbor-job.json": "df89551c82051dfe74806c72dc5cc933bd405ce1b439f5acd0b22f4dcf0609ec",
+      "work/codeclash-rr-hardening/dotted-runtime/native-config.json": "0a745f724c6ec75316f616b16df2f16873bc03c3392f743085954c8cabef26c3",
+      "work/codeclash-rr-hardening/dotted-runtime/verify_dotted_runtime.py": "880a8d9b089a37485e79b987154dc02f1120118ee8d74db4a36a66973b4cd34e"
+    },
+    "baseline_rounds": 1,
+    "bash_tool_actions": 16,
+    "cleanup_verified": true,
+    "diagnostic_only": true,
+    "diagnostic_rewards": {
+      "diagnostic_claude-sonnet-4_mean_native_score": 1.0,
+      "diagnostic_claude-sonnet-4_mean_tertiary": 0.25,
+      "diagnostic_claude-sonnet-4_round_1_native_score": 1,
+      "diagnostic_claude-sonnet-4_round_1_tertiary": 0.0,
+      "diagnostic_claude-sonnet-4_round_2_native_score": 1,
+      "diagnostic_claude-sonnet-4_round_2_tertiary": 0.5,
+      "diagnostic_gemini-2.5-pro_mean_native_score": 1.5,
+      "diagnostic_gemini-2.5-pro_mean_tertiary": 0.75,
+      "diagnostic_gemini-2.5-pro_round_1_native_score": 2,
+      "diagnostic_gemini-2.5-pro_round_1_tertiary": 1.0,
+      "diagnostic_gemini-2.5-pro_round_2_native_score": 1,
+      "diagnostic_gemini-2.5-pro_round_2_tertiary": 0.5
+    },
+    "edit_feedback_persistence_proofs": [
+      {
+        "event": "native_mini_edit",
+        "feedback_round": 0,
+        "feedback_sha256": "48a6560d1b19d43d75d458e92e84ffdea17723d1636c4097e01c44193d6853f3",
+        "player": "gemini-2.5-pro",
+        "round": 1,
+        "source_sha256_after": "c2af1f652f2f09f1b4b9af3b0415a5063857c14ec6da42f998983205b606c571",
+        "source_sha256_before": "f550a8cc412a16e898490beb58d85d72e79326207ac6e29a6fe0bc5077bdad3c"
+      },
+      {
+        "event": "native_mini_edit",
+        "feedback_round": 1,
+        "feedback_sha256": "3d6b3ef09aee1f3d59421e444815bfa0ee7c19fafa6855319bba3a4e459e16fe",
+        "player": "gemini-2.5-pro",
+        "round": 2,
+        "source_sha256_after": "8381646a66b1b26337c2363926600bf99c368a913e09445fe577cbd8111b57cd",
+        "source_sha256_before": "c2af1f652f2f09f1b4b9af3b0415a5063857c14ec6da42f998983205b606c571"
+      },
+      {
+        "event": "native_mini_edit",
+        "feedback_round": 0,
+        "feedback_sha256": "48a6560d1b19d43d75d458e92e84ffdea17723d1636c4097e01c44193d6853f3",
+        "player": "claude-sonnet-4",
+        "round": 1,
+        "source_sha256_after": "820c2d3b1060ed57675989dc20e8248dc6371a8909432efa8ddd55342276d799",
+        "source_sha256_before": "f550a8cc412a16e898490beb58d85d72e79326207ac6e29a6fe0bc5077bdad3c"
+      },
+      {
+        "event": "native_mini_edit",
+        "feedback_round": 1,
+        "feedback_sha256": "3d6b3ef09aee1f3d59421e444815bfa0ee7c19fafa6855319bba3a4e459e16fe",
+        "player": "claude-sonnet-4",
+        "round": 2,
+        "source_sha256_after": "3b49b4aafdbbafc75c4ff7c53e319b99f1aa90c8ff2e04a7c7bb59f32c32028e",
+        "source_sha256_before": "820c2d3b1060ed57675989dc20e8248dc6371a8909432efa8ddd55342276d799"
+      }
+    ],
+    "edit_rounds": 2,
+    "external_model_api_requests": 0,
+    "game_logs": [
+      {
+        "events": 13,
+        "final_event": {
+          "isDraw": false,
+          "winnerId": "340352d4-4a46-4870-b491-70d33e826b2d",
+          "winnerName": "gemini-2.5-pro"
+        },
+        "path": "0/sim_1.jsonl",
+        "round": 0,
+        "sha256": "f6c4ed5de1141da1557e59d2c08e6dff2f4f9dd8e9e57c4a69bfe8531e4b344f"
+      },
+      {
+        "events": 5,
+        "final_event": {
+          "isDraw": false,
+          "winnerId": "d241dc07-f46b-4ab1-b560-31c5a62f4ef6",
+          "winnerName": "claude-sonnet-4"
+        },
+        "path": "0/sim_0.jsonl",
+        "round": 0,
+        "sha256": "b9ebaf9329f12b7d62fdc72e3e77eb89601a6425e9b4fc7b579845af3c49a044"
+      },
+      {
+        "events": 13,
+        "final_event": {
+          "isDraw": false,
+          "winnerId": "e2a67a0e-9fa7-470b-b3d8-682a949a7a79",
+          "winnerName": "gemini-2.5-pro"
+        },
+        "path": "0/sim_2.jsonl",
+        "round": 0,
+        "sha256": "21435ecc818fb1c977fa8f6b1391505bc0e415db9bfb02a9d5c3eef70270bb03"
+      },
+      {
+        "events": 7,
+        "final_event": {
+          "isDraw": false,
+          "winnerId": "b68e9159-ccd9-41da-992c-df588586f892",
+          "winnerName": "claude-sonnet-4"
+        },
+        "path": "1/sim_1.jsonl",
+        "round": 1,
+        "sha256": "479ca69708313b97889547d903c2e64dafb784c334f0137116f6e2c2e8072c56"
+      },
+      {
+        "events": 5,
+        "final_event": {
+          "isDraw": false,
+          "winnerId": "c7a46582-4947-40e4-8f37-a37f7e2e0ff0",
+          "winnerName": "gemini-2.5-pro"
+        },
+        "path": "1/sim_0.jsonl",
+        "round": 1,
+        "sha256": "9fd198c01309234681bc12d2679ecdbb4ce4ab589dd4f4e4f84d9abfa981eb9b"
+      },
+      {
+        "events": 7,
+        "final_event": {
+          "isDraw": false,
+          "winnerId": "04763150-d669-43d0-baa8-2e51fda2c0dc",
+          "winnerName": "gemini-2.5-pro"
+        },
+        "path": "1/sim_2.jsonl",
+        "round": 1,
+        "sha256": "d8f7e5f00fda706e0dbaa19028873c6e2b2ffc56d6a851e856bd4da51e6a7e00"
+      },
+      {
+        "events": 8,
+        "final_event": {
+          "isDraw": false,
+          "winnerId": "20d8d248-2162-47d7-8c70-aa496fd35662",
+          "winnerName": "claude-sonnet-4"
+        },
+        "path": "2/sim_1.jsonl",
+        "round": 2,
+        "sha256": "12156693dd2b684198c051b3c5f3a19e6e5af424f280aa693d545260a05c4894"
+      },
+      {
+        "events": 12,
+        "final_event": {
+          "isDraw": false,
+          "winnerId": "0ec73c55-a39a-4726-a5b2-70635ac93446",
+          "winnerName": "gemini-2.5-pro"
+        },
+        "path": "2/sim_0.jsonl",
+        "round": 2,
+        "sha256": "9a5905684d7540db19bd9b9fcd2aa1e59e6644e07248c05d1502f5ab4f071340"
+      },
+      {
+        "events": 5,
+        "final_event": {
+          "isDraw": true,
+          "winnerId": "",
+          "winnerName": ""
+        },
+        "path": "2/sim_2.jsonl",
+        "round": 2,
+        "sha256": "2e9212bd16e6e133398c87a77143923d42f19f3059e8a530b52d6b2a8bc16c26"
+      }
+    ],
+    "games_completed": 9,
+    "image_id": "sha256:e863d9e3da4d5dc0ac114002c31bdb67bccb22aba2375e7bc4afe582dda66cd5",
+    "limitations": [
+      "Deterministic fixture only; no external model transport or capability measurement",
+      "Nine games and harmless source comments do not establish model parity or a competitive oracle"
+    ],
+    "model_cost_usd": 0,
+    "native_in_process_model_queries": 16,
+    "oracle_pass": false,
+    "owned_native_containers_removed": 3,
+    "parity_claim": false,
+    "players": [
+      "gemini-2.5-pro",
+      "claude-sonnet-4"
+    ],
+    "real_model_validation": false,
+    "rounds": [
+      {
+        "result": {
+          "details": [],
+          "player_stats": {
+            "claude-sonnet-4": {
+              "invalid_reason": "",
+              "name": "claude-sonnet-4",
+              "score": 1,
+              "valid_submit": true
+            },
+            "gemini-2.5-pro": {
+              "invalid_reason": "",
+              "name": "gemini-2.5-pro",
+              "score": 2,
+              "valid_submit": true
+            }
+          },
+          "round_num": 0,
+          "scores": {
+            "claude-sonnet-4": 1,
+            "gemini-2.5-pro": 2
+          },
+          "winner": "gemini-2.5-pro"
+        },
+        "sha256": "48a6560d1b19d43d75d458e92e84ffdea17723d1636c4097e01c44193d6853f3"
+      },
+      {
+        "result": {
+          "details": [],
+          "player_stats": {
+            "claude-sonnet-4": {
+              "invalid_reason": "",
+              "name": "claude-sonnet-4",
+              "score": 1,
+              "valid_submit": true
+            },
+            "gemini-2.5-pro": {
+              "invalid_reason": "",
+              "name": "gemini-2.5-pro",
+              "score": 2,
+              "valid_submit": true
+            }
+          },
+          "round_num": 1,
+          "scores": {
+            "claude-sonnet-4": 1,
+            "gemini-2.5-pro": 2
+          },
+          "winner": "gemini-2.5-pro"
+        },
+        "sha256": "3d6b3ef09aee1f3d59421e444815bfa0ee7c19fafa6855319bba3a4e459e16fe"
+      },
+      {
+        "result": {
+          "details": [],
+          "player_stats": {
+            "claude-sonnet-4": {
+              "invalid_reason": "",
+              "name": "claude-sonnet-4",
+              "score": 1,
+              "valid_submit": true
+            },
+            "gemini-2.5-pro": {
+              "invalid_reason": "",
+              "name": "gemini-2.5-pro",
+              "score": 1,
+              "valid_submit": true
+            }
+          },
+          "round_num": 2,
+          "scores": {
+            "Tie": 1,
+            "claude-sonnet-4": 1,
+            "gemini-2.5-pro": 1
+          },
+          "winner": "Tie"
+        },
+        "sha256": "3f4cb4a9265272aca4c78251f4169332a34355d2e516c37e1deb494ee11021da"
+      }
+    ],
+    "scope": "Dotted native player identity through real deterministic Mini PvP execution and separate Harbor verifier",
+    "separate_harbor_verifier": {
+      "arena": "battlesnake",
+      "arena_count": 1,
+      "baseline_in_metric": false,
+      "config_origin": "user_supplied",
+      "diagnostic_only": true,
+      "edit_rounds": 2,
+      "mode": "pvp",
+      "native_tertiary_available": true,
+      "oracle_pass": false,
+      "parity_claim": false,
+      "player_names": [
+        "gemini-2.5-pro",
+        "claude-sonnet-4"
+      ],
+      "profile": "benchmark",
+      "rewards": {
+        "diagnostic_claude-sonnet-4_mean_native_score": 1.0,
+        "diagnostic_claude-sonnet-4_mean_tertiary": 0.25,
+        "diagnostic_claude-sonnet-4_round_1_native_score": 1,
+        "diagnostic_claude-sonnet-4_round_1_tertiary": 0.0,
+        "diagnostic_claude-sonnet-4_round_2_native_score": 1,
+        "diagnostic_claude-sonnet-4_round_2_tertiary": 0.5,
+        "diagnostic_gemini-2.5-pro_mean_native_score": 1.5,
+        "diagnostic_gemini-2.5-pro_mean_tertiary": 0.75,
+        "diagnostic_gemini-2.5-pro_round_1_native_score": 2,
+        "diagnostic_gemini-2.5-pro_round_1_tertiary": 1.0,
+        "diagnostic_gemini-2.5-pro_round_2_native_score": 1,
+        "diagnostic_gemini-2.5-pro_round_2_tertiary": 0.5
+      },
+      "rounds": [
+        {
+          "evidence_files": 4,
+          "execution_kind": "scored",
+          "round": 0,
+          "scores": {
+            "claude-sonnet-4": 1,
+            "gemini-2.5-pro": 2
+          },
+          "winner": "gemini-2.5-pro"
+        },
+        {
+          "evidence_files": 4,
+          "execution_kind": "scored",
+          "round": 1,
+          "scores": {
+            "claude-sonnet-4": 1,
+            "gemini-2.5-pro": 2
+          },
+          "winner": "gemini-2.5-pro"
+        },
+        {
+          "evidence_files": 4,
+          "execution_kind": "scored",
+          "round": 2,
+          "scores": {
+            "Tie": 1,
+            "claude-sonnet-4": 1,
+            "gemini-2.5-pro": 1
+          },
+          "winner": "Tie"
+        }
+      ],
+      "status": "verified",
+      "transparent": false
+    },
+    "source_sha256": {
+      "__init__.py": "75ad4f4c2943325f88064ad2beae890b59674be2bf0404b30afc5584dc4de4bb",
+      "adapter.py": "c769beb621a6997e0c70263faa83a9314be57b0c92f3f629246e34e55a2720b1",
+      "catalog.py": "98232f3a98b91f5929fb85688f552ecdb75232241e8f23cdf433ae73f1a1184a",
+      "configuration.py": "0d711830d7b32ef79153f0c0d533f0fbf41ee799fef6668d0df6da72b7d18d0c",
+      "contract.py": "ad6d2376d3e6832bb9362b1c4472413fdaabda465d8695514617df80c606b8ff",
+      "evidence.py": "f5030eb48ee56e3f4f758f1a140ca948f91ec43b5ac00e523cb843e2f6ad6606",
+      "harbor_agent.py": "1079e86f4762396175f78357fbc4ff86041044ab09f69aae7e0dec857625950a",
+      "main.py": "6c7ad35931154af93647a35b699810cb3768b0cdee766f4f4b96630e4d8dd029",
+      "runtime/native_runner.py": "d2c6a64301b417b67e59ce9aaffe9abb6ea570c6f3083f96e4b89fdb0bfe8087",
+      "runtime/replay.py": "f573f5e09d1d8a9da0440cd99d0158132d7d1ab1e74f9350d8e75503a78cec05"
+    },
+    "source_unchanged_during_run": true,
+    "status": "passed",
+    "successful_tool_observations": 12,
+    "trajectories": [
+      {
+        "bash_actions": 4,
+        "in_process_queries": 4,
+        "player": "gemini-2.5-pro",
+        "round": 1,
+        "sha256": "333edd2779ffe137e5b2f02b21e4a1e3686c183fa9aff2ff11fb3a07dbf92d8f",
+        "successful_tool_observations": 3
+      },
+      {
+        "bash_actions": 4,
+        "in_process_queries": 4,
+        "player": "gemini-2.5-pro",
+        "round": 2,
+        "sha256": "9c4a703929a83065e0c86b31352a7c4de95ea8d86668f92d550a0b839b1cdba4",
+        "successful_tool_observations": 3
+      },
+      {
+        "bash_actions": 4,
+        "in_process_queries": 4,
+        "player": "claude-sonnet-4",
+        "round": 1,
+        "sha256": "7ea0982df1eb3db8d2a9bc8c528c07c23b4591286bf0bb82c016a6ec54367b58",
+        "successful_tool_observations": 3
+      },
+      {
+        "bash_actions": 4,
+        "in_process_queries": 4,
+        "player": "claude-sonnet-4",
+        "round": 2,
+        "sha256": "0fa45e8c7ed6e75eb4ad2273418b1fcbcfa01532b28aed799f4d0f8a79be2613",
+        "successful_tool_observations": 3
+      }
+    ],
+    "upstream_commit": "f0694c64ecf6abfca2bc867bad2de9333fef5be8"
+  },
+  "limitations": [
+    "Raw Docker/Harbor job artifacts and malicious probe scripts remain local; published reports include their hashes.",
+    "Dotted-name run preceded the generic destination preflight/export hook; the two later Harbor smokes exercised those changes.",
+    "Security probe failures and the first native export ownership failure are retained rather than hidden."
+  ],
+  "model_api_calls": 0,
+  "model_spend_usd": 0,
+  "native_reference_validation": {
+    "arenas": 21,
+    "checks": 126,
+    "owned_containers_removed": 67,
+    "report": "reference-validation.json",
+    "report_sha256": "0a70e02947cf1d01c5592fb2d896294cc272f76fc10a2aec89251d8ea98c04fa",
+    "status": "passed"
+  },
+  "oracle_pass": false,
+  "package_artifacts": {
+    ".gitignore": "684888c0ebb17f374298b65ee2807526c066094c701bcc7ebbe1c1095f494fc1",
+    "harbor_codeclash_adapter-0.2.0-py3-none-any.whl": "0eeb515c360d9955768ca6829b0e0872409bfc19edde146b3f7aa8675a83cbd3",
+    "harbor_codeclash_adapter-0.2.0.tar.gz": "d4cb97055731a3e4a0a55f00fdfa57376937e1d32a2919d7dc1a7826f5a7bf1c"
+  },
+  "package_assets_checked": [
+    "runtime/submissions.py",
+    "runtime/native_runner.py",
+    "catalog.json",
+    "task-template/tests/test.sh"
+  ],
+  "parity_aggregation": {
+    "parity_experiment_written": false,
+    "planned_slots": 12,
+    "real_completed_runs": 0,
+    "sample_manifest_status": "incomplete",
+    "unit_methods": 9
+  },
+  "parity_claim": false,
+  "ready_for_review": false,
+  "remaining": [
+    "Real-model original-versus-Harbor parity is unrun; user authorized no API spending.",
+    "Competitive oracle acceptance criterion remains unresolved; reference controls are not winning solutions.",
+    "General grading isolation remains unresolved; targeted export changes protect only a transfer surface.",
+    "Native Halite2/Halite3 score attribution caveat remains preserved."
+  ],
+  "safe_export_harbor_smokes": {
+    "attempt": "regular-exports-a2",
+    "model_api_calls": 0,
+    "oracle_pass": false,
+    "parity_claim": false,
+    "prior_attempt": "regular-exports-a1 passed; rerun after canonical root-owned tar staging replaced host-directory copy",
+    "scenarios": [
+      {
+        "arena": "corewar",
+        "artifact_sha256": {
+          "metadata.json": "0c69ec1de9deb416e5958054658be6cd2f3523a76b8795a3814e34320bcb7795",
+          "provenance.json": "ef875d8da109d59cb580add402f5658f85e90474ca0ef459eb2be7e866d25a79",
+          "runner-summary.json": "c56752590e33f69290860abd03fe4dd03a0cda6fccccfe84711768b697ce0b20",
+          "submission-exports.json": "ef13d124c18324094dba9c8fa7e2853f9988b894e3b51acae5a225776ca27151"
+        },
+        "cleanup_independently_verified": true,
+        "edit_feedback_persistence_proofs": 4,
+        "export_hashes_match_scripted_edits": true,
+        "native_rounds": 3,
+        "native_scored_games": 18,
+        "native_scorer_replay": true,
+        "owned_native_containers_removed": 3,
+        "profile": "smoke",
+        "real_model": false,
+        "retained_corewar_traces": 9,
+        "robotrumble_error_entries": 0,
+        "separate_harbor_verifier": {
+          "arena": "corewar",
+          "arena_count": 1,
+          "baseline_in_metric": false,
+          "config_origin": "published_pvp",
+          "diagnostic_only": true,
+          "edit_rounds": 2,
+          "mode": "pvp",
+          "native_tertiary_available": true,
+          "oracle_pass": false,
+          "parity_claim": false,
+          "player_names": [
+            "claude-sonnet-4-5-20250929",
+            "o3"
+          ],
+          "profile": "smoke",
+          "rewards": {
+            "diagnostic_claude-sonnet-4-5-20250929_mean_native_score": 2.0,
+            "diagnostic_claude-sonnet-4-5-20250929_mean_tertiary": 0.25,
+            "diagnostic_claude-sonnet-4-5-20250929_round_1_native_score": 2,
+            "diagnostic_claude-sonnet-4-5-20250929_round_1_tertiary": 0.0,
+            "diagnostic_claude-sonnet-4-5-20250929_round_2_native_score": 2,
+            "diagnostic_claude-sonnet-4-5-20250929_round_2_tertiary": 0.5,
+            "diagnostic_o3_mean_native_score": 2.5,
+            "diagnostic_o3_mean_tertiary": 0.75,
+            "diagnostic_o3_round_1_native_score": 3,
+            "diagnostic_o3_round_1_tertiary": 1.0,
+            "diagnostic_o3_round_2_native_score": 2,
+            "diagnostic_o3_round_2_tertiary": 0.5
+          },
+          "rounds": [
+            {
+              "evidence_files": 7,
+              "execution_kind": "scored",
+              "round": 0,
+              "scores": {
+                "claude-sonnet-4-5-20250929": 3,
+                "o3": 3
+              },
+              "winner": "Tie"
+            },
+            {
+              "evidence_files": 7,
+              "execution_kind": "scored",
+              "round": 1,
+              "scores": {
+                "claude-sonnet-4-5-20250929": 2,
+                "o3": 3
+              },
+              "winner": "o3"
+            },
+            {
+              "evidence_files": 7,
+              "execution_kind": "scored",
+              "round": 2,
+              "scores": {
+                "claude-sonnet-4-5-20250929": 2,
+                "o3": 2
+              },
+              "winner": "Tie"
+            }
+          ],
+          "status": "verified",
+          "transparent": false
+        },
+        "status": "passed",
+        "submission_export_files": 6,
+        "submission_export_rounds": 3
+      },
+      {
+        "arena": "robotrumble",
+        "artifact_sha256": {
+          "metadata.json": "1dfaa643ddd7618b1bc7a3ea3f97166e0f9e8bc6763a5c0e47188d8a33b99b9a",
+          "provenance.json": "d5232cd775b6ee81b4b3010f61fae70b6c6616703ae01e62cd5fedd671a9179b",
+          "runner-summary.json": "69541b4a5c217fe1b3aeb12cdf847688c2e91726f5e8d021884233d1278db608",
+          "submission-exports.json": "7167a290abf1da606efd85c2edf58c71dfcdb5f0575e42a66ec4abbc61bdc4e6"
+        },
+        "cleanup_independently_verified": true,
+        "edit_feedback_persistence_proofs": 4,
+        "export_hashes_match_scripted_edits": true,
+        "native_rounds": 3,
+        "native_scored_games": 9,
+        "native_scorer_replay": true,
+        "owned_native_containers_removed": 3,
+        "profile": "smoke",
+        "real_model": false,
+        "retained_corewar_traces": 0,
+        "robotrumble_error_entries": 0,
+        "separate_harbor_verifier": {
+          "arena": "robotrumble",
+          "arena_count": 1,
+          "baseline_in_metric": false,
+          "config_origin": "published_pvp",
+          "diagnostic_only": true,
+          "edit_rounds": 2,
+          "mode": "pvp",
+          "native_tertiary_available": true,
+          "oracle_pass": false,
+          "parity_claim": false,
+          "player_names": [
+            "claude-sonnet-4-5-20250929",
+            "o3"
+          ],
+          "profile": "smoke",
+          "rewards": {
+            "diagnostic_claude-sonnet-4-5-20250929_mean_native_score": 1.5,
+            "diagnostic_claude-sonnet-4-5-20250929_mean_tertiary": 0.5,
+            "diagnostic_claude-sonnet-4-5-20250929_round_1_native_score": 1,
+            "diagnostic_claude-sonnet-4-5-20250929_round_1_tertiary": 0.0,
+            "diagnostic_claude-sonnet-4-5-20250929_round_2_native_score": 2,
+            "diagnostic_claude-sonnet-4-5-20250929_round_2_tertiary": 1.0,
+            "diagnostic_o3_mean_native_score": 1.0,
+            "diagnostic_o3_mean_tertiary": 0.5,
+            "diagnostic_o3_round_1_native_score": 2,
+            "diagnostic_o3_round_1_tertiary": 1.0,
+            "diagnostic_o3_round_2_native_score": 0.0,
+            "diagnostic_o3_round_2_tertiary": 0.0
+          },
+          "rounds": [
+            {
+              "evidence_files": 4,
+              "execution_kind": "scored",
+              "round": 0,
+              "scores": {
+                "claude-sonnet-4-5-20250929": 1,
+                "o3": 2
+              },
+              "winner": "o3"
+            },
+            {
+              "evidence_files": 4,
+              "execution_kind": "scored",
+              "round": 1,
+              "scores": {
+                "claude-sonnet-4-5-20250929": 1,
+                "o3": 2
+              },
+              "winner": "o3"
+            },
+            {
+              "evidence_files": 4,
+              "execution_kind": "scored",
+              "round": 2,
+              "scores": {
+                "Tie": 1,
+                "claude-sonnet-4-5-20250929": 2,
+                "o3": 0.0
+              },
+              "winner": "claude-sonnet-4-5-20250929"
+            }
+          ],
+          "status": "verified",
+          "transparent": false
+        },
+        "status": "passed",
+        "submission_export_files": 6,
+        "submission_export_rounds": 3
+      }
+    ],
+    "source_unchanged": true,
+    "status": "passed"
+  },
+  "schema_version": 1,
+  "scope": "Local code verification; no real-model parity or competitive oracle acceptance",
+  "security_reports": {
+    "grading-boundary-inventory.json": "2783ba13fdc35c6a227db974446924c44cf67af13eb11966e8e334daa72f761a",
+    "malicious-probe-receipts.json": "d99ff07ce07f7510fa074dfdc8000990a78551b4d24e70c9c1a49e877c68a0cf",
+    "native-export-rounds-attempt1.json": "9e094d5f85b1d22763cee5e49d64ac9395cee96a183612eeb5c7c2228acbfb4a",
+    "native-export-rounds.json": "0717776cf4d63600aadd7576278c3d92a3fbe6349f41e1fe956b2882c9484dc6"
+  },
+  "structural_validation": {
+    "errors": 1,
+    "expected_exit_code": 1,
+    "only_error": "Missing parity_experiment.json; no results fabricated",
+    "passed": 28,
+    "warnings": 0
+  },
+  "unit_tests_passed": 103
+}

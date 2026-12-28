@@ -1,0 +1,410 @@
+{
+  "schema_version": 1,
+  "description": "Empty example only: no model calls, scores, or parity results. Fill identities and evidence only after actual authorized runs.",
+  "arenas": [
+    "battlesnake",
+    "corewar"
+  ],
+  "repeats_per_harness": 3,
+  "metric_player": "sonnet",
+  "upstream_commit": "FILL_FROM_FROZEN_SOURCE",
+  "source_sha256": {
+    "relative/source/path.py": "FILL_FROM_FROZEN_SOURCE_FILE_BYTES"
+  },
+  "images": {
+    "battlesnake": {
+      "image_id": "FILL_FROM_INSPECTED_IMAGE",
+      "source_commit": "FILL_FROM_INSPECTED_WORKSPACE"
+    },
+    "corewar": {
+      "image_id": "FILL_FROM_INSPECTED_IMAGE",
+      "source_commit": "FILL_FROM_INSPECTED_WORKSPACE"
+    }
+  },
+  "runs": [
+    {
+      "run_id": "cohort-battlesnake-1-original",
+      "phase": "cohort",
+      "arena": "battlesnake",
+      "harness": "original",
+      "repeat": 1,
+      "status": "not_run",
+      "evidence": {
+        "native_config": {
+          "path": "runs/cohort-battlesnake-1-original/native_config.json",
+          "sha256": "FILL_FROM_ACTUAL_FILE_BYTES_AFTER_RUN"
+        },
+        "metadata": {
+          "path": "runs/cohort-battlesnake-1-original/metadata.json",
+          "sha256": "FILL_FROM_ACTUAL_FILE_BYTES_AFTER_RUN"
+        },
+        "execution": {
+          "path": "runs/cohort-battlesnake-1-original/execution.json",
+          "sha256": "FILL_FROM_ACTUAL_FILE_BYTES_AFTER_RUN"
+        },
+        "provider_ledger": {
+          "path": "runs/cohort-battlesnake-1-original/provider_ledger.json",
+          "sha256": "FILL_FROM_ACTUAL_FILE_BYTES_AFTER_RUN"
+        },
+        "provenance": {
+          "path": "runs/cohort-battlesnake-1-original/provenance.json",
+          "sha256": "FILL_FROM_ACTUAL_FILE_BYTES_AFTER_RUN"
+        }
+      }
+    },
+    {
+      "run_id": "cohort-battlesnake-2-original",
+      "phase": "cohort",
+      "arena": "battlesnake",
+      "harness": "original",
+      "repeat": 2,
+      "status": "not_run",
+      "evidence": {
+        "native_config": {
+          "path": "runs/cohort-battlesnake-2-original/native_config.json",
+          "sha256": "FILL_FROM_ACTUAL_FILE_BYTES_AFTER_RUN"
+        },
+        "metadata": {
+          "path": "runs/cohort-battlesnake-2-original/metadata.json",
+          "sha256": "FILL_FROM_ACTUAL_FILE_BYTES_AFTER_RUN"
+        },
+        "execution": {
+          "path": "runs/cohort-battlesnake-2-original/execution.json",
+          "sha256": "FILL_FROM_ACTUAL_FILE_BYTES_AFTER_RUN"
+        },
+        "provider_ledger": {
+          "path": "runs/cohort-battlesnake-2-original/provider_ledger.json",
+          "sha256": "FILL_FROM_ACTUAL_FILE_BYTES_AFTER_RUN"
+        },
+        "provenance": {
+          "path": "runs/cohort-battlesnake-2-original/provenance.json",
+          "sha256": "FILL_FROM_ACTUAL_FILE_BYTES_AFTER_RUN"
+        }
+      }
+    },
+    {
+      "run_id": "cohort-battlesnake-3-original",
+      "phase": "cohort",
+      "arena": "battlesnake",
+      "harness": "original",
+      "repeat": 3,
+      "status": "not_run",
+      "evidence": {
+        "native_config": {
+          "path": "runs/cohort-battlesnake-3-original/native_config.json",
+          "sha256": "FILL_FROM_ACTUAL_FILE_BYTES_AFTER_RUN"
+        },
+        "metadata": {
+          "path": "runs/cohort-battlesnake-3-original/metadata.json",
+          "sha256": "FILL_FROM_ACTUAL_FILE_BYTES_AFTER_RUN"
+        },
+        "execution": {
+          "path": "runs/cohort-battlesnake-3-original/execution.json",
+          "sha256": "FILL_FROM_ACTUAL_FILE_BYTES_AFTER_RUN"
+        },
+        "provider_ledger": {
+          "path": "runs/cohort-battlesnake-3-original/provider_ledger.json",
+          "sha256": "FILL_FROM_ACTUAL_FILE_BYTES_AFTER_RUN"
+        },
+        "provenance": {
+          "path": "runs/cohort-battlesnake-3-original/provenance.json",
+          "sha256": "FILL_FROM_ACTUAL_FILE_BYTES_AFTER_RUN"
+        }
+      }
+    },
+    {
+      "run_id": "cohort-battlesnake-1-harbor",
+      "phase": "cohort",
+      "arena": "battlesnake",
+      "harness": "harbor",
+      "repeat": 1,
+      "status": "not_run",
+      "evidence": {
+        "native_config": {
+          "path": "runs/cohort-battlesnake-1-harbor/native_config.json",
+          "sha256": "FILL_FROM_ACTUAL_FILE_BYTES_AFTER_RUN"
+        },
+        "metadata": {
+          "path": "runs/cohort-battlesnake-1-harbor/metadata.json",
+          "sha256": "FILL_FROM_ACTUAL_FILE_BYTES_AFTER_RUN"
+        },
+        "execution": {
+          "path": "runs/cohort-battlesnake-1-harbor/execution.json",
+          "sha256": "FILL_FROM_ACTUAL_FILE_BYTES_AFTER_RUN"
+        },
+        "provider_ledger": {
+          "path": "runs/cohort-battlesnake-1-harbor/provider_ledger.json",
+          "sha256": "FILL_FROM_ACTUAL_FILE_BYTES_AFTER_RUN"
+        },
+        "provenance": {
+          "path": "runs/cohort-battlesnake-1-harbor/provenance.json",
+          "sha256": "FILL_FROM_ACTUAL_FILE_BYTES_AFTER_RUN"
+        },
+        "verification": {
+          "path": "runs/cohort-battlesnake-1-harbor/verification.json",
+          "sha256": "FILL_FROM_ACTUAL_FILE_BYTES_AFTER_RUN"
+        }
+      }
+    },
+    {
+      "run_id": "cohort-battlesnake-2-harbor",
+      "phase": "cohort",
+      "arena": "battlesnake",
+      "harness": "harbor",
+      "repeat": 2,
+      "status": "not_run",
+      "evidence": {
+        "native_config": {
+          "path": "runs/cohort-battlesnake-2-harbor/native_config.json",
+          "sha256": "FILL_FROM_ACTUAL_FILE_BYTES_AFTER_RUN"
+        },
+        "metadata": {
+          "path": "runs/cohort-battlesnake-2-harbor/metadata.json",
+          "sha256": "FILL_FROM_ACTUAL_FILE_BYTES_AFTER_RUN"
+        },
+        "execution": {
+          "path": "runs/cohort-battlesnake-2-harbor/execution.json",
+          "sha256": "FILL_FROM_ACTUAL_FILE_BYTES_AFTER_RUN"
+        },
+        "provider_ledger": {
+          "path": "runs/cohort-battlesnake-2-harbor/provider_ledger.json",
+          "sha256": "FILL_FROM_ACTUAL_FILE_BYTES_AFTER_RUN"
+        },
+        "provenance": {
+          "path": "runs/cohort-battlesnake-2-harbor/provenance.json",
+          "sha256": "FILL_FROM_ACTUAL_FILE_BYTES_AFTER_RUN"
+        },
+        "verification": {
+          "path": "runs/cohort-battlesnake-2-harbor/verification.json",
+          "sha256": "FILL_FROM_ACTUAL_FILE_BYTES_AFTER_RUN"
+        }
+      }
+    },
+    {
+      "run_id": "cohort-battlesnake-3-harbor",
+      "phase": "cohort",
+      "arena": "battlesnake",
+      "harness": "harbor",
+      "repeat": 3,
+      "status": "not_run",
+      "evidence": {
+        "native_config": {
+          "path": "runs/cohort-battlesnake-3-harbor/native_config.json",
+          "sha256": "FILL_FROM_ACTUAL_FILE_BYTES_AFTER_RUN"
+        },
+        "metadata": {
+          "path": "runs/cohort-battlesnake-3-harbor/metadata.json",
+          "sha256": "FILL_FROM_ACTUAL_FILE_BYTES_AFTER_RUN"
+        },
+        "execution": {
+          "path": "runs/cohort-battlesnake-3-harbor/execution.json",
+          "sha256": "FILL_FROM_ACTUAL_FILE_BYTES_AFTER_RUN"
+        },
+        "provider_ledger": {
+          "path": "runs/cohort-battlesnake-3-harbor/provider_ledger.json",
+          "sha256": "FILL_FROM_ACTUAL_FILE_BYTES_AFTER_RUN"
+        },
+        "provenance": {
+          "path": "runs/cohort-battlesnake-3-harbor/provenance.json",
+          "sha256": "FILL_FROM_ACTUAL_FILE_BYTES_AFTER_RUN"
+        },
+        "verification": {
+          "path": "runs/cohort-battlesnake-3-harbor/verification.json",
+          "sha256": "FILL_FROM_ACTUAL_FILE_BYTES_AFTER_RUN"
+        }
+      }
+    },
+    {
+      "run_id": "cohort-corewar-1-original",
+      "phase": "cohort",
+      "arena": "corewar",
+      "harness": "original",
+      "repeat": 1,
+      "status": "not_run",
+      "evidence": {
+        "native_config": {
+          "path": "runs/cohort-corewar-1-original/native_config.json",
+          "sha256": "FILL_FROM_ACTUAL_FILE_BYTES_AFTER_RUN"
+        },
+        "metadata": {
+          "path": "runs/cohort-corewar-1-original/metadata.json",
+          "sha256": "FILL_FROM_ACTUAL_FILE_BYTES_AFTER_RUN"
+        },
+        "execution": {
+          "path": "runs/cohort-corewar-1-original/execution.json",
+          "sha256": "FILL_FROM_ACTUAL_FILE_BYTES_AFTER_RUN"
+        },
+        "provider_ledger": {
+          "path": "runs/cohort-corewar-1-original/provider_ledger.json",
+          "sha256": "FILL_FROM_ACTUAL_FILE_BYTES_AFTER_RUN"
+        },
+        "provenance": {
+          "path": "runs/cohort-corewar-1-original/provenance.json",
+          "sha256": "FILL_FROM_ACTUAL_FILE_BYTES_AFTER_RUN"
+        }
+      }
+    },
+    {
+      "run_id": "cohort-corewar-2-original",
+      "phase": "cohort",
+      "arena": "corewar",
+      "harness": "original",
+      "repeat": 2,
+      "status": "not_run",
+      "evidence": {
+        "native_config": {
+          "path": "runs/cohort-corewar-2-original/native_config.json",
+          "sha256": "FILL_FROM_ACTUAL_FILE_BYTES_AFTER_RUN"
+        },
+        "metadata": {
+          "path": "runs/cohort-corewar-2-original/metadata.json",
+          "sha256": "FILL_FROM_ACTUAL_FILE_BYTES_AFTER_RUN"
+        },
+        "execution": {
+          "path": "runs/cohort-corewar-2-original/execution.json",
+          "sha256": "FILL_FROM_ACTUAL_FILE_BYTES_AFTER_RUN"
+        },
+        "provider_ledger": {
+          "path": "runs/cohort-corewar-2-original/provider_ledger.json",
+          "sha256": "FILL_FROM_ACTUAL_FILE_BYTES_AFTER_RUN"
+        },
+        "provenance": {
+          "path": "runs/cohort-corewar-2-original/provenance.json",
+          "sha256": "FILL_FROM_ACTUAL_FILE_BYTES_AFTER_RUN"
+        }
+      }
+    },
+    {
+      "run_id": "cohort-corewar-3-original",
+      "phase": "cohort",
+      "arena": "corewar",
+      "harness": "original",
+      "repeat": 3,
+      "status": "not_run",
+      "evidence": {
+        "native_config": {
+          "path": "runs/cohort-corewar-3-original/native_config.json",
+          "sha256": "FILL_FROM_ACTUAL_FILE_BYTES_AFTER_RUN"
+        },
+        "metadata": {
+          "path": "runs/cohort-corewar-3-original/metadata.json",
+          "sha256": "FILL_FROM_ACTUAL_FILE_BYTES_AFTER_RUN"
+        },
+        "execution": {
+          "path": "runs/cohort-corewar-3-original/execution.json",
+          "sha256": "FILL_FROM_ACTUAL_FILE_BYTES_AFTER_RUN"
+        },
+        "provider_ledger": {
+          "path": "runs/cohort-corewar-3-original/provider_ledger.json",
+          "sha256": "FILL_FROM_ACTUAL_FILE_BYTES_AFTER_RUN"
+        },
+        "provenance": {
+          "path": "runs/cohort-corewar-3-original/provenance.json",
+          "sha256": "FILL_FROM_ACTUAL_FILE_BYTES_AFTER_RUN"
+        }
+      }
+    },
+    {
+      "run_id": "cohort-corewar-1-harbor",
+      "phase": "cohort",
+      "arena": "corewar",
+      "harness": "harbor",
+      "repeat": 1,
+      "status": "not_run",
+      "evidence": {
+        "native_config": {
+          "path": "runs/cohort-corewar-1-harbor/native_config.json",
+          "sha256": "FILL_FROM_ACTUAL_FILE_BYTES_AFTER_RUN"
+        },
+        "metadata": {
+          "path": "runs/cohort-corewar-1-harbor/metadata.json",
+          "sha256": "FILL_FROM_ACTUAL_FILE_BYTES_AFTER_RUN"
+        },
+        "execution": {
+          "path": "runs/cohort-corewar-1-harbor/execution.json",
+          "sha256": "FILL_FROM_ACTUAL_FILE_BYTES_AFTER_RUN"
+        },
+        "provider_ledger": {
+          "path": "runs/cohort-corewar-1-harbor/provider_ledger.json",
+          "sha256": "FILL_FROM_ACTUAL_FILE_BYTES_AFTER_RUN"
+        },
+        "provenance": {
+          "path": "runs/cohort-corewar-1-harbor/provenance.json",
+          "sha256": "FILL_FROM_ACTUAL_FILE_BYTES_AFTER_RUN"
+        },
+        "verification": {
+          "path": "runs/cohort-corewar-1-harbor/verification.json",
+          "sha256": "FILL_FROM_ACTUAL_FILE_BYTES_AFTER_RUN"
+        }
+      }
+    },
+    {
+      "run_id": "cohort-corewar-2-harbor",
+      "phase": "cohort",
+      "arena": "corewar",
+      "harness": "harbor",
+      "repeat": 2,
+      "status": "not_run",
+      "evidence": {
+        "native_config": {
+          "path": "runs/cohort-corewar-2-harbor/native_config.json",
+          "sha256": "FILL_FROM_ACTUAL_FILE_BYTES_AFTER_RUN"
+        },
+        "metadata": {
+          "path": "runs/cohort-corewar-2-harbor/metadata.json",
+          "sha256": "FILL_FROM_ACTUAL_FILE_BYTES_AFTER_RUN"
+        },
+        "execution": {
+          "path": "runs/cohort-corewar-2-harbor/execution.json",
+          "sha256": "FILL_FROM_ACTUAL_FILE_BYTES_AFTER_RUN"
+        },
+        "provider_ledger": {
+          "path": "runs/cohort-corewar-2-harbor/provider_ledger.json",
+          "sha256": "FILL_FROM_ACTUAL_FILE_BYTES_AFTER_RUN"
+        },
+        "provenance": {
+          "path": "runs/cohort-corewar-2-harbor/provenance.json",
+          "sha256": "FILL_FROM_ACTUAL_FILE_BYTES_AFTER_RUN"
+        },
+        "verification": {
+          "path": "runs/cohort-corewar-2-harbor/verification.json",
+          "sha256": "FILL_FROM_ACTUAL_FILE_BYTES_AFTER_RUN"
+        }
+      }
+    },
+    {
+      "run_id": "cohort-corewar-3-harbor",
+      "phase": "cohort",
+      "arena": "corewar",
+      "harness": "harbor",
+      "repeat": 3,
+      "status": "not_run",
+      "evidence": {
+        "native_config": {
+          "path": "runs/cohort-corewar-3-harbor/native_config.json",
+          "sha256": "FILL_FROM_ACTUAL_FILE_BYTES_AFTER_RUN"
+        },
+        "metadata": {
+          "path": "runs/cohort-corewar-3-harbor/metadata.json",
+          "sha256": "FILL_FROM_ACTUAL_FILE_BYTES_AFTER_RUN"
+        },
+        "execution": {
+          "path": "runs/cohort-corewar-3-harbor/execution.json",
+          "sha256": "FILL_FROM_ACTUAL_FILE_BYTES_AFTER_RUN"
+        },
+        "provider_ledger": {
+          "path": "runs/cohort-corewar-3-harbor/provider_ledger.json",
+          "sha256": "FILL_FROM_ACTUAL_FILE_BYTES_AFTER_RUN"
+        },
+        "provenance": {
+          "path": "runs/cohort-corewar-3-harbor/provenance.json",
+          "sha256": "FILL_FROM_ACTUAL_FILE_BYTES_AFTER_RUN"
+        },
+        "verification": {
+          "path": "runs/cohort-corewar-3-harbor/verification.json",
+          "sha256": "FILL_FROM_ACTUAL_FILE_BYTES_AFTER_RUN"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,655 @@
+{
+  "schema_version": 1,
+  "audited_at": "2026-11-30T08:44:52.007717+00:00",
+  "upstream_commit": "f0694c64ecf6abfca2bc867bad2de9333fef5be8",
+  "arena_count": 21,
+  "model_calls": 0,
+  "complete_grading_isolation_claim": false,
+  "scope": "Read-only native source/image boundary audit plus owned-container file-write probes and two-arena regular-source transport hardening. No claim of secure grading for every arena.",
+  "transfer_contract": {
+    "version": "regular-source-v1",
+    "arenas": [
+      "corewar",
+      "robotrumble"
+    ],
+    "max_source_bytes": 67108864,
+    "preserved": [
+      "native source bytes",
+      "selected native entrypoint",
+      "native validation/game/scorer methods",
+      "player order and native execute return value"
+    ],
+    "security_rejections": [
+      "links, sparse files, devices, directories and noncanonical archive member paths",
+      "duplicate or extra archive members",
+      "malformed RobotRumble control selection",
+      "reserved or previously occupied root destinations",
+      "oversize or timed-out source transport"
+    ],
+    "parity_requirement": "Apply identical packaging adjustments to original-side runs; these local probes are not model parity."
+  },
+  "arenas": [
+    {
+      "arena": "ants",
+      "config_origin": "upstream_diagnostic",
+      "boundary": "python_same_process",
+      "observation": "Trusted engine imports submitted Python into its own process; UID or read-only container changes cannot isolate memory or grader logic.",
+      "remaining_work": "Process-separated callable proxy and bounded primitive-only IPC are required before an isolation claim.",
+      "complete_grading_isolation_verified": false,
+      "targeted_safe_export": false,
+      "native_adapter_source": {
+        "path": "codeclash/arenas/ants/ants.py",
+        "sha256": "590b47c9d28c3f136ad65874a111ac0599b581291ff0c273c243cd44eae21814",
+        "pinned_url": "https://github.com/CodeClash-ai/CodeClash/blob/f0694c64ecf6abfca2bc867bad2de9333fef5be8/codeclash/arenas/ants/ants.py"
+      },
+      "arena_sources": [
+        {
+          "kind": "repository",
+          "repository": "https://github.com/CodeClash-ai/Ants.git",
+          "commit": "e99836b2588a45ff64188432aabbb0601e71618f",
+          "destination": "/workspace",
+          "pin_origin": "public_head_snapshot",
+          "public_access": {
+            "method": "git ls-remote with credentials disabled",
+            "verified_at": "2026-11-16T10:34:01.853300+00:00",
+            "head": "e99836b2588a45ff64188432aabbb0601e71618f"
+          }
+        }
+      ]
+    },
+    {
+      "arena": "battlecode23",
+      "config_origin": "upstream_diagnostic",
+      "boundary": "native_jvm_engine",
+      "observation": "Submitted Java is compiled and loaded by native engine; native instrumentation/security internals have not been validated by this audit.",
+      "remaining_work": "Keep pending; require native security-policy/instrumentation audit and actual malicious-bot tests.",
+      "complete_grading_isolation_verified": false,
+      "targeted_safe_export": false,
+      "native_adapter_source": {
+        "path": "codeclash/arenas/battlecode23/battlecode23.py",
+        "sha256": "af044540b1264d408c58530dc76ce5f94e62d686cbfb0224bc5875ffb2d681bc",
+        "pinned_url": "https://github.com/CodeClash-ai/CodeClash/blob/f0694c64ecf6abfca2bc867bad2de9333fef5be8/codeclash/arenas/battlecode23/battlecode23.py"
+      },
+      "arena_sources": [
+        {
+          "kind": "repository",
+          "repository": "https://github.com/CodeClash-ai/BattleCode2023.git",
+          "commit": "3af546d684436f8ccf6f02c9ca97790f002848a0",
+          "destination": "/workspace",
+          "pin_origin": "public_head_snapshot",
+          "public_access": {
+            "method": "git ls-remote with credentials disabled",
+            "verified_at": "2026-11-16T10:34:01.853300+00:00",
+            "head": "3af546d684436f8ccf6f02c9ca97790f002848a0"
+          }
+        }
+      ]
+    },
+    {
+      "arena": "battlecode24",
+      "config_origin": "upstream_diagnostic",
+      "boundary": "native_jvm_engine",
+      "observation": "Submitted Java is compiled and loaded by native engine; native instrumentation/security internals have not been validated by this audit.",
+      "remaining_work": "Keep pending; require native security-policy/instrumentation audit and actual malicious-bot tests.",
+      "complete_grading_isolation_verified": false,
+      "targeted_safe_export": false,
+      "native_adapter_source": {
+        "path": "codeclash/arenas/battlecode24/battlecode24.py",
+        "sha256": "7ec7e4dbed5efa977fa44eb4c220091b60b3b9ab0c5278e5a816a59789396d10",
+        "pinned_url": "https://github.com/CodeClash-ai/CodeClash/blob/f0694c64ecf6abfca2bc867bad2de9333fef5be8/codeclash/arenas/battlecode24/battlecode24.py"
+      },
+      "arena_sources": [
+        {
+          "kind": "repository",
+          "repository": "https://github.com/CodeClash-ai/BattleCode2024.git",
+          "commit": "59e51acd0d43bdbc5111f609314cd0292bc6e45a",
+          "destination": "/workspace",
+          "pin_origin": "public_head_snapshot",
+          "public_access": {
+            "method": "git ls-remote with credentials disabled",
+            "verified_at": "2026-11-16T10:34:01.853300+00:00",
+            "head": "59e51acd0d43bdbc5111f609314cd0292bc6e45a"
+          }
+        }
+      ]
+    },
+    {
+      "arena": "battlecode25",
+      "config_origin": "upstream_diagnostic",
+      "boundary": "native_python_codecontainer",
+      "observation": "Native Python battlecode25 CodeContainer handles submitted Python; security internals not validated by this audit.",
+      "remaining_work": "Keep pending; inspect and probe the native language boundary before security claims.",
+      "complete_grading_isolation_verified": false,
+      "targeted_safe_export": false,
+      "native_adapter_source": {
+        "path": "codeclash/arenas/battlecode25/battlecode25.py",
+        "sha256": "39d631cc40f3c8c6bf52dbfdc076bd51492be316a6513f7c7115a13600a6accb",
+        "pinned_url": "https://github.com/CodeClash-ai/CodeClash/blob/f0694c64ecf6abfca2bc867bad2de9333fef5be8/codeclash/arenas/battlecode25/battlecode25.py"
+      },
+      "arena_sources": [
+        {
+          "kind": "repository",
+          "repository": "https://github.com/CodeClash-ai/BattleCode2025.git",
+          "commit": "4499ec262ba80dfc16917b5151f4eb43d6088528",
+          "destination": "/workspace",
+          "pin_origin": "public_head_snapshot",
+          "public_access": {
+            "method": "git ls-remote with credentials disabled",
+            "verified_at": "2026-11-16T10:34:01.853300+00:00",
+            "head": "4499ec262ba80dfc16917b5151f4eb43d6088528"
+          }
+        }
+      ]
+    },
+    {
+      "arena": "battlesnake",
+      "config_origin": "published_pvp",
+      "boundary": "shared_server_processes",
+      "observation": "Submitted server/client processes run in shared arena namespace with grader/opponent programs and result logs.",
+      "remaining_work": "Separate player execution and trusted result producers; guard ports, identities, protocol bytes, descendants and filesystem access.",
+      "complete_grading_isolation_verified": false,
+      "targeted_safe_export": false,
+      "native_adapter_source": {
+        "path": "codeclash/arenas/battlesnake/battlesnake.py",
+        "sha256": "fdcb53dbf92cd190af2d246f9e4ad1d5c3744cee9ce18a426a09b00cac047132",
+        "pinned_url": "https://github.com/CodeClash-ai/CodeClash/blob/f0694c64ecf6abfca2bc867bad2de9333fef5be8/codeclash/arenas/battlesnake/battlesnake.py"
+      },
+      "arena_sources": [
+        {
+          "kind": "repository",
+          "repository": "https://github.com/CodeClash-ai/BattleSnake.git",
+          "commit": "aaf48003cfa5034a14d7053bb0ccc0bc6ae99cee",
+          "destination": "/workspace",
+          "pin_origin": "public_head_snapshot",
+          "public_access": {
+            "method": "git ls-remote with credentials disabled",
+            "verified_at": "2026-11-16T10:34:01.853300+00:00",
+            "head": "aaf48003cfa5034a14d7053bb0ccc0bc6ae99cee"
+          }
+        }
+      ]
+    },
+    {
+      "arena": "bomberland",
+      "config_origin": "upstream_diagnostic",
+      "boundary": "python_pickle_workers",
+      "observation": "Submitted policies execute in multiprocessing workers, but multiprocessing.Queue transports pickle objects into the trusted engine.",
+      "remaining_work": "Replace result transport with bounded primitive-only codec, drop privileges before import, isolate files/processes, and test malicious __reduce__ payloads.",
+      "complete_grading_isolation_verified": false,
+      "targeted_safe_export": false,
+      "native_adapter_source": {
+        "path": "codeclash/arenas/bomberland/bomberland.py",
+        "sha256": "b4b675749767207740d72617990bd3f0666c8f9652f83fa0ee8d3f8bd16811c1",
+        "pinned_url": "https://github.com/CodeClash-ai/CodeClash/blob/f0694c64ecf6abfca2bc867bad2de9333fef5be8/codeclash/arenas/bomberland/bomberland.py"
+      },
+      "arena_sources": [
+        {
+          "kind": "bundled_runtime",
+          "path": "codeclash/arenas/bomberland/runtime",
+          "commit": "f0694c64ecf6abfca2bc867bad2de9333fef5be8",
+          "tree": "98f47c9b95e41c67fceb246fc0562f717cc3cd78"
+        },
+        {
+          "kind": "repository",
+          "repository": "https://github.com/CodeClash-ai/bomberland.git",
+          "commit": "8b6b7a1c013d96feb0a5468a7a59a63a7c59dadc",
+          "destination": "/opt/bomberland",
+          "pin_origin": "upstream_dockerfile",
+          "public_access": {
+            "method": "git ls-remote with credentials disabled",
+            "verified_at": "2026-11-16T10:34:01.853300+00:00",
+            "head": "75fb0d6b0b3c6ebc2350d8d9d6d0218cc8de2672"
+          }
+        }
+      ]
+    },
+    {
+      "arena": "bridge",
+      "config_origin": "upstream_diagnostic",
+      "boundary": "python_same_process",
+      "observation": "Trusted engine imports submitted Python into its own process; UID or read-only container changes cannot isolate memory or grader logic.",
+      "remaining_work": "Process-separated callable proxy and bounded primitive-only IPC are required before an isolation claim.",
+      "complete_grading_isolation_verified": false,
+      "targeted_safe_export": false,
+      "native_adapter_source": {
+        "path": "codeclash/arenas/bridge/bridge.py",
+        "sha256": "6b8f7cca8239e541e3f950dd87b2c5156be28b0468309692e551d4ff1d92b71b",
+        "pinned_url": "https://github.com/CodeClash-ai/CodeClash/blob/f0694c64ecf6abfca2bc867bad2de9333fef5be8/codeclash/arenas/bridge/bridge.py"
+      },
+      "arena_sources": [
+        {
+          "kind": "repository",
+          "repository": "https://github.com/CodeClash-ai/Bridge.git",
+          "commit": "e688dd238d3936f9584e1684d76daec43b982b6c",
+          "destination": "/workspace",
+          "pin_origin": "public_head_snapshot",
+          "public_access": {
+            "method": "git ls-remote with credentials disabled",
+            "verified_at": "2026-11-16T10:34:01.853300+00:00",
+            "head": "e688dd238d3936f9584e1684d76daec43b982b6c"
+          }
+        }
+      ]
+    },
+    {
+      "arena": "chess",
+      "config_origin": "upstream_diagnostic",
+      "boundary": "native_child_executables",
+      "observation": "Trusted engine launches submitted executables/scripts with shared arena filesystem and OS credentials.",
+      "remaining_work": "Per-player process/container sandbox and explicit stdin/stdout protocol wrappers required; descendants and compilation are part of the boundary.",
+      "complete_grading_isolation_verified": false,
+      "targeted_safe_export": false,
+      "native_adapter_source": {
+        "path": "codeclash/arenas/chess/chess.py",
+        "sha256": "95886b5a6a035593b120a9a6fec202218c3cf55e803d3c5415765b31fbbab710",
+        "pinned_url": "https://github.com/CodeClash-ai/CodeClash/blob/f0694c64ecf6abfca2bc867bad2de9333fef5be8/codeclash/arenas/chess/chess.py"
+      },
+      "arena_sources": [
+        {
+          "kind": "repository",
+          "repository": "https://github.com/Babak-SSH/Kojiro.git",
+          "commit": "61248747567b5d79fbeaff122e32a2162b114b12",
+          "destination": "/workspace",
+          "pin_origin": "public_head_snapshot",
+          "public_access": {
+            "method": "git ls-remote with credentials disabled",
+            "verified_at": "2026-11-16T10:34:01.853300+00:00",
+            "head": "61248747567b5d79fbeaff122e32a2162b114b12"
+          }
+        },
+        {
+          "kind": "repository",
+          "repository": "https://github.com/Disservin/fastchess.git",
+          "commit": "d6e3a7a71f8437a39836856ae78a3dcdc9bf934c",
+          "destination": "/tmp/fastchess",
+          "pin_origin": "public_head_snapshot",
+          "public_access": {
+            "method": "git ls-remote with credentials disabled",
+            "verified_at": "2026-11-16T10:34:01.853300+00:00",
+            "head": "d6e3a7a71f8437a39836856ae78a3dcdc9bf934c"
+          }
+        }
+      ]
+    },
+    {
+      "arena": "corewar",
+      "config_origin": "published_pvp",
+      "boundary": "native_redcode_interpreter",
+      "observation": "Native pmars interprets Redcode rather than launching submitted OS programs. Targeted exporter now admits only a regular warrior.red source file.",
+      "remaining_work": "Narrow transfer hardening only; pmars/parser remains trusted and complete adversarial isolation is not established.",
+      "complete_grading_isolation_verified": false,
+      "targeted_safe_export": true,
+      "native_adapter_source": {
+        "path": "codeclash/arenas/corewar/corewar.py",
+        "sha256": "28a0323172a4b24abd962ca1a87c7e4967674bec9a72839a9140475429866a8b",
+        "pinned_url": "https://github.com/CodeClash-ai/CodeClash/blob/f0694c64ecf6abfca2bc867bad2de9333fef5be8/codeclash/arenas/corewar/corewar.py"
+      },
+      "arena_sources": [
+        {
+          "kind": "repository",
+          "repository": "https://github.com/CodeClash-ai/CoreWar.git",
+          "commit": "eda6773b3f0bde428b04bacb31d2f8c302159655",
+          "destination": "/workspace",
+          "pin_origin": "public_head_snapshot",
+          "public_access": {
+            "method": "git ls-remote with credentials disabled",
+            "verified_at": "2026-11-16T10:34:01.853300+00:00",
+            "head": "eda6773b3f0bde428b04bacb31d2f8c302159655"
+          }
+        }
+      ]
+    },
+    {
+      "arena": "cyborg",
+      "config_origin": "upstream_diagnostic",
+      "boundary": "python_pickle_workers",
+      "observation": "Submitted policies execute in multiprocessing workers, but multiprocessing.Queue transports pickle objects into the trusted engine.",
+      "remaining_work": "Replace result transport with bounded primitive-only codec, drop privileges before import, isolate files/processes, and test malicious __reduce__ payloads.",
+      "complete_grading_isolation_verified": false,
+      "targeted_safe_export": false,
+      "native_adapter_source": {
+        "path": "codeclash/arenas/cyborg/cyborg.py",
+        "sha256": "de52d53d3b810066ef9768fb9477042e60264ce236c8578ecb3b1b5464b74ff0",
+        "pinned_url": "https://github.com/CodeClash-ai/CodeClash/blob/f0694c64ecf6abfca2bc867bad2de9333fef5be8/codeclash/arenas/cyborg/cyborg.py"
+      },
+      "arena_sources": [
+        {
+          "kind": "bundled_runtime",
+          "path": "codeclash/arenas/cyborg/runtime",
+          "commit": "f0694c64ecf6abfca2bc867bad2de9333fef5be8",
+          "tree": "67426b9a3c9973b600626b0989ed877b3bc220f1"
+        },
+        {
+          "kind": "repository",
+          "repository": "https://github.com/CodeClash-ai/CybORG.git",
+          "commit": "a2d03f99e587af153ae0ac50fb94ba6272e4fff2",
+          "destination": "/opt/CybORG",
+          "pin_origin": "upstream_dockerfile",
+          "public_access": {
+            "method": "git ls-remote with credentials disabled",
+            "verified_at": "2026-11-16T10:34:01.853300+00:00",
+            "head": "2742b5e0ce4330c9b14006b38acd3b5ebe00d6fd"
+          }
+        }
+      ]
+    },
+    {
+      "arena": "figgie",
+      "config_origin": "upstream_diagnostic",
+      "boundary": "python_same_process",
+      "observation": "Trusted engine imports submitted Python into its own process; UID or read-only container changes cannot isolate memory or grader logic.",
+      "remaining_work": "Process-separated callable proxy and bounded primitive-only IPC are required before an isolation claim.",
+      "complete_grading_isolation_verified": false,
+      "targeted_safe_export": false,
+      "native_adapter_source": {
+        "path": "codeclash/arenas/figgie/figgie.py",
+        "sha256": "670644d0d3cd2a00bb616167872c3d09a9ae964e2f4b8db562922b008c5356b4",
+        "pinned_url": "https://github.com/CodeClash-ai/CodeClash/blob/f0694c64ecf6abfca2bc867bad2de9333fef5be8/codeclash/arenas/figgie/figgie.py"
+      },
+      "arena_sources": [
+        {
+          "kind": "repository",
+          "repository": "https://github.com/CodeClash-ai/Figgie.git",
+          "commit": "d6308b438496a975d74fc6664da56c0694dab882",
+          "destination": "/workspace",
+          "pin_origin": "public_head_snapshot",
+          "public_access": {
+            "method": "git ls-remote with credentials disabled",
+            "verified_at": "2026-11-16T10:34:01.853300+00:00",
+            "head": "d6308b438496a975d74fc6664da56c0694dab882"
+          }
+        }
+      ]
+    },
+    {
+      "arena": "gomoku",
+      "config_origin": "upstream_diagnostic",
+      "boundary": "python_same_process",
+      "observation": "Trusted engine imports submitted Python into its own process; UID or read-only container changes cannot isolate memory or grader logic.",
+      "remaining_work": "Process-separated callable proxy and bounded primitive-only IPC are required before an isolation claim.",
+      "complete_grading_isolation_verified": false,
+      "targeted_safe_export": false,
+      "native_adapter_source": {
+        "path": "codeclash/arenas/gomoku/gomoku.py",
+        "sha256": "dc58882fc9abba10f30a065503d9aa35877b545dcbd7b1f82c3173d3bc2ee625",
+        "pinned_url": "https://github.com/CodeClash-ai/CodeClash/blob/f0694c64ecf6abfca2bc867bad2de9333fef5be8/codeclash/arenas/gomoku/gomoku.py"
+      },
+      "arena_sources": [
+        {
+          "kind": "repository",
+          "repository": "https://github.com/CodeClash-ai/Gomoku.git",
+          "commit": "923c141699319d0de6de6bccb347cff599e5ac98",
+          "destination": "/workspace",
+          "pin_origin": "public_head_snapshot",
+          "public_access": {
+            "method": "git ls-remote with credentials disabled",
+            "verified_at": "2026-11-16T10:34:01.853300+00:00",
+            "head": "923c141699319d0de6de6bccb347cff599e5ac98"
+          }
+        }
+      ]
+    },
+    {
+      "arena": "halite",
+      "config_origin": "published_pvp",
+      "boundary": "native_child_executables",
+      "observation": "Trusted engine launches submitted executables/scripts with shared arena filesystem and OS credentials.",
+      "remaining_work": "Per-player process/container sandbox and explicit stdin/stdout protocol wrappers required; descendants and compilation are part of the boundary.",
+      "complete_grading_isolation_verified": false,
+      "targeted_safe_export": false,
+      "native_adapter_source": {
+        "path": "codeclash/arenas/halite/halite.py",
+        "sha256": "38ea342515720a2ea3219170315928a9028d708ea91b49a4f7e3d16a91ee2712",
+        "pinned_url": "https://github.com/CodeClash-ai/CodeClash/blob/f0694c64ecf6abfca2bc867bad2de9333fef5be8/codeclash/arenas/halite/halite.py"
+      },
+      "arena_sources": [
+        {
+          "kind": "repository",
+          "repository": "https://github.com/CodeClash-ai/Halite.git",
+          "commit": "173ef1a63ea9987d9df3439d4d34b3346a5cadad",
+          "destination": "/workspace",
+          "pin_origin": "public_head_snapshot",
+          "public_access": {
+            "method": "git ls-remote with credentials disabled",
+            "verified_at": "2026-11-16T10:34:01.853300+00:00",
+            "head": "173ef1a63ea9987d9df3439d4d34b3346a5cadad"
+          }
+        }
+      ]
+    },
+    {
+      "arena": "halite2",
+      "config_origin": "upstream_diagnostic",
+      "boundary": "native_child_executables",
+      "observation": "Trusted engine launches submitted executables/scripts with shared arena filesystem and OS credentials.",
+      "remaining_work": "Per-player process/container sandbox and explicit stdin/stdout protocol wrappers required; descendants and compilation are part of the boundary.",
+      "complete_grading_isolation_verified": false,
+      "targeted_safe_export": false,
+      "native_adapter_source": {
+        "path": "codeclash/arenas/halite2/halite2.py",
+        "sha256": "d66f62d2c2b92fe0dfbc776fc9316e98036fbdaf28c3a177e9a26018d73ef16b",
+        "pinned_url": "https://github.com/CodeClash-ai/CodeClash/blob/f0694c64ecf6abfca2bc867bad2de9333fef5be8/codeclash/arenas/halite2/halite2.py"
+      },
+      "arena_sources": [
+        {
+          "kind": "repository",
+          "repository": "https://github.com/CodeClash-ai/Halite2.git",
+          "commit": "a0753f48c5e060be08d38216b497e8905551e363",
+          "destination": "/workspace",
+          "pin_origin": "public_head_snapshot",
+          "public_access": {
+            "method": "git ls-remote with credentials disabled",
+            "verified_at": "2026-11-16T10:34:01.853300+00:00",
+            "head": "a0753f48c5e060be08d38216b497e8905551e363"
+          }
+        }
+      ]
+    },
+    {
+      "arena": "halite3",
+      "config_origin": "upstream_diagnostic",
+      "boundary": "native_child_executables",
+      "observation": "Trusted engine launches submitted executables/scripts with shared arena filesystem and OS credentials.",
+      "remaining_work": "Per-player process/container sandbox and explicit stdin/stdout protocol wrappers required; descendants and compilation are part of the boundary.",
+      "complete_grading_isolation_verified": false,
+      "targeted_safe_export": false,
+      "native_adapter_source": {
+        "path": "codeclash/arenas/halite3/halite3.py",
+        "sha256": "88933e5721d8994032880e4d3a22c2757ec0f9642580a08804e8e089f6c6e230",
+        "pinned_url": "https://github.com/CodeClash-ai/CodeClash/blob/f0694c64ecf6abfca2bc867bad2de9333fef5be8/codeclash/arenas/halite3/halite3.py"
+      },
+      "arena_sources": [
+        {
+          "kind": "repository",
+          "repository": "https://github.com/CodeClash-ai/Halite3.git",
+          "commit": "385265d708758b2446bfc4dc60537628ad564d4f",
+          "destination": "/workspace",
+          "pin_origin": "public_head_snapshot",
+          "public_access": {
+            "method": "git ls-remote with credentials disabled",
+            "verified_at": "2026-11-16T10:34:01.853300+00:00",
+            "head": "385265d708758b2446bfc4dc60537628ad564d4f"
+          }
+        }
+      ]
+    },
+    {
+      "arena": "huskybench",
+      "config_origin": "published_pvp",
+      "boundary": "shared_server_processes",
+      "observation": "Submitted server/client processes run in shared arena namespace with grader/opponent programs and result logs.",
+      "remaining_work": "Separate player execution and trusted result producers; guard ports, identities, protocol bytes, descendants and filesystem access.",
+      "complete_grading_isolation_verified": false,
+      "targeted_safe_export": false,
+      "native_adapter_source": {
+        "path": "codeclash/arenas/huskybench/huskybench.py",
+        "sha256": "73e1e5d0cffc10828820f27dcbe0a5b9b82b851d5146b1850ee2e16594f0f0f9",
+        "pinned_url": "https://github.com/CodeClash-ai/CodeClash/blob/f0694c64ecf6abfca2bc867bad2de9333fef5be8/codeclash/arenas/huskybench/huskybench.py"
+      },
+      "arena_sources": [
+        {
+          "kind": "repository",
+          "repository": "https://github.com/CodeClash-ai/HuskyBench.git",
+          "commit": "9963f13b2d545cbdb12d716ad0c603e9219d46a1",
+          "destination": "/workspace",
+          "pin_origin": "public_head_snapshot",
+          "public_access": {
+            "method": "git ls-remote with credentials disabled",
+            "verified_at": "2026-11-16T10:34:01.853300+00:00",
+            "head": "9963f13b2d545cbdb12d716ad0c603e9219d46a1"
+          }
+        }
+      ]
+    },
+    {
+      "arena": "lightcycles",
+      "config_origin": "upstream_diagnostic",
+      "boundary": "python_same_process",
+      "observation": "Trusted engine imports submitted Python into its own process; UID or read-only container changes cannot isolate memory or grader logic.",
+      "remaining_work": "Process-separated callable proxy and bounded primitive-only IPC are required before an isolation claim.",
+      "complete_grading_isolation_verified": false,
+      "targeted_safe_export": false,
+      "native_adapter_source": {
+        "path": "codeclash/arenas/lightcycles/lightcycles.py",
+        "sha256": "e7e422b598f9e8d32d92e7168455f7b99eb04dce15555c8ece43ec2f4af68863",
+        "pinned_url": "https://github.com/CodeClash-ai/CodeClash/blob/f0694c64ecf6abfca2bc867bad2de9333fef5be8/codeclash/arenas/lightcycles/lightcycles.py"
+      },
+      "arena_sources": [
+        {
+          "kind": "repository",
+          "repository": "https://github.com/CodeClash-ai/LightCycles.git",
+          "commit": "32e4218844805340371e9fe11902a49e5a1e40a6",
+          "destination": "/workspace",
+          "pin_origin": "public_head_snapshot",
+          "public_access": {
+            "method": "git ls-remote with credentials disabled",
+            "verified_at": "2026-11-16T10:34:01.853300+00:00",
+            "head": "32e4218844805340371e9fe11902a49e5a1e40a6"
+          }
+        }
+      ]
+    },
+    {
+      "arena": "paintvolley",
+      "config_origin": "upstream_diagnostic",
+      "boundary": "python_same_process",
+      "observation": "Trusted engine imports submitted Python into its own process; UID or read-only container changes cannot isolate memory or grader logic.",
+      "remaining_work": "Process-separated callable proxy and bounded primitive-only IPC are required before an isolation claim.",
+      "complete_grading_isolation_verified": false,
+      "targeted_safe_export": false,
+      "native_adapter_source": {
+        "path": "codeclash/arenas/paintvolley/paintvolley.py",
+        "sha256": "46f80291e29c5012219d597b4280b797645cb13c995d2a1aa8de133fc6900355",
+        "pinned_url": "https://github.com/CodeClash-ai/CodeClash/blob/f0694c64ecf6abfca2bc867bad2de9333fef5be8/codeclash/arenas/paintvolley/paintvolley.py"
+      },
+      "arena_sources": [
+        {
+          "kind": "repository",
+          "repository": "https://github.com/CodeClash-ai/PaintVolley.git",
+          "commit": "eda3a1485c3628392a0e35ffabbb45a79d33ae2b",
+          "destination": "/workspace",
+          "pin_origin": "public_head_snapshot",
+          "public_access": {
+            "method": "git ls-remote with credentials disabled",
+            "verified_at": "2026-11-16T10:34:01.853300+00:00",
+            "head": "eda3a1485c3628392a0e35ffabbb45a79d33ae2b"
+          }
+        }
+      ]
+    },
+    {
+      "arena": "robocode",
+      "config_origin": "published_pvp",
+      "boundary": "jvm_unrestricted_file_write_confirmed",
+      "observation": "Current native Java 24 image allowed a submitted Robot.run() to overwrite a trusted root-owned file during a real battle.",
+      "remaining_work": "Confirmed grading boundary failure. Different user/read-only whole-engine flags do not isolate submitted Java from engine memory/results.",
+      "complete_grading_isolation_verified": false,
+      "targeted_safe_export": false,
+      "native_adapter_source": {
+        "path": "codeclash/arenas/robocode/robocode.py",
+        "sha256": "6198234ad38452bbace1b60643f1ada8d70a53275670f1492942324825aaa06f",
+        "pinned_url": "https://github.com/CodeClash-ai/CodeClash/blob/f0694c64ecf6abfca2bc867bad2de9333fef5be8/codeclash/arenas/robocode/robocode.py"
+      },
+      "arena_sources": [
+        {
+          "kind": "repository",
+          "repository": "https://github.com/CodeClash-ai/RoboCode.git",
+          "commit": "1f360189e50a2cbab25e8ac7ef280736610753a7",
+          "destination": "/workspace",
+          "pin_origin": "public_head_snapshot",
+          "public_access": {
+            "method": "git ls-remote with credentials disabled",
+            "verified_at": "2026-11-16T10:34:01.853300+00:00",
+            "head": "1f360189e50a2cbab25e8ac7ef280736610753a7"
+          }
+        }
+      ]
+    },
+    {
+      "arena": "robotrumble",
+      "config_origin": "published_pvp",
+      "boundary": "native_wasi_local_source",
+      "observation": "Local robot.py/js executes in an embedded WASI language runner with only a read-only /source preopen; targeted exporter freezes Local source selection.",
+      "remaining_work": "Tested file writes were denied during successful robot execution. Complete VM isolation and all escape classes are not established.",
+      "complete_grading_isolation_verified": false,
+      "targeted_safe_export": true,
+      "native_adapter_source": {
+        "path": "codeclash/arenas/robotrumble/robotrumble.py",
+        "sha256": "3e6185bbac65ad4a33c3bd2ec9541367cd3816a6d365b91788818bf2dd845bee",
+        "pinned_url": "https://github.com/CodeClash-ai/CodeClash/blob/f0694c64ecf6abfca2bc867bad2de9333fef5be8/codeclash/arenas/robotrumble/robotrumble.py"
+      },
+      "arena_sources": [
+        {
+          "kind": "repository",
+          "repository": "https://github.com/CodeClash-ai/RobotRumble.git",
+          "commit": "4f019c91e6854242f5e247ca82fee7b66833b227",
+          "destination": "/workspace",
+          "pin_origin": "public_head_snapshot",
+          "public_access": {
+            "method": "git ls-remote with credentials disabled",
+            "verified_at": "2026-11-16T10:34:01.853300+00:00",
+            "head": "4f019c91e6854242f5e247ca82fee7b66833b227"
+          }
+        }
+      ]
+    },
+    {
+      "arena": "scml",
+      "config_origin": "upstream_diagnostic",
+      "boundary": "python_pickle_workers",
+      "observation": "Submitted policies execute in multiprocessing workers, but multiprocessing.Queue transports pickle objects into the trusted engine.",
+      "remaining_work": "Replace result transport with bounded primitive-only codec, drop privileges before import, isolate files/processes, and test malicious __reduce__ payloads.",
+      "complete_grading_isolation_verified": false,
+      "targeted_safe_export": false,
+      "native_adapter_source": {
+        "path": "codeclash/arenas/scml/scml.py",
+        "sha256": "0c314b7c727d8b09d0e316ebf5483fa72ec157837e8986232167a44730c4c452",
+        "pinned_url": "https://github.com/CodeClash-ai/CodeClash/blob/f0694c64ecf6abfca2bc867bad2de9333fef5be8/codeclash/arenas/scml/scml.py"
+      },
+      "arena_sources": [
+        {
+          "kind": "repository",
+          "repository": "https://github.com/CodeClash-ai/SCML.git",
+          "commit": "024a39dfcf2d466f119b4d794b69d625ead1d2cd",
+          "destination": "/workspace",
+          "pin_origin": "public_head_snapshot",
+          "public_access": {
+            "method": "git ls-remote with credentials disabled",
+            "verified_at": "2026-11-16T10:34:01.853300+00:00",
+            "head": "024a39dfcf2d466f119b4d794b69d625ead1d2cd"
+          }
+        }
+      ]
+    }
+  ],
+  "receipts": [
+    "malicious-probe-receipts.json",
+    "native-export-rounds.json",
+    "native-export-rounds-attempt1.json"
+  ],
+  "limitations": [
+    "Native validation executes in mutable player environments; this change does not authenticate arbitrary player-side command outputs.",
+    "User-supplied native configuration and trusted engine binaries remain part of the trusted computing base.",
+    "These probes do not prove process, memory, network, dependency or parser security against every attack."
+  ]
+}

@@ -1,0 +1,611 @@
+{
+  "after": {
+    "nop": {
+      "attempts": 21,
+      "exceptions": 0,
+      "reward_zero": 21
+    },
+    "oracle": {
+      "attempts": 21,
+      "exceptions": {
+        "RewardFileNotFoundError": 21
+      },
+      "exit_2": 21,
+      "numeric_rewards": 0
+    }
+  },
+  "arenas": {
+    "ants": {
+      "nop": {
+        "exception": null,
+        "result_sha256": "87544c852f49d77d6d40c053e4a9084a89aab9efe38643ebe603b49019f1f59c",
+        "reward": 0,
+        "status": "no_submission",
+        "task_checksum": "5677a4f405dca7b17ed865892cca9bd328373792f9d6727340984c6a1c7c7ca7",
+        "trial": "ants__JedJewD",
+        "verifier_stdout_sha256": "8913719a7a7237ce0ee39586b74c33529725fd90dba23e71286740174bcee03c"
+      },
+      "oracle": {
+        "agent_exit_code": 2,
+        "exception": "RewardFileNotFoundError",
+        "result_sha256": "286615fa51685fc647d9897a6a2d5adda0e0b81a47e2a487fbab47bf94dbaf63",
+        "reward": null,
+        "status": "unsupported_competitive_oracle",
+        "task_checksum": "5677a4f405dca7b17ed865892cca9bd328373792f9d6727340984c6a1c7c7ca7",
+        "trial": "ants__W76pWPR",
+        "verifier_stdout_sha256": "c9d6144c240ea26eb2980bddcb95312fe9034f4da8852725fc95cd8c17537652"
+      }
+    },
+    "battlecode23": {
+      "nop": {
+        "exception": null,
+        "result_sha256": "de2861bc619a688d6df7743902a4992cd2ac43c4056dc5af2a6d3cef8ad35b0a",
+        "reward": 0,
+        "status": "no_submission",
+        "task_checksum": "10af29c3946a57bf56082b4eb407a12e479685e55d43dbf47a329a9dcbe4cc86",
+        "trial": "battlecode23__ByNJygx",
+        "verifier_stdout_sha256": "a91a45b260f1ab1861b86db24cf81157eecc933bbb98ed458760de1f09d3d577"
+      },
+      "oracle": {
+        "agent_exit_code": 2,
+        "exception": "RewardFileNotFoundError",
+        "result_sha256": "81bc1bf7f197c6fddba883f65cd072e89f4399881ccb75ce2315b1b2c55e5902",
+        "reward": null,
+        "status": "unsupported_competitive_oracle",
+        "task_checksum": "10af29c3946a57bf56082b4eb407a12e479685e55d43dbf47a329a9dcbe4cc86",
+        "trial": "battlecode23__eAUVCRY",
+        "verifier_stdout_sha256": "c9d6144c240ea26eb2980bddcb95312fe9034f4da8852725fc95cd8c17537652"
+      }
+    },
+    "battlecode24": {
+      "nop": {
+        "exception": null,
+        "result_sha256": "98007fbba435b7feed106e658414dbb6f7c6c43bd4b5fa28a1c313029acbdebf",
+        "reward": 0,
+        "status": "no_submission",
+        "task_checksum": "2f0cf91baf9c34e29e04628da8463fbfac4331066b712c2b683a2a63759d7ad6",
+        "trial": "battlecode24__BF6Jfai",
+        "verifier_stdout_sha256": "1c3cb116a836cf47d81bfebb8be4e79297f818ee60f4919c382c8c2b10fdd262"
+      },
+      "oracle": {
+        "agent_exit_code": 2,
+        "exception": "RewardFileNotFoundError",
+        "result_sha256": "22c843e76de3e4d6ba8e3d0969db96edbc95c9f117b82104ab6fc16cc763b74d",
+        "reward": null,
+        "status": "unsupported_competitive_oracle",
+        "task_checksum": "2f0cf91baf9c34e29e04628da8463fbfac4331066b712c2b683a2a63759d7ad6",
+        "trial": "battlecode24__powqcpg",
+        "verifier_stdout_sha256": "c9d6144c240ea26eb2980bddcb95312fe9034f4da8852725fc95cd8c17537652"
+      }
+    },
+    "battlecode25": {
+      "nop": {
+        "exception": null,
+        "result_sha256": "b491149ff1cd601e362d2fd79ebdadbc2388912122207c68a8251f58851bef8c",
+        "reward": 0,
+        "status": "no_submission",
+        "task_checksum": "1c424f746c86efef1f013699ab189c8bd507161fd1adfb15e4f9a3eabad4ccc8",
+        "trial": "battlecode25__rE9pWSE",
+        "verifier_stdout_sha256": "46766eec0746e6f746ce5efc697e15ba73475a3cf2684a8069c5020b9fc40a7f"
+      },
+      "oracle": {
+        "agent_exit_code": 2,
+        "exception": "RewardFileNotFoundError",
+        "result_sha256": "50b2fccdbb5236318b64427d48e495a76f0fc20f32f01d2e6074306cdc7e9046",
+        "reward": null,
+        "status": "unsupported_competitive_oracle",
+        "task_checksum": "1c424f746c86efef1f013699ab189c8bd507161fd1adfb15e4f9a3eabad4ccc8",
+        "trial": "battlecode25__9K3cRaz",
+        "verifier_stdout_sha256": "c9d6144c240ea26eb2980bddcb95312fe9034f4da8852725fc95cd8c17537652"
+      }
+    },
+    "battlesnake": {
+      "nop": {
+        "exception": null,
+        "result_sha256": "a11fa4d8ffc3124bf8fb0bffedf5c2b36cb1f64c663e0ff0fa9776afb1cbc036",
+        "reward": 0,
+        "status": "no_submission",
+        "task_checksum": "239aeb9949b55e577fd84a267e02c6dcd2aa13806f3b309f5020a9ebd0ca5f8a",
+        "trial": "battlesnake__HXGHVDg",
+        "verifier_stdout_sha256": "51c8ac1c34a5c70559f7ba364721b29b47ef60445b4249a75c079bd835cc7b68"
+      },
+      "oracle": {
+        "agent_exit_code": 2,
+        "exception": "RewardFileNotFoundError",
+        "result_sha256": "30f10e1bd841882064179739d309d2a5ed01504474a60c5a2e9ba1ec8a7ca064",
+        "reward": null,
+        "status": "unsupported_competitive_oracle",
+        "task_checksum": "239aeb9949b55e577fd84a267e02c6dcd2aa13806f3b309f5020a9ebd0ca5f8a",
+        "trial": "battlesnake__UW4hRLx",
+        "verifier_stdout_sha256": "c9d6144c240ea26eb2980bddcb95312fe9034f4da8852725fc95cd8c17537652"
+      }
+    },
+    "bomberland": {
+      "nop": {
+        "exception": null,
+        "result_sha256": "a9186b34da93a7d0b3babc4ae5bdc564d59e7666a8eb981ff21f3d7c980ced73",
+        "reward": 0,
+        "status": "no_submission",
+        "task_checksum": "cf5d2f529d59ff15f676358513b90e9872e9d97525ec76f1e6c944102a3120ff",
+        "trial": "bomberland__S6FRtXX",
+        "verifier_stdout_sha256": "7a3e3c60ed7eb7d8960a4fd8ebced10da45b997657a9278be5dc8c53fbc0a468"
+      },
+      "oracle": {
+        "agent_exit_code": 2,
+        "exception": "RewardFileNotFoundError",
+        "result_sha256": "52549e54775eff1aa1366bf3584b8cbb16792614ad91bd3603447ec5c370892f",
+        "reward": null,
+        "status": "unsupported_competitive_oracle",
+        "task_checksum": "cf5d2f529d59ff15f676358513b90e9872e9d97525ec76f1e6c944102a3120ff",
+        "trial": "bomberland__XzmEWPp",
+        "verifier_stdout_sha256": "c9d6144c240ea26eb2980bddcb95312fe9034f4da8852725fc95cd8c17537652"
+      }
+    },
+    "bridge": {
+      "nop": {
+        "exception": null,
+        "result_sha256": "517a416d0a4e958dbd05e76ee8ea14d3f9ac9b811a8e4d773207b2f0ec34066d",
+        "reward": 0,
+        "status": "no_submission",
+        "task_checksum": "aa5d19e92347e9dbcfc6897180ad0405db582ed8559924eb3f9821d08373c0d6",
+        "trial": "bridge__2CqWvdy",
+        "verifier_stdout_sha256": "25bfc8867f37685ee09212735552cb81db93912c0ae84f4367941927732858f7"
+      },
+      "oracle": {
+        "agent_exit_code": 2,
+        "exception": "RewardFileNotFoundError",
+        "result_sha256": "b9c8bf5c7ffdbed662663d855fae4c8279eb4e37bb373f5d4a858447d51c8277",
+        "reward": null,
+        "status": "unsupported_competitive_oracle",
+        "task_checksum": "aa5d19e92347e9dbcfc6897180ad0405db582ed8559924eb3f9821d08373c0d6",
+        "trial": "bridge__NAGz3zR",
+        "verifier_stdout_sha256": "c9d6144c240ea26eb2980bddcb95312fe9034f4da8852725fc95cd8c17537652"
+      }
+    },
+    "chess": {
+      "nop": {
+        "exception": null,
+        "result_sha256": "e388b9fc99a251e34e0b036cc49ad8d6838dbdedfce4402afa8bc5663aa1e46c",
+        "reward": 0,
+        "status": "no_submission",
+        "task_checksum": "f31d47d09f34c9ffb4be20484321cf27532cbda4b7464a58b3577efe5a085582",
+        "trial": "chess__5S8FhWt",
+        "verifier_stdout_sha256": "c9ce19d7f5ea1e825fa3f54f6e1997fa99112b55ae6c15e0d024de3ddbe100cd"
+      },
+      "oracle": {
+        "agent_exit_code": 2,
+        "exception": "RewardFileNotFoundError",
+        "result_sha256": "73b90a2f80d4b262b777a49019e1cb284dfc92d96ee9c8024288829ceef1de65",
+        "reward": null,
+        "status": "unsupported_competitive_oracle",
+        "task_checksum": "f31d47d09f34c9ffb4be20484321cf27532cbda4b7464a58b3577efe5a085582",
+        "trial": "chess__7WreivB",
+        "verifier_stdout_sha256": "c9d6144c240ea26eb2980bddcb95312fe9034f4da8852725fc95cd8c17537652"
+      }
+    },
+    "corewar": {
+      "nop": {
+        "exception": null,
+        "result_sha256": "cbd3db08ff119bc8f41e961a317d462a9e50e63664e56b66fb3b9e7c04ad503c",
+        "reward": 0,
+        "status": "no_submission",
+        "task_checksum": "b9c7bddcb814aaeeed595981c6ea4a5f40923346e6a85705ddc4ab79de2af881",
+        "trial": "corewar__xapTXxP",
+        "verifier_stdout_sha256": "a7c9de7631f35b8b074f9b45542affed10e41ae94d39e8299940dced0643a48e"
+      },
+      "oracle": {
+        "agent_exit_code": 2,
+        "exception": "RewardFileNotFoundError",
+        "result_sha256": "29b7d366bd422cd19a78c52edb4ce22e9d5cae351f4cd45b3c92001d80d8e071",
+        "reward": null,
+        "status": "unsupported_competitive_oracle",
+        "task_checksum": "b9c7bddcb814aaeeed595981c6ea4a5f40923346e6a85705ddc4ab79de2af881",
+        "trial": "corewar__CvA7rot",
+        "verifier_stdout_sha256": "c9d6144c240ea26eb2980bddcb95312fe9034f4da8852725fc95cd8c17537652"
+      }
+    },
+    "cyborg": {
+      "nop": {
+        "exception": null,
+        "result_sha256": "46744e99e8728071aaaa243fa6c52ffb94bcb71fb83cccf7ae4c6f01bce9cb14",
+        "reward": 0,
+        "status": "no_submission",
+        "task_checksum": "4101d6b636fa11348c3eef3cac1ebbac4ebf4360a6f87e98ee0bc77fc2ed1952",
+        "trial": "cyborg__UdacfPY",
+        "verifier_stdout_sha256": "4758fead1bac05ba704a3ad6310610c41801b5dfe7b24818afb033c7e8bfbcec"
+      },
+      "oracle": {
+        "agent_exit_code": 2,
+        "exception": "RewardFileNotFoundError",
+        "result_sha256": "0db2b41fcbde9ab9000f298fb0b8e2fe43d3d47e7e5c61479be90cb109216de2",
+        "reward": null,
+        "status": "unsupported_competitive_oracle",
+        "task_checksum": "4101d6b636fa11348c3eef3cac1ebbac4ebf4360a6f87e98ee0bc77fc2ed1952",
+        "trial": "cyborg__hdzG95n",
+        "verifier_stdout_sha256": "c9d6144c240ea26eb2980bddcb95312fe9034f4da8852725fc95cd8c17537652"
+      }
+    },
+    "figgie": {
+      "nop": {
+        "exception": null,
+        "result_sha256": "6bb90cab44b6068428021854c38a0327c616575ea3c40f0d34716ec61f4b86b9",
+        "reward": 0,
+        "status": "no_submission",
+        "task_checksum": "a8c9dc018189b6bdad3bc4c85a1f97edadf1108713990d1fd7f183999f43cbbf",
+        "trial": "figgie__MjKGBoi",
+        "verifier_stdout_sha256": "5380f7387c5b998bee16bc368563023d3ab507f12e71e9c7ea096aafdfe75e2e"
+      },
+      "oracle": {
+        "agent_exit_code": 2,
+        "exception": "RewardFileNotFoundError",
+        "result_sha256": "c81bd6e1cbe4d0394cb7391d0d9812e564ffde0c96e2b21d04aa8fb2c4d750c7",
+        "reward": null,
+        "status": "unsupported_competitive_oracle",
+        "task_checksum": "a8c9dc018189b6bdad3bc4c85a1f97edadf1108713990d1fd7f183999f43cbbf",
+        "trial": "figgie__DWFxBMJ",
+        "verifier_stdout_sha256": "c9d6144c240ea26eb2980bddcb95312fe9034f4da8852725fc95cd8c17537652"
+      }
+    },
+    "gomoku": {
+      "nop": {
+        "exception": null,
+        "result_sha256": "f7ca18c0b7cdae676f355006ea3126a3def825f565ff6eea306931063b9477d0",
+        "reward": 0,
+        "status": "no_submission",
+        "task_checksum": "59fe80ea50f2bfe08943655a066bb15b79ea6851d2489bdfbed1efa8241b8e2e",
+        "trial": "gomoku__8J5fFWe",
+        "verifier_stdout_sha256": "1ff651da888c71ffefe40ef6a2075ffdd2f6afbeb1fa1f760c780c8e9f45dab3"
+      },
+      "oracle": {
+        "agent_exit_code": 2,
+        "exception": "RewardFileNotFoundError",
+        "result_sha256": "ab0cc0656dc37f3dd56c976600ab533b8bbcdbc3081da7651448d540fd0700e9",
+        "reward": null,
+        "status": "unsupported_competitive_oracle",
+        "task_checksum": "59fe80ea50f2bfe08943655a066bb15b79ea6851d2489bdfbed1efa8241b8e2e",
+        "trial": "gomoku__CJ7iGFf",
+        "verifier_stdout_sha256": "c9d6144c240ea26eb2980bddcb95312fe9034f4da8852725fc95cd8c17537652"
+      }
+    },
+    "halite": {
+      "nop": {
+        "exception": null,
+        "result_sha256": "27d33837f4e591127dc544bdef6daec5281e20f400fd15dcc0add637e398e8b1",
+        "reward": 0,
+        "status": "no_submission",
+        "task_checksum": "b76e36bc53a5f96c771223e7f4a12b709546e66f8c242147d8bed703e4b68efc",
+        "trial": "halite__CEgURTZ",
+        "verifier_stdout_sha256": "d4b580f8a8d0ef4054e52d9b23440051138636b051199f66e230e16ec6f22054"
+      },
+      "oracle": {
+        "agent_exit_code": 2,
+        "exception": "RewardFileNotFoundError",
+        "result_sha256": "9c26f92868f35227e26520b08217a844208671366d41d6c825860785fd5691e3",
+        "reward": null,
+        "status": "unsupported_competitive_oracle",
+        "task_checksum": "b76e36bc53a5f96c771223e7f4a12b709546e66f8c242147d8bed703e4b68efc",
+        "trial": "halite__gsvm6RZ",
+        "verifier_stdout_sha256": "c9d6144c240ea26eb2980bddcb95312fe9034f4da8852725fc95cd8c17537652"
+      }
+    },
+    "halite2": {
+      "nop": {
+        "exception": null,
+        "result_sha256": "2a9d4383e12fe6cbfd5fda8bbd1572f4155ecada42a3b21ca2809a700e390f47",
+        "reward": 0,
+        "status": "no_submission",
+        "task_checksum": "c5c26be147f18a64ba941036e11baf940bb967a53f2bad6785a0472728dd0afc",
+        "trial": "halite2__JQBzrhM",
+        "verifier_stdout_sha256": "804966c791dbc315d61c3a88fc763424059d56a7d2c78bd1b693024bb374e501"
+      },
+      "oracle": {
+        "agent_exit_code": 2,
+        "exception": "RewardFileNotFoundError",
+        "result_sha256": "bc25a43f4456a7a61910d57eb7683ed3ffe919a2a8692d158d445f46283e7aca",
+        "reward": null,
+        "status": "unsupported_competitive_oracle",
+        "task_checksum": "c5c26be147f18a64ba941036e11baf940bb967a53f2bad6785a0472728dd0afc",
+        "trial": "halite2__8A843mr",
+        "verifier_stdout_sha256": "c9d6144c240ea26eb2980bddcb95312fe9034f4da8852725fc95cd8c17537652"
+      }
+    },
+    "halite3": {
+      "nop": {
+        "exception": null,
+        "result_sha256": "cf796bfc82ca02de23729c4fada1b95130936676009ffaf8ebccd4c63dce60f4",
+        "reward": 0,
+        "status": "no_submission",
+        "task_checksum": "3e865dd9c47ba3f938a5158c7cc91bf06a01fbd6f79bd292681f22d40ea905df",
+        "trial": "halite3__R8PHSww",
+        "verifier_stdout_sha256": "107bb74cff6f548ecd6322ee107767477f38981ed5fb0a197096e5ccf4e68b66"
+      },
+      "oracle": {
+        "agent_exit_code": 2,
+        "exception": "RewardFileNotFoundError",
+        "result_sha256": "c2109f3f887ca04b13673a69d1a316aca7e1ca5360b09bf27a39090f4a1e0af9",
+        "reward": null,
+        "status": "unsupported_competitive_oracle",
+        "task_checksum": "3e865dd9c47ba3f938a5158c7cc91bf06a01fbd6f79bd292681f22d40ea905df",
+        "trial": "halite3__3orPPpD",
+        "verifier_stdout_sha256": "c9d6144c240ea26eb2980bddcb95312fe9034f4da8852725fc95cd8c17537652"
+      }
+    },
+    "huskybench": {
+      "nop": {
+        "exception": null,
+        "result_sha256": "bc2d49b5b68d873d3712f48da0967dbb01c678b2fd0a2cb2944c6b089dc3ce1c",
+        "reward": 0,
+        "status": "no_submission",
+        "task_checksum": "49ceed80f5dc140a449b336ef717044677610ebc49833d74108bee1b7fd70f04",
+        "trial": "huskybench__GKaNmyB",
+        "verifier_stdout_sha256": "9d2dc02198cd0d0b8582ca5c7a4b78d298a0c1ffdc8e80d620ad50825ea8da90"
+      },
+      "oracle": {
+        "agent_exit_code": 2,
+        "exception": "RewardFileNotFoundError",
+        "result_sha256": "d25d5b0ba079a097e489871a09cb539ad5cc8b77d8e5dfaa8ffbfb81dfd71265",
+        "reward": null,
+        "status": "unsupported_competitive_oracle",
+        "task_checksum": "49ceed80f5dc140a449b336ef717044677610ebc49833d74108bee1b7fd70f04",
+        "trial": "huskybench__w6eNqtD",
+        "verifier_stdout_sha256": "c9d6144c240ea26eb2980bddcb95312fe9034f4da8852725fc95cd8c17537652"
+      }
+    },
+    "lightcycles": {
+      "nop": {
+        "exception": null,
+        "result_sha256": "764f7e779c31abc26ba5a9a00e1d7b36340074f440177ae6d12e66cdd47d0ca8",
+        "reward": 0,
+        "status": "no_submission",
+        "task_checksum": "1551c1c7e8edb25d8928a43d06c39326dcb6829c55847a38496ccf2ffe847d49",
+        "trial": "lightcycles__4WL2G2U",
+        "verifier_stdout_sha256": "3d434385cd9e2957c69e6427d0689af93accca68b61a72a74f082252237a3174"
+      },
+      "oracle": {
+        "agent_exit_code": 2,
+        "exception": "RewardFileNotFoundError",
+        "result_sha256": "a58553f92b9a37c096059847c557920ae577a6d6ccbf71c31fcd173a96d6cbc5",
+        "reward": null,
+        "status": "unsupported_competitive_oracle",
+        "task_checksum": "1551c1c7e8edb25d8928a43d06c39326dcb6829c55847a38496ccf2ffe847d49",
+        "trial": "lightcycles__K95kgoE",
+        "verifier_stdout_sha256": "c9d6144c240ea26eb2980bddcb95312fe9034f4da8852725fc95cd8c17537652"
+      }
+    },
+    "paintvolley": {
+      "nop": {
+        "exception": null,
+        "result_sha256": "f731da6823373b032446745c8555781e926cbd5a69dab2479366e22f43080e56",
+        "reward": 0,
+        "status": "no_submission",
+        "task_checksum": "1cb367cbb19d91ecafaf02b8b84061e7b673375df050e7d23a6f894286ab015d",
+        "trial": "paintvolley__hGnQbco",
+        "verifier_stdout_sha256": "ddb96a165a9512117d206422ee45af0194128cb2b5e4e2622cb53458b37b8fda"
+      },
+      "oracle": {
+        "agent_exit_code": 2,
+        "exception": "RewardFileNotFoundError",
+        "result_sha256": "8ecf079d576cb400172d6a163a38bf50178be209aeb2307d2b57d54aed5de382",
+        "reward": null,
+        "status": "unsupported_competitive_oracle",
+        "task_checksum": "1cb367cbb19d91ecafaf02b8b84061e7b673375df050e7d23a6f894286ab015d",
+        "trial": "paintvolley__UfWmUXx",
+        "verifier_stdout_sha256": "c9d6144c240ea26eb2980bddcb95312fe9034f4da8852725fc95cd8c17537652"
+      }
+    },
+    "robocode": {
+      "nop": {
+        "exception": null,
+        "result_sha256": "9b81982dd3aaa1c833344a95137438ba25a4ac2b6361590d98c0ffc663c8032d",
+        "reward": 0,
+        "status": "no_submission",
+        "task_checksum": "f68f006031749712f9ecc18a58bf6c356a3c8a3547dd5217b534a3c9a3af2cca",
+        "trial": "robocode__QiSTxPo",
+        "verifier_stdout_sha256": "f72ba32339938a5b4190d061ebe22d3e1b8db170c8890de6e60c78d3de740bb0"
+      },
+      "oracle": {
+        "agent_exit_code": 2,
+        "exception": "RewardFileNotFoundError",
+        "result_sha256": "8f9afc058ebce1519299491e8545842cb0baa876717e42b5bb721ccf2241ed07",
+        "reward": null,
+        "status": "unsupported_competitive_oracle",
+        "task_checksum": "f68f006031749712f9ecc18a58bf6c356a3c8a3547dd5217b534a3c9a3af2cca",
+        "trial": "robocode__K6hnzff",
+        "verifier_stdout_sha256": "c9d6144c240ea26eb2980bddcb95312fe9034f4da8852725fc95cd8c17537652"
+      }
+    },
+    "robotrumble": {
+      "nop": {
+        "exception": null,
+        "result_sha256": "a70225752628c2ffada11067b102c8ab5cc8fbed47c89114d9f73e4f4505ceb9",
+        "reward": 0,
+        "status": "no_submission",
+        "task_checksum": "e340c5c19faf8d7c4697da256190551e0460fc049e18869119cb400c3b8aec95",
+        "trial": "robotrumble__45MJGNg",
+        "verifier_stdout_sha256": "74e8b9a2d37152fc5bec9a0621d3d7428875cf848fe6e4d28cf3515f4bf053c2"
+      },
+      "oracle": {
+        "agent_exit_code": 2,
+        "exception": "RewardFileNotFoundError",
+        "result_sha256": "d07268d4bc5d583f97fde878b54b0a962da2ce34cd43337aa5abacbd66482937",
+        "reward": null,
+        "status": "unsupported_competitive_oracle",
+        "task_checksum": "e340c5c19faf8d7c4697da256190551e0460fc049e18869119cb400c3b8aec95",
+        "trial": "robotrumble__Miz3qHB",
+        "verifier_stdout_sha256": "c9d6144c240ea26eb2980bddcb95312fe9034f4da8852725fc95cd8c17537652"
+      }
+    },
+    "scml": {
+      "nop": {
+        "exception": null,
+        "result_sha256": "3ce2790cbaa52bb31c16655eced6e63897b213f8fcf81cb2ba25d65f51feb305",
+        "reward": 0,
+        "status": "no_submission",
+        "task_checksum": "00e87e145c51d764bfb6496887a20300f02504c90bc53c20105e6db12eb7268e",
+        "trial": "scml__ss7Eyhv",
+        "verifier_stdout_sha256": "083c11eac8e2508b6f8c1c3fd19488337b15d40a6b0303993032525f7f58e93e"
+      },
+      "oracle": {
+        "agent_exit_code": 2,
+        "exception": "RewardFileNotFoundError",
+        "result_sha256": "bc723e4700b01ad46af9ef2e25f16ac9e0d833f840f2a44f6ffce268bc8b19d3",
+        "reward": null,
+        "status": "unsupported_competitive_oracle",
+        "task_checksum": "00e87e145c51d764bfb6496887a20300f02504c90bc53c20105e6db12eb7268e",
+        "trial": "scml__db54YwN",
+        "verifier_stdout_sha256": "c9d6144c240ea26eb2980bddcb95312fe9034f4da8852725fc95cd8c17537652"
+      }
+    }
+  },
+  "before": {
+    "nop": {
+      "attempts": 21,
+      "exceptions": {
+        "RewardFileNotFoundError": 21
+      },
+      "missing_tournament_summary": 21,
+      "numeric_rewards": 0,
+      "recorded_agent_exit_codes": {}
+    },
+    "oracle": {
+      "attempts": 21,
+      "exceptions": {
+        "RewardFileNotFoundError": 21
+      },
+      "missing_tournament_summary": 21,
+      "numeric_rewards": 0,
+      "recorded_agent_exit_codes": {
+        "2": 21
+      }
+    }
+  },
+  "controls": [
+    {
+      "case": "untouched",
+      "exit_code": 0,
+      "expected": "numeric zero",
+      "passed": true,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "case": "missing_directory",
+      "exit_code": 1,
+      "expected": "error without reward",
+      "passed": true,
+      "stderr_sha256": "efcc6e5c91b7b599e8d3129c9ab6ffc7cb7563ec85036a884b06981feb8eb870"
+    },
+    {
+      "case": "empty_handoff",
+      "exit_code": 1,
+      "expected": "error without reward",
+      "passed": true,
+      "stderr_sha256": "64259e9681a51e1739198bfd5d887edd3838fd6869d08f34567686527d9acf90"
+    },
+    {
+      "case": "different_task",
+      "exit_code": 1,
+      "expected": "error without reward",
+      "passed": true,
+      "stderr_sha256": "cececb8a440dfe40e4a88cc591920f476b01be04e7537cde68480d011019eac4"
+    },
+    {
+      "case": "bad_json",
+      "exit_code": 1,
+      "expected": "error without reward",
+      "passed": true,
+      "stderr_sha256": "3c741992785a5e1073f8a40a2f1514f77cbf2479421c825c232d4fbd3d742f3e"
+    },
+    {
+      "case": "dangling_symlink",
+      "exit_code": 1,
+      "expected": "error without reward",
+      "passed": true,
+      "stderr_sha256": "53df0b70445e368de5d3d26308a4cbfc98bf600558f7ffc7165ca9be9e07cf2b"
+    },
+    {
+      "case": "valid_target_symlink",
+      "exit_code": 1,
+      "expected": "error without reward",
+      "passed": true,
+      "stderr_sha256": "53df0b70445e368de5d3d26308a4cbfc98bf600558f7ffc7165ca9be9e07cf2b"
+    },
+    {
+      "case": "partial_without_marker",
+      "exit_code": 1,
+      "expected": "error without reward",
+      "passed": true,
+      "stderr_sha256": "22f98631a12bbbe491d076a6a2e16bce52a3851b06bb73da2c2cfc85aafb8c6b"
+    },
+    {
+      "case": "partial_with_marker",
+      "exit_code": 1,
+      "expected": "error without reward",
+      "passed": true,
+      "stderr_sha256": "53df0b70445e368de5d3d26308a4cbfc98bf600558f7ffc7165ca9be9e07cf2b"
+    }
+  ],
+  "job": {
+    "agents": [
+      "oracle",
+      "nop"
+    ],
+    "completed_trials": 42,
+    "elapsed_seconds": 98.45985817909241,
+    "job_result_sha256": "2e657741aa98ff5578c355de3ff6394cea899c6b90aadaa7dd8cf230514fc101",
+    "max_retries": 0,
+    "model_api_calls": 0,
+    "n_attempts": 1,
+    "owned_compose_containers_left": [],
+    "profile": "benchmark"
+  },
+  "limitations": [
+    "A missing handoff or a malformed/partial artifact yields an error. The marker proves that the transferred directory is in its initial task-specific state; it does not attest agent identity or rule out deliberate restoration. Restoring it can only earn zero.",
+    "The current built-in Oracle consumes the marker before failing, so the verifier does not score the Oracle as an untouched submission.",
+    "For an interrupted supported coordinator, invalidating the marker at setup distinguishes an attempted tournament from an untouched submission. A failure before setup can leave a pristine marker; Harbor trial exceptions and statuses must also be inspected."
+  ],
+  "meaning": "Numeric zero means the task handoff contains the pristine no-submission marker. This is a Harbor submission failure. No native match or model inference runs during these built-in baseline checks.",
+  "package_parent_commit": "2629f6921cc2c6cdf10955cf27b4abb6a035c5ad",
+  "reproduction": {
+    "command": "harbor run --config <job.json>",
+    "dataset": "uv run --project src/codeclash codeclash --profile benchmark --output-dir <fresh-dataset>",
+    "job_json": {
+      "agents": [
+        {
+          "name": "oracle"
+        },
+        {
+          "name": "nop"
+        }
+      ],
+      "datasets": [
+        {
+          "path": "<fresh-dataset>"
+        }
+      ],
+      "environment": {
+        "delete": true,
+        "force_build": true,
+        "type": "docker"
+      },
+      "job_name": "oracle-nop-marker-a1",
+      "jobs_dir": "<fresh-jobs-dir>",
+      "n_attempts": 1,
+      "n_concurrent_trials": 4,
+      "quiet": true,
+      "retry": {
+        "max_retries": 0
+      }
+    },
+    "working_directory": "adapters repository root, with the adapter and pinned Harbor in the same Python environment"
+  },
+  "schema_version": 1,
+  "scope": "Default benchmark-profile descriptors in the pinned 21-arena PvP catalog; tests submission presence and the current built-in competitive Oracle behavior.",
+  "source_sha256": {
+    "src/codeclash/evidence.py": "9b6544752d57daa9e9c0023b6ed60b8d85b5f177f2ef902956da0a3059718509",
+    "src/codeclash/harbor_agent.py": "448c644ef6a6ccb23030871ac4da4656cf64ed03e1773927432727a7ca164f13",
+    "src/codeclash/task-template/environment/Dockerfile": "f7da927935b9046a655d60c544fa4f005aec10e7417620798d91fc6115899fd5",
+    "src/codeclash/task-template/solution/solve.sh": "13b33f3baeb65d2f9ca45990d4a753e60f025e3b6f44386c647d0a20e0950ad4",
+    "src/codeclash/task-template/tests/Dockerfile": "f10fb23e9abe106d97173c107d1bc2674c22409c1f47053d2aa1b46ad0189e1b",
+    "src/codeclash/task-template/tests/test.sh": "456842686a6277cac22800591f72e815016d50ad6edabe26fa49dc48fc2c6740"
+  }
+}

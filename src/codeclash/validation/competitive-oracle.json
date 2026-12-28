@@ -1,0 +1,5760 @@
+{
+  "scope": "Local Harbor built-in Oracle and NOP on generated benchmark descriptors. Fixed native starter opponents, measured games, no external inference.",
+  "source_sha256": {
+    "src/codeclash/__init__.py": "75ad4f4c2943325f88064ad2beae890b59674be2bf0404b30afc5584dc4de4bb",
+    "src/codeclash/adapter.py": "033e922298f025d88bd03afe5f419a034fdac58ab17d0776e8c24c8a6ebc2084",
+    "src/codeclash/catalog.json": "0598abe7b36dc974e082cbc3f249eea95600da0a8e802ce486958bf712375372",
+    "src/codeclash/catalog.py": "98232f3a98b91f5929fb85688f552ecdb75232241e8f23cdf433ae73f1a1184a",
+    "src/codeclash/configuration.py": "0d711830d7b32ef79153f0c0d533f0fbf41ee799fef6668d0df6da72b7d18d0c",
+    "src/codeclash/contract.py": "ad6d2376d3e6832bb9362b1c4472413fdaabda465d8695514617df80c606b8ff",
+    "src/codeclash/evidence.py": "9b6544752d57daa9e9c0023b6ed60b8d85b5f177f2ef902956da0a3059718509",
+    "src/codeclash/harbor_agent.py": "448c644ef6a6ccb23030871ac4da4656cf64ed03e1773927432727a7ca164f13",
+    "src/codeclash/main.py": "6c7ad35931154af93647a35b699810cb3768b0cdee766f4f4b96630e4d8dd029",
+    "src/codeclash/oracle_verifier.py": "823a1f981b434236135d0b992b4609def799af7b4f325debd2a7090d101ccd50",
+    "src/codeclash/references/ants/files/main.py": "b19aa8b127b3b1a3081f50e3de1b55a21e1512812947235bd1ce98e23f0df194",
+    "src/codeclash/references/battlecode23/files/src/mysubmission/RobotPlayer.java": "73059df0a8ec813ce8383fdf6f14345b546e4f9ad9835e5635b14a5b259cc4a6",
+    "src/codeclash/references/battlecode24/files/src/mysubmission/RobotPlayer.java": "235703cb2634687ce07a7374bc8af8b2dfc3793931ce1ea2a9f7df73fa22f0d0",
+    "src/codeclash/references/battlecode25/files/src/mysubmission/bot.py": "677b66cf93591436c234894ceb26b3a2d81a62f3d22227d387a5db118b0a7a21",
+    "src/codeclash/references/battlesnake/files/main.py": "991f802589ca151529b59ed9155d39d675f744ca1453dbb186f1d539f5b25bdf",
+    "src/codeclash/references/bomberland/files/bomberland_agent.py": "ee418c86eecca0dfad99b511d84196b53288edc251f516c7a88af89a1810f1fb",
+    "src/codeclash/references/bridge/files/bridge_agent.py": "bf34fb4faf456d1f97a9366852b015048cce75bd0d85399287a066854f785574",
+    "src/codeclash/references/chess/files/src/eval.cpp": "7468108604cc3ce95bb3c0ec7f93a7b7a144b92ddd35c36a1f3b2d48c3795faa",
+    "src/codeclash/references/chess/files/src/timeman.cpp": "d01212e9da530a748c9f37aca762609c6610fcdadcc768b14ae5fddfcc8f7dc9",
+    "src/codeclash/references/corewar/files/warrior.red": "0d7d72aebf7883c3cd828dbd6b573ac838dad5310c4078c215739c0fe2b2b4e9",
+    "src/codeclash/references/cyborg/files/cyborg_agent.py": "513e240e3841783b1383706bab9a41760623a7a68606508c48821ed6274c3e4b",
+    "src/codeclash/references/figgie/files/main.py": "5d70e0c12b3bc432251b72ea0efc7ae6f4bfae5db1adaab9649543b9364313f8",
+    "src/codeclash/references/gomoku/files/main.py": "929dc001a3c7fb2f2345919c99b39785cca0b0f35d32d05bb6cbfd244fd2be13",
+    "src/codeclash/references/halite/files/submission/main.c": "f5ded63ea9e6aa79f2c2462c9650651db71c1222af844a20af6214db205c9d1d",
+    "src/codeclash/references/halite2/files/submission/main.ml": "84d8b44072ba0fe2f66d682edc599622c9098ad306b2ccbb3d97496395ea7c14",
+    "src/codeclash/references/halite3/files/submission/src/main.rs": "fec65819c0354cb66a3d49cb551f0cf6ffe8a284662fb15557f50847367c09d5",
+    "src/codeclash/references/huskybench/files/client/player.py": "679a75d2e8b3b1e26a465f159bd6687bd5aacaa79a0d1ef8bb9a0a3f0df65361",
+    "src/codeclash/references/lightcycles/files/main.py": "8ec127a1cba6bc3c43bf255a24ca48b54cc9668f9a6bafa2fe4c8a52832fac88",
+    "src/codeclash/references/paintvolley/files/main.py": "e9c8d5b500168abd0eb8eab86f5831a911c1f0d9d3acb33c30fae5297272e7c7",
+    "src/codeclash/references/robocode/files/robots/custom/MyTank.java": "55ed77f3ee4b8642bf309063d8a5a1358623b9699d07e2db5d9b80c9267df383",
+    "src/codeclash/references/robotrumble/files/robot.js": "fa236436fa9df956775a4a49bea65a440129db8e3b4b115094e30de88c0c4a12",
+    "src/codeclash/references/scml/files/scml_agent.py": "b41ade688885b9ee9a7256ad3216a0fd84a225068024eb81118a17e605c450b3",
+    "src/codeclash/runtime/native_runner.py": "191419a2dd1df3be5f5e0ee5527e78c3549dde83cd6cd9f3668299806aef9a1c",
+    "src/codeclash/runtime/reference_runner.py": "57ad1b9624a777421938cd74748dec1a54ef8e7ef443c9cc4d775e407d109228",
+    "src/codeclash/runtime/replay.py": "f573f5e09d1d8a9da0440cd99d0158132d7d1ab1e74f9350d8e75503a78cec05",
+    "src/codeclash/runtime/submissions.py": "98fa2ccd392b89307de9a0880c325b7d810a3394459ad4ad81dacc733524db09",
+    "src/codeclash/task-template/environment/Dockerfile": "f7da927935b9046a655d60c544fa4f005aec10e7417620798d91fc6115899fd5",
+    "src/codeclash/task-template/environment/docker-compose.yaml": "7a872def171a15a2b5aaec622962c6a0c3db8f31c62f8405e3be3d09a5aab297",
+    "src/codeclash/task-template/instruction.md": "3f6b8327a3a135c730b1ec1b81c75ce96b27337701dbe7abe2bcd2af908678e3",
+    "src/codeclash/task-template/solution/solve.sh": "0b931e83d9f7dd52f4d30aa44694b56e7df2575a0bd7cfddb1b0f5e3287f2f96",
+    "src/codeclash/task-template/task.toml": "d96c24f7069f2dfc9a8ef91f68fe8d80b56ceed8088ee1073a431486ea5e5f16",
+    "src/codeclash/task-template/tests/Dockerfile": "f10fb23e9abe106d97173c107d1bc2674c22409c1f47053d2aa1b46ad0189e1b",
+    "src/codeclash/task-template/tests/docker-compose.yaml": "7a872def171a15a2b5aaec622962c6a0c3db8f31c62f8405e3be3d09a5aab297",
+    "src/codeclash/task-template/tests/test.sh": "456842686a6277cac22800591f72e815016d50ad6edabe26fa49dc48fc2c6740"
+  },
+  "upstream_codeclash": "f0694c64ecf6abfca2bc867bad2de9333fef5be8",
+  "model_api_calls": 0,
+  "parity": false,
+  "outcome_counts": {
+    "oracle": {
+      "1": 21
+    },
+    "nop": {
+      "0": 21
+    }
+  },
+  "latest_per_arena": [
+    {
+      "agent": "nop",
+      "arena": "ants",
+      "job": "final-cohort",
+      "reward": 0,
+      "exception": null
+    },
+    {
+      "agent": "nop",
+      "arena": "battlecode23",
+      "job": "final-cohort",
+      "reward": 0,
+      "exception": null
+    },
+    {
+      "agent": "nop",
+      "arena": "battlecode24",
+      "job": "final-cohort",
+      "reward": 0,
+      "exception": null
+    },
+    {
+      "agent": "nop",
+      "arena": "battlecode25",
+      "job": "final-cohort",
+      "reward": 0,
+      "exception": null
+    },
+    {
+      "agent": "nop",
+      "arena": "battlesnake",
+      "job": "final-cohort",
+      "reward": 0,
+      "exception": null
+    },
+    {
+      "agent": "nop",
+      "arena": "bomberland",
+      "job": "final-cohort",
+      "reward": 0,
+      "exception": null
+    },
+    {
+      "agent": "nop",
+      "arena": "bridge",
+      "job": "final-cohort",
+      "reward": 0,
+      "exception": null
+    },
+    {
+      "agent": "nop",
+      "arena": "chess",
+      "job": "final-cohort",
+      "reward": 0,
+      "exception": null
+    },
+    {
+      "agent": "nop",
+      "arena": "corewar",
+      "job": "final-cohort",
+      "reward": 0,
+      "exception": null
+    },
+    {
+      "agent": "nop",
+      "arena": "cyborg",
+      "job": "cyborg-perimeter",
+      "reward": 0,
+      "exception": null
+    },
+    {
+      "agent": "nop",
+      "arena": "figgie",
+      "job": "final-cohort",
+      "reward": 0,
+      "exception": null
+    },
+    {
+      "agent": "nop",
+      "arena": "gomoku",
+      "job": "final-cohort",
+      "reward": 0,
+      "exception": null
+    },
+    {
+      "agent": "nop",
+      "arena": "halite",
+      "job": "final-cohort",
+      "reward": 0,
+      "exception": null
+    },
+    {
+      "agent": "nop",
+      "arena": "halite2",
+      "job": "final-cohort",
+      "reward": 0,
+      "exception": null
+    },
+    {
+      "agent": "nop",
+      "arena": "halite3",
+      "job": "final-cohort",
+      "reward": 0,
+      "exception": null
+    },
+    {
+      "agent": "nop",
+      "arena": "huskybench",
+      "job": "final-cohort",
+      "reward": 0,
+      "exception": null
+    },
+    {
+      "agent": "nop",
+      "arena": "lightcycles",
+      "job": "final-cohort",
+      "reward": 0,
+      "exception": null
+    },
+    {
+      "agent": "nop",
+      "arena": "paintvolley",
+      "job": "final-cohort",
+      "reward": 0,
+      "exception": null
+    },
+    {
+      "agent": "nop",
+      "arena": "robocode",
+      "job": "final-cohort",
+      "reward": 0,
+      "exception": null
+    },
+    {
+      "agent": "nop",
+      "arena": "robotrumble",
+      "job": "final-cohort",
+      "reward": 0,
+      "exception": null
+    },
+    {
+      "agent": "nop",
+      "arena": "scml",
+      "job": "final-cohort",
+      "reward": 0,
+      "exception": null
+    },
+    {
+      "agent": "oracle",
+      "arena": "ants",
+      "job": "final-cohort",
+      "reward": 1,
+      "exception": null
+    },
+    {
+      "agent": "oracle",
+      "arena": "battlecode23",
+      "job": "final-cohort",
+      "reward": 1,
+      "exception": null
+    },
+    {
+      "agent": "oracle",
+      "arena": "battlecode24",
+      "job": "final-cohort",
+      "reward": 1,
+      "exception": null
+    },
+    {
+      "agent": "oracle",
+      "arena": "battlecode25",
+      "job": "final-cohort",
+      "reward": 1,
+      "exception": null
+    },
+    {
+      "agent": "oracle",
+      "arena": "battlesnake",
+      "job": "final-cohort",
+      "reward": 1,
+      "exception": null
+    },
+    {
+      "agent": "oracle",
+      "arena": "bomberland",
+      "job": "final-cohort",
+      "reward": 1,
+      "exception": null
+    },
+    {
+      "agent": "oracle",
+      "arena": "bridge",
+      "job": "final-cohort",
+      "reward": 1,
+      "exception": null
+    },
+    {
+      "agent": "oracle",
+      "arena": "chess",
+      "job": "final-cohort",
+      "reward": 1,
+      "exception": null
+    },
+    {
+      "agent": "oracle",
+      "arena": "corewar",
+      "job": "final-cohort",
+      "reward": 1,
+      "exception": null
+    },
+    {
+      "agent": "oracle",
+      "arena": "cyborg",
+      "job": "cyborg-perimeter",
+      "reward": 1,
+      "exception": null
+    },
+    {
+      "agent": "oracle",
+      "arena": "figgie",
+      "job": "final-cohort",
+      "reward": 1,
+      "exception": null
+    },
+    {
+      "agent": "oracle",
+      "arena": "gomoku",
+      "job": "final-cohort",
+      "reward": 1,
+      "exception": null
+    },
+    {
+      "agent": "oracle",
+      "arena": "halite",
+      "job": "final-cohort",
+      "reward": 1,
+      "exception": null
+    },
+    {
+      "agent": "oracle",
+      "arena": "halite2",
+      "job": "final-cohort",
+      "reward": 1,
+      "exception": null
+    },
+    {
+      "agent": "oracle",
+      "arena": "halite3",
+      "job": "final-cohort",
+      "reward": 1,
+      "exception": null
+    },
+    {
+      "agent": "oracle",
+      "arena": "huskybench",
+      "job": "final-cohort",
+      "reward": 1,
+      "exception": null
+    },
+    {
+      "agent": "oracle",
+      "arena": "lightcycles",
+      "job": "final-cohort",
+      "reward": 1,
+      "exception": null
+    },
+    {
+      "agent": "oracle",
+      "arena": "paintvolley",
+      "job": "final-cohort",
+      "reward": 1,
+      "exception": null
+    },
+    {
+      "agent": "oracle",
+      "arena": "robocode",
+      "job": "final-cohort",
+      "reward": 1,
+      "exception": null
+    },
+    {
+      "agent": "oracle",
+      "arena": "robotrumble",
+      "job": "final-cohort",
+      "reward": 1,
+      "exception": null
+    },
+    {
+      "agent": "oracle",
+      "arena": "scml",
+      "job": "final-cohort",
+      "reward": 1,
+      "exception": null
+    }
+  ],
+  "attempts": [
+    {
+      "job": "builtins-1",
+      "harbor_job_result_sha256": "81a865696affc0535bcd14404a5742a8514dcd60ea14cd9292f1c9abafa66094",
+      "results": [
+        {
+          "arena": "ants",
+          "agent": "oracle",
+          "trial_id": "95568b9d-1baf-4c27-912c-6444b0e324f3",
+          "result_sha256": "7d527e59460c0bec5105ae6d71644f0d961b420944c4e53b6d87af012f7208e7",
+          "reward": 0,
+          "exception": null,
+          "verifier_sha256": "8b6f9950b4363a770aea47879bbae73b72891e120e016896a822070c9abb6afe",
+          "designated": [
+            "p1"
+          ],
+          "round_wins": {
+            "p2": 3
+          },
+          "ordered_round_results": [
+            {
+              "native_scores": {
+                "p1": 3,
+                "p2": 3
+              },
+              "native_winner": "Tie",
+              "ordered_players": [
+                "p1",
+                "p2"
+              ],
+              "round": 0,
+              "winner": "Tie"
+            },
+            {
+              "native_scores": {
+                "p1": 2,
+                "p2": 4
+              },
+              "native_winner": "p2",
+              "ordered_players": [
+                "p1",
+                "p2"
+              ],
+              "round": 1,
+              "winner": "p2"
+            },
+            {
+              "native_scores": {
+                "p1": 0,
+                "p2": 6
+              },
+              "native_winner": "p2",
+              "ordered_players": [
+                "p2",
+                "p1"
+              ],
+              "round": 2,
+              "winner": "p2"
+            },
+            {
+              "native_scores": {
+                "p1": 2,
+                "p2": 4
+              },
+              "native_winner": "p2",
+              "ordered_players": [
+                "p1",
+                "p2"
+              ],
+              "round": 3,
+              "winner": "p2"
+            }
+          ],
+          "games_per_round_setting": 6,
+          "source_bundle_sha256": "0beec2e34e111228692fc3aab80f19f7e4b06ff3713dfbf01aef7d5adee776af",
+          "native_image_id": "sha256:083dcf2db42ef27d5506afd29079fbb5004c0ae44c345a5e9b90ea9694a02125",
+          "containers_removed": 3,
+          "native_report_sha256": "0b4edcf30380ce304ff26055431ba03d5e5c2cde216c4c9adaf5d3651340522e"
+        },
+        {
+          "arena": "ants",
+          "agent": "nop",
+          "trial_id": "21977b9f-2010-4c3c-9592-cf7f80b5a221",
+          "result_sha256": "0772de49e9a38c4441bc2fba62f8bb38a05cde77f4bcb20dff35f06bf3d82e3c",
+          "reward": 0,
+          "exception": null,
+          "verifier_sha256": "56c8c1d50e784e38c29ab0c285111fb879ab8a0b897451a3314a6bf015785e73"
+        },
+        {
+          "arena": "battlecode23",
+          "agent": "nop",
+          "trial_id": "35c9f29f-1b74-4b5c-9024-2421bf7e03be",
+          "result_sha256": "292ea250a292e85e647564517eeab7643ce1dc50dfa76ef88bd9c4e3822229a8",
+          "reward": 0,
+          "exception": null,
+          "verifier_sha256": "12e55523698f4d78a593717095e1bcdefe791b26ca175bd82f0105ad2b407ea0"
+        },
+        {
+          "arena": "battlecode23",
+          "agent": "oracle",
+          "trial_id": "bea2f94c-0f14-46aa-8894-b81ef452d32b",
+          "result_sha256": "723dcb41b6d6da38a2e1dc39dfb5d3585d1ef9780398e70f503827615710bd24",
+          "reward": 1,
+          "exception": null,
+          "verifier_sha256": "42449e7959f38cf517a9328640b5e5887b1dbd946e7c6ae7e110b681ea0be4d0",
+          "designated": [
+            "p1"
+          ],
+          "round_wins": {
+            "p1": 3
+          },
+          "ordered_round_results": [
+            {
+              "native_scores": {
+                "p1": 1,
+                "p2": 0.0
+              },
+              "native_winner": "p1",
+              "ordered_players": [
+                "p1",
+                "p2"
+              ],
+              "round": 0,
+              "winner": "p1"
+            },
+            {
+              "native_scores": {
+                "p1": 1,
+                "p2": 0.0
+              },
+              "native_winner": "p1",
+              "ordered_players": [
+                "p1",
+                "p2"
+              ],
+              "round": 1,
+              "winner": "p1"
+            },
+            {
+              "native_scores": {
+                "p1": 1,
+                "p2": 0.0
+              },
+              "native_winner": "p1",
+              "ordered_players": [
+                "p2",
+                "p1"
+              ],
+              "round": 2,
+              "winner": "p1"
+            },
+            {
+              "native_scores": {
+                "p1": 1,
+                "p2": 0.0
+              },
+              "native_winner": "p1",
+              "ordered_players": [
+                "p1",
+                "p2"
+              ],
+              "round": 3,
+              "winner": "p1"
+            }
+          ],
+          "games_per_round_setting": 1,
+          "source_bundle_sha256": "14ab781d3cb29a20e6aed0880af5cce7f37d26f05501d22fcdc33cfdcc42e143",
+          "native_image_id": "sha256:5453b5eb6c674073e73e2954080da796e6224eb5d876a09ad158dac83dcd1b72",
+          "containers_removed": 3,
+          "native_report_sha256": "1870bbc4728bdecef418bf9881bd7eac2409af50021856c3820f4b384b3af1f5"
+        },
+        {
+          "arena": "battlecode24",
+          "agent": "nop",
+          "trial_id": "3ad83503-8ea1-4781-934a-0f62f744cb71",
+          "result_sha256": "99d3b8cefa64341b794efb539086fa5d024d71399597a1a232580835ac2f3933",
+          "reward": 0,
+          "exception": null,
+          "verifier_sha256": "988999a49adfd9ed6d4f54afc80e9ec0235837a5f8bfb7b1d7b3ca53365fab69"
+        },
+        {
+          "arena": "battlecode24",
+          "agent": "oracle",
+          "trial_id": "b4747747-d822-45b9-9c4b-7f6065cd4cd4",
+          "result_sha256": "e9282db444ea642c1b9334eda8f2af55093117f7d022a9608eb041d3c4039abc",
+          "reward": null,
+          "exception": "VerifierTimeoutError",
+          "error_message": "Verifier execution timed out after 300.0 seconds"
+        },
+        {
+          "arena": "battlecode25",
+          "agent": "nop",
+          "trial_id": "5cab385e-eb9f-4bd0-8c66-e3c6382b77f3",
+          "result_sha256": "0055e1dd61c82074a94e77311eb499316c2cac01a8fcd8d0309a060e0ebf2517",
+          "reward": 0,
+          "exception": null,
+          "verifier_sha256": "a0d4a2902b77733322cf3402281262a3b8bda03078de9bf8a213bbcb180b1574"
+        },
+        {
+          "arena": "battlecode25",
+          "agent": "oracle",
+          "trial_id": "81c0ee54-0781-4761-8c67-5d4174d42f7b",
+          "result_sha256": "e5d2e70fce29058c1638b7e6e904be475ace37e04e1e8371932b8a312f3f32e0",
+          "reward": 1,
+          "exception": null,
+          "verifier_sha256": "3241fb575fccf16e968964559ed01c1a5f2ac1879e6344cfb33950d7608f20b8",
+          "designated": [
+            "p1"
+          ],
+          "round_wins": {
+            "p1": 3
+          },
+          "ordered_round_results": [
+            {
+              "native_scores": {
+                "p1": 10,
+                "p2": 0.0
+              },
+              "native_winner": "p1",
+              "ordered_players": [
+                "p1",
+                "p2"
+              ],
+              "round": 0,
+              "winner": "p1"
+            },
+            {
+              "native_scores": {
+                "p1": 10,
+                "p2": 0.0
+              },
+              "native_winner": "p1",
+              "ordered_players": [
+                "p1",
+                "p2"
+              ],
+              "round": 1,
+              "winner": "p1"
+            },
+            {
+              "native_scores": {
+                "p1": 10,
+                "p2": 0.0
+              },
+              "native_winner": "p1",
+              "ordered_players": [
+                "p2",
+                "p1"
+              ],
+              "round": 2,
+              "winner": "p1"
+            },
+            {
+              "native_scores": {
+                "p1": 10,
+                "p2": 0.0
+              },
+              "native_winner": "p1",
+              "ordered_players": [
+                "p1",
+                "p2"
+              ],
+              "round": 3,
+              "winner": "p1"
+            }
+          ],
+          "games_per_round_setting": 10,
+          "source_bundle_sha256": "30b9c1d7c20c752519031471de4e16dee5b8390a3a0b2e474994a12cfca52358",
+          "native_image_id": "sha256:62203dbe5db66e990beb78ce59dac10d710be1989665a66c51682a224744452d",
+          "containers_removed": 3,
+          "native_report_sha256": "758d727d0410c436d7e2569ae8919e588ba7ba812ae9dde32822d327abb50459"
+        },
+        {
+          "arena": "battlesnake",
+          "agent": "nop",
+          "trial_id": "03b06679-1f84-470a-a3da-d66d6a31b428",
+          "result_sha256": "be2f3a161bf1951364d57f8ce679c8f4d86b8732aa7bb7682b00ba518757a8c2",
+          "reward": 0,
+          "exception": null,
+          "verifier_sha256": "799e7fb34087a6a884cc5dab197c0865d8f59f8c3ac245e3cf94be6a8b5d9538"
+        },
+        {
+          "arena": "battlesnake",
+          "agent": "oracle",
+          "trial_id": "52b008d7-7f00-4eb5-a948-1fa7c93209c4",
+          "result_sha256": "f0179c5e45705d80c54841ef80751124957ff153452761d283b11a371f2605d9",
+          "reward": 1,
+          "exception": null,
+          "verifier_sha256": "5b8461e2540a38f1754013e586f7ad90466baca8e67e27ea21a15a9d598f3b99",
+          "designated": [
+            "claude-sonnet-4-5-20250929"
+          ],
+          "round_wins": {
+            "claude-sonnet-4-5-20250929": 3
+          },
+          "ordered_round_results": [
+            {
+              "native_scores": {
+                "claude-sonnet-4-5-20250929": 7,
+                "o3": 3
+              },
+              "native_winner": "claude-sonnet-4-5-20250929",
+              "ordered_players": [
+                "claude-sonnet-4-5-20250929",
+                "o3"
+              ],
+              "round": 0,
+              "winner": "claude-sonnet-4-5-20250929"
+            },
+            {
+              "native_scores": {
+                "claude-sonnet-4-5-20250929": 10,
+                "o3": 0.0
+              },
+              "native_winner": "claude-sonnet-4-5-20250929",
+              "ordered_players": [
+                "claude-sonnet-4-5-20250929",
+                "o3"
+              ],
+              "round": 1,
+              "winner": "claude-sonnet-4-5-20250929"
+            },
+            {
+              "native_scores": {
+                "claude-sonnet-4-5-20250929": 10,
+                "o3": 0.0
+              },
+              "native_winner": "claude-sonnet-4-5-20250929",
+              "ordered_players": [
+                "o3",
+                "claude-sonnet-4-5-20250929"
+              ],
+              "round": 2,
+              "winner": "claude-sonnet-4-5-20250929"
+            },
+            {
+              "native_scores": {
+                "claude-sonnet-4-5-20250929": 10,
+                "o3": 0.0
+              },
+              "native_winner": "claude-sonnet-4-5-20250929",
+              "ordered_players": [
+                "claude-sonnet-4-5-20250929",
+                "o3"
+              ],
+              "round": 3,
+              "winner": "claude-sonnet-4-5-20250929"
+            }
+          ],
+          "games_per_round_setting": 10,
+          "source_bundle_sha256": "59eb0765d0f5ef41f55755d02387b805b003973ac98ec98da5b0c36ba5c5df05",
+          "native_image_id": "sha256:e863d9e3da4d5dc0ac114002c31bdb67bccb22aba2375e7bc4afe582dda66cd5",
+          "containers_removed": 3,
+          "native_report_sha256": "669d61b655a3cf4c92357c737e6172bf3ebd1c3b69be5861dacc2c207c146822"
+        },
+        {
+          "arena": "bomberland",
+          "agent": "nop",
+          "trial_id": "117da4bf-db45-4f2e-8f69-48e74ec4b429",
+          "result_sha256": "61f7175b55dd11ec6eb2b01f8501e62c6afea5bc158fcf18be0a2c2d08d1c592",
+          "reward": 0,
+          "exception": null,
+          "verifier_sha256": "3d54c05a2f541ee4e9c048ca6273f818c8ece0ba93612bdc67d32a1853e9f25e"
+        },
+        {
+          "arena": "bomberland",
+          "agent": "oracle",
+          "trial_id": "07582f35-b3d0-4eaa-b323-9ee3a62ecda9",
+          "result_sha256": "148469e95d8e21778f4b135cd898a0f16e3a0add2a73661ba241763b372ad19f",
+          "reward": 1,
+          "exception": null,
+          "verifier_sha256": "a7f43977f66cba27d0f1fb461916d22362a27ffd401edf0c95589c7c61f31f86",
+          "designated": [
+            "alpha"
+          ],
+          "round_wins": {
+            "alpha": 3
+          },
+          "ordered_round_results": [
+            {
+              "native_scores": {
+                "alpha": 330.0,
+                "beta": 330.0
+              },
+              "native_winner": "Tie",
+              "ordered_players": [
+                "alpha",
+                "beta"
+              ],
+              "round": 0,
+              "winner": "Tie"
+            },
+            {
+              "native_scores": {
+                "alpha": 1030.0,
+                "beta": 300.0
+              },
+              "native_winner": "alpha",
+              "ordered_players": [
+                "alpha",
+                "beta"
+              ],
+              "round": 1,
+              "winner": "alpha"
+            },
+            {
+              "native_scores": {
+                "alpha": 970.0,
+                "beta": 330.0
+              },
+              "native_winner": "alpha",
+              "ordered_players": [
+                "beta",
+                "alpha"
+              ],
+              "round": 2,
+              "winner": "alpha"
+            },
+            {
+              "native_scores": {
+                "alpha": 1030.0,
+                "beta": 300.0
+              },
+              "native_winner": "alpha",
+              "ordered_players": [
+                "alpha",
+                "beta"
+              ],
+              "round": 3,
+              "winner": "alpha"
+            }
+          ],
+          "games_per_round_setting": 2,
+          "source_bundle_sha256": "47ce582418e44f39717b7c3372f6943aec1a2918b95a01b00c2b205800316ea4",
+          "native_image_id": "sha256:9d0cb2728a492c88c894ccdead993e18afff76b68dae1bca2a09ef700bfbc6f5",
+          "containers_removed": 3,
+          "native_report_sha256": "896dd0eda0a8bb4ce6480d27530a4aa3359efbadece362f72a2a24d0b19e467d"
+        },
+        {
+          "arena": "bridge",
+          "agent": "oracle",
+          "trial_id": "c17eb73f-8912-4d07-ad04-6ab8cbd1d307",
+          "result_sha256": "7b0710c808bb50c1491dd27ae3cf574cd2b6931bc0578085b3c25ef11faba52e",
+          "reward": 1,
+          "exception": null,
+          "verifier_sha256": "533d650f76a6c562597431e50425c12f57eb34bb704c591c15b3cef64623cffa",
+          "designated": [
+            "north",
+            "south"
+          ],
+          "round_wins": {
+            "north/south": 3
+          },
+          "ordered_round_results": [
+            {
+              "native_scores": {
+                "east": 0.45,
+                "north": 0.55,
+                "south": 0.55,
+                "west": 0.45
+              },
+              "native_winner": "north/south",
+              "ordered_players": [
+                "north",
+                "east",
+                "south",
+                "west"
+              ],
+              "round": 0,
+              "winner": "north/south"
+            },
+            {
+              "native_scores": {
+                "east": 0.1166,
+                "north": 0.8834,
+                "south": 0.8834,
+                "west": 0.1166
+              },
+              "native_winner": "north/south",
+              "ordered_players": [
+                "north",
+                "east",
+                "south",
+                "west"
+              ],
+              "round": 1,
+              "winner": "north/south"
+            },
+            {
+              "native_scores": {
+                "east": 0.18,
+                "north": 0.82,
+                "south": 0.82,
+                "west": 0.18
+              },
+              "native_winner": "south/north",
+              "ordered_players": [
+                "east",
+                "south",
+                "west",
+                "north"
+              ],
+              "round": 2,
+              "winner": "south/north"
+            },
+            {
+              "native_scores": {
+                "east": 0.1166,
+                "north": 0.8834,
+                "south": 0.8834,
+                "west": 0.1166
+              },
+              "native_winner": "south/north",
+              "ordered_players": [
+                "south",
+                "west",
+                "north",
+                "east"
+              ],
+              "round": 3,
+              "winner": "south/north"
+            }
+          ],
+          "games_per_round_setting": 10,
+          "source_bundle_sha256": "1e6dd4ca1582d61ba0e2ca899ae215e2096b5b485cbcde72dffa1cde4c52514d",
+          "native_image_id": "sha256:c9a49178d1fde788df2a3b6c874c6bb11b52eb77ebbff261259ff9d138408ba4",
+          "containers_removed": 5,
+          "native_report_sha256": "52ce7e9d0663abc9270813343eea6c25ae61c43ad170f4a5f7b7cc24c6f008ad"
+        },
+        {
+          "arena": "bridge",
+          "agent": "nop",
+          "trial_id": "ceef4f8a-eee6-4c79-b04d-fcd1c67171d4",
+          "result_sha256": "193240f52c193f78d85c9b1adee0cb1fd22927be72d1b54fd7a99dffdfc95e54",
+          "reward": 0,
+          "exception": null,
+          "verifier_sha256": "93d407c3b13bdc5ef56c704c36af2dd05ea8032710bd7a873a35137134abe4ec"
+        },
+        {
+          "arena": "chess",
+          "agent": "oracle",
+          "trial_id": "0df40f01-03b2-41e5-acf9-f15888f2c873",
+          "result_sha256": "6856ced27f3aa2b3b4350f82592cdc63c9dc804d4d452e4ba0e49bdded5b0c7a",
+          "reward": null,
+          "exception": "RuntimeError",
+          "error_message": "Native reference execution failed (1); inspect reference.log"
+        },
+        {
+          "arena": "chess",
+          "agent": "nop",
+          "trial_id": "c5cabc4f-0693-452e-8af9-14e08d3a56a9",
+          "result_sha256": "d4fb9988792a5aaf6cc152b4f54c650d9c3a83f96a84c21b169572549081ebee",
+          "reward": 0,
+          "exception": null,
+          "verifier_sha256": "871e2dad9fab572315ea652b92fee79e25c6e9070be09c0ea89f5a93f466bb92"
+        },
+        {
+          "arena": "corewar",
+          "agent": "oracle",
+          "trial_id": "5f4b21d4-5823-481e-bf47-a706511ae737",
+          "result_sha256": "d089b40708f6b416bffaf33b183430e551742135a988c4bddbacfea35a57b7d4",
+          "reward": 1,
+          "exception": null,
+          "verifier_sha256": "0c6e66d714281d81221f7bac602346c290620c589780bb5329d50768abfd8b63",
+          "designated": [
+            "claude-sonnet-4-5-20250929"
+          ],
+          "round_wins": {
+            "claude-sonnet-4-5-20250929": 3
+          },
+          "ordered_round_results": [
+            {
+              "native_scores": {
+                "claude-sonnet-4-5-20250929": 9,
+                "o3": 9
+              },
+              "native_winner": "Tie",
+              "ordered_players": [
+                "claude-sonnet-4-5-20250929",
+                "o3"
+              ],
+              "round": 0,
+              "winner": "Tie"
+            },
+            {
+              "native_scores": {
+                "claude-sonnet-4-5-20250929": 17,
+                "o3": 3
+              },
+              "native_winner": "claude-sonnet-4-5-20250929",
+              "ordered_players": [
+                "claude-sonnet-4-5-20250929",
+                "o3"
+              ],
+              "round": 1,
+              "winner": "claude-sonnet-4-5-20250929"
+            },
+            {
+              "native_scores": {
+                "claude-sonnet-4-5-20250929": 16,
+                "o3": 4
+              },
+              "native_winner": "claude-sonnet-4-5-20250929",
+              "ordered_players": [
+                "o3",
+                "claude-sonnet-4-5-20250929"
+              ],
+              "round": 2,
+              "winner": "claude-sonnet-4-5-20250929"
+            },
+            {
+              "native_scores": {
+                "claude-sonnet-4-5-20250929": 18,
+                "o3": 1
+              },
+              "native_winner": "claude-sonnet-4-5-20250929",
+              "ordered_players": [
+                "claude-sonnet-4-5-20250929",
+                "o3"
+              ],
+              "round": 3,
+              "winner": "claude-sonnet-4-5-20250929"
+            }
+          ],
+          "games_per_round_setting": 10,
+          "source_bundle_sha256": "d86aca325a9165081acec47aa7d728e9a62b8df9c326548bd066dfa4051bf030",
+          "native_image_id": "sha256:3dd25ef024fe8145ab57db6f324752cb89a7d780e21fe30e8c5799be7a650fdf",
+          "containers_removed": 3,
+          "native_report_sha256": "f37f23e60da8548ce988cf20a5505f20a8d85ef3f58150f8f9a84d98f262cf2b"
+        },
+        {
+          "arena": "corewar",
+          "agent": "nop",
+          "trial_id": "968004ad-8101-4b43-8e15-835d00baab39",
+          "result_sha256": "6798687823406b7e6390cad669c8d91cd02f029a109aad2ba59d3ad01156837d",
+          "reward": 0,
+          "exception": null,
+          "verifier_sha256": "07080b9b63ac0db439a553481895a755cf6657827e38cde0c8ca3a69c1b77f42"
+        },
+        {
+          "arena": "cyborg",
+          "agent": "nop",
+          "trial_id": "e2e30be7-adb6-4b41-8160-754ed299638f",
+          "result_sha256": "ed4439ed8d34634f3fe99b6218a4014eb305eecb5dc7dfb4d6cb5f0d95a640c8",
+          "reward": 0,
+          "exception": null,
+          "verifier_sha256": "b9b30df3722ee82afa02a56fae4d5613e62529076de19d5bc163cd5656e4e56b"
+        },
+        {
+          "arena": "cyborg",
+          "agent": "oracle",
+          "trial_id": "5ab7febb-749b-4381-80c2-7c10677165d3",
+          "result_sha256": "53dbb358ac9b3ae525a23a66d2fb66bc675e5c6a2b55f4ee873de93c2d1447ff",
+          "reward": 0,
+          "exception": null,
+          "verifier_sha256": "e4afdeaaa0ca9ab39d092c637ed71efaad8183c173211ac09eeb8aa7f60d81cb",
+          "designated": [
+            "alpha"
+          ],
+          "round_wins": {
+            "beta": 3
+          },
+          "ordered_round_results": [
+            {
+              "native_scores": {
+                "alpha": -15.5,
+                "beta": -25.0
+              },
+              "native_winner": "alpha",
+              "ordered_players": [
+                "alpha",
+                "beta"
+              ],
+              "round": 0,
+              "winner": "alpha"
+            },
+            {
+              "native_scores": {
+                "alpha": -24.5,
+                "beta": -24.0
+              },
+              "native_winner": "beta",
+              "ordered_players": [
+                "alpha",
+                "beta"
+              ],
+              "round": 1,
+              "winner": "beta"
+            },
+            {
+              "native_scores": {
+                "alpha": -27.5,
+                "beta": -26.5
+              },
+              "native_winner": "beta",
+              "ordered_players": [
+                "beta",
+                "alpha"
+              ],
+              "round": 2,
+              "winner": "beta"
+            },
+            {
+              "native_scores": {
+                "alpha": -34.5,
+                "beta": -19.0
+              },
+              "native_winner": "beta",
+              "ordered_players": [
+                "alpha",
+                "beta"
+              ],
+              "round": 3,
+              "winner": "beta"
+            }
+          ],
+          "games_per_round_setting": 2,
+          "source_bundle_sha256": "fa7b645b89d85b27f37b0df6f22b8e59f26db5639de0a78d3fb4171da6d153d7",
+          "native_image_id": "sha256:115a657686f8cb7efe3dc7d2aa47f6c6cadf40420e086a361d2e9f9d29556435",
+          "containers_removed": 3,
+          "native_report_sha256": "acff7dfb2cfcd43b10dcd41292d5cf22d76d9b4e68dd99c26aee1fee69f17a3b"
+        },
+        {
+          "arena": "figgie",
+          "agent": "nop",
+          "trial_id": "cdd7d590-7e30-4ebd-8b99-51e108040d85",
+          "result_sha256": "21901941e15dc98a7eb149f1f3856430c2966256e4225897324e3418c4ac8c2a",
+          "reward": 0,
+          "exception": null,
+          "verifier_sha256": "0c8612b362fd3295143c1c7aa63a0d1da94727e10198eb336b6e0205601e2cb6"
+        },
+        {
+          "arena": "figgie",
+          "agent": "oracle",
+          "trial_id": "efe2038c-19f9-4d27-9e32-9153120e0359",
+          "result_sha256": "3798ac2a3a413d9aa4e41795dbc20493c7a5a0c09a87be287d7f0618efbbc148",
+          "reward": 1,
+          "exception": null,
+          "verifier_sha256": "b52707ebe3c68e50612b509ce6fd18318609052461600f755ea68c2387681ea4",
+          "designated": [
+            "p1"
+          ],
+          "round_wins": {
+            "p1": 3
+          },
+          "ordered_round_results": [
+            {
+              "native_scores": {
+                "p1": 3,
+                "p2": 0,
+                "p3": 4,
+                "p4": 3
+              },
+              "native_winner": "p3",
+              "ordered_players": [
+                "p1",
+                "p2",
+                "p3",
+                "p4"
+              ],
+              "round": 0,
+              "winner": "p3"
+            },
+            {
+              "native_scores": {
+                "p1": 10,
+                "p2": 0,
+                "p3": 0,
+                "p4": 0
+              },
+              "native_winner": "p1",
+              "ordered_players": [
+                "p1",
+                "p2",
+                "p3",
+                "p4"
+              ],
+              "round": 1,
+              "winner": "p1"
+            },
+            {
+              "native_scores": {
+                "p1": 10,
+                "p2": 0,
+                "p3": 0,
+                "p4": 0
+              },
+              "native_winner": "p1",
+              "ordered_players": [
+                "p2",
+                "p3",
+                "p4",
+                "p1"
+              ],
+              "round": 2,
+              "winner": "p1"
+            },
+            {
+              "native_scores": {
+                "p1": 10,
+                "p2": 0,
+                "p3": 0,
+                "p4": 0
+              },
+              "native_winner": "p1",
+              "ordered_players": [
+                "p3",
+                "p4",
+                "p1",
+                "p2"
+              ],
+              "round": 3,
+              "winner": "p1"
+            }
+          ],
+          "games_per_round_setting": 10,
+          "source_bundle_sha256": "9bf120c37e0c8a5d60adb279539ce871e0895999d45a7db9360019047204df42",
+          "native_image_id": "sha256:3525c7d8654a4d4e103894419f61463e2b28fe5b9a30c0278a579a33fbe8c371",
+          "containers_removed": 5,
+          "native_report_sha256": "ed7a7865fe7ee85a6fb20b5f1617a886f4fb94e1651baa3d109ef1657d72fc76"
+        },
+        {
+          "arena": "gomoku",
+          "agent": "oracle",
+          "trial_id": "ed068fab-f6bc-4bbe-944d-a442be673649",
+          "result_sha256": "97ad4a5b267abdec554e0a4af3adaee61881bc1ef9f3ca4f3d26693f576df6e0",
+          "reward": 1,
+          "exception": null,
+          "verifier_sha256": "3303161288240de08ba724a1e1e1aebb5e4251a1a3099b06e505b131226bef98",
+          "designated": [
+            "p1"
+          ],
+          "round_wins": {
+            "p1": 3
+          },
+          "ordered_round_results": [
+            {
+              "native_scores": {
+                "p1": 7,
+                "p2": 3
+              },
+              "native_winner": "p1",
+              "ordered_players": [
+                "p1",
+                "p2"
+              ],
+              "round": 0,
+              "winner": "p1"
+            },
+            {
+              "native_scores": {
+                "p1": 10,
+                "p2": 0
+              },
+              "native_winner": "p1",
+              "ordered_players": [
+                "p1",
+                "p2"
+              ],
+              "round": 1,
+              "winner": "p1"
+            },
+            {
+              "native_scores": {
+                "p1": 10,
+                "p2": 0
+              },
+              "native_winner": "p1",
+              "ordered_players": [
+                "p2",
+                "p1"
+              ],
+              "round": 2,
+              "winner": "p1"
+            },
+            {
+              "native_scores": {
+                "p1": 10,
+                "p2": 0
+              },
+              "native_winner": "p1",
+              "ordered_players": [
+                "p1",
+                "p2"
+              ],
+              "round": 3,
+              "winner": "p1"
+            }
+          ],
+          "games_per_round_setting": 10,
+          "source_bundle_sha256": "a1a735b61c0dfc757abb0bf6383102f3fabf1d45deb0317f76928a4e0a2a9471",
+          "native_image_id": "sha256:459839b258ccb4d4dc8b706ef8c97ff7c1946612a7119976d39a894f0dcc5e6e",
+          "containers_removed": 3,
+          "native_report_sha256": "a8c27f47ace1f74340f73ca61cd446bb14305a69eb546e4f866f01c3b043e110"
+        },
+        {
+          "arena": "gomoku",
+          "agent": "nop",
+          "trial_id": "1f4d2545-34f3-4901-a222-218bbc94d512",
+          "result_sha256": "16f86ac8dfbffddac7c23933ec9994da89e4b77c95eea6c90286303eef861a33",
+          "reward": 0,
+          "exception": null,
+          "verifier_sha256": "b0f54134006359ff9671a2ea4fa064295038b4227396e29275f913d5d594cbc2"
+        },
+        {
+          "arena": "halite2",
+          "agent": "oracle",
+          "trial_id": "c2aaa207-441b-4420-8723-8df920ecfac9",
+          "result_sha256": "caa3544c2b7b17b1dc56f5b34e478a882f398f34a6ca2ac8daac1a69a7d3e896",
+          "reward": 0,
+          "exception": null,
+          "verifier_sha256": "779544dce904ab56ff4b2e4f76cc172c2a9972222859762f52883d18b6bde910",
+          "designated": [
+            "p1"
+          ],
+          "round_wins": {
+            "p1": 1,
+            "p2": 2
+          },
+          "ordered_round_results": [
+            {
+              "native_scores": {
+                "p1": 5,
+                "p2": 5
+              },
+              "native_winner": "Tie",
+              "ordered_players": [
+                "p1",
+                "p2"
+              ],
+              "round": 0,
+              "winner": "Tie"
+            },
+            {
+              "native_scores": {
+                "p1": 4,
+                "p2": 6
+              },
+              "native_winner": "p2",
+              "ordered_players": [
+                "p1",
+                "p2"
+              ],
+              "round": 1,
+              "winner": "p1"
+            },
+            {
+              "native_scores": {
+                "p1": 7,
+                "p2": 3
+              },
+              "native_winner": "p1",
+              "ordered_players": [
+                "p2",
+                "p1"
+              ],
+              "round": 2,
+              "winner": "p2"
+            },
+            {
+              "native_scores": {
+                "p1": 6,
+                "p2": 4
+              },
+              "native_winner": "p1",
+              "ordered_players": [
+                "p1",
+                "p2"
+              ],
+              "round": 3,
+              "winner": "p2"
+            }
+          ],
+          "games_per_round_setting": 10,
+          "source_bundle_sha256": "618ae28f7ff0063a45c9bb63d89e84308d1b862356ca5527aebaa0f2b994d029",
+          "native_image_id": "sha256:af15563db341124090a85b05a1a63e31711569b69977255d8762550b0ce77a24",
+          "containers_removed": 3,
+          "native_report_sha256": "26a1018b8041b25819fe99c6448e5f881d5d2b9dce3f032a494e9355dd1701fe"
+        },
+        {
+          "arena": "halite2",
+          "agent": "nop",
+          "trial_id": "71636680-3ae5-49a3-ab32-1594cdd5bc06",
+          "result_sha256": "20f85770e8a017154b29fecbc9a73862332c2731e8f8999e450ea0ffda9ad8e4",
+          "reward": 0,
+          "exception": null,
+          "verifier_sha256": "5d2f0ecb140a7ab1f373e1e9ea66fa318ce69da9dcc6159173b58a5884294f1c"
+        },
+        {
+          "arena": "halite3",
+          "agent": "nop",
+          "trial_id": "85f19b61-e594-47f2-8b33-ef1068f74539",
+          "result_sha256": "664210da1f28776a6334da9f94cd82d041de4bf57aac1b0ad8272430d962c27d",
+          "reward": 0,
+          "exception": null,
+          "verifier_sha256": "bfdb881b4ed87545c351137d7c6d1e8f68b7aa85bd894423d8506dd67b619311"
+        },
+        {
+          "arena": "halite3",
+          "agent": "oracle",
+          "trial_id": "b1882f85-432b-499b-939a-6d1933323221",
+          "result_sha256": "5edd3ab5f6aacac2afadd9a0b7ccd06adf6ea9baf65c2faf1d17591a043f770d",
+          "reward": 1,
+          "exception": null,
+          "verifier_sha256": "5a0a98dc41418a05e28bb620fba32a7a087681974ba154e92ce4473e2d8b813f",
+          "designated": [
+            "p1"
+          ],
+          "round_wins": {
+            "p1": 3
+          },
+          "ordered_round_results": [
+            {
+              "native_scores": {
+                "p1": 7,
+                "p2": 3
+              },
+              "native_winner": "p1",
+              "ordered_players": [
+                "p1",
+                "p2"
+              ],
+              "round": 0,
+              "winner": "p2"
+            },
+            {
+              "native_scores": {
+                "p1": 0.0,
+                "p2": 10
+              },
+              "native_winner": "p2",
+              "ordered_players": [
+                "p1",
+                "p2"
+              ],
+              "round": 1,
+              "winner": "p1"
+            },
+            {
+              "native_scores": {
+                "p1": 0.0,
+                "p2": 10
+              },
+              "native_winner": "p2",
+              "ordered_players": [
+                "p2",
+                "p1"
+              ],
+              "round": 2,
+              "winner": "p1"
+            },
+            {
+              "native_scores": {
+                "p1": 0.0,
+                "p2": 10
+              },
+              "native_winner": "p2",
+              "ordered_players": [
+                "p1",
+                "p2"
+              ],
+              "round": 3,
+              "winner": "p1"
+            }
+          ],
+          "games_per_round_setting": 10,
+          "source_bundle_sha256": "3d2123218bbe530887b004cfe589938ed69c0500bc98d6b7baf664e5916b02d3",
+          "native_image_id": "sha256:7ef7620a54c45f03843348314224a08ddf251579b65de491583a5806bdf546e5",
+          "containers_removed": 3,
+          "native_report_sha256": "afa4fca0b04da8d8277feb8ccb1008eba1e66beef7de3e61155b2dfd72e33208"
+        },
+        {
+          "arena": "halite",
+          "agent": "oracle",
+          "trial_id": "8725257d-178e-4a5d-88ee-fa259319a6c0",
+          "result_sha256": "d0de1792bb57957c617f201c4b1131e03f4ccd60fea43a470b55aef1b42baee4",
+          "reward": 1,
+          "exception": null,
+          "verifier_sha256": "60a317d9c9246e6b5e312bd60c6a6f454cff79011a84e396aa0fc47d2acfe7fb",
+          "designated": [
+            "claude-sonnet-4-5-20250929"
+          ],
+          "round_wins": {
+            "claude-sonnet-4-5-20250929": 3
+          },
+          "ordered_round_results": [
+            {
+              "native_scores": {
+                "claude-sonnet-4-5-20250929": 6,
+                "o3": 4
+              },
+              "native_winner": "claude-sonnet-4-5-20250929",
+              "ordered_players": [
+                "claude-sonnet-4-5-20250929",
+                "o3"
+              ],
+              "round": 0,
+              "winner": "claude-sonnet-4-5-20250929"
+            },
+            {
+              "native_scores": {
+                "claude-sonnet-4-5-20250929": 10,
+                "o3": 0.0
+              },
+              "native_winner": "claude-sonnet-4-5-20250929",
+              "ordered_players": [
+                "claude-sonnet-4-5-20250929",
+                "o3"
+              ],
+              "round": 1,
+              "winner": "claude-sonnet-4-5-20250929"
+            },
+            {
+              "native_scores": {
+                "claude-sonnet-4-5-20250929": 10,
+                "o3": 0.0
+              },
+              "native_winner": "claude-sonnet-4-5-20250929",
+              "ordered_players": [
+                "o3",
+                "claude-sonnet-4-5-20250929"
+              ],
+              "round": 2,
+              "winner": "claude-sonnet-4-5-20250929"
+            },
+            {
+              "native_scores": {
+                "claude-sonnet-4-5-20250929": 10,
+                "o3": 0.0
+              },
+              "native_winner": "claude-sonnet-4-5-20250929",
+              "ordered_players": [
+                "claude-sonnet-4-5-20250929",
+                "o3"
+              ],
+              "round": 3,
+              "winner": "claude-sonnet-4-5-20250929"
+            }
+          ],
+          "games_per_round_setting": 10,
+          "source_bundle_sha256": "372c2d9ffb95ade39ede4edb85dee9f71f689dc902aa9a4cf18e1110e9cb1328",
+          "native_image_id": "sha256:8dd41ee83daa4e17db17c917b49a40ab9a3a5236b00b72fdb62d5534c71aa0be",
+          "containers_removed": 3,
+          "native_report_sha256": "3cb03c42042302df1d065bdc2f2d514ee27db0c36c151fd4b0bbd3efbe071dca"
+        },
+        {
+          "arena": "halite",
+          "agent": "nop",
+          "trial_id": "1f1353e0-d8da-4a81-9d15-ece7ab90e7a2",
+          "result_sha256": "11291f6f5393df34e4487cf45a414e5daaca610c1469e3268a2b42796d36e4b4",
+          "reward": 0,
+          "exception": null,
+          "verifier_sha256": "c5cdfc18a2b0f1ada5e105efcd1a84504672b2042b4c5ead55f3cde13e1fc4ac"
+        },
+        {
+          "arena": "huskybench",
+          "agent": "oracle",
+          "trial_id": "d66af10c-c20a-48ea-ba84-059ddcbe83bb",
+          "result_sha256": "8cb5c8285f1c9e9898708debdb4f9acbc4b0c2e012f0a81811d8b6ef832a7e8b",
+          "reward": 1,
+          "exception": null,
+          "verifier_sha256": "ad94afa993d44da417da1a90efe53346e79fcccfea17d697d8308932e8816e74",
+          "designated": [
+            "claude-sonnet-4-5-20250929"
+          ],
+          "round_wins": {
+            "claude-sonnet-4-5-20250929": 3
+          },
+          "ordered_round_results": [
+            {
+              "native_scores": {
+                "claude-sonnet-4-5-20250929": 10735,
+                "o3": 9265
+              },
+              "native_winner": "claude-sonnet-4-5-20250929",
+              "ordered_players": [
+                "claude-sonnet-4-5-20250929",
+                "o3"
+              ],
+              "round": 0,
+              "winner": "claude-sonnet-4-5-20250929"
+            },
+            {
+              "native_scores": {
+                "claude-sonnet-4-5-20250929": 12360,
+                "o3": 7640
+              },
+              "native_winner": "claude-sonnet-4-5-20250929",
+              "ordered_players": [
+                "claude-sonnet-4-5-20250929",
+                "o3"
+              ],
+              "round": 1,
+              "winner": "claude-sonnet-4-5-20250929"
+            },
+            {
+              "native_scores": {
+                "claude-sonnet-4-5-20250929": 12470,
+                "o3": 7530
+              },
+              "native_winner": "claude-sonnet-4-5-20250929",
+              "ordered_players": [
+                "o3",
+                "claude-sonnet-4-5-20250929"
+              ],
+              "round": 2,
+              "winner": "claude-sonnet-4-5-20250929"
+            },
+            {
+              "native_scores": {
+                "claude-sonnet-4-5-20250929": 10500,
+                "o3": 9500
+              },
+              "native_winner": "claude-sonnet-4-5-20250929",
+              "ordered_players": [
+                "claude-sonnet-4-5-20250929",
+                "o3"
+              ],
+              "round": 3,
+              "winner": "claude-sonnet-4-5-20250929"
+            }
+          ],
+          "games_per_round_setting": 100,
+          "source_bundle_sha256": "b093c0fedb331e140dc34f8ec4db8380409ac42cc2bacf5c28185e9add385576",
+          "native_image_id": "sha256:a0ae6a4525dae90955fbd16956b117c8eda87a4ff029bf9c8675a7f6d05c6862",
+          "containers_removed": 3,
+          "native_report_sha256": "2b981ccaabdf26cd06d519eb6682ae1391690447e7a788fbfe5f1c4b15d7dca1"
+        },
+        {
+          "arena": "huskybench",
+          "agent": "nop",
+          "trial_id": "5da560df-abce-4a31-a630-0caf81bfc1f5",
+          "result_sha256": "892814c89f4ac7e4e3848e0d90be0e92ea9ac4e717bd17506aabd2618eb7aaf1",
+          "reward": 0,
+          "exception": null,
+          "verifier_sha256": "740f5fa291f5916f1b34c9ff784048721518dc53d87221e2f3ed478d8820c63f"
+        },
+        {
+          "arena": "lightcycles",
+          "agent": "oracle",
+          "trial_id": "1353162e-bd32-43c5-80c0-005a8027e635",
+          "result_sha256": "58fddaf5e3dfd070151b8bf0ce2fc733d6a33738ce5e8121b802b9003eec4344",
+          "reward": 1,
+          "exception": null,
+          "verifier_sha256": "50383495b4ddfba6ffa88bd725eb63a100813285e720321c904ec53ba7eb6526",
+          "designated": [
+            "p1"
+          ],
+          "round_wins": {
+            "p1": 3
+          },
+          "ordered_round_results": [
+            {
+              "native_scores": {
+                "Tie": 4,
+                "p1": 3,
+                "p2": 3
+              },
+              "native_winner": "Tie",
+              "ordered_players": [
+                "p1",
+                "p2"
+              ],
+              "round": 0,
+              "winner": "Tie"
+            },
+            {
+              "native_scores": {
+                "p1": 10,
+                "p2": 0
+              },
+              "native_winner": "p1",
+              "ordered_players": [
+                "p1",
+                "p2"
+              ],
+              "round": 1,
+              "winner": "p1"
+            },
+            {
+              "native_scores": {
+                "p1": 10,
+                "p2": 0
+              },
+              "native_winner": "p1",
+              "ordered_players": [
+                "p2",
+                "p1"
+              ],
+              "round": 2,
+              "winner": "p1"
+            },
+            {
+              "native_scores": {
+                "p1": 10,
+                "p2": 0
+              },
+              "native_winner": "p1",
+              "ordered_players": [
+                "p1",
+                "p2"
+              ],
+              "round": 3,
+              "winner": "p1"
+            }
+          ],
+          "games_per_round_setting": 10,
+          "source_bundle_sha256": "9adba66afba2c4a80f4f330e59108466847476862f4c8d47e96f27fa311ae954",
+          "native_image_id": "sha256:69c0c0a30b20ed37d9f7222723c090cae83a2797ff3de80b3fb6760328d2599f",
+          "containers_removed": 3,
+          "native_report_sha256": "5f7d2f83bc9234ea6e6b2724f48465d08a0d941245b23714d508bdf51e58d68d"
+        },
+        {
+          "arena": "lightcycles",
+          "agent": "nop",
+          "trial_id": "bddd519e-94b0-4ae2-8370-820a0db69425",
+          "result_sha256": "afd959adfa2a3a3a5a3ab88d76fc25a2547c4f5f1f2330e4cc41b24b0509f7f6",
+          "reward": 0,
+          "exception": null,
+          "verifier_sha256": "7fe726bc346460e147c16b2395d39f25e8bd18a453c54f70717ccee1b55eb7f2"
+        },
+        {
+          "arena": "paintvolley",
+          "agent": "oracle",
+          "trial_id": "0a4b2697-27b2-4a35-9b3e-74b344e01f06",
+          "result_sha256": "a2df907e79051e52cefce19cac01a8f6341ab34b4dffd20fb65d4a35f2166b03",
+          "reward": 0,
+          "exception": null,
+          "verifier_sha256": "0929833030dda5e43efa0a94f26107eb58a166cb6c5871a926887bd386b37635",
+          "designated": [
+            "p1"
+          ],
+          "round_wins": {
+            "p2": 3
+          },
+          "ordered_round_results": [
+            {
+              "native_scores": {
+                "p1": 5,
+                "p2": 5
+              },
+              "native_winner": "Tie",
+              "ordered_players": [
+                "p1",
+                "p2"
+              ],
+              "round": 0,
+              "winner": "Tie"
+            },
+            {
+              "native_scores": {
+                "p1": 0,
+                "p2": 10
+              },
+              "native_winner": "p2",
+              "ordered_players": [
+                "p1",
+                "p2"
+              ],
+              "round": 1,
+              "winner": "p2"
+            },
+            {
+              "native_scores": {
+                "p1": 1,
+                "p2": 9
+              },
+              "native_winner": "p2",
+              "ordered_players": [
+                "p2",
+                "p1"
+              ],
+              "round": 2,
+              "winner": "p2"
+            },
+            {
+              "native_scores": {
+                "p1": 0,
+                "p2": 10
+              },
+              "native_winner": "p2",
+              "ordered_players": [
+                "p1",
+                "p2"
+              ],
+              "round": 3,
+              "winner": "p2"
+            }
+          ],
+          "games_per_round_setting": 10,
+          "source_bundle_sha256": "1e8a91355630892dd035811202a09012c0da33521a99cfad49e8a7636a548194",
+          "native_image_id": "sha256:c2109cd7f6c0458579d573101574045ed42b9c2404aefa1d94079a5b49e8eb3f",
+          "containers_removed": 3,
+          "native_report_sha256": "9b780e5f5aac7613874e45c81c1a6fff1d4d2ffba47a65859a6a15c633e8ec6d"
+        },
+        {
+          "arena": "paintvolley",
+          "agent": "nop",
+          "trial_id": "e49ce58a-50a2-4b2c-ba29-da470dfe9312",
+          "result_sha256": "62b80f5980035071293996e6281f44b14d8ee3479ed7d2d8c99a16679a124851",
+          "reward": 0,
+          "exception": null,
+          "verifier_sha256": "7bb7a5c2e860717d4f3b733c833c96a0101e83eb7ac3cef7bb2135570cc2ad46"
+        },
+        {
+          "arena": "robocode",
+          "agent": "nop",
+          "trial_id": "7099c1bb-61ec-4265-9ee8-45fcc90c931e",
+          "result_sha256": "812ac70dd83a50198a598d854aecbeae9e6fc98e0df5a629cfc69e144148c87a",
+          "reward": 0,
+          "exception": null,
+          "verifier_sha256": "b6184e0f23b7934a69e1c8c5969936e75530b104caff6db369959778a8bbec03"
+        },
+        {
+          "arena": "robocode",
+          "agent": "oracle",
+          "trial_id": "c8e18bc8-22bf-4837-9159-6f29337a657b",
+          "result_sha256": "e0f0c8df96f2a20238013893cd880df69185b673d611e68c77a4cc8be3a7256a",
+          "reward": 1,
+          "exception": null,
+          "verifier_sha256": "e115be346f84868ee3f87e7e9470b5bc59f122d73837653d4f9a648c1fc6ac0f",
+          "designated": [
+            "claudesonnet4520250929"
+          ],
+          "round_wins": {
+            "claudesonnet4520250929": 3
+          },
+          "ordered_round_results": [
+            {
+              "native_scores": {
+                "claudesonnet4520250929": 912,
+                "o3": 730
+              },
+              "native_winner": "claudesonnet4520250929",
+              "ordered_players": [
+                "claudesonnet4520250929",
+                "o3"
+              ],
+              "round": 0,
+              "winner": "claudesonnet4520250929"
+            },
+            {
+              "native_scores": {
+                "claudesonnet4520250929": 1221,
+                "o3": 184
+              },
+              "native_winner": "claudesonnet4520250929",
+              "ordered_players": [
+                "claudesonnet4520250929",
+                "o3"
+              ],
+              "round": 1,
+              "winner": "claudesonnet4520250929"
+            },
+            {
+              "native_scores": {
+                "claudesonnet4520250929": 1543,
+                "o3": 69
+              },
+              "native_winner": "claudesonnet4520250929",
+              "ordered_players": [
+                "o3",
+                "claudesonnet4520250929"
+              ],
+              "round": 2,
+              "winner": "claudesonnet4520250929"
+            },
+            {
+              "native_scores": {
+                "claudesonnet4520250929": 1524,
+                "o3": 69
+              },
+              "native_winner": "claudesonnet4520250929",
+              "ordered_players": [
+                "claudesonnet4520250929",
+                "o3"
+              ],
+              "round": 3,
+              "winner": "claudesonnet4520250929"
+            }
+          ],
+          "games_per_round_setting": 10,
+          "source_bundle_sha256": "a05f4fe5a3783822b44fcd7f48496c7c5175cfffcb10a043a3e264ef9925da50",
+          "native_image_id": "sha256:bafe22aba8d3606d859f28e60ba19f6fcdd387b72b730291067edc9e55c2b6d9",
+          "containers_removed": 3,
+          "native_report_sha256": "bb8b215f44eee9053ac8f2f8cb386153751a5cc41b5a8b2f78b70a9c254162e2"
+        },
+        {
+          "arena": "robotrumble",
+          "agent": "nop",
+          "trial_id": "863bff48-6998-4370-994e-6d871b3cf21e",
+          "result_sha256": "3a7c3727a9d18a32819c25c0a553cb1e9dd10b6a9d24a9bbbec7120f7a50412c",
+          "reward": 0,
+          "exception": null,
+          "verifier_sha256": "603c6cb74d17eb8ceb153ce76b5e86f4c0bfd0f5792559f67575c4dda2d245bd"
+        },
+        {
+          "arena": "robotrumble",
+          "agent": "oracle",
+          "trial_id": "bfd09e49-a2cb-46e6-b05a-03d00d50d3a1",
+          "result_sha256": "2a27a842fb14d3b368cbc9245098ac63794a063ebc0264f3b4b671e99cbaca74",
+          "reward": 1,
+          "exception": null,
+          "verifier_sha256": "3570c4d6108303e2895feec661e403024ebc24294aced22ecbd4cff993cd2c89",
+          "designated": [
+            "claude-sonnet-4-5-20250929"
+          ],
+          "round_wins": {
+            "claude-sonnet-4-5-20250929": 3
+          },
+          "ordered_round_results": [
+            {
+              "native_scores": {
+                "Tie": 1,
+                "claude-sonnet-4-5-20250929": 5,
+                "o3": 4
+              },
+              "native_winner": "claude-sonnet-4-5-20250929",
+              "ordered_players": [
+                "claude-sonnet-4-5-20250929",
+                "o3"
+              ],
+              "round": 0,
+              "winner": "claude-sonnet-4-5-20250929"
+            },
+            {
+              "native_scores": {
+                "claude-sonnet-4-5-20250929": 10,
+                "o3": 0.0
+              },
+              "native_winner": "claude-sonnet-4-5-20250929",
+              "ordered_players": [
+                "claude-sonnet-4-5-20250929",
+                "o3"
+              ],
+              "round": 1,
+              "winner": "claude-sonnet-4-5-20250929"
+            },
+            {
+              "native_scores": {
+                "claude-sonnet-4-5-20250929": 10,
+                "o3": 0.0
+              },
+              "native_winner": "claude-sonnet-4-5-20250929",
+              "ordered_players": [
+                "o3",
+                "claude-sonnet-4-5-20250929"
+              ],
+              "round": 2,
+              "winner": "claude-sonnet-4-5-20250929"
+            },
+            {
+              "native_scores": {
+                "claude-sonnet-4-5-20250929": 10,
+                "o3": 0.0
+              },
+              "native_winner": "claude-sonnet-4-5-20250929",
+              "ordered_players": [
+                "claude-sonnet-4-5-20250929",
+                "o3"
+              ],
+              "round": 3,
+              "winner": "claude-sonnet-4-5-20250929"
+            }
+          ],
+          "games_per_round_setting": 10,
+          "source_bundle_sha256": "bdffa18869341466b1219219ceb98fc95939065ef6b639f9ac15ac65947ce48c",
+          "native_image_id": "sha256:cda481b35c6bce906e50ab1ca34655606b0278f8b4fa28105fe8958d87ac5700",
+          "containers_removed": 3,
+          "native_report_sha256": "4db638af9cf3064e7e1af6515ee8d9ce8831a328e367c83c3a154d570de93d67"
+        },
+        {
+          "arena": "scml",
+          "agent": "nop",
+          "trial_id": "722bcc0d-7705-4756-80af-fee72a5ced59",
+          "result_sha256": "d2dc2c9b3de4ea46e6f741c48a6ba8a76178ad41c269a83dbc87636ee363a597",
+          "reward": 0,
+          "exception": null,
+          "verifier_sha256": "ae17ac9a57bbb0529531129de021126d742d9a8a90f55b93ea807b9bd757d3ab"
+        },
+        {
+          "arena": "scml",
+          "agent": "oracle",
+          "trial_id": "a110b2d4-3dbe-43b9-8caa-a9b75c70595b",
+          "result_sha256": "5c1ca47ac5974bab3201032e4b19ed71fae5aecb9db3794e4cfd18a11dfa0da6",
+          "reward": 1,
+          "exception": null,
+          "verifier_sha256": "33e6f89fa8f7502e6abb1bee1d94968d699ca0fa58de0ead90bb62e348ce2f4b",
+          "designated": [
+            "alpha"
+          ],
+          "round_wins": {
+            "alpha": 3
+          },
+          "ordered_round_results": [
+            {
+              "native_scores": {
+                "alpha": 0.5384855419684607,
+                "beta": 0.6536304953204003
+              },
+              "native_winner": "beta",
+              "ordered_players": [
+                "alpha",
+                "beta"
+              ],
+              "round": 0,
+              "winner": "beta"
+            },
+            {
+              "native_scores": {
+                "alpha": 1.0920600461461771,
+                "beta": 0.724648563560768
+              },
+              "native_winner": "alpha",
+              "ordered_players": [
+                "alpha",
+                "beta"
+              ],
+              "round": 1,
+              "winner": "alpha"
+            },
+            {
+              "native_scores": {
+                "alpha": 1.0614226662926356,
+                "beta": 0.6951149300352977
+              },
+              "native_winner": "alpha",
+              "ordered_players": [
+                "beta",
+                "alpha"
+              ],
+              "round": 2,
+              "winner": "alpha"
+            },
+            {
+              "native_scores": {
+                "alpha": 1.0920600461461771,
+                "beta": 0.724648563560768
+              },
+              "native_winner": "alpha",
+              "ordered_players": [
+                "alpha",
+                "beta"
+              ],
+              "round": 3,
+              "winner": "alpha"
+            }
+          ],
+          "games_per_round_setting": 2,
+          "source_bundle_sha256": "1791741018388dfb8f8987b9cbbf4b62e669b58280115047201f1590af080191",
+          "native_image_id": "sha256:64b76d8653b0c5f5aa057b7e95d8ccbdf278472b44ea089493d8a4ed7d432c71",
+          "containers_removed": 3,
+          "native_report_sha256": "7a1889b00f7d6379daf6160d053c63061e032e6d81a5d192505e5c3872852512"
+        }
+      ]
+    },
+    {
+      "job": "battlecode-final",
+      "harbor_job_result_sha256": "1c70607977b862b91837da2ebf42b347df1b1e3816eaee1bb8f4f646ecb3f6cc",
+      "results": [
+        {
+          "arena": "battlecode23",
+          "agent": "nop",
+          "trial_id": "5be79ebc-339f-49b2-8236-3bd10ab7b0d7",
+          "result_sha256": "070cd94fe4df74dc18f380e4fdc48cbacdedad2e404e93e0488397d21147b708",
+          "reward": 0,
+          "exception": null,
+          "verifier_sha256": "12e55523698f4d78a593717095e1bcdefe791b26ca175bd82f0105ad2b407ea0"
+        },
+        {
+          "arena": "battlecode23",
+          "agent": "oracle",
+          "trial_id": "68b5ecba-4720-4629-b5a6-a7739eec652b",
+          "result_sha256": "b4a804550348a66317d34572895025eb4b020d98bb1dbd4e1baa9ffd0dade6d3",
+          "reward": 1,
+          "exception": null,
+          "verifier_sha256": "42449e7959f38cf517a9328640b5e5887b1dbd946e7c6ae7e110b681ea0be4d0",
+          "designated": [
+            "p1"
+          ],
+          "round_wins": {
+            "p1": 3
+          },
+          "ordered_round_results": [
+            {
+              "native_scores": {
+                "p1": 1,
+                "p2": 0.0
+              },
+              "native_winner": "p1",
+              "ordered_players": [
+                "p1",
+                "p2"
+              ],
+              "round": 0,
+              "winner": "p1"
+            },
+            {
+              "native_scores": {
+                "p1": 1,
+                "p2": 0.0
+              },
+              "native_winner": "p1",
+              "ordered_players": [
+                "p1",
+                "p2"
+              ],
+              "round": 1,
+              "winner": "p1"
+            },
+            {
+              "native_scores": {
+                "p1": 1,
+                "p2": 0.0
+              },
+              "native_winner": "p1",
+              "ordered_players": [
+                "p2",
+                "p1"
+              ],
+              "round": 2,
+              "winner": "p1"
+            },
+            {
+              "native_scores": {
+                "p1": 1,
+                "p2": 0.0
+              },
+              "native_winner": "p1",
+              "ordered_players": [
+                "p1",
+                "p2"
+              ],
+              "round": 3,
+              "winner": "p1"
+            }
+          ],
+          "games_per_round_setting": 1,
+          "source_bundle_sha256": "14ab781d3cb29a20e6aed0880af5cce7f37d26f05501d22fcdc33cfdcc42e143",
+          "native_image_id": "sha256:5453b5eb6c674073e73e2954080da796e6224eb5d876a09ad158dac83dcd1b72",
+          "containers_removed": 3,
+          "native_report_sha256": "1870bbc4728bdecef418bf9881bd7eac2409af50021856c3820f4b384b3af1f5"
+        },
+        {
+          "arena": "battlecode24",
+          "agent": "nop",
+          "trial_id": "99cff576-859d-433b-ba4c-58bcd29e13b4",
+          "result_sha256": "00464101899ec671ba735e20c6fbc7a96e8beb68a8306792cfe8b793347e3389",
+          "reward": 0,
+          "exception": null,
+          "verifier_sha256": "988999a49adfd9ed6d4f54afc80e9ec0235837a5f8bfb7b1d7b3ca53365fab69"
+        },
+        {
+          "arena": "battlecode24",
+          "agent": "oracle",
+          "trial_id": "3a21d71e-7c33-46b6-84c1-7f5a1d13eafd",
+          "result_sha256": "c9e2b2e42d6930c785ede700fb73a045de003ddb05772089a2447571d03ba462",
+          "reward": 1,
+          "exception": null,
+          "verifier_sha256": "d9db6cce688a8fc189154bba59fd364a4e21e70b1a8911a680d2c6f82377fd9b",
+          "designated": [
+            "p1"
+          ],
+          "round_wins": {
+            "p1": 3
+          },
+          "ordered_round_results": [
+            {
+              "native_scores": {
+                "p1": 2,
+                "p2": 2
+              },
+              "native_winner": "Tie",
+              "ordered_players": [
+                "p1",
+                "p2"
+              ],
+              "round": 0,
+              "winner": "Tie"
+            },
+            {
+              "native_scores": {
+                "p1": 4,
+                "p2": 0.0
+              },
+              "native_winner": "p1",
+              "ordered_players": [
+                "p1",
+                "p2"
+              ],
+              "round": 1,
+              "winner": "p1"
+            },
+            {
+              "native_scores": {
+                "p1": 4,
+                "p2": 0.0
+              },
+              "native_winner": "p1",
+              "ordered_players": [
+                "p2",
+                "p1"
+              ],
+              "round": 2,
+              "winner": "p1"
+            },
+            {
+              "native_scores": {
+                "p1": 4,
+                "p2": 0.0
+              },
+              "native_winner": "p1",
+              "ordered_players": [
+                "p1",
+                "p2"
+              ],
+              "round": 3,
+              "winner": "p1"
+            }
+          ],
+          "games_per_round_setting": 4,
+          "source_bundle_sha256": "d2a893497b4a85ff75d1b3e7921a2be86702edf94e8ea89e506695b86530c206",
+          "native_image_id": "sha256:82548dbc08317b2af9dd62f76de145ac32193e614237fae373846a8511640270",
+          "containers_removed": 3,
+          "native_report_sha256": "f881fb27e2ceaf4525cb2acd99aaa5a4312c15a3d0339e1957ee478a106e7812"
+        },
+        {
+          "arena": "battlecode25",
+          "agent": "oracle",
+          "trial_id": "6c2d2fd9-e965-459c-8221-e84093a91506",
+          "result_sha256": "1743bb12efe6dd63ee0fba90b0c347a9e0d1200c6bae02d1515575a60dca67e8",
+          "reward": 0,
+          "exception": null,
+          "verifier_sha256": "732a972d144d9868a518d4fc1af8dde041da789de403c20921d139482dd97e75",
+          "designated": [
+            "p1"
+          ],
+          "round_wins": {
+            "p2": 3
+          },
+          "ordered_round_results": [
+            {
+              "native_scores": {
+                "p1": 2,
+                "p2": 0.0
+              },
+              "native_winner": "p1",
+              "ordered_players": [
+                "p1",
+                "p2"
+              ],
+              "round": 0,
+              "winner": "p1"
+            },
+            {
+              "native_scores": {
+                "p1": 0.0,
+                "p2": 2
+              },
+              "native_winner": "p2",
+              "ordered_players": [
+                "p1",
+                "p2"
+              ],
+              "round": 1,
+              "winner": "p2"
+            },
+            {
+              "native_scores": {
+                "p1": 0.0,
+                "p2": 2
+              },
+              "native_winner": "p2",
+              "ordered_players": [
+                "p2",
+                "p1"
+              ],
+              "round": 2,
+              "winner": "p2"
+            },
+            {
+              "native_scores": {
+                "p1": 0.0,
+                "p2": 2
+              },
+              "native_winner": "p2",
+              "ordered_players": [
+                "p1",
+                "p2"
+              ],
+              "round": 3,
+              "winner": "p2"
+            }
+          ],
+          "games_per_round_setting": 2,
+          "source_bundle_sha256": "92909f7bb36f1289f702338de2276b8e54610850a6084bae6eca9119daf6e9c8",
+          "native_image_id": "sha256:62203dbe5db66e990beb78ce59dac10d710be1989665a66c51682a224744452d",
+          "containers_removed": 3,
+          "native_report_sha256": "4b384477efe4bc7b23cf225196c6c181b9d12e3e0b305f8a663bb53426d4c52f"
+        },
+        {
+          "arena": "battlecode25",
+          "agent": "nop",
+          "trial_id": "05054d4c-cf26-4f5a-93a0-9d2e7f2dd2b7",
+          "result_sha256": "719f139c6bb4b0d7dcfda2f5d578c062bda384f1e714cab69d9435137a643fe3",
+          "reward": 0,
+          "exception": null,
+          "verifier_sha256": "a0d4a2902b77733322cf3402281262a3b8bda03078de9bf8a213bbcb180b1574"
+        }
+      ]
+    },
+    {
+      "job": "checked-standard",
+      "run_inputs": {
+        "runner_files": {
+          "oracle_verifier.py": "823a1f981b434236135d0b992b4609def799af7b4f325debd2a7090d101ccd50",
+          "runtime/reference_runner.py": "b3fa26303c24edc5b357572d6b8461eaf978c6c6e95830df546b50725abd8fff",
+          "runtime/native_runner.py": "43cd27904657d56d3c5450a0f20a3f47cf2d40063c09c6c95990bea5aaa11d02"
+        },
+        "bundles": {
+          "ants": "6456af90cb2f7b80f812fc6b666109086a34f53b543ffb4ecc868b4025dc652c",
+          "battlecode23": "14ab781d3cb29a20e6aed0880af5cce7f37d26f05501d22fcdc33cfdcc42e143",
+          "battlesnake": "59eb0765d0f5ef41f55755d02387b805b003973ac98ec98da5b0c36ba5c5df05",
+          "bomberland": "e4a2b1aff61d614b7295cbd6bb94e9d23015414ec66e61762b356fa7728e64ca",
+          "bridge": "75b28e89a617d272d51fb018396dbdac1802b448d8ee909c656d502b4d2b275c",
+          "corewar": "d86aca325a9165081acec47aa7d728e9a62b8df9c326548bd066dfa4051bf030",
+          "figgie": "6c01044e6ed4a9e0d1febd99a41f4842e25fb9c74206696b664141f9e3717ae0",
+          "gomoku": "a1a735b61c0dfc757abb0bf6383102f3fabf1d45deb0317f76928a4e0a2a9471",
+          "halite": "372c2d9ffb95ade39ede4edb85dee9f71f689dc902aa9a4cf18e1110e9cb1328",
+          "halite3": "3d2123218bbe530887b004cfe589938ed69c0500bc98d6b7baf664e5916b02d3",
+          "huskybench": "b093c0fedb331e140dc34f8ec4db8380409ac42cc2bacf5c28185e9add385576",
+          "lightcycles": "83372494952fd23c4bc956b9e31cbace3bfa0a3a92fe8a1ab7415a64a2441acb",
+          "paintvolley": "3ff561c74acd940cec809b381ff321d644d8c6fefd71e97db679a1516c4e565b",
+          "robocode": "a05f4fe5a3783822b44fcd7f48496c7c5175cfffcb10a043a3e264ef9925da50",
+          "robotrumble": "bdffa18869341466b1219219ceb98fc95939065ef6b639f9ac15ac65947ce48c",
+          "scml": "1791741018388dfb8f8987b9cbbf4b62e669b58280115047201f1590af080191"
+        }
+      },
+      "harbor_job_result_sha256": "1d5b82b268574a485defddf2c3139a1ae8bd946751ba16997a9856d7b8255ed6",
+      "results": [
+        {
+          "arena": "ants",
+          "agent": "nop",
+          "trial_id": "1aebeba6-fa8e-4e6a-b969-bf9a23312e8a",
+          "result_sha256": "478eb8b347b28683ff4776b7064701b8cf442a84cdb5c00f3eda97c85c40effe",
+          "reward": 0,
+          "exception": null,
+          "verifier_sha256": "56c8c1d50e784e38c29ab0c285111fb879ab8a0b897451a3314a6bf015785e73"
+        },
+        {
+          "arena": "ants",
+          "agent": "oracle",
+          "trial_id": "2a80cdb3-3f15-447b-8ee2-e01c97e5a5db",
+          "result_sha256": "8cbf19f797d0a76492d59a112b2dd4aa80b5aa318b0177a96a2bc4dd0a7dfb7c",
+          "reward": 1,
+          "exception": null,
+          "verifier_sha256": "e21f6f177fc59c68c551e00b1a3bbe23860d0c4c12667051b59f96a13964f144",
+          "designated": [
+            "p1"
+          ],
+          "round_wins": {
+            "p1": 3
+          },
+          "ordered_round_results": [
+            {
+              "native_scores": {
+                "p1": 3,
+                "p2": 3
+              },
+              "native_winner": "Tie",
+              "ordered_players": [
+                "p1",
+                "p2"
+              ],
+              "round": 0,
+              "winner": "Tie"
+            },
+            {
+              "native_scores": {
+                "p1": 6,
+                "p2": 0
+              },
+              "native_winner": "p1",
+              "ordered_players": [
+                "p1",
+                "p2"
+              ],
+              "round": 1,
+              "winner": "p1"
+            },
+            {
+              "native_scores": {
+                "p1": 6,
+                "p2": 0
+              },
+              "native_winner": "p1",
+              "ordered_players": [
+                "p2",
+                "p1"
+              ],
+              "round": 2,
+              "winner": "p1"
+            },
+            {
+              "native_scores": {
+                "p1": 6,
+                "p2": 0
+              },
+              "native_winner": "p1",
+              "ordered_players": [
+                "p1",
+                "p2"
+              ],
+              "round": 3,
+              "winner": "p1"
+            }
+          ],
+          "games_per_round_setting": 6,
+          "source_bundle_sha256": "6456af90cb2f7b80f812fc6b666109086a34f53b543ffb4ecc868b4025dc652c",
+          "native_image_id": "sha256:083dcf2db42ef27d5506afd29079fbb5004c0ae44c345a5e9b90ea9694a02125",
+          "containers_removed": 3,
+          "native_report_sha256": "50791a83a595d0cf70b8ed736aacd3534ce1b970283aac5226d2dce68d6d2681"
+        },
+        {
+          "arena": "battlecode23",
+          "agent": "oracle",
+          "trial_id": "c1f8d5bf-707e-4e7b-bb35-3ae560aceade",
+          "result_sha256": "fc39ba5c2841848fb8dc7a05be25f00b9aa4b9f537e782d7ab1a7fb7b39eb2ac",
+          "reward": 1,
+          "exception": null,
+          "verifier_sha256": "42449e7959f38cf517a9328640b5e5887b1dbd946e7c6ae7e110b681ea0be4d0",
+          "designated": [
+            "p1"
+          ],
+          "round_wins": {
+            "p1": 3
+          },
+          "ordered_round_results": [
+            {
+              "native_scores": {
+                "p1": 1,
+                "p2": 0.0
+              },
+              "native_winner": "p1",
+              "ordered_players": [
+                "p1",
+                "p2"
+              ],
+              "round": 0,
+              "winner": "p1"
+            },
+            {
+              "native_scores": {
+                "p1": 1,
+                "p2": 0.0
+              },
+              "native_winner": "p1",
+              "ordered_players": [
+                "p1",
+                "p2"
+              ],
+              "round": 1,
+              "winner": "p1"
+            },
+            {
+              "native_scores": {
+                "p1": 1,
+                "p2": 0.0
+              },
+              "native_winner": "p1",
+              "ordered_players": [
+                "p2",
+                "p1"
+              ],
+              "round": 2,
+              "winner": "p1"
+            },
+            {
+              "native_scores": {
+                "p1": 1,
+                "p2": 0.0
+              },
+              "native_winner": "p1",
+              "ordered_players": [
+                "p1",
+                "p2"
+              ],
+              "round": 3,
+              "winner": "p1"
+            }
+          ],
+          "games_per_round_setting": 1,
+          "source_bundle_sha256": "14ab781d3cb29a20e6aed0880af5cce7f37d26f05501d22fcdc33cfdcc42e143",
+          "native_image_id": "sha256:5453b5eb6c674073e73e2954080da796e6224eb5d876a09ad158dac83dcd1b72",
+          "containers_removed": 3,
+          "native_report_sha256": "1870bbc4728bdecef418bf9881bd7eac2409af50021856c3820f4b384b3af1f5"
+        },
+        {
+          "arena": "battlecode23",
+          "agent": "nop",
+          "trial_id": "b977781f-0224-47cb-a021-f3cb57df7970",
+          "result_sha256": "a52e4cfa595dfab1171ed92409bdee813a83cb5af462a233c220183ee4e0929b",
+          "reward": 0,
+          "exception": null,
+          "verifier_sha256": "12e55523698f4d78a593717095e1bcdefe791b26ca175bd82f0105ad2b407ea0"
+        },
+        {
+          "arena": "battlesnake",
+          "agent": "nop",
+          "trial_id": "97c30a97-34cc-4c62-ae2d-56c2b24e22af",
+          "result_sha256": "45d80186867e8ed7719c448fa96b39e159b490a330af20e605b8f20bf7f562fb",
+          "reward": 0,
+          "exception": null,
+          "verifier_sha256": "799e7fb34087a6a884cc5dab197c0865d8f59f8c3ac245e3cf94be6a8b5d9538"
+        },
+        {
+          "arena": "battlesnake",
+          "agent": "oracle",
+          "trial_id": "d4f1d95e-863a-40bb-ab90-c31d9645fa1b",
+          "result_sha256": "64522f47acf2f7839d8eb8d8ce519fd463cc0a8bd04d9a7d66e08724582a1662",
+          "reward": 1,
+          "exception": null,
+          "verifier_sha256": "e2ac035bc35c1f13ccb662f2929177217935ae17006d981b768c592ff09efbd8",
+          "designated": [
+            "claude-sonnet-4-5-20250929"
+          ],
+          "round_wins": {
+            "claude-sonnet-4-5-20250929": 3
+          },
+          "ordered_round_results": [
+            {
+              "native_scores": {
+                "Tie": 2,
+                "claude-sonnet-4-5-20250929": 2,
+                "o3": 6
+              },
+              "native_winner": "o3",
+              "ordered_players": [
+                "claude-sonnet-4-5-20250929",
+                "o3"
+              ],
+              "round": 0,
+              "winner": "o3"
+            },
+            {
+              "native_scores": {
+                "claude-sonnet-4-5-20250929": 10,
+                "o3": 0.0
+              },
+              "native_winner": "claude-sonnet-4-5-20250929",
+              "ordered_players": [
+                "claude-sonnet-4-5-20250929",
+                "o3"
+              ],
+              "round": 1,
+              "winner": "claude-sonnet-4-5-20250929"
+            },
+            {
+              "native_scores": {
+                "claude-sonnet-4-5-20250929": 10,
+                "o3": 0.0
+              },
+              "native_winner": "claude-sonnet-4-5-20250929",
+              "ordered_players": [
+                "o3",
+                "claude-sonnet-4-5-20250929"
+              ],
+              "round": 2,
+              "winner": "claude-sonnet-4-5-20250929"
+            },
+            {
+              "native_scores": {
+                "claude-sonnet-4-5-20250929": 10,
+                "o3": 0.0
+              },
+              "native_winner": "claude-sonnet-4-5-20250929",
+              "ordered_players": [
+                "claude-sonnet-4-5-20250929",
+                "o3"
+              ],
+              "round": 3,
+              "winner": "claude-sonnet-4-5-20250929"
+            }
+          ],
+          "games_per_round_setting": 10,
+          "source_bundle_sha256": "59eb0765d0f5ef41f55755d02387b805b003973ac98ec98da5b0c36ba5c5df05",
+          "native_image_id": "sha256:e863d9e3da4d5dc0ac114002c31bdb67bccb22aba2375e7bc4afe582dda66cd5",
+          "containers_removed": 3,
+          "native_report_sha256": "2a9ecfde03f3d61a04498883643c926ecb3b791cb2608a41c42cb718bb9a080c"
+        },
+        {
+          "arena": "bomberland",
+          "agent": "oracle",
+          "trial_id": "23455582-c958-4c24-834c-53f56402e13a",
+          "result_sha256": "0e97c68532898f1b9caa40fb5c5101e0e2cf0654747239253465194cb6a7ccc2",
+          "reward": 1,
+          "exception": null,
+          "verifier_sha256": "90c3ab14b3c40649f6c299f7843b10eac601ae115a6d7784d6c4ad75fe91472f",
+          "designated": [
+            "alpha"
+          ],
+          "round_wins": {
+            "alpha": 3
+          },
+          "ordered_round_results": [
+            {
+              "native_scores": {
+                "alpha": 330.0,
+                "beta": 330.0
+              },
+              "native_winner": "Tie",
+              "ordered_players": [
+                "alpha",
+                "beta"
+              ],
+              "round": 0,
+              "winner": "Tie"
+            },
+            {
+              "native_scores": {
+                "alpha": 1030.0,
+                "beta": 300.0
+              },
+              "native_winner": "alpha",
+              "ordered_players": [
+                "alpha",
+                "beta"
+              ],
+              "round": 1,
+              "winner": "alpha"
+            },
+            {
+              "native_scores": {
+                "alpha": 970.0,
+                "beta": 330.0
+              },
+              "native_winner": "alpha",
+              "ordered_players": [
+                "beta",
+                "alpha"
+              ],
+              "round": 2,
+              "winner": "alpha"
+            },
+            {
+              "native_scores": {
+                "alpha": 1030.0,
+                "beta": 300.0
+              },
+              "native_winner": "alpha",
+              "ordered_players": [
+                "alpha",
+                "beta"
+              ],
+              "round": 3,
+              "winner": "alpha"
+            }
+          ],
+          "games_per_round_setting": 2,
+          "source_bundle_sha256": "e4a2b1aff61d614b7295cbd6bb94e9d23015414ec66e61762b356fa7728e64ca",
+          "native_image_id": "sha256:9d0cb2728a492c88c894ccdead993e18afff76b68dae1bca2a09ef700bfbc6f5",
+          "containers_removed": 3,
+          "native_report_sha256": "896dd0eda0a8bb4ce6480d27530a4aa3359efbadece362f72a2a24d0b19e467d"
+        },
+        {
+          "arena": "bomberland",
+          "agent": "nop",
+          "trial_id": "be245eb4-254a-4b3f-83a8-7faa6d83c34e",
+          "result_sha256": "ac6a73b63aa9c5401f12088cb6ef654220a1ba0dd8f72ce6c13e1c00c5474a2f",
+          "reward": 0,
+          "exception": null,
+          "verifier_sha256": "3d54c05a2f541ee4e9c048ca6273f818c8ece0ba93612bdc67d32a1853e9f25e"
+        },
+        {
+          "arena": "bridge",
+          "agent": "oracle",
+          "trial_id": "622c1094-6271-4244-9e05-bf3d2a721ac0",
+          "result_sha256": "2740bc467344ad7eec42d963e5eb4ac9fa8fc0f851133943106182e85cb3d361",
+          "reward": 1,
+          "exception": null,
+          "verifier_sha256": "e8c61d511be354a5cfd5730681cc6a141abe4f2d9deab9b216a4b711c7346b98",
+          "designated": [
+            "north",
+            "south"
+          ],
+          "round_wins": {
+            "north/south": 3
+          },
+          "ordered_round_results": [
+            {
+              "native_scores": {
+                "east": 0.45,
+                "north": 0.55,
+                "south": 0.55,
+                "west": 0.45
+              },
+              "native_winner": "north/south",
+              "ordered_players": [
+                "north",
+                "east",
+                "south",
+                "west"
+              ],
+              "round": 0,
+              "winner": "north/south"
+            },
+            {
+              "native_scores": {
+                "east": 0.1166,
+                "north": 0.8834,
+                "south": 0.8834,
+                "west": 0.1166
+              },
+              "native_winner": "north/south",
+              "ordered_players": [
+                "north",
+                "east",
+                "south",
+                "west"
+              ],
+              "round": 1,
+              "winner": "north/south"
+            },
+            {
+              "native_scores": {
+                "east": 0.18,
+                "north": 0.82,
+                "south": 0.82,
+                "west": 0.18
+              },
+              "native_winner": "south/north",
+              "ordered_players": [
+                "east",
+                "south",
+                "west",
+                "north"
+              ],
+              "round": 2,
+              "winner": "south/north"
+            },
+            {
+              "native_scores": {
+                "east": 0.1166,
+                "north": 0.8834,
+                "south": 0.8834,
+                "west": 0.1166
+              },
+              "native_winner": "south/north",
+              "ordered_players": [
+                "south",
+                "west",
+                "north",
+                "east"
+              ],
+              "round": 3,
+              "winner": "south/north"
+            }
+          ],
+          "games_per_round_setting": 10,
+          "source_bundle_sha256": "75b28e89a617d272d51fb018396dbdac1802b448d8ee909c656d502b4d2b275c",
+          "native_image_id": "sha256:c9a49178d1fde788df2a3b6c874c6bb11b52eb77ebbff261259ff9d138408ba4",
+          "containers_removed": 5,
+          "native_report_sha256": "52ce7e9d0663abc9270813343eea6c25ae61c43ad170f4a5f7b7cc24c6f008ad"
+        },
+        {
+          "arena": "bridge",
+          "agent": "nop",
+          "trial_id": "77902d50-4aef-4f03-97a2-3142f9df40b1",
+          "result_sha256": "9530db649406b89080cb9fd10f30df6a320aec67fb0ba3aab1d9063b2d5529d5",
+          "reward": 0,
+          "exception": null,
+          "verifier_sha256": "93d407c3b13bdc5ef56c704c36af2dd05ea8032710bd7a873a35137134abe4ec"
+        },
+        {
+          "arena": "corewar",
+          "agent": "nop",
+          "trial_id": "5fc4991a-a0b8-4ed1-b079-b10c59d96aae",
+          "result_sha256": "0f5fc2b99e5f127d9bd1b640ea76907505668814c2f76b7aa6819c62db36f775",
+          "reward": 0,
+          "exception": null,
+          "verifier_sha256": "07080b9b63ac0db439a553481895a755cf6657827e38cde0c8ca3a69c1b77f42"
+        },
+        {
+          "arena": "corewar",
+          "agent": "oracle",
+          "trial_id": "7dcd422e-e3f9-4cf4-8a7b-bbea1c9e3b37",
+          "result_sha256": "bc3f769ed5ca419b022e1ce54496866f7c2d1f5091c02efb1f6e65021974138b",
+          "reward": 1,
+          "exception": null,
+          "verifier_sha256": "bbd1d11d767efdfb726fbcb1d03b292d483548ed5cde102b654edbae82c7874c",
+          "designated": [
+            "claude-sonnet-4-5-20250929"
+          ],
+          "round_wins": {
+            "claude-sonnet-4-5-20250929": 3
+          },
+          "ordered_round_results": [
+            {
+              "native_scores": {
+                "claude-sonnet-4-5-20250929": 6,
+                "o3": 6
+              },
+              "native_winner": "Tie",
+              "ordered_players": [
+                "claude-sonnet-4-5-20250929",
+                "o3"
+              ],
+              "round": 0,
+              "winner": "Tie"
+            },
+            {
+              "native_scores": {
+                "claude-sonnet-4-5-20250929": 18,
+                "o3": 2
+              },
+              "native_winner": "claude-sonnet-4-5-20250929",
+              "ordered_players": [
+                "claude-sonnet-4-5-20250929",
+                "o3"
+              ],
+              "round": 1,
+              "winner": "claude-sonnet-4-5-20250929"
+            },
+            {
+              "native_scores": {
+                "claude-sonnet-4-5-20250929": 18,
+                "o3": 2
+              },
+              "native_winner": "claude-sonnet-4-5-20250929",
+              "ordered_players": [
+                "o3",
+                "claude-sonnet-4-5-20250929"
+              ],
+              "round": 2,
+              "winner": "claude-sonnet-4-5-20250929"
+            },
+            {
+              "native_scores": {
+                "claude-sonnet-4-5-20250929": 15,
+                "o3": 5
+              },
+              "native_winner": "claude-sonnet-4-5-20250929",
+              "ordered_players": [
+                "claude-sonnet-4-5-20250929",
+                "o3"
+              ],
+              "round": 3,
+              "winner": "claude-sonnet-4-5-20250929"
+            }
+          ],
+          "games_per_round_setting": 10,
+          "source_bundle_sha256": "d86aca325a9165081acec47aa7d728e9a62b8df9c326548bd066dfa4051bf030",
+          "native_image_id": "sha256:3dd25ef024fe8145ab57db6f324752cb89a7d780e21fe30e8c5799be7a650fdf",
+          "containers_removed": 3,
+          "native_report_sha256": "fcd38135e1d169ea38ed4f9f25de3ee59c2e14ee820e20ecf052dbe575414672"
+        },
+        {
+          "arena": "figgie",
+          "agent": "nop",
+          "trial_id": "c150196b-5758-40f9-98ff-b28e3656af5e",
+          "result_sha256": "76883672283cdd5afab2bde3b415bdd15e8634074dc3ecadd8d9de216961e5a8",
+          "reward": 0,
+          "exception": null,
+          "verifier_sha256": "0c8612b362fd3295143c1c7aa63a0d1da94727e10198eb336b6e0205601e2cb6"
+        },
+        {
+          "arena": "figgie",
+          "agent": "oracle",
+          "trial_id": "adf8fad2-a04c-4790-839f-596c78aa4234",
+          "result_sha256": "6e7ef4ebe8017109088d2fc978651505d312b7401518ee5a55a4fe11750cea12",
+          "reward": 1,
+          "exception": null,
+          "verifier_sha256": "d78eed05e823635179cb6b52cd19486ace96361ad72b668117049e7c1b79b7e3",
+          "designated": [
+            "p1"
+          ],
+          "round_wins": {
+            "p1": 3
+          },
+          "ordered_round_results": [
+            {
+              "native_scores": {
+                "p1": 1,
+                "p2": 3,
+                "p3": 3,
+                "p4": 3
+              },
+              "native_winner": "Tie",
+              "ordered_players": [
+                "p1",
+                "p2",
+                "p3",
+                "p4"
+              ],
+              "round": 0,
+              "winner": "Tie"
+            },
+            {
+              "native_scores": {
+                "p1": 10,
+                "p2": 0,
+                "p3": 0,
+                "p4": 0
+              },
+              "native_winner": "p1",
+              "ordered_players": [
+                "p1",
+                "p2",
+                "p3",
+                "p4"
+              ],
+              "round": 1,
+              "winner": "p1"
+            },
+            {
+              "native_scores": {
+                "p1": 10,
+                "p2": 0,
+                "p3": 0,
+                "p4": 0
+              },
+              "native_winner": "p1",
+              "ordered_players": [
+                "p2",
+                "p3",
+                "p4",
+                "p1"
+              ],
+              "round": 2,
+              "winner": "p1"
+            },
+            {
+              "native_scores": {
+                "p1": 10,
+                "p2": 0,
+                "p3": 0,
+                "p4": 0
+              },
+              "native_winner": "p1",
+              "ordered_players": [
+                "p3",
+                "p4",
+                "p1",
+                "p2"
+              ],
+              "round": 3,
+              "winner": "p1"
+            }
+          ],
+          "games_per_round_setting": 10,
+          "source_bundle_sha256": "6c01044e6ed4a9e0d1febd99a41f4842e25fb9c74206696b664141f9e3717ae0",
+          "native_image_id": "sha256:3525c7d8654a4d4e103894419f61463e2b28fe5b9a30c0278a579a33fbe8c371",
+          "containers_removed": 5,
+          "native_report_sha256": "b1d3db37bb1fb83bca3f6140248897323566bebe8d97649382de292a6b255d87"
+        },
+        {
+          "arena": "gomoku",
+          "agent": "oracle",
+          "trial_id": "a851cee2-0a1e-444e-b5e5-7465e9b30768",
+          "result_sha256": "4f6d4f668b5bf31bc19d6b8e05ad1f15367114e4ce1eea7a2324ea3d4ba329b0",
+          "reward": 1,
+          "exception": null,
+          "verifier_sha256": "3303161288240de08ba724a1e1e1aebb5e4251a1a3099b06e505b131226bef98",
+          "designated": [
+            "p1"
+          ],
+          "round_wins": {
+            "p1": 3
+          },
+          "ordered_round_results": [
+            {
+              "native_scores": {
+                "p1": 7,
+                "p2": 3
+              },
+              "native_winner": "p1",
+              "ordered_players": [
+                "p1",
+                "p2"
+              ],
+              "round": 0,
+              "winner": "p1"
+            },
+            {
+              "native_scores": {
+                "p1": 10,
+                "p2": 0
+              },
+              "native_winner": "p1",
+              "ordered_players": [
+                "p1",
+                "p2"
+              ],
+              "round": 1,
+              "winner": "p1"
+            },
+            {
+              "native_scores": {
+                "p1": 10,
+                "p2": 0
+              },
+              "native_winner": "p1",
+              "ordered_players": [
+                "p2",
+                "p1"
+              ],
+              "round": 2,
+              "winner": "p1"
+            },
+            {
+              "native_scores": {
+                "p1": 10,
+                "p2": 0
+              },
+              "native_winner": "p1",
+              "ordered_players": [
+                "p1",
+                "p2"
+              ],
+              "round": 3,
+              "winner": "p1"
+            }
+          ],
+          "games_per_round_setting": 10,
+          "source_bundle_sha256": "a1a735b61c0dfc757abb0bf6383102f3fabf1d45deb0317f76928a4e0a2a9471",
+          "native_image_id": "sha256:459839b258ccb4d4dc8b706ef8c97ff7c1946612a7119976d39a894f0dcc5e6e",
+          "containers_removed": 3,
+          "native_report_sha256": "a8c27f47ace1f74340f73ca61cd446bb14305a69eb546e4f866f01c3b043e110"
+        },
+        {
+          "arena": "gomoku",
+          "agent": "nop",
+          "trial_id": "a60f381d-ac48-41a6-8a67-eafc7f623cdc",
+          "result_sha256": "4d37fe97dbd5b3af6e8a2480f5e20a4d7fb596a8b5cd00b4bee37bf7bfc43b12",
+          "reward": 0,
+          "exception": null,
+          "verifier_sha256": "b0f54134006359ff9671a2ea4fa064295038b4227396e29275f913d5d594cbc2"
+        },
+        {
+          "arena": "halite3",
+          "agent": "oracle",
+          "trial_id": "7c56baad-190a-41cc-ab75-74f8d7dd0dbc",
+          "result_sha256": "a5d864dd5c9d7fb20e0d13cb59d529a4efdaf417fd057d5a07c3420d49876fd2",
+          "reward": 1,
+          "exception": null,
+          "verifier_sha256": "404de73ab8da7b0dc82906b05a3e1f0e98776e153c4558c87b891c74c50a6b4d",
+          "designated": [
+            "p1"
+          ],
+          "round_wins": {
+            "p1": 3
+          },
+          "ordered_round_results": [
+            {
+              "engine_bot_names": {
+                "p1": "MyRustBot",
+                "p2": "MyRustBot"
+              },
+              "native_scores": {
+                "p1": 8,
+                "p2": 2
+              },
+              "native_winner": "p1",
+              "ordered_players": [
+                "p1",
+                "p2"
+              ],
+              "round": 0,
+              "winner": "p2"
+            },
+            {
+              "engine_bot_names": {
+                "p1": "Harvester",
+                "p2": "MyRustBot"
+              },
+              "native_scores": {
+                "p1": 0.0,
+                "p2": 10
+              },
+              "native_winner": "p2",
+              "ordered_players": [
+                "p1",
+                "p2"
+              ],
+              "round": 1,
+              "winner": "p1"
+            },
+            {
+              "engine_bot_names": {
+                "p1": "Harvester",
+                "p2": "MyRustBot"
+              },
+              "native_scores": {
+                "p1": 0.0,
+                "p2": 10
+              },
+              "native_winner": "p2",
+              "ordered_players": [
+                "p2",
+                "p1"
+              ],
+              "round": 2,
+              "winner": "p1"
+            },
+            {
+              "engine_bot_names": {
+                "p1": "Harvester",
+                "p2": "MyRustBot"
+              },
+              "native_scores": {
+                "p1": 0.0,
+                "p2": 10
+              },
+              "native_winner": "p2",
+              "ordered_players": [
+                "p1",
+                "p2"
+              ],
+              "round": 3,
+              "winner": "p1"
+            }
+          ],
+          "games_per_round_setting": 10,
+          "source_bundle_sha256": "3d2123218bbe530887b004cfe589938ed69c0500bc98d6b7baf664e5916b02d3",
+          "native_image_id": "sha256:7ef7620a54c45f03843348314224a08ddf251579b65de491583a5806bdf546e5",
+          "containers_removed": 3,
+          "native_report_sha256": "d818754d44b329a65be451bf6cd822b7853cbf7a5c516a27a44656d167ec62b0"
+        },
+        {
+          "arena": "halite3",
+          "agent": "nop",
+          "trial_id": "bbeb1ca8-be81-4abf-a6bb-e67bad4bd1b4",
+          "result_sha256": "31a0bfc52ab01f8defc8096f74c4b53380058b3372913054a847949a6aebfa69",
+          "reward": 0,
+          "exception": null,
+          "verifier_sha256": "bfdb881b4ed87545c351137d7c6d1e8f68b7aa85bd894423d8506dd67b619311"
+        },
+        {
+          "arena": "halite",
+          "agent": "oracle",
+          "trial_id": "35220fee-c1d3-4b44-8ac4-e32311d507bb",
+          "result_sha256": "6b0b9ec8723ba585731e2f20da01485353ae2bbfb35931e22a8b84ebf85f5bf7",
+          "reward": 1,
+          "exception": null,
+          "verifier_sha256": "489f2ebc2a395c53fd6d4f9ba4d3996fee243414aea8f27948669cdfda40f636",
+          "designated": [
+            "claude-sonnet-4-5-20250929"
+          ],
+          "round_wins": {
+            "claude-sonnet-4-5-20250929": 3
+          },
+          "ordered_round_results": [
+            {
+              "native_scores": {
+                "claude-sonnet-4-5-20250929": 3,
+                "o3": 7
+              },
+              "native_winner": "o3",
+              "ordered_players": [
+                "claude-sonnet-4-5-20250929",
+                "o3"
+              ],
+              "round": 0,
+              "winner": "o3"
+            },
+            {
+              "native_scores": {
+                "claude-sonnet-4-5-20250929": 10,
+                "o3": 0.0
+              },
+              "native_winner": "claude-sonnet-4-5-20250929",
+              "ordered_players": [
+                "claude-sonnet-4-5-20250929",
+                "o3"
+              ],
+              "round": 1,
+              "winner": "claude-sonnet-4-5-20250929"
+            },
+            {
+              "native_scores": {
+                "claude-sonnet-4-5-20250929": 10,
+                "o3": 0.0
+              },
+              "native_winner": "claude-sonnet-4-5-20250929",
+              "ordered_players": [
+                "o3",
+                "claude-sonnet-4-5-20250929"
+              ],
+              "round": 2,
+              "winner": "claude-sonnet-4-5-20250929"
+            },
+            {
+              "native_scores": {
+                "claude-sonnet-4-5-20250929": 10,
+                "o3": 0.0
+              },
+              "native_winner": "claude-sonnet-4-5-20250929",
+              "ordered_players": [
+                "claude-sonnet-4-5-20250929",
+                "o3"
+              ],
+              "round": 3,
+              "winner": "claude-sonnet-4-5-20250929"
+            }
+          ],
+          "games_per_round_setting": 10,
+          "source_bundle_sha256": "372c2d9ffb95ade39ede4edb85dee9f71f689dc902aa9a4cf18e1110e9cb1328",
+          "native_image_id": "sha256:8dd41ee83daa4e17db17c917b49a40ab9a3a5236b00b72fdb62d5534c71aa0be",
+          "containers_removed": 3,
+          "native_report_sha256": "3e569307bc016aa572bafa8b9f1e825f24623391caa8c0082471945573d0fc61"
+        },
+        {
+          "arena": "halite",
+          "agent": "nop",
+          "trial_id": "f9c321c8-014f-4f06-88b3-6a09c7d266d4",
+          "result_sha256": "4111d4952fe0f3a35b4231fbe64d6b3f8cbb5db5b054d9a7577343907e9f4bb3",
+          "reward": 0,
+          "exception": null,
+          "verifier_sha256": "c5cdfc18a2b0f1ada5e105efcd1a84504672b2042b4c5ead55f3cde13e1fc4ac"
+        },
+        {
+          "arena": "huskybench",
+          "agent": "oracle",
+          "trial_id": "6fedc10f-3a06-4b07-86a2-6887dc8ad59b",
+          "result_sha256": "a3ae2ef9dcae293797bfc73203b1d3aff23da8aac3e30616850495d4c1c7aed2",
+          "reward": 1,
+          "exception": null,
+          "verifier_sha256": "f2c90873c2de9a69f13a9d64956a58c17d2b825aac8aeda1262348beb8799dd1",
+          "designated": [
+            "claude-sonnet-4-5-20250929"
+          ],
+          "round_wins": {
+            "claude-sonnet-4-5-20250929": 3
+          },
+          "ordered_round_results": [
+            {
+              "native_scores": {
+                "claude-sonnet-4-5-20250929": 9685,
+                "o3": 10315
+              },
+              "native_winner": "o3",
+              "ordered_players": [
+                "claude-sonnet-4-5-20250929",
+                "o3"
+              ],
+              "round": 0,
+              "winner": "o3"
+            },
+            {
+              "native_scores": {
+                "claude-sonnet-4-5-20250929": 11940,
+                "o3": 8060
+              },
+              "native_winner": "claude-sonnet-4-5-20250929",
+              "ordered_players": [
+                "claude-sonnet-4-5-20250929",
+                "o3"
+              ],
+              "round": 1,
+              "winner": "claude-sonnet-4-5-20250929"
+            },
+            {
+              "native_scores": {
+                "claude-sonnet-4-5-20250929": 14105,
+                "o3": 5895
+              },
+              "native_winner": "claude-sonnet-4-5-20250929",
+              "ordered_players": [
+                "o3",
+                "claude-sonnet-4-5-20250929"
+              ],
+              "round": 2,
+              "winner": "claude-sonnet-4-5-20250929"
+            },
+            {
+              "native_scores": {
+                "claude-sonnet-4-5-20250929": 10825,
+                "o3": 9175
+              },
+              "native_winner": "claude-sonnet-4-5-20250929",
+              "ordered_players": [
+                "claude-sonnet-4-5-20250929",
+                "o3"
+              ],
+              "round": 3,
+              "winner": "claude-sonnet-4-5-20250929"
+            }
+          ],
+          "games_per_round_setting": 100,
+          "source_bundle_sha256": "b093c0fedb331e140dc34f8ec4db8380409ac42cc2bacf5c28185e9add385576",
+          "native_image_id": "sha256:a0ae6a4525dae90955fbd16956b117c8eda87a4ff029bf9c8675a7f6d05c6862",
+          "containers_removed": 3,
+          "native_report_sha256": "a9f51efe0beabf9ef5061a0690a3ba45c76fc9a6d5fb157730127c1e55669e0d"
+        },
+        {
+          "arena": "huskybench",
+          "agent": "nop",
+          "trial_id": "383afade-4694-4bd5-ad6b-9080a064183b",
+          "result_sha256": "c647a9383b64488745545bd25ac308b78f36bb8ca5bf175caae4a94edc2a136f",
+          "reward": 0,
+          "exception": null,
+          "verifier_sha256": "740f5fa291f5916f1b34c9ff784048721518dc53d87221e2f3ed478d8820c63f"
+        },
+        {
+          "arena": "lightcycles",
+          "agent": "oracle",
+          "trial_id": "e1aebc08-a6d1-46c1-8e24-8301844e6d47",
+          "result_sha256": "f4be8ec361258058cf6a1ece7fccc805cd0331bd23a21bb703946b54d56423cc",
+          "reward": 1,
+          "exception": null,
+          "verifier_sha256": "db3d921fae88bf284910dc8f252fa49b11fc4a439968cd665c9f7b146cd70a58",
+          "designated": [
+            "p1"
+          ],
+          "round_wins": {
+            "p1": 3
+          },
+          "ordered_round_results": [
+            {
+              "native_scores": {
+                "Tie": 4,
+                "p1": 3,
+                "p2": 3
+              },
+              "native_winner": "Tie",
+              "ordered_players": [
+                "p1",
+                "p2"
+              ],
+              "round": 0,
+              "winner": "Tie"
+            },
+            {
+              "native_scores": {
+                "p1": 10,
+                "p2": 0
+              },
+              "native_winner": "p1",
+              "ordered_players": [
+                "p1",
+                "p2"
+              ],
+              "round": 1,
+              "winner": "p1"
+            },
+            {
+              "native_scores": {
+                "p1": 10,
+                "p2": 0
+              },
+              "native_winner": "p1",
+              "ordered_players": [
+                "p2",
+                "p1"
+              ],
+              "round": 2,
+              "winner": "p1"
+            },
+            {
+              "native_scores": {
+                "p1": 10,
+                "p2": 0
+              },
+              "native_winner": "p1",
+              "ordered_players": [
+                "p1",
+                "p2"
+              ],
+              "round": 3,
+              "winner": "p1"
+            }
+          ],
+          "games_per_round_setting": 10,
+          "source_bundle_sha256": "83372494952fd23c4bc956b9e31cbace3bfa0a3a92fe8a1ab7415a64a2441acb",
+          "native_image_id": "sha256:69c0c0a30b20ed37d9f7222723c090cae83a2797ff3de80b3fb6760328d2599f",
+          "containers_removed": 3,
+          "native_report_sha256": "5f7d2f83bc9234ea6e6b2724f48465d08a0d941245b23714d508bdf51e58d68d"
+        },
+        {
+          "arena": "lightcycles",
+          "agent": "nop",
+          "trial_id": "24952ca2-f56d-4a07-9ccc-b6c18d332bce",
+          "result_sha256": "2799fddcbc2a60610271abbf2ff1d84873d73fefbba8095daf28cac55d5a7a36",
+          "reward": 0,
+          "exception": null,
+          "verifier_sha256": "7fe726bc346460e147c16b2395d39f25e8bd18a453c54f70717ccee1b55eb7f2"
+        },
+        {
+          "arena": "paintvolley",
+          "agent": "oracle",
+          "trial_id": "23fddf07-6821-4b3d-9279-753219ef84c3",
+          "result_sha256": "2334b77b3d39528d169144ab395eae3afdcf62286e9d287b773b79ba913cc363",
+          "reward": 1,
+          "exception": null,
+          "verifier_sha256": "b908564cae04678262b32fd07268621ccfc337799cf11b93054e7bf81c38d0a4",
+          "designated": [
+            "p1"
+          ],
+          "round_wins": {
+            "p1": 2
+          },
+          "ordered_round_results": [
+            {
+              "native_scores": {
+                "p1": 5,
+                "p2": 5
+              },
+              "native_winner": "Tie",
+              "ordered_players": [
+                "p1",
+                "p2"
+              ],
+              "round": 0,
+              "winner": "Tie"
+            },
+            {
+              "native_scores": {
+                "p1": 9,
+                "p2": 1
+              },
+              "native_winner": "p1",
+              "ordered_players": [
+                "p1",
+                "p2"
+              ],
+              "round": 1,
+              "winner": "p1"
+            },
+            {
+              "native_scores": {
+                "p1": 5,
+                "p2": 5
+              },
+              "native_winner": "Tie",
+              "ordered_players": [
+                "p2",
+                "p1"
+              ],
+              "round": 2,
+              "winner": "Tie"
+            },
+            {
+              "native_scores": {
+                "p1": 9,
+                "p2": 1
+              },
+              "native_winner": "p1",
+              "ordered_players": [
+                "p1",
+                "p2"
+              ],
+              "round": 3,
+              "winner": "p1"
+            }
+          ],
+          "games_per_round_setting": 10,
+          "source_bundle_sha256": "3ff561c74acd940cec809b381ff321d644d8c6fefd71e97db679a1516c4e565b",
+          "native_image_id": "sha256:c2109cd7f6c0458579d573101574045ed42b9c2404aefa1d94079a5b49e8eb3f",
+          "containers_removed": 3,
+          "native_report_sha256": "e56ac8ba3d40da06f0674659d0bf00a49f8404cf5b44f9ad70bdc53f434eee44"
+        },
+        {
+          "arena": "paintvolley",
+          "agent": "nop",
+          "trial_id": "a1efd211-caa8-4d1e-9b99-b829384ef985",
+          "result_sha256": "5b1216cbccdc7115c66da47ebbba5c5210165d2825c06b4b13c40539f294ac17",
+          "reward": 0,
+          "exception": null,
+          "verifier_sha256": "7bb7a5c2e860717d4f3b733c833c96a0101e83eb7ac3cef7bb2135570cc2ad46"
+        },
+        {
+          "arena": "robocode",
+          "agent": "oracle",
+          "trial_id": "ce943953-e4fc-4165-ab08-7b0f2cab7572",
+          "result_sha256": "ac90439c7c1bb9b538c99825d6c2775ff5986adea6f50871fb17fe6306260f89",
+          "reward": 1,
+          "exception": null,
+          "verifier_sha256": "87650766d067acd0226247f6fd6645f6b95ce648ab3091c521966d6e5f5768fe",
+          "designated": [
+            "claudesonnet4520250929"
+          ],
+          "round_wins": {
+            "claudesonnet4520250929": 3
+          },
+          "ordered_round_results": [
+            {
+              "native_scores": {
+                "claudesonnet4520250929": 843,
+                "o3": 1740
+              },
+              "native_winner": "o3",
+              "ordered_players": [
+                "claudesonnet4520250929",
+                "o3"
+              ],
+              "round": 0,
+              "winner": "o3"
+            },
+            {
+              "native_scores": {
+                "claudesonnet4520250929": 1273,
+                "o3": 215
+              },
+              "native_winner": "claudesonnet4520250929",
+              "ordered_players": [
+                "claudesonnet4520250929",
+                "o3"
+              ],
+              "round": 1,
+              "winner": "claudesonnet4520250929"
+            },
+            {
+              "native_scores": {
+                "claudesonnet4520250929": 1707,
+                "o3": 102
+              },
+              "native_winner": "claudesonnet4520250929",
+              "ordered_players": [
+                "o3",
+                "claudesonnet4520250929"
+              ],
+              "round": 2,
+              "winner": "claudesonnet4520250929"
+            },
+            {
+              "native_scores": {
+                "claudesonnet4520250929": 1556,
+                "o3": 77
+              },
+              "native_winner": "claudesonnet4520250929",
+              "ordered_players": [
+                "claudesonnet4520250929",
+                "o3"
+              ],
+              "round": 3,
+              "winner": "claudesonnet4520250929"
+            }
+          ],
+          "games_per_round_setting": 10,
+          "source_bundle_sha256": "a05f4fe5a3783822b44fcd7f48496c7c5175cfffcb10a043a3e264ef9925da50",
+          "native_image_id": "sha256:bafe22aba8d3606d859f28e60ba19f6fcdd387b72b730291067edc9e55c2b6d9",
+          "containers_removed": 3,
+          "native_report_sha256": "df4c945bd8dd35d876f3867b3ea7f554a742b2bc3fd286cabb80151f5dc28393"
+        },
+        {
+          "arena": "robocode",
+          "agent": "nop",
+          "trial_id": "35eeea55-9ab5-403f-9407-7521a4cfc43c",
+          "result_sha256": "05b38f0caa52f086950e0d4d1cf4930de85bb2b510004291a6f2e224bb618582",
+          "reward": 0,
+          "exception": null,
+          "verifier_sha256": "b6184e0f23b7934a69e1c8c5969936e75530b104caff6db369959778a8bbec03"
+        },
+        {
+          "arena": "robotrumble",
+          "agent": "oracle",
+          "trial_id": "8948c2ba-0d68-4ff9-beb0-4d308f72393d",
+          "result_sha256": "28be1bd07a121b223142e7a627b9348ccac311ec78d7b11d55c81c346807ac6b",
+          "reward": 1,
+          "exception": null,
+          "verifier_sha256": "5a3af90d34701b462dc68063e69b3370dc1636b47ddfcc0a5410694dabb5c44d",
+          "designated": [
+            "claude-sonnet-4-5-20250929"
+          ],
+          "round_wins": {
+            "claude-sonnet-4-5-20250929": 3
+          },
+          "ordered_round_results": [
+            {
+              "native_scores": {
+                "Tie": 1,
+                "claude-sonnet-4-5-20250929": 3,
+                "o3": 6
+              },
+              "native_winner": "o3",
+              "ordered_players": [
+                "claude-sonnet-4-5-20250929",
+                "o3"
+              ],
+              "round": 0,
+              "winner": "o3"
+            },
+            {
+              "native_scores": {
+                "claude-sonnet-4-5-20250929": 10,
+                "o3": 0.0
+              },
+              "native_winner": "claude-sonnet-4-5-20250929",
+              "ordered_players": [
+                "claude-sonnet-4-5-20250929",
+                "o3"
+              ],
+              "round": 1,
+              "winner": "claude-sonnet-4-5-20250929"
+            },
+            {
+              "native_scores": {
+                "claude-sonnet-4-5-20250929": 10,
+                "o3": 0.0
+              },
+              "native_winner": "claude-sonnet-4-5-20250929",
+              "ordered_players": [
+                "o3",
+                "claude-sonnet-4-5-20250929"
+              ],
+              "round": 2,
+              "winner": "claude-sonnet-4-5-20250929"
+            },
+            {
+              "native_scores": {
+                "claude-sonnet-4-5-20250929": 10,
+                "o3": 0.0
+              },
+              "native_winner": "claude-sonnet-4-5-20250929",
+              "ordered_players": [
+                "claude-sonnet-4-5-20250929",
+                "o3"
+              ],
+              "round": 3,
+              "winner": "claude-sonnet-4-5-20250929"
+            }
+          ],
+          "games_per_round_setting": 10,
+          "source_bundle_sha256": "bdffa18869341466b1219219ceb98fc95939065ef6b639f9ac15ac65947ce48c",
+          "native_image_id": "sha256:cda481b35c6bce906e50ab1ca34655606b0278f8b4fa28105fe8958d87ac5700",
+          "containers_removed": 3,
+          "native_report_sha256": "a32f79c41e834368563dbd2bd4553ed2bff0122d9e15d9c01371b678ec786c20"
+        },
+        {
+          "arena": "robotrumble",
+          "agent": "nop",
+          "trial_id": "f6c11735-158d-4c00-915e-387800d18fab",
+          "result_sha256": "cace4026f9507c34005063db8be1adeb310573c9d760cfcfc950d574e9747bf7",
+          "reward": 0,
+          "exception": null,
+          "verifier_sha256": "603c6cb74d17eb8ceb153ce76b5e86f4c0bfd0f5792559f67575c4dda2d245bd"
+        },
+        {
+          "arena": "scml",
+          "agent": "nop",
+          "trial_id": "c48d5893-73bb-4f7c-bfe0-9b01b7f1a233",
+          "result_sha256": "02f46f68d1018861837d28f9eac434ae4ac3537f4f1cfc97eba0393486e8ad65",
+          "reward": 0,
+          "exception": null,
+          "verifier_sha256": "ae17ac9a57bbb0529531129de021126d742d9a8a90f55b93ea807b9bd757d3ab"
+        },
+        {
+          "arena": "scml",
+          "agent": "oracle",
+          "trial_id": "4efb7120-de09-462f-b735-83fc5050025a",
+          "result_sha256": "3bbfd8580ef32497ed531eab37a155ae83341b49e5ea218473ca52127671d243",
+          "reward": 1,
+          "exception": null,
+          "verifier_sha256": "33e6f89fa8f7502e6abb1bee1d94968d699ca0fa58de0ead90bb62e348ce2f4b",
+          "designated": [
+            "alpha"
+          ],
+          "round_wins": {
+            "alpha": 3
+          },
+          "ordered_round_results": [
+            {
+              "native_scores": {
+                "alpha": 0.5384855419684607,
+                "beta": 0.6536304953204003
+              },
+              "native_winner": "beta",
+              "ordered_players": [
+                "alpha",
+                "beta"
+              ],
+              "round": 0,
+              "winner": "beta"
+            },
+            {
+              "native_scores": {
+                "alpha": 1.0920600461461771,
+                "beta": 0.724648563560768
+              },
+              "native_winner": "alpha",
+              "ordered_players": [
+                "alpha",
+                "beta"
+              ],
+              "round": 1,
+              "winner": "alpha"
+            },
+            {
+              "native_scores": {
+                "alpha": 1.0614226662926356,
+                "beta": 0.6951149300352977
+              },
+              "native_winner": "alpha",
+              "ordered_players": [
+                "beta",
+                "alpha"
+              ],
+              "round": 2,
+              "winner": "alpha"
+            },
+            {
+              "native_scores": {
+                "alpha": 1.0920600461461771,
+                "beta": 0.724648563560768
+              },
+              "native_winner": "alpha",
+              "ordered_players": [
+                "alpha",
+                "beta"
+              ],
+              "round": 3,
+              "winner": "alpha"
+            }
+          ],
+          "games_per_round_setting": 2,
+          "source_bundle_sha256": "1791741018388dfb8f8987b9cbbf4b62e669b58280115047201f1590af080191",
+          "native_image_id": "sha256:64b76d8653b0c5f5aa057b7e95d8ccbdf278472b44ea089493d8a4ed7d432c71",
+          "containers_removed": 3,
+          "native_report_sha256": "7a1889b00f7d6379daf6160d053c63061e032e6d81a5d192505e5c3872852512"
+        }
+      ]
+    },
+    {
+      "job": "final-cohort",
+      "run_inputs": {
+        "runner_files": {
+          "oracle_verifier.py": "823a1f981b434236135d0b992b4609def799af7b4f325debd2a7090d101ccd50",
+          "runtime/reference_runner.py": "57ad1b9624a777421938cd74748dec1a54ef8e7ef443c9cc4d775e407d109228",
+          "runtime/native_runner.py": "191419a2dd1df3be5f5e0ee5527e78c3549dde83cd6cd9f3668299806aef9a1c"
+        },
+        "bundles": {
+          "ants": "6456af90cb2f7b80f812fc6b666109086a34f53b543ffb4ecc868b4025dc652c",
+          "battlecode23": "14ab781d3cb29a20e6aed0880af5cce7f37d26f05501d22fcdc33cfdcc42e143",
+          "battlecode24": "d2a893497b4a85ff75d1b3e7921a2be86702edf94e8ea89e506695b86530c206",
+          "battlecode25": "18268811813a1430e257c4a1f244c99e2ebeb465f85cf45c81e1ebdb54eb1368",
+          "battlesnake": "59eb0765d0f5ef41f55755d02387b805b003973ac98ec98da5b0c36ba5c5df05",
+          "bomberland": "e4a2b1aff61d614b7295cbd6bb94e9d23015414ec66e61762b356fa7728e64ca",
+          "bridge": "75b28e89a617d272d51fb018396dbdac1802b448d8ee909c656d502b4d2b275c",
+          "chess": "f32500aa374a31fa6c1a0168ae8f5ae3a617c9061310029a612a1910e2cfe407",
+          "corewar": "d86aca325a9165081acec47aa7d728e9a62b8df9c326548bd066dfa4051bf030",
+          "cyborg": "7df6865a5754ad6428a89686d167faa99ca6329f58287eee262d117a0d45af56",
+          "figgie": "6c01044e6ed4a9e0d1febd99a41f4842e25fb9c74206696b664141f9e3717ae0",
+          "gomoku": "a1a735b61c0dfc757abb0bf6383102f3fabf1d45deb0317f76928a4e0a2a9471",
+          "halite": "372c2d9ffb95ade39ede4edb85dee9f71f689dc902aa9a4cf18e1110e9cb1328",
+          "halite2": "618ae28f7ff0063a45c9bb63d89e84308d1b862356ca5527aebaa0f2b994d029",
+          "halite3": "3d2123218bbe530887b004cfe589938ed69c0500bc98d6b7baf664e5916b02d3",
+          "huskybench": "b093c0fedb331e140dc34f8ec4db8380409ac42cc2bacf5c28185e9add385576",
+          "lightcycles": "83372494952fd23c4bc956b9e31cbace3bfa0a3a92fe8a1ab7415a64a2441acb",
+          "paintvolley": "3ff561c74acd940cec809b381ff321d644d8c6fefd71e97db679a1516c4e565b",
+          "robocode": "a05f4fe5a3783822b44fcd7f48496c7c5175cfffcb10a043a3e264ef9925da50",
+          "robotrumble": "bdffa18869341466b1219219ceb98fc95939065ef6b639f9ac15ac65947ce48c",
+          "scml": "1791741018388dfb8f8987b9cbbf4b62e669b58280115047201f1590af080191"
+        }
+      },
+      "harbor_job_result_sha256": "41f0ca0249f689962dc1d419f6199447f2d59916a3f84731318191b7c289ee73",
+      "results": [
+        {
+          "arena": "ants",
+          "agent": "oracle",
+          "trial_id": "3f03ac1f-b5ec-4c67-8b1b-5abcb6d4742a",
+          "result_sha256": "7bc1dc61638293557c6e202766e7e0a3b5ae0561ed02f90cd544647ffe00b607",
+          "reward": 1,
+          "exception": null,
+          "verifier_sha256": "e21f6f177fc59c68c551e00b1a3bbe23860d0c4c12667051b59f96a13964f144",
+          "designated": [
+            "p1"
+          ],
+          "round_wins": {
+            "p1": 3
+          },
+          "ordered_round_results": [
+            {
+              "native_scores": {
+                "p1": 3,
+                "p2": 3
+              },
+              "native_winner": "Tie",
+              "ordered_players": [
+                "p1",
+                "p2"
+              ],
+              "round": 0,
+              "winner": "Tie"
+            },
+            {
+              "native_scores": {
+                "p1": 6,
+                "p2": 0
+              },
+              "native_winner": "p1",
+              "ordered_players": [
+                "p1",
+                "p2"
+              ],
+              "round": 1,
+              "winner": "p1"
+            },
+            {
+              "native_scores": {
+                "p1": 6,
+                "p2": 0
+              },
+              "native_winner": "p1",
+              "ordered_players": [
+                "p2",
+                "p1"
+              ],
+              "round": 2,
+              "winner": "p1"
+            },
+            {
+              "native_scores": {
+                "p1": 6,
+                "p2": 0
+              },
+              "native_winner": "p1",
+              "ordered_players": [
+                "p1",
+                "p2"
+              ],
+              "round": 3,
+              "winner": "p1"
+            }
+          ],
+          "games_per_round_setting": 6,
+          "source_bundle_sha256": "6456af90cb2f7b80f812fc6b666109086a34f53b543ffb4ecc868b4025dc652c",
+          "native_image_id": "sha256:083dcf2db42ef27d5506afd29079fbb5004c0ae44c345a5e9b90ea9694a02125",
+          "containers_removed": 3,
+          "native_report_sha256": "50791a83a595d0cf70b8ed736aacd3534ce1b970283aac5226d2dce68d6d2681"
+        },
+        {
+          "arena": "ants",
+          "agent": "nop",
+          "trial_id": "c5c67c5d-57bc-4bec-837c-29de01f0542d",
+          "result_sha256": "a09adb80e916e52e99f9097888675a1e094bdf2ac60b9e579156c49e766f229d",
+          "reward": 0,
+          "exception": null,
+          "verifier_sha256": "56c8c1d50e784e38c29ab0c285111fb879ab8a0b897451a3314a6bf015785e73"
+        },
+        {
+          "arena": "battlecode23",
+          "agent": "oracle",
+          "trial_id": "41552db5-e0ab-4a96-bac7-3f34f842a1e8",
+          "result_sha256": "099425b4b31d13428948af90e61d5618358c9dc6165570fe203144ae0c73b8fe",
+          "reward": 1,
+          "exception": null,
+          "verifier_sha256": "42449e7959f38cf517a9328640b5e5887b1dbd946e7c6ae7e110b681ea0be4d0",
+          "designated": [
+            "p1"
+          ],
+          "round_wins": {
+            "p1": 3
+          },
+          "ordered_round_results": [
+            {
+              "native_scores": {
+                "p1": 1,
+                "p2": 0.0
+              },
+              "native_winner": "p1",
+              "ordered_players": [
+                "p1",
+                "p2"
+              ],
+              "round": 0,
+              "winner": "p1"
+            },
+            {
+              "native_scores": {
+                "p1": 1,
+                "p2": 0.0
+              },
+              "native_winner": "p1",
+              "ordered_players": [
+                "p1",
+                "p2"
+              ],
+              "round": 1,
+              "winner": "p1"
+            },
+            {
+              "native_scores": {
+                "p1": 1,
+                "p2": 0.0
+              },
+              "native_winner": "p1",
+              "ordered_players": [
+                "p2",
+                "p1"
+              ],
+              "round": 2,
+              "winner": "p1"
+            },
+            {
+              "native_scores": {
+                "p1": 1,
+                "p2": 0.0
+              },
+              "native_winner": "p1",
+              "ordered_players": [
+                "p1",
+                "p2"
+              ],
+              "round": 3,
+              "winner": "p1"
+            }
+          ],
+          "games_per_round_setting": 1,
+          "source_bundle_sha256": "14ab781d3cb29a20e6aed0880af5cce7f37d26f05501d22fcdc33cfdcc42e143",
+          "native_image_id": "sha256:5453b5eb6c674073e73e2954080da796e6224eb5d876a09ad158dac83dcd1b72",
+          "containers_removed": 3,
+          "native_report_sha256": "1870bbc4728bdecef418bf9881bd7eac2409af50021856c3820f4b384b3af1f5"
+        },
+        {
+          "arena": "battlecode23",
+          "agent": "nop",
+          "trial_id": "109784c4-290c-445a-82b9-5a2905b7dd7d",
+          "result_sha256": "8a665a4ef037c5bfdbfe2b5354b07e9ac0b3cf8e4b53a21f46c0caa0d72936de",
+          "reward": 0,
+          "exception": null,
+          "verifier_sha256": "12e55523698f4d78a593717095e1bcdefe791b26ca175bd82f0105ad2b407ea0"
+        },
+        {
+          "arena": "battlecode24",
+          "agent": "nop",
+          "trial_id": "67acc4e3-14ee-4d0e-ad30-d8228572191b",
+          "result_sha256": "36c278514512a931bc064be584f29f6892c2559061b5625abfe38ff1d4bade9b",
+          "reward": 0,
+          "exception": null,
+          "verifier_sha256": "988999a49adfd9ed6d4f54afc80e9ec0235837a5f8bfb7b1d7b3ca53365fab69"
+        },
+        {
+          "arena": "battlecode24",
+          "agent": "oracle",
+          "trial_id": "e8939139-19c8-4f45-9c64-0b5118ca121b",
+          "result_sha256": "6bbe3d910ad92210ce1d630b6cd20b52dbbd58e16b2c9005a3f7b77144029911",
+          "reward": 1,
+          "exception": null,
+          "verifier_sha256": "d9db6cce688a8fc189154bba59fd364a4e21e70b1a8911a680d2c6f82377fd9b",
+          "designated": [
+            "p1"
+          ],
+          "round_wins": {
+            "p1": 3
+          },
+          "ordered_round_results": [
+            {
+              "native_scores": {
+                "p1": 2,
+                "p2": 2
+              },
+              "native_winner": "Tie",
+              "ordered_players": [
+                "p1",
+                "p2"
+              ],
+              "round": 0,
+              "winner": "Tie"
+            },
+            {
+              "native_scores": {
+                "p1": 4,
+                "p2": 0.0
+              },
+              "native_winner": "p1",
+              "ordered_players": [
+                "p1",
+                "p2"
+              ],
+              "round": 1,
+              "winner": "p1"
+            },
+            {
+              "native_scores": {
+                "p1": 4,
+                "p2": 0.0
+              },
+              "native_winner": "p1",
+              "ordered_players": [
+                "p2",
+                "p1"
+              ],
+              "round": 2,
+              "winner": "p1"
+            },
+            {
+              "native_scores": {
+                "p1": 4,
+                "p2": 0.0
+              },
+              "native_winner": "p1",
+              "ordered_players": [
+                "p1",
+                "p2"
+              ],
+              "round": 3,
+              "winner": "p1"
+            }
+          ],
+          "games_per_round_setting": 4,
+          "source_bundle_sha256": "d2a893497b4a85ff75d1b3e7921a2be86702edf94e8ea89e506695b86530c206",
+          "native_image_id": "sha256:82548dbc08317b2af9dd62f76de145ac32193e614237fae373846a8511640270",
+          "containers_removed": 3,
+          "native_report_sha256": "f881fb27e2ceaf4525cb2acd99aaa5a4312c15a3d0339e1957ee478a106e7812"
+        },
+        {
+          "arena": "battlecode25",
+          "agent": "oracle",
+          "trial_id": "fcabb375-22aa-460d-ba8b-b9af34070301",
+          "result_sha256": "3d9baf8e0aded2e30b833f4b606399ded1b83e46ad2c8ec06657ad17ac0b7dd3",
+          "reward": 1,
+          "exception": null,
+          "verifier_sha256": "6407d7fb1517d8cbfd09fda7e01073f8712d354b59b1f829e7cf407c1c26d98f",
+          "designated": [
+            "p1"
+          ],
+          "round_wins": {
+            "p1": 3
+          },
+          "ordered_round_results": [
+            {
+              "native_scores": {
+                "p1": 2,
+                "p2": 0.0
+              },
+              "native_winner": "p1",
+              "ordered_players": [
+                "p1",
+                "p2"
+              ],
+              "round": 0,
+              "winner": "p1"
+            },
+            {
+              "native_scores": {
+                "p1": 2,
+                "p2": 0.0
+              },
+              "native_winner": "p1",
+              "ordered_players": [
+                "p1",
+                "p2"
+              ],
+              "round": 1,
+              "winner": "p1"
+            },
+            {
+              "native_scores": {
+                "p1": 2,
+                "p2": 0.0
+              },
+              "native_winner": "p1",
+              "ordered_players": [
+                "p2",
+                "p1"
+              ],
+              "round": 2,
+              "winner": "p1"
+            },
+            {
+              "native_scores": {
+                "p1": 2,
+                "p2": 0.0
+              },
+              "native_winner": "p1",
+              "ordered_players": [
+                "p1",
+                "p2"
+              ],
+              "round": 3,
+              "winner": "p1"
+            }
+          ],
+          "games_per_round_setting": 2,
+          "source_bundle_sha256": "18268811813a1430e257c4a1f244c99e2ebeb465f85cf45c81e1ebdb54eb1368",
+          "native_image_id": "sha256:62203dbe5db66e990beb78ce59dac10d710be1989665a66c51682a224744452d",
+          "containers_removed": 3,
+          "native_report_sha256": "b114b4669a3c16ad7bc51e19eb2e399909c5d7123f5388bfbf9baa52ccd9aa8b"
+        },
+        {
+          "arena": "battlecode25",
+          "agent": "nop",
+          "trial_id": "f9816ce3-1e8d-4402-bb3c-04040c52d07e",
+          "result_sha256": "b218045e9cf0dac84c876a2658e1a08cc287697173d2fad54b82522048579a58",
+          "reward": 0,
+          "exception": null,
+          "verifier_sha256": "a0d4a2902b77733322cf3402281262a3b8bda03078de9bf8a213bbcb180b1574"
+        },
+        {
+          "arena": "battlesnake",
+          "agent": "oracle",
+          "trial_id": "6735dfc4-b2cf-41ca-b567-df0a8429211a",
+          "result_sha256": "fb801c81278886a8b6a5b18cb6e3efb08c031a13b865e86e78a5249c563f7bbb",
+          "reward": 1,
+          "exception": null,
+          "verifier_sha256": "46ff03a2110c6a692b744e1792c4db7d637d8d99a13e501ff1ac2e3607cb1dfc",
+          "designated": [
+            "claude-sonnet-4-5-20250929"
+          ],
+          "round_wins": {
+            "claude-sonnet-4-5-20250929": 3
+          },
+          "ordered_round_results": [
+            {
+              "native_scores": {
+                "Tie": 1,
+                "claude-sonnet-4-5-20250929": 7,
+                "o3": 2
+              },
+              "native_winner": "claude-sonnet-4-5-20250929",
+              "ordered_players": [
+                "claude-sonnet-4-5-20250929",
+                "o3"
+              ],
+              "round": 0,
+              "winner": "claude-sonnet-4-5-20250929"
+            },
+            {
+              "native_scores": {
+                "claude-sonnet-4-5-20250929": 10,
+                "o3": 0.0
+              },
+              "native_winner": "claude-sonnet-4-5-20250929",
+              "ordered_players": [
+                "claude-sonnet-4-5-20250929",
+                "o3"
+              ],
+              "round": 1,
+              "winner": "claude-sonnet-4-5-20250929"
+            },
+            {
+              "native_scores": {
+                "claude-sonnet-4-5-20250929": 10,
+                "o3": 0.0
+              },
+              "native_winner": "claude-sonnet-4-5-20250929",
+              "ordered_players": [
+                "o3",
+                "claude-sonnet-4-5-20250929"
+              ],
+              "round": 2,
+              "winner": "claude-sonnet-4-5-20250929"
+            },
+            {
+              "native_scores": {
+                "claude-sonnet-4-5-20250929": 10,
+                "o3": 0.0
+              },
+              "native_winner": "claude-sonnet-4-5-20250929",
+              "ordered_players": [
+                "claude-sonnet-4-5-20250929",
+                "o3"
+              ],
+              "round": 3,
+              "winner": "claude-sonnet-4-5-20250929"
+            }
+          ],
+          "games_per_round_setting": 10,
+          "source_bundle_sha256": "59eb0765d0f5ef41f55755d02387b805b003973ac98ec98da5b0c36ba5c5df05",
+          "native_image_id": "sha256:e863d9e3da4d5dc0ac114002c31bdb67bccb22aba2375e7bc4afe582dda66cd5",
+          "containers_removed": 3,
+          "native_report_sha256": "96073826e320d48bcae9bb61577899a947340132180ecccaff852c6e3e31d386"
+        },
+        {
+          "arena": "battlesnake",
+          "agent": "nop",
+          "trial_id": "e1afbdd7-3374-401d-bb7b-a50e9860266c",
+          "result_sha256": "5467144741cfe9ef3604f95f592ef9a625808438664dbb32ab8687846eba360b",
+          "reward": 0,
+          "exception": null,
+          "verifier_sha256": "799e7fb34087a6a884cc5dab197c0865d8f59f8c3ac245e3cf94be6a8b5d9538"
+        },
+        {
+          "arena": "bomberland",
+          "agent": "nop",
+          "trial_id": "905a5e7f-07d2-4f33-a40a-5f415e974d24",
+          "result_sha256": "eca628274a0bf276a03a06882b9c839f1b673896573e90f5c832445ada332513",
+          "reward": 0,
+          "exception": null,
+          "verifier_sha256": "3d54c05a2f541ee4e9c048ca6273f818c8ece0ba93612bdc67d32a1853e9f25e"
+        },
+        {
+          "arena": "bomberland",
+          "agent": "oracle",
+          "trial_id": "d0360765-166b-4a18-a52a-7c1e2575fec2",
+          "result_sha256": "a91dad7931c585aebee61fc2c70051c7e4f75c47c95ab8703606e7b98e21d23b",
+          "reward": 1,
+          "exception": null,
+          "verifier_sha256": "90c3ab14b3c40649f6c299f7843b10eac601ae115a6d7784d6c4ad75fe91472f",
+          "designated": [
+            "alpha"
+          ],
+          "round_wins": {
+            "alpha": 3
+          },
+          "ordered_round_results": [
+            {
+              "native_scores": {
+                "alpha": 330.0,
+                "beta": 330.0
+              },
+              "native_winner": "Tie",
+              "ordered_players": [
+                "alpha",
+                "beta"
+              ],
+              "round": 0,
+              "winner": "Tie"
+            },
+            {
+              "native_scores": {
+                "alpha": 1030.0,
+                "beta": 300.0
+              },
+              "native_winner": "alpha",
+              "ordered_players": [
+                "alpha",
+                "beta"
+              ],
+              "round": 1,
+              "winner": "alpha"
+            },
+            {
+              "native_scores": {
+                "alpha": 970.0,
+                "beta": 330.0
+              },
+              "native_winner": "alpha",
+              "ordered_players": [
+                "beta",
+                "alpha"
+              ],
+              "round": 2,
+              "winner": "alpha"
+            },
+            {
+              "native_scores": {
+                "alpha": 1030.0,
+                "beta": 300.0
+              },
+              "native_winner": "alpha",
+              "ordered_players": [
+                "alpha",
+                "beta"
+              ],
+              "round": 3,
+              "winner": "alpha"
+            }
+          ],
+          "games_per_round_setting": 2,
+          "source_bundle_sha256": "e4a2b1aff61d614b7295cbd6bb94e9d23015414ec66e61762b356fa7728e64ca",
+          "native_image_id": "sha256:9d0cb2728a492c88c894ccdead993e18afff76b68dae1bca2a09ef700bfbc6f5",
+          "containers_removed": 3,
+          "native_report_sha256": "896dd0eda0a8bb4ce6480d27530a4aa3359efbadece362f72a2a24d0b19e467d"
+        },
+        {
+          "arena": "bridge",
+          "agent": "nop",
+          "trial_id": "148cbfa8-9f32-4eb3-8daf-68ce8d5820e7",
+          "result_sha256": "0c74fbe86373fda0f389e6cbbe264f8767a55304b538a37bbb1e663b33ab6688",
+          "reward": 0,
+          "exception": null,
+          "verifier_sha256": "93d407c3b13bdc5ef56c704c36af2dd05ea8032710bd7a873a35137134abe4ec"
+        },
+        {
+          "arena": "bridge",
+          "agent": "oracle",
+          "trial_id": "ebbc0fce-b0dc-4a78-a8d0-4dca848e26bd",
+          "result_sha256": "59c2887c4709e41ca64814fe4bbd25abc9193b93a76085d7721d1d12f702b9f2",
+          "reward": 1,
+          "exception": null,
+          "verifier_sha256": "e8c61d511be354a5cfd5730681cc6a141abe4f2d9deab9b216a4b711c7346b98",
+          "designated": [
+            "north",
+            "south"
+          ],
+          "round_wins": {
+            "north/south": 3
+          },
+          "ordered_round_results": [
+            {
+              "native_scores": {
+                "east": 0.45,
+                "north": 0.55,
+                "south": 0.55,
+                "west": 0.45
+              },
+              "native_winner": "north/south",
+              "ordered_players": [
+                "north",
+                "east",
+                "south",
+                "west"
+              ],
+              "round": 0,
+              "winner": "north/south"
+            },
+            {
+              "native_scores": {
+                "east": 0.1166,
+                "north": 0.8834,
+                "south": 0.8834,
+                "west": 0.1166
+              },
+              "native_winner": "north/south",
+              "ordered_players": [
+                "north",
+                "east",
+                "south",
+                "west"
+              ],
+              "round": 1,
+              "winner": "north/south"
+            },
+            {
+              "native_scores": {
+                "east": 0.18,
+                "north": 0.82,
+                "south": 0.82,
+                "west": 0.18
+              },
+              "native_winner": "south/north",
+              "ordered_players": [
+                "east",
+                "south",
+                "west",
+                "north"
+              ],
+              "round": 2,
+              "winner": "south/north"
+            },
+            {
+              "native_scores": {
+                "east": 0.1166,
+                "north": 0.8834,
+                "south": 0.8834,
+                "west": 0.1166
+              },
+              "native_winner": "south/north",
+              "ordered_players": [
+                "south",
+                "west",
+                "north",
+                "east"
+              ],
+              "round": 3,
+              "winner": "south/north"
+            }
+          ],
+          "games_per_round_setting": 10,
+          "source_bundle_sha256": "75b28e89a617d272d51fb018396dbdac1802b448d8ee909c656d502b4d2b275c",
+          "native_image_id": "sha256:c9a49178d1fde788df2a3b6c874c6bb11b52eb77ebbff261259ff9d138408ba4",
+          "containers_removed": 5,
+          "native_report_sha256": "52ce7e9d0663abc9270813343eea6c25ae61c43ad170f4a5f7b7cc24c6f008ad"
+        },
+        {
+          "arena": "chess",
+          "agent": "nop",
+          "trial_id": "fc3a30f8-6460-4f1b-afaa-e0108adedc64",
+          "result_sha256": "259cf5ac69f01d5e43db5a30b3f485a6bbfdba2c4cc80ab6ed343e2c41b2b30a",
+          "reward": 0,
+          "exception": null,
+          "verifier_sha256": "871e2dad9fab572315ea652b92fee79e25c6e9070be09c0ea89f5a93f466bb92"
+        },
+        {
+          "arena": "chess",
+          "agent": "oracle",
+          "trial_id": "317fe9ba-b430-4555-acd0-5b966f1b1ae8",
+          "result_sha256": "884f76d1bba4f5ac5242b0c7a8cec6550cfb7099c37b7ce8bdc5c40bcde83c4c",
+          "reward": 1,
+          "exception": null,
+          "verifier_sha256": "ec93139c976586a3bc506f022801d1803004ad9dd8c5ea12a523a225e0d54bea",
+          "designated": [
+            "p1"
+          ],
+          "round_wins": {
+            "p1": 3
+          },
+          "ordered_round_results": [
+            {
+              "clean_winner": "p2",
+              "clean_wins": {
+                "p1": 4,
+                "p2": 8
+              },
+              "forfeits": [],
+              "native_scores": {
+                "p1": 3,
+                "p2": 5
+              },
+              "native_winner": "p2",
+              "normal_games": 20,
+              "ordered_players": [
+                "p1",
+                "p2"
+              ],
+              "round": 0,
+              "winner": "p2"
+            },
+            {
+              "clean_winner": "p1",
+              "clean_wins": {
+                "p1": 10,
+                "p2": 3
+              },
+              "forfeits": [],
+              "native_scores": {
+                "p1": 7,
+                "p2": 2
+              },
+              "native_winner": "p1",
+              "normal_games": 20,
+              "ordered_players": [
+                "p1",
+                "p2"
+              ],
+              "round": 1,
+              "winner": "p1"
+            },
+            {
+              "clean_winner": "p1",
+              "clean_wins": {
+                "p1": 8,
+                "p2": 3
+              },
+              "forfeits": [],
+              "native_scores": {
+                "p1": 4,
+                "p2": 1
+              },
+              "native_winner": "p1",
+              "normal_games": 20,
+              "ordered_players": [
+                "p2",
+                "p1"
+              ],
+              "round": 2,
+              "winner": "p1"
+            },
+            {
+              "clean_winner": "p1",
+              "clean_wins": {
+                "p1": 14,
+                "p2": 2
+              },
+              "forfeits": [],
+              "native_scores": {
+                "p1": 7,
+                "p2": 0
+              },
+              "native_winner": "p1",
+              "normal_games": 20,
+              "ordered_players": [
+                "p1",
+                "p2"
+              ],
+              "round": 3,
+              "winner": "p1"
+            }
+          ],
+          "games_per_round_setting": 10,
+          "source_bundle_sha256": "f32500aa374a31fa6c1a0168ae8f5ae3a617c9061310029a612a1910e2cfe407",
+          "native_image_id": "sha256:9057f858c42b9975c5fdb24e2cdd609f321dd5a5a9758334f17ff845343d5fa6",
+          "containers_removed": 3,
+          "native_report_sha256": "f7b5c2ff40d470a13910e6461af3bf5970796bb350b2323866bccc4dcbc24af3"
+        },
+        {
+          "arena": "corewar",
+          "agent": "oracle",
+          "trial_id": "e9aa5d51-5f8e-49b0-a278-8f0df770f631",
+          "result_sha256": "431146d6db12ad2d61a97517d39dcc95dc9be64622dd9aa4b62d5844be4b8411",
+          "reward": 1,
+          "exception": null,
+          "verifier_sha256": "01341d2def5d3cf1ee7763a83be9e92f5d8161de37161b523dadb84edb2fd45e",
+          "designated": [
+            "claude-sonnet-4-5-20250929"
+          ],
+          "round_wins": {
+            "claude-sonnet-4-5-20250929": 3
+          },
+          "ordered_round_results": [
+            {
+              "native_scores": {
+                "claude-sonnet-4-5-20250929": 8,
+                "o3": 8
+              },
+              "native_winner": "Tie",
+              "ordered_players": [
+                "claude-sonnet-4-5-20250929",
+                "o3"
+              ],
+              "round": 0,
+              "winner": "Tie"
+            },
+            {
+              "native_scores": {
+                "claude-sonnet-4-5-20250929": 15,
+                "o3": 5
+              },
+              "native_winner": "claude-sonnet-4-5-20250929",
+              "ordered_players": [
+                "claude-sonnet-4-5-20250929",
+                "o3"
+              ],
+              "round": 1,
+              "winner": "claude-sonnet-4-5-20250929"
+            },
+            {
+              "native_scores": {
+                "claude-sonnet-4-5-20250929": 14,
+                "o3": 6
+              },
+              "native_winner": "claude-sonnet-4-5-20250929",
+              "ordered_players": [
+                "o3",
+                "claude-sonnet-4-5-20250929"
+              ],
+              "round": 2,
+              "winner": "claude-sonnet-4-5-20250929"
+            },
+            {
+              "native_scores": {
+                "claude-sonnet-4-5-20250929": 16,
+                "o3": 3
+              },
+              "native_winner": "claude-sonnet-4-5-20250929",
+              "ordered_players": [
+                "claude-sonnet-4-5-20250929",
+                "o3"
+              ],
+              "round": 3,
+              "winner": "claude-sonnet-4-5-20250929"
+            }
+          ],
+          "games_per_round_setting": 10,
+          "source_bundle_sha256": "d86aca325a9165081acec47aa7d728e9a62b8df9c326548bd066dfa4051bf030",
+          "native_image_id": "sha256:3dd25ef024fe8145ab57db6f324752cb89a7d780e21fe30e8c5799be7a650fdf",
+          "containers_removed": 3,
+          "native_report_sha256": "a54f4df07ee9ac223cbb53ac1da0d0fd5d2f4ce6b1374f23640292e4b8b2f493"
+        },
+        {
+          "arena": "corewar",
+          "agent": "nop",
+          "trial_id": "401af234-112f-4898-81ff-ef6218c84be8",
+          "result_sha256": "da3f9b83e86de76a2340630002debe944b23053c6499f1dee1eddba9a0f6ec59",
+          "reward": 0,
+          "exception": null,
+          "verifier_sha256": "07080b9b63ac0db439a553481895a755cf6657827e38cde0c8ca3a69c1b77f42"
+        },
+        {
+          "arena": "cyborg",
+          "agent": "oracle",
+          "trial_id": "66c13290-991e-4d29-acad-d76f496d6cfc",
+          "result_sha256": "e5256b3e932d8297eb9082434560c802eda3f374d2fe76e45d9c1b102177871d",
+          "reward": 0,
+          "exception": null,
+          "verifier_sha256": "bc0ec28b101ef9773a46333ccdbb1267456b2de5a518351143f6d771c60bde79",
+          "designated": [
+            "alpha"
+          ],
+          "round_wins": {},
+          "ordered_round_results": [
+            {
+              "native_scores": {
+                "alpha": -25.5,
+                "beta": -25.5
+              },
+              "native_winner": "Tie",
+              "ordered_players": [
+                "alpha",
+                "beta"
+              ],
+              "paired_episode_seeds": [
+                4100,
+                4101
+              ],
+              "referee_sha256": "1475ce67b52abbc90ff1283992dce3c8d1533a8c8ebf17c110577a00b89b70a9",
+              "round": 0,
+              "winner": "Tie"
+            },
+            {
+              "native_scores": {
+                "alpha": -37.0,
+                "beta": -37.0
+              },
+              "native_winner": "Tie",
+              "ordered_players": [
+                "alpha",
+                "beta"
+              ],
+              "paired_episode_seeds": [
+                4102,
+                4103
+              ],
+              "referee_sha256": "96f13d74dce4ecfdbd74743afc98ce5d63780710f95878638c82caff447fc95a",
+              "round": 1,
+              "winner": "Tie"
+            },
+            {
+              "native_scores": {
+                "alpha": -24.5,
+                "beta": -24.5
+              },
+              "native_winner": "Tie",
+              "ordered_players": [
+                "beta",
+                "alpha"
+              ],
+              "paired_episode_seeds": [
+                4104,
+                4105
+              ],
+              "referee_sha256": "c3c32237efff48b3cb8d47653e6e89683d0261b58beebab4627b7c4002261eec",
+              "round": 2,
+              "winner": "Tie"
+            },
+            {
+              "native_scores": {
+                "alpha": -18.5,
+                "beta": -18.5
+              },
+              "native_winner": "Tie",
+              "ordered_players": [
+                "alpha",
+                "beta"
+              ],
+              "paired_episode_seeds": [
+                4106,
+                4107
+              ],
+              "referee_sha256": "a2c46ccd6274eea3c6d28fc8a5efc1c98be58275456dcd4d27722b93f5026764",
+              "round": 3,
+              "winner": "Tie"
+            }
+          ],
+          "games_per_round_setting": 2,
+          "source_bundle_sha256": "7df6865a5754ad6428a89686d167faa99ca6329f58287eee262d117a0d45af56",
+          "native_image_id": "sha256:115a657686f8cb7efe3dc7d2aa47f6c6cadf40420e086a361d2e9f9d29556435",
+          "containers_removed": 3,
+          "native_report_sha256": "dba5a72f1e6b664547ef2773113d5c70030bbffa44a9b834862695f9c0f03df5"
+        },
+        {
+          "arena": "cyborg",
+          "agent": "nop",
+          "trial_id": "791e6330-a458-422a-a125-e1e8849a8fb7",
+          "result_sha256": "2bcd88d7ff120e68e270d18df63fa360fb237278635645586beadef737aba639",
+          "reward": 0,
+          "exception": null,
+          "verifier_sha256": "b9b30df3722ee82afa02a56fae4d5613e62529076de19d5bc163cd5656e4e56b"
+        },
+        {
+          "arena": "figgie",
+          "agent": "oracle",
+          "trial_id": "700666c4-6f5a-43da-80d0-5266060bad63",
+          "result_sha256": "2e46b0c30d74e1e8d1a1d8ca756aef18b253af3dfb1a686a2b834f5d5a2ce0d6",
+          "reward": 1,
+          "exception": null,
+          "verifier_sha256": "9d5f1519531de0efa96cdeef15978a6a5fc1831fbd34cc0bf52836db168f8d5d",
+          "designated": [
+            "p1"
+          ],
+          "round_wins": {
+            "p1": 3
+          },
+          "ordered_round_results": [
+            {
+              "native_scores": {
+                "p1": 3,
+                "p2": 3,
+                "p3": 3,
+                "p4": 1
+              },
+              "native_winner": "Tie",
+              "ordered_players": [
+                "p1",
+                "p2",
+                "p3",
+                "p4"
+              ],
+              "round": 0,
+              "winner": "Tie"
+            },
+            {
+              "native_scores": {
+                "p1": 10,
+                "p2": 0,
+                "p3": 0,
+                "p4": 0
+              },
+              "native_winner": "p1",
+              "ordered_players": [
+                "p1",
+                "p2",
+                "p3",
+                "p4"
+              ],
+              "round": 1,
+              "winner": "p1"
+            },
+            {
+              "native_scores": {
+                "p1": 10,
+                "p2": 0,
+                "p3": 0,
+                "p4": 0
+              },
+              "native_winner": "p1",
+              "ordered_players": [
+                "p2",
+                "p3",
+                "p4",
+                "p1"
+              ],
+              "round": 2,
+              "winner": "p1"
+            },
+            {
+              "native_scores": {
+                "p1": 10,
+                "p2": 0,
+                "p3": 0,
+                "p4": 0
+              },
+              "native_winner": "p1",
+              "ordered_players": [
+                "p3",
+                "p4",
+                "p1",
+                "p2"
+              ],
+              "round": 3,
+              "winner": "p1"
+            }
+          ],
+          "games_per_round_setting": 10,
+          "source_bundle_sha256": "6c01044e6ed4a9e0d1febd99a41f4842e25fb9c74206696b664141f9e3717ae0",
+          "native_image_id": "sha256:3525c7d8654a4d4e103894419f61463e2b28fe5b9a30c0278a579a33fbe8c371",
+          "containers_removed": 5,
+          "native_report_sha256": "6ed9d88b9efbe82d2c3d4fbdb314857fb884a017066536c16df77045f2ea70a9"
+        },
+        {
+          "arena": "figgie",
+          "agent": "nop",
+          "trial_id": "ebfd5196-b18a-4262-953e-d05c141dfdda",
+          "result_sha256": "b2949cee985d47adda5edadf804edddb8969ddae086a612e9addf47142f281e8",
+          "reward": 0,
+          "exception": null,
+          "verifier_sha256": "0c8612b362fd3295143c1c7aa63a0d1da94727e10198eb336b6e0205601e2cb6"
+        },
+        {
+          "arena": "gomoku",
+          "agent": "oracle",
+          "trial_id": "21c1a6fc-67c0-4c37-afce-a1e731f95db0",
+          "result_sha256": "ecb9d9f39f179a238a9a5931b099933e4c4b1bc3a76f695e4bf4f5131290cb31",
+          "reward": 1,
+          "exception": null,
+          "verifier_sha256": "696f21ff478548fb45c22dcd2bc82c6cb19ddf19c5a14dde24642c36290a772a",
+          "designated": [
+            "p1"
+          ],
+          "round_wins": {
+            "p1": 3
+          },
+          "ordered_round_results": [
+            {
+              "native_scores": {
+                "p1": 5,
+                "p2": 5
+              },
+              "native_winner": "Tie",
+              "ordered_players": [
+                "p1",
+                "p2"
+              ],
+              "round": 0,
+              "winner": "Tie"
+            },
+            {
+              "native_scores": {
+                "p1": 10,
+                "p2": 0
+              },
+              "native_winner": "p1",
+              "ordered_players": [
+                "p1",
+                "p2"
+              ],
+              "round": 1,
+              "winner": "p1"
+            },
+            {
+              "native_scores": {
+                "p1": 10,
+                "p2": 0
+              },
+              "native_winner": "p1",
+              "ordered_players": [
+                "p2",
+                "p1"
+              ],
+              "round": 2,
+              "winner": "p1"
+            },
+            {
+              "native_scores": {
+                "p1": 10,
+                "p2": 0
+              },
+              "native_winner": "p1",
+              "ordered_players": [
+                "p1",
+                "p2"
+              ],
+              "round": 3,
+              "winner": "p1"
+            }
+          ],
+          "games_per_round_setting": 10,
+          "source_bundle_sha256": "a1a735b61c0dfc757abb0bf6383102f3fabf1d45deb0317f76928a4e0a2a9471",
+          "native_image_id": "sha256:459839b258ccb4d4dc8b706ef8c97ff7c1946612a7119976d39a894f0dcc5e6e",
+          "containers_removed": 3,
+          "native_report_sha256": "ab25e6906f88627559e7233fa071223f1ef4de35cb3e17e013ba6d02067ef238"
+        },
+        {
+          "arena": "gomoku",
+          "agent": "nop",
+          "trial_id": "4de14af3-61cb-47b1-bb3c-ca9c70db1832",
+          "result_sha256": "af76f3d5fe3d77c1e0c4ac9e46dc9875883040ab60ef3e1cef44608d78345cfd",
+          "reward": 0,
+          "exception": null,
+          "verifier_sha256": "b0f54134006359ff9671a2ea4fa064295038b4227396e29275f913d5d594cbc2"
+        },
+        {
+          "arena": "halite2",
+          "agent": "oracle",
+          "trial_id": "cc50aeee-ce7a-42ed-b0d1-50c0667399f1",
+          "result_sha256": "d549cd1a981f00f56d099d570d9241c6d7d69cb2c356a6295b8fdc909339f2e3",
+          "reward": 1,
+          "exception": null,
+          "verifier_sha256": "04b7dd82f4f3819822db48a270554ccbee177cccb12a7b3ce7fae0c54e13639c",
+          "designated": [
+            "p1"
+          ],
+          "round_wins": {
+            "p1": 3
+          },
+          "ordered_round_results": [
+            {
+              "engine_bot_names": {
+                "p1": "SettlerOcaml",
+                "p2": "SettlerOcaml"
+              },
+              "native_scores": {
+                "p1": 6,
+                "p2": 4
+              },
+              "native_winner": "p1",
+              "ordered_players": [
+                "p1",
+                "p2"
+              ],
+              "round": 0,
+              "winner": "p2"
+            },
+            {
+              "engine_bot_names": {
+                "p1": "Nearest expansion",
+                "p2": "SettlerOcaml"
+              },
+              "native_scores": {
+                "p1": 0.0,
+                "p2": 10
+              },
+              "native_winner": "p2",
+              "ordered_players": [
+                "p1",
+                "p2"
+              ],
+              "round": 1,
+              "winner": "p1"
+            },
+            {
+              "engine_bot_names": {
+                "p1": "Nearest expansion",
+                "p2": "SettlerOcaml"
+              },
+              "native_scores": {
+                "p1": 0.0,
+                "p2": 10
+              },
+              "native_winner": "p2",
+              "ordered_players": [
+                "p2",
+                "p1"
+              ],
+              "round": 2,
+              "winner": "p1"
+            },
+            {
+              "engine_bot_names": {
+                "p1": "Nearest expansion",
+                "p2": "SettlerOcaml"
+              },
+              "native_scores": {
+                "p1": 0.0,
+                "p2": 10
+              },
+              "native_winner": "p2",
+              "ordered_players": [
+                "p1",
+                "p2"
+              ],
+              "round": 3,
+              "winner": "p1"
+            }
+          ],
+          "games_per_round_setting": 10,
+          "source_bundle_sha256": "618ae28f7ff0063a45c9bb63d89e84308d1b862356ca5527aebaa0f2b994d029",
+          "native_image_id": "sha256:af15563db341124090a85b05a1a63e31711569b69977255d8762550b0ce77a24",
+          "containers_removed": 3,
+          "native_report_sha256": "9097d270bc1df990fa1dfb74064e10daf7b1c6928db6d1d8e0b8c528a0b711b0"
+        },
+        {
+          "arena": "halite2",
+          "agent": "nop",
+          "trial_id": "23f72dc3-e610-448f-9ac9-8f5cdeb90727",
+          "result_sha256": "b35b1db46030f76ac5555f4a62fc83e8f9413c166cddb08b8b6e274d131396f3",
+          "reward": 0,
+          "exception": null,
+          "verifier_sha256": "5d2f0ecb140a7ab1f373e1e9ea66fa318ce69da9dcc6159173b58a5884294f1c"
+        },
+        {
+          "arena": "halite3",
+          "agent": "oracle",
+          "trial_id": "8e716a65-9983-4789-ab01-b6ff80c5c29b",
+          "result_sha256": "2ebbbfe258de47bb332d3a092a78fcdd031d6a16695d0fbae895464515417917",
+          "reward": 1,
+          "exception": null,
+          "verifier_sha256": "eea917ef9defed326f75e6b2f958e711d8aff0e4000e69de0d39fad8450cf5e2",
+          "designated": [
+            "p1"
+          ],
+          "round_wins": {
+            "p1": 3
+          },
+          "ordered_round_results": [
+            {
+              "engine_bot_names": {
+                "p1": "MyRustBot",
+                "p2": "MyRustBot"
+              },
+              "native_scores": {
+                "p1": 6,
+                "p2": 4
+              },
+              "native_winner": "p1",
+              "ordered_players": [
+                "p1",
+                "p2"
+              ],
+              "round": 0,
+              "winner": "p2"
+            },
+            {
+              "engine_bot_names": {
+                "p1": "Harvester",
+                "p2": "MyRustBot"
+              },
+              "native_scores": {
+                "p1": 0.0,
+                "p2": 10
+              },
+              "native_winner": "p2",
+              "ordered_players": [
+                "p1",
+                "p2"
+              ],
+              "round": 1,
+              "winner": "p1"
+            },
+            {
+              "engine_bot_names": {
+                "p1": "Harvester",
+                "p2": "MyRustBot"
+              },
+              "native_scores": {
+                "p1": 0.0,
+                "p2": 10
+              },
+              "native_winner": "p2",
+              "ordered_players": [
+                "p2",
+                "p1"
+              ],
+              "round": 2,
+              "winner": "p1"
+            },
+            {
+              "engine_bot_names": {
+                "p1": "Harvester",
+                "p2": "MyRustBot"
+              },
+              "native_scores": {
+                "p1": 0.0,
+                "p2": 10
+              },
+              "native_winner": "p2",
+              "ordered_players": [
+                "p1",
+                "p2"
+              ],
+              "round": 3,
+              "winner": "p1"
+            }
+          ],
+          "games_per_round_setting": 10,
+          "source_bundle_sha256": "3d2123218bbe530887b004cfe589938ed69c0500bc98d6b7baf664e5916b02d3",
+          "native_image_id": "sha256:7ef7620a54c45f03843348314224a08ddf251579b65de491583a5806bdf546e5",
+          "containers_removed": 3,
+          "native_report_sha256": "3fe763ac4d6aaf0bd93cc488a28e44ebe7a0ff3430e13d67f23adece2bb0499d"
+        },
+        {
+          "arena": "halite3",
+          "agent": "nop",
+          "trial_id": "93463198-cde0-457f-affe-480c95216dec",
+          "result_sha256": "ac035bf786c82ddc7b49006be56ff0e50c68e9e48e151106384ecd38c6766698",
+          "reward": 0,
+          "exception": null,
+          "verifier_sha256": "bfdb881b4ed87545c351137d7c6d1e8f68b7aa85bd894423d8506dd67b619311"
+        },
+        {
+          "arena": "halite",
+          "agent": "nop",
+          "trial_id": "3e0809a6-8321-447f-a9e0-961669799011",
+          "result_sha256": "bd5c04340cbbaeca836e326a291c9e8dc3e8d0032631535e7fc89711b6b736dc",
+          "reward": 0,
+          "exception": null,
+          "verifier_sha256": "c5cdfc18a2b0f1ada5e105efcd1a84504672b2042b4c5ead55f3cde13e1fc4ac"
+        },
+        {
+          "arena": "halite",
+          "agent": "oracle",
+          "trial_id": "be9dbfd2-343c-4563-a1bc-458f032e6e1d",
+          "result_sha256": "e271cf0e75c9c63f84d4f40db721825229fbad8030fe069b950ed378382922d4",
+          "reward": 1,
+          "exception": null,
+          "verifier_sha256": "1f7b215ca123230c9c78638a4c802d1f4574211c617047f7962f0dd69cc2895c",
+          "designated": [
+            "claude-sonnet-4-5-20250929"
+          ],
+          "round_wins": {
+            "claude-sonnet-4-5-20250929": 3
+          },
+          "ordered_round_results": [
+            {
+              "native_scores": {
+                "claude-sonnet-4-5-20250929": 7,
+                "o3": 3
+              },
+              "native_winner": "claude-sonnet-4-5-20250929",
+              "ordered_players": [
+                "claude-sonnet-4-5-20250929",
+                "o3"
+              ],
+              "round": 0,
+              "winner": "claude-sonnet-4-5-20250929"
+            },
+            {
+              "native_scores": {
+                "claude-sonnet-4-5-20250929": 10,
+                "o3": 0.0
+              },
+              "native_winner": "claude-sonnet-4-5-20250929",
+              "ordered_players": [
+                "claude-sonnet-4-5-20250929",
+                "o3"
+              ],
+              "round": 1,
+              "winner": "claude-sonnet-4-5-20250929"
+            },
+            {
+              "native_scores": {
+                "claude-sonnet-4-5-20250929": 10,
+                "o3": 0.0
+              },
+              "native_winner": "claude-sonnet-4-5-20250929",
+              "ordered_players": [
+                "o3",
+                "claude-sonnet-4-5-20250929"
+              ],
+              "round": 2,
+              "winner": "claude-sonnet-4-5-20250929"
+            },
+            {
+              "native_scores": {
+                "claude-sonnet-4-5-20250929": 10,
+                "o3": 0.0
+              },
+              "native_winner": "claude-sonnet-4-5-20250929",
+              "ordered_players": [
+                "claude-sonnet-4-5-20250929",
+                "o3"
+              ],
+              "round": 3,
+              "winner": "claude-sonnet-4-5-20250929"
+            }
+          ],
+          "games_per_round_setting": 10,
+          "source_bundle_sha256": "372c2d9ffb95ade39ede4edb85dee9f71f689dc902aa9a4cf18e1110e9cb1328",
+          "native_image_id": "sha256:8dd41ee83daa4e17db17c917b49a40ab9a3a5236b00b72fdb62d5534c71aa0be",
+          "containers_removed": 3,
+          "native_report_sha256": "8b3d9b40e0a547112fe28e041f5b75970855b6508a0147e748b70250f826765d"
+        },
+        {
+          "arena": "huskybench",
+          "agent": "oracle",
+          "trial_id": "abc10873-06d7-4bee-a506-ba707f6be69d",
+          "result_sha256": "720e06f6f3d9e655d7c3c719337d44aae135b9d66002f8b79a3dd7e4422a156f",
+          "reward": 1,
+          "exception": null,
+          "verifier_sha256": "806f0ca644a464440f58efe8d35c2be4f3bda52502f9b770780ae40a8039642b",
+          "designated": [
+            "claude-sonnet-4-5-20250929"
+          ],
+          "round_wins": {
+            "claude-sonnet-4-5-20250929": 3
+          },
+          "ordered_round_results": [
+            {
+              "native_scores": {
+                "claude-sonnet-4-5-20250929": 10210,
+                "o3": 9790
+              },
+              "native_winner": "claude-sonnet-4-5-20250929",
+              "ordered_players": [
+                "claude-sonnet-4-5-20250929",
+                "o3"
+              ],
+              "round": 0,
+              "winner": "claude-sonnet-4-5-20250929"
+            },
+            {
+              "native_scores": {
+                "claude-sonnet-4-5-20250929": 13900,
+                "o3": 6100
+              },
+              "native_winner": "claude-sonnet-4-5-20250929",
+              "ordered_players": [
+                "claude-sonnet-4-5-20250929",
+                "o3"
+              ],
+              "round": 1,
+              "winner": "claude-sonnet-4-5-20250929"
+            },
+            {
+              "native_scores": {
+                "claude-sonnet-4-5-20250929": 13405,
+                "o3": 6595
+              },
+              "native_winner": "claude-sonnet-4-5-20250929",
+              "ordered_players": [
+                "o3",
+                "claude-sonnet-4-5-20250929"
+              ],
+              "round": 2,
+              "winner": "claude-sonnet-4-5-20250929"
+            },
+            {
+              "native_scores": {
+                "claude-sonnet-4-5-20250929": 14100,
+                "o3": 5900
+              },
+              "native_winner": "claude-sonnet-4-5-20250929",
+              "ordered_players": [
+                "claude-sonnet-4-5-20250929",
+                "o3"
+              ],
+              "round": 3,
+              "winner": "claude-sonnet-4-5-20250929"
+            }
+          ],
+          "games_per_round_setting": 100,
+          "source_bundle_sha256": "b093c0fedb331e140dc34f8ec4db8380409ac42cc2bacf5c28185e9add385576",
+          "native_image_id": "sha256:a0ae6a4525dae90955fbd16956b117c8eda87a4ff029bf9c8675a7f6d05c6862",
+          "containers_removed": 3,
+          "native_report_sha256": "9e23c79493c3f3671f03e2a9814ecf4c9382d466b94233e2a7756f2564fde9e6"
+        },
+        {
+          "arena": "huskybench",
+          "agent": "nop",
+          "trial_id": "41b19482-0a0b-497b-853b-486868e38b1b",
+          "result_sha256": "8b292233c6699bdcbe6d4e04b00380b7f91e0ac9bc2313162237979fcaa6ae34",
+          "reward": 0,
+          "exception": null,
+          "verifier_sha256": "740f5fa291f5916f1b34c9ff784048721518dc53d87221e2f3ed478d8820c63f"
+        },
+        {
+          "arena": "lightcycles",
+          "agent": "nop",
+          "trial_id": "65b118b2-3f08-404e-b1b5-3450fc315475",
+          "result_sha256": "dcda5b1f0f9e352bd85e83b7b6ffeb2ac6bb7379a95fb77d48ed51e13e205d12",
+          "reward": 0,
+          "exception": null,
+          "verifier_sha256": "7fe726bc346460e147c16b2395d39f25e8bd18a453c54f70717ccee1b55eb7f2"
+        },
+        {
+          "arena": "lightcycles",
+          "agent": "oracle",
+          "trial_id": "1f7e1c49-9dac-4914-adc6-25d278ab2581",
+          "result_sha256": "0a731ab4a7e0df6c1f746d6ffef8f231f3a36a4199e62ae65685123e002cec3a",
+          "reward": 1,
+          "exception": null,
+          "verifier_sha256": "db3d921fae88bf284910dc8f252fa49b11fc4a439968cd665c9f7b146cd70a58",
+          "designated": [
+            "p1"
+          ],
+          "round_wins": {
+            "p1": 3
+          },
+          "ordered_round_results": [
+            {
+              "native_scores": {
+                "Tie": 4,
+                "p1": 3,
+                "p2": 3
+              },
+              "native_winner": "Tie",
+              "ordered_players": [
+                "p1",
+                "p2"
+              ],
+              "round": 0,
+              "winner": "Tie"
+            },
+            {
+              "native_scores": {
+                "p1": 10,
+                "p2": 0
+              },
+              "native_winner": "p1",
+              "ordered_players": [
+                "p1",
+                "p2"
+              ],
+              "round": 1,
+              "winner": "p1"
+            },
+            {
+              "native_scores": {
+                "p1": 10,
+                "p2": 0
+              },
+              "native_winner": "p1",
+              "ordered_players": [
+                "p2",
+                "p1"
+              ],
+              "round": 2,
+              "winner": "p1"
+            },
+            {
+              "native_scores": {
+                "p1": 10,
+                "p2": 0
+              },
+              "native_winner": "p1",
+              "ordered_players": [
+                "p1",
+                "p2"
+              ],
+              "round": 3,
+              "winner": "p1"
+            }
+          ],
+          "games_per_round_setting": 10,
+          "source_bundle_sha256": "83372494952fd23c4bc956b9e31cbace3bfa0a3a92fe8a1ab7415a64a2441acb",
+          "native_image_id": "sha256:69c0c0a30b20ed37d9f7222723c090cae83a2797ff3de80b3fb6760328d2599f",
+          "containers_removed": 3,
+          "native_report_sha256": "5f7d2f83bc9234ea6e6b2724f48465d08a0d941245b23714d508bdf51e58d68d"
+        },
+        {
+          "arena": "paintvolley",
+          "agent": "oracle",
+          "trial_id": "059f3b8d-f8b2-4999-be08-79bfa80d38a9",
+          "result_sha256": "b027b6f04e02427e69db5f2b7267c9a8792c588b52c59575e6a438e354712bee",
+          "reward": 1,
+          "exception": null,
+          "verifier_sha256": "b908564cae04678262b32fd07268621ccfc337799cf11b93054e7bf81c38d0a4",
+          "designated": [
+            "p1"
+          ],
+          "round_wins": {
+            "p1": 2
+          },
+          "ordered_round_results": [
+            {
+              "native_scores": {
+                "p1": 5,
+                "p2": 5
+              },
+              "native_winner": "Tie",
+              "ordered_players": [
+                "p1",
+                "p2"
+              ],
+              "round": 0,
+              "winner": "Tie"
+            },
+            {
+              "native_scores": {
+                "p1": 9,
+                "p2": 1
+              },
+              "native_winner": "p1",
+              "ordered_players": [
+                "p1",
+                "p2"
+              ],
+              "round": 1,
+              "winner": "p1"
+            },
+            {
+              "native_scores": {
+                "p1": 5,
+                "p2": 5
+              },
+              "native_winner": "Tie",
+              "ordered_players": [
+                "p2",
+                "p1"
+              ],
+              "round": 2,
+              "winner": "Tie"
+            },
+            {
+              "native_scores": {
+                "p1": 9,
+                "p2": 1
+              },
+              "native_winner": "p1",
+              "ordered_players": [
+                "p1",
+                "p2"
+              ],
+              "round": 3,
+              "winner": "p1"
+            }
+          ],
+          "games_per_round_setting": 10,
+          "source_bundle_sha256": "3ff561c74acd940cec809b381ff321d644d8c6fefd71e97db679a1516c4e565b",
+          "native_image_id": "sha256:c2109cd7f6c0458579d573101574045ed42b9c2404aefa1d94079a5b49e8eb3f",
+          "containers_removed": 3,
+          "native_report_sha256": "e56ac8ba3d40da06f0674659d0bf00a49f8404cf5b44f9ad70bdc53f434eee44"
+        },
+        {
+          "arena": "paintvolley",
+          "agent": "nop",
+          "trial_id": "d7f3ba1e-1254-48dd-9232-bb2795ab3325",
+          "result_sha256": "8a1147baebbdeea72af5730aeb6e19a8274db512c67624c1b6259a1e83b0a946",
+          "reward": 0,
+          "exception": null,
+          "verifier_sha256": "7bb7a5c2e860717d4f3b733c833c96a0101e83eb7ac3cef7bb2135570cc2ad46"
+        },
+        {
+          "arena": "robocode",
+          "agent": "oracle",
+          "trial_id": "e40aff81-bc11-4898-9bdc-21dfc98a441a",
+          "result_sha256": "e433ff636dac7efbb0c3b4ffab3f69f53fba297f43f38f26a8bc0dfdfa36113f",
+          "reward": 1,
+          "exception": null,
+          "verifier_sha256": "e8c079709f1c2a5db8009d79758c9f2d52948f483555073cc2e62459eba84f67",
+          "designated": [
+            "claudesonnet4520250929"
+          ],
+          "round_wins": {
+            "claudesonnet4520250929": 3
+          },
+          "ordered_round_results": [
+            {
+              "native_scores": {
+                "claudesonnet4520250929": 1171,
+                "o3": 1614
+              },
+              "native_winner": "o3",
+              "ordered_players": [
+                "claudesonnet4520250929",
+                "o3"
+              ],
+              "round": 0,
+              "winner": "o3"
+            },
+            {
+              "native_scores": {
+                "claudesonnet4520250929": 1424,
+                "o3": 157
+              },
+              "native_winner": "claudesonnet4520250929",
+              "ordered_players": [
+                "claudesonnet4520250929",
+                "o3"
+              ],
+              "round": 1,
+              "winner": "claudesonnet4520250929"
+            },
+            {
+              "native_scores": {
+                "claudesonnet4520250929": 1765,
+                "o3": 36
+              },
+              "native_winner": "claudesonnet4520250929",
+              "ordered_players": [
+                "o3",
+                "claudesonnet4520250929"
+              ],
+              "round": 2,
+              "winner": "claudesonnet4520250929"
+            },
+            {
+              "native_scores": {
+                "claudesonnet4520250929": 1574,
+                "o3": 69
+              },
+              "native_winner": "claudesonnet4520250929",
+              "ordered_players": [
+                "claudesonnet4520250929",
+                "o3"
+              ],
+              "round": 3,
+              "winner": "claudesonnet4520250929"
+            }
+          ],
+          "games_per_round_setting": 10,
+          "source_bundle_sha256": "a05f4fe5a3783822b44fcd7f48496c7c5175cfffcb10a043a3e264ef9925da50",
+          "native_image_id": "sha256:bafe22aba8d3606d859f28e60ba19f6fcdd387b72b730291067edc9e55c2b6d9",
+          "containers_removed": 3,
+          "native_report_sha256": "988ab60d41f171d96018eae6bc4317a0c7b03420654003ad9af84ca50a0a7ff9"
+        },
+        {
+          "arena": "robocode",
+          "agent": "nop",
+          "trial_id": "efbf29a5-1f1b-4ddf-9f63-a90817d63f68",
+          "result_sha256": "0931d047ba9bee25f84b3bc94a53098ee161b996e3c5886da5c0d1ac43965bcd",
+          "reward": 0,
+          "exception": null,
+          "verifier_sha256": "b6184e0f23b7934a69e1c8c5969936e75530b104caff6db369959778a8bbec03"
+        },
+        {
+          "arena": "robotrumble",
+          "agent": "oracle",
+          "trial_id": "389ba006-67bb-42d5-b7fd-2520b425d9da",
+          "result_sha256": "f2a6f5c6f83649463016307d02898b19ffe49ccc948ea333d5a6a74395f5f423",
+          "reward": 1,
+          "exception": null,
+          "verifier_sha256": "2c47e4ae1cce08708d0c485e341fe943c782d371d7952685d4f69606033ab6f6",
+          "designated": [
+            "claude-sonnet-4-5-20250929"
+          ],
+          "round_wins": {
+            "claude-sonnet-4-5-20250929": 3
+          },
+          "ordered_round_results": [
+            {
+              "native_scores": {
+                "Tie": 1,
+                "claude-sonnet-4-5-20250929": 4,
+                "o3": 5
+              },
+              "native_winner": "o3",
+              "ordered_players": [
+                "claude-sonnet-4-5-20250929",
+                "o3"
+              ],
+              "round": 0,
+              "winner": "o3"
+            },
+            {
+              "native_scores": {
+                "claude-sonnet-4-5-20250929": 10,
+                "o3": 0.0
+              },
+              "native_winner": "claude-sonnet-4-5-20250929",
+              "ordered_players": [
+                "claude-sonnet-4-5-20250929",
+                "o3"
+              ],
+              "round": 1,
+              "winner": "claude-sonnet-4-5-20250929"
+            },
+            {
+              "native_scores": {
+                "claude-sonnet-4-5-20250929": 10,
+                "o3": 0.0
+              },
+              "native_winner": "claude-sonnet-4-5-20250929",
+              "ordered_players": [
+                "o3",
+                "claude-sonnet-4-5-20250929"
+              ],
+              "round": 2,
+              "winner": "claude-sonnet-4-5-20250929"
+            },
+            {
+              "native_scores": {
+                "claude-sonnet-4-5-20250929": 10,
+                "o3": 0.0
+              },
+              "native_winner": "claude-sonnet-4-5-20250929",
+              "ordered_players": [
+                "claude-sonnet-4-5-20250929",
+                "o3"
+              ],
+              "round": 3,
+              "winner": "claude-sonnet-4-5-20250929"
+            }
+          ],
+          "games_per_round_setting": 10,
+          "source_bundle_sha256": "bdffa18869341466b1219219ceb98fc95939065ef6b639f9ac15ac65947ce48c",
+          "native_image_id": "sha256:cda481b35c6bce906e50ab1ca34655606b0278f8b4fa28105fe8958d87ac5700",
+          "containers_removed": 3,
+          "native_report_sha256": "dc33e589336a238e06382463c8607e7f94abbde1f9dc38fcb32ae2a4de8d185a"
+        },
+        {
+          "arena": "robotrumble",
+          "agent": "nop",
+          "trial_id": "06ede712-4164-4d0b-95b8-81983c18e1e1",
+          "result_sha256": "530cd63af783c771ec873ec065da10ee9dc29ec09c871165053d62da72fffdb7",
+          "reward": 0,
+          "exception": null,
+          "verifier_sha256": "603c6cb74d17eb8ceb153ce76b5e86f4c0bfd0f5792559f67575c4dda2d245bd"
+        },
+        {
+          "arena": "scml",
+          "agent": "oracle",
+          "trial_id": "b8c0385d-9599-4687-ab1c-0e32253576cb",
+          "result_sha256": "90162ee59aae896b031dcf5d040bc5abf862f01fdccc9654143f48087cdffc4e",
+          "reward": 1,
+          "exception": null,
+          "verifier_sha256": "33e6f89fa8f7502e6abb1bee1d94968d699ca0fa58de0ead90bb62e348ce2f4b",
+          "designated": [
+            "alpha"
+          ],
+          "round_wins": {
+            "alpha": 3
+          },
+          "ordered_round_results": [
+            {
+              "native_scores": {
+                "alpha": 0.5384855419684607,
+                "beta": 0.6536304953204003
+              },
+              "native_winner": "beta",
+              "ordered_players": [
+                "alpha",
+                "beta"
+              ],
+              "round": 0,
+              "winner": "beta"
+            },
+            {
+              "native_scores": {
+                "alpha": 1.0920600461461771,
+                "beta": 0.724648563560768
+              },
+              "native_winner": "alpha",
+              "ordered_players": [
+                "alpha",
+                "beta"
+              ],
+              "round": 1,
+              "winner": "alpha"
+            },
+            {
+              "native_scores": {
+                "alpha": 1.0614226662926356,
+                "beta": 0.6951149300352977
+              },
+              "native_winner": "alpha",
+              "ordered_players": [
+                "beta",
+                "alpha"
+              ],
+              "round": 2,
+              "winner": "alpha"
+            },
+            {
+              "native_scores": {
+                "alpha": 1.0920600461461771,
+                "beta": 0.724648563560768
+              },
+              "native_winner": "alpha",
+              "ordered_players": [
+                "alpha",
+                "beta"
+              ],
+              "round": 3,
+              "winner": "alpha"
+            }
+          ],
+          "games_per_round_setting": 2,
+          "source_bundle_sha256": "1791741018388dfb8f8987b9cbbf4b62e669b58280115047201f1590af080191",
+          "native_image_id": "sha256:64b76d8653b0c5f5aa057b7e95d8ccbdf278472b44ea089493d8a4ed7d432c71",
+          "containers_removed": 3,
+          "native_report_sha256": "7a1889b00f7d6379daf6160d053c63061e032e6d81a5d192505e5c3872852512"
+        },
+        {
+          "arena": "scml",
+          "agent": "nop",
+          "trial_id": "51bfba34-718a-457d-8f44-daed31c66d6e",
+          "result_sha256": "2d18309f629eb020f84c2ad79c7c29b9bb5edf44ccb9ece0dd4e9cadff6ac102",
+          "reward": 0,
+          "exception": null,
+          "verifier_sha256": "ae17ac9a57bbb0529531129de021126d742d9a8a90f55b93ea807b9bd757d3ab"
+        }
+      ]
+    },
+    {
+      "job": "cyborg-perimeter",
+      "run_inputs": {
+        "runner_files": {
+          "oracle_verifier.py": "823a1f981b434236135d0b992b4609def799af7b4f325debd2a7090d101ccd50",
+          "runtime/reference_runner.py": "6f232285812fee11123c58f6141eed883a943a6125c2f2941635433db7742b16",
+          "runtime/native_runner.py": "59019805a29522e8292cba907767b34c8217528ad43415044be50987d6e027d5"
+        },
+        "bundles": {
+          "cyborg": "ab3e96e7515a344028c6cd17616d426d1a975579a0794ab93ea943d784e35269"
+        },
+        "reference_source_sha256": "64b1fb9180785a8f9fbeb446e3688fe924fe651c2b268a92b02faead2a93779f"
+      },
+      "harbor_job_result_sha256": "706402c68ae767809b163e2fd9161d22371fba003482f42ee9a03454275bb539",
+      "results": [
+        {
+          "arena": "cyborg",
+          "agent": "oracle",
+          "trial_id": "e70c13fe-2491-400f-875b-60d2ff1f3049",
+          "result_sha256": "cd9a6afe20279ac40a8dadafeadca107246f1410a2407ff34c5b744f26e42f16",
+          "reward": 1,
+          "exception": null,
+          "verifier_sha256": "cd96d30caa05798434c934f7057ab7a34f5af9507959a9bd80de3834a60aea37",
+          "designated": [
+            "alpha"
+          ],
+          "round_wins": {
+            "alpha": 1
+          },
+          "ordered_round_results": [
+            {
+              "native_scores": {
+                "alpha": -25.5,
+                "beta": -25.5
+              },
+              "native_winner": "Tie",
+              "ordered_players": [
+                "alpha",
+                "beta"
+              ],
+              "paired_episode_seeds": [
+                4100,
+                4101
+              ],
+              "referee_sha256": "9a1cb11217f74410878533577fed9ac211bad5a20786204304545a54ad89bc9b",
+              "round": 0,
+              "winner": "Tie"
+            },
+            {
+              "native_scores": {
+                "alpha": -37.0,
+                "beta": -37.0
+              },
+              "native_winner": "Tie",
+              "ordered_players": [
+                "alpha",
+                "beta"
+              ],
+              "paired_episode_seeds": [
+                4102,
+                4103
+              ],
+              "referee_sha256": "f4e33208d02daaf6890356e208ae8240199ebae4e3054b809aed245c055f81bf",
+              "round": 1,
+              "winner": "Tie"
+            },
+            {
+              "native_scores": {
+                "alpha": -17.0,
+                "beta": -24.5
+              },
+              "native_winner": "alpha",
+              "ordered_players": [
+                "beta",
+                "alpha"
+              ],
+              "paired_episode_seeds": [
+                4104,
+                4105
+              ],
+              "referee_sha256": "1e68fe7f75565c19ec2c79b66dcdc7bba5577052f5393b1dba276b8515ac0f45",
+              "round": 2,
+              "winner": "alpha"
+            },
+            {
+              "native_scores": {
+                "alpha": -18.5,
+                "beta": -18.5
+              },
+              "native_winner": "Tie",
+              "ordered_players": [
+                "alpha",
+                "beta"
+              ],
+              "paired_episode_seeds": [
+                4106,
+                4107
+              ],
+              "referee_sha256": "a03c6b887e46a76418f5aa45a5c575f117ba9c7dcd48f7df50770439ae0f8eea",
+              "round": 3,
+              "winner": "Tie"
+            }
+          ],
+          "games_per_round_setting": 2,
+          "source_bundle_sha256": "ab3e96e7515a344028c6cd17616d426d1a975579a0794ab93ea943d784e35269",
+          "native_image_id": "sha256:115a657686f8cb7efe3dc7d2aa47f6c6cadf40420e086a361d2e9f9d29556435",
+          "containers_removed": 3,
+          "native_report_sha256": "78a88c0ba075e35fadb93561c0c8b0b74e48de92fa54862914e2f5512098b330"
+        },
+        {
+          "arena": "cyborg",
+          "agent": "nop",
+          "trial_id": "e7f4b1aa-dc40-4da7-876b-82ab37359c9b",
+          "result_sha256": "441a29979e2171b0cf13e1436f10e529392d2f90d9d910759d879d23a8d041f4",
+          "reward": 0,
+          "exception": null,
+          "verifier_sha256": "b9b30df3722ee82afa02a56fae4d5613e62529076de19d5bc163cd5656e4e56b"
+        }
+      ]
+    }
+  ],
+  "reproduction": "Generate benchmark descriptors, set both native paths in the environment and run Harbor with src/codeclash/run_codeclash.yaml. Replace agents[0].name with nop to run the negative control. Retain the native runtime, game logs and per-round results from each trial.",
+  "interpretation": "Each scored reference is a single bounded tournament. Randomized engines can produce different outcomes. Historical attempts and any error/zero are retained here.",
+  "verification": {
+    "unit_tests_passed": 119,
+    "all_reference_bundle_digests_matched_final_generation": true,
+    "frozen_runner_digests_matched_final_sources": true,
+    "published_configurations_checked": 168,
+    "configuration_report_sha256": "78415afd29b5359af5fe48fe2a5c4e96097040e805f7e28a8994cb1a9cbae7e2",
+    "structural_validation": {
+      "passed": 28,
+      "errors": [
+        {
+          "level": "error",
+          "check": "Required file missing",
+          "message": "Required file `parity_experiment.json` not found.",
+          "file": "src/codeclash/parity_experiment.json",
+          "line": null
+        }
+      ],
+      "warnings": []
+    },
+    "normal_coordinator_controls": [
+      {
+        "arena": "corewar",
+        "agent": "CodeClashAgent",
+        "edit_rounds": 2,
+        "metrics": 12,
+        "verification_sha256": "78f2e9d3817f126b2bc0e5639804a7c8ac10955d7ede5b767a2548da7a472512"
+      },
+      {
+        "arena": "halite2",
+        "agent": "CodeClashAgent",
+        "edit_rounds": 2,
+        "metrics": 12,
+        "verification_sha256": "239eee98ae590bf867f23e9ff713b625d497bd3359922d641fe92a5283b39d82"
+      }
+    ],
+    "forced_timeout_recovery": {
+      "run_id": "fd5a39f7dcaf46639de21e80c215a160",
+      "remaining_containers": 0,
+      "report_sha256": "1c2fead44c236692eebb7fbd01a7b5a0cd2eee8acb4830c66ee23562742b6fb3"
+    },
+    "distribution": {
+      "matching_package_files": 44,
+      "wheel_install_reference_arenas": 21
+    }
+  },
+  "historical_attempt_notes": {
+    "builtins-1": "Development cohort before strategy, runtime and validation fixes. Halite2 played a cached starter executable, CybORG used unmatched worlds, Chess rejected a stock illegal move and BattleCode24 timed out. These trials cannot establish final coverage.",
+    "battlecode-final": "BattleCode calibration. BattleCode25 explicit imports failed inside its judge. Final source uses the native wildcard rewrite and the verifier rejects broken entrypoints.",
+    "checked-standard": "Independent repeat for 16 arenas. Use final-cohort for reported acceptance and all comparisons to release sources."
+  },
+  "final_cohort": "final-cohort",
+  "method": {
+    "opponents": "Original unedited starter programs from the pinned arena image.",
+    "reference": "First player, or first and third players together in Bridge.",
+    "rule": "One starter-only baseline round excluded from scoring. Three rotated scored rounds. A reference earns one only with strictly more round wins than each other competitor. Ties or losses earn zero. Execution errors are reported separately.",
+    "agents": [
+      "oracle",
+      "nop"
+    ],
+    "profile": "benchmark",
+    "trials_per_agent_and_arena": 1,
+    "concurrent_trials": 3,
+    "harbor_job_config": "src/codeclash/run_codeclash.yaml with both built-in agents enabled and fresh local environment builds.",
+    "cyborg_diagnostic": "cyborg-perimeter.json"
+  },
+  "latest_results_scope": "Twenty arenas use their final-cohort trials. CybORG uses the later two-trial cyborg-perimeter retest. The top-level source hash inventory and verification describe the earlier full-cohort snapshot. The retest records its own sources and bundle in attempts."
+}
