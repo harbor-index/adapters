@@ -1,0 +1,18 @@
+schema_version: 2
+jobs_dir: jobs
+n_samples: 1
+n_concurrent_trials: 1
+retry:
+  max_retries: 0
+environment:
+  type: docker
+  delete: true
+agents:
+  - import_path: ads_harbor:AlignedCodex
+    model_name: openai/gpt-5.4-2026-03-05
+    kwargs:
+      version: "0.166.0"
+      config: src/adsbench/parity/aligned/configs/codex.toml
+      reasoning_effort: medium
+datasets:
+  - path: datasets/adsbench

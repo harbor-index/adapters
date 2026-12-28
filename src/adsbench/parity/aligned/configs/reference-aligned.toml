@@ -1,0 +1,50 @@
+num_rollouts = 1
+max_concurrent = 1
+model = "gpt-5.4-2026-03-05"
+
+[client]
+type = "eval"
+# Use https://api.openai.com/v1 directly, or point at a local parity relay (e.g. http://127.0.0.1:49268/v1).
+base_url = "https://api.openai.com/v1"
+api_key_var = "OPENAI_API_KEY"
+
+[sampling]
+reasoning_effort = "medium"
+
+[env.taskset]
+id = "adsbench_files"
+split = "test"
+mode = "workspace_files"
+enforce_offline = true
+
+[env.taskset.task]
+scoring_mode = "strict"
+strip_thinking_tags = false
+
+[env.agent]
+network_notice = false
+
+[env.agent.harness]
+id = "ads_codex_exec"
+version = "0.166.0"
+code_mode = false
+multi_agent = false
+
+[env.agent.runtime]
+type = "docker"
+image = "adsbench-align:3ywovmmp"
+cpu = 1.0
+memory = 2.0
+disk = 10.0
+workdir = "/workspace"
+
+[select]
+limit = 25
+[select.include]
+ids = [
+  "T01", "T02", "T03", "T04", "T05",
+  "T06", "T07", "T08", "T09", "T10",
+  "T11", "T12", "T13", "T14", "T15",
+  "T16", "T17", "T18", "T19", "T20",
+  "T21", "T22", "T23", "T24", "T25",
+]

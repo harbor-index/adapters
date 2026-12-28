@@ -138,34 +138,48 @@ same range (**64%–80%**), satisfying the range-overlap criterion, with means
 within 1 SEM. Across all 100 pairs, both sides passed 62 and failed 19, with 8
 reference-only passes and 11 Harbor-only passes.
 
-[Adapter PR](https://github.com/harbor-index/adapters/pull/127) · [Dataset PR](https://github.com/harbor-framework/harbor-datasets/pull/418) · [Reference implementation](https://github.com/jayaraopratik/adapters/tree/916888ac3f41933ea5abc63c594ed68e0f5c863b/src/adsbench/parity) · [Hugging Face evidence PR](https://huggingface.co/datasets/harborframework/parity-experiments/discussions/403) · [Verified parity archive with raw submissions (ZIP)](https://github.com/jayaraopratik/adapters/releases/download/adsbench-gpt54-parity-20261226/adsbench-gpt54-parity.zip)
+[Adapter PR](https://github.com/harbor-index/adapters/pull/127) · [Dataset PR](https://github.com/harbor-framework/harbor-datasets/pull/418) · [Reference implementation & aligned launchers](parity/) · [Hugging Face evidence PR](https://huggingface.co/datasets/harborframework/parity-experiments/discussions/403) · [Verified parity archive with raw submissions (ZIP)](https://github.com/jayaraopratik/adapters/releases/download/adsbench-gpt54-parity-20261226/adsbench-gpt54-parity.zip)
 
 Harbor’s shared Hugging Face repository exceeded its file limit, so the
-verified public archive (222 files, SHA-256
-`2303e4d4aaa2555c787195c608677d4be2f71d9c5ac728b1ebc064a3d3dfeef8`) is hosted
+verified public archive (233 files, SHA-256
+`f0c978c86b8197fe582344a14718449414d4ba7aa9e0be1c35601c5db8b2a14d`) is hosted
 as a GitHub release asset and linked from HF #403. Under `adapters/adsbench/`,
+`config.yaml` provides the Harbor v2 job configuration, `aligned/` holds the
+pinned aligned launcher scripts, shared installer, Dockerfile and sanitized
+configs (also tracked under [`parity/aligned/`](parity/aligned/)),
 `commands.md` records the identical installer and launch commands,
 `per_task.csv` contains all 100 pairs, `results_collection/` holds all eight
 run summaries, `oracle/` holds both controls, and `submissions/` includes all
 200 raw `answer.json` submissions for independent regrading.
 
-**Execution.** Both sides ran inside identical Docker environments built from
-the pinned Harbor Dockerfile up to `COPY inputs/`, using the exact same
+**Execution and ramp-up.** Both sides ran inside identical Docker environments
+built from [`parity/aligned/build/Dockerfile`](parity/aligned/build/Dockerfile)
+(the pinned Harbor Dockerfile up to `COPY inputs/`), using the exact same
 SHA-256-verified `@openai/codex` `0.166.0` Linux ARM64 archive
-(`9044e840397864fc6c539d13719b25fb26abb35d5353366cbabf7b4555406acd`), identical
-container-side installer, identical `codex exec` arguments and `codex.toml`,
-non-root user `solver` (UID 1000), `/workspace`, 1 CPU, 2 GiB RAM, 10 GiB disk,
-medium reasoning effort and a 600-second budget. Verifiers 0.4.1 retained its
-task setup, interception, trace and strict scoring while using an aligned CLI
-harness in place of ACP so Step 5 checklist items 4–5 match identically.
+(`9044e840397864fc6c539d13719b25fb26abb35d5353366cbabf7b4555406acd`, fetched via
+[`parity/aligned/fetch.py`](parity/aligned/fetch.py)), identical container-side
+installer ([`install.py`](parity/aligned/install.py)), identical `codex exec`
+wrapper ([`common.py`](parity/aligned/common.py)) and
+[`codex.toml`](parity/aligned/configs/codex.toml), non-root user `solver`
+(UID 1000), `/workspace`, 1 CPU, 2 GiB RAM, 10 GiB disk, medium reasoning
+effort and a 600-second budget. Verifiers 0.4.1 retained its task setup,
+interception, trace and strict scoring while using
+[`ads_codex_exec.py`](parity/aligned/ads_codex_exec.py) in place of ACP, and
+Harbor 0.30.0 used the matching subclass
+[`ads_harbor.py`](parity/aligned/ads_harbor.py) (`ads_harbor:AlignedCodex`) so
+Step 5 checklist items 4–5 match identically.
 
-All 100 launch proofs (`uid`, `gid`, `cwd`, `argv`, `env`, binary/config/input
-digests) and Turn-1 request fingerprints (`instructions`, `environment`, `task`,
-`tools`, `sampling`) matched within every pair before any request was forwarded
-to OpenAI. One Pass 1 `T02` trial crossed UTC midnight (`2026-12-25` →
-`2026-12-26`), causing Codex to inject a date-change context message mid-run
-(both sides had already passed `T02`); that pair was cleanly replaced right
-afterward (also 1/1 both sides).
+The `gpt-5.4-2026-03-05` experiment followed Step 5's symmetric ramp-up order:
+a zero-cost offline parity gate on `T14` confirmed matching launch proofs with
+zero API calls, followed by Pass 1 across all 25 tasks on both sides (audited
+before scaling), then Passes 2–3 on both sides, and finally Pass 4 on both
+sides. All 100 launch proofs (`uid`, `gid`, `cwd`, `argv`, `env`,
+binary/config/input digests) and Turn-1 request fingerprints (`instructions`,
+`environment`, `task`, `tools`, `sampling`) matched within every pair before
+any request was forwarded to OpenAI. One Pass 1 `T02` trial crossed UTC
+midnight (`2026-12-25` → `2026-12-26`), causing Codex to inject a date-change
+context message mid-run (both sides had already passed `T02`); that pair was
+cleanly replaced right afterward (also 1/1 both sides).
 
 **Grading.** Both grading implementations agreed on all 200 raw submissions.
 Quoted-number-only strict failures were symmetric across sides (2 on Reference,
@@ -203,21 +217,34 @@ and four diagnostics on 132 responses, including cases where the final
 message and file disagree. Bash and the Harbor oracle are used here only to
 check configuration without calling a model.
 
-**CLI configuration check.** These dry runs check version selection without
-starting model inference. The paired experiment used task-specific selections,
-the relay and the settings documented above.
+**Aligned parity reproduction.** Prepare the pinned Codex `0.166.0` archive and
+shared base image once, then run both sides with identical launchers (pass
+`--dry-run` first to verify configs without calling the API):
 
 ```bash
-MODEL=gpt-5.4-2026-03-05
-version=0.166.0
+repo="$PWD"
+aligned="$repo/src/adsbench/parity/aligned"
+upstream=$(cd "$UPSTREAM" && pwd)
+
+# 1. Fetch verified @openai/codex 0.166.0 tarball and build the shared base image
+(cd "$aligned" && mkdir -p artifacts && python3 fetch.py && docker build -t adsbench-align:3ywovmmp build)
+
+# 2. Original (Reference) side via Verifiers 0.4.1 + aligned CLI harness
 (
   cd "$(mktemp -d)" || exit 1
-  export PYTHONPATH="$parity:$upstream/environments/adsbench"
-  uv run --python 3.12 --with verifiers==0.4.1 vf-run adsbench_files @ "$parity/workspace-files.toml" \
-    --env.agent.harness.id codex --env.agent.harness.version "$version" -m "$MODEL" --dry-run
+  export PYTHONPATH="$aligned:$repo/src/adsbench/parity:$upstream/environments/adsbench"
+  export ADS_PROOF="$PWD/reference-proof.json"
+  uv run --python 3.12 --with verifiers==0.4.1 \
+    vf-run adsbench_files @ "$aligned/configs/reference-aligned.toml" --dry-run
 )
-harbor run -p datasets/adsbench -a codex --agent-kwarg "version=$version" -m "openai/$MODEL" --dry-run
+
+# 3. Harbor side via Harbor 0.30.0 + matching AlignedCodex subclass
+PYTHONPATH="$aligned" ADS_PROOF="$PWD/tmp/harbor-proof.json" \
+  harbor run -c "$aligned/config.yaml" --dry-run
 ```
+
+Remove `--dry-run` and export `OPENAI_API_KEY` (or point `base_url` /
+`--base-url` at a local relay) to execute live paired passes.
 
 **Audit each Harbor pass.** From the repository root, set `JOB_DIR` to a
 completed single-sample job. The default is the full split. For a pilot, append
