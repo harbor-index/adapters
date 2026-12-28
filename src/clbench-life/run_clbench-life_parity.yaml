@@ -1,0 +1,21 @@
+# Harbor side of the parity runs: 45 tasks, one chat completion each.
+# Set model_name below, then run from the repository root:
+#   (cd src/clbench-life && uv run clbench-life --split parity --output-dir ../../datasets/clbench-life-parity)
+#   PYTHONPATH=src/clbench-life/src harbor run -c src/clbench-life/run_clbench-life_parity.yaml
+# MODEL_API_KEY and MODEL_BASE_URL are for the model. Without them it uses the judge's
+# OPENAI_API_KEY and OPENAI_BASE_URL. If the judge runs on OpenRouter, it needs JUDGE_MODEL
+# too, see run_clbench-life.yaml.
+jobs_dir: jobs
+n_concurrent_trials: 8
+environment:
+  type: docker
+  delete: true
+verifier:
+  env:
+    TAMPERING_CHECK: "false" # upstream's scoring, as on the original side
+agents:
+  - import_path: clbench_life.parity_agent:CLBenchLifeLLM
+    model_name: to-be-agreed # sent to the endpoint as written
+    override_timeout_sec: 18000 # upstream only limits single requests, to 600 s
+datasets:
+  - path: datasets/clbench-life-parity

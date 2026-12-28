@@ -1,0 +1,267 @@
+import hashlib
+import http.client
+import io
+import json
+import tomllib
+import unittest
+from contextlib import redirect_stderr, redirect_stdout
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
+
+from clbench_life import adapter, parity, upstream
+from clbench_life.adapter import TEMPLATE, CLBenchLifeAdapter, load_replies, parity_ids, task_name
+from clbench_life.main import main
+from clbench_life.parity import read_messages, write_original_subset
+
+ASK = "Notes {task_id}\r\nline two\n\n<|TASK|>\n\nWho pays?"
+
+
+def run_command(command, *arguments):
+    """Return (exit code, output) of one of the two command lines."""
+    output = io.StringIO()
+    with patch("sys.argv", ["x", *map(str, arguments)]), redirect_stdout(output), redirect_stderr(output):
+        try:
+            command()
+        except SystemExit as e:
+            return e.code, output.getvalue()
+    return 0, output.getvalue()
+
+
+def uuid(number):
+    return f"{number:08x}-34d1-b0cc-1a7e-0123456789ab"
+
+
+def row(number, subcategory="Game Logs", messages=None, rubrics=("The response should say “Ann”.\r\n", "Be brief.")):
+    return {
+        "messages": messages or [{"role": "user", "content": ASK}],
+        "rubrics": list(rubrics),
+        "metadata": {
+            "task_id": uuid(number),
+            "context_category": "Behavioral Records & Activity Trails",
+            "context_subcategory": subcategory,
+        },
+    }
+
+
+class AdapterTest(unittest.TestCase):
+    def setUp(self):
+        temp = TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        self.upstream = self.root / "upstream"
+
+    def use(self, rows):
+        """Write a small upstream file, accept it as the pinned one, and give each task a reply."""
+        data = "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows).encode()
+        self.upstream.mkdir(exist_ok=True)
+        (self.upstream / upstream.DATA).write_bytes(data)
+        replies = self.root / "replies.jsonl"
+        lines = [json.dumps({"task_id": r["metadata"]["task_id"], "reply": "Ann pays – 5 €."}) for r in rows]
+        replies.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        for pin in (
+            patch.dict(upstream.SHA256, {upstream.DATA: hashlib.sha256(data).hexdigest()}),
+            patch.object(adapter, "load_replies", lambda: load_replies(replies)),
+        ):
+            pin.start()
+            self.addCleanup(pin.stop)
+
+    def generate(self, out="tasks", **options):
+        paths = CLBenchLifeAdapter(self.root / out, upstream_dir=self.upstream, **options).run()
+        return [p.name for p in paths]
+
+    def test_task_files(self):
+        self.use([row(1)])
+        self.assertEqual(self.generate(), ["clbench-life-00000001"])
+        task = self.root / "tasks" / "clbench-life-00000001"
+        config = tomllib.loads((task / "task.toml").read_text(encoding="utf-8"))
+        self.assertEqual(config["task"]["name"], "tencent/clbench-life-00000001")
+        self.assertEqual(len(config["task"]["authors"]), 38)
+        self.assertEqual(config["task"]["keywords"][2], "game-logs")
+        self.assertEqual(config["metadata"]["clbench_life_id"], uuid(1))
+        self.assertEqual(config["metadata"]["context_category"], "Behavioral Records & Activity Trails")
+        self.assertEqual((config["metadata"]["messages"], config["metadata"]["rubrics"]), (1, 2))
+        self.assertEqual(config["artifacts"], [{"source": "/app/answer.md"}])
+        self.assertEqual(config["verifier"]["environment_mode"], "separate")
+        env = {
+            "OPENAI_API_KEY": "${OPENAI_API_KEY}",
+            "OPENAI_BASE_URL": "${OPENAI_BASE_URL:-https://api.openai.com/v1}",
+            "JUDGE_MODEL": "${JUDGE_MODEL:-gpt-5.1-2025-11-13}",
+            "JUDGE_REASONING_EFFORT": "${JUDGE_REASONING_EFFORT:-high}",
+            "TAMPERING_CHECK": "${TAMPERING_CHECK:-true}",
+            "ORACLE_MODE": "${ORACLE_MODE:-false}",
+        }
+        self.assertEqual(config["verifier"]["env"], env)
+        for name in adapter.COPIED:
+            self.assertEqual((task / name).read_bytes(), (TEMPLATE / name).read_bytes().replace(b"\r\n", b"\n"), name)
+        reply = (task / "solution" / "answer.md").read_bytes()
+        self.assertEqual(reply.decode("utf-8"), "Ann pays – 5 €.")
+        self.assertEqual(
+            json.loads((task / "tests" / "task.json").read_text(encoding="utf-8")),
+            {
+                "task_id": uuid(1),
+                "rubrics": ["The response should say “Ann”.\r\n", "Be brief."],
+                "reference_sha256": hashlib.sha256(reply).hexdigest(),
+            },
+        )
+
+    def test_conversation_is_kept_byte_for_byte(self):
+        contents = [ASK, "She does.\n\n", "{message_list}\r\nReally – 😀?"]
+        messages = [{"role": r, "content": c} for r, c in zip(("user", "assistant", "user"), contents, strict=True)]
+        self.use([row(1, messages=messages)])
+        self.generate()
+        task = self.root / "tasks" / "clbench-life-00000001"
+        folder = task / "environment" / "messages"
+        names = ["01_user.md", "02_assistant.md", "03_user.md"]
+        self.assertEqual(sorted(p.name for p in folder.iterdir()), names)
+        self.assertEqual([(folder / n).read_bytes().decode("utf-8") for n in names], contents)
+        self.assertEqual(read_messages(folder), messages)
+        listed = "\n".join(f"{i}. `/app/messages/{name}`" for i, name in enumerate(names, 1))
+        self.assertIn(f"\n\n{listed}\n\n", (task / "instruction.md").read_text(encoding="utf-8"))
+
+    def test_ten_messages_stay_in_order(self):
+        messages = [{"role": "assistant" if i % 2 else "user", "content": f"message {i}"} for i in range(11)]
+        self.use([row(1, messages=messages)])
+        self.generate()
+        folder = self.root / "tasks" / "clbench-life-00000001" / "environment" / "messages"
+        self.assertEqual(read_messages(folder), messages)
+        (folder / "10_assistant.md").unlink()
+        with self.assertRaisesRegex(ValueError, "not complete"):
+            read_messages(folder)
+
+    def test_agent_never_gets_rubrics_or_the_reply(self):
+        self.use([row(1, rubrics=["secret rubric"])])
+        self.generate()
+        task = self.root / "tasks" / "clbench-life-00000001"
+        for path in [task / "instruction.md", *(p for p in (task / "environment").rglob("*") if p.is_file())]:
+            for secret in (b"secret rubric", b"Ann pays"):
+                self.assertNotIn(secret, path.read_bytes(), path.name)
+
+    def test_limit_counts_selected_tasks(self):
+        self.use([row(i) for i in (3, 1, 2)])
+        first = ["clbench-life-00000003", "clbench-life-00000001"]
+        self.assertEqual(self.generate(limit=2), first)
+        self.assertEqual(self.generate(limit=2), [])
+        self.assertEqual(self.generate(limit=2, overwrite=True), first)
+
+    def test_wrong_limit_is_refused_before_the_download(self):
+        no_cache = patch.dict("os.environ", {"XDG_CACHE_HOME": str(self.root / "cache")})
+        with no_cache, patch.object(upstream.urllib.request, "urlopen") as download:
+            for limit in (0, -1):
+                message = "clbench-life: --limit must be at least 1\n"
+                self.assertEqual(run_command(main, "--limit", limit, "--output-dir", self.root / "x"), (1, message))
+        download.assert_not_called()
+        self.assertFalse((self.root / "x").exists())
+
+    def test_task_ids(self):
+        self.use([row(i) for i in (1, 2, 3, 4)])
+        self.assertEqual(
+            self.generate(task_ids=["tencent/clbench-life-00000004", uuid(1), "clbench-life-00000002"]),
+            ["clbench-life-00000001", "clbench-life-00000002", "clbench-life-00000004"],
+        )
+        with self.assertRaisesRegex(ValueError, "not in the full split: clbench-life-9, 00000001"):
+            self.generate(task_ids=[uuid(1), "clbench-life-9", "00000001"])
+
+    def test_command_line(self):
+        self.use([row(1), row(2), row(3)])
+        out = self.root / "tasks"
+        common = ["--output-dir", out, "--upstream-dir", self.upstream]
+        self.assertEqual(run_command(main, *common, "--limit", 1), (0, f"Wrote 1 tasks to {out}\n"))
+        self.assertEqual(run_command(main, *common), (0, f"Wrote 2 tasks to {out}\n"))
+        self.assertEqual(run_command(main, *common, "--overwrite"), (0, f"Wrote 3 tasks to {out}\n"))
+        self.assertEqual(run_command(main, *common, "--split", "parity", "--task-ids", uuid(9))[0], 1)
+        subset = self.root / "parity.jsonl"
+        written = run_command(parity.main, subset, "--upstream-dir", self.upstream)
+        self.assertEqual(written, (0, f"Wrote 3 tasks to {subset}\n"))
+
+    def test_broken_download_is_reported(self):
+        self.use([row(1)])
+        broken = patch.object(upstream.urllib.request, "urlopen", side_effect=http.client.IncompleteRead(b""))
+        with broken, patch.dict("os.environ", {"XDG_CACHE_HOME": str(self.root / "cache")}):
+            for command, arguments in ((main, ["--output-dir", self.root / "x"]), (parity.main, ["x"])):
+                code, message = run_command(command, *arguments)
+                self.assertEqual(code, 1)
+                self.assertIn("could not download CL-bench Life.jsonl", message)
+
+    def test_failed_task_leaves_nothing_behind(self):
+        def write_half(adapter, task, reply, path):
+            path.mkdir()
+            (path / "task.toml").write_text("version")
+            raise RuntimeError
+
+        self.use([row(1)])
+        with patch.object(CLBenchLifeAdapter, "write_task", write_half), self.assertRaises(RuntimeError):
+            self.generate()
+        self.assertEqual(list((self.root / "tasks").iterdir()), [])
+
+    def test_failed_move_keeps_the_old_task(self):
+        def fail(path, target):
+            if path.name == "new":
+                raise PermissionError
+            return rename(path, target)
+
+        rename = Path.rename
+        self.use([row(1)])
+        self.generate()
+        old = self.root / "tasks" / "clbench-life-00000001" / "old.txt"
+        old.touch()
+        with patch.object(Path, "rename", fail), self.assertRaises(PermissionError):
+            self.generate(overwrite=True)
+        self.assertTrue(old.exists())
+        self.assertEqual(self.generate(overwrite=True), ["clbench-life-00000001"])
+        self.assertFalse(old.exists())
+
+    def test_leftovers_of_a_killed_run_are_removed(self):
+        self.use([row(1)])
+        (self.root / "tasks" / ".partial" / "new").mkdir(parents=True)
+        self.generate()
+        self.assertEqual([p.name for p in (self.root / "tasks").iterdir()], ["clbench-life-00000001"])
+
+    def test_parity_draws_from_every_subcategory(self):
+        self.use([row(i) for i in range(30)] + [row(i, "Private Conversations") for i in range(30, 60)])
+        tasks = upstream.load_tasks(self.upstream)
+        chosen = parity_ids(tasks)
+        self.assertEqual(chosen, parity_ids(reversed(tasks)))
+        self.assertEqual([len(chosen & {uuid(i) for i in part}) for part in (range(30), range(30, 60))], [5, 5])
+        self.assertEqual(set(self.generate(split="parity")), {task_name(i) for i in chosen})
+
+    def test_original_side_gets_the_same_tasks(self):
+        rows = [row(i) for i in range(30)]
+        self.use(rows)
+        subset = self.root / "parity.jsonl"
+        self.assertEqual(write_original_subset(subset, self.upstream), 5)
+        copied = [json.loads(line) for line in subset.read_text(encoding="utf-8").splitlines()]
+        self.assertEqual([task_name(r["metadata"]["task_id"]) for r in copied], self.generate(split="parity"))
+        self.assertTrue(all(r in rows for r in copied))
+
+    def test_changed_upstream_file_is_rejected(self):
+        self.use([row(1)])
+        (self.upstream / upstream.DATA).write_bytes(b"{}")
+        with self.assertRaisesRegex(ValueError, "is not the version at commit"):
+            self.generate()
+
+    def test_bad_rows_are_rejected(self):
+        ends_with_assistant = [{"role": "user", "content": "a"}, {"role": "assistant", "content": "b"}]
+        for rows in (
+            [row(1, rubrics=[])],
+            [row(1, rubrics=[" "])],
+            [row(1, messages=ends_with_assistant)],
+            [row(1, messages=[{"role": "user", "content": " "}])],
+            [row(1), row(1)],
+        ):
+            self.use(rows)
+            with self.assertRaises(ValueError):
+                upstream.load_tasks(self.upstream)
+
+
+class PackagedFilesTest(unittest.TestCase):
+    def test_every_task_has_a_reference_reply(self):
+        replies = load_replies()
+        # The hash of the 405 task IDs in upstream's file, sorted
+        digest = "1c86242eacabd2f135ed80a74009b86220b8a2a09b079e660506b4affb782b92"
+        self.assertEqual(hashlib.sha256("\n".join(sorted(replies)).encode()).hexdigest(), digest)
+        self.assertEqual([i for i, reply in replies.items() if not reply.strip()], [])
+
+
+if __name__ == "__main__":
+    unittest.main()

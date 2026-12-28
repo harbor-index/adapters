@@ -1,0 +1,26 @@
+[
+  {
+    "adapter_name": "clbench-life",
+    "agent": "clbench-life-llm@1.0.0",
+    "model": "pending",
+    "date": "pending",
+    "adapted_benchmark_size": 405,
+    "parity_benchmark_size": 45,
+    "number_of_runs": null,
+    "notes": "Parity is pending; the model and the judge are agreed with the Harbor team first (OpenAI shuts gpt-5.1 down on 2027-04-01). Planned: 3 runs per side on the 45 tasks of --split parity, and one run of a standard CLI agent on the same tasks.",
+    "original_parity_repo": "https://github.com/Tencent-Hunyuan/CL-bench/tree/f7764d281614a052a35255fb0f2abe8d636d5b3c",
+    "adapter_pr": null,
+    "dataset_pr": null,
+    "parity_pr": null,
+    "metrics": [
+      {
+        "benchmark_name": "CL-bench Life",
+        "metric": "Solving rate (%)",
+        "original": "pending",
+        "harbor": "pending",
+        "original_runs": null,
+        "harbor_runs": null
+      }
+    ]
+  }
+]

@@ -1,0 +1,81 @@
+version = "1.0"
+
+# The verifier runs in a container of its own (tests/Dockerfile) and gets this file from the
+# agent's one, which has neither the rubrics nor the judge's API key.
+artifacts = [{ source = "/app/answer.md" }]
+
+[task]
+name = "tencent/{task_name}"
+authors = [
+    { name = "Shihan Dou" },
+    { name = "Yujiong Shen" },
+    { name = "Chenhao Huang" },
+    { name = "Junjie Ye" },
+    { name = "Jiayi Chen" },
+    { name = "Junzhe Wang" },
+    { name = "Qianyu He" },
+    { name = "Shichun Liu" },
+    { name = "Changze Lv" },
+    { name = "Jiahang Lin" },
+    { name = "Jiazheng Zhang" },
+    { name = "Ming Zhang" },
+    { name = "Shaofan Liu" },
+    { name = "Tao Ji" },
+    { name = "Zhangyue Yin" },
+    { name = "Cheng Zhang" },
+    { name = "Huaibing Xie" },
+    { name = "Jianglu Hu" },
+    { name = "Jingcheng Deng" },
+    { name = "Lincheng Li" },
+    { name = "Minda Hu" },
+    { name = "Shaolei Wang" },
+    { name = "Syrus Zhao" },
+    { name = "Weichao Wang" },
+    { name = "Yan Lei" },
+    { name = "Yang Liu" },
+    { name = "Yanling Xiao" },
+    { name = "Yiting Liu" },
+    { name = "Zenan Xu" },
+    { name = "Zhen Guo" },
+    { name = "Ziliang Zhao" },
+    { name = "Pluto Zhou" },
+    { name = "Tao Gui" },
+    { name = "Qi Zhang" },
+    { name = "Xuanjing Huang" },
+    { name = "Yu-Gang Jiang" },
+    { name = "Di Wang" },
+    { name = "Shunyu Yao" },
+]
+keywords = ["clbench-life", "context-learning", "{subcategory_keyword}"]
+
+[metadata]
+difficulty = "unknown"
+category = "context-learning"
+clbench_life_id = "{task_id}"
+context_category = "{category}"
+context_subcategory = "{subcategory}"
+messages = {message_count}
+rubrics = {rubric_count}
+
+[agent]
+timeout_sec = 1800.0
+
+[verifier]
+environment_mode = "separate"
+timeout_sec = 3600.0
+
+[verifier.env]
+OPENAI_API_KEY = "${OPENAI_API_KEY}"
+OPENAI_BASE_URL = "${OPENAI_BASE_URL:-https://api.openai.com/v1}"
+JUDGE_MODEL = "${JUDGE_MODEL:-gpt-5.1-2025-11-13}"
+JUDGE_REASONING_EFFORT = "${JUDGE_REASONING_EFFORT:-high}"
+# "false" gives upstream's score, without the second question about accepted replies
+TAMPERING_CHECK = "${TAMPERING_CHECK:-true}"
+# "true" lets the reference reply pass without a judge call (see tests/verify.py)
+ORACLE_MODE = "${ORACLE_MODE:-false}"
+
+[environment]
+build_timeout_sec = 600.0
+cpus = 1
+memory_mb = 2048
+storage_mb = 4096
