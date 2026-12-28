@@ -211,8 +211,9 @@ uv run --project src/agentswe --extra parity harbor run -c src/agentswe/run_agen
   the task's public contract and dev cases only.
 - <a id="task-coverage"></a>**Task coverage:** a task is included when an oracle run scored its held-out cases
   without an exception, and a Builder run on it ended without an adapter failure. The latest oracle run of
-  `openwiki-change-impact` was withheld: three held-out cases were recorded as infrastructure failures. An earlier build
-  of the task scored 0.0.
+  `openwiki-change-impact`, at `5999e50`, was withheld: upstream's evaluator keeps 1 MiB of a case's process trace and
+  voids the case when more is written, and one held-out case wrote 2.4 MB. The run before it was withheld for three
+  cases recorded as infrastructure failures. An earlier build of the task scored 0.0.
 
   | Family | Included | Not included |
   |---|---|---|
