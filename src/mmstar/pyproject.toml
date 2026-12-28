@@ -1,0 +1,43 @@
+[project]
+name = "harbor-mmstar-adapter"
+version = "0.1.0"
+description = "MMStar: 1,500 vision-indispensable multiple-choice questions for large vision-language models."
+readme = "README.md"
+authors = [
+    { name = "Nobin Sarwar", email = "sms2@umbc.edu" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "huggingface-hub>=0.24.0,<2",
+    "pillow>=10.0.0",
+]
+
+[project.optional-dependencies]
+# Running the parity agent under Harbor. The agent sends upstream's request
+# (eval/vlmeval/api/gpt.py) with `requests`, as upstream does.
+parity = [
+    "harbor>=0.29.0",
+    "requests>=2.31.0",
+]
+
+[dependency-groups]
+# Offline tests (no API key, no Docker). test_prompt_fidelity imports the
+# parity agent, so harbor and requests are here too.
+dev = [
+    "pytest>=8,<9",
+    "harbor>=0.29.0",
+    "requests>=2.31.0",
+]
+
+[project.scripts]
+mmstar = "mmstar.main:main"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[build-system]
+requires = ["uv_build>=0.11.0,<0.13.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "mmstar"

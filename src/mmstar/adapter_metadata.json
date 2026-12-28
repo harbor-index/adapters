@@ -1,0 +1,36 @@
+[
+  {
+    "adapter_name": "mmstar",
+    "adapter_builders": [
+      "Nobin Sarwar (sms2@umbc.edu)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "full",
+        "size": 1500,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "MMStar.tsv from Lin-Chen/MMStar (val, the only split): 1,500 multiple-choice questions (A-D), one image each, 6 capabilities x 3 sub-capabilities, 250 questions per capability. Upstream (eval/, a VLMEvalKit fork) calls each model directly. The multi-modal gain and leakage metrics need a text-only run and are not adapted."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "full",
+        "adapted_benchmark_size": 1500,
+        "parity_benchmark_size": 152,
+        "parity_sampling_rate": 0.1013,
+        "registry_benchmark_size": 1500,
+        "added_agents": [
+          "mmstar-parity-agent@1.0.0"
+        ],
+        "parity_matching_agents": [],
+        "parity_unmatching_agents": [],
+        "parity_costs": null,
+        "notes": "Parity subset: 152 tasks, 10% per sub-capability (l2_category), seed 42. Parity with gpt-4o-mini-2024-07-18, 3 runs per side, is pending."
+      }
+    ]
+  }
+]

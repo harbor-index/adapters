@@ -1,0 +1,54 @@
+version = "1.0"
+
+# The verifier runs in a fresh copy of the environment. Only the agent's
+# response is handed over; the answer stays in tests/.
+artifacts = [{ source = "/app/response.txt" }]
+
+[task]
+name = "mmstar/mmstar__{task_name}"
+authors = [
+    { name = "Lin Chen" },
+    { name = "Jinsong Li" },
+    { name = "Xiaoyi Dong" },
+    { name = "Pan Zhang" },
+    { name = "Yuhang Zang" },
+    { name = "Zehui Chen" },
+    { name = "Haodong Duan" },
+    { name = "Jiaqi Wang" },
+    { name = "Yu Qiao" },
+    { name = "Dahua Lin" },
+    { name = "Feng Zhao" },
+]
+keywords = ["mmstar", "multimodal", "multiple-choice", "{category_keyword}"]
+
+[metadata]
+category = "multimodal-reasoning"
+difficulty = "unknown"
+mmstar_category = "{category}"
+mmstar_l2_category = "{l2_category}"
+source_benchmark = "{source_bench}"
+
+[verifier]
+environment_mode = "separate"
+network_mode = "no-network"
+timeout_sec = 60.0
+
+# Start the verifier offline, so no provider has to switch the network after start.
+# This table replaces [environment] for the verifier, so the limits are repeated.
+[verifier.environment]
+network_mode = "no-network"
+build_timeout_sec = 600.0
+cpus = 1
+memory_mb = 2048
+storage_mb = 4096
+gpus = 0
+
+[agent]
+timeout_sec = 600.0
+
+[environment]
+build_timeout_sec = 600.0
+cpus = 1
+memory_mb = 2048
+storage_mb = 4096
+gpus = 0

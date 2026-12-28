@@ -1,0 +1,22 @@
+# Full MMStar dataset (1,500 tasks).
+#   cd src/mmstar && uv run mmstar --output-dir ../../datasets/mmstar
+#   cd ../.. && harbor run -c src/mmstar/run_mmstar.yaml   # from the repository root
+schema_version: 2
+jobs_dir: jobs
+n_samples: 1
+timeout_multiplier: 1.0
+n_concurrent_trials: 16
+quiet: false
+environment:
+  type: docker
+  force_build: false
+  delete: true
+agents:
+  - name: oracle
+  # Standard agents read /app/task/image.jpg and write /app/response.txt:
+  # - name: codex
+  #   model_name: openai/gpt-4o-mini-2024-07-18
+  # - name: claude-code
+  #   model_name: anthropic/claude-haiku-4-5-20251001
+datasets:
+  - path: datasets/mmstar
