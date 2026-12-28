@@ -1,0 +1,2374 @@
+{
+  "summary": {
+    "model": "gpt-6-astra",
+    "codex_version": "0.163.0",
+    "effort": "medium",
+    "dataset_size": 62,
+    "runs_per_side": 3,
+    "metric": "pass@1",
+    "original": {
+      "runs": [
+        0.6774193548387096,
+        0.6612903225806451,
+        0.6451612903225806
+      ],
+      "mean": 0.6612903225806451,
+      "sample_sem": 0.009312101115961698
+    },
+    "harbor": {
+      "runs": [
+        0.6612903225806451,
+        0.6612903225806451,
+        0.6612903225806451
+      ],
+      "mean": 0.6612903225806451,
+      "sample_sem": 0.0
+    },
+    "run_ranges_overlap": true,
+    "scope": "local Docker on both sides with symmetric runtime adaptation",
+    "billing_basis": "ChatGPT subscription; token usage recorded, monetary cost not inferred",
+    "publication_status": "local results requiring review; not published parity acceptance"
+  },
+  "rounds": [
+    {
+      "round": "round-1",
+      "rows": [
+        {
+          "task_id": "task-upgrade-v2-13ee0f",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-1/original/task-upgrade-v2-13ee0f/session.jsonl": "f8a13fcf00132ad24d85290d4d6391f5ef0478e3c3948d13d5768f3574cae4ad",
+            "round-1/original/task-upgrade-v2-13ee0f/changes.patch": "e13cdc88e69911904ec766301992dcabde35c10ea42fc41d0213da5903121a9b",
+            "round-1/original/task-upgrade-v2-13ee0f/score.json": "be519523dc14e9cc1547f2bb591ec0639462bce608f6473f2c0fcc98f6ba77f8",
+            "round-1/harbor/task-upgrade-v2-13ee0f/task-upgrade-v2-13ee0f__FUcNLcy/verifier/result.json": "8a30c88074b2adf04cef3978fa55a8bca39a09428bd6a8050aea22e03da57126",
+            "round-1/harbor/task-upgrade-v2-13ee0f/task-upgrade-v2-13ee0f__FUcNLcy/verifier/changes.patch": "527fb832d226d8831719a64c9530edfa25be6bb6a1c8a65d78a3551bebf9d926"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-158cba",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-1/original/task-upgrade-v2-158cba/session.jsonl": "84ae34654e91fc0286328c152add0ce18940ea74e3e231913a88eeab320821a2",
+            "round-1/original/task-upgrade-v2-158cba/changes.patch": "2d3ec6b77ea3d667b233e100e3c2b0e4c0c86c6bbe74f3412fb52e9954d3d31a",
+            "round-1/original/task-upgrade-v2-158cba/score.json": "05b499016da20f01ab868c192b2c0d1611fbd221e939c4e587a3b5e309d3a57a",
+            "round-1/harbor/task-upgrade-v2-158cba/task-upgrade-v2-158cba__Nj8ARL4/verifier/result.json": "2e05b5d9946d329a78caf20c8d970c2fa039114f7ca13fedd1f8a54fed93885c",
+            "round-1/harbor/task-upgrade-v2-158cba/task-upgrade-v2-158cba__Nj8ARL4/verifier/changes.patch": "226acaa3f4f8e1afbeab82519165213221972fd05455ae710f9906a384e64485"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-1803ab",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-1/original/task-upgrade-v2-1803ab/session.jsonl": "b63e58d3eb29fb508c18edac766714e9841eb95281a3241fd4cb5c076a02456d",
+            "round-1/original/task-upgrade-v2-1803ab/changes.patch": "83db787e90b4d17fd0d02c961f3655843e1b3c7a1c7662e3de2dd48162e167e5",
+            "round-1/original/task-upgrade-v2-1803ab/score.json": "7685a5a92b72ebacb2a6da6c1ea3d9dccdfff94764b1e22160699529d7859307",
+            "round-1/harbor/task-upgrade-v2-1803ab/task-upgrade-v2-1803ab__hRdv3sB/verifier/result.json": "9eab1af1fa7bcb2f3ed1b789758b3baad38739b71847df25fdf5208384ad5779",
+            "round-1/harbor/task-upgrade-v2-1803ab/task-upgrade-v2-1803ab__hRdv3sB/verifier/changes.patch": "a3ce4a21a02f13b5ba9e10e5d5babc5b354bc8a67820d006776cd0b83d6ebc6d"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-23f2a0",
+          "original": 0,
+          "harbor": 0.0,
+          "artifacts_sha256": {
+            "round-1/original/task-upgrade-v2-23f2a0/session.jsonl": "67d68311b30d7148951391788d7ba513a1f234247777de11d89389d0d6db83e7",
+            "round-1/original/task-upgrade-v2-23f2a0/changes.patch": "2c449c0033942cd39fb9ea76b58535f698a9f6f00f4386ba1eb9c1e6954acfb7",
+            "round-1/original/task-upgrade-v2-23f2a0/score.json": "66f45fef089998b72d718e13f803e64a6a3b09821bcdc90027c2e775edf5359a",
+            "round-1/harbor/task-upgrade-v2-23f2a0/task-upgrade-v2-23f2a0__YgWSKz3/verifier/result.json": "89bd19cf17a2c48e1083b70b34c5048f4f2a3370b451569509270a473c7058cb",
+            "round-1/harbor/task-upgrade-v2-23f2a0/task-upgrade-v2-23f2a0__YgWSKz3/verifier/changes.patch": "cf45fac15a7311ca7f63fb8dc6aa2093113a44fb5a169f2a7f67305ef84e1c0f"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-2c5f8a",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-1/original/task-upgrade-v2-2c5f8a/session.jsonl": "3a3d10d92e6501864d022e3353f6764405605d311a1e6a6683c8b8014f1dea75",
+            "round-1/original/task-upgrade-v2-2c5f8a/changes.patch": "bca91b50b592ccd2ae7798d153a8ed9354242b7f275193d5f54123195515b6f7",
+            "round-1/original/task-upgrade-v2-2c5f8a/score.json": "61795da3d53b0da2e78527eff9fc11a14a6f8632032c1108c0348544584d942d",
+            "round-1/harbor/task-upgrade-v2-2c5f8a/task-upgrade-v2-2c5f8a__UKdENFe/verifier/result.json": "a1fed376ae50a3b6c0319481ff21a81297b0529cd02db02d26738d6d357e4acd",
+            "round-1/harbor/task-upgrade-v2-2c5f8a/task-upgrade-v2-2c5f8a__UKdENFe/verifier/changes.patch": "3e8e64b9f25233212d9c20999b85645bac30ed62d0b64cbec29bc1acc53b1943"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-2e7d4c",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-1/original/task-upgrade-v2-2e7d4c/session.jsonl": "55680048f33b997cfdce89d83922742911dde7a14d70edcf1686a4fd9b82947d",
+            "round-1/original/task-upgrade-v2-2e7d4c/changes.patch": "f26ec64370cb5801b66d2c8956b2d45f9155ae97289d8571510bcf1adb9f6db3",
+            "round-1/original/task-upgrade-v2-2e7d4c/score.json": "3b8bd0723dde2092fa0633838a83533381920afc4c18a895be8c7e37c1dee6c8",
+            "round-1/harbor/task-upgrade-v2-2e7d4c/task-upgrade-v2-2e7d4c__bbj37h4/verifier/result.json": "6519f92f52ee74d22b3d38f50e0ed2ee22f4243c8f3673a80e95b2e7c7c46b2a",
+            "round-1/harbor/task-upgrade-v2-2e7d4c/task-upgrade-v2-2e7d4c__bbj37h4/verifier/changes.patch": "f19cd690791f92bc75cf66d1aafae2cbef825fbb4a7fce91d9c1ead4b6681405"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-3a7e9c",
+          "original": 0,
+          "harbor": 0.0,
+          "artifacts_sha256": {
+            "round-1/original/task-upgrade-v2-3a7e9c/session.jsonl": "ba382ff9d3814b0506efb07951503b927d27f39a5a16ae7de212c092aa5b7aec",
+            "round-1/original/task-upgrade-v2-3a7e9c/changes.patch": "493cfae9ff8abb34f7509179adad49827e2c3eee751965c518f0c71eda68bc21",
+            "round-1/original/task-upgrade-v2-3a7e9c/score.json": "3d3852bee66140994838a879b7b6a03f1d4705811a19e812dd374000cc243e43",
+            "round-1/harbor/task-upgrade-v2-3a7e9c/task-upgrade-v2-3a7e9c__SjLKBFv/verifier/result.json": "5e45ab5aaf24c8de958df2284acf6d19ead770bb7c07e57440df525db37053bf",
+            "round-1/harbor/task-upgrade-v2-3a7e9c/task-upgrade-v2-3a7e9c__SjLKBFv/verifier/changes.patch": "f3d9d1d12914fc2fc4e117dffc8f7cfca53fb5ab421f48f19a0551a917498712"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-3bc940",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-1/original/task-upgrade-v2-3bc940/session.jsonl": "a6bce3ef42a503647c9193e443f397c8b2d5e3a6d77c1fc522da2d280d75aa37",
+            "round-1/original/task-upgrade-v2-3bc940/changes.patch": "e57f9ad865d46e55ac117c071a1e93d3d60ced70e777e4b446cd62eaf881738e",
+            "round-1/original/task-upgrade-v2-3bc940/score.json": "81f8797644ada71074f1822275186497d1243b5b118c7213c0fc9f71fc14f12a",
+            "round-1/harbor/task-upgrade-v2-3bc940/task-upgrade-v2-3bc940__hUVU9hM/verifier/result.json": "8840f9131db7b606bf46dc122e3d4301e9ac500102170a8fcf98108229b90bc8",
+            "round-1/harbor/task-upgrade-v2-3bc940/task-upgrade-v2-3bc940__hUVU9hM/verifier/changes.patch": "59ac309b3eaaa13d64306b24eec9e7f3eb7a1d19123e7615e8aeac90ba10e7c9"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-3c8b7f",
+          "original": 0,
+          "harbor": 0.0,
+          "artifacts_sha256": {
+            "round-1/original/task-upgrade-v2-3c8b7f/session.jsonl": "2cb3b24a1725930be8e35f7a55471547c333ea77a61ca6e5c1adaf193c1d318a",
+            "round-1/original/task-upgrade-v2-3c8b7f/changes.patch": "32d5fc222db2e2c63a6d928e8a0aee3996b358f5159bd18b4bdcd28e30722a66",
+            "round-1/original/task-upgrade-v2-3c8b7f/score.json": "bb3f52d03b036821d0e3ad8c2f87fb06eae355eed1787eaccd129e93b9cc28c0",
+            "round-1/harbor/task-upgrade-v2-3c8b7f/task-upgrade-v2-3c8b7f__ihy4sW5/verifier/result.json": "3ddf2fe5744b3b3793c6f49ea8641c318486a7338a6c36a981096f1f28276d94",
+            "round-1/harbor/task-upgrade-v2-3c8b7f/task-upgrade-v2-3c8b7f__ihy4sW5/verifier/changes.patch": "a4652a933978cfca2015d596accb05a8fdf124f19ca4baa244e27fd596aa2f16"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-4a7d3e",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-1/original/task-upgrade-v2-4a7d3e/session.jsonl": "c6edc59681a909e18e1227a39b16b710b0c408403f3baed317729999baac16a6",
+            "round-1/original/task-upgrade-v2-4a7d3e/changes.patch": "436d5ad7b7bf899d42b4585cff88e6fa787f09872a5820cfd97f79ea41031a53",
+            "round-1/original/task-upgrade-v2-4a7d3e/score.json": "ff5d61ba83d51660d4f0d5a4f6cc18a44548f078630634d860236e8403e9f9bb",
+            "round-1/harbor/task-upgrade-v2-4a7d3e/task-upgrade-v2-4a7d3e__LfJXQzX/verifier/result.json": "72f1028e7b36e9530bc72c36102d7c34dbbd166819ae4fa470f5388b019e65cc",
+            "round-1/harbor/task-upgrade-v2-4a7d3e/task-upgrade-v2-4a7d3e__LfJXQzX/verifier/changes.patch": "497af9095554d506a3cd21059ca031900b14ac5484f8a0a8ed14f7a75ebe63f0"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-4bd90e",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-1/original/task-upgrade-v2-4bd90e/session.jsonl": "2f557b21c49e9299c61ede2c646a85761a1d59980d2f2e7748797986d6474d1f",
+            "round-1/original/task-upgrade-v2-4bd90e/changes.patch": "b316b5b4d491ad1d67d81f0609a170f2f7cebdb470080c5ad02fbae4bf4928e2",
+            "round-1/original/task-upgrade-v2-4bd90e/score.json": "e84ff2b0a106d5e80c90eab247ef5c33d2e5b3000301d83e1ff3bb0109dc4067",
+            "round-1/harbor/task-upgrade-v2-4bd90e/task-upgrade-v2-4bd90e__9JVbQVe/verifier/result.json": "b23d29384ff83752cb978c90b2dd41dc86ae0f19d9f6be12aa18c15b1e17f8b2",
+            "round-1/harbor/task-upgrade-v2-4bd90e/task-upgrade-v2-4bd90e__9JVbQVe/verifier/changes.patch": "35da4c9c13762658e175061e779efeef9931b6d2cc3e2ac54d23ad380c45257d"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-5aad12",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-1/original/task-upgrade-v2-5aad12/session.jsonl": "2f1e0b2ed94efb597ac2d7ddfcf1caa540407e793ff8fb7deedfef7c2ad98c17",
+            "round-1/original/task-upgrade-v2-5aad12/changes.patch": "e87d934c448b114397139be819cf3c3c9e856c7469dfaffe536986c62b639dd0",
+            "round-1/original/task-upgrade-v2-5aad12/score.json": "8ab035a64ebafa4c276a4fdc99883fca3063e41750a4a61a8679ac351800a3fd",
+            "round-1/harbor/task-upgrade-v2-5aad12/task-upgrade-v2-5aad12__X9hZDFW/verifier/result.json": "c576a08015a8e44e30ee6e4b8ff3a68b29d2fb73309db2ea33129c1e9fa00195",
+            "round-1/harbor/task-upgrade-v2-5aad12/task-upgrade-v2-5aad12__X9hZDFW/verifier/changes.patch": "04fa7b0e9ef11985184a208d888be56aedf622c8ad26ae8ceb33226079043df1"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-5b1d9e",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-1/original/task-upgrade-v2-5b1d9e/session.jsonl": "ece001cd10a5b1cbc05926b55c46719c9dbf29eee326be6add8ec4c99797240b",
+            "round-1/original/task-upgrade-v2-5b1d9e/changes.patch": "bda34997fcf0dbad06064136216827106e6a49448e79a382b7744a4cb1356f94",
+            "round-1/original/task-upgrade-v2-5b1d9e/score.json": "c20e817801037bda8764c7fd96aec6363b48b876389506aa9202134aa8e1e1b2",
+            "round-1/harbor/task-upgrade-v2-5b1d9e/task-upgrade-v2-5b1d9e__NVjLVwj/verifier/result.json": "c82fc7baabb2338fef7409fd50273ab77a35c095b8ab783491850516dd79476d",
+            "round-1/harbor/task-upgrade-v2-5b1d9e/task-upgrade-v2-5b1d9e__NVjLVwj/verifier/changes.patch": "d617efc477e01913890cb43ce30af08098bc0f95840d77e6ac43d7c5049d901c"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-5d1a92",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-1/original/task-upgrade-v2-5d1a92/session.jsonl": "cf046dbd752ce5e0c036a0840b8174ea25b6829cc1bf3b04b5774cb9a65be79e",
+            "round-1/original/task-upgrade-v2-5d1a92/changes.patch": "cfec96d433f52bbf21be0bb765b47331d5d7713849eb739f84304f58ddc586da",
+            "round-1/original/task-upgrade-v2-5d1a92/score.json": "a865b50186c631028edea8df8693fb7d657437f7e087b01e6f37352954c50252",
+            "round-1/harbor/task-upgrade-v2-5d1a92/task-upgrade-v2-5d1a92__dr4nreV/verifier/result.json": "ed5966857668eb8263c792148bce184db3f67396cade59c2ceee47bd6e6b4f61",
+            "round-1/harbor/task-upgrade-v2-5d1a92/task-upgrade-v2-5d1a92__dr4nreV/verifier/changes.patch": "cfec96d433f52bbf21be0bb765b47331d5d7713849eb739f84304f58ddc586da"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-6ae13f",
+          "original": 0,
+          "harbor": 0.0,
+          "artifacts_sha256": {
+            "round-1/original/task-upgrade-v2-6ae13f/session.jsonl": "852ec626d9ed3dda1108f46d49b0c2be9e004056c0c6d4e6768b7844ee851d00",
+            "round-1/original/task-upgrade-v2-6ae13f/changes.patch": "f7cd1f936eb3b119cfe4a800ba86f6f30676e93ad4efda748e153ab7bf7be542",
+            "round-1/original/task-upgrade-v2-6ae13f/score.json": "6f4d5dd862f161dfdc7b67d8c6801b96c985633be1bfaec8ba0f35427d56bcc5",
+            "round-1/harbor/task-upgrade-v2-6ae13f/task-upgrade-v2-6ae13f__DtKxeMQ/verifier/result.json": "a427f2e1cf97e9e772c5c8f46f05d2e6a4995270aa42d7e0053b075a39aee09e",
+            "round-1/harbor/task-upgrade-v2-6ae13f/task-upgrade-v2-6ae13f__DtKxeMQ/verifier/changes.patch": "8a16206c9837a95ea7b11e68ac77710019da7818369e7b825262520a6088eebb"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-6e4c8b",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-1/original/task-upgrade-v2-6e4c8b/session.jsonl": "ec65cc9769cf68fbce6fa30121d38f361626f1f29a9fae1de39561fc59ce8b1a",
+            "round-1/original/task-upgrade-v2-6e4c8b/changes.patch": "20f94a27393ed75901a047a040a1930b37e3068fb8002962f639fcf24830f4b4",
+            "round-1/original/task-upgrade-v2-6e4c8b/score.json": "f9922eb5359a9bec1a5edb4c79e40732e7098267fd0548b1396cfaf316abfa04",
+            "round-1/harbor/task-upgrade-v2-6e4c8b/task-upgrade-v2-6e4c8b__WFiZD8m/verifier/result.json": "e73ba42b149f0f6fdeb8169ced22010cef08456650fcd4b633c160ee20caa512",
+            "round-1/harbor/task-upgrade-v2-6e4c8b/task-upgrade-v2-6e4c8b__WFiZD8m/verifier/changes.patch": "20f94a27393ed75901a047a040a1930b37e3068fb8002962f639fcf24830f4b4"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-6e9b1c",
+          "original": 0,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-1/original/task-upgrade-v2-6e9b1c/session.jsonl": "7f4ca04b5eca63c8aeb908f3d23bf83d16501107ed66c8127cbfdd27c55e14f9",
+            "round-1/original/task-upgrade-v2-6e9b1c/changes.patch": "164590415d4c9b567ea6602c29e9e385d70c77f49f9a94686ab7136a280f8b76",
+            "round-1/original/task-upgrade-v2-6e9b1c/score.json": "5359e7a086b1587b5e26484548ec17d6ebda135de7ca31a4e49b0cb30079b4cc",
+            "round-1/harbor/task-upgrade-v2-6e9b1c/task-upgrade-v2-6e9b1c__dEwQ66E/verifier/result.json": "2a3fa92e131eec117350b6f29ccc29f53a54b28ea981c003101c42bc2a36856a",
+            "round-1/harbor/task-upgrade-v2-6e9b1c/task-upgrade-v2-6e9b1c__dEwQ66E/verifier/changes.patch": "c54697d6a67fd5d58f2e0783ec1a7521f84aea23dc2dd21771f6b1793d1d82c6"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-74e087",
+          "original": 1,
+          "harbor": 0.0,
+          "artifacts_sha256": {
+            "round-1/original/task-upgrade-v2-74e087/session.jsonl": "6b21773910c4c5d6c4e56cae57011a0914b3c4df65f3f9ba33e193ec7ae0cd33",
+            "round-1/original/task-upgrade-v2-74e087/changes.patch": "d15ae0f8189f02ace66560735f2bd542564832330510f491822bcd369e1aaa88",
+            "round-1/original/task-upgrade-v2-74e087/score.json": "017453f351b0daef03fbf34152c1f5d9c04c2b13878d97f9564867966564c819",
+            "round-1/harbor/task-upgrade-v2-74e087/task-upgrade-v2-74e087__2KqEBnY/verifier/result.json": "2d8d7937bc44bcce1b3edb31feabebecf55a2c6eb8bffbcf57a4dfb0d925bfea",
+            "round-1/harbor/task-upgrade-v2-74e087/task-upgrade-v2-74e087__2KqEBnY/verifier/changes.patch": "0a4e385e90874ae7435a3ee9404748d0a47b1de4310423e80fef2acc5f43ab11"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-7a8b9c",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-1/original/task-upgrade-v2-7a8b9c/session.jsonl": "502500b47335c427c216962da2518cf031633e8fedce1b239469f671e2265076",
+            "round-1/original/task-upgrade-v2-7a8b9c/changes.patch": "2fb125d0456c03780c78d7cc4d7342e6adc11b40c18796d04e9d8228a5cea90e",
+            "round-1/original/task-upgrade-v2-7a8b9c/score.json": "3c039b17db6238876fbf3233ac8a1e0a9addef1d5a919e1e89700d92bf935e65",
+            "round-1/harbor/task-upgrade-v2-7a8b9c/task-upgrade-v2-7a8b9c__5JR3R8c/verifier/result.json": "595f7de5df6b9446124668babc01a36f0925bb8370f679a69fc4d0f1620137d8",
+            "round-1/harbor/task-upgrade-v2-7a8b9c/task-upgrade-v2-7a8b9c__5JR3R8c/verifier/changes.patch": "2da525e944a7b7374579089a5546a4bf2c3790c6eb59b639f38e5230b0604b31"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-7b7c4f",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-1/original/task-upgrade-v2-7b7c4f/session.jsonl": "fb4e3f16c9ace910a3fd9716a031c6b1bb5e4b2a14f7c597ea614af066d9dd29",
+            "round-1/original/task-upgrade-v2-7b7c4f/changes.patch": "a34f3441506b308ccd4a63f7b16dd3dc0cda6a364045c7d5a7b791e2156c0f0e",
+            "round-1/original/task-upgrade-v2-7b7c4f/score.json": "c08642c67699f8b13a803bbfd318a93f76c3c29356058713985d8b074f404356",
+            "round-1/harbor/task-upgrade-v2-7b7c4f/task-upgrade-v2-7b7c4f__59gbfaJ/verifier/result.json": "9ee3f836bb1dcd623745e29696c9be0565b487e5699b3135263ab26e1aad02d4",
+            "round-1/harbor/task-upgrade-v2-7b7c4f/task-upgrade-v2-7b7c4f__59gbfaJ/verifier/changes.patch": "9d3093d9f851eedd1a5d757971defa55da80311dacabe2f86162014cd84ca260"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-7e251d",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-1/original/task-upgrade-v2-7e251d/session.jsonl": "be95200151b376d53fcdd23ab5401990b70cc30ac3d09e7fc4691f8dcb1cb487",
+            "round-1/original/task-upgrade-v2-7e251d/changes.patch": "5b92cffeb3368d4c2a05c77c565a2e29c1d8a70afe159bccca5e6555bb4a8a68",
+            "round-1/original/task-upgrade-v2-7e251d/score.json": "7701464789318cd8fc52280d679b35af785e28faffc77ff6e6a2a743471935ba",
+            "round-1/harbor/task-upgrade-v2-7e251d/task-upgrade-v2-7e251d__dP4ftf7/verifier/result.json": "84eafacae342392fe7d1d6804ad124912d6da7b2844bc81acdb826e0e2e4a8dd",
+            "round-1/harbor/task-upgrade-v2-7e251d/task-upgrade-v2-7e251d__dP4ftf7/verifier/changes.patch": "a72c2874b223e1b5daf4ff5d794f0f661f113c3773f76af952dc0126c52b7eb8"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-7ed192",
+          "original": 1,
+          "harbor": 0.0,
+          "artifacts_sha256": {
+            "round-1/original/task-upgrade-v2-7ed192/session.jsonl": "5e4804825b7c31c257bcdfcb5a82f76bf7d9f0c5739a34d14a158210016a0423",
+            "round-1/original/task-upgrade-v2-7ed192/changes.patch": "ca9d8fb56025c0e258f65d6d6230b1fcd562fc49d38539f2d521a0b5381ab5bd",
+            "round-1/original/task-upgrade-v2-7ed192/score.json": "4b1e580e9da33daee2caf331007571bfde69056eaedcf46315a3ef8bea0d1277",
+            "round-1/harbor/task-upgrade-v2-7ed192/task-upgrade-v2-7ed192__yUj3rtN/verifier/result.json": "0ea72ea5efa6d9ca51e6c1a004a788c0121462e77e7ab9545cea65b0528d0654",
+            "round-1/harbor/task-upgrade-v2-7ed192/task-upgrade-v2-7ed192__yUj3rtN/verifier/changes.patch": "5c04e14e7aef9645a82f0692f5abd1a0a2499323a12adbf1236dca34dcce227a"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-86b4f2",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-1/original/task-upgrade-v2-86b4f2/session.jsonl": "97c103885b982e91c40b621eadaada09aa189a47928d01185abc60cfe8d2a32b",
+            "round-1/original/task-upgrade-v2-86b4f2/changes.patch": "7cb9c76555857b5e0c3ca1d37460757e2a6974126883c4b85e69161e28543e35",
+            "round-1/original/task-upgrade-v2-86b4f2/score.json": "164c7d94b3a692adf6ad67c957c22876db0b1d427759b44294089271be8eb2ec",
+            "round-1/harbor/task-upgrade-v2-86b4f2/task-upgrade-v2-86b4f2__AodrCSB/verifier/result.json": "c3d82ba99f9c61a1dcaafac94e805694b57fef3144b5b8211805f9e011d0acd9",
+            "round-1/harbor/task-upgrade-v2-86b4f2/task-upgrade-v2-86b4f2__AodrCSB/verifier/changes.patch": "3d3085c634160afeaa590654d874ee9fc4dcbc36ea70f43713a1f3be5e7d8c87"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-8c2d51",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-1/original/task-upgrade-v2-8c2d51/session.jsonl": "590bca7b86937f1dd4dd7d8edf09d7366608f54c6308cc09b466941de882d004",
+            "round-1/original/task-upgrade-v2-8c2d51/changes.patch": "b5eba7ea752d6728290b78ce6c8ebf4988049724c7e05145dd4402b15dc80919",
+            "round-1/original/task-upgrade-v2-8c2d51/score.json": "2802fb8ab6686b91ebb89115f8d9859237b59c2aec56d88c930544566f777cfd",
+            "round-1/harbor/task-upgrade-v2-8c2d51/task-upgrade-v2-8c2d51__oxabY4M/verifier/result.json": "99cf43a57247e4f4d8aeb08facc51f39b2a9326cef59eb8ff4051cbec9e5cc83",
+            "round-1/harbor/task-upgrade-v2-8c2d51/task-upgrade-v2-8c2d51__oxabY4M/verifier/changes.patch": "b5eba7ea752d6728290b78ce6c8ebf4988049724c7e05145dd4402b15dc80919"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-8f2d5a",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-1/original/task-upgrade-v2-8f2d5a/session.jsonl": "41785b7ec53381a344d735d80ebb1e92bd55ab8ca2634a2b841bd4d5f5957383",
+            "round-1/original/task-upgrade-v2-8f2d5a/changes.patch": "582bc13e664fc73e4d971f887f6146b6e66c1ca0844b41114ca48b366a598e89",
+            "round-1/original/task-upgrade-v2-8f2d5a/score.json": "25883a3d80294f721b03182594aeb5c9edae61ac21441287d752b4923c53c164",
+            "round-1/harbor/task-upgrade-v2-8f2d5a/task-upgrade-v2-8f2d5a__VF7YuLD/verifier/result.json": "50e704143ae7397ec35b0ede267251dec5ffd9896e07c5aac9a93727815253c1",
+            "round-1/harbor/task-upgrade-v2-8f2d5a/task-upgrade-v2-8f2d5a__VF7YuLD/verifier/changes.patch": "9e117925948171f19f69147e3e64bbe9f071c37328d964ed0f7995845377b496"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-9a2fed",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-1/original/task-upgrade-v2-9a2fed/session.jsonl": "635532ca978aab7ee3d49bac9cce2c0a8100b4ac6fc80c9c025f8d9c3c08ae75",
+            "round-1/original/task-upgrade-v2-9a2fed/changes.patch": "007273e1284a05c746b4bb89d0bef69613849af6c6ce5f68e13a64cf81ce4900",
+            "round-1/original/task-upgrade-v2-9a2fed/score.json": "2a6fde87e0248f40c1f2b10c7ffad22af5c701d9dcb0e810a8c5bcd45c73684c",
+            "round-1/harbor/task-upgrade-v2-9a2fed/task-upgrade-v2-9a2fed__pmZyQY9/verifier/result.json": "6ce4b14bbb196548ed00223fa893ba303c877df55af31e7b9bc064594de0f61a",
+            "round-1/harbor/task-upgrade-v2-9a2fed/task-upgrade-v2-9a2fed__pmZyQY9/verifier/changes.patch": "972bbf95d9bd2997c1db950d8645fa139a62f35f9e5c4184385bc5ede5f7c0e4"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-9c2a4d",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-1/original/task-upgrade-v2-9c2a4d/session.jsonl": "b81c3fe2c7ce9184161546cb4f5846403ef1183a1b608cadc36daaf61db30589",
+            "round-1/original/task-upgrade-v2-9c2a4d/changes.patch": "b86917cef10c14a7ae3eb2e2be9d7582ccbdaa5eeba0b69234ab559aad8ed21c",
+            "round-1/original/task-upgrade-v2-9c2a4d/score.json": "87805f89edfe3eaf411f25ddf8f1135941279de5a701f8cfb6dbde0fffbc06e8",
+            "round-1/harbor/task-upgrade-v2-9c2a4d/task-upgrade-v2-9c2a4d__RzCVtYh/verifier/result.json": "ab6473f5a1e652dc75c4c5f5de8d1ae430dc52fc27d7fd729338d87fb5a8ed1b",
+            "round-1/harbor/task-upgrade-v2-9c2a4d/task-upgrade-v2-9c2a4d__RzCVtYh/verifier/changes.patch": "f60e81014a4bbf02089c6e7871ca2d035d579a8c2e133b3e1a38de4bab22dff3"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-9d4e1a",
+          "original": 0,
+          "harbor": 0.0,
+          "artifacts_sha256": {
+            "round-1/original/task-upgrade-v2-9d4e1a/session.jsonl": "f510912eed5117e011e35151b27ae2d0f4df3aa5c105696644a1c524b6d96583",
+            "round-1/original/task-upgrade-v2-9d4e1a/changes.patch": "f34e58105a128737a51704b675cdc6566ceaba8386c08eed40b152bd57892fd3",
+            "round-1/original/task-upgrade-v2-9d4e1a/score.json": "83d49ca0898ef380e0d2e13bc03a27099c01dbe7b3ecdcdaa2359afa27ce9ada",
+            "round-1/harbor/task-upgrade-v2-9d4e1a/task-upgrade-v2-9d4e1a__Pjxk84U/verifier/result.json": "48f7ba8d44d2e51284f9b2835406c44d0374897159c605e8f1c165fb22c358d0",
+            "round-1/harbor/task-upgrade-v2-9d4e1a/task-upgrade-v2-9d4e1a__Pjxk84U/verifier/changes.patch": "dfa15857016adf340203f69f582ad18df3dbaaf08e57aaed11de39829f4b32be"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-9e8d7c",
+          "original": 0,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-1/original/task-upgrade-v2-9e8d7c/session.jsonl": "bc8ce504be48b013adda30062a083f8d3daa3996d43fefe2bd01208ac6b35b22",
+            "round-1/original/task-upgrade-v2-9e8d7c/changes.patch": "50c0281a07741f3cfd804860d3e33c25ea83ff02a663bc377852210c0a02fe00",
+            "round-1/original/task-upgrade-v2-9e8d7c/score.json": "25836b92b84fc9b9b690e4e99c32f448740ab9de217a29107e9153e44d67a6c5",
+            "round-1/harbor/task-upgrade-v2-9e8d7c/task-upgrade-v2-9e8d7c__GtU3xvu/verifier/result.json": "3f3b5bc5a05d8d5b7ba1ede1fb8d9dc85a5767363128640770b19537513d3b36",
+            "round-1/harbor/task-upgrade-v2-9e8d7c/task-upgrade-v2-9e8d7c__GtU3xvu/verifier/changes.patch": "147bd4f095afa2b5f7580f8e28e459839fe437db9ac829f8bce5f0324c40b0a2"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-a1b2c3",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-1/original/task-upgrade-v2-a1b2c3/session.jsonl": "03ce2f6d41f9f46d7453ca8f82eb94369722503ae1fb536e9593f2d0aeda0010",
+            "round-1/original/task-upgrade-v2-a1b2c3/changes.patch": "8cd13425371b9643bff4008b76501fb9ca8b477973f459059f2fa4572728bd29",
+            "round-1/original/task-upgrade-v2-a1b2c3/score.json": "4bd671a06322ea71e3a26a7162c6a505a4c4616165a045ad7f057412e8d5be82",
+            "round-1/harbor/task-upgrade-v2-a1b2c3/task-upgrade-v2-a1b2c3__8oXKUYU/verifier/result.json": "04f06ac363faaa048b6d058fee88dbfbf64c1ffeac89c3e3ba0e468b313d1761",
+            "round-1/harbor/task-upgrade-v2-a1b2c3/task-upgrade-v2-a1b2c3__8oXKUYU/verifier/changes.patch": "f92cefed91c4636c2f77dac2e21298cede52bec0df6a347e85f1d5f06a1c055c"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-a1d3f9",
+          "original": 0,
+          "harbor": 0.0,
+          "artifacts_sha256": {
+            "round-1/original/task-upgrade-v2-a1d3f9/session.jsonl": "6c3dcb2375687035f6751c577239f931a1161702179e765703ccced97e1adc2a",
+            "round-1/original/task-upgrade-v2-a1d3f9/changes.patch": "a0ef70cd553eb52aeb458aa02373afd5f8cb7cbe7a727c2d8811b2a932f7e315",
+            "round-1/original/task-upgrade-v2-a1d3f9/score.json": "37151799a45c18a455e83e12a30d10ec315dda74cb0f2ebe16d23c9c93b4500a",
+            "round-1/harbor/task-upgrade-v2-a1d3f9/task-upgrade-v2-a1d3f9__T8TtZft/verifier/result.json": "c8b7b1c15e4b8822902f607999755e18f75475cd6f68f057bdd9e62419a97ec8",
+            "round-1/harbor/task-upgrade-v2-a1d3f9/task-upgrade-v2-a1d3f9__T8TtZft/verifier/changes.patch": "ea50504e7ed9ba143398e228816dccfa0a3743ef200e7598ecbb598611fd5274"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-a3ea1b",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-1/original/task-upgrade-v2-a3ea1b/session.jsonl": "5ee7f2feb7f7a24e1095eae2f6d2dbdbd0f75d427ed1939d7b641b627dbbf938",
+            "round-1/original/task-upgrade-v2-a3ea1b/changes.patch": "64af3c2f5ba1f9e313a97597a0fbbdcce9e1fee6b74208d3b608685d41fd3134",
+            "round-1/original/task-upgrade-v2-a3ea1b/score.json": "a1af7a4095fa0846298e3395bb90af46843aba554a256eb0f737b32ea87037ce",
+            "round-1/harbor/task-upgrade-v2-a3ea1b/task-upgrade-v2-a3ea1b__GQac7WF/verifier/result.json": "eb5ae990e26ae7a3aba91e328dc824fea1a5dc6ce4ff154017a0cfd827ef7ceb",
+            "round-1/harbor/task-upgrade-v2-a3ea1b/task-upgrade-v2-a3ea1b__GQac7WF/verifier/changes.patch": "0c221b1df42c380f1b86099d419239036e58a0a0ed72af552ff1f70252be9c92"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-ad4791",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-1/original/task-upgrade-v2-ad4791/session.jsonl": "093f4c55db7645ff597a94dea374744e3a02846339fd7ccd6fd8daf1d99349b5",
+            "round-1/original/task-upgrade-v2-ad4791/changes.patch": "a11573f2048a22c341713ea63c0c1846e4ae4ecc8e7643d49acadc2c9f4678b0",
+            "round-1/original/task-upgrade-v2-ad4791/score.json": "b35cd0b797846b9e3f731de944e8c46075ff9b9d738fc3761567db6854226a49",
+            "round-1/harbor/task-upgrade-v2-ad4791/task-upgrade-v2-ad4791__EnyPMYU/verifier/result.json": "d08855023b273cac0601410e7e788a172038ee2deed678f92e62a3070490274b",
+            "round-1/harbor/task-upgrade-v2-ad4791/task-upgrade-v2-ad4791__EnyPMYU/verifier/changes.patch": "3db3699d935145be3f141c75d1fccf35febb1362db670a14639194102c7c718c"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-b16c01",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-1/original/task-upgrade-v2-b16c01/session.jsonl": "3b8fc48335cde951e89cf0690929b1d60aa3ac178c048f78b68024c271ce1afd",
+            "round-1/original/task-upgrade-v2-b16c01/changes.patch": "cc59ce6cf8dbaaa5dcfd1388bcf233e364a0704b66f4bfe8c5aeb707c756ef50",
+            "round-1/original/task-upgrade-v2-b16c01/score.json": "4f9ccdb29568c8495b1b868ae0e9facb297e832bceaf273ad22905ecdf5c02ae",
+            "round-1/harbor/task-upgrade-v2-b16c01/task-upgrade-v2-b16c01__GzyzQc7/verifier/result.json": "134fca958a4f8a082358338ba5dcb588b6a6c363fd4e4ec3dcfc7f001d7085e1",
+            "round-1/harbor/task-upgrade-v2-b16c01/task-upgrade-v2-b16c01__GzyzQc7/verifier/changes.patch": "40ee9a082c80543c91a1d1fe012d363510c2073d5d359584c627c0a953cf27ea"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-b3cbb4",
+          "original": 1,
+          "harbor": 0.0,
+          "artifacts_sha256": {
+            "round-1/original/task-upgrade-v2-b3cbb4/session.jsonl": "c5b3c5decd8cce35a34193d9f3bda8524ef89a336198c4c60b0a1eae38fd8c19",
+            "round-1/original/task-upgrade-v2-b3cbb4/changes.patch": "e717f84cdbf45b6c6ae41baf68a63cf96df910b6004115198db967ac55ca48c4",
+            "round-1/original/task-upgrade-v2-b3cbb4/score.json": "c0b0090a85b424599c1f6c60b08b5d98f8e9cd991b5338937b67ff9ae09c1afe",
+            "round-1/harbor/task-upgrade-v2-b3cbb4/task-upgrade-v2-b3cbb4__vM9Zz8h/verifier/result.json": "44d7b960a2d460675d217bf4ec77b6e16c2328dbff77fa95f40aea332c7c5b17",
+            "round-1/harbor/task-upgrade-v2-b3cbb4/task-upgrade-v2-b3cbb4__vM9Zz8h/verifier/changes.patch": "11ffcc1b2f65ffc77240d80a0da7a65dffb961a7b36235f0218d934d46bfc5a1"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-b6f2e1",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-1/original/task-upgrade-v2-b6f2e1/session.jsonl": "2c042037755bf9a24125bef7c13d8148612a6732264ed6a16ca3697594e1446a",
+            "round-1/original/task-upgrade-v2-b6f2e1/changes.patch": "f0cae414ff660d0d362a4f83cea7d1d57f36f1c67ffd6ba96025af7292c0d3d8",
+            "round-1/original/task-upgrade-v2-b6f2e1/score.json": "631277cc053ca59f079415d571e37926900b48254e16f668da4fb8686e943b45",
+            "round-1/harbor/task-upgrade-v2-b6f2e1/task-upgrade-v2-b6f2e1__CKHNkc3/verifier/result.json": "1474eed6d14034de9354aac4fe7b571ab2458f6a0a725278f9eae72bbc3d0268",
+            "round-1/harbor/task-upgrade-v2-b6f2e1/task-upgrade-v2-b6f2e1__CKHNkc3/verifier/changes.patch": "bb7995f4aeac9bca660e2226a83d495c267e3120d3131a8643ec3062c91b0d72"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-bb36fa",
+          "original": 0,
+          "harbor": 0.0,
+          "artifacts_sha256": {
+            "round-1/original/task-upgrade-v2-bb36fa/session.jsonl": "9e9bebfc1c0759a51a7bd5a4af3e661cda1c178a4651e1dd80a3769e9153a7c7",
+            "round-1/original/task-upgrade-v2-bb36fa/changes.patch": "17fc80bc1ee9c836f6ff976d849eb1021b25ed946db5ae67a85bb5f712078bd9",
+            "round-1/original/task-upgrade-v2-bb36fa/score.json": "c9d3de1710fb4a6dfd5e66318c5b1fa388b130b0bef8c134893a75a2d99deac1",
+            "round-1/harbor/task-upgrade-v2-bb36fa/task-upgrade-v2-bb36fa__nUWTydd/verifier/result.json": "3719ad38ba62a24ae2b608aafbd36997d62d9c6cafead9efdae9becc6d1d6327",
+            "round-1/harbor/task-upgrade-v2-bb36fa/task-upgrade-v2-bb36fa__nUWTydd/verifier/changes.patch": "97ae74bc203da14eb7d76f9ede534405114be9dc84779852d67d157dc5e6843c"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-be18e0",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-1/original/task-upgrade-v2-be18e0/session.jsonl": "790210bf01aa4964f3a62d5a676fc61119f54384e3976938be88d47b8b3defc1",
+            "round-1/original/task-upgrade-v2-be18e0/changes.patch": "d2731184eca0f13c0c949802386bd2efc353791f7dcd90f20fbb38597df55643",
+            "round-1/original/task-upgrade-v2-be18e0/score.json": "28e9de5b7355f4580ede4c5fafeda6ee55ea5f0fb166cc83333a6c58fdbb4e63",
+            "round-1/harbor/task-upgrade-v2-be18e0/task-upgrade-v2-be18e0__bx7bjyM/verifier/result.json": "7e047bb4effcac35e6fd138fa103eac9ae759bc60a6b78595c3da8c011c62195",
+            "round-1/harbor/task-upgrade-v2-be18e0/task-upgrade-v2-be18e0__bx7bjyM/verifier/changes.patch": "022ddc2446aca9f4b7aa8c1924d724b1c5edd7c577f69efb8d940c22aaaf0bff"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-c1d2e3",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-1/original/task-upgrade-v2-c1d2e3/session.jsonl": "98224939269000997979190bbcab650d69071193866370dc88987943320dab9e",
+            "round-1/original/task-upgrade-v2-c1d2e3/changes.patch": "539ca4c6f1d933331543b7d9cdf775ca4911c7d1a305cc568fccc92e0afacbfa",
+            "round-1/original/task-upgrade-v2-c1d2e3/score.json": "add7cd2037b35a0a0a663905bbc8d9a076155d754bd689d74bd323dbe08a2851",
+            "round-1/harbor/task-upgrade-v2-c1d2e3/task-upgrade-v2-c1d2e3__Q5bAYix/verifier/result.json": "305a3628a15db4e701221c7baaa7466b24fca51699aa7f682e4a1ebdd192c171",
+            "round-1/harbor/task-upgrade-v2-c1d2e3/task-upgrade-v2-c1d2e3__Q5bAYix/verifier/changes.patch": "539ca4c6f1d933331543b7d9cdf775ca4911c7d1a305cc568fccc92e0afacbfa"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-c31a39",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-1/original/task-upgrade-v2-c31a39/session.jsonl": "19f6618768c136406f6776d3e139dcf098fc8a7eeef48c5a1ab58f269b6b7c3f",
+            "round-1/original/task-upgrade-v2-c31a39/changes.patch": "8b4fe9dee763626884ad75bd7b1dc6b6c134bb0d066b409d0bb6a52365f40247",
+            "round-1/original/task-upgrade-v2-c31a39/score.json": "7fefbdca6ec39edde2cceb461a14cc3c8133dfa54d74203dd2561b63a3ab3aeb",
+            "round-1/harbor/task-upgrade-v2-c31a39/task-upgrade-v2-c31a39__ufJe2ng/verifier/result.json": "c80468c23940854b947b9cac23fbb327e65da5a10e4411ec321d9d08a6331c41",
+            "round-1/harbor/task-upgrade-v2-c31a39/task-upgrade-v2-c31a39__ufJe2ng/verifier/changes.patch": "8a1f524a8490ab15eaed156316234d1bc0c524072a5176ed06973c17c84c03e6"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-c8e2f5",
+          "original": 0,
+          "harbor": 0.0,
+          "artifacts_sha256": {
+            "round-1/original/task-upgrade-v2-c8e2f5/session.jsonl": "5b793bcbb9a2d7a767f4c92bfea6594c73fa7e048cc8b3862b3eb5ad86255b31",
+            "round-1/original/task-upgrade-v2-c8e2f5/changes.patch": "ffe13c86c5683d4a782d17642bd984939cee4bfa9866cfe2bc40e37e03376906",
+            "round-1/original/task-upgrade-v2-c8e2f5/score.json": "4f3beda449f5420588f21e1d82b4215a31af97baab4ce6ddc2edebfacc05d636",
+            "round-1/harbor/task-upgrade-v2-c8e2f5/task-upgrade-v2-c8e2f5__KgAjyG2/verifier/result.json": "fd4e5c086287003f8bc87c28e1945a2abf420d9b1451dec15e49776812406d43",
+            "round-1/harbor/task-upgrade-v2-c8e2f5/task-upgrade-v2-c8e2f5__KgAjyG2/verifier/changes.patch": "6312def25f49b65227f4bf24e30547ca66a5be98b38d66c1a000deeb0741cad0"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-c8f2e3",
+          "original": 0,
+          "harbor": 0.0,
+          "artifacts_sha256": {
+            "round-1/original/task-upgrade-v2-c8f2e3/session.jsonl": "834c5bbe772b15b2bb6df7436dfc87a33410a48f62b9777c0100dfaf5fa22cf4",
+            "round-1/original/task-upgrade-v2-c8f2e3/changes.patch": "8cf363a51fe034ed3393d0f6ff63be08976dee98d31e6570141a2b7d72875352",
+            "round-1/original/task-upgrade-v2-c8f2e3/score.json": "3a51be360dee495696e07d2d9e1470b6a8a7ce213b82fdb2d52604d7f6a501a3",
+            "round-1/harbor/task-upgrade-v2-c8f2e3/task-upgrade-v2-c8f2e3__8oZmytR/verifier/result.json": "7e485c88ab0daa31c71e3f3ab193612884063ba1929d9253014d961c2c138d20",
+            "round-1/harbor/task-upgrade-v2-c8f2e3/task-upgrade-v2-c8f2e3__8oZmytR/verifier/changes.patch": "48c4a15d5bc0625e5f16c7b3d7b1470d0ad830eb8284d277e7010c0e8ac07b67"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-c91e72",
+          "original": 0,
+          "harbor": 0.0,
+          "artifacts_sha256": {
+            "round-1/original/task-upgrade-v2-c91e72/session.jsonl": "8e0e1f6efe0faee3b677dcd181c25304eba5a7efef8d7acd2c31de9bdd7eaa84",
+            "round-1/original/task-upgrade-v2-c91e72/changes.patch": "d7968bdbc5b786f8deaeb017d556148af09267535b23fb35dc10775397d68328",
+            "round-1/original/task-upgrade-v2-c91e72/score.json": "1eb03e6d99652c2951fc43dbab60a295508e2e170623e539b1676a45903d143f",
+            "round-1/harbor/task-upgrade-v2-c91e72/task-upgrade-v2-c91e72__v73FvPc/verifier/result.json": "c64de3181f24014eecccca0459a122c3301834ff97aa1bfc9686c62f98b3c8f7",
+            "round-1/harbor/task-upgrade-v2-c91e72/task-upgrade-v2-c91e72__v73FvPc/verifier/changes.patch": "d1aa2cc681215da90cf8b5c3d4d9059d86dcb2f526600311f2629657c71c213d"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-cosme01",
+          "original": 0,
+          "harbor": 0.0,
+          "artifacts_sha256": {
+            "round-1/original/task-upgrade-v2-cosme01/session.jsonl": "1d12e13b4662cd1f7b4ec0d04cac1ae4937fe927a9cc8b8f1599e7f665fa0f88",
+            "round-1/original/task-upgrade-v2-cosme01/changes.patch": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "round-1/original/task-upgrade-v2-cosme01/score.json": "a07b7596cf92bfb4c7be7327a92f6eec90cec7beb52a10e900848d94d3ee35d4",
+            "round-1/harbor/task-upgrade-v2-cosme01/task-upgrade-v2-cosme01__BWN6kz5/verifier/result.json": "248a948817f06613e5b07140a2cacd43be26c21f817e27eac1c6acaf58d40eeb",
+            "round-1/harbor/task-upgrade-v2-cosme01/task-upgrade-v2-cosme01__BWN6kz5/verifier/changes.patch": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-cosmm01",
+          "original": 0,
+          "harbor": 0.0,
+          "artifacts_sha256": {
+            "round-1/original/task-upgrade-v2-cosmm01/session.jsonl": "797cea43cb5f6e1310d0f01630ae7ea2e22e67720685fc38a5a1ce905a288230",
+            "round-1/original/task-upgrade-v2-cosmm01/changes.patch": "c7bfc07acf6c90d22acc1cd6896059af745cf93a1df409e99bf8b1c56863ec0f",
+            "round-1/original/task-upgrade-v2-cosmm01/score.json": "beec98a12cbb68946e715b904d05d501774b7aba0eaf9598788c5eccd5e4d947",
+            "round-1/harbor/task-upgrade-v2-cosmm01/task-upgrade-v2-cosmm01__dUdEkM5/verifier/result.json": "0a863bc73a948a0d8a33218df0de7b94eb18aaf1504fc449aaa486ea57f97400",
+            "round-1/harbor/task-upgrade-v2-cosmm01/task-upgrade-v2-cosmm01__dUdEkM5/verifier/changes.patch": "7313dc4846bcc78e3948b06bf9a9f30c13447b4fa4f43ce6acb4802cf3d5fd86"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-d132d2",
+          "original": 0,
+          "harbor": 0.0,
+          "artifacts_sha256": {
+            "round-1/original/task-upgrade-v2-d132d2/session.jsonl": "0f5e58c09caf3034620bf24cf580559a9fc487efb08e068f447e8819e91e7353",
+            "round-1/original/task-upgrade-v2-d132d2/changes.patch": "b0169073bccfaf042c372b2e7033eadd28601326bd1b7fa20006a075683dc9e6",
+            "round-1/original/task-upgrade-v2-d132d2/score.json": "02d9a820ee13003c6f50a0f65954003d2eda15d513e8e002b996cba797b01f9b",
+            "round-1/harbor/task-upgrade-v2-d132d2/task-upgrade-v2-d132d2__cHYUGrD/verifier/result.json": "5a68d432d1f5148fca743f9b89e2e7892d24639eb6b6376d78f57280cd71e7db",
+            "round-1/harbor/task-upgrade-v2-d132d2/task-upgrade-v2-d132d2__cHYUGrD/verifier/changes.patch": "b51ff7ecd28a51b6219130c762669724c3b16c6dcbb231c8581f3f0c5513edb0"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-d3f608",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-1/original/task-upgrade-v2-d3f608/session.jsonl": "9894a6f5f3e57ff1c78aeec5ce0132d65d7df64003546771785249c97ef2fc05",
+            "round-1/original/task-upgrade-v2-d3f608/changes.patch": "eb4458e32f0405411822e0ee4ed52b698405e7b1e47dafabd36818ec230c0455",
+            "round-1/original/task-upgrade-v2-d3f608/score.json": "b66f3cf1a75af33f203145a78dfaa5efb8a54995009cb9ada5fa3f026b382be4",
+            "round-1/harbor/task-upgrade-v2-d3f608/task-upgrade-v2-d3f608__DAAuGqB/verifier/result.json": "2bda413ce0963b766cf087bf09bd67f06d7aa4a8ff6c09856833db90be67b91f",
+            "round-1/harbor/task-upgrade-v2-d3f608/task-upgrade-v2-d3f608__DAAuGqB/verifier/changes.patch": "4fdcbb27794cd3881bbca149ba6ab196b854ffdee3fd10cc485affed71873e92"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-d4e5f6",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-1/original/task-upgrade-v2-d4e5f6/session.jsonl": "a4c208eb04484860feb251b22d72161c86f90fe115c7cf91563f498de8f113de",
+            "round-1/original/task-upgrade-v2-d4e5f6/changes.patch": "b2da48286b18fe3d722598202cf347ec204bce3117af0e474363eb3b8e5ecb0a",
+            "round-1/original/task-upgrade-v2-d4e5f6/score.json": "461c648359cdd7dbf2173ddf270d7063d5d67b8eea6f517d5101b81e86c60437",
+            "round-1/harbor/task-upgrade-v2-d4e5f6/task-upgrade-v2-d4e5f6__mNzZ6HB/verifier/result.json": "6b62e8b46c192f7adcd1b787b67b8c53db4f195b684ad6f441d8d5170f62c98a",
+            "round-1/harbor/task-upgrade-v2-d4e5f6/task-upgrade-v2-d4e5f6__mNzZ6HB/verifier/changes.patch": "b2da48286b18fe3d722598202cf347ec204bce3117af0e474363eb3b8e5ecb0a"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-d4f3a2",
+          "original": 0,
+          "harbor": 0.0,
+          "artifacts_sha256": {
+            "round-1/original/task-upgrade-v2-d4f3a2/session.jsonl": "e188e1ad4ec46e8e21c238968f700c2494b025d35ccf6459adb4182919f6b50b",
+            "round-1/original/task-upgrade-v2-d4f3a2/changes.patch": "99741c16b0f7f160a5ec03b91739af37b166cb3d501a1a8482f163d25a7375b2",
+            "round-1/original/task-upgrade-v2-d4f3a2/score.json": "50438a031c6f3b2378d2b093ce5cd92d8bd45ec0db6674ff180ff112002f5298",
+            "round-1/harbor/task-upgrade-v2-d4f3a2/task-upgrade-v2-d4f3a2__tspJkh9/verifier/result.json": "a25a014642b05146728df8b444cb062c5340063b33f95244c3c70b008bf7b4c5",
+            "round-1/harbor/task-upgrade-v2-d4f3a2/task-upgrade-v2-d4f3a2__tspJkh9/verifier/changes.patch": "9491f12c453bcea4499ad924875147715b2b415623149250f5af1bf1aace85f2"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-d8e7f6",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-1/original/task-upgrade-v2-d8e7f6/session.jsonl": "4b985cca4370984ee808344dc298a6d8d51a39654dae1ee5396993e330e108b5",
+            "round-1/original/task-upgrade-v2-d8e7f6/changes.patch": "e7a1f1c76ec3b5ca145d9e5cebcd9d69989b8185c42d1aa2ab1701232afeb333",
+            "round-1/original/task-upgrade-v2-d8e7f6/score.json": "817284f0123eb2b0e2157b9309ae4750f09b55edeec42c3578f8c64206961bc8",
+            "round-1/harbor/task-upgrade-v2-d8e7f6/task-upgrade-v2-d8e7f6__7jDbymN/verifier/result.json": "9e64abe084f3d357e04cc97d46835b076ce705dcee1e0f88e016a79a8aae9aa0",
+            "round-1/harbor/task-upgrade-v2-d8e7f6/task-upgrade-v2-d8e7f6__7jDbymN/verifier/changes.patch": "13ff90c1478f049136414412856e7d0c3c07acc787f7041dc3e3c2726f0fe108"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-d9e4f7",
+          "original": 0,
+          "harbor": 0.0,
+          "artifacts_sha256": {
+            "round-1/original/task-upgrade-v2-d9e4f7/session.jsonl": "06c07e589fa33c64c9a401cdf09b44b363a47cfb3de37fb2b3bc8ff9e3ee6e58",
+            "round-1/original/task-upgrade-v2-d9e4f7/changes.patch": "0b463aa4e240b18cae98bb91f3ddaa5b30879e5f4d39bf1363cbdbfcf251ed77",
+            "round-1/original/task-upgrade-v2-d9e4f7/score.json": "cfd86d80b9050ad5f2a01705a306c27377ab1e5dba005abf7c008059e0a77c21",
+            "round-1/harbor/task-upgrade-v2-d9e4f7/task-upgrade-v2-d9e4f7__a6GPWT8/verifier/result.json": "ba947e7fa3e394479c32393595614958405eadc398e503490b698f3dd8cf3ce6",
+            "round-1/harbor/task-upgrade-v2-d9e4f7/task-upgrade-v2-d9e4f7__a6GPWT8/verifier/changes.patch": "1f6f53b69c9b685ff57f9f6043129671685d9530841998d4dd6a2f80a11fd5b5"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-dgfe01",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-1/original/task-upgrade-v2-dgfe01/session.jsonl": "091c34574c9ce241550b57c7be1eb6cc68ff555f9c72fd199a10b7f71db9b70a",
+            "round-1/original/task-upgrade-v2-dgfe01/changes.patch": "d5288cfcdd42bd52ccb8d892598d445c03afd766e99d46012a87cf49f9076d4d",
+            "round-1/original/task-upgrade-v2-dgfe01/score.json": "c67d2d62fc540be576775c6703fb1cb83eb20e0f1478421e8f5fdc948e14655a",
+            "round-1/harbor/task-upgrade-v2-dgfe01/task-upgrade-v2-dgfe01__kCzhKz8/verifier/result.json": "70b1c50babb3aec2547a366a6493a9f40f4dbab42a5f61cfbac7732982d368f4",
+            "round-1/harbor/task-upgrade-v2-dgfe01/task-upgrade-v2-dgfe01__kCzhKz8/verifier/changes.patch": "d5288cfcdd42bd52ccb8d892598d445c03afd766e99d46012a87cf49f9076d4d"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-dgfh01",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-1/original/task-upgrade-v2-dgfh01/session.jsonl": "bcca9765722182b7c8afb01f824f46225381be1af32c36bd7adf7d9d68d01b1c",
+            "round-1/original/task-upgrade-v2-dgfh01/changes.patch": "f92a59b317cafa0c47f222bdd9a3d699f8d9f2519b5778de1c670bc1ec3fb457",
+            "round-1/original/task-upgrade-v2-dgfh01/score.json": "ef40d5c555221426b98b29bc1ce34fa745ccb84837ac4cc3f32dd0482161d9de",
+            "round-1/harbor/task-upgrade-v2-dgfh01/task-upgrade-v2-dgfh01__QkvJwaa/verifier/result.json": "570b4e5091b2776f48bad88497b2c19441b9ed1edaff350c0ef785ce2c1b1cac",
+            "round-1/harbor/task-upgrade-v2-dgfh01/task-upgrade-v2-dgfh01__QkvJwaa/verifier/changes.patch": "e0b491f3828121221873a7cc544f43ae5b7641c32f9b3ea84edc184171c81dcc"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-dgfm01",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-1/original/task-upgrade-v2-dgfm01/session.jsonl": "f818a220ec0f917b55bf037df22727d0e559e25df61d4b65a71e0a7e4cea9a75",
+            "round-1/original/task-upgrade-v2-dgfm01/changes.patch": "75230a64d9669d76f097e1b33dcd5509710f3fa3569ea081e210037874c9d227",
+            "round-1/original/task-upgrade-v2-dgfm01/score.json": "361d44aef1e2e66b3d5d488a79bc59bac1cc1d3ff376a5b34c18f5eafa0f8ad6",
+            "round-1/harbor/task-upgrade-v2-dgfm01/task-upgrade-v2-dgfm01__GVGVjTF/verifier/result.json": "54373b525304dc3ae478e2f61a263789411cff21063baa73a41caf9bf1394c45",
+            "round-1/harbor/task-upgrade-v2-dgfm01/task-upgrade-v2-dgfm01__GVGVjTF/verifier/changes.patch": "1b27c90a93a8b867b78a286a7240d397670997f5dc789ca350fb41c887cb443c"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-e1f374",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-1/original/task-upgrade-v2-e1f374/session.jsonl": "fa6cc241ee5609b81144a3e73fd07a57aba2571c1823ff0dbf239ea8ba9f94d4",
+            "round-1/original/task-upgrade-v2-e1f374/changes.patch": "6b05a94257d3cb21635eae0933460014c7346b6103ae4e3f38fe5c22af2659d1",
+            "round-1/original/task-upgrade-v2-e1f374/score.json": "155f9f05193ce408254bc3995ba03238858da7e625f260c747ec15851805593c",
+            "round-1/harbor/task-upgrade-v2-e1f374/task-upgrade-v2-e1f374__okcRWwT/verifier/result.json": "3d71b77e976e31b8cebd338aee5f75562b43357f461fe7b03f41da6e0bb9c020",
+            "round-1/harbor/task-upgrade-v2-e1f374/task-upgrade-v2-e1f374__okcRWwT/verifier/changes.patch": "5ade80ad82bd9e756c4a36ed0c18cd76d640a0ec14ac3ca3d7840a60451a49da"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-e691fb",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-1/original/task-upgrade-v2-e691fb/session.jsonl": "bceca90d3d11c643f00f031ddd6626fd8bcb265c4d56ba23d56471dca8dc42ac",
+            "round-1/original/task-upgrade-v2-e691fb/changes.patch": "53d0f7d4f32b843593832244a72915982083e4ff576e94482f9ace09d02903a6",
+            "round-1/original/task-upgrade-v2-e691fb/score.json": "b4e171b317e4b4e4c5c7e43861442271e03c17c3ff9b4d029a3f00d6a8a67f13",
+            "round-1/harbor/task-upgrade-v2-e691fb/task-upgrade-v2-e691fb__LsrKhkn/verifier/result.json": "e2e4fa1cb9a03ad8addaffd6fa5777827c8beac9d431df6c2088bf89458e7966",
+            "round-1/harbor/task-upgrade-v2-e691fb/task-upgrade-v2-e691fb__LsrKhkn/verifier/changes.patch": "d55939d36ee1cf3387242116c64aa3c86c04bcbd68c7b1e0816445a717744861"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-e9c7b1",
+          "original": 0,
+          "harbor": 0.0,
+          "artifacts_sha256": {
+            "round-1/original/task-upgrade-v2-e9c7b1/session.jsonl": "c150bc69e3d4c98ca1810b1364980f8d482deabbe02f543cceb58446991bb324",
+            "round-1/original/task-upgrade-v2-e9c7b1/changes.patch": "f36207f994ef53bfb4df45c3c9e596f3b5fd48c597f0c613601ae2bcdad1e6d0",
+            "round-1/original/task-upgrade-v2-e9c7b1/score.json": "0b0cff37073ef6e7a3a2777e442a22042dc79f0dbc6b2640cd31e067c9ae34e3",
+            "round-1/harbor/task-upgrade-v2-e9c7b1/task-upgrade-v2-e9c7b1__ek7McTD/verifier/result.json": "352a97374ea05f1211aefeb6671da67a52a2ad721bfc74a25ee1c5bc2ffd0692",
+            "round-1/harbor/task-upgrade-v2-e9c7b1/task-upgrade-v2-e9c7b1__ek7McTD/verifier/changes.patch": "9ca3f161a10fe456ae0606602eb4db54203d5a73e8cbda48bef1cec2d3d42e6c"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-ef8d00",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-1/original/task-upgrade-v2-ef8d00/session.jsonl": "9c096308ab47de75112d8650e2326ab5592f96c29026b48376827620c4e13e21",
+            "round-1/original/task-upgrade-v2-ef8d00/changes.patch": "f32173bf248e7478baad4d9647e4675a5a412b45429b1748992c409d1a09d69c",
+            "round-1/original/task-upgrade-v2-ef8d00/score.json": "32402b9220a6c222141cfee80cb04682b5c66fbd79e1e9b91cef81748c420e4e",
+            "round-1/harbor/task-upgrade-v2-ef8d00/task-upgrade-v2-ef8d00__7LxWcKp/verifier/result.json": "4187ebaf0549d8a840ef56a70327bb24d720c712d8f3049992c7b4f12693a86a",
+            "round-1/harbor/task-upgrade-v2-ef8d00/task-upgrade-v2-ef8d00__7LxWcKp/verifier/changes.patch": "61ca7cc2c62d48ee06904cbe93a8bf1cfc557f4d963a9a2f46d590e3ac409c83"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-f1a2b3",
+          "original": 0,
+          "harbor": 0.0,
+          "artifacts_sha256": {
+            "round-1/original/task-upgrade-v2-f1a2b3/session.jsonl": "ce307728bc98a32924b395a1a88392169a9832eac86279f0d1f6f2984e19944f",
+            "round-1/original/task-upgrade-v2-f1a2b3/changes.patch": "25ff5403041b194a1de55b1aa9ec50f878be05e05f6c11fb2035702c395ea48d",
+            "round-1/original/task-upgrade-v2-f1a2b3/score.json": "ac7de0dc41a6fbcbcb3f4442265ee3d3ff3dbfd313620ca6655bf7e1837f2cf8",
+            "round-1/harbor/task-upgrade-v2-f1a2b3/task-upgrade-v2-f1a2b3__GQ5PaGK/verifier/result.json": "486a4c0562ab4c663a628da8f34fe6b504791c6257649e75b7e734233e449e1d",
+            "round-1/harbor/task-upgrade-v2-f1a2b3/task-upgrade-v2-f1a2b3__GQ5PaGK/verifier/changes.patch": "a6711a3796afaa3dad219cc3d638d6a530cdb57f956754b96cd5d1a4b438da3f"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-fe8a73",
+          "original": 0,
+          "harbor": 0.0,
+          "artifacts_sha256": {
+            "round-1/original/task-upgrade-v2-fe8a73/session.jsonl": "ca7dcf2f788ce788e12b231b8a91e9efc23cf7cc74251531bf61ba18b93d4797",
+            "round-1/original/task-upgrade-v2-fe8a73/changes.patch": "bec5a3f3fcd5ed95cb9d21ba5ea671cdfffbd1885f0e0750b8ad2d4d5efe9069",
+            "round-1/original/task-upgrade-v2-fe8a73/score.json": "c8dd74dfad5900c69ea842bfc1e3958c9d8515e0db81bac08e42766826a904fe",
+            "round-1/harbor/task-upgrade-v2-fe8a73/task-upgrade-v2-fe8a73__gtUFera/verifier/result.json": "8c3bb17986c3752030cad6804f7f64f536184d21d2494280026353aecdc9ae65",
+            "round-1/harbor/task-upgrade-v2-fe8a73/task-upgrade-v2-fe8a73__gtUFera/verifier/changes.patch": "b43b6817a73085a5eea09821cf238431bc93e18d154fee768dc112089ff2d70c"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-s5l4a3",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-1/original/task-upgrade-v2-s5l4a3/session.jsonl": "9bf3df8205c6cb818e1e8c7643fdd5816d6ea8e73ed8b69576befeb9dec50a90",
+            "round-1/original/task-upgrade-v2-s5l4a3/changes.patch": "c66089e7c18b035f68d4194391f0cebc9355786f5da4f9ba4c6075f0c74036c6",
+            "round-1/original/task-upgrade-v2-s5l4a3/score.json": "ac02a700ba2025de534444a9add8fce65c18b8841ca7b31c7c3ae74ec1767b3e",
+            "round-1/harbor/task-upgrade-v2-s5l4a3/task-upgrade-v2-s5l4a3__GP8mXCL/verifier/result.json": "68de1eefdcde4560b493d867d807d0505170a590da286d45532ab6fe44b2e369",
+            "round-1/harbor/task-upgrade-v2-s5l4a3/task-upgrade-v2-s5l4a3__GP8mXCL/verifier/changes.patch": "c798d64f633dfe1f5786d4a693d60c5c7dbe230543511f8a8c5b90e6c63ac3d3"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-sql01",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-1/original/task-upgrade-v2-sql01/session.jsonl": "1a0843f5cfc605432cae1a9cae9e736d9a0dd90bae3bb1170c8fdf3a3642f8d4",
+            "round-1/original/task-upgrade-v2-sql01/changes.patch": "f3986c8ecb642acc4f85ae945ddb62caee917da45c789150d40265e69c452f37",
+            "round-1/original/task-upgrade-v2-sql01/score.json": "8fd370c8e11f2dc7a876824a22995415e25f60281c352c9fc714f8b559ef2fa2",
+            "round-1/harbor/task-upgrade-v2-sql01/task-upgrade-v2-sql01__DasJm5X/verifier/result.json": "657dd2e3beff0f071a46569a2d168c19f723e7dbde72a8a15e71904b80cbf24b",
+            "round-1/harbor/task-upgrade-v2-sql01/task-upgrade-v2-sql01__DasJm5X/verifier/changes.patch": "c47beef9644e3c9deb5d1c2b02b5e416f0204bda00681ca21bac8dc9beb13949"
+          }
+        }
+      ],
+      "cross_scoring_pairs_passed": 62
+    },
+    {
+      "round": "round-2",
+      "rows": [
+        {
+          "task_id": "task-upgrade-v2-13ee0f",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-2/original/task-upgrade-v2-13ee0f/session.jsonl": "02e51c7ad92f803dcc48de421f19e91eb98f5e7c0e87d6780e27c4572fb0544d",
+            "round-2/original/task-upgrade-v2-13ee0f/changes.patch": "ec81a309064d5e65b047139b94a999b46b78b8fc13b890fd388c18143110375b",
+            "round-2/original/task-upgrade-v2-13ee0f/score.json": "006e98437dbc4a080b22e39d780f3a263feed7f192c7e64f39c046f553162dcc",
+            "round-2/harbor/task-upgrade-v2-13ee0f/task-upgrade-v2-13ee0f__MURixtc/verifier/result.json": "44ae36ab0749a4c702e2981cc109a99ef594ef70a1113e95a21399db4a732a1e",
+            "round-2/harbor/task-upgrade-v2-13ee0f/task-upgrade-v2-13ee0f__MURixtc/verifier/changes.patch": "b10af60809a611f20f4cfb68189b35cd0126e14a2388706f71813ee822bb2e0f"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-158cba",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-2/original/task-upgrade-v2-158cba/session.jsonl": "06f7f0d0567dabccf696160ee5363483cc95eedd29c5c9ed3ce18e85baf7fee3",
+            "round-2/original/task-upgrade-v2-158cba/changes.patch": "501e050df0ad1c126ca4991db4efd32bbf90a9b273a59a54d7ecf0affe73b938",
+            "round-2/original/task-upgrade-v2-158cba/score.json": "b843b4e6062c080b417ed77c25d89939841d118239c1dce2921ae1836ad06556",
+            "round-2/harbor/task-upgrade-v2-158cba/task-upgrade-v2-158cba__dVCedAJ/verifier/result.json": "ef76c0d37c7632fcde160a63d81939037af9ff75628435ff94007bfa6781e344",
+            "round-2/harbor/task-upgrade-v2-158cba/task-upgrade-v2-158cba__dVCedAJ/verifier/changes.patch": "0083fbcdcfe349407f860a11a46f5098511871d97f5531f5e8dfafacd9c5a15e"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-1803ab",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-2/original/task-upgrade-v2-1803ab/session.jsonl": "a70b7d1622fda60f90e63ab92436dc590649a2b73dfcdb43aeb44562fca867b7",
+            "round-2/original/task-upgrade-v2-1803ab/changes.patch": "43538662c59a22fb61453933dba4a205bce21543fdd55618fd12853630c86304",
+            "round-2/original/task-upgrade-v2-1803ab/score.json": "d8f83427923d71ea546b21066aa3fb311a8228c8f753b98565c52595db246499",
+            "round-2/harbor/task-upgrade-v2-1803ab/task-upgrade-v2-1803ab__vb85ujp/verifier/result.json": "88300c89f2d586b4e7ff8d0b1054f4ac202c25ddbc45ad7cd839ab451870413c",
+            "round-2/harbor/task-upgrade-v2-1803ab/task-upgrade-v2-1803ab__vb85ujp/verifier/changes.patch": "c99f4358872c227e19951dca3091ffd7a2cf871d1e9526562192c85bcccf3393"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-23f2a0",
+          "original": 0,
+          "harbor": 0.0,
+          "artifacts_sha256": {
+            "round-2/original/task-upgrade-v2-23f2a0/session.jsonl": "e9120e2bc2b126c3cf4fe1ee59a5e88d392ac1651171383920b84a381c46b4b5",
+            "round-2/original/task-upgrade-v2-23f2a0/changes.patch": "e8d1af508582116830b7d70cb37f7ed02f2234d46f1ceb5693e94cfe4307db53",
+            "round-2/original/task-upgrade-v2-23f2a0/score.json": "4e2dd528f8709ef216005fb0b06f690eb7fcdea94870efc368ad16b0f200359d",
+            "round-2/harbor/task-upgrade-v2-23f2a0/task-upgrade-v2-23f2a0__eYYwWwv/verifier/result.json": "d22005f9eb9cb3612c51a0c5b8b692cd84fa4cc9ea7916c79340d005a5fa1052",
+            "round-2/harbor/task-upgrade-v2-23f2a0/task-upgrade-v2-23f2a0__eYYwWwv/verifier/changes.patch": "2a0780fdb48e97cba09d4296e1627315e9487888085d3f95885cf7d1df1cc3e5"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-2c5f8a",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-2/original/task-upgrade-v2-2c5f8a/session.jsonl": "dec69f9be138e879e821184f6f77509a2a988c823eedd53bd07e2a4ae83f8fab",
+            "round-2/original/task-upgrade-v2-2c5f8a/changes.patch": "73f3a6e46932378cf66b29fd6d2397378a2b68641246518f3f853f465a77ca8a",
+            "round-2/original/task-upgrade-v2-2c5f8a/score.json": "9ab58ba916ab8118192764a3b58bd1f599f8b977ec4b807eb7f32586b48ea2eb",
+            "round-2/harbor/task-upgrade-v2-2c5f8a/task-upgrade-v2-2c5f8a__GiUv5qs/verifier/result.json": "3dc541cd3f337c3d75c0f5dd61930d116170e4d1b4ea39627696677d4e0443b3",
+            "round-2/harbor/task-upgrade-v2-2c5f8a/task-upgrade-v2-2c5f8a__GiUv5qs/verifier/changes.patch": "5573f93b0b8764e40d74b8797875db67dab1ca661aa7e8a937c6038c8444c84d"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-2e7d4c",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-2/original/task-upgrade-v2-2e7d4c/session.jsonl": "13a0a185250374d990f6784ebb4247c9e5aab4d32bb71f76c81240eeac281e59",
+            "round-2/original/task-upgrade-v2-2e7d4c/changes.patch": "8edd147fcff4a6371ce51310d7feb5af1110a04153e2474451c93d3957885eb8",
+            "round-2/original/task-upgrade-v2-2e7d4c/score.json": "ab2f0bd2096e27c62c6650b3ba3dc24f9ad6ef90eb5dff2b0ab2809879261f25",
+            "round-2/harbor/task-upgrade-v2-2e7d4c/task-upgrade-v2-2e7d4c__bnUFsKT/verifier/result.json": "2af28e3a3c63b7c65b2dfdfc4637dee70ade2767a5d13fa6182208ede07f182c",
+            "round-2/harbor/task-upgrade-v2-2e7d4c/task-upgrade-v2-2e7d4c__bnUFsKT/verifier/changes.patch": "7fd63ca7efaeb054f0ca09923905f9cef050f74ebbc5cee0060963b0d1fc1b55"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-3a7e9c",
+          "original": 0,
+          "harbor": 0.0,
+          "artifacts_sha256": {
+            "round-2/original/task-upgrade-v2-3a7e9c/session.jsonl": "1975c984c559bde5075f28416788d24707f246d33bffa36b123a988d7955cb5a",
+            "round-2/original/task-upgrade-v2-3a7e9c/changes.patch": "ca0cf7085026bd556c9c33c3c08a1187e7ae86c148b9d94ac6e4459e6511c9fa",
+            "round-2/original/task-upgrade-v2-3a7e9c/score.json": "91965f95177d76de6dfcbbe0ec7b8214f5736c6b1df6e9ae14b098487557e344",
+            "round-2/harbor/task-upgrade-v2-3a7e9c/task-upgrade-v2-3a7e9c__47cxBgh/verifier/result.json": "a738b681d0b5dc923dad7634559a864322071dd5005a5032906e5ee4f89f5454",
+            "round-2/harbor/task-upgrade-v2-3a7e9c/task-upgrade-v2-3a7e9c__47cxBgh/verifier/changes.patch": "b1990873d1a35523b89571e1406b10b500884f336b0014e9b437713509031259"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-3bc940",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-2/original/task-upgrade-v2-3bc940/session.jsonl": "0e2aa87f2402d9d2bdf709e7f9d30cd87219b2f5c3e80b22c1751318a95c52c4",
+            "round-2/original/task-upgrade-v2-3bc940/changes.patch": "8d83413c8e9fd4d8f943bcbb358a712ea625cdab0b02c328f4e9d06569be3fcc",
+            "round-2/original/task-upgrade-v2-3bc940/score.json": "92a0fe48cf7c44172a3928e8371c2041e98ac7db17f199a68398a7023f26be52",
+            "round-2/harbor/task-upgrade-v2-3bc940/task-upgrade-v2-3bc940__k26HpnT/verifier/result.json": "8c2f6bac7b8b800972e91117eba6f59f8f2ac3b0920b265f6287114fbd9c2810",
+            "round-2/harbor/task-upgrade-v2-3bc940/task-upgrade-v2-3bc940__k26HpnT/verifier/changes.patch": "775f0dc3739bde25247f4d46ce15ea5012759654b7a8d5bc0be4ebb36c43ff72"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-3c8b7f",
+          "original": 0,
+          "harbor": 0.0,
+          "artifacts_sha256": {
+            "round-2/original/task-upgrade-v2-3c8b7f/session.jsonl": "419ce31ce95af9438b955f4a8fec09323b6c5e0ad50ff48a53e22cae49ad97f1",
+            "round-2/original/task-upgrade-v2-3c8b7f/changes.patch": "a4652a933978cfca2015d596accb05a8fdf124f19ca4baa244e27fd596aa2f16",
+            "round-2/original/task-upgrade-v2-3c8b7f/score.json": "8e37604344ff5c023f121a40787b2408590bc40c21f1e4cd022fcd6e5bf45ec7",
+            "round-2/harbor/task-upgrade-v2-3c8b7f/task-upgrade-v2-3c8b7f__PKezZTe/verifier/result.json": "111e1c148686327471ca83618a113d61a6545ecb9d73ef8442b3844afe02a919",
+            "round-2/harbor/task-upgrade-v2-3c8b7f/task-upgrade-v2-3c8b7f__PKezZTe/verifier/changes.patch": "32d5fc222db2e2c63a6d928e8a0aee3996b358f5159bd18b4bdcd28e30722a66"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-4a7d3e",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-2/original/task-upgrade-v2-4a7d3e/session.jsonl": "2e3c559567a8e985d23d1eb6599293654c698a9b8528966653964d5a4905aa43",
+            "round-2/original/task-upgrade-v2-4a7d3e/changes.patch": "37c3b92d7c1ac94bbba04a7201087b46b87ddbbd3e22a7575ac09df0b93bcc7e",
+            "round-2/original/task-upgrade-v2-4a7d3e/score.json": "6a2aa253156f8d70a1939ac448eb17d6d0b56200b455d07f1098493eb479f79f",
+            "round-2/harbor/task-upgrade-v2-4a7d3e/task-upgrade-v2-4a7d3e__sdRXnsp/verifier/result.json": "72f1028e7b36e9530bc72c36102d7c34dbbd166819ae4fa470f5388b019e65cc",
+            "round-2/harbor/task-upgrade-v2-4a7d3e/task-upgrade-v2-4a7d3e__sdRXnsp/verifier/changes.patch": "497af9095554d506a3cd21059ca031900b14ac5484f8a0a8ed14f7a75ebe63f0"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-4bd90e",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-2/original/task-upgrade-v2-4bd90e/session.jsonl": "6e69466aee993394ec921cf72028b0f6bf43c437e90d9f1450a8d4943c5c22b1",
+            "round-2/original/task-upgrade-v2-4bd90e/changes.patch": "b316b5b4d491ad1d67d81f0609a170f2f7cebdb470080c5ad02fbae4bf4928e2",
+            "round-2/original/task-upgrade-v2-4bd90e/score.json": "40fbe8015bce17d8bd3f107f5f15e0101805134d56cb461d3219749ddba2ef8f",
+            "round-2/harbor/task-upgrade-v2-4bd90e/task-upgrade-v2-4bd90e__vScfMRU/verifier/result.json": "1b9085c62060da3d17912ad122654ca7c0d12b10e15533a533e83b3ddb7b92f2",
+            "round-2/harbor/task-upgrade-v2-4bd90e/task-upgrade-v2-4bd90e__vScfMRU/verifier/changes.patch": "b316b5b4d491ad1d67d81f0609a170f2f7cebdb470080c5ad02fbae4bf4928e2"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-5aad12",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-2/original/task-upgrade-v2-5aad12/session.jsonl": "e4fbcd4996a72750b0157d5f484135e879e38f77937e65061e48840a858725fd",
+            "round-2/original/task-upgrade-v2-5aad12/changes.patch": "77082dd6bca54bd381b1fb2af211cba375457bca2061411d03ddaa794f54012a",
+            "round-2/original/task-upgrade-v2-5aad12/score.json": "ff82191ceb9e7f1d8be61b8856f9b3a4080b3e2b8cdeb536f08c8b6c37ebef1f",
+            "round-2/harbor/task-upgrade-v2-5aad12/task-upgrade-v2-5aad12__2T5Aoo2/verifier/result.json": "8d6e7d31a2951a6324db2bcd432a0aa095b7fa24eeee2e978fbb03e425ffc330",
+            "round-2/harbor/task-upgrade-v2-5aad12/task-upgrade-v2-5aad12__2T5Aoo2/verifier/changes.patch": "85a664b724a6dd22175bb8d08855995284629e567ede5069e85cc10c5eedf87e"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-5b1d9e",
+          "original": 1,
+          "harbor": 0.0,
+          "artifacts_sha256": {
+            "round-2/original/task-upgrade-v2-5b1d9e/session.jsonl": "1f611ccd3f567bec4bcb239e038d1d1eea0f5286f354f67da9d9b0ff9488a87f",
+            "round-2/original/task-upgrade-v2-5b1d9e/changes.patch": "90758401a6aa863d88c212aab92356d5324f3c70b1295c2bb6c03b024f54bdda",
+            "round-2/original/task-upgrade-v2-5b1d9e/score.json": "a93248e20e6cd53b88e5a2a63f78313e044d1e79158ac2d54767ad24ca948f3b",
+            "round-2/harbor/task-upgrade-v2-5b1d9e/task-upgrade-v2-5b1d9e__tY7DbmP/verifier/result.json": "ad08b56f9e54cb4244e175796ea8440f820a0b937286f6f1a9c4ade2aa252b8f",
+            "round-2/harbor/task-upgrade-v2-5b1d9e/task-upgrade-v2-5b1d9e__tY7DbmP/verifier/changes.patch": "1591e4d9f28097029019577ad88a5d25ffe177c85111a7f660f666f9a765f360"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-5d1a92",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-2/original/task-upgrade-v2-5d1a92/session.jsonl": "8decd429e93b44193a04a479615a212c9c9a44af4ca7484cd83f52f948114911",
+            "round-2/original/task-upgrade-v2-5d1a92/changes.patch": "cfec96d433f52bbf21be0bb765b47331d5d7713849eb739f84304f58ddc586da",
+            "round-2/original/task-upgrade-v2-5d1a92/score.json": "6546b1c0759157661177a98378c4a185fe39e685171d3d1372a73f755f2551f6",
+            "round-2/harbor/task-upgrade-v2-5d1a92/task-upgrade-v2-5d1a92__qj4KNo3/verifier/result.json": "ed5966857668eb8263c792148bce184db3f67396cade59c2ceee47bd6e6b4f61",
+            "round-2/harbor/task-upgrade-v2-5d1a92/task-upgrade-v2-5d1a92__qj4KNo3/verifier/changes.patch": "cfec96d433f52bbf21be0bb765b47331d5d7713849eb739f84304f58ddc586da"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-6ae13f",
+          "original": 0,
+          "harbor": 0.0,
+          "artifacts_sha256": {
+            "round-2/original/task-upgrade-v2-6ae13f/session.jsonl": "30548757353538594126082fd56d5fee6dcd99ac983cad6f5d180f3d44cd10f0",
+            "round-2/original/task-upgrade-v2-6ae13f/changes.patch": "e0d99c63b033fa4df345ba4ed467ceda2f05ff68a430a2a40f03b1cc3e16d93b",
+            "round-2/original/task-upgrade-v2-6ae13f/score.json": "afaef581e28e4ca4a3a37f32d2ff73b134abc1c26c7b1cb464ae4ab2c1c2d392",
+            "round-2/harbor/task-upgrade-v2-6ae13f/task-upgrade-v2-6ae13f__e77E8Bu/verifier/result.json": "15bd9424e9fe0cd6ae83c9bac87eb828439a1a65bbeb4e21f14e63dbef0b55d6",
+            "round-2/harbor/task-upgrade-v2-6ae13f/task-upgrade-v2-6ae13f__e77E8Bu/verifier/changes.patch": "1e3fe9018084de4f861e0385868e023e6af26350bda2cfdadcba2dc414d1760c"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-6e4c8b",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-2/original/task-upgrade-v2-6e4c8b/session.jsonl": "009a001be472d401b28ebc0bed2dc98323ab8923d69df256f1fd77eee87ccbae",
+            "round-2/original/task-upgrade-v2-6e4c8b/changes.patch": "20f94a27393ed75901a047a040a1930b37e3068fb8002962f639fcf24830f4b4",
+            "round-2/original/task-upgrade-v2-6e4c8b/score.json": "b3e3aae87243e5467a930c2a3a4105a4f52f58714846180230b320bb913e145d",
+            "round-2/harbor/task-upgrade-v2-6e4c8b/task-upgrade-v2-6e4c8b__tagzvAp/verifier/result.json": "e73ba42b149f0f6fdeb8169ced22010cef08456650fcd4b633c160ee20caa512",
+            "round-2/harbor/task-upgrade-v2-6e4c8b/task-upgrade-v2-6e4c8b__tagzvAp/verifier/changes.patch": "20f94a27393ed75901a047a040a1930b37e3068fb8002962f639fcf24830f4b4"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-6e9b1c",
+          "original": 0,
+          "harbor": 0.0,
+          "artifacts_sha256": {
+            "round-2/original/task-upgrade-v2-6e9b1c/session.jsonl": "76259fb5b313934da1c366ff98ad81c4d6c5d1e9f6b5ce6120ca86b56202e56a",
+            "round-2/original/task-upgrade-v2-6e9b1c/changes.patch": "dda108a30a5f3b8548252454b79a404b51fb4b5e4b477913900d03b74677a454",
+            "round-2/original/task-upgrade-v2-6e9b1c/score.json": "669cdec64b4bc2ec799c4761ce241a35a681207fb41337d536dd7e6edaca39bc",
+            "round-2/harbor/task-upgrade-v2-6e9b1c/task-upgrade-v2-6e9b1c__raTknLi/verifier/result.json": "7402fa7436ea83ffaa18348992be98b2d4f98bd7efa6fad0d956f2a8d2afc065",
+            "round-2/harbor/task-upgrade-v2-6e9b1c/task-upgrade-v2-6e9b1c__raTknLi/verifier/changes.patch": "6fc7d57f7814d1e711f66a2fb601029bc800a2609aa49d410120cb1d1dda08c7"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-74e087",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-2/original/task-upgrade-v2-74e087/session.jsonl": "16fa0c938c6e21888c82cd2386f0802ccc47a3573943a78449a04098db0dc243",
+            "round-2/original/task-upgrade-v2-74e087/changes.patch": "f8c4f3483bf417376911aee987652b50ab3d76e30ad1707e292a40bfe8d86597",
+            "round-2/original/task-upgrade-v2-74e087/score.json": "66714986405b1616140dff5ea173afcfbb57394820d55a21e5141304ba980d07",
+            "round-2/harbor/task-upgrade-v2-74e087/task-upgrade-v2-74e087__uhtLtsW/verifier/result.json": "e0fbd90858409d72c6b56a61a7cb3a458cbd75918ef2dcf1d0d0fec8a8954f79",
+            "round-2/harbor/task-upgrade-v2-74e087/task-upgrade-v2-74e087__uhtLtsW/verifier/changes.patch": "48924cff65febea165fe65987eb4ec24efff2dcd577ba4c7c4171d46a7ddb03a"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-7a8b9c",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-2/original/task-upgrade-v2-7a8b9c/session.jsonl": "d5553864556a86875c2ada2097f3ce02bf13261f2f20ce87a6475bc0aa1488de",
+            "round-2/original/task-upgrade-v2-7a8b9c/changes.patch": "7a587eb6f0846b5f5a81eb8af8ca9b53d48a3993f0f3cad70964c2c8d7dee255",
+            "round-2/original/task-upgrade-v2-7a8b9c/score.json": "bf6691db62b8df01b1a0dcac68e8fa481301ee694a6eae564759cd02953acc8f",
+            "round-2/harbor/task-upgrade-v2-7a8b9c/task-upgrade-v2-7a8b9c__cgzFSDp/verifier/result.json": "4888af4182780669a165725dd333d05633dfadbb60e2096500f6f52a28a48bf2",
+            "round-2/harbor/task-upgrade-v2-7a8b9c/task-upgrade-v2-7a8b9c__cgzFSDp/verifier/changes.patch": "ef2a372d099d05243ded6aaa8578411afc94a723c481599b86bb41139c83a429"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-7b7c4f",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-2/original/task-upgrade-v2-7b7c4f/session.jsonl": "1a46be251ec1d62cb388eda083eb2c30f86d1eaa17d769dec859a4c5f1427eef",
+            "round-2/original/task-upgrade-v2-7b7c4f/changes.patch": "f2b73eb4329da609a585ad4bcd82feeb532e4dfc25e67cc677b0335c9bb0d5b5",
+            "round-2/original/task-upgrade-v2-7b7c4f/score.json": "1742747b7d899c3096f930017befecb95bbe3a972d66a706cb9f408b570eb41b",
+            "round-2/harbor/task-upgrade-v2-7b7c4f/task-upgrade-v2-7b7c4f__qVemAsD/verifier/result.json": "83414eabd6508720a506630e244def1edd64f169eccf6130d2e51ba3753bddd7",
+            "round-2/harbor/task-upgrade-v2-7b7c4f/task-upgrade-v2-7b7c4f__qVemAsD/verifier/changes.patch": "e76d7f040f08e3c964a3c02d221bc70c4fbd551b6bfe42ebc4f35cb7d7d84302"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-7e251d",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-2/original/task-upgrade-v2-7e251d/session.jsonl": "7f0829bf53a09607c5f1b792a0b1e7e75d7e2467df5e584862504840d150d963",
+            "round-2/original/task-upgrade-v2-7e251d/changes.patch": "19c97048f1859a084b9b00e15eb4ef6e82dfb9de5b43d482fe2d418d553035c8",
+            "round-2/original/task-upgrade-v2-7e251d/score.json": "46dd2edbd8d75d1dc45915d263b208dfd59e1fc6bd80b2ce9f86818d19b49363",
+            "round-2/harbor/task-upgrade-v2-7e251d/task-upgrade-v2-7e251d__AWwbZTp/verifier/result.json": "e937d74cb8abbd16e271d1211dea0c4443fe3a3e87a81b28c21a53605b2234ae",
+            "round-2/harbor/task-upgrade-v2-7e251d/task-upgrade-v2-7e251d__AWwbZTp/verifier/changes.patch": "14f8e787792b8060bc39f0ae4008f6fa9d300372156f6184eb450d352488ff43"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-7ed192",
+          "original": 0,
+          "harbor": 0.0,
+          "artifacts_sha256": {
+            "round-2/original/task-upgrade-v2-7ed192/session.jsonl": "0e0d618eb08fed826cc3da79352a69958c4c2a001ae9baed971c7811799491c6",
+            "round-2/original/task-upgrade-v2-7ed192/changes.patch": "8fcb590e15784d7f606949f0531759355123d007108322f65dd3dcbc897ca2ec",
+            "round-2/original/task-upgrade-v2-7ed192/score.json": "4863c77bb53e1cfa6b1c426117d48665f6ab3269819b1b2c97d855537040bc30",
+            "round-2/harbor/task-upgrade-v2-7ed192/task-upgrade-v2-7ed192__yravdkf/verifier/result.json": "f6f2d0d5d1ee16f3474fe057aa0cd6088af6f205d1f553ed84785380ca468d77",
+            "round-2/harbor/task-upgrade-v2-7ed192/task-upgrade-v2-7ed192__yravdkf/verifier/changes.patch": "8d192872c0ad3af1bb7bc5ce2c369a2e96a6e711b5896246b2305b0d79679592"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-86b4f2",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-2/original/task-upgrade-v2-86b4f2/session.jsonl": "3549679d102538b038958d19d7e99c5725d1803283eed33ec1f476d31d806977",
+            "round-2/original/task-upgrade-v2-86b4f2/changes.patch": "df13145b5bfc0bef1dffbb2e8b1af22377ec6f9eb9630d6fd2fc1fffe5cb6009",
+            "round-2/original/task-upgrade-v2-86b4f2/score.json": "6959cba39f346fab085fbd16071de13869ca5b25c09cd2d6104a8a97b7d3cff8",
+            "round-2/harbor/task-upgrade-v2-86b4f2/task-upgrade-v2-86b4f2__Lo8NzoF/verifier/result.json": "37a4b7fcb7158275906d31a81c4522867f91855606d96f1a9ef07a0fd00185d9",
+            "round-2/harbor/task-upgrade-v2-86b4f2/task-upgrade-v2-86b4f2__Lo8NzoF/verifier/changes.patch": "70184e7fda8c6c0cf53a829d90a9da24f2fe35680e5bd2f68554a642e3151b34"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-8c2d51",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-2/original/task-upgrade-v2-8c2d51/session.jsonl": "9cb67be19761c2dccd75831f600341c6b7a0813a440451e9a684bed42d9f868c",
+            "round-2/original/task-upgrade-v2-8c2d51/changes.patch": "b5eba7ea752d6728290b78ce6c8ebf4988049724c7e05145dd4402b15dc80919",
+            "round-2/original/task-upgrade-v2-8c2d51/score.json": "9c78151b756627f52ecdcab86a096d79867e4f7139c4708a85ca2216a9eeabc1",
+            "round-2/harbor/task-upgrade-v2-8c2d51/task-upgrade-v2-8c2d51__diqiUxb/verifier/result.json": "99cf43a57247e4f4d8aeb08facc51f39b2a9326cef59eb8ff4051cbec9e5cc83",
+            "round-2/harbor/task-upgrade-v2-8c2d51/task-upgrade-v2-8c2d51__diqiUxb/verifier/changes.patch": "465e1a6aa02839f8c89278e5bedddccbc8cb2cf3cc6132c0fbae038e769b5775"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-8f2d5a",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-2/original/task-upgrade-v2-8f2d5a/session.jsonl": "73174106822df76266a679c8686e5a939261568d72680d91e4cdca0ac5c5f05f",
+            "round-2/original/task-upgrade-v2-8f2d5a/changes.patch": "8aeb5765a170385acf28059265357abd817bd3b7ec67910bb20c76bdeb25933f",
+            "round-2/original/task-upgrade-v2-8f2d5a/score.json": "c9d1d61b6c9a9515038a946ddd7b4aebc6e1fa430e95540d2a744afbe47c3789",
+            "round-2/harbor/task-upgrade-v2-8f2d5a/task-upgrade-v2-8f2d5a__jZhF6FC/verifier/result.json": "3dc541cd3f337c3d75c0f5dd61930d116170e4d1b4ea39627696677d4e0443b3",
+            "round-2/harbor/task-upgrade-v2-8f2d5a/task-upgrade-v2-8f2d5a__jZhF6FC/verifier/changes.patch": "84cad425c7f333014f6f87c9289d3577e092f37eac71ff61e16eec8a4f8d0074"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-9a2fed",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-2/original/task-upgrade-v2-9a2fed/session.jsonl": "74b782b54154e53c82397a7332336343d9154cd102ae9fba167c891559b7817e",
+            "round-2/original/task-upgrade-v2-9a2fed/changes.patch": "972bbf95d9bd2997c1db950d8645fa139a62f35f9e5c4184385bc5ede5f7c0e4",
+            "round-2/original/task-upgrade-v2-9a2fed/score.json": "99bdb3eaf494c7f6b8021b37362c33f33be0ab00849beacbaec4e9aa77da5dde",
+            "round-2/harbor/task-upgrade-v2-9a2fed/task-upgrade-v2-9a2fed__JrmWBJo/verifier/result.json": "6ce4b14bbb196548ed00223fa893ba303c877df55af31e7b9bc064594de0f61a",
+            "round-2/harbor/task-upgrade-v2-9a2fed/task-upgrade-v2-9a2fed__JrmWBJo/verifier/changes.patch": "972bbf95d9bd2997c1db950d8645fa139a62f35f9e5c4184385bc5ede5f7c0e4"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-9c2a4d",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-2/original/task-upgrade-v2-9c2a4d/session.jsonl": "7526243a02eda0e2775cb27bf027c57853bafee5b1dce8f7d07b6115766ee0c3",
+            "round-2/original/task-upgrade-v2-9c2a4d/changes.patch": "8ca4358eb82b716399939386d7b6caaf9c281bcb0d39e7bda14c7ed1aadbe190",
+            "round-2/original/task-upgrade-v2-9c2a4d/score.json": "85d6d3fcc4c5069a7f3956d75a1dfca1e6e0ea9ff75c7229069c2c793f776653",
+            "round-2/harbor/task-upgrade-v2-9c2a4d/task-upgrade-v2-9c2a4d__GnWPC5u/verifier/result.json": "732a00ce8fad1df072a7391ddd0d63d7c485f74eb7c1d8f8a43f9b24ae425451",
+            "round-2/harbor/task-upgrade-v2-9c2a4d/task-upgrade-v2-9c2a4d__GnWPC5u/verifier/changes.patch": "c8e89769aebda27a19900c22a31dbaf94e0299db22b2fe232670a60a43a5dcca"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-9d4e1a",
+          "original": 0,
+          "harbor": 0.0,
+          "artifacts_sha256": {
+            "round-2/original/task-upgrade-v2-9d4e1a/session.jsonl": "dde9aac24f4f379395cf204566b92a71ff6156fca8fdd2daaa82724131b434bd",
+            "round-2/original/task-upgrade-v2-9d4e1a/changes.patch": "4552c04fff4e1a7d1afea99e4566959990ab39973808468cf6b1dae73b5ca4a1",
+            "round-2/original/task-upgrade-v2-9d4e1a/score.json": "f1890d268266d1b4e3ab682be66891513d29005b9f7b32a58a462d1f8b06e223",
+            "round-2/harbor/task-upgrade-v2-9d4e1a/task-upgrade-v2-9d4e1a__jFxJw8E/verifier/result.json": "1de0a4cb3f9322a2dbc6ca0ae402ee5d37b810957c3a31a8da3c76f83044d811",
+            "round-2/harbor/task-upgrade-v2-9d4e1a/task-upgrade-v2-9d4e1a__jFxJw8E/verifier/changes.patch": "3bb03c62bd8df14746733c74517efe4ac2713e91d6c6c5422a5b5bf7d0001db3"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-9e8d7c",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-2/original/task-upgrade-v2-9e8d7c/session.jsonl": "e010357756d6b6319cbb3cb3e8dd8e902222ef49491cab6aabcd48fbbd124928",
+            "round-2/original/task-upgrade-v2-9e8d7c/changes.patch": "147bd4f095afa2b5f7580f8e28e459839fe437db9ac829f8bce5f0324c40b0a2",
+            "round-2/original/task-upgrade-v2-9e8d7c/score.json": "f9468862b5f8d4e091d9b7c9b961c4ad468b24617834dc0e29e496e9586f4f15",
+            "round-2/harbor/task-upgrade-v2-9e8d7c/task-upgrade-v2-9e8d7c__LiEeksp/verifier/result.json": "3f3b5bc5a05d8d5b7ba1ede1fb8d9dc85a5767363128640770b19537513d3b36",
+            "round-2/harbor/task-upgrade-v2-9e8d7c/task-upgrade-v2-9e8d7c__LiEeksp/verifier/changes.patch": "147bd4f095afa2b5f7580f8e28e459839fe437db9ac829f8bce5f0324c40b0a2"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-a1b2c3",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-2/original/task-upgrade-v2-a1b2c3/session.jsonl": "020a68f5c635c0cdd015bd4852db621b9aad3e3cbfee948c95d3e28f44e9567f",
+            "round-2/original/task-upgrade-v2-a1b2c3/changes.patch": "d91f1206ecc9583f0071664525c28115802edbc1bc1ee30226125d93268ba8fa",
+            "round-2/original/task-upgrade-v2-a1b2c3/score.json": "66c9042ae6abe9a5aede8ba70f3a24d1b3743b963595316209abdcaf33281fa1",
+            "round-2/harbor/task-upgrade-v2-a1b2c3/task-upgrade-v2-a1b2c3__vCCrULR/verifier/result.json": "cf70bd50d3bcc8bb3e16805e82783e42893b5ee5a9ae5067a3c6fd5a3b99fdd2",
+            "round-2/harbor/task-upgrade-v2-a1b2c3/task-upgrade-v2-a1b2c3__vCCrULR/verifier/changes.patch": "a26afa487f56017d1f4af2e11e46af1ba6dbb5f362a6c9a337b7479c67f40f6f"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-a1d3f9",
+          "original": 0,
+          "harbor": 0.0,
+          "artifacts_sha256": {
+            "round-2/original/task-upgrade-v2-a1d3f9/session.jsonl": "578ddd6b668ee4d933d248e3cd430ce261db0a961c077e597096332818b67b59",
+            "round-2/original/task-upgrade-v2-a1d3f9/changes.patch": "8a3da27cd7d17bca4ad99f898eb42e1d89344ef5439ada29f946c4dbf6b35b14",
+            "round-2/original/task-upgrade-v2-a1d3f9/score.json": "b7279ae2b44fe73549c0bfda9f424ae1ca0290a0880a0bab0aeb22ec29875576",
+            "round-2/harbor/task-upgrade-v2-a1d3f9/task-upgrade-v2-a1d3f9__LD9sewD/verifier/result.json": "01a6fd46211d14f31c9ab535263e2716caecb74638f11077e8402480b107f54a",
+            "round-2/harbor/task-upgrade-v2-a1d3f9/task-upgrade-v2-a1d3f9__LD9sewD/verifier/changes.patch": "b5d3b3ecf773dc078ee4b96d9c54ae769b0c28061cd94984a6126f9985f41161"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-a3ea1b",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-2/original/task-upgrade-v2-a3ea1b/session.jsonl": "2eb591119f5d85fc391fdabfb04155b2a0051a61094df28b73009b5a1ea8a46f",
+            "round-2/original/task-upgrade-v2-a3ea1b/changes.patch": "0add9a00d8e5b2c1e3d6f311cfe2aee737435003750edc1f3360471756465e95",
+            "round-2/original/task-upgrade-v2-a3ea1b/score.json": "afcc651875f9eeb3d09ad4dc6c7964951b3dd3b23bbd8832fdbb8df25fca9c93",
+            "round-2/harbor/task-upgrade-v2-a3ea1b/task-upgrade-v2-a3ea1b__ePSeNXN/verifier/result.json": "beeaa198f5ef6d55289d1058df76321984ef29646f91ca56645e33595eb5404e",
+            "round-2/harbor/task-upgrade-v2-a3ea1b/task-upgrade-v2-a3ea1b__ePSeNXN/verifier/changes.patch": "d0da9e0c5542739fe2074b778bf7ea75030974ec19d12dd69da33e09edd5307a"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-ad4791",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-2/original/task-upgrade-v2-ad4791/session.jsonl": "bc40a061f67fd307b44517f7b3f213e2b9a4c696f9ac81149c97c0201ce8c679",
+            "round-2/original/task-upgrade-v2-ad4791/changes.patch": "b941d9786ad672a92fa19cc66f21d32323d1829eb59c0b2e93d7f787ebeaa67c",
+            "round-2/original/task-upgrade-v2-ad4791/score.json": "4ec5c072c608d6dd7a13e23cee1fe72b081c1134a1cfac5be3a5b2f4e45b77aa",
+            "round-2/harbor/task-upgrade-v2-ad4791/task-upgrade-v2-ad4791__oDvMuDd/verifier/result.json": "7b3c347eee35c18c4ba078e92d7cdb2df2914aaa418e96ff7c1ad5daf5baa61f",
+            "round-2/harbor/task-upgrade-v2-ad4791/task-upgrade-v2-ad4791__oDvMuDd/verifier/changes.patch": "63c78e062067b678e5471b80f7facd780c428d5fca36624a967d2c9f4fcb6f0f"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-b16c01",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-2/original/task-upgrade-v2-b16c01/session.jsonl": "f3b96a94d05316ec0f28d898a109bca136c4d0601bd3aaaddc33110994f5fa77",
+            "round-2/original/task-upgrade-v2-b16c01/changes.patch": "3ab35767f3522e022cb547644766003ea0eaa085f34bcc46deb8cc969015753e",
+            "round-2/original/task-upgrade-v2-b16c01/score.json": "e0d376b8121ad218e522531e99de89b1a5741abed6f1ce6df2971b1e6ac8fd6c",
+            "round-2/harbor/task-upgrade-v2-b16c01/task-upgrade-v2-b16c01__mTvMAp4/verifier/result.json": "b827d253be02012c4bc4497fb02965f6151341f16697e7dc68ddea703b09ea29",
+            "round-2/harbor/task-upgrade-v2-b16c01/task-upgrade-v2-b16c01__mTvMAp4/verifier/changes.patch": "8568b52dd3ff8ed83d238ed7296d10df6a21e4ff8561d4bdf74c62d2726f0f6e"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-b3cbb4",
+          "original": 0,
+          "harbor": 0.0,
+          "artifacts_sha256": {
+            "round-2/original/task-upgrade-v2-b3cbb4/session.jsonl": "0b4d1ba998b7568213c7a555e5e16d41f7c1ca72d3d535bc7cfc6fcf3e4e1dec",
+            "round-2/original/task-upgrade-v2-b3cbb4/changes.patch": "cad3c1c6293cfce7a90ce70129862f93cfac315c396b9cfcb83b38891fb5490a",
+            "round-2/original/task-upgrade-v2-b3cbb4/score.json": "06474d74e05f75a853e24a9661e29e70787987c39affbe555057fcacef0ed619",
+            "round-2/harbor/task-upgrade-v2-b3cbb4/task-upgrade-v2-b3cbb4__6ED5UWC/verifier/result.json": "bc7bdd92049f11f100e459d8990b74c21cf9734719c9e174e480558d824574d8",
+            "round-2/harbor/task-upgrade-v2-b3cbb4/task-upgrade-v2-b3cbb4__6ED5UWC/verifier/changes.patch": "9463899cd5a8c3f25c90d2b72f84812ce947b86ee704460c26118c24b733f920"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-b6f2e1",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-2/original/task-upgrade-v2-b6f2e1/session.jsonl": "4e3588195f6ac2cf5300e487a366d2ef46d497afe062442456127ca1f4d092b9",
+            "round-2/original/task-upgrade-v2-b6f2e1/changes.patch": "9c90f6fa66e29bf931a372c238e18907560ffc9204115331db18cba67543c698",
+            "round-2/original/task-upgrade-v2-b6f2e1/score.json": "482278a883d1e4f393b637edbd88d21d33ca0e3f71aea08206e24e5a327bf5b6",
+            "round-2/harbor/task-upgrade-v2-b6f2e1/task-upgrade-v2-b6f2e1__aLdCnRh/verifier/result.json": "5598be2594d8bb781b1a2004d1a4f9b0b029b8a3b9def814ad8d6513be195956",
+            "round-2/harbor/task-upgrade-v2-b6f2e1/task-upgrade-v2-b6f2e1__aLdCnRh/verifier/changes.patch": "0000340c489552cb641c1016afb543024e7f8b11eaa9fe5fc2d223dedde6fb10"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-bb36fa",
+          "original": 0,
+          "harbor": 0.0,
+          "artifacts_sha256": {
+            "round-2/original/task-upgrade-v2-bb36fa/session.jsonl": "333f089080ec0fdb45534262980fbb7ac33be24d43d25ba24f678559849ee055",
+            "round-2/original/task-upgrade-v2-bb36fa/changes.patch": "1a3c5a5b6667f2babe8807c30d83a6827a9120ccc57af60d4a2050f6c3e32e28",
+            "round-2/original/task-upgrade-v2-bb36fa/score.json": "9fe8f64a188329635e8924757a4fbdf354470de364099f20f97e381b14371dc0",
+            "round-2/harbor/task-upgrade-v2-bb36fa/task-upgrade-v2-bb36fa__mxQpgC6/verifier/result.json": "fce93623c75e4df769e7139aeae74681fe22f7776d6420aa31402fa95217442b",
+            "round-2/harbor/task-upgrade-v2-bb36fa/task-upgrade-v2-bb36fa__mxQpgC6/verifier/changes.patch": "14660a85bacc7f266810665f36bf7e911af3b9d00aee1aa339cd4ec134876e59"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-be18e0",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-2/original/task-upgrade-v2-be18e0/session.jsonl": "3c7f1b4550104e136d0831db9b019be6bf19078176ba821207c8120ffc52eb41",
+            "round-2/original/task-upgrade-v2-be18e0/changes.patch": "cafa7291ea73c4635398827ccd708cf3e718e84a574cac88131514113999fb76",
+            "round-2/original/task-upgrade-v2-be18e0/score.json": "8ec27d708800f682694a5a9333fec4b1682b29bcfa9419576391b2d33ccc7f63",
+            "round-2/harbor/task-upgrade-v2-be18e0/task-upgrade-v2-be18e0__C72vqFT/verifier/result.json": "f8ab85c05e17d6071972d190282e131b14e4963aadc48d9d2a668b5fa6da0977",
+            "round-2/harbor/task-upgrade-v2-be18e0/task-upgrade-v2-be18e0__C72vqFT/verifier/changes.patch": "82468faf5bfa2c64c40455e81128d849c9ba15e84410733c444805868d6c3501"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-c1d2e3",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-2/original/task-upgrade-v2-c1d2e3/session.jsonl": "a963e1a817f62d7a91284458a6707846887cdf52d4f1e1e9b2aa2af1bb091ff2",
+            "round-2/original/task-upgrade-v2-c1d2e3/changes.patch": "539ca4c6f1d933331543b7d9cdf775ca4911c7d1a305cc568fccc92e0afacbfa",
+            "round-2/original/task-upgrade-v2-c1d2e3/score.json": "d0d0ba148624402f9403ef0f285cf6383b6b97accc6291b5f1e42dd67f3bccc8",
+            "round-2/harbor/task-upgrade-v2-c1d2e3/task-upgrade-v2-c1d2e3__m8EFk7E/verifier/result.json": "305a3628a15db4e701221c7baaa7466b24fca51699aa7f682e4a1ebdd192c171",
+            "round-2/harbor/task-upgrade-v2-c1d2e3/task-upgrade-v2-c1d2e3__m8EFk7E/verifier/changes.patch": "539ca4c6f1d933331543b7d9cdf775ca4911c7d1a305cc568fccc92e0afacbfa"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-c31a39",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-2/original/task-upgrade-v2-c31a39/session.jsonl": "74d4fa80177978104c5775063105f806bdb2ddc5a4bde9f2eb561691d9f9d670",
+            "round-2/original/task-upgrade-v2-c31a39/changes.patch": "08f14674c52734a56aa402c2cbf2336fa53e0ae45459a2df5d7ae6eab797ee7f",
+            "round-2/original/task-upgrade-v2-c31a39/score.json": "bfb9a1ee7bae8c017851ba4002ea7256ad43564ae29ad3c591d6800472838ac5",
+            "round-2/harbor/task-upgrade-v2-c31a39/task-upgrade-v2-c31a39__wz4FTsX/verifier/result.json": "e477437a972e41b8015fd180f6ce8e0a3f907350b78608f48f2352ff1ab8ea8d",
+            "round-2/harbor/task-upgrade-v2-c31a39/task-upgrade-v2-c31a39__wz4FTsX/verifier/changes.patch": "bdd7c52260bc3634bb3bf0ebd4bbf4d69e0be261689feac1cc7d222ea2841087"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-c8e2f5",
+          "original": 0,
+          "harbor": 0.0,
+          "artifacts_sha256": {
+            "round-2/original/task-upgrade-v2-c8e2f5/session.jsonl": "9f27369fbdc75400cfb8e839168754746785eb4ab6b0cf7399bf742331a3f506",
+            "round-2/original/task-upgrade-v2-c8e2f5/changes.patch": "35fc948e8cf799e2087393a73d5a9f76e267e83aeb3958e27b6f0559966584d4",
+            "round-2/original/task-upgrade-v2-c8e2f5/score.json": "fe405fe7618f6d21493d7e536560155a0470f596de1626217a94cd185dcc89c0",
+            "round-2/harbor/task-upgrade-v2-c8e2f5/task-upgrade-v2-c8e2f5__5544mDb/verifier/result.json": "a2bfcfc55bcaff0df07ea7718e2a3a38d9cb34e2052372eff3ad3391593a7a9e",
+            "round-2/harbor/task-upgrade-v2-c8e2f5/task-upgrade-v2-c8e2f5__5544mDb/verifier/changes.patch": "3dab7b3ea2c96f86aab6f916e988f8253b0a870730a1efd622e9747254b44cc1"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-c8f2e3",
+          "original": 0,
+          "harbor": 0.0,
+          "artifacts_sha256": {
+            "round-2/original/task-upgrade-v2-c8f2e3/session.jsonl": "0d8c4af5aae508cfe3000a67b34df7b51fe7e43b09736c5bc4906e3347885009",
+            "round-2/original/task-upgrade-v2-c8f2e3/changes.patch": "b49be81d35acf54cc9de46e2c2fb70b5814c77dc132d9e53dd792dbffe09b069",
+            "round-2/original/task-upgrade-v2-c8f2e3/score.json": "da8d01f06e9d4510fde292d7c3e453c92f6fe384587674b0f73f269694db13a5",
+            "round-2/harbor/task-upgrade-v2-c8f2e3/task-upgrade-v2-c8f2e3__GPHTjYj/verifier/result.json": "6c3efa91116f1cbbc542c8c64e8a5ffcd409544a8a21f6f43826636b6875ee70",
+            "round-2/harbor/task-upgrade-v2-c8f2e3/task-upgrade-v2-c8f2e3__GPHTjYj/verifier/changes.patch": "76458c6965649466953aef42be430fc61a9dc864b64285fb7b247c4c4f8f3a4d"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-c91e72",
+          "original": 0,
+          "harbor": 0.0,
+          "artifacts_sha256": {
+            "round-2/original/task-upgrade-v2-c91e72/session.jsonl": "6c28f341d08443d9e434469dbbe9c2e65600290a55a5fc2e6e778008f8b5b577",
+            "round-2/original/task-upgrade-v2-c91e72/changes.patch": "208ecf5230b2a5a612c37cfb37bb09abb61e04521d3b50e55617d88e4ec888b9",
+            "round-2/original/task-upgrade-v2-c91e72/score.json": "db0c40dcb6aa57ee041c3e156c0a5fd270cecb52c517db8e1dfac0c6e5ceb40b",
+            "round-2/harbor/task-upgrade-v2-c91e72/task-upgrade-v2-c91e72__kYMP3PE/verifier/result.json": "058d58543db64cf93f35083ad522cb1618ef6df89249fa23f40d7f85b0f6e1c5",
+            "round-2/harbor/task-upgrade-v2-c91e72/task-upgrade-v2-c91e72__kYMP3PE/verifier/changes.patch": "0f411d6dc1edbd4b69efe73dcef90ff5157549411334620a941a020622bc4fb0"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-cosme01",
+          "original": 0,
+          "harbor": 0.0,
+          "artifacts_sha256": {
+            "round-2/original/task-upgrade-v2-cosme01/session.jsonl": "a5fb260f8dd05311ff2c0c3f1ce4a9809eac2fb9f51144cebb4b287ad9f183b9",
+            "round-2/original/task-upgrade-v2-cosme01/changes.patch": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "round-2/original/task-upgrade-v2-cosme01/score.json": "f81b27e9c13b4dae5f71897940e82ceaa604e50bde1e4efa6289d2c195a1cc97",
+            "round-2/harbor/task-upgrade-v2-cosme01/task-upgrade-v2-cosme01__4bRTXde/verifier/result.json": "248a948817f06613e5b07140a2cacd43be26c21f817e27eac1c6acaf58d40eeb",
+            "round-2/harbor/task-upgrade-v2-cosme01/task-upgrade-v2-cosme01__4bRTXde/verifier/changes.patch": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-cosmm01",
+          "original": 0,
+          "harbor": 0.0,
+          "artifacts_sha256": {
+            "round-2/original/task-upgrade-v2-cosmm01/session.jsonl": "8ba416bebd9c52bfca3ee8265329f1423ed28a682c0b467f3d1e6f9bd29a7b76",
+            "round-2/original/task-upgrade-v2-cosmm01/changes.patch": "50afe05cb75b8fea6992aa12c284f55f6f937891cc0a57876cb5eb3eb6e65888",
+            "round-2/original/task-upgrade-v2-cosmm01/score.json": "8cd80337de9ba80a9ee9b3eb12c4722f2e233ed0080c02125dd8ed68244db82f",
+            "round-2/harbor/task-upgrade-v2-cosmm01/task-upgrade-v2-cosmm01__DSRMAbE/verifier/result.json": "e9c40c356443c9fce7615317fff3129782ea8163735b7c8c3726bae9028c6791",
+            "round-2/harbor/task-upgrade-v2-cosmm01/task-upgrade-v2-cosmm01__DSRMAbE/verifier/changes.patch": "21c6945d530dc615e85edcb024fb11b3375c69a6ddbc1d633aa353b7992302d2"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-d132d2",
+          "original": 0,
+          "harbor": 0.0,
+          "artifacts_sha256": {
+            "round-2/original/task-upgrade-v2-d132d2/session.jsonl": "228b6bb161f316957fee0de8285d7a866afa18a2889530e54055fe2480e68d10",
+            "round-2/original/task-upgrade-v2-d132d2/changes.patch": "b0dd6759d812355a8b11447944046ecff76f3f3c409662ef8067f7105b734d9b",
+            "round-2/original/task-upgrade-v2-d132d2/score.json": "3b2c06c675da67219a50715121a9dc4828a7fd832aa2c5aeeddc4f6a10d8950c",
+            "round-2/harbor/task-upgrade-v2-d132d2/task-upgrade-v2-d132d2__gm45Yr8/verifier/result.json": "8482660de7a605461cb95fadcf814b8cbe9e2c909dee0447f704e2c14969178c",
+            "round-2/harbor/task-upgrade-v2-d132d2/task-upgrade-v2-d132d2__gm45Yr8/verifier/changes.patch": "122e09f86445f4d00752c4ff38558de6a364ed95f8af3f25ceb35503fe823180"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-d3f608",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-2/original/task-upgrade-v2-d3f608/session.jsonl": "b7a926f946edd0e5c1893fd547bba3cc806662ed16981b8d87dd3fbb6852bf93",
+            "round-2/original/task-upgrade-v2-d3f608/changes.patch": "0fa35ef502d7b073f2e7578340aca5394caf99a75c5952a156090e7669820561",
+            "round-2/original/task-upgrade-v2-d3f608/score.json": "b33812d064c89426a4092339642477ee9a17f7a7d24f0670122a5fa683d1a661",
+            "round-2/harbor/task-upgrade-v2-d3f608/task-upgrade-v2-d3f608__rnwrdw9/verifier/result.json": "3d3ba5571b5fc65b89cc6b14d962fe23df87cb18d34f415dd1ebeb9a23d10ede",
+            "round-2/harbor/task-upgrade-v2-d3f608/task-upgrade-v2-d3f608__rnwrdw9/verifier/changes.patch": "6609b5062eae0f973f9abf303a9c2526a8c7e0927e24c9ed178155ea9f730760"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-d4e5f6",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-2/original/task-upgrade-v2-d4e5f6/session.jsonl": "aa9d8bea8c784e3595d0f1b062c3e0290a9769822a60bc617630d5a838705330",
+            "round-2/original/task-upgrade-v2-d4e5f6/changes.patch": "1a212e9aa871dfa98cf19f0900bfd32ef98fdb12b2ad7d769f924c2d27a83019",
+            "round-2/original/task-upgrade-v2-d4e5f6/score.json": "268d4d9426b0c9e4a231231cc51d7be6513cc83a6445cad4a7c9e2e35164192c",
+            "round-2/harbor/task-upgrade-v2-d4e5f6/task-upgrade-v2-d4e5f6__oMHW3Vp/verifier/result.json": "70cf28485f463842e90240a9af8fa0028a55f93f905778c3e409c3b3287d5f9f",
+            "round-2/harbor/task-upgrade-v2-d4e5f6/task-upgrade-v2-d4e5f6__oMHW3Vp/verifier/changes.patch": "cf4d9c68b40f878741cda8b84f7e56a0cdf8b223ddc67f9a370968b36ed733ed"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-d4f3a2",
+          "original": 0,
+          "harbor": 0.0,
+          "artifacts_sha256": {
+            "round-2/original/task-upgrade-v2-d4f3a2/session.jsonl": "29c91272186a2522e2723dd357e808c33dc19d736b64709ecddfb00254350a1d",
+            "round-2/original/task-upgrade-v2-d4f3a2/changes.patch": "9491f12c453bcea4499ad924875147715b2b415623149250f5af1bf1aace85f2",
+            "round-2/original/task-upgrade-v2-d4f3a2/score.json": "6b87e9a1241d3e74111b3fcba8eb44b5bb59ae6927e2515fdd6c5c4439d6802a",
+            "round-2/harbor/task-upgrade-v2-d4f3a2/task-upgrade-v2-d4f3a2__yCVwRNB/verifier/result.json": "2b1a5ddf4b0c820055e91a9d1c637cf47202bf4fbbd459641c86a43c1a366e12",
+            "round-2/harbor/task-upgrade-v2-d4f3a2/task-upgrade-v2-d4f3a2__yCVwRNB/verifier/changes.patch": "7bfdc1fe285da2ae7040be517b5607a7d8f2d8aabf004abc60c1a0309bd4898e"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-d8e7f6",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-2/original/task-upgrade-v2-d8e7f6/session.jsonl": "594f27915dbdb39f844875039a7883e03228014d7515c4a023aa98fb2f1c9191",
+            "round-2/original/task-upgrade-v2-d8e7f6/changes.patch": "44023caad1f4f7e5c26a2ae25a8d90da84e91c45d47483f29a432b2954561386",
+            "round-2/original/task-upgrade-v2-d8e7f6/score.json": "5b9c1db4299a988d80f91e343030d0807f0ff3602e7246348db594ff543048e6",
+            "round-2/harbor/task-upgrade-v2-d8e7f6/task-upgrade-v2-d8e7f6__iBstb8v/verifier/result.json": "04c315a2dc3437bc170c4f6f628f4f0be5ad872f9387c7a06c29a3fecc8b3109",
+            "round-2/harbor/task-upgrade-v2-d8e7f6/task-upgrade-v2-d8e7f6__iBstb8v/verifier/changes.patch": "4510d0c0d86bbb67e15ebbafefa8f19201c31c2407243e682342c9e329d894ce"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-d9e4f7",
+          "original": 0,
+          "harbor": 0.0,
+          "artifacts_sha256": {
+            "round-2/original/task-upgrade-v2-d9e4f7/session.jsonl": "8acc3065c96604972ae2a56b04cf9e647be88f7701f9253479a9888dd450d89d",
+            "round-2/original/task-upgrade-v2-d9e4f7/changes.patch": "057de1c901a8bbb5886527832774850633625e65a8749c2757e5f95aabe36071",
+            "round-2/original/task-upgrade-v2-d9e4f7/score.json": "37592e22f3b1b7e349a07cfc859ac1790cf7715f6511867b68075bd43f4c2a2f",
+            "round-2/harbor/task-upgrade-v2-d9e4f7/task-upgrade-v2-d9e4f7__bmPpL4N/verifier/result.json": "09cbca41f6f15e9570fb24056479f338a7a07f359f94ca706c07a067ff041454",
+            "round-2/harbor/task-upgrade-v2-d9e4f7/task-upgrade-v2-d9e4f7__bmPpL4N/verifier/changes.patch": "f200768f90a180216f5b0a2cccc6ea355f1e8712c48527535734b1d69637eb97"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-dgfe01",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-2/original/task-upgrade-v2-dgfe01/session.jsonl": "bf0b40fee1dbdcfdc57b66c5ef38b6c635c1504bed8b23f4a046702ae2633725",
+            "round-2/original/task-upgrade-v2-dgfe01/changes.patch": "d5288cfcdd42bd52ccb8d892598d445c03afd766e99d46012a87cf49f9076d4d",
+            "round-2/original/task-upgrade-v2-dgfe01/score.json": "2f1c13c162eae273ab5b53e9bde9c76b4c6e81c4a9b370aa6411ed55b20ba46a",
+            "round-2/harbor/task-upgrade-v2-dgfe01/task-upgrade-v2-dgfe01__HvoZivr/verifier/result.json": "70b1c50babb3aec2547a366a6493a9f40f4dbab42a5f61cfbac7732982d368f4",
+            "round-2/harbor/task-upgrade-v2-dgfe01/task-upgrade-v2-dgfe01__HvoZivr/verifier/changes.patch": "d5288cfcdd42bd52ccb8d892598d445c03afd766e99d46012a87cf49f9076d4d"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-dgfh01",
+          "original": 0,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-2/original/task-upgrade-v2-dgfh01/session.jsonl": "a8096a8c067a073aeffd043025663a5344a15052dad49daa346bba69970e4da1",
+            "round-2/original/task-upgrade-v2-dgfh01/changes.patch": "c862e82ea3f5e07e1862c0c649224b53f46e081eeab596e322ddb2892f2f2db2",
+            "round-2/original/task-upgrade-v2-dgfh01/score.json": "8b4a81bc836c5148e15b86f2bdeae4c6370011ddc0414375dddc60cb0ce5000d",
+            "round-2/harbor/task-upgrade-v2-dgfh01/task-upgrade-v2-dgfh01__G2ukdW9/verifier/result.json": "39bf1d9d7b9fc7e61645a9d8864be7ad9d4c5ded12c6d0b7abc9c7b54dc2cc41",
+            "round-2/harbor/task-upgrade-v2-dgfh01/task-upgrade-v2-dgfh01__G2ukdW9/verifier/changes.patch": "bad0b789c5bd4111d0ae9c9cc698932498622d1305fe45ea59e7efeef329c872"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-dgfm01",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-2/original/task-upgrade-v2-dgfm01/session.jsonl": "94ddf5642f334d79336ce55fff3601cf0611630a38b823738258d809108c2545",
+            "round-2/original/task-upgrade-v2-dgfm01/changes.patch": "c692849a1f805f73e9b8c0d3178be1f788b0fc6ed16357412927c66fa2e8102b",
+            "round-2/original/task-upgrade-v2-dgfm01/score.json": "561d926fcff256d491f4f0197c57137ef62c03a012d925f14f408cefec6fc424",
+            "round-2/harbor/task-upgrade-v2-dgfm01/task-upgrade-v2-dgfm01__QKidpMk/verifier/result.json": "220fce1cae1c81ae2de69ada4081e7b539e9d4a0546e2daf12ec3654b9b437a3",
+            "round-2/harbor/task-upgrade-v2-dgfm01/task-upgrade-v2-dgfm01__QKidpMk/verifier/changes.patch": "34e86b0b8985d8c512de3b44bcf9377da8b9cee9e2ec3778fc51b591b5be872f"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-e1f374",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-2/original/task-upgrade-v2-e1f374/session.jsonl": "f5e6c931bd06e4cb571ef86acdd669a0dac0ffe04e602eb0aa0b0184c1bdc057",
+            "round-2/original/task-upgrade-v2-e1f374/changes.patch": "2435cb8c942f8da57ae0bf3f5d49680626cd945c811afc1ddbfb738fdfe17f9c",
+            "round-2/original/task-upgrade-v2-e1f374/score.json": "69ea9f5685b5145ba9ceca9ed28a0e498723fc36e22efa5dee7e7620dc0fc9e6",
+            "round-2/harbor/task-upgrade-v2-e1f374/task-upgrade-v2-e1f374__G3eZ77Y/verifier/result.json": "93d8d55d5f6732471e4271c2bfa6df757c44560ed9bd5c0afd648a97e959c329",
+            "round-2/harbor/task-upgrade-v2-e1f374/task-upgrade-v2-e1f374__G3eZ77Y/verifier/changes.patch": "89768879d2ff590f692963928f15ad50d1a0999cd3b4bc5f6310979f459ed530"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-e691fb",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-2/original/task-upgrade-v2-e691fb/session.jsonl": "41539435e76ed044297c1247d2412c76c1a4fafa44a359a522de7d3b3a5cfb00",
+            "round-2/original/task-upgrade-v2-e691fb/changes.patch": "5822f6cecac7b407b76c127975e11d372f3a4ce21831209fe5f195c28e8ace2b",
+            "round-2/original/task-upgrade-v2-e691fb/score.json": "8aa79943bbd3e2356270b74a0fbf31ea6addc05b8d038eb9e34569eeb8e69571",
+            "round-2/harbor/task-upgrade-v2-e691fb/task-upgrade-v2-e691fb__o84VGQK/verifier/result.json": "965422934305b8a6b4d5900feb1cdb7d7faa2dc8231612938da6733c7a594f71",
+            "round-2/harbor/task-upgrade-v2-e691fb/task-upgrade-v2-e691fb__o84VGQK/verifier/changes.patch": "0bd3afa5e73f21b3d4796f6ba76d65984dace10d7843b91b0a22697a21d9f102"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-e9c7b1",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-2/original/task-upgrade-v2-e9c7b1/session.jsonl": "b6e4e4c693aa150f615a7d00bcb6ec4c6f33f3dfe17c9b5939ddf2b789205d07",
+            "round-2/original/task-upgrade-v2-e9c7b1/changes.patch": "c492e0a0015b5d584483044e638f42278a6bff3c9b808a9ed29e1a68f177d825",
+            "round-2/original/task-upgrade-v2-e9c7b1/score.json": "0fb115555409e38ab4ac38ce59b02265cdf7d6245ff6050f2c94199ecc3ed339",
+            "round-2/harbor/task-upgrade-v2-e9c7b1/task-upgrade-v2-e9c7b1__5nfGMgf/verifier/result.json": "1aa67a971c7cec2ed9d8b7558e46a2cc1b320de76a77304b68a3c0dd7ef6f62e",
+            "round-2/harbor/task-upgrade-v2-e9c7b1/task-upgrade-v2-e9c7b1__5nfGMgf/verifier/changes.patch": "1d5c425dd059df01f7115d0eed550371a10be436d713b718bd03b30a897b5559"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-ef8d00",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-2/original/task-upgrade-v2-ef8d00/session.jsonl": "4799fc69c751052aae3a262cb677f56c3f10d79085cb73ff149df5923cfb2709",
+            "round-2/original/task-upgrade-v2-ef8d00/changes.patch": "7b230f7a5c95afeb9beaa4e3694cd4723a0af4150bc091376309ae03380ea751",
+            "round-2/original/task-upgrade-v2-ef8d00/score.json": "12063157bc168d4112bf43bf50dd1bb1b78ea3feb327ee82dc2f8283d2dfe97d",
+            "round-2/harbor/task-upgrade-v2-ef8d00/task-upgrade-v2-ef8d00__qg6sfgG/verifier/result.json": "bb4ec2039d296c105a7e032f82be7520203359fe6807f8d1e61b85bad380dd90",
+            "round-2/harbor/task-upgrade-v2-ef8d00/task-upgrade-v2-ef8d00__qg6sfgG/verifier/changes.patch": "edfa8450e9faff50eacf9b7089e0b8ef07b8199618c71bec1403dd7a1b231095"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-f1a2b3",
+          "original": 0,
+          "harbor": 0.0,
+          "artifacts_sha256": {
+            "round-2/original/task-upgrade-v2-f1a2b3/session.jsonl": "a04f6a70ccb947d1f42afd612000d7ba106f3cc014cfcaac511b73bebf0ea259",
+            "round-2/original/task-upgrade-v2-f1a2b3/changes.patch": "5bc4e013020ee2965e5a4ef9b733087b7d8da9f697aecc2aa809d06cf4325f7a",
+            "round-2/original/task-upgrade-v2-f1a2b3/score.json": "20f60f976296ad24c92471e768983fc74da961a605c4e82eed42af8c41f214c4",
+            "round-2/harbor/task-upgrade-v2-f1a2b3/task-upgrade-v2-f1a2b3__3EiGz7R/verifier/result.json": "145defa7c1235cd3a4f3b84c6789153a90de89e24023724c8d6b1b71df6ba317",
+            "round-2/harbor/task-upgrade-v2-f1a2b3/task-upgrade-v2-f1a2b3__3EiGz7R/verifier/changes.patch": "cbc711bf3be3592525d8f20d91cd1f1185377e38bac0df31ed163f8fb3012f35"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-fe8a73",
+          "original": 0,
+          "harbor": 0.0,
+          "artifacts_sha256": {
+            "round-2/original/task-upgrade-v2-fe8a73/session.jsonl": "fd14d7f9d2c488b7ce59d085e39d3a85e10b9b13efd706ee8eaacfee3aa5b38d",
+            "round-2/original/task-upgrade-v2-fe8a73/changes.patch": "0985bbcb58c71630f26f76db066a4cdf04e1aa4f92893ab80dfad4741eb91135",
+            "round-2/original/task-upgrade-v2-fe8a73/score.json": "87f82e0880b41f4e9f30b65441047a0e0f550ff6ec8748e9152527d0d5e81d4c",
+            "round-2/harbor/task-upgrade-v2-fe8a73/task-upgrade-v2-fe8a73__avqcpPh/verifier/result.json": "e5ea9d94b62fb1a5cbcf2dc214c108adacc27b964a98c83c096913c1c33e0607",
+            "round-2/harbor/task-upgrade-v2-fe8a73/task-upgrade-v2-fe8a73__avqcpPh/verifier/changes.patch": "aca41547c79eacf0d1ee574cfbc12c57e507ace8ea01c54eaed91c4cd0b4d982"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-s5l4a3",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-2/original/task-upgrade-v2-s5l4a3/session.jsonl": "e8066a0c5fae5ee6dbe3d7cd640faf964c45371227f87911f50cdc9de49df523",
+            "round-2/original/task-upgrade-v2-s5l4a3/changes.patch": "8294594e0fcc041728e14cb79ab289e6176bf58b6e23ddb676a02d179f53717b",
+            "round-2/original/task-upgrade-v2-s5l4a3/score.json": "5580500c46591ca4bb0d66ba08815230f4d5e4ea73bc705dac356890f44868be",
+            "round-2/harbor/task-upgrade-v2-s5l4a3/task-upgrade-v2-s5l4a3__m8WJ999/verifier/result.json": "70de28a63d31612dda55508c5398306a66eb7a3ee80c7a0585a8c3cced4acf8f",
+            "round-2/harbor/task-upgrade-v2-s5l4a3/task-upgrade-v2-s5l4a3__m8WJ999/verifier/changes.patch": "7542327f680b4d6139bfabbd1d68dd73391935024b15d9314c197fc5e7203cb8"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-sql01",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-2/original/task-upgrade-v2-sql01/session.jsonl": "40872cea1aacc72a0dc9f0810790b9cfda9f1cf231d4a35a05bd39852abbd250",
+            "round-2/original/task-upgrade-v2-sql01/changes.patch": "122d7918fc18d12b513d8514f583befb43e129e6a22842d10c6cef1e8450cb11",
+            "round-2/original/task-upgrade-v2-sql01/score.json": "88d2c1c3d3e09a980b7a62637672e4dc1519516edd813e7ee27cc85e89623f9a",
+            "round-2/harbor/task-upgrade-v2-sql01/task-upgrade-v2-sql01__9yjAdxg/verifier/result.json": "b0da76e64d22a10eae5810cb28d0aa3e609cd3ee4e6cfbb085cb1fc236c9978c",
+            "round-2/harbor/task-upgrade-v2-sql01/task-upgrade-v2-sql01__9yjAdxg/verifier/changes.patch": "061716543c21fdf19a1cea886cde53405a4768677aa7e43c3b78ed6fca70efc3"
+          }
+        }
+      ],
+      "cross_scoring_pairs_passed": 62
+    },
+    {
+      "round": "round-3",
+      "rows": [
+        {
+          "task_id": "task-upgrade-v2-13ee0f",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-3/original/task-upgrade-v2-13ee0f/session.jsonl": "e3902b96ed33297d3e91d7ac0fb36a6ddbdd4b3728996dde06508cdd4daa6197",
+            "round-3/original/task-upgrade-v2-13ee0f/changes.patch": "e5a3d18ec2de4d131f628f6ad1ee495f407f472378bdce21e9060b5d1abbbfd1",
+            "round-3/original/task-upgrade-v2-13ee0f/score.json": "a49b1343d5b3595eb4a2f341e768edf1e6fe0b97cbfe74668819782385dbada5",
+            "round-3/harbor/task-upgrade-v2-13ee0f/task-upgrade-v2-13ee0f__xmNHaaj/verifier/result.json": "44208a16c0940801681d81367a30c9d060609b34ddceeb68ebae25bce3e02521",
+            "round-3/harbor/task-upgrade-v2-13ee0f/task-upgrade-v2-13ee0f__xmNHaaj/verifier/changes.patch": "fe95e92c86dd1984c61890297c92a3c67538d1a950458e5a9e3263fdb613c58a"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-158cba",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-3/original/task-upgrade-v2-158cba/session.jsonl": "f5ee991fa92f070a9b52e1d0b3c62b09f18de76cd93c8384e982685332563fc1",
+            "round-3/original/task-upgrade-v2-158cba/changes.patch": "affd218dca077af9fdefbbf4fdf6ee0fdf45824d869c158dda9f5fecdf076b3b",
+            "round-3/original/task-upgrade-v2-158cba/score.json": "5817628c8fdf1fea404a222fb44e36d6764d9ac4aff2fb50253b2b90e2975f3c",
+            "round-3/harbor/task-upgrade-v2-158cba/task-upgrade-v2-158cba__yip7sBk/verifier/result.json": "407601d757f975fdb0ae57a012307650368979da8df949a5ca934f18ac7ae065",
+            "round-3/harbor/task-upgrade-v2-158cba/task-upgrade-v2-158cba__yip7sBk/verifier/changes.patch": "ff85ed6ea319b0760f1d27eae10ee3e25a47e9ac609da7bc11851db34cdb89f9"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-1803ab",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-3/original/task-upgrade-v2-1803ab/session.jsonl": "01ab8e1e79f3025f5cdd3ae83024a33e8e5eeb8d8c307c2c63e7238771b94bde",
+            "round-3/original/task-upgrade-v2-1803ab/changes.patch": "0642084a7e20413a842a758e2d1f6a0e304d4f400bdb914b14382a960c2b1229",
+            "round-3/original/task-upgrade-v2-1803ab/score.json": "5554bb33713702af58f834df020a5a577eaaf7c4d70f5733228f82a8c77089cf",
+            "round-3/harbor/task-upgrade-v2-1803ab/task-upgrade-v2-1803ab__hXw4GgC/verifier/result.json": "825b0e87a8043a7380319b9c4d56efacb9d85667703d2771e65be2319e86c8b1",
+            "round-3/harbor/task-upgrade-v2-1803ab/task-upgrade-v2-1803ab__hXw4GgC/verifier/changes.patch": "e6b6e631c85d456aa428ad3f80054195f19f0f083ac27955f648504b2a4a9946"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-23f2a0",
+          "original": 0,
+          "harbor": 0.0,
+          "artifacts_sha256": {
+            "round-3/original/task-upgrade-v2-23f2a0/session.jsonl": "59d19333bbdaf2dcfc96895c864b35655644f02af10e9365171c75855bef41fe",
+            "round-3/original/task-upgrade-v2-23f2a0/changes.patch": "227cd4adbdd35a74666999bf29c2cd33575363391e6418a5d1b932bd527cd4dd",
+            "round-3/original/task-upgrade-v2-23f2a0/score.json": "dde160764de648fce347c429b36559d9db93c0e7802df796a2da1753189fc104",
+            "round-3/harbor/task-upgrade-v2-23f2a0/task-upgrade-v2-23f2a0__Z47qRH3/verifier/result.json": "8756947c222718f7fbc11d6340e2e90da32a3a6d84863f6e37d04a6a31cd1704",
+            "round-3/harbor/task-upgrade-v2-23f2a0/task-upgrade-v2-23f2a0__Z47qRH3/verifier/changes.patch": "d675f682666af87031c745218d147579d1e02a8407eca40eb30c94b99961c3f5"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-2c5f8a",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-3/original/task-upgrade-v2-2c5f8a/session.jsonl": "f814703ef81b65e0f672f87e5bbf8c883e3c3891845f73a54224ced16b500464",
+            "round-3/original/task-upgrade-v2-2c5f8a/changes.patch": "113300000c3a92f79e7e2f274dc74a7247424d72927ee8cb7da0d74050b422ca",
+            "round-3/original/task-upgrade-v2-2c5f8a/score.json": "9f859ac47355602e78ccd80928ec713700d3c42eccaa720926b4145429f2aefc",
+            "round-3/harbor/task-upgrade-v2-2c5f8a/task-upgrade-v2-2c5f8a__Q8eVt2f/verifier/result.json": "456492cfb1c424aca8d3129f9447f2607df12d6b8a5e27dd9c13c1bfd6c88cdb",
+            "round-3/harbor/task-upgrade-v2-2c5f8a/task-upgrade-v2-2c5f8a__Q8eVt2f/verifier/changes.patch": "73f3a6e46932378cf66b29fd6d2397378a2b68641246518f3f853f465a77ca8a"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-2e7d4c",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-3/original/task-upgrade-v2-2e7d4c/session.jsonl": "198b5055777ec40642db2c7ef5f6cdb31a9cde77cbb1b65e685f84feaf702635",
+            "round-3/original/task-upgrade-v2-2e7d4c/changes.patch": "2d32de249acd02f4adfa71ee71d16c50b8ce8ad8a9a68aa481fe5884f9cb3fc1",
+            "round-3/original/task-upgrade-v2-2e7d4c/score.json": "accf5daba46e0f6781baa773ebc4eb9124a8956ce0419ec21d8b51033b67cf99",
+            "round-3/harbor/task-upgrade-v2-2e7d4c/task-upgrade-v2-2e7d4c__CUEMZQm/verifier/result.json": "5a395bcd1cdfd004e92ec9ea7960492f39eb04d78b456dfe12a5139c3b967786",
+            "round-3/harbor/task-upgrade-v2-2e7d4c/task-upgrade-v2-2e7d4c__CUEMZQm/verifier/changes.patch": "3c6e5180073cd2a46347a73ff1cf37054ccdd4178ecd438be6ae388addd91605"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-3a7e9c",
+          "original": 0,
+          "harbor": 0.0,
+          "artifacts_sha256": {
+            "round-3/original/task-upgrade-v2-3a7e9c/session.jsonl": "b949cda6790b70a2ab1cb0a022098b681743a0edef38a42e8801f4e623cc7bbf",
+            "round-3/original/task-upgrade-v2-3a7e9c/changes.patch": "71f0a837a4aa03f4bab827b3106f650a5beebc63a8ef50354dfb4ec268d42626",
+            "round-3/original/task-upgrade-v2-3a7e9c/score.json": "799aa7516234ddde4f45b949591ce3011b7684753befd6c7b5dd5e6a2cf79ce6",
+            "round-3/harbor/task-upgrade-v2-3a7e9c/task-upgrade-v2-3a7e9c__8SiFJoA/verifier/result.json": "eac5002756fdd85b829a4d2f558974ed5aa3ca75f8ef0d07436de9395103c500",
+            "round-3/harbor/task-upgrade-v2-3a7e9c/task-upgrade-v2-3a7e9c__8SiFJoA/verifier/changes.patch": "5ed26d65d41fc307755aa6f882d0029d764a98de2f3492ac33ce1139ea44e6f9"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-3bc940",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-3/original/task-upgrade-v2-3bc940/session.jsonl": "71043519c4e6c54a066743414e23f04907fde980c272393d70ed320cac0e3482",
+            "round-3/original/task-upgrade-v2-3bc940/changes.patch": "063aa781d9334100776ba1fbe5d1c4a358699e7a791117b9f5b64d427650650e",
+            "round-3/original/task-upgrade-v2-3bc940/score.json": "0f8b25c45dfeefa5171b38cfc7ce773f6d640e19e686596a518944ad0dcf047a",
+            "round-3/harbor/task-upgrade-v2-3bc940/task-upgrade-v2-3bc940__TWxZAmh/verifier/result.json": "2a6e0239772029acaebf13fafb1fdf4599af8758c065dbf362cf3be89a7b574a",
+            "round-3/harbor/task-upgrade-v2-3bc940/task-upgrade-v2-3bc940__TWxZAmh/verifier/changes.patch": "b8092b76dcd9b66deb31ba6a3efff362bef68376ed01bd73bd530e0828738c76"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-3c8b7f",
+          "original": 0,
+          "harbor": 0.0,
+          "artifacts_sha256": {
+            "round-3/original/task-upgrade-v2-3c8b7f/session.jsonl": "5dd433d2cb9bb5ec66029088e52a0e1baa0041497010052b46a9ce36f911c055",
+            "round-3/original/task-upgrade-v2-3c8b7f/changes.patch": "a4652a933978cfca2015d596accb05a8fdf124f19ca4baa244e27fd596aa2f16",
+            "round-3/original/task-upgrade-v2-3c8b7f/score.json": "e5b915b60cd9697178568026a99a2a914eb1642aed2898ba56c037dff7f3f0d4",
+            "round-3/harbor/task-upgrade-v2-3c8b7f/task-upgrade-v2-3c8b7f__BERoxZQ/verifier/result.json": "111e1c148686327471ca83618a113d61a6545ecb9d73ef8442b3844afe02a919",
+            "round-3/harbor/task-upgrade-v2-3c8b7f/task-upgrade-v2-3c8b7f__BERoxZQ/verifier/changes.patch": "32d5fc222db2e2c63a6d928e8a0aee3996b358f5159bd18b4bdcd28e30722a66"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-4a7d3e",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-3/original/task-upgrade-v2-4a7d3e/session.jsonl": "6630b918b5631c5b5166f74716bbb5b17befd96c79aa9d1b0ee1102189633241",
+            "round-3/original/task-upgrade-v2-4a7d3e/changes.patch": "5ac695ac7d80019724b3eb6bf6b33e36e08ebe47388f7664f74a257682b753b8",
+            "round-3/original/task-upgrade-v2-4a7d3e/score.json": "293836844b364313a47bd56668bee722408e238bc597dcace69b3b3d0c6c0250",
+            "round-3/harbor/task-upgrade-v2-4a7d3e/task-upgrade-v2-4a7d3e__ov8tA3Z/verifier/result.json": "6a920301e032d5bad24484b2b113326ec06933c3cf9e75f27dc35d01d1a3a015",
+            "round-3/harbor/task-upgrade-v2-4a7d3e/task-upgrade-v2-4a7d3e__ov8tA3Z/verifier/changes.patch": "666fc56496e089bbc2a1000fe3621262fd548e4e552f8234f52855504ae0c386"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-4bd90e",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-3/original/task-upgrade-v2-4bd90e/session.jsonl": "f5baaeab1f58ccbb02b1b745b46de63350def46175b26ff77b22791f0b81d2a4",
+            "round-3/original/task-upgrade-v2-4bd90e/changes.patch": "60d521db316ef6b33ece9bd24c727a386d7de16e3cadf0b343b9aaaabf1c10cc",
+            "round-3/original/task-upgrade-v2-4bd90e/score.json": "60162cb55d223a81f6ac80381f74b270780ae84445c464eb857477e7eb7c93ab",
+            "round-3/harbor/task-upgrade-v2-4bd90e/task-upgrade-v2-4bd90e__6tPYwUA/verifier/result.json": "b23d29384ff83752cb978c90b2dd41dc86ae0f19d9f6be12aa18c15b1e17f8b2",
+            "round-3/harbor/task-upgrade-v2-4bd90e/task-upgrade-v2-4bd90e__6tPYwUA/verifier/changes.patch": "35da4c9c13762658e175061e779efeef9931b6d2cc3e2ac54d23ad380c45257d"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-5aad12",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-3/original/task-upgrade-v2-5aad12/session.jsonl": "25c050fc6e93e983661033d508fb8395de4b3894a5ceb10c9bed1e524cf86355",
+            "round-3/original/task-upgrade-v2-5aad12/changes.patch": "19e4133308a130ce4221dffa3463ca931f3bf46e76bd52385a60a98d60d72cf2",
+            "round-3/original/task-upgrade-v2-5aad12/score.json": "8f38d7d5998e4b62fadb84110dee83fd4104c86b86b43e188c4b32cfeda24c05",
+            "round-3/harbor/task-upgrade-v2-5aad12/task-upgrade-v2-5aad12__DhRWeNG/verifier/result.json": "c4c048f7ebfcec071fa00f8a8baf797dac75e46cb4db2e9bae2117d93c87ab33",
+            "round-3/harbor/task-upgrade-v2-5aad12/task-upgrade-v2-5aad12__DhRWeNG/verifier/changes.patch": "3acbc895878e8ceca2226c227539b1321299ecd558631aa1e149d8f9698576c7"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-5b1d9e",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-3/original/task-upgrade-v2-5b1d9e/session.jsonl": "aeb71e998a2de8b7f898ccd2760a715db3fde8166607e100df713e013392a2b9",
+            "round-3/original/task-upgrade-v2-5b1d9e/changes.patch": "b3996f17cff5d8eec3dce4933490e8a49e260f93fc2ef20505fb96979bef5cb0",
+            "round-3/original/task-upgrade-v2-5b1d9e/score.json": "2f53e2515bcf95e8640fe52261331e2dea714a1090c5c76a27f5bb11a6dfea65",
+            "round-3/harbor/task-upgrade-v2-5b1d9e/task-upgrade-v2-5b1d9e__jBzAQrC/verifier/result.json": "18454395b7a40ca3dfcd7f9b40fd2743c681b33113ee349564428a18708557e0",
+            "round-3/harbor/task-upgrade-v2-5b1d9e/task-upgrade-v2-5b1d9e__jBzAQrC/verifier/changes.patch": "bcbbb5ce1c358cf438cec03599e654392d121061383318f4bb76668e65a0e7d4"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-5d1a92",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-3/original/task-upgrade-v2-5d1a92/session.jsonl": "8f076d915aa32d8768e3247ee5bed0abb933ec8d67511f155c4280571ce855d3",
+            "round-3/original/task-upgrade-v2-5d1a92/changes.patch": "cfec96d433f52bbf21be0bb765b47331d5d7713849eb739f84304f58ddc586da",
+            "round-3/original/task-upgrade-v2-5d1a92/score.json": "5728d9df1c94ad7b86567c2415f356fe11b9a9b93c704db5eea523d56aff09bf",
+            "round-3/harbor/task-upgrade-v2-5d1a92/task-upgrade-v2-5d1a92__2oBtxo5/verifier/result.json": "ed5966857668eb8263c792148bce184db3f67396cade59c2ceee47bd6e6b4f61",
+            "round-3/harbor/task-upgrade-v2-5d1a92/task-upgrade-v2-5d1a92__2oBtxo5/verifier/changes.patch": "cfec96d433f52bbf21be0bb765b47331d5d7713849eb739f84304f58ddc586da"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-6ae13f",
+          "original": 0,
+          "harbor": 0.0,
+          "artifacts_sha256": {
+            "round-3/original/task-upgrade-v2-6ae13f/session.jsonl": "a19654132c665927b7835af344b55717494e266402f4485cb89e99b0fbfb7b24",
+            "round-3/original/task-upgrade-v2-6ae13f/changes.patch": "84397260a021236a2d81f9a8515d95f6f2f9bab49ce551e982b8f77395a1396c",
+            "round-3/original/task-upgrade-v2-6ae13f/score.json": "686fcecead6c664756a0db2b6242710164acee8d6af15813da29c7abdd67eebe",
+            "round-3/harbor/task-upgrade-v2-6ae13f/task-upgrade-v2-6ae13f__wPfCxtm/verifier/result.json": "4f94542bf04bc5c2b460448794798fa07b824412a202579fc9340afe56dac0f0",
+            "round-3/harbor/task-upgrade-v2-6ae13f/task-upgrade-v2-6ae13f__wPfCxtm/verifier/changes.patch": "9499ee0254963ff92c9de383872a6d25073268cf47b486ced35b255a33210dab"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-6e4c8b",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-3/original/task-upgrade-v2-6e4c8b/session.jsonl": "2bbf90cad4af6435927eac3798a1584027812dad5ddd2aff658dc903a38f375c",
+            "round-3/original/task-upgrade-v2-6e4c8b/changes.patch": "20f94a27393ed75901a047a040a1930b37e3068fb8002962f639fcf24830f4b4",
+            "round-3/original/task-upgrade-v2-6e4c8b/score.json": "1a10afcbc2ae1e93bec455528803d89ac3542a91c337e991e9052474ce963000",
+            "round-3/harbor/task-upgrade-v2-6e4c8b/task-upgrade-v2-6e4c8b__cKBJfHp/verifier/result.json": "e73ba42b149f0f6fdeb8169ced22010cef08456650fcd4b633c160ee20caa512",
+            "round-3/harbor/task-upgrade-v2-6e4c8b/task-upgrade-v2-6e4c8b__cKBJfHp/verifier/changes.patch": "20f94a27393ed75901a047a040a1930b37e3068fb8002962f639fcf24830f4b4"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-6e9b1c",
+          "original": 0,
+          "harbor": 0.0,
+          "artifacts_sha256": {
+            "round-3/original/task-upgrade-v2-6e9b1c/session.jsonl": "cc9e60ad7f2bfef76cf77b8b76f0960d7dd5421977fdb66936ba223a1fa69092",
+            "round-3/original/task-upgrade-v2-6e9b1c/changes.patch": "de267af40ae899e2882854f1129f20a2bbf547f836714b755e81a3920f1f6940",
+            "round-3/original/task-upgrade-v2-6e9b1c/score.json": "d3d16770984dfdf8880ee6ac2a814cefff6c74254379a437ecbca51a4b91ebcf",
+            "round-3/harbor/task-upgrade-v2-6e9b1c/task-upgrade-v2-6e9b1c__NDiUAbx/verifier/result.json": "5de22a0f31804097246f60166fee012fd3cfb5d5df87a9fccd439e95046ff72a",
+            "round-3/harbor/task-upgrade-v2-6e9b1c/task-upgrade-v2-6e9b1c__NDiUAbx/verifier/changes.patch": "5ad8c981fe474b085d7f9dccf53e8915df18c84db9ad8f07ae0911fb4c50fdda"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-74e087",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-3/original/task-upgrade-v2-74e087/session.jsonl": "4e07d16faca0d366792a422e05bb1739957ad41b6b4942a4336d8458a1fefb41",
+            "round-3/original/task-upgrade-v2-74e087/changes.patch": "8420e0712861e87ae39f0ec09c9ee6e3adfb9672909db6abff16b2d101bee5d9",
+            "round-3/original/task-upgrade-v2-74e087/score.json": "cbd90f8b56fd3c82a1ae391c944f21138eaf916d8a91f743279b6ec94e79faa2",
+            "round-3/harbor/task-upgrade-v2-74e087/task-upgrade-v2-74e087__gGXpzDw/verifier/result.json": "5e5c001661f522f2b65299eac5f5a9f02ab073d9acfcb338ee417e563623d974",
+            "round-3/harbor/task-upgrade-v2-74e087/task-upgrade-v2-74e087__gGXpzDw/verifier/changes.patch": "f53bf2dea19614c416d1a6062ec9bea5d678cdf969d6586912a028352cfdc42b"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-7a8b9c",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-3/original/task-upgrade-v2-7a8b9c/session.jsonl": "7d0a2e814a3cba0b15fdd27ce0eb265319cc9b2ad2a21b8d5aa2bbb979c63f60",
+            "round-3/original/task-upgrade-v2-7a8b9c/changes.patch": "259073d90ac84cc9f87b95c7f6f6d575b360ed5d4ad85fb439f89d67f90b7ab7",
+            "round-3/original/task-upgrade-v2-7a8b9c/score.json": "d728fed26ab5488fab82e829b5c45158a15dc373653852a4d7850d34651534c6",
+            "round-3/harbor/task-upgrade-v2-7a8b9c/task-upgrade-v2-7a8b9c__d9CDCr8/verifier/result.json": "3ae43775186b03ff84e6db94c462eb5ea4997abf75e3e49e91185a3388f0e0e9",
+            "round-3/harbor/task-upgrade-v2-7a8b9c/task-upgrade-v2-7a8b9c__d9CDCr8/verifier/changes.patch": "2f62aebb3b0f42e1a1a76730e7f34144d183ca0e578a5e8e8df83119c678f7c0"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-7b7c4f",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-3/original/task-upgrade-v2-7b7c4f/session.jsonl": "b3277eff7a52065cdcfffe71eb8c70bb56c3658d81f4cb522170a710df88cb77",
+            "round-3/original/task-upgrade-v2-7b7c4f/changes.patch": "b09f64298fcdad3a0c3afe4a0f162772e680e081541769d73c65f2600050fb09",
+            "round-3/original/task-upgrade-v2-7b7c4f/score.json": "6478aa3d186844e1c193d2db408b7d543ffcffd5f784f902647096ea82348e32",
+            "round-3/harbor/task-upgrade-v2-7b7c4f/task-upgrade-v2-7b7c4f__GANEyw3/verifier/result.json": "8b6749e35a3fa73297ab8ce3b3994a1ce16468fd839715112098d5c399d69427",
+            "round-3/harbor/task-upgrade-v2-7b7c4f/task-upgrade-v2-7b7c4f__GANEyw3/verifier/changes.patch": "8a3f278883a6537d3df7ec72117e0460debe362442b16d9a68d776fb36a5a8c5"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-7e251d",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-3/original/task-upgrade-v2-7e251d/session.jsonl": "3fbc0ced457c5cdd2f30cd8c657d26e3fce567d5cad7686979238f51d610a6d1",
+            "round-3/original/task-upgrade-v2-7e251d/changes.patch": "51579eb31a8216d43cdd5bbe9ee57f59f78cca6e19cbcb266deb27b1263b90c2",
+            "round-3/original/task-upgrade-v2-7e251d/score.json": "a672e1afcd844cdfbd8e49b4dd8dbd8173d2fdd73ef9b5d7f8b9611fa22a44ca",
+            "round-3/harbor/task-upgrade-v2-7e251d/task-upgrade-v2-7e251d__RKauYcM/verifier/result.json": "3fe40ca0aba6178ebc70ba083ffe226f68507f7eaf81516f7d749c5e2afaa73f",
+            "round-3/harbor/task-upgrade-v2-7e251d/task-upgrade-v2-7e251d__RKauYcM/verifier/changes.patch": "2b806320bc29e490384daedbb538606b5325facd786f5fa867ccaedbbe88dd3d"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-7ed192",
+          "original": 0,
+          "harbor": 0.0,
+          "artifacts_sha256": {
+            "round-3/original/task-upgrade-v2-7ed192/session.jsonl": "fe452345f07b2c29987bb3d2fe388b553fe28e3a54af327bfb7e264690048352",
+            "round-3/original/task-upgrade-v2-7ed192/changes.patch": "e538af270f0affc411eaba97d31cdf30885539f215118e65a3a5113bdf2b690b",
+            "round-3/original/task-upgrade-v2-7ed192/score.json": "249d3e1033237d203e51f56d77beb090cd3e891595d2bbf919e6e5d48326e0cb",
+            "round-3/harbor/task-upgrade-v2-7ed192/task-upgrade-v2-7ed192__RqzhRi7/verifier/result.json": "54f475865dba35b309a2670579efbf6d67efe22cbeaabf4e4eb57cfe4e9c3af9",
+            "round-3/harbor/task-upgrade-v2-7ed192/task-upgrade-v2-7ed192__RqzhRi7/verifier/changes.patch": "40a32d489ba68f27b9ed6bdee5a7f9b73a517263a614f6aa6592d70129407bc9"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-86b4f2",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-3/original/task-upgrade-v2-86b4f2/session.jsonl": "517a819bc429764b2a83ba23af9f0eb2e395b0369df92d150b9d9b1ea7210c7f",
+            "round-3/original/task-upgrade-v2-86b4f2/changes.patch": "8dbdafe8473836c7ce1e2b99276d3c4243519d0d316efaef46de10fabc941da7",
+            "round-3/original/task-upgrade-v2-86b4f2/score.json": "74162066d4f853b91fb0e6969287984d074dab02574f7f0f3390fe72d9ac5918",
+            "round-3/harbor/task-upgrade-v2-86b4f2/task-upgrade-v2-86b4f2__v6bRiue/verifier/result.json": "54d5695ac56c412c6bf27c0707084b88e6558c98c65ad03b31e9aacb5fc051c9",
+            "round-3/harbor/task-upgrade-v2-86b4f2/task-upgrade-v2-86b4f2__v6bRiue/verifier/changes.patch": "044a8947e0467d34a5bd52a1e4ac39494397ba81856e2bc4d22b6ff7818a2bfc"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-8c2d51",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-3/original/task-upgrade-v2-8c2d51/session.jsonl": "7f4eb371dade593a87639c66eb01662bf487f2d59b7b219d76e21d88466c67c0",
+            "round-3/original/task-upgrade-v2-8c2d51/changes.patch": "b5eba7ea752d6728290b78ce6c8ebf4988049724c7e05145dd4402b15dc80919",
+            "round-3/original/task-upgrade-v2-8c2d51/score.json": "f28215f3fe57f36a5559394cb39c695b231d55517d1ca347691a5e5c202eb568",
+            "round-3/harbor/task-upgrade-v2-8c2d51/task-upgrade-v2-8c2d51__sscbP7c/verifier/result.json": "99cf43a57247e4f4d8aeb08facc51f39b2a9326cef59eb8ff4051cbec9e5cc83",
+            "round-3/harbor/task-upgrade-v2-8c2d51/task-upgrade-v2-8c2d51__sscbP7c/verifier/changes.patch": "b5eba7ea752d6728290b78ce6c8ebf4988049724c7e05145dd4402b15dc80919"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-8f2d5a",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-3/original/task-upgrade-v2-8f2d5a/session.jsonl": "07a3e5e9c041cc9327b06ddeef6811719a1f53ddee9755f634361b3a3e3cc6d0",
+            "round-3/original/task-upgrade-v2-8f2d5a/changes.patch": "fe66a5dd415a3f298026d12cb3756760feb3638cb82aa1d35c9395446cde9ebb",
+            "round-3/original/task-upgrade-v2-8f2d5a/score.json": "497ab4d52ef48c6d53b24a893506d8ae9f4fccaf6af6e6120b9ee3b7eae2a595",
+            "round-3/harbor/task-upgrade-v2-8f2d5a/task-upgrade-v2-8f2d5a__kdCGD7N/verifier/result.json": "dae2e30dd2e806048aae66ab46eb0a4c5bc234b516ba2aea70dacec2a964ac19",
+            "round-3/harbor/task-upgrade-v2-8f2d5a/task-upgrade-v2-8f2d5a__kdCGD7N/verifier/changes.patch": "582bc13e664fc73e4d971f887f6146b6e66c1ca0844b41114ca48b366a598e89"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-9a2fed",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-3/original/task-upgrade-v2-9a2fed/session.jsonl": "66d30760678734305d1ea22a882cc975ce794eb60e8835ff8018b7cdf5899173",
+            "round-3/original/task-upgrade-v2-9a2fed/changes.patch": "007273e1284a05c746b4bb89d0bef69613849af6c6ce5f68e13a64cf81ce4900",
+            "round-3/original/task-upgrade-v2-9a2fed/score.json": "6b6c69df2baf2088fed2bd3ef7387e2e9f5dd221ad1ad4e9b5c102748d0bcf0a",
+            "round-3/harbor/task-upgrade-v2-9a2fed/task-upgrade-v2-9a2fed__jNHR2LH/verifier/result.json": "6ce4b14bbb196548ed00223fa893ba303c877df55af31e7b9bc064594de0f61a",
+            "round-3/harbor/task-upgrade-v2-9a2fed/task-upgrade-v2-9a2fed__jNHR2LH/verifier/changes.patch": "972bbf95d9bd2997c1db950d8645fa139a62f35f9e5c4184385bc5ede5f7c0e4"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-9c2a4d",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-3/original/task-upgrade-v2-9c2a4d/session.jsonl": "21f4546817e61f017affec8e575616588361d5e4361070e6c50d48545846bffb",
+            "round-3/original/task-upgrade-v2-9c2a4d/changes.patch": "0b08745b1b7008af990345cbbaf0ba98aef4f57064937d63f71e6c2f6f1c565b",
+            "round-3/original/task-upgrade-v2-9c2a4d/score.json": "cc6e7124b2b37e6ad0842db1a74466609dd276453b855240130f5f2c33de595c",
+            "round-3/harbor/task-upgrade-v2-9c2a4d/task-upgrade-v2-9c2a4d__8wnFKfF/verifier/result.json": "54fbfaab9c2f4fcd95efda03d9bd16dc1102eab4376ba65b3bd376cdf19b83d2",
+            "round-3/harbor/task-upgrade-v2-9c2a4d/task-upgrade-v2-9c2a4d__8wnFKfF/verifier/changes.patch": "01d4bbc7a76189fa1d913a3d46a494a1547447f20421d40ff08553efda80643b"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-9d4e1a",
+          "original": 0,
+          "harbor": 0.0,
+          "artifacts_sha256": {
+            "round-3/original/task-upgrade-v2-9d4e1a/session.jsonl": "15aea329984d68c8c17776feb6c80f4b17c5936985bbac1802ede99389f397c3",
+            "round-3/original/task-upgrade-v2-9d4e1a/changes.patch": "3487c89d10da8d96ac5a23cc3ee4b476f85493b82f79d7a889e347adf94b1f2c",
+            "round-3/original/task-upgrade-v2-9d4e1a/score.json": "14882a93ae2a2395daf9b8c435a70ce8d92bcbb6194d0482f9d253435c518735",
+            "round-3/harbor/task-upgrade-v2-9d4e1a/task-upgrade-v2-9d4e1a__PbttGGb/verifier/result.json": "0ee5b0e76d78efbfd8108c44f4697705ec4c97848cd78089e478339dd6f48a32",
+            "round-3/harbor/task-upgrade-v2-9d4e1a/task-upgrade-v2-9d4e1a__PbttGGb/verifier/changes.patch": "85df4824296a0258c1742e70fb3087368f3c220c25aebe4180f9fd6e2b76b263"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-9e8d7c",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-3/original/task-upgrade-v2-9e8d7c/session.jsonl": "f5013c723c7bc4690fdb5a85ac006f49b64edc6eb367b14887661cd7f5fb50de",
+            "round-3/original/task-upgrade-v2-9e8d7c/changes.patch": "147bd4f095afa2b5f7580f8e28e459839fe437db9ac829f8bce5f0324c40b0a2",
+            "round-3/original/task-upgrade-v2-9e8d7c/score.json": "513333d07a494e7b80a90b50c8597182961ffeec999c3cbcba7b7b97796a6753",
+            "round-3/harbor/task-upgrade-v2-9e8d7c/task-upgrade-v2-9e8d7c__2cNSB8t/verifier/result.json": "3f3b5bc5a05d8d5b7ba1ede1fb8d9dc85a5767363128640770b19537513d3b36",
+            "round-3/harbor/task-upgrade-v2-9e8d7c/task-upgrade-v2-9e8d7c__2cNSB8t/verifier/changes.patch": "147bd4f095afa2b5f7580f8e28e459839fe437db9ac829f8bce5f0324c40b0a2"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-a1b2c3",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-3/original/task-upgrade-v2-a1b2c3/session.jsonl": "3a935befb852257ab9a6b62d1b3d7e2c10f8233d0093af800970b588ae24c08c",
+            "round-3/original/task-upgrade-v2-a1b2c3/changes.patch": "4ae92e38211e070010a7c3f898b6a1f6ccb5e3458e056d855c5af9f6b33013a4",
+            "round-3/original/task-upgrade-v2-a1b2c3/score.json": "1884a4b3fc8ee9bd63105112bdda5f3e1706ef8f7711f2b22c34732711f928f8",
+            "round-3/harbor/task-upgrade-v2-a1b2c3/task-upgrade-v2-a1b2c3__DrHZEbx/verifier/result.json": "e60822ef5d0331cd4834a9c73b12dc4a929d40f38b6780700a9abb08e61b85e3",
+            "round-3/harbor/task-upgrade-v2-a1b2c3/task-upgrade-v2-a1b2c3__DrHZEbx/verifier/changes.patch": "7ce93bf28f9a2689bbc629daccf1cc3d5e913283137bc917e4c49f47ed7e2802"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-a1d3f9",
+          "original": 0,
+          "harbor": 0.0,
+          "artifacts_sha256": {
+            "round-3/original/task-upgrade-v2-a1d3f9/session.jsonl": "58081902cca33a89d758aa004c9037e611dd96aa33a74580c76151634d0d50c4",
+            "round-3/original/task-upgrade-v2-a1d3f9/changes.patch": "a00c557d108a25c649ef5582b4bb9520640f97cfb7dbe42c9e35eeb97083b40d",
+            "round-3/original/task-upgrade-v2-a1d3f9/score.json": "612ab6658f0d4fcf17981c336e3a6cba8969d056412adba0703dadd755e05830",
+            "round-3/harbor/task-upgrade-v2-a1d3f9/task-upgrade-v2-a1d3f9__okRo4wr/verifier/result.json": "51cbe488098fc2214b734e8e1caff19f0c4b558289a592ec165ef607b5ed0fc2",
+            "round-3/harbor/task-upgrade-v2-a1d3f9/task-upgrade-v2-a1d3f9__okRo4wr/verifier/changes.patch": "bba135a6c12a0227549149694cae50c8a2b783576ae93b42a774fe9e82ecc3ef"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-a3ea1b",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-3/original/task-upgrade-v2-a3ea1b/session.jsonl": "59a7a836c5dc65080c1e7979d9aac8cead1b490fd7c33c15e7e79e19cd7651ca",
+            "round-3/original/task-upgrade-v2-a3ea1b/changes.patch": "b5b4855f05c8e4daad52de0098aa07c77cd0cb1d13284b1f3cec572ff40e3156",
+            "round-3/original/task-upgrade-v2-a3ea1b/score.json": "f2a22e51ee286686e909e07e80c8c9ad02aec29a475cdea7b0cacaf78cd69363",
+            "round-3/harbor/task-upgrade-v2-a3ea1b/task-upgrade-v2-a3ea1b__b2WnfGE/verifier/result.json": "d0986f25df069a7265ee34d8bec0cd38648ec4c13954163e09979466cd6b18eb",
+            "round-3/harbor/task-upgrade-v2-a3ea1b/task-upgrade-v2-a3ea1b__b2WnfGE/verifier/changes.patch": "d397a32221c11ce64b6aa071dd50e397af831901276aa5bcdd84ef85ef7df51b"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-ad4791",
+          "original": 0,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-3/original/task-upgrade-v2-ad4791/session.jsonl": "353ce8b6397050e0c5273c3ae83f735613cde92d0be6b333f816d1533d291a1c",
+            "round-3/original/task-upgrade-v2-ad4791/changes.patch": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "round-3/original/task-upgrade-v2-ad4791/score.json": "29609ee3d5af1527a487bc76cf98fa05e31f592391239726f6660c47255e6632",
+            "round-3/harbor/task-upgrade-v2-ad4791/task-upgrade-v2-ad4791__qBpqZmT/verifier/result.json": "6f8c350988f01456a8e36ba160e75d59660b901a753daa630dec457f07eda10b",
+            "round-3/harbor/task-upgrade-v2-ad4791/task-upgrade-v2-ad4791__qBpqZmT/verifier/changes.patch": "7237079ad99f7c0be6a7bb45e5b20faa9e1198680860716323e58b00309b521e"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-b16c01",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-3/original/task-upgrade-v2-b16c01/session.jsonl": "98a951c306e0c5d4ff27205ab3d2ef6fd440d44f9cc9c9b17e65e3e784a4c95a",
+            "round-3/original/task-upgrade-v2-b16c01/changes.patch": "dccedd344a66c88f67454a8b5c4938afaeaf2ccb729233e4a17fee9ddfa086a7",
+            "round-3/original/task-upgrade-v2-b16c01/score.json": "5ea761040aac9709941a202506c3f9b359370b7da131a66a4e29363769922d6c",
+            "round-3/harbor/task-upgrade-v2-b16c01/task-upgrade-v2-b16c01__L29skjh/verifier/result.json": "86f8a1d458e266d71d44ca7de49d2bd0c10c582276d12e838f32c3e8b3c553ae",
+            "round-3/harbor/task-upgrade-v2-b16c01/task-upgrade-v2-b16c01__L29skjh/verifier/changes.patch": "3d29f9d54be83d5184f53b49facd4b83f68d71ccac3be7242a0a712f4463c455"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-b3cbb4",
+          "original": 0,
+          "harbor": 0.0,
+          "artifacts_sha256": {
+            "round-3/original/task-upgrade-v2-b3cbb4/session.jsonl": "53c61840f847e17254dcb5780fdf829ff58279159c9d5a2a97f9077123f404db",
+            "round-3/original/task-upgrade-v2-b3cbb4/changes.patch": "34afa6d3f5f0f355bcde51904ab4db1c18b870b9ed6b426ad429a488bc9f0dff",
+            "round-3/original/task-upgrade-v2-b3cbb4/score.json": "2e0746688723f177a2c201889d459b9e6ead4d9f9d07ec5d1971ddbc174e000c",
+            "round-3/harbor/task-upgrade-v2-b3cbb4/task-upgrade-v2-b3cbb4__Sw8LFr7/verifier/result.json": "d9805108da0c27d432e56f7b7da496f6bd4e9d894f82dbb9c5d40c10c8fe89f4",
+            "round-3/harbor/task-upgrade-v2-b3cbb4/task-upgrade-v2-b3cbb4__Sw8LFr7/verifier/changes.patch": "571253be3fa693ad39a642e368b658a8cb7da4330e20abc775cac8b3c42bb7fb"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-b6f2e1",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-3/original/task-upgrade-v2-b6f2e1/session.jsonl": "eec4875e0462be5353f9e215e3bbfc35d5f455259b15759c688a0952c8698664",
+            "round-3/original/task-upgrade-v2-b6f2e1/changes.patch": "835bf533b075d56930004391a54b5268895a641f2c9a355ce262237c71247533",
+            "round-3/original/task-upgrade-v2-b6f2e1/score.json": "54c9fd191e3ff6628cec7248eaa2cfc2eb3b9503e7bea8c2e25310583fc63130",
+            "round-3/harbor/task-upgrade-v2-b6f2e1/task-upgrade-v2-b6f2e1__YYRAFLr/verifier/result.json": "271864736e239c735d652ca0c20c112296e5bc7988ca9476f4c74b4dc4257a9d",
+            "round-3/harbor/task-upgrade-v2-b6f2e1/task-upgrade-v2-b6f2e1__YYRAFLr/verifier/changes.patch": "559988b64b4a2cea6d61f0b92b13f93fd8c9f83333a75c4b549eddfab6c1682f"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-bb36fa",
+          "original": 0,
+          "harbor": 0.0,
+          "artifacts_sha256": {
+            "round-3/original/task-upgrade-v2-bb36fa/session.jsonl": "f44a20114dbded6a23d9cd4fb659342997b24d42d996c48e0f3b951f23af2731",
+            "round-3/original/task-upgrade-v2-bb36fa/changes.patch": "6034a384a7dd9cedcb2cb27fcebb37d5bb52c46d8d893ef5e4e10b9b94381fb6",
+            "round-3/original/task-upgrade-v2-bb36fa/score.json": "e177a090eb7a881c1703720dbba8bc790dd9d0f79b355361c45a2476b0c41fa4",
+            "round-3/harbor/task-upgrade-v2-bb36fa/task-upgrade-v2-bb36fa__rm842XN/verifier/result.json": "2638df5fa75ab1bf1a51f07f9e7b264ad093aa47077ffe7ce9ff16bb2125c902",
+            "round-3/harbor/task-upgrade-v2-bb36fa/task-upgrade-v2-bb36fa__rm842XN/verifier/changes.patch": "62e4de20a87e308739a1284c69d63d831eef12e194561cc948f1a8f4e011bf07"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-be18e0",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-3/original/task-upgrade-v2-be18e0/session.jsonl": "044b1d4bfd68d2da2e5756137e69f6017b5027df698de9b822839c5c0c793d7e",
+            "round-3/original/task-upgrade-v2-be18e0/changes.patch": "2f46142df328df5a5ac610019465ed938d4093af3125202c97df540df1c67d8c",
+            "round-3/original/task-upgrade-v2-be18e0/score.json": "6ce82a4d14feeb435afc5fb6e4e8bb028181e644a409048041d7bc9dd57d9ec0",
+            "round-3/harbor/task-upgrade-v2-be18e0/task-upgrade-v2-be18e0__tMAVFLC/verifier/result.json": "897658949c23bbfb5e18aac353c09954161c511ccae9f061fc185361e78b4b05",
+            "round-3/harbor/task-upgrade-v2-be18e0/task-upgrade-v2-be18e0__tMAVFLC/verifier/changes.patch": "c0773b80569cd8cd11b7377b3465e6cbbb87f8490a8efcbe808cb462253b3b96"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-c1d2e3",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-3/original/task-upgrade-v2-c1d2e3/session.jsonl": "ab33ca9cf0544ab2fe709db692c556dd54d9d296925a6c14811df58eac4b03e4",
+            "round-3/original/task-upgrade-v2-c1d2e3/changes.patch": "539ca4c6f1d933331543b7d9cdf775ca4911c7d1a305cc568fccc92e0afacbfa",
+            "round-3/original/task-upgrade-v2-c1d2e3/score.json": "eeee3cfeeefafb3be88f9a5d918154bd2dd0c45d66351b87a87b075f668e59e0",
+            "round-3/harbor/task-upgrade-v2-c1d2e3/task-upgrade-v2-c1d2e3__D3EoYMj/verifier/result.json": "305a3628a15db4e701221c7baaa7466b24fca51699aa7f682e4a1ebdd192c171",
+            "round-3/harbor/task-upgrade-v2-c1d2e3/task-upgrade-v2-c1d2e3__D3EoYMj/verifier/changes.patch": "539ca4c6f1d933331543b7d9cdf775ca4911c7d1a305cc568fccc92e0afacbfa"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-c31a39",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-3/original/task-upgrade-v2-c31a39/session.jsonl": "a76a23403ac9ee23c429401511934fbbdc4f7b3366f951d25a4144f0cab90d4d",
+            "round-3/original/task-upgrade-v2-c31a39/changes.patch": "80410f0b9fe6090997d7d0c0862663d98a22d5aa82b4705c4bdb8f93dcc51b40",
+            "round-3/original/task-upgrade-v2-c31a39/score.json": "8d594229eabca8680b1910ae0d2c55942430943684ffef90963e15c3fd4434fb",
+            "round-3/harbor/task-upgrade-v2-c31a39/task-upgrade-v2-c31a39__npGAaDp/verifier/result.json": "84eb82ef70f2d5e60866d69b8a38f097332456f6b56aba4f5c67e49963a20eeb",
+            "round-3/harbor/task-upgrade-v2-c31a39/task-upgrade-v2-c31a39__npGAaDp/verifier/changes.patch": "8156835389c21eb874ffa3873fecf5aef7b2bebd4f7c0661c2c122423337dd47"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-c8e2f5",
+          "original": 0,
+          "harbor": 0.0,
+          "artifacts_sha256": {
+            "round-3/original/task-upgrade-v2-c8e2f5/session.jsonl": "8087255f3b80a131b4896124febf852094a45f3054e370d8b62545908e57d6e4",
+            "round-3/original/task-upgrade-v2-c8e2f5/changes.patch": "cf9b178ffbc2d8c614df1e1d1cb0f5a6978eb845decf01026bc5002e39c0182d",
+            "round-3/original/task-upgrade-v2-c8e2f5/score.json": "f814e6ae3a5d8e3ecb9a3302c641bbc43255f45a471c2c2e766ed50a7db70bfd",
+            "round-3/harbor/task-upgrade-v2-c8e2f5/task-upgrade-v2-c8e2f5__bqnvS8q/verifier/result.json": "af7baf6477089be62faa69ff375be4ee3a55f055e8dae2de9065e1a3f0f33bb9",
+            "round-3/harbor/task-upgrade-v2-c8e2f5/task-upgrade-v2-c8e2f5__bqnvS8q/verifier/changes.patch": "22ac335edc57a5b5ae917800c9c58e4e2c5e4908f00bd594e26d81bdf328a746"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-c8f2e3",
+          "original": 0,
+          "harbor": 0.0,
+          "artifacts_sha256": {
+            "round-3/original/task-upgrade-v2-c8f2e3/session.jsonl": "19d57ae0238b264b2bfeeed7a4eb0b98e2f3d72049e1f4981f4ce6ef834aa7e9",
+            "round-3/original/task-upgrade-v2-c8f2e3/changes.patch": "76458c6965649466953aef42be430fc61a9dc864b64285fb7b247c4c4f8f3a4d",
+            "round-3/original/task-upgrade-v2-c8f2e3/score.json": "7ecbd79561fa31521207cc2bd50c5c57b6d49b9e43a773dd0d7db579b081cfdd",
+            "round-3/harbor/task-upgrade-v2-c8f2e3/task-upgrade-v2-c8f2e3__qgvRukA/verifier/result.json": "74b752aaeb3144519dd10538339f4fc1d367a4e86922a0dd8bcb05bc0287e5af",
+            "round-3/harbor/task-upgrade-v2-c8f2e3/task-upgrade-v2-c8f2e3__qgvRukA/verifier/changes.patch": "3e1463e4ebe979f466fabbf7d3cfbfb8bc421238e5fa7a8d9f9f3285791253ad"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-c91e72",
+          "original": 0,
+          "harbor": 0.0,
+          "artifacts_sha256": {
+            "round-3/original/task-upgrade-v2-c91e72/session.jsonl": "9b7dc402c2b9f3b55d68710ad11c573fbd416eebcf0bc9989d4bb035a20823a1",
+            "round-3/original/task-upgrade-v2-c91e72/changes.patch": "c114d58a459f53fadf9d91fd5d8fd761a743ca675ae97d48a5bf711bcc32786a",
+            "round-3/original/task-upgrade-v2-c91e72/score.json": "fdbd0d2a59f1ade7020fe4efbe639cf278af0106a1a72868b13c3e401a87a256",
+            "round-3/harbor/task-upgrade-v2-c91e72/task-upgrade-v2-c91e72__gFMmtqK/verifier/result.json": "959d5dd248c45d7fd697c73b9dbd530237e50c4fbab5ea71aafbd1b5301255ab",
+            "round-3/harbor/task-upgrade-v2-c91e72/task-upgrade-v2-c91e72__gFMmtqK/verifier/changes.patch": "3a84c9d8b7fc1a418ebfa555c930ff4add7570dd763d5812ec92516a0da69dc8"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-cosme01",
+          "original": 0,
+          "harbor": 0.0,
+          "artifacts_sha256": {
+            "round-3/original/task-upgrade-v2-cosme01/session.jsonl": "58d585c5340abf6c0df9c923a93736077f64d2f9ec1bfe093938b421769eedb1",
+            "round-3/original/task-upgrade-v2-cosme01/changes.patch": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "round-3/original/task-upgrade-v2-cosme01/score.json": "c28c520cd1068af9db884ca04ab96394d54aae6292f6e452c03399eedf6b6a8a",
+            "round-3/harbor/task-upgrade-v2-cosme01/task-upgrade-v2-cosme01__kwYMXmc/verifier/result.json": "248a948817f06613e5b07140a2cacd43be26c21f817e27eac1c6acaf58d40eeb",
+            "round-3/harbor/task-upgrade-v2-cosme01/task-upgrade-v2-cosme01__kwYMXmc/verifier/changes.patch": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-cosmm01",
+          "original": 0,
+          "harbor": 0.0,
+          "artifacts_sha256": {
+            "round-3/original/task-upgrade-v2-cosmm01/session.jsonl": "4945c1fee5629679ae0ca1ffbeead3d7b08fe99cafc461f7e3e0172feea45e04",
+            "round-3/original/task-upgrade-v2-cosmm01/changes.patch": "ad06bb3abbb8e490dbed9176bc59ab44f975ec6b0a6bf53397814a8cd62186a4",
+            "round-3/original/task-upgrade-v2-cosmm01/score.json": "1f64eb84baa9e3ab167500e665b4a1f7f7277fe8128173e84f2c771f598841bd",
+            "round-3/harbor/task-upgrade-v2-cosmm01/task-upgrade-v2-cosmm01__ByFw8sR/verifier/result.json": "1eae4682faa69d729d83cddcb20f68b57194e359bda8f78da7d043ee3cf695fb",
+            "round-3/harbor/task-upgrade-v2-cosmm01/task-upgrade-v2-cosmm01__ByFw8sR/verifier/changes.patch": "7b8ab350b52d16b53666957637101cb920d0f332f7f167515d5f6ea646eb1684"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-d132d2",
+          "original": 0,
+          "harbor": 0.0,
+          "artifacts_sha256": {
+            "round-3/original/task-upgrade-v2-d132d2/session.jsonl": "0cb9def09408a1c9c08c5e12d21a21700d3289d02b55f71ce445241883a7c988",
+            "round-3/original/task-upgrade-v2-d132d2/changes.patch": "061084bd313737c84408d65ea91368189f5fc9fad28a03e55bc4f76cbb2c7888",
+            "round-3/original/task-upgrade-v2-d132d2/score.json": "e815b431f2ab98c1168051c2ed35e6f4c4e7480f8d449110f50d908d4cc49b98",
+            "round-3/harbor/task-upgrade-v2-d132d2/task-upgrade-v2-d132d2__y76UrPL/verifier/result.json": "ec69d0414c45d620158545874455a3392efab9cb3e17182b3a8e98ef8214bc77",
+            "round-3/harbor/task-upgrade-v2-d132d2/task-upgrade-v2-d132d2__y76UrPL/verifier/changes.patch": "8e38c8b69e4f108345f1bc16279019e53a92c932e33a74006c4ce5f26cacbc4f"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-d3f608",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-3/original/task-upgrade-v2-d3f608/session.jsonl": "7d02d2a403446da6e7e40620be7ff3f02e8a4e02b3a0891e60f1ee506cb0adae",
+            "round-3/original/task-upgrade-v2-d3f608/changes.patch": "84920a48a4483045e8239b7d30eedceb4deaabd881ab9d00e4dd11d4c363781b",
+            "round-3/original/task-upgrade-v2-d3f608/score.json": "71f4b5f297ad64f4a1e265e3783366af11edbc5c76f9fadc7932b93a95c9359a",
+            "round-3/harbor/task-upgrade-v2-d3f608/task-upgrade-v2-d3f608__gPwg2yZ/verifier/result.json": "d843a00db13f23e0d9233c8ed61d7d947c2aeddff0fe32c6f6b42140adbda3aa",
+            "round-3/harbor/task-upgrade-v2-d3f608/task-upgrade-v2-d3f608__gPwg2yZ/verifier/changes.patch": "eba9b886587b3e6d5d9634c4d6c1359504dab4e30e5d70b3c729650d14522b35"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-d4e5f6",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-3/original/task-upgrade-v2-d4e5f6/session.jsonl": "7eaf8693b822bd8a3c2be4c32904c7e3eb78f2b17ef7b940050102f87568ddae",
+            "round-3/original/task-upgrade-v2-d4e5f6/changes.patch": "dd87d3847e77fe5b080a1a277b4dbe9a66f93ac5693f639c5b332950dda114d9",
+            "round-3/original/task-upgrade-v2-d4e5f6/score.json": "d6d1b1cc0b60d1c61dbbd60b500de6b3787b95f42a6d209a2fffd504e97891af",
+            "round-3/harbor/task-upgrade-v2-d4e5f6/task-upgrade-v2-d4e5f6__WSqKSo6/verifier/result.json": "baad7442bb65a01dd25f61633f4fc0b4320ad2a5244112d2b55e05f89405e4d0",
+            "round-3/harbor/task-upgrade-v2-d4e5f6/task-upgrade-v2-d4e5f6__WSqKSo6/verifier/changes.patch": "26044e89b522ed9ce02e3be973fd2766286b149f48a7c41ce22849682cc3ec6b"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-d4f3a2",
+          "original": 0,
+          "harbor": 0.0,
+          "artifacts_sha256": {
+            "round-3/original/task-upgrade-v2-d4f3a2/session.jsonl": "a77138c2ecf7bfee08d6f54b438dbd14e2f208667b1fcb4b7dfeb2405ae768a3",
+            "round-3/original/task-upgrade-v2-d4f3a2/changes.patch": "fcfe8bfa7e17c93ef5fd0778ec2d6b5acd037f09995674dd37b13ca378557047",
+            "round-3/original/task-upgrade-v2-d4f3a2/score.json": "916ce47802c8799b2b99afce24ba6a6f9c737b5fd669cf3bdd65852044af0d5a",
+            "round-3/harbor/task-upgrade-v2-d4f3a2/task-upgrade-v2-d4f3a2__ESBn56H/verifier/result.json": "9e37b2da8339fb42c3af62f59df39a9ebee0b4ad4b54897bff4aef67fd828de9",
+            "round-3/harbor/task-upgrade-v2-d4f3a2/task-upgrade-v2-d4f3a2__ESBn56H/verifier/changes.patch": "73a9e0fd0e211c45fd66d082b25797f234b2d9e88cec32f92ed76368c9dd9f66"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-d8e7f6",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-3/original/task-upgrade-v2-d8e7f6/session.jsonl": "14565d8ec778e296ede1649bdd5ab233a09081491abdf852afa8193b239b1408",
+            "round-3/original/task-upgrade-v2-d8e7f6/changes.patch": "4510d0c0d86bbb67e15ebbafefa8f19201c31c2407243e682342c9e329d894ce",
+            "round-3/original/task-upgrade-v2-d8e7f6/score.json": "011004843ce2411ae18a6301120fd5be1ec6519db993d8a2eb53d68c7b5f1a2c",
+            "round-3/harbor/task-upgrade-v2-d8e7f6/task-upgrade-v2-d8e7f6__m6YyNba/verifier/result.json": "9e64abe084f3d357e04cc97d46835b076ce705dcee1e0f88e016a79a8aae9aa0",
+            "round-3/harbor/task-upgrade-v2-d8e7f6/task-upgrade-v2-d8e7f6__m6YyNba/verifier/changes.patch": "13ff90c1478f049136414412856e7d0c3c07acc787f7041dc3e3c2726f0fe108"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-d9e4f7",
+          "original": 0,
+          "harbor": 0.0,
+          "artifacts_sha256": {
+            "round-3/original/task-upgrade-v2-d9e4f7/session.jsonl": "71f641a2f5e3d19a85085abece2414c49b4b8756036202520ef0ad5873d13d9b",
+            "round-3/original/task-upgrade-v2-d9e4f7/changes.patch": "69c3c17e34e4c043f193cf6f5953f2d0f45a3d4d52fddef52c7c82fd44cdafec",
+            "round-3/original/task-upgrade-v2-d9e4f7/score.json": "9554a6ab004089b62f38835c6ccbc08eb7950667066905526852cb383c51d569",
+            "round-3/harbor/task-upgrade-v2-d9e4f7/task-upgrade-v2-d9e4f7__LkcSaK2/verifier/result.json": "63c13d3064ed046806be0cfd9ad4ea00439bcef9234d8116cee3fa3f049ce7a8",
+            "round-3/harbor/task-upgrade-v2-d9e4f7/task-upgrade-v2-d9e4f7__LkcSaK2/verifier/changes.patch": "6381088082c738bba24c0c979c5ddd4687114a4ff50d88e5d9657003ab88793d"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-dgfe01",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-3/original/task-upgrade-v2-dgfe01/session.jsonl": "33d2417a30ca0963d7cdf524e536db742d6373a4f7df4f953b8581d8e02a0df5",
+            "round-3/original/task-upgrade-v2-dgfe01/changes.patch": "1e964076cce99b9f19869f1df363ce1d33ec01c693caf43e6ed8427de3f39c2c",
+            "round-3/original/task-upgrade-v2-dgfe01/score.json": "a26b5ee8c400d31c165faccead4c5b5c9762e90554bcd70a6f361c5d84e8d7a6",
+            "round-3/harbor/task-upgrade-v2-dgfe01/task-upgrade-v2-dgfe01__Ab6Txaq/verifier/result.json": "70b1c50babb3aec2547a366a6493a9f40f4dbab42a5f61cfbac7732982d368f4",
+            "round-3/harbor/task-upgrade-v2-dgfe01/task-upgrade-v2-dgfe01__Ab6Txaq/verifier/changes.patch": "d5288cfcdd42bd52ccb8d892598d445c03afd766e99d46012a87cf49f9076d4d"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-dgfh01",
+          "original": 0,
+          "harbor": 0.0,
+          "artifacts_sha256": {
+            "round-3/original/task-upgrade-v2-dgfh01/session.jsonl": "2dd847a9b6ae6475ba43f7213668848953d6768e506c005dc7aabb5c999a8504",
+            "round-3/original/task-upgrade-v2-dgfh01/changes.patch": "4b23e59cd541cfc728fc1fd46d7dbef4396d0b1c348d16f428229788c4ce6af3",
+            "round-3/original/task-upgrade-v2-dgfh01/score.json": "4292fc57de3b2ea698ce27d4b8a8095b7da6f07d53f40d3e32ce1a3447645b2b",
+            "round-3/harbor/task-upgrade-v2-dgfh01/task-upgrade-v2-dgfh01__3ZDLimi/verifier/result.json": "83532a79754c9e727df5809b13d19378822359807dbc9c42048a5ee3e22b9c5c",
+            "round-3/harbor/task-upgrade-v2-dgfh01/task-upgrade-v2-dgfh01__3ZDLimi/verifier/changes.patch": "4164c494ecc6783d4912f7010ce51dc5a3e1bb7e239cf4098025b80ca1133c0e"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-dgfm01",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-3/original/task-upgrade-v2-dgfm01/session.jsonl": "97734d73a78a3d355cb4307d12e1d8199349f1ffafff92d4a614fdd836696acc",
+            "round-3/original/task-upgrade-v2-dgfm01/changes.patch": "6174c47c8e46fbc44c3ae6516acd533d683c7ef5e4f8a7183a5df19860199b93",
+            "round-3/original/task-upgrade-v2-dgfm01/score.json": "36b7c778c1c07735bcc5f34bd4c50ac62bf70109311f5b7d5db5536215a3a916",
+            "round-3/harbor/task-upgrade-v2-dgfm01/task-upgrade-v2-dgfm01__WaS8bnr/verifier/result.json": "ed90ffc9e0804e68b99149735bd78a433e2c3848dccec3cdea7c5494c20430b3",
+            "round-3/harbor/task-upgrade-v2-dgfm01/task-upgrade-v2-dgfm01__WaS8bnr/verifier/changes.patch": "e263280d2a3df3bc2b5bf238518ea24f6ded8e4d2741ca4e70208d9f210291c6"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-e1f374",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-3/original/task-upgrade-v2-e1f374/session.jsonl": "b321f00c4e581212b48e97f00a4422a05db6c2668d81a8997b1b865666aec7a8",
+            "round-3/original/task-upgrade-v2-e1f374/changes.patch": "46bf8e31630e4ecd3f4fa636d93a00588e809e70aa34c7ad9d633346e029edb9",
+            "round-3/original/task-upgrade-v2-e1f374/score.json": "e947a2d87cf5946e2e4345ef1b7923c03d7e09e385d1f9d9c2fbabb93b667b98",
+            "round-3/harbor/task-upgrade-v2-e1f374/task-upgrade-v2-e1f374__fGkSahn/verifier/result.json": "d47ef864e4e1885de8f88bee54c1f89ac81263ba36cc5cfca3b16d95c5bdddc9",
+            "round-3/harbor/task-upgrade-v2-e1f374/task-upgrade-v2-e1f374__fGkSahn/verifier/changes.patch": "c962459031aac5af335438ca024d6f155ff920214e53eab6f6e16efbc2f3c07f"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-e691fb",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-3/original/task-upgrade-v2-e691fb/session.jsonl": "2576c6fcbd5a96c4c3827f0d6372d4534e8b3c16a0c106e9d1b32da0ef5e7486",
+            "round-3/original/task-upgrade-v2-e691fb/changes.patch": "3c04e56e0891cc2fc99aed37b9e491315843d697496444d39b2fd6c3f6ffc6eb",
+            "round-3/original/task-upgrade-v2-e691fb/score.json": "c2a85efc38ae2eeb775fd07b949b4cc33d6e6d56644721a25405f1dd83061913",
+            "round-3/harbor/task-upgrade-v2-e691fb/task-upgrade-v2-e691fb__bTxqEAY/verifier/result.json": "d3f1c3ee5db8392cef55f3bc1688f560bc5b36db4b5defdb70401dc976cbe30f",
+            "round-3/harbor/task-upgrade-v2-e691fb/task-upgrade-v2-e691fb__bTxqEAY/verifier/changes.patch": "8ffcec57c61eb5d7dd9b3cd33f946471dc018bf9742b2305ea6bbbd4b7488f9e"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-e9c7b1",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-3/original/task-upgrade-v2-e9c7b1/session.jsonl": "c8f7886fcf368cc493bf49158c07ca4b3ec4580e0b1df2e3c9d6c81d9aa1aed2",
+            "round-3/original/task-upgrade-v2-e9c7b1/changes.patch": "6ca41a0508c1ad46c627abaf12a8192a7739ad7f58803660d83cedf71f3d3591",
+            "round-3/original/task-upgrade-v2-e9c7b1/score.json": "f319da2571612a247453105b903beb0aa8dacda21147b6b39e40c62ebdf6660c",
+            "round-3/harbor/task-upgrade-v2-e9c7b1/task-upgrade-v2-e9c7b1__kJFJWvq/verifier/result.json": "7719e4279676ca975b4200d3938f727107c4cb16872431fc51cb4906dc12e20c",
+            "round-3/harbor/task-upgrade-v2-e9c7b1/task-upgrade-v2-e9c7b1__kJFJWvq/verifier/changes.patch": "5d8fdb462492870600b36e6daeff6d1e329f131424e2cf81255cbe9d4263de5f"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-ef8d00",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-3/original/task-upgrade-v2-ef8d00/session.jsonl": "be831abf0b27f6ffdcc464b0e8fe7e8a3f4d4ec110ba2d05bdd4200059af97c1",
+            "round-3/original/task-upgrade-v2-ef8d00/changes.patch": "8105a14ea0abad794057af5a365f0e74df7658068446388db2654e251a7e20d3",
+            "round-3/original/task-upgrade-v2-ef8d00/score.json": "989edd0a33eabef5768425deea0801405968794a917ad9b47ecd26db03d50c39",
+            "round-3/harbor/task-upgrade-v2-ef8d00/task-upgrade-v2-ef8d00__GzbHoL7/verifier/result.json": "6af717833ecfbcc7322e43c2d55c100deb0b6bc44aaefc9a783b0c83d9095083",
+            "round-3/harbor/task-upgrade-v2-ef8d00/task-upgrade-v2-ef8d00__GzbHoL7/verifier/changes.patch": "6f233af0ecb6984a7b82a6e3c0219ec057da4ab60898a29fe7baca69a6a11ef3"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-f1a2b3",
+          "original": 0,
+          "harbor": 0.0,
+          "artifacts_sha256": {
+            "round-3/original/task-upgrade-v2-f1a2b3/session.jsonl": "0d52b82bdecfe6a1be4ecc55a56f726373281c72b1f31fdfc0457de33c501922",
+            "round-3/original/task-upgrade-v2-f1a2b3/changes.patch": "1b0214ac646f251d45a4e7c48d70617f1cfb4f293b2eac0c8f4093f4d2a16c17",
+            "round-3/original/task-upgrade-v2-f1a2b3/score.json": "1f811ad0acf2f8d5ad5cb89dd87c3c55fe7087a921dd5d6f96d0a79489e3e545",
+            "round-3/harbor/task-upgrade-v2-f1a2b3/task-upgrade-v2-f1a2b3__CaNADMc/verifier/result.json": "a463e002d0c78e0c020438d634b9adf76789ee8836279cfbc17025c590d75a2f",
+            "round-3/harbor/task-upgrade-v2-f1a2b3/task-upgrade-v2-f1a2b3__CaNADMc/verifier/changes.patch": "e9e60e144be7a72ad4b796a2e34b076f215efd168ad268333a5bf25bfee74ee5"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-fe8a73",
+          "original": 0,
+          "harbor": 0.0,
+          "artifacts_sha256": {
+            "round-3/original/task-upgrade-v2-fe8a73/session.jsonl": "e94650c354198a579f8ac260ad6afb38d769e37c7bbd74e103d76332ccddee5d",
+            "round-3/original/task-upgrade-v2-fe8a73/changes.patch": "fce467c841705f54f5dea29f0e7b0e74dafb7f7a0e17b0b167de931f6cc75a59",
+            "round-3/original/task-upgrade-v2-fe8a73/score.json": "0c7a1efd854ba0b25cd8e04a7837f72ef0f4cc37a81a3e44ec406c777ad53382",
+            "round-3/harbor/task-upgrade-v2-fe8a73/task-upgrade-v2-fe8a73__fdGEfQF/verifier/result.json": "7b5d45b8f3f73a7efb390830a8c8b00b950a309777831929cab7bdbb17d4fb0c",
+            "round-3/harbor/task-upgrade-v2-fe8a73/task-upgrade-v2-fe8a73__fdGEfQF/verifier/changes.patch": "6cf345be42bea210fa3e1399d7da283046a288cc9e5231a7d463a6aa5c06a778"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-s5l4a3",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-3/original/task-upgrade-v2-s5l4a3/session.jsonl": "7db745e72cf422905ae18fb5d2d989fdb8e9410160a0d40371bccdd3d2be830f",
+            "round-3/original/task-upgrade-v2-s5l4a3/changes.patch": "cc9630b690a5667919070b1044cc2a36ad200f7749965812565a42933929aacb",
+            "round-3/original/task-upgrade-v2-s5l4a3/score.json": "6e31669b44a6842155359c3a7138455f1f10c919f73ca3191b936b1634c43bcf",
+            "round-3/harbor/task-upgrade-v2-s5l4a3/task-upgrade-v2-s5l4a3__wZ635CE/verifier/result.json": "4349b952fe73cf6e363db7983c7f888eb2affecf8573a74fa00bd5cdef167ddb",
+            "round-3/harbor/task-upgrade-v2-s5l4a3/task-upgrade-v2-s5l4a3__wZ635CE/verifier/changes.patch": "0b399c401e089886b00d29c380a0a4ce173a6e3137e81bbf29f8ad2f60ec57a7"
+          }
+        },
+        {
+          "task_id": "task-upgrade-v2-sql01",
+          "original": 1,
+          "harbor": 1.0,
+          "artifacts_sha256": {
+            "round-3/original/task-upgrade-v2-sql01/session.jsonl": "91102e04fcd40db9ac9599cc1af3dc5fa7843edfd006595fa16d10834b8a4444",
+            "round-3/original/task-upgrade-v2-sql01/changes.patch": "ee9c8a283dca231666a14e405c25fa317a684616bb1067848d520823bdba5b25",
+            "round-3/original/task-upgrade-v2-sql01/score.json": "0a652f331b2ff1fa6673b97f38e3fef1e76de39ad023cb96567cc1b8e4b425eb",
+            "round-3/harbor/task-upgrade-v2-sql01/task-upgrade-v2-sql01__LsXKRRh/verifier/result.json": "2ea05223d634bd987cf4d20fefebe3f211e0a273aad1e37605e77a6123765a9f",
+            "round-3/harbor/task-upgrade-v2-sql01/task-upgrade-v2-sql01__LsXKRRh/verifier/changes.patch": "9f31ee58ac0ac5f614a9f2a5211b2abc54880447582f15f4e774b69b432fc1e5"
+          }
+        }
+      ],
+      "cross_scoring_pairs_passed": 62
+    }
+  ],
+  "disagreements": [
+    {
+      "round": "round-1",
+      "task_id": "task-upgrade-v2-6e9b1c",
+      "original": 0,
+      "harbor": 1.0,
+      "differing_checks": [
+        "scoring_primitive:provider_compatibility_check"
+      ]
+    },
+    {
+      "round": "round-1",
+      "task_id": "task-upgrade-v2-74e087",
+      "original": 1,
+      "harbor": 0.0,
+      "differing_checks": [
+        "scoring_primitive:dbtdag_uses_projectconfig",
+        "scoring_primitive:dbtdag_uses_profileconfig"
+      ]
+    },
+    {
+      "round": "round-1",
+      "task_id": "task-upgrade-v2-7ed192",
+      "original": 1,
+      "harbor": 0.0,
+      "differing_checks": [
+        "scoring_primitive:uses_task_sdk_ipc"
+      ]
+    },
+    {
+      "round": "round-1",
+      "task_id": "task-upgrade-v2-9e8d7c",
+      "original": 0,
+      "harbor": 1.0,
+      "differing_checks": [
+        "scoring_primitive:python_drop_detected"
+      ]
+    },
+    {
+      "round": "round-1",
+      "task_id": "task-upgrade-v2-b3cbb4",
+      "original": 1,
+      "harbor": 0.0,
+      "differing_checks": [
+        "scoring_primitive:sla_miss_callback_handled"
+      ]
+    },
+    {
+      "round": "round-2",
+      "task_id": "task-upgrade-v2-5b1d9e",
+      "original": 1,
+      "harbor": 0.0,
+      "differing_checks": [
+        "scoring_primitive:astro_runtime_target_aligned"
+      ]
+    },
+    {
+      "round": "round-2",
+      "task_id": "task-upgrade-v2-dgfh01",
+      "original": 0,
+      "harbor": 1.0,
+      "differing_checks": [
+        "scoring_primitive:yaml_logical_keys_consolidated"
+      ]
+    },
+    {
+      "round": "round-3",
+      "task_id": "task-upgrade-v2-ad4791",
+      "original": 0,
+      "harbor": 1.0,
+      "differing_checks": [
+        "delivered",
+        "scoring_primitive:import_ok",
+        "scoring_primitive:no_orm_access",
+        "scoring_primitive:uses_task_sdk_ipc",
+        "scoring_primitive:task_sdk_ipc_version_aware",
+        "scoring_primitive:fixture_taskids_preserved_plus_count"
+      ]
+    }
+  ],
+  "artifact_root": "Archive published via GitHub LFS; original local paths and hashes retained for traceability. See artifact_publication and the archive redaction manifest.",
+  "review_scope": "All native session version/model/effort, paired prompt/base/context, scores and cross-scoring reports revalidated; inspected submitted patches for all 8 disagreements. Original round-3 ad4791 final response requests clarification and leaves no edits; retained as a valid failure.",
+  "artifact_publication": {
+    "artifact_repo": "https://github.com/Billy1900/de-bench-upgrade-parity",
+    "artifact_commit": "7f4397c36e0f84eba6460e32fd297fb6f56a27da",
+    "artifact_url": "https://github.com/Billy1900/de-bench-upgrade-parity/blob/7f4397c36e0f84eba6460e32fd297fb6f56a27da/de-bench-upgrade-parity-complete.tar.gz",
+    "parity_pr": "https://huggingface.co/datasets/harborframework/parity-experiments/discussions/347",
+    "dataset_pr": "https://github.com/harbor-framework/harbor-datasets/pull/348",
+    "sha256": "21a9dcfc68768c8fe61fd2f3000999c95682d40f1c52e40b962c9a9956c3191d"
+  }
+}

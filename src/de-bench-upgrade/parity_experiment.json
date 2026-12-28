@@ -1,0 +1,40 @@
+[
+  {
+    "adapter_name": "de-bench-upgrade",
+    "agent": "codex@0.163.0",
+    "model": "gpt-6-astra",
+    "date": "2026-12-05",
+    "adapted_benchmark_size": 62,
+    "parity_benchmark_size": 62,
+    "number_of_runs": 3,
+    "notes": "Local Docker on both sides; medium reasoning; ChatGPT subscription; estimated Standard API token cost $312.64 for 372 formal runs (see validation/token-cost-estimate.json). Harbor 88861296dea0a2271f063ccf2fb219b94c2fe284; upstream 5dcfc2b81b13dcf58cff49e192e97f1ae05f8dbc. Full corpus, 3 rounds; sanity excluded. Model alias, not immutable backend revision. See parity-plan.md for symmetric instruction pin and archived paired retry. Original-runner adaptation lives in this adapter fork, not a separate upstream fork. Dataset registration PR #348 submitted. Sanitized artifacts published via GitHub LFS: https://github.com/Billy1900/de-bench-upgrade-parity/blob/7f4397c36e0f84eba6460e32fd297fb6f56a27da/de-bench-upgrade-parity-complete.tar.gz. SHA-256 21a9dcfc68768c8fe61fd2f3000999c95682d40f1c52e40b962c9a9956c3191d. Official HF discussion #347 links this archive because the target repository exceeds its file-count limit; accepting alternate storage, registry publication and reviewer acceptance remain pending. Rates use [0,1] units.",
+    "original_parity_repo": "https://github.com/Billy1900/adapters-index/tree/codex/de-bench-upgrade/src/de-bench-upgrade/scripts",
+    "adapter_pr": [
+      "https://github.com/harbor-index/adapters/pull/82"
+    ],
+    "dataset_pr": [
+      "https://github.com/harbor-framework/harbor-datasets/pull/348"
+    ],
+    "parity_pr": [
+      "https://huggingface.co/datasets/harborframework/parity-experiments/discussions/347"
+    ],
+    "metrics": [
+      {
+        "benchmark_name": "de-bench upgrade-v2",
+        "metric": "pass@1",
+        "original": "0.66129032 \u00b1 0.00931210",
+        "harbor": "0.66129032 \u00b1 0.00000000",
+        "original_runs": [
+          0.6774193548387096,
+          0.6612903225806451,
+          0.6451612903225806
+        ],
+        "harbor_runs": [
+          0.6612903225806451,
+          0.6612903225806451,
+          0.6612903225806451
+        ]
+      }
+    ]
+  }
+]
