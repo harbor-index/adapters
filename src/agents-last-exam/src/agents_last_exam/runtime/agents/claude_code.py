@@ -10,6 +10,7 @@ import json
 from .image import AGENT_LOGS, CUA_MCP, CUA_URL, NODE, WORK, cli_argument
 
 NAME = "claude-code"
+PROVIDER = "anthropic"
 DEFAULT_BASE_URL = "https://api.anthropic.com"
 PARAMS: dict = {}  # this harness has no settings of its own
 HOME = r"C:\harbor\claude-home"
@@ -65,10 +66,9 @@ def command(model: dict, params: dict) -> tuple[str, dict[str, str]]:
         "CLAUDE_CONFIG_DIR": HOME,
         "ANTHROPIC_AUTH_TOKEN": model["api_key"],
         "ANTHROPIC_API_KEY": "",
+        "ANTHROPIC_BASE_URL": model["base_url"] or DEFAULT_BASE_URL,
         "DISABLE_AUTOUPDATER": "1",
     }
-    if model["base_url"]:
-        env["ANTHROPIC_BASE_URL"] = model["base_url"]
     return " ".join(argv), env
 
 

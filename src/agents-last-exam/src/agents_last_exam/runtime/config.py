@@ -12,6 +12,18 @@ import re
 import sys
 from pathlib import Path
 from typing import Any
+from urllib.parse import SplitResult, urlsplit
+
+
+def model_endpoint(url: str) -> SplitResult:
+    endpoint = urlsplit(url)
+    if (
+        endpoint.scheme != "https"
+        or not endpoint.hostname
+        or endpoint.username is not None
+    ):
+        raise ValueError("Model endpoints require HTTPS without embedded credentials")
+    return endpoint
 
 
 def load_class(reference: str) -> type:
@@ -21,6 +33,8 @@ def load_class(reference: str) -> type:
     File plugins get their own module namespace, keyed by the resolved path.
     Relative imports (from .helpers import ...) work without changing sys.path.
     """
+    if not isinstance(reference, str) or ":" not in reference:
+        raise ValueError("Expected module:Class or file.py:Class")
     source, _, name = reference.rpartition(":")
     if not source.endswith(".py"):
         return getattr(importlib.import_module(source), name)

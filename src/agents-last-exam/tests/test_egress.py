@@ -39,7 +39,6 @@ class EgressTests(unittest.IsolatedAsyncioTestCase):
             exec=AsyncMock(return_value=SimpleNamespace(return_code=0)),
         )
         session = SimpleNamespace(
-            upstream_host="api.openai.com",
             environment=vm,
             env={},
             logger=Mock(),

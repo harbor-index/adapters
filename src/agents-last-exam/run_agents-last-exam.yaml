@@ -23,9 +23,9 @@ agents:
   - name: oracle  # public PCB builder; use nop for the negative control
   # To use the actual Windows CLI, replace the line above with:
   # - import_path: agents_last_exam.runtime.agents:WindowsAgent
+  #   model_name: "<MODEL>"
+  #   model_api_key_name: ALE_AGENT_API_KEY  # host variable name, never its value
+  #   base_url: "https://api.openai.com/v1"
   #   kwargs:
   #     harness: codex
-  #     model:
-  #       name: "<MODEL>"
-  #       base_url: "<RESPONSES_BASE_URL>"
-  #       api_key: "${ALE_AGENT_API_KEY}"
+  #     # plugins: [{plugin: egress}]  # optional proxy logging, not isolation

@@ -10,10 +10,10 @@ from __future__ import annotations
 import json
 from dataclasses import asdict
 from pathlib import Path
-from urllib.parse import urlsplit
 
 import yaml
 
+from ..config import model_endpoint
 from ..guest import script
 from ..guest.egress_proxy import Policy, domain
 from .base import AgentSession, Plugin
@@ -45,20 +45,10 @@ class EgressPlugin(Plugin):
 
     async def on_agent_start(self, session: AgentSession) -> None:
         # Setup hooks may have replaced the original endpoint with a gateway.
-        host = session.upstream_host
-        if base_url := session.model.get("base_url"):
-            endpoint = urlsplit(base_url)
-            if (
-                endpoint.scheme != "https"
-                or endpoint.port not in (None, 443)
-                or endpoint.username is not None
-                or not endpoint.hostname
-            ):
-                raise ValueError(
-                    "egress requires an HTTPS endpoint on port 443 without userinfo"
-                )
-            host = endpoint.hostname
-        if not self._policy.allows(domain(host)):
+        endpoint = model_endpoint(session.model["base_url"])
+        if endpoint.port not in (None, 443):
+            raise ValueError("egress requires an HTTPS endpoint on port 443")
+        if not self._policy.allows(domain(endpoint.hostname)):
             raise ValueError(
                 "egress policy blocks the model endpoint; set plugin_params.policy"
             )

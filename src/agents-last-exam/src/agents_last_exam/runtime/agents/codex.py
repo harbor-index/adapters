@@ -14,6 +14,7 @@ from pathlib import Path
 from .image import AGENT_LOGS, CUA_MCP, CUA_URL, NODE, cli_argument
 
 NAME = "codex"
+PROVIDER = "openai"
 DEFAULT_BASE_URL = "https://api.openai.com/v1"
 # codex compacts its history before this many tokens; keep it at or below the model's real window.
 # provider_options: extra keys for the model provider entry in codex's config.toml.

@@ -2,13 +2,19 @@
 
 import json
 from hashlib import file_digest
+from pathlib import Path
 
-from agents_last_exam.runtime.plugins import Plugin, TrialEnd
 
+class BoardReceipt:
+    async def on_job_start(self, job) -> None:
+        job.on_trial_ended(self.on_trial_end)
 
-class BoardReceipt(Plugin):
-    async def on_trial_end(self, trial: TrialEnd) -> None:
-        output = trial.trial_dir / "artifacts" / "output"
+    async def on_job_end(self, job_result) -> None:
+        pass
+
+    async def on_trial_end(self, trial) -> None:
+        trial_dir = Path(trial.config.trials_dir) / trial.trial_name
+        output = trial_dir / "artifacts" / "output"
         board = output / "mini_encabulator.kicad_pcb"
         receipt = {"task": trial.task_name, "trial": trial.trial_name, "sha256": None}
         if board.is_file() and not any(
@@ -16,6 +22,6 @@ class BoardReceipt(Plugin):
         ):
             with board.open("rb") as stream:
                 receipt["sha256"] = file_digest(stream, "sha256").hexdigest()
-        (trial.trial_dir / "board-receipt.json").write_text(
+        (trial_dir / "board-receipt.json").write_text(
             json.dumps(receipt, indent=2) + "\n", encoding="utf-8"
         )

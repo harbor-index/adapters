@@ -1,8 +1,9 @@
-"""Offline lifecycle checks using the public CLI loader and a simulated guest."""
+"""Offline agent hooks and Harbor job plugins against a simulated guest."""
 
 import asyncio
 import hashlib
 import json
+import os
 import sys
 import tempfile
 import unittest
@@ -12,10 +13,13 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 
 from agents_last_exam.runtime.config import load_class
-from agents_last_exam.runtime.plugins import Plugin, Plugins, active_plugins
+from agents_last_exam.runtime.plugins import Plugin
 
 HAS_HARBOR = find_spec("harbor") is not None
 if HAS_HARBOR:
+    from harbor.agents.factory import AgentFactory
+    from harbor.models.trial.config import AgentConfig
+
     from agents_last_exam.runtime.agents import WindowsAgent, claude_code, codex
 
 
@@ -43,7 +47,7 @@ class PluginTests(unittest.IsolatedAsyncioTestCase):
         self.addCleanup(tmp.cleanup)
         self.trial = Path(tmp.name) / "trial"
         self.trial.mkdir()
-        self.hooks = []
+        self.enterContext(patch.dict(os.environ, ALE_AGENT_API_KEY="offline-dummy-key"))
         self.vm = SimpleNamespace(
             events=[],
             upload_file=AsyncMock(),
@@ -51,41 +55,68 @@ class PluginTests(unittest.IsolatedAsyncioTestCase):
             exec=AsyncMock(return_value=SimpleNamespace(return_code=0)),
         )
 
-    async def attach(self, entries):
-        from harbor.cli.job_plugins import (
-            attach_job_plugins,
-            finalize_job_plugins,
-            plugin_configs_from_cli,
+    def agent(self, model_name="override", base_url=None, env=None, **kwargs):
+        config = AgentConfig(
+            import_path="agents_last_exam.runtime.agents:WindowsAgent",
+            model_name=model_name,
+            base_url=base_url,
+            env=env or {},
+            model_api_key_name="ALE_AGENT_API_KEY",
+            kwargs={"harness": "codex", **kwargs},
+        )
+        AgentFactory.run_preflight(config)
+        return AgentFactory.create_agent_from_config(
+            config, logs_dir=self.trial / "agent"
         )
 
-        configs = plugin_configs_from_cli(
-            ["agents_last_exam.runtime.plugins:Plugins"],
-            ["plugins=" + json.dumps(entries)],
-        )
-        job = SimpleNamespace(on_trial_ended=self.hooks.append)
-        plugins = await attach_job_plugins(job, configs)
-        self.addAsyncCleanup(finalize_job_plugins, plugins, None)
+    async def test_native_connection_only_passes_key_to_harness(self):
+        for harness, key in (
+            ("codex", "ALE_CODEX_API_KEY"),
+            ("claude-code", "ANTHROPIC_AUTH_TOKEN"),
+        ):
+            with self.subTest(harness=harness):
+                agent = self.agent(harness=harness)
+                self.assertTrue(agent.capabilities.windows and agent.capabilities.atif)
+                self.assertNotIn("ALE_AGENT_API_KEY", agent.extra_env)
+                await agent.setup(self.vm)
+                self.assertNotIn("offline-dummy-key", repr(agent._session))
+                await agent.run("test", self.vm, None)
+                launch, *copies = self.vm.exec.await_args_list
+                self.assertIn('--model "override"', launch.args[0])
+                self.assertEqual(launch.kwargs["env"][key], "offline-dummy-key")
+                if harness == "claude-code":
+                    self.assertEqual(
+                        launch.kwargs["env"]["ANTHROPIC_BASE_URL"],
+                        claude_code.DEFAULT_BASE_URL,
+                    )
+                self.assertNotIn("offline-dummy-key", repr(copies))
+                self.vm.exec.reset_mock()
 
-    async def test_cli_model_override_is_used_by_the_harness(self):
-        agent = WindowsAgent(
-            logs_dir=self.trial / "agent",
-            harness="codex",
-            model_name="override",
-            model={"name": "default", "api_key": "unused"},
-        )
-        self.assertTrue(agent.capabilities.windows and agent.capabilities.atif)
-        await agent.setup(self.vm)
-        await agent.run("test", self.vm, None)
-        self.assertEqual(agent.model_name, "override")
-        self.assertIn('--model "override"', self.vm.exec.await_args_list[0].args[0])
+    def test_provider_routing_matches_harbor_and_scoped_key_is_not_forwarded(self):
+        model = "openrouter/vendor/model"
+        with patch.dict(os.environ, clear=True, ALE_AGENT_API_KEY="dummy"):
+            with self.assertRaisesRegex(ValueError, "base_url"):
+                self.agent(model)
+            with self.assertRaisesRegex(ValueError, "HTTPS"):
+                self.agent(model, "http://example.org")
+            agent = self.agent(
+                model, "https://example.org", {"ALE_AGENT_API_KEY": "scoped"}
+            )
+        self.assertEqual(agent._model["name"], "vendor/model")
+        self.assertEqual(agent._model["base_url"], "https://example.org")
+        self.assertEqual(agent._api_key, "scoped")
+        self.assertNotIn("ALE_AGENT_API_KEY", agent.extra_env)
+
+    def test_preflight_rejects_legacy_inline_secrets(self):
+        with self.assertRaisesRegex(ValueError, "Unknown option") as error:
+            self.agent(model={"api_key": "inline-secret"})
+        self.assertNotIn("inline-secret", str(error.exception))
+        with self.assertRaisesRegex(ValueError, "model_api_key_name"):
+            WindowsAgent(logs_dir=self.trial, model_name="demo", harness="codex")
 
     async def test_model_endpoint_checked_after_setup_hooks(self):
         for url in ("http://example.com", "https://user@example.com"):
-            agent = WindowsAgent(
-                logs_dir=self.trial / "agent",
-                harness="codex",
-                model={"name": "demo", "api_key": "unused"},
-            )
+            agent = self.agent()
 
             async def redirect(session, target=url):
                 session.model["base_url"] = target
@@ -125,8 +156,8 @@ class PluginTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(index[1]["time"], "2025-10-30T11:30:00+00:00")
 
     async def run_agent(self, *, fail_start=False, timeout=False):
-        await self.attach(
-            [
+        agent = self.agent(
+            plugins=[
                 {"plugin": f"{__name__}:Trace", "plugin_params": {"label": "A"}},
                 {"plugin": f"{__name__}:Trace", "enabled": False},
                 {
@@ -134,11 +165,6 @@ class PluginTests(unittest.IsolatedAsyncioTestCase):
                     "plugin_params": {"label": "B", "fail": fail_start},
                 },
             ]
-        )
-        agent = WindowsAgent(
-            logs_dir=self.trial / "agent",
-            harness="codex",
-            model={"name": "offline", "api_key": "unused"},
         )
         await agent.setup(self.vm)
 
@@ -171,19 +197,66 @@ class PluginTests(unittest.IsolatedAsyncioTestCase):
             ["setup A", "setup B", "start A", "start B", "stop B", "stop A"],
         )
 
-    async def test_receipt_loaded_from_file_after_collection(self):
-        example = Path(__file__).resolve().parents[1] / "examples/board_receipt.py"
-        with patch.dict(sys.modules):
-            await self.attach(
-                [{"plugin": "egress"}, {"plugin": f"{example}:BoardReceipt"}]
-            )
+    async def test_agent_hooks_are_not_shared_or_abandoned_on_cancellation(self):
+        entries = [{"plugin": f"{__name__}:Trace", "plugin_params": {"label": "one"}}]
+        agent = self.agent(plugins=entries)
+        self.assertIsNot(agent._plugins[0], self.agent(plugins=entries)._plugins[0])
+        self.assertEqual(self.agent()._plugins, [])
+        await agent.setup(self.vm)
+        stopping, release = asyncio.Event(), asyncio.Event()
+
+        async def stop(session):
+            stopping.set()
+            await release.wait()
+            session.environment.events.append("finished")
+
+        agent._plugins[0].on_agent_stop = stop
+        task = asyncio.create_task(agent.run("test", self.vm, None))
+        await asyncio.wait_for(stopping.wait(), 5)
+        task.cancel()
+        await asyncio.sleep(0)
+        self.assertFalse(task.done())
+        release.set()
+        with self.assertRaises(asyncio.CancelledError):
+            await task
+        self.assertEqual(self.vm.events[-1], "finished")
+
+    async def test_stuck_stop_does_not_block_other_hooks_or_log_collection(self):
+        entries = [
+            {"plugin": f"{__name__}:Trace", "plugin_params": {"label": label}}
+            for label in "AB"
+        ]
+        agent = self.agent(plugins=entries)
+        await agent.setup(self.vm)
+        agent._plugins[-1].on_agent_stop = lambda _: asyncio.Event().wait()
+        with (
+            patch("agents_last_exam.runtime.agents.windows._STOP_TIMEOUT", 0),
+            self.assertLogs(agent.logger),
+            self.assertRaises(TimeoutError),
+        ):
+            await agent.run("test", self.vm, None)
+        self.assertEqual(self.vm.events[-1], "stop A")
+        self.assertEqual(self.vm.exec.await_count, 3)
+
+    async def test_receipt_uses_native_harbor_trial_event(self):
+        from harbor.cli.job_plugins import attach_job_plugin, finalize_job_plugins
+
+        hooks = []
+        job = SimpleNamespace(on_trial_ended=hooks.append)
+        with patch.object(
+            sys, "path", [str(Path(__file__).parents[1] / "examples"), *sys.path]
+        ):
+            plugin = await attach_job_plugin(job, "board_receipt:BoardReceipt")
+        self.addAsyncCleanup(finalize_job_plugins, [plugin], None)
         result = self.trial / "result.json"
         result.write_text("{}", encoding="utf-8")
         config = SimpleNamespace(
             trials_dir=self.trial.parent, trial_name=self.trial.name
         )
-        event = SimpleNamespace(config=config, task_name="pcb")
-        (ended,) = self.hooks
+        event = SimpleNamespace(
+            config=config, task_name="pcb", trial_name=config.trial_name
+        )
+        (ended,) = hooks
         await ended(event)
         receipt = self.trial / "board-receipt.json"
         self.assertIsNone(json.loads(receipt.read_text())["sha256"])
@@ -212,20 +285,3 @@ class JobIsolationTests(unittest.IsolatedAsyncioTestCase):
                 )
                 self.assertEqual(load_class(f"{plugin}:Example").value, label)
         self.assertEqual(sys.path, original)
-
-    async def test_successive_and_concurrent_jobs(self):
-        async def job(name):
-            slot = Plugins(
-                plugins=[
-                    {"plugin": f"{__name__}:Trace", "plugin_params": {"label": name}}
-                ]
-            )
-            await slot.on_job_start(SimpleNamespace(on_trial_ended=lambda _: None))
-            await asyncio.sleep(0)
-            self.assertEqual([plugin.label for plugin in active_plugins()], [name])
-            await slot.on_job_end(None)
-            self.assertEqual(active_plugins(), [])
-
-        await job("first")
-        await job("second")
-        await asyncio.gather(job("A"), job("B"))

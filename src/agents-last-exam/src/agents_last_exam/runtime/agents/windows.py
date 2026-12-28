@@ -1,99 +1,104 @@
-"""The harbor agent: run a model through a harness CLI inside the task's Windows VM.
+"""Run a preinstalled ALE CLI with the guest's CUA desktop MCP bridge.
 
-    agents:
-      - import_path: agents_last_exam.runtime.agents:WindowsAgent
-        kwargs: {harness: ..., model: {...}}
-
-``harness`` names the CLI that drives the VM and ``harness_params`` is what
-that harness needs; ``model`` says which model it talks to. The job's plugins
-(``plugins/base.py``) get their agent hooks from here.
-
-Both CLIs are already in the ALE image, as is the ``cua-desktop`` MCP bridge
-(screenshot, mouse, keyboard over the VM's cua-server). The CLI is launched the
-way ALE's own deployers launch it: prompt on stdin, JSON events to
-``transcript.jsonl``, unattended (no permission prompts, no sandbox).
-Everything lands in ``C:/logs/agent``, which harbor copies back; the CLI's
-session files are copied there too so harbor's own converters write the ATIF
-``trajectory.json`` and token/cost totals.
+Harbor owns connection settings, credential resolution and trial lifecycle.
+The CLI receives the prompt on stdin and writes JSON events under C:/logs/agent.
 """
 
 from __future__ import annotations
 
 import asyncio
 import copy
-import inspect
 import json
-import urllib.parse
 from datetime import UTC, datetime
-from pathlib import Path
 from types import MappingProxyType
 
+from harbor.agents.agent_auth_resolution import (
+    SKIP_MODEL_PARSING_PROVIDER,
+    ModelConnectionSpec,
+)
 from harbor.agents.base import BaseAgent
 from harbor.agents.capabilities import AgentCapabilities
+from harbor.agents.options import AgentOptions
 from harbor.environments.base import BaseEnvironment
 from harbor.models.agent.context import AgentContext
 from harbor.models.trial.result import AgentInfo
-from harbor.utils.env import resolve_env_vars
 
-from ..config import reject_placeholders, reject_unknown, settings
-from ..plugins import AgentSession, Plugin, active_plugins
+from ..config import model_endpoint, reject_placeholders, settings
+from ..lifecycle import settle
+from ..plugins import AgentSession, Plugin, load_plugins
 from . import claude_code, codex
 from .image import AGENT_LOGS, WORK
 
 HARNESSES = {module.NAME: module for module in (claude_code, codex)}
-# What harbor itself passes to an agent besides BaseAgent's own parameters.
-_FROM_HARBOR = ("extra_env", "override_setup_timeout_sec")
 RECEIPT = "harness-exit.json"
+_STOP_TIMEOUT = 90  # Bound third-party cleanup before Harbor releases the VM.
+
+
+class WindowsOptions(AgentOptions):
+    harness: str
+    harness_params: dict | None = None
+    plugins: list[dict] | None = None
 
 
 class WindowsAgent(BaseAgent):
-    capabilities = AgentCapabilities(windows=True, atif=True)
+    capabilities = AgentCapabilities(
+        windows=True, atif=True, base_url=True, reasoning_effort=True
+    )
+    options_model = WindowsOptions
+    MODEL_CONNECTION = ModelConnectionSpec()
 
-    def __init__(
-        self,
-        logs_dir: Path,
-        model_name: str | None = None,
-        *args,
-        harness: str | None = None,
-        harness_params: dict | None = None,
-        model: dict | None = None,
-        **kwargs,
-    ):
-        reject_unknown(
-            "agents[].kwargs",
-            kwargs,
-            (*inspect.signature(BaseAgent.__init__).parameters, *_FROM_HARBOR),
-        )
-        if harness not in HARNESSES:
-            raise ValueError(
-                f"harness must be one of {', '.join(HARNESSES)}, got {harness!r}"
-            )
-        self._harness = HARNESSES[harness]
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        connection = self.model_connection
+        self.check_model_credentials(connection, kwargs=kwargs, env=self.extra_env)
+        self._harness = HARNESSES[self.options.harness]
         self._params = settings(
-            "harness_params", harness_params, optional=self._harness.PARAMS
+            "harness_params", self.options.harness_params, optional=self._harness.PARAMS
         )
-        chosen = settings(
-            "model",
-            model,
-            required=("api_key",),
-            optional={"name": None, "base_url": None, "effort": None},
-        )
-        # A Harbor model override (-m) takes precedence over the job's default.
-        if model_name is not None:
-            chosen["name"] = model_name
-        if not chosen["name"]:
-            raise ValueError("Set the model with -m or kwargs.model.name")
-        reject_placeholders(**{f"model.{key}": value for key, value in chosen.items()})
-        # api_key is normally "${VAR}", read from the environment of the machine running harbor.
-        if not isinstance(chosen["api_key"], str):
-            raise TypeError("model.api_key must be a string")
-        chosen["api_key"] = resolve_env_vars({"api_key": chosen["api_key"]})["api_key"]
-        if not chosen["api_key"].strip():
-            raise ValueError("model.api_key resolved to an empty value")
-        self._model = chosen
-        self._plugins = active_plugins()
+        if not self.model_name:
+            raise ValueError("Set model_name or pass -m")
+        self._api_key = connection.api_key
+        self._model = {
+            "name": connection.model_id or self.model_name,
+            "base_url": connection.user_supplied_base_url
+            or self._harness.DEFAULT_BASE_URL,
+            "effort": self.options.reasoning_effort,
+        }
+        reject_placeholders(**self._model)
+        self._plugins = load_plugins(self.options.plugins or [])
         self._session: AgentSession | None = None
-        super().__init__(logs_dir, chosen["name"], *args, **kwargs)
+
+    @classmethod
+    def check_model_credentials(cls, connection, *, kwargs, env, explicit_env=None):
+        harness = HARNESSES.get(kwargs.get("harness"))
+        if not harness:
+            raise ValueError(f"harness must be one of {', '.join(HARNESSES)}")
+        if connection.user_supplied_base_url:
+            model_endpoint(connection.user_supplied_base_url)
+        elif connection.provider not in (
+            None,
+            SKIP_MODEL_PARSING_PROVIDER,
+            harness.PROVIDER,
+        ):
+            raise ValueError(
+                f"Specify an HTTPS base_url for {connection.provider} with {harness.NAME}"
+            )
+        # Harbor also uses this explicit name to scrub trial output before upload.
+        if (
+            not kwargs.get("model_api_key_name")
+            or not (connection.api_key or "").strip()
+        ):
+            raise ValueError(
+                "Set model_api_key_name to a nonempty runner environment variable"
+            )
+
+    @property
+    def extra_env(self) -> dict[str, str]:
+        # Do not forward a scoped model credential to setup, hooks or log copies.
+        env = super().extra_env
+        if self._model_api_key_name:
+            env.pop(self._model_api_key_name, None)
+        return env
 
     @staticmethod
     def name() -> str:
@@ -120,17 +125,10 @@ class WindowsAgent(BaseAgent):
 
     async def setup(self, environment: BaseEnvironment) -> None:
         self._record(status="not_started", return_code=None)
-        host = (
-            urllib.parse.urlsplit(
-                self._model["base_url"] or self._harness.DEFAULT_BASE_URL
-            ).hostname
-            or ""
-        )
         session = self._session = AgentSession(
             environment=environment,
             harness=self._harness.NAME,
             upstream=MappingProxyType(self._model),
-            upstream_host=host,
             model=dict(self._model),
             harness_params=copy.deepcopy(self._params),
             logs_dir=self.logs_dir,
@@ -138,17 +136,7 @@ class WindowsAgent(BaseAgent):
         )
         for plugin in self._plugins:  # they may point the harness somewhere else first
             await plugin.on_agent_setup(session)
-        endpoint = urllib.parse.urlsplit(
-            session.model["base_url"] or self._harness.DEFAULT_BASE_URL
-        )
-        if (
-            endpoint.scheme != "https"
-            or not endpoint.hostname
-            or endpoint.username is not None
-        ):
-            raise ValueError(
-                "Model endpoints require HTTPS without embedded credentials"
-            )
+        model_endpoint(session.model["base_url"])
         for target, text in self._harness.files(
             session.model, session.harness_params
         ).items():
@@ -166,12 +154,15 @@ class WindowsAgent(BaseAgent):
         await session.put(instruction, f"{WORK}\\prompt.txt")
         started: list[Plugin] = []
         failure: BaseException | None = None
-        result = None
         try:
             for plugin in self._plugins:
                 started.append(plugin)  # a start that fails half way is still stopped
                 await plugin.on_agent_start(session)
             result = await self._run_harness(environment, session)
+            if result.return_code != 0:
+                raise NonZeroAgentExitCodeError(
+                    f"{self._harness.NAME} exited {result.return_code}; see agent/stderr.log and agent/transcript.jsonl"
+                )
         except BaseException as exc:
             failure = exc
             raise
@@ -179,18 +170,18 @@ class WindowsAgent(BaseAgent):
             # Also after a timeout: plugins undo what they did, then the CLI's session
             # files (harbor's converter builds trajectory.json from them) and everything
             # the agent wrote in its working directory go next to the transcript.
-            stop_error = await asyncio.shield(
-                self._finish(environment, session, started)
+            stop_error = await settle(
+                self._finish(environment, session, started),
+                propagate_cancel=failure is None,
             )
             if stop_error is not None and failure is None:
                 raise stop_error
-        if result.return_code != 0:
-            raise NonZeroAgentExitCodeError(
-                f"{self._harness.NAME} exited {result.return_code}; see agent/stderr.log and agent/transcript.jsonl"
-            )
 
     async def _run_harness(self, environment: BaseEnvironment, session: AgentSession):
-        argv, env = self._harness.command(session.model, session.harness_params)
+        model_endpoint(session.model["base_url"])
+        argv, env = self._harness.command(
+            {**session.model, "api_key": self._api_key}, session.harness_params
+        )
         command = f'{argv} < "{WORK}\\prompt.txt" > "{AGENT_LOGS}\\transcript.jsonl" 2> "{AGENT_LOGS}\\stderr.log"'
         receipt = {
             "status": "running",
@@ -200,7 +191,7 @@ class WindowsAgent(BaseAgent):
         self._record(**receipt)
         try:
             result = await environment.exec(
-                command, cwd=WORK, env={**env, **session.env}
+                command, cwd=WORK, env={**session.env, **env}
             )
             receipt.update(status="exited", return_code=result.return_code)
             return result
@@ -216,14 +207,16 @@ class WindowsAgent(BaseAgent):
 
     async def _finish(
         self, environment: BaseEnvironment, session: AgentSession, started: list[Plugin]
-    ) -> Exception | None:
+    ) -> BaseException | None:
         """Stop the plugins, innermost first, then collect. Returns the first
         error a plugin raised while stopping; every plugin is stopped regardless."""
-        first: Exception | None = None
+        first: BaseException | None = None
         for plugin in reversed(started):
             try:
-                await plugin.on_agent_stop(session)
-            except Exception as exc:  # noqa: BLE001 - the others still have to stop
+                async with asyncio.timeout(_STOP_TIMEOUT):
+                    await plugin.on_agent_stop(session)
+            # One broken hook must not skip the remaining stops or collection.
+            except (Exception, asyncio.CancelledError) as exc:  # noqa: BLE001
                 self.logger.error(
                     "plugin %s failed to stop: %s", type(plugin).__name__, exc
                 )

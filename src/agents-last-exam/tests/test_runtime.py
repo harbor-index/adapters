@@ -1,5 +1,6 @@
 """Offline checks for the Windows runtime. No cloud accounts or API keys required."""
 
+import asyncio
 import json
 import logging
 import tempfile
@@ -80,6 +81,38 @@ class RuntimeTests(unittest.IsolatedAsyncioTestCase):
             await runner.run("echo hello", cwd="C:/ale", env={"EXAMPLE": "demo"})
         launch, cleanup = client.powershell.await_args_list
         self.assertEqual(launch.kwargs["JobDir"], cleanup.kwargs["Path"])
+
+    async def test_repeated_cancel_waits_for_kill_before_removing_job(self):
+        client = AsyncMock()
+        polling, killing, release = asyncio.Event(), asyncio.Event(), asyncio.Event()
+        order = []
+
+        async def poll(*args, **kwargs):
+            polling.set()
+            await asyncio.Event().wait()
+
+        async def powershell(script, **kwargs):
+            if "Runner" not in kwargs and "JobDir" in kwargs:
+                killing.set()
+                await release.wait()
+                order.append("killed")
+            elif "Path" in kwargs:
+                order.append("removed")
+            return ExecResult(0)
+
+        client.exists.side_effect = poll
+        client.powershell.side_effect = powershell
+        runner = JobRunner(client, AsyncMock(), logging.getLogger())
+        job = asyncio.create_task(runner.run("echo hello", cwd="C:/ale", env={}))
+        await asyncio.wait_for(polling.wait(), 5)
+        job.cancel()
+        await asyncio.wait_for(killing.wait(), 5)
+        job.cancel()
+        await asyncio.sleep(0)
+        release.set()
+        with self.assertRaises(asyncio.CancelledError):
+            await job
+        self.assertEqual(order, ["killed", "removed"])
 
     def test_job_template_import_paths(self):
         import re
@@ -195,8 +228,7 @@ class RuntimeTests(unittest.IsolatedAsyncioTestCase):
         env = self.make_env(guest_python="python.exe")
         session = Mock(
             environment=env,
-            upstream_host="api.openai.com",
-            model={"base_url": None},
+            model={"base_url": "https://api.openai.com/v1"},
             env={},
             logger=logging.getLogger(),
         )
