@@ -1,0 +1,23 @@
+jobs_dir: jobs
+n_attempts: 1
+timeout_multiplier: 1.0
+orchestrator:
+  type: local
+  n_concurrent_trials: 4
+  quiet: false
+environment:
+  type: docker
+  # type: daytona
+  force_build: true
+  delete: true
+  env:
+    OPENAI_API_KEY: ${OPENAI_API_KEY}
+    # OPENAI_BASE_URL: ${OPENAI_BASE_URL}
+    # DAYTONA_API_KEY: ${DAYTONA_API_KEY}
+agents:
+  # No oracle: the benchmark has no reference solutions (see README "Notes & Caveats").
+  # Run with PYTHONPATH=src/online-mind2web/src so the import path resolves.
+  - import_path: online_mind2web.browser_use_agent:BrowserUseAgent
+    model_name: openai/gpt-6-luna
+datasets:
+  - path: datasets/online-mind2web
