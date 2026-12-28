@@ -1,0 +1,26 @@
+{
+  "upstream_url": "https://github.com/karthikv792/LLMs-Planning",
+  "upstream_revision": "fc638a1aff7df3fe7a1a1d289fa2c04cc24dc284",
+  "adapter_contract_revision": "7b4df9deb2381ae32f26e6cebec06aaa2975dc56",
+  "harbor_version": "0.27.0",
+  "reference_prs": [
+    "https://github.com/harbor-framework/adapters/pull/8",
+    "https://github.com/harbor-framework/adapters/pull/58"
+  ],
+  "parity_status": "Complete: 110 tasks, three runs per side; all 660 rewards reproduced with the updated scorer.",
+  "oracle_status": "110/110 passed with zero exceptions",
+  "oracle_scope": "Full Harbor rerun with the verifier from 325a13a138d8880ea4e85465b73405a76a4c44a7.",
+  "oracle": {
+    "job_id": "9be5d830-0a86-4ca0-be00-989813e27f96",
+    "completed": 110,
+    "reward": 1,
+    "exceptions": 0
+  },
+  "nop": {
+    "job_id": "4d4a0a95-dc54-4585-af9f-8d8660ae5a07",
+    "completed": 3,
+    "reward": 0,
+    "exceptions": 0
+  },
+  "regrade_evidence": "https://huggingface.co/datasets/Yuxi-Cheng/blocksworld-hard-parity-evidence/blob/b087c3d71d842d27a37179c897e3de2f262ac5c8/adapters/blocksworld-hard/review/val-outcomes-regrade.json.gz"
+}
