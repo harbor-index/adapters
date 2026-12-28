@@ -140,8 +140,9 @@ The first run clones the original repository at the pinned commit, without its w
 
 ## Comparison with Original Benchmark (Parity)
 
-Parity is not finished. The original's harness runs Harbor-compatible agents (Codex, Claude Code and
-others) on the same images, instructions and grader, so both sides use the same agent, model and limits:
+Parity is not finished: the plan is three rounds per side, and the results table follows after the third.
+The original's harness runs Harbor-compatible agents (Codex, Claude Code and others) on the same images,
+instructions and grader, so both sides use the same agent, model and limits:
 
 ```bash
 # Original side, from a checkout at the pinned commit
@@ -155,6 +156,12 @@ harbor run -c src/autorlbench/run_autorlbench.yaml --job-name round-1 \
   -a claude-code --agent-kwarg version=2.1.330 --agent-kwarg reasoning_effort=max \
   --agent-kwarg disable_web_search=true -m <model> --agent-timeout-multiplier 6
 ```
+
+The original side runs from a [fork of the pinned commit](https://github.com/wannabeyourfriend/AutoRLBench/tree/harbor-parity),
+because the original does not start all 30 tasks as published. The fork leaves the prompts, the judge and the
+grading unchanged; its five commits and `AUTORLBENCH_PARITY_*` settings are described in
+[the adapter PR](https://github.com/harbor-index/adapters/pull/143). The tasks are in
+[the dataset PR](https://github.com/harbor-framework/harbor-datasets/pull/421).
 
 The same rules apply to both sides:
 
