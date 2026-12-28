@@ -1,0 +1,26 @@
+agent:
+  step_limit: 250
+  cost_limit: 1.0
+environment:
+  timeout: 300
+  env:
+    PAGER: cat
+    MANPAGER: cat
+    LESS: -R
+    PIP_PROGRESS_BAR: "off"
+    TQDM_DISABLE: "1"
+    UV_OFFLINE: "1"
+    npm_config_offline: "true"
+    npm_config_prefer_offline: "true"
+    pnpm_config_offline: "true"
+    COREPACK_ENABLE_NETWORK: "0"
+    http_proxy: ""
+    https_proxy: ""
+    HTTP_PROXY: ""
+    HTTPS_PROXY: ""
+    all_proxy: ""
+    ALL_PROXY: ""
+model:
+  model_kwargs:
+    drop_params: true
+    temperature: null

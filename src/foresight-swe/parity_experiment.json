@@ -1,0 +1,73 @@
+[
+  {
+    "adapter_name": "foresight-swe",
+    "agent": "codex@0.177.4",
+    "model": "openai/deepseek-flash",
+    "date": "2026-12-16",
+    "adapted_benchmark_size": 121,
+    "parity_benchmark_size": 12,
+    "number_of_runs": 3,
+    "notes": "Symmetric 3-run Model-vs-Model parity (36 Original vs 36 Harbor valid trials, 0 infra/setup errors, 0 cherry-picking) using identical non-Python CLI agent codex@0.177.4 + DeepSeek-V4.1-Flash (openai/deepseek-flash via https://api.deepseek.com/v1/responses, reasoning_effort=low, web_search=disabled, scripts/codex_deepseek_config.toml, byte-identical prompt, symmetric 600s agent execution timeout via --agent-timeout-multiplier 0.111111 on Harbor and --timeout-sec 600 on Original with working-tree grading on timeout matching Harbor AgentTimeoutError). Zero Python package overlap (0/121 tasks; 0 uv/tools or litellm files in container; active aiohttp site-packages probe returned empty). Both sides ran behind identical container-ID-keyed phase-gated egress proxy (scripts/codex_egress_proxy.py) blocking PyPI and GitHub throughout agent execution (0/15,268 non-DeepSeek agent-phase allows; 200 pypi.org and 454 GitHub attempts blocked). All 36/36 Harbor submissions verified under shipped Frozen Verifier v3.4 (verifier core SHA-256 974cd4898fb359571c0868e1ce4728f347af9b8e88aa7648189e17f6a9204436: uid-3100 unprivileged isolation, fail-closed root drop, no reward on infra/verifier errors, upstream EMPTY_PATCH parity). Primary FRR matches identically (13.89 +/- 2.78% Original vs 13.89 +/- 2.78% Harbor, +0.00 pp delta, exact range match); PR1 (38.89 +/- 2.78% vs 44.44 +/- 2.78%) and Anticipation (30.56 +/- 5.56% vs 27.78 +/- 5.56%) both overlap. All 72 sanitized Codex trajectories, egress audit summary, and earlier B3-confounded mini-swe-agent@2.4.6 diagnostic trajectories are uploaded to the Hugging Face parity repository.",
+    "original_parity_repo": "https://github.com/shaswatpatel123/Foresight-SWE",
+    "adapter_pr": [
+      "https://github.com/harbor-index/adapters/pull/88"
+    ],
+    "dataset_pr": [
+      "https://github.com/harbor-framework/harbor-datasets/pull/358"
+    ],
+    "parity_pr": [
+      "https://huggingface.co/datasets/harborframework/parity-experiments/discussions/352",
+      "https://huggingface.co/datasets/yifei-liu/foresight-swe-parity-experiments"
+    ],
+    "metrics": [
+      {
+        "benchmark_name": "Foresight-SWE",
+        "metric": "Foresight Resolve Rate (FRR, %)",
+        "original": "13.89 +/- 2.78",
+        "harbor": "13.89 +/- 2.78",
+        "original_runs": [
+          16.67,
+          8.33,
+          16.67
+        ],
+        "harbor_runs": [
+          16.67,
+          16.67,
+          8.33
+        ]
+      },
+      {
+        "benchmark_name": "Foresight-SWE",
+        "metric": "PR1 Resolved Rate (%)",
+        "original": "38.89 +/- 2.78",
+        "harbor": "44.44 +/- 2.78",
+        "original_runs": [
+          33.33,
+          41.67,
+          41.67
+        ],
+        "harbor_runs": [
+          41.67,
+          50.0,
+          41.67
+        ]
+      },
+      {
+        "benchmark_name": "Foresight-SWE",
+        "metric": "Anticipation Resolved Rate (%)",
+        "original": "30.56 +/- 5.56",
+        "harbor": "27.78 +/- 5.56",
+        "original_runs": [
+          41.67,
+          25.0,
+          25.0
+        ],
+        "harbor_runs": [
+          33.33,
+          33.33,
+          16.67
+        ]
+      }
+    ]
+  }
+]

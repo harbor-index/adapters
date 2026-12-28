@@ -1,0 +1,26 @@
+datasets:
+  - path: datasets/foresight-swe
+
+# Default: oracle agent for verification
+agents:
+  - name: oracle
+
+# Uncomment to run with other agents:
+# agents:
+#   - name: codex
+#     model_name: openai/gpt-5-mini
+#     kwargs:
+#       version: "0.114.0"
+#       reasoning_effort: "high"
+#
+# agents:
+#   - name: claude-code
+#     model_name: anthropic/claude-sonnet-4-5-20250929
+
+environment:
+  type: docker
+  delete: true
+
+orchestrator:
+  type: local
+  n_concurrent_trials: 2

@@ -1,0 +1,26 @@
+{
+  "deepseek-flash": {
+    "max_tokens": 393216,
+    "max_input_tokens": 1000000,
+    "max_output_tokens": 393216,
+    "input_cost_per_token": 3e-07,
+    "output_cost_per_token": 1.2e-06,
+    "cache_read_input_token_cost": 6e-09,
+    "litellm_provider": "openai",
+    "mode": "chat",
+    "supports_function_calling": true,
+    "supports_reasoning": true
+  },
+  "openai/deepseek-flash": {
+    "max_tokens": 393216,
+    "max_input_tokens": 1000000,
+    "max_output_tokens": 393216,
+    "input_cost_per_token": 3e-07,
+    "output_cost_per_token": 1.2e-06,
+    "cache_read_input_token_cost": 6e-09,
+    "litellm_provider": "openai",
+    "mode": "chat",
+    "supports_function_calling": true,
+    "supports_reasoning": true
+  }
+}

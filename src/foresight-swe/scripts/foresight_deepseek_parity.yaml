@@ -1,0 +1,104 @@
+# Symmetric Foresight-SWE parity config for DeepSeek V4.1 Flash via OpenAI-compatible API (e.g., 2077AI).
+# Modeled directly on upstream `foresight_deepseekv4flash.yaml` (commit 5c0f1482) with
+# `environment_class: foresightDocker` so original Foresight-SWE and Harbor `mini-swe-agent`
+# run the exact same agent loop, step/cost limits, and model hyperparameters.
+agent:
+  system_template: |
+    You are a helpful assistant that can interact multiple times with a computer shell to solve programming tasks.
+    Your response must contain exactly ONE bash code block with ONE command (or commands connected with && or ||).
+
+    Include a THOUGHT section before your command where you explain your reasoning process.
+    Format your response as shown in <format_example>.
+
+    <format_example>
+    THOUGHT: Your reasoning and analysis here
+
+    ```bash
+    your_command_here
+    ```
+    </format_example>
+
+    Failure to follow these rules will cause your response to be rejected.
+  instance_template: |
+    <pr_description>
+    Consider the following PR description:
+    {{task}}
+    </pr_description>
+
+    <instructions>
+    # Task Instructions
+
+    ## Overview
+    You are a software engineer interacting continuously with a computer by submitting commands.
+    Your task is specifically to make changes to non-test files in {{working_dir}} to resolve the issue described in the PR description in a way that is general and consistent with the codebase.
+
+    ## Important Boundaries
+    - MODIFY: Regular source code files in {{working_dir}}
+    - DO NOT MODIFY: Tests, configuration files (pyproject.toml, setup.cfg, etc.)
+
+    ## Command Execution Rules
+    For each response:
+    1. Include a THOUGHT section explaining your reasoning and plan.
+    2. Provide EXACTLY ONE bash code block containing ONE command (or commands chained with && or ||).
+
+    ## Submission
+    When you have completed your work, issue exactly:
+    ```bash
+    echo COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT && git add -A && git diff --cached
+    ```
+    </instructions>
+  action_observation_template: |
+    <returncode>{{output.returncode}}</returncode>
+    {% if output.output | length < 10000 -%}
+    <output>
+    {{ output.output -}}
+    </output>
+    {%- else -%}
+    <warning>
+    The output of your last command was too long.
+    Please try a different command that produces less output.
+    </warning>
+    {%- set elided_chars = output.output | length - 10000 -%}
+    <output_head>
+    {{ output.output[:5000] }}
+    </output_head>
+    <elided_chars>
+    {{ elided_chars }} characters elided
+    </elided_chars>
+    <output_tail>
+    {{ output.output[-5000:] }}
+    </output_tail>
+    {%- endif -%}
+  format_error_template: |
+    Please always provide EXACTLY ONE action in triple backticks, found {{actions|length}} actions.
+  step_limit: 250
+  cost_limit: 7.2
+
+environment:
+  cwd: "/testbed"
+  timeout: 300
+  forward_env:
+    - OPENAI_API_KEY
+    - OPENAI_BASE_URL
+    - BUILD_DEPS
+    - EXTRA_DEPS
+    - FORESIGHT_REUSE_ENV
+  env:
+    PAGER: cat
+    MANPAGER: cat
+    LESS: -R
+    PIP_PROGRESS_BAR: "off"
+    TQDM_DISABLE: "1"
+  environment_class: foresightDocker
+
+model:
+  model_name: "openai/deepseek-v4.1-flash"
+  model_kwargs:
+    custom_llm_provider: openai
+    drop_params: true
+    temperature: null
+    reasoning_effort: "high"
+
+sanity:
+  corrupt_folder: ""
+  container_base_path: "/testbed"
