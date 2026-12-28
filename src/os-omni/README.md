@@ -88,6 +88,37 @@ not the scope of the results below. `--task-ids` accepts upstream IDs and
 selected directories and refuses an output containing unrelated tasks.
 Use a separate directory for a subset.
 
+### Optional setup cache
+
+When guest downloads are unreliable, pass `--setup-cache-dir /absolute/path/to/inputs`.
+Use a flat directory with the original URL basenames, preserving percent escapes.
+The generator checks the SHA-256 of each requested file against the
+[setup manifest](src/os_omni/setup_cache.py) and fails on missing or altered
+inputs. Only listed setup files enter the build context. The guest receives
+the same inputs at the original paths. Other downloads are unchanged.
+The selected hashes and revision are recorded in `tests/provenance.json`.
+Use identical files on the original benchmark side.
+
+To populate the directory from the pinned public dataset, run this from the repository root.
+
+```bash
+uv run --project src/os-omni --locked python - <<'PYTHON'
+from hashlib import sha256
+from pathlib import Path
+from urllib.request import urlopen
+from os_omni.setup_cache import SETUP_DIGESTS, SETUP_REPO, SETUP_REVISION
+
+cache = Path("os-omni-inputs")
+cache.mkdir(exist_ok=True)
+for path, expected in SETUP_DIGESTS.items():
+    with urlopen(f"{SETUP_REPO}{SETUP_REVISION}/{path}", timeout=180) as response:
+        data = response.read()
+    if sha256(data).hexdigest() != expected:
+        raise ValueError(path)
+    (cache / Path(path).name).write_bytes(data)
+PYTHON
+```
+
 ## Comparison with Original Benchmark (Parity)
 
 These are **development results** for [the adapter PR](https://github.com/harbor-index/adapters/pull/79).

@@ -93,7 +93,14 @@ def active_title():
 def focus_import():
     deadline = time.monotonic() + 75
     while time.monotonic() < deadline:
-        if active_title().startswith("Import - "):
+        title = active_title()
+        if not title.endswith("Mozilla Thunderbird"):
+            # A desktop notification or another window can take keyboard focus.
+            # Never click the tab coordinates in an unrelated application.
+            subprocess.run(["wmctrl", "-a", "Mozilla Thunderbird"], capture_output=True)
+            time.sleep(.5)
+            continue
+        if title.startswith("Import - "):
             return
         try:
             click("Import", "page tab", pointer=True, seconds=3)

@@ -3,6 +3,7 @@
 import inspect
 import shlex
 
+import profile_lock
 from common import controller
 from initializers.linux.deltachat import DeltaChatInitializer
 from initializers.linux.deltachat_guest_seed import RpcClient
@@ -18,6 +19,7 @@ if not all(address.endswith('@os-omni.invalid') for address in addresses):
     raise RuntimeError('The oracle requires the offline OS-Omni fixture')
 chats = {chat['chat_name']: chat['chat_id_on_main']
          for chat in [*manifest['contacts'].values(), *manifest['groups'].values()]}
+release_profile(root / 'accounts', spec['rpc_path'])
 client = RpcClient(spec['rpc_path'], root / 'accounts')
 try:
     accounts = client.call('get_all_account_ids', timeout=15)
@@ -45,6 +47,8 @@ def send_replies(messages):
     }
     body = (
         "import json, os, pathlib, queue, subprocess, threading, time\n"
+        + inspect.getsource(profile_lock)
+        + "\n"
         + inspect.getsource(RpcClient)
     )
     body += "\nspec = " + repr(spec) + "\n" + SEND

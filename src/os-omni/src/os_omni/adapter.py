@@ -19,6 +19,8 @@ from urllib.request import urlopen
 
 import yaml
 
+from .setup_cache import SETUP_REVISION, stage_inputs
+
 UPSTREAM_URL = "https://github.com/OS-Copilot/OS-Omni.git"
 UPSTREAM_REVISION = "7dbf4b63a8bc1ea6c68f154caceb3ace5aa5ade1"
 TEMPLATE = Path(__file__).parent / "task-template"
@@ -139,6 +141,7 @@ class OSOmniAdapter:
         split: str = "linux",
         oracle_dir: Path | None = None,
         require_oracles: bool = False,
+        setup_cache_dir: Path | None = None,
     ):
         self.output_dir = Path(output_dir).resolve()
         self.source_dir = Path(source_dir).resolve() if source_dir else None
@@ -148,6 +151,7 @@ class OSOmniAdapter:
         self.split = split
         self.oracle_dir = Path(oracle_dir).resolve() if oracle_dir else None
         self.require_oracles = require_oracles
+        self.setup_cache_dir = setup_cache_dir
         if limit is not None and limit < 1:
             raise ValueError("--limit must be positive")
         if split not in {"linux", "parity"}:
@@ -347,6 +351,11 @@ class OSOmniAdapter:
                     path.chmod(0o755)
         (dest / "instruction.md").write_text(task["instruction"])
         public, fixtures = split_task_inputs(task)
+        cached = (
+            stage_inputs(public, dest / "environment", self.setup_cache_dir)
+            if self.setup_cache_dir
+            else {}
+        )
         (dest / "environment/task.json").write_text(json.dumps(public, indent=2) + "\n")
         (dest / "tests/task.yaml").write_bytes(raw)
         (dest / "tests/upstream-evaluators.tar.gz").write_bytes(evaluators)
@@ -412,6 +421,8 @@ class OSOmniAdapter:
                         "license": "AGPL-3.0-or-later",
                         "license_file": "solution/AGPL-3.0-or-later.txt",
                     }
+        if cached:
+            provenance["setup_cache"] = {"revision": SETUP_REVISION, "sha256": cached}
         (dest / "tests/provenance.json").write_text(
             json.dumps(provenance, indent=2) + "\n"
         )

@@ -30,6 +30,11 @@ def main():
         help="Extra reference Python scripts named <sanitized-task-id>.py",
     )
     parser.add_argument("--require-oracles", action="store_true")
+    parser.add_argument(
+        "--setup-cache-dir",
+        type=Path,
+        help="Directory of verified setup files named by URL basename",
+    )
     args = parser.parse_args()
     try:
         report = OSOmniAdapter(**vars(args)).run()
