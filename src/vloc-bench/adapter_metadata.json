@@ -1,0 +1,40 @@
+[
+  {
+    "adapter_name": "vloc-bench",
+    "adapter_builders": [
+      "Ting Chen (tchen0202@gmail.com)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "full",
+        "size": 500,
+        "harness": "agent",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "500 entries, Phases A and B. Upstream ships its own tool-calling agent loop (command whitelist, 15 terminal calls); it supports OpenAI-compatible and vLLM model endpoints, not CLI agents."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "full",
+        "adapted_benchmark_size": 497,
+        "parity_benchmark_size": 25,
+        "parity_sampling_rate": 0.0503,
+        "registry_benchmark_size": 497,
+        "added_agents": [
+          "None"
+        ],
+        "parity_matching_agents": [
+          "claude-code@2.1.353+claude-haiku-5-5"
+        ],
+        "parity_unmatching_agents": [
+          "None"
+        ],
+        "parity_costs": "$2.27",
+        "notes": "Phase A only, 497 of 500 entries (three entries whose ground truth cannot be scored fairly are excluded; the deleted-repository entry is restored from a public copy that matches the manifest MD5). Parity on a 25-entry ecosystem-stratified subset, 3 runs per side; run ranges overlap (original 31.20-41.82, Harbor 36.75-44.44). 23 Harbor slots in run 2 were recovered after host-network failures; see parity_experiment.json notes. parity_costs counts the scored runs of this parity only; cumulative spend including the earlier prompt_v1 runs and pilot is about $5.14."
+      }
+    ]
+  }
+]
