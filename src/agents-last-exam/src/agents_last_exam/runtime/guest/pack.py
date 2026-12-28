@@ -147,9 +147,7 @@ def pack(source, archive, report, *, vss=False):
 
     with open(archive, "wb") as raw:
         out = _Hashing(raw)
-        with tarfile.open(
-            fileobj=out, mode="w|gz", compresslevel=1, format=tarfile.PAX_FORMAT
-        ) as tar:
+        with tarfile.open(fileobj=out, mode="w|gz", format=tarfile.PAX_FORMAT) as tar:
 
             def add(path, arcname, *, retry=False):
                 nonlocal files, total

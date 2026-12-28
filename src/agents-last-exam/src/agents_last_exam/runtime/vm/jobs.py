@@ -15,6 +15,7 @@ import time
 import uuid
 
 from ..guest import script
+from ..lifecycle import settle
 from .cua import CuaServerClient, ExecResult
 from .files import SCRATCH_DIR, VmFiles
 
@@ -47,7 +48,7 @@ class JobRunner:
         try:
             return await self._execute(job_dir, command, cwd, env, timeout_sec)
         finally:
-            await asyncio.shield(self._cleanup("remove.ps1", Path=job_dir))
+            await settle(self._cleanup("remove.ps1", Path=job_dir))
 
     async def _cleanup(self, name: str, **params: str) -> None:
         """One bounded cleanup attempt. The job's failure remains primary."""
@@ -98,7 +99,7 @@ class JobRunner:
             running = False
         finally:
             if running:
-                await asyncio.shield(self._cleanup("kill.ps1", JobDir=job_dir))
+                await settle(self._cleanup("kill.ps1", JobDir=job_dir))
 
         result = json.loads(
             (await self._files.read_small(f"{job_dir}\\result.json")).decode(

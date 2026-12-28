@@ -12,7 +12,6 @@ from unittest.mock import AsyncMock, Mock, patch
 
 from agents_last_exam.runtime.cloud import build_provider
 from agents_last_exam.runtime.cloud.base import Vm, VmSpec
-from agents_last_exam.runtime.cloud.volcengine import VolcengineProvider
 
 HAS_HARBOR = find_spec("harbor") is not None
 if HAS_HARBOR:
@@ -24,31 +23,82 @@ if HAS_HARBOR:
 
 
 class CloudTests(unittest.IsolatedAsyncioTestCase):
+    def setUp(self):
+        self.spec = VmSpec("trial", "image-test", 409600, 4, 16384)
+        self.location = {"region": "test", "zone": "test"}
+        self.network = {"subnet_id": "subnet-test", "security_group_ids": ["sg"]}
+        self.provider = self.cloud("volcengine", "nat")
+
+    def cloud(self, vendor, kind, **extra):
+        network = dict(self.network, type=kind, **extra)
+        if vendor == "tencent":
+            network["vpc_id"] = "vpc-test"
+        return build_provider(vendor, {"location": self.location, "network": network})
+
     def test_outbound_public_ip_does_not_enable_public_cua(self):
         for vendor, kind in [("volcengine", "eip"), ("tencent", "public_ip")]:
             with self.subTest(vendor=vendor):
-                network = {
-                    "type": kind,
-                    "security_group_ids": ["sg-test"],
-                    "subnet_id": "subnet-test",
-                }
-                if vendor == "tencent":
-                    network["vpc_id"] = "vpc-test"
-                params = {
-                    "location": {"region": "test", "zone": "test"},
-                    "network": network,
-                }
-                self.assertEqual(build_provider(vendor, params).access, "private")
-                network["access"] = "public"
+                self.assertEqual(self.cloud(vendor, kind).access, "private")
                 with self.assertRaisesRegex(ValueError, "private"):
-                    build_provider(vendor, params)
+                    self.cloud(vendor, kind, access="public")
+                with self.assertRaisesRegex(ValueError, "outbound_check"):
+                    self.cloud(vendor, "nat", outbound_check="host:65536").validate(
+                        self.spec
+                    )
 
-    def setUp(self):
-        self.spec = VmSpec("trial", "image-test", 409600, 4, 16384)
-        self.provider = VolcengineProvider(
-            location={"region": "test", "zone": "test"},
-            network={"type": "nat", "subnet_id": "test", "security_group_ids": ["sg"]},
-        )
+    async def test_ecs_waits_for_egress_but_only_returns_private_ip(self):
+        cloud = self.cloud("volcengine", "eip")
+        instance = {
+            "Status": "Running",
+            "NetworkInterfaces": [{"PrimaryIpAddress": "10.0.0.1"}],
+        }
+        eip = {"AllocationId": "eip-1", "IpAddress": "192.0.2.1"}
+        replies = [
+            {"Instances": [instance]},
+            {"Instances": [dict(instance, EipAddress=eip)]},
+            {},  # DeleteInstance accepted
+            {"Instances": []},
+            {"EipAddresses": [eip]},
+            {"Instances": []},
+            {"EipAddresses": []},
+        ]
+        with (
+            patch.object(cloud, "_ve", side_effect=replies) as ve,
+            patch("asyncio.sleep"),
+        ):
+            self.assertEqual(await cloud._wait_running("vm"), "10.0.0.1")
+            await cloud.release("vm")
+        self.assertEqual(ve.await_count, len(replies))
+        self.assertEqual(ve.await_args.args[-1], "eip-1")
+
+    async def test_cvm_waits_for_termination_even_if_already_terminating(self):
+        class SdkError(Exception):
+            def get_code(self):
+                return "UnsupportedOperation.InstanceStateTerminating"
+
+        cloud = self.cloud("tencent", "public_ip")
+        client = Mock()
+        cloud._sdk_cache = client, Mock(), SdkError
+        client.TerminateInstances.side_effect = SdkError("sensitive")
+        client.DescribeInstances.side_effect = [
+            SimpleNamespace(InstanceSet=[SimpleNamespace(InstanceState=state)])
+            for state in ("TERMINATING", "TERMINATED")
+        ]
+        with patch("asyncio.sleep"):
+            await cloud.release("vm")
+        self.assertEqual(client.DescribeInstances.call_count, 2)
+
+    async def test_cli_transport_failure_does_not_log_signed_urls(self):
+        error = b"send request failed: sensitive"
+        process = Mock(returncode=1, communicate=AsyncMock(return_value=(b"", error)))
+        with (
+            patch("asyncio.create_subprocess_exec", return_value=process),
+            patch("asyncio.sleep"),
+            self.assertLogs(self.provider.logger) as messages,
+            self.assertRaises(RuntimeError) as failure,
+        ):
+            await self.provider.state("vm")
+        self.assertNotIn("sensitive", "".join(messages.output) + str(failure.exception))
 
     async def test_late_create_result_is_reclaimed_after_build_timeout(self):
         pending = asyncio.Event()

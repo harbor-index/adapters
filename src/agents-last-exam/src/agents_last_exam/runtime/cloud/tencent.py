@@ -3,20 +3,8 @@
 Credentials come from ``TENCENTCLOUD_SECRET_ID`` / ``TENCENTCLOUD_SECRET_KEY``,
 or from the tccli profile when those are unset.
 
-Its ``provider_params`` have three sections:
-
-* ``location``: ``region``, ``zone``.
-* ``network``: ``type`` first, then ``vpc_id``, ``subnet_id`` and ``security_group_ids``.
-
-  - ``type: public_ip``: every VM gets its own public IP, released with it.
-    ``bandwidth_mbps`` controls egress; CUA always uses ``access: private``.
-  - ``type: nat``: no public IP. The subnet must already route outbound
-    traffic through a NAT gateway, and the runner reaches the VM privately.
-    The guest's outbound connectivity is checked once it is up
-    (``outbound_check``, ``host:port`` or null).
-
-* ``instance``: ``type`` or ``family``, ``disk_type``, ``name_prefix``,
-  ``tags``, ``start_timeout_sec``.
+In addition to InstanceProvider settings, network requires vpc_id.
+Use type nat or public_ip.
 """
 
 from __future__ import annotations
@@ -24,16 +12,20 @@ from __future__ import annotations
 import asyncio
 import importlib.util
 import json
-import logging
 import os
-import re
 import time
 import uuid
 from pathlib import Path
 from typing import Any
 
 from ..config import reject_placeholders, settings
-from .base import InstanceProvider, VmSpec, private_access
+from .base import (
+    InstanceBusy,
+    InstanceProvider,
+    InstanceStatus,
+    VmSpec,
+    network_settings,
+)
 
 # Standard families (S3, S5, SA5, ...) name sizes by vCPU count, then GiB.
 _SIZE_BY_VCPUS = {
@@ -44,7 +36,6 @@ _SIZE_BY_VCPUS = {
     24: "6XLARGE",
     32: "8XLARGE",
 }
-_TERMINAL = {"STOPPED", "FAILED", "TERMINATED"}
 # Codes for a request that never got a usable answer, retried here: the SDK's
 # StandardRetryer re-raises the first error even when a later attempt succeeds (3.1.186).
 _TRANSIENT = {
@@ -59,18 +50,14 @@ _TERMINATE_BUSY = {
     "UnsupportedOperation.InstanceStatePending",
     "OperationDenied.InstanceOperationInProgress",
 }
-_TERMINATE_GONE = {
+_NOT_FOUND = {
     "InvalidInstanceId.NotFound",
     "ResourceNotFound.InvalidInstanceIdNotFound",
+}
+_TERMINATE_ACCEPTED = _NOT_FOUND | {
     "UnsupportedOperation.InstanceStateTerminated",
     "UnsupportedOperation.InstanceStateTerminating",
 }
-# What each network type may set, with its defaults.
-_NETWORK_TYPES = {
-    "public_ip": {"bandwidth_mbps": 100, "access": "private"},
-    "nat": {"outbound_check": "pypi.org:443"},
-}
-_POLL_SEC = 5.0
 
 
 def _credential(variable: str, profile_key: str) -> str | None:
@@ -92,6 +79,8 @@ def _credential(variable: str, profile_key: str) -> str | None:
 
 class TencentProvider(InstanceProvider):
     label = "CVM"
+    terminal_states = ("STOPPED", "FAILED", "TERMINATED")
+    delete_retry_sec = 10
 
     def __init__(
         self,
@@ -101,75 +90,15 @@ class TencentProvider(InstanceProvider):
         instance: dict | None = None,
     ):
         where = settings("location", location, required=("region", "zone"))
-        kind = network.get("type") if isinstance(network, dict) else None
-        if kind not in _NETWORK_TYPES:
-            raise ValueError(
-                f"network.type must be one of {', '.join(_NETWORK_TYPES)}, got {kind!r}"
-            )
-        net = settings(
-            "network",
-            network,
-            required=("type", "vpc_id", "subnet_id", "security_group_ids"),
-            optional=_NETWORK_TYPES[kind],
-        )
-        # S5/S8 hosts break the imported ALE image (S5: session hangs, S8: boot hangs);
-        # S3/C3/C4 boot it reliably (2026-10-06/07, ap-singapore-1).
-        machine = settings(
-            "instance",
-            instance,
-            optional={
-                "type": None,
-                "family": "S3",
-                "disk_type": None,
-                "name_prefix": "ale-harbor",
-                "tags": {},
-                "start_timeout_sec": 900,
-            },
-        )
-
-        self.region, self.zone = where["region"], where["zone"]
-        self.network_type = kind
-        self.public_ip = kind == "public_ip"
-        self.vpc_id, self.subnet_id = net["vpc_id"], net["subnet_id"]
-        self.security_group_ids = net["security_group_ids"]
-        self.bandwidth_mbps = net.get("bandwidth_mbps")
-        self.access = private_access(net)
-        self.outbound_check = net.get("outbound_check")
-        self.instance_type, self.instance_family = machine["type"], machine["family"]
-        self.disk_type, self.name_prefix = machine["disk_type"], machine["name_prefix"]
-        self.start_timeout_sec = machine["start_timeout_sec"]
-        if type(self.start_timeout_sec) is not int or self.start_timeout_sec <= 0:
-            raise ValueError("instance.start_timeout_sec must be a positive integer")
-        self.tags = (
-            {"purpose": "agents-last-exam", **machine["tags"]}
-            if isinstance(machine["tags"], dict)
-            else machine["tags"]
-        )
-        self.logger = logging.getLogger(__name__)
+        net = network_settings(network, "public_ip", "vpc_id")
+        # S5/S8 hosts hang with the imported ALE image; S3 boots reliably.
+        super().__init__(where, net, instance, family="S3")
+        self.vpc_id = net["vpc_id"]
         self._sdk_cache: tuple[Any, Any, type[Exception]] | None = None
 
     def validate(self, spec: VmSpec) -> None:
-        groups = self.security_group_ids
-        if (
-            not isinstance(groups, list)
-            or not groups
-            or not all(isinstance(g, str) and g.strip() for g in groups)
-        ):
-            # Without one the CVM lands in the VPC default group, which can be
-            # open to the internet; cua-server has no authentication.
-            raise ValueError(
-                "network.security_group_ids must be a non-empty list of security group ids"
-            )
-        reject_placeholders(
-            docker_image=spec.image,
-            **{
-                "location.region": self.region,
-                "location.zone": self.zone,
-                "network.vpc_id": self.vpc_id,
-                "network.subnet_id": self.subnet_id,
-            },
-            **{f"network.security_group_ids[{i}]": sg for i, sg in enumerate(groups)},
-        )
+        super().validate(spec)
+        reject_placeholders(**{"network.vpc_id": self.vpc_id})
         if not (spec.image or "").startswith("img-"):
             raise ValueError(
                 "[environment].docker_image must be a Tencent Cloud CVM image id (img-...)"
@@ -180,21 +109,6 @@ class TencentProvider(InstanceProvider):
             raise ValueError(
                 "network.subnet_id must be a Tencent Cloud subnet id (subnet-...)"
             )
-        if self.public_ip and (
-            type(self.bandwidth_mbps) is not int or self.bandwidth_mbps <= 0
-        ):
-            raise ValueError("network.bandwidth_mbps must be a positive integer")
-        if self.outbound_check and not re.fullmatch(
-            r"[A-Za-z0-9.-]+:[0-9]{1,5}", str(self.outbound_check)
-        ):
-            raise ValueError(
-                f"network.outbound_check must be host:port, got {self.outbound_check!r}"
-            )
-        if not isinstance(self.tags, dict) or any(
-            not isinstance(k, str) or not isinstance(v, str) or not k
-            for k, v in self.tags.items()
-        ):
-            raise ValueError("instance.tags must map non-empty strings to strings")
         self.instance_type_for(spec)
         if importlib.util.find_spec("tencentcloud") is None:
             raise ValueError(
@@ -251,14 +165,23 @@ class TencentProvider(InstanceProvider):
             try:
                 return getattr(client, action)(request)
             except sdk_error as exc:
-                if attempt == attempts or exc.get_code() not in _TRANSIENT:
-                    raise
+                code = exc.get_code()
+                if action == "DescribeInstances" and code in _NOT_FOUND:
+                    return None
+                if action == "TerminateInstances":
+                    if code in _TERMINATE_ACCEPTED:
+                        return None
+                    if code in _TERMINATE_BUSY:
+                        raise InstanceBusy("CVM termination pending") from None
+                # Never propagate SDK messages, which can include request details.
+                if attempt == attempts or code not in _TRANSIENT:
+                    raise RuntimeError(f"CVM {action} failed ({code})") from None
                 self.logger.warning(
                     "CVM %s failed (%d/%d), retrying: %s",
                     action,
                     attempt,
                     attempts,
-                    exc,
+                    code,
                 )
                 time.sleep(3 * attempt)
 
@@ -307,76 +230,30 @@ class TencentProvider(InstanceProvider):
             raise RuntimeError("RunInstances returned no instance id")
         return str(instance_ids[0])
 
-    def _describe(self, vm_id: str) -> Any | None:
-        instances = list(
-            getattr(
-                self._call("DescribeInstances", {"InstanceIds": [vm_id]}),
-                "InstanceSet",
-                [],
-            )
-            or []
+    async def _describe(self, vm_id: str) -> InstanceStatus | None:
+        response = await asyncio.to_thread(
+            self._call, "DescribeInstances", {"InstanceIds": [vm_id]}
         )
-        return instances[0] if instances else None
-
-    async def _wait_running(self, vm_id: str) -> str:
-        deadline = time.monotonic() + self.start_timeout_sec
-        states: list[str] = []
-        while time.monotonic() < deadline:
-            item = await asyncio.to_thread(self._describe, vm_id)
-            if item is not None:
-                state = str(getattr(item, "InstanceState", ""))
-                if not states or states[-1] != state:
-                    states.append(state)
-                if state in _TERMINAL:
-                    raise RuntimeError(
-                        f"vm_not_running: {vm_id} reached {state}; states={' -> '.join(states)}"
-                    )
-                public = [
-                    str(ip) for ip in getattr(item, "PublicIpAddresses", []) or []
-                ]
-                private = [
-                    str(ip) for ip in getattr(item, "PrivateIpAddresses", []) or []
-                ]
-                # Wait for the public IP whenever one was asked for, also when the runner
-                # uses the private one: the guest needs it for pip, the judge and model APIs.
-                if state == "RUNNING" and private and (not self.public_ip or public):
-                    return private[0]
-            await asyncio.sleep(_POLL_SEC)
-        # Not TimeoutError: harbor reports any TimeoutError from start() as its
-        # own build timeout, which would hide this cause.
-        raise RuntimeError(
-            f"vm_startup_timeout: {vm_id} not RUNNING with a usable {self.access} IP "
-            f"(network.type={self.network_type}) within "
-            f"{self.start_timeout_sec}s; states={' -> '.join(states) or '<never listed>'}"
+        if response is None:  # Explicit instance-not-found error.
+            return None
+        instances = response.InstanceSet
+        if not instances:
+            return None
+        item = instances[0]
+        private = getattr(item, "PrivateIpAddresses", None)
+        return InstanceStatus(
+            str(getattr(item, "InstanceState", "")).upper(),
+            private[0] if private else None,
+            bool(getattr(item, "PublicIpAddresses", None)),
         )
 
-    async def release(self, vm_id: str) -> None:
-        # Pay-as-you-go CVMs are destroyed at once (no recycle bin). Terminate
-        # is rejected while the instance is still PENDING; wait that out.
-        sdk_error = self._sdk()[2]
-        for attempt in range(1, 7):
-            try:
-                await asyncio.to_thread(
-                    self._call,
-                    "TerminateInstances",
-                    {"InstanceIds": [vm_id]},
-                    attempts=1,
-                )
-                return
-            except sdk_error as exc:
-                if exc.get_code() in _TERMINATE_GONE:
-                    return
-                if attempt == 6 or exc.get_code() not in _TERMINATE_BUSY:
-                    raise
-            await asyncio.sleep(10)
-
-    async def state(self, vm_id: str) -> str:
-        item = await asyncio.to_thread(self._describe, vm_id)
-        return (
-            str(getattr(item, "InstanceState", "")).upper()
-            if item is not None
-            else "NOT_FOUND"
+    async def _delete(self, vm_id: str) -> None:
+        await asyncio.to_thread(
+            self._call, "TerminateInstances", {"InstanceIds": [vm_id]}, attempts=1
         )
+
+    async def _released(self, vm_id: str) -> bool:
+        return await self.state(vm_id) in {"NOT_FOUND", "TERMINATED"}
 
     def manual_delete_hint(self, vm_id: str) -> str:
         return f"tccli cvm TerminateInstances --region {self.region} --InstanceIds '[\"{vm_id}\"]'"

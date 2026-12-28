@@ -1,38 +1,29 @@
 """Volcengine ECS through the ``ve`` CLI (credentials from its own profile).
 
-Its ``provider_params`` have three sections:
-
-* ``location``: ``region``, ``zone``, and optionally the resource ``project``.
-* ``network``: ``type`` first, then ``subnet_id`` and ``security_group_ids``.
-
-  - ``type: eip``: every VM gets its own public IP, released with it.
-    ``bandwidth_mbps`` controls egress; CUA always uses ``access: private``.
-  - ``type: nat``: no public IP. The subnet must already route outbound
-    traffic through a NAT gateway, and the runner reaches the VM privately.
-    Nothing here can see the route table, so the guest's outbound connectivity
-    is checked once it is up (``outbound_check``, ``host:port`` or null).
-
-* ``instance``: ``type`` or ``family``, ``disk_type``, ``name_prefix``,
-  ``tags``, ``start_timeout_sec``.
+In addition to InstanceProvider settings, location accepts an optional project.
+Use network type nat or eip (released with the instance).
 """
 
 from __future__ import annotations
 
 import asyncio
 import json
-import logging
 import re
 import shutil
-import time
 from contextlib import suppress
 
-from ..config import reject_placeholders, settings
-from .base import InstanceProvider, VmSpec, private_access
+from ..config import settings
+from .base import (
+    InstanceBusy,
+    InstanceProvider,
+    InstanceStatus,
+    VmSpec,
+    network_settings,
+)
 
 # ECS families name sizes by vCPU count; the letter fixes GiB per vCPU.
 _SIZE_BY_VCPUS = {2: "large", 4: "xlarge", 8: "2xlarge", 16: "4xlarge", 32: "8xlarge"}
 _GIB_PER_VCPU = {"c": 2, "g": 4, "r": 8}
-_TERMINAL = {"STOPPED", "ERROR", "DELETING"}
 # `ve` reports a request that never got an answer like this (seen 2026-10-08:
 # "RequestError: send request failed caused by: Get ...: EOF").
 _TRANSPORT_ERROR = re.compile(
@@ -41,15 +32,13 @@ _TRANSPORT_ERROR = re.compile(
     re.IGNORECASE,
 )
 _CLI_TIMEOUT = 60.0
-# What each network type may set, with its defaults.
-_NETWORK_TYPES = {
-    "eip": {"bandwidth_mbps": 100, "access": "private"},
-    "nat": {"outbound_check": "pypi.org:443"},
-}
 
 
 class VolcengineProvider(InstanceProvider):
     label = "ECS"
+    terminal_states = ("STOPPED", "ERROR", "DELETING")
+    listing_grace_sec = 60  # A disappearing instance can indicate EIP quota exhaustion.
+    delete_retry_sec = 12
 
     def __init__(
         self,
@@ -64,78 +53,19 @@ class VolcengineProvider(InstanceProvider):
             required=("region", "zone"),
             optional={"project": None},
         )
-        kind = network.get("type") if isinstance(network, dict) else None
-        if kind not in _NETWORK_TYPES:
-            raise ValueError(
-                f"network.type must be one of {', '.join(_NETWORK_TYPES)}, got {kind!r}"
-            )
-        net = settings(
-            "network",
-            network,
-            required=("type", "subnet_id", "security_group_ids"),
-            optional=_NETWORK_TYPES[kind],
-        )
-        machine = settings(
-            "instance",
+        super().__init__(
+            where,
+            network_settings(network, "eip"),
             instance,
-            optional={
-                "type": None,
-                "family": "ecs.g4i",
-                "disk_type": "ESSD_PL0",
-                "name_prefix": "ale-harbor",
-                "tags": {},
-                "start_timeout_sec": 900,
-            },
+            family="ecs.g4i",
+            disk_type="ESSD_PL0",
         )
-
-        self.region, self.zone, self.project = (
-            where["region"],
-            where["zone"],
-            where["project"],
-        )
-        self.network_type = kind
-        self.allocate_eip = kind == "eip"
-        self.subnet_id, self.security_group_ids = (
-            net["subnet_id"],
-            net["security_group_ids"],
-        )
-        self.bandwidth_mbps = net.get("bandwidth_mbps")
-        self.access = private_access(net)
-        self.outbound_check = net.get("outbound_check")
-        self.instance_type, self.instance_family = machine["type"], machine["family"]
-        self.disk_type, self.name_prefix = machine["disk_type"], machine["name_prefix"]
-        self.start_timeout_sec = machine["start_timeout_sec"]
-        if type(self.start_timeout_sec) is not int or self.start_timeout_sec <= 0:
-            raise ValueError("instance.start_timeout_sec must be a positive integer")
-        self.tags = (
-            {"purpose": "agents-last-exam", **machine["tags"]}
-            if isinstance(machine["tags"], dict)
-            else machine["tags"]
-        )
-        self.logger = logging.getLogger(__name__)
+        self.project = where["project"]
         self._ve_bin = shutil.which("ve")
         self._eips: dict[str, str] = {}
 
     def validate(self, spec: VmSpec) -> None:
-        groups = self.security_group_ids
-        if (
-            not isinstance(groups, list)
-            or not groups
-            or not all(isinstance(g, str) and g.strip() for g in groups)
-        ):
-            # cua-server has no authentication; never fall back to a default group.
-            raise ValueError(
-                "network.security_group_ids must be a non-empty list of security group ids"
-            )
-        reject_placeholders(
-            docker_image=spec.image,
-            **{
-                "location.region": self.region,
-                "location.zone": self.zone,
-                "network.subnet_id": self.subnet_id,
-            },
-            **{f"network.security_group_ids[{i}]": sg for i, sg in enumerate(groups)},
-        )
+        super().validate(spec)
         if not (spec.image or "").startswith("image-"):
             raise ValueError(
                 "[environment].docker_image must be a Volcengine image id (image-...)"
@@ -146,21 +76,6 @@ class VolcengineProvider(InstanceProvider):
             )
         if self._ve_bin is None:
             raise ValueError("the Volcengine `ve` CLI is not on PATH")
-        if self.allocate_eip and (
-            type(self.bandwidth_mbps) is not int or self.bandwidth_mbps <= 0
-        ):
-            raise ValueError("network.bandwidth_mbps must be a positive integer")
-        if self.outbound_check and not re.fullmatch(
-            r"[A-Za-z0-9.-]+:[0-9]{1,5}", str(self.outbound_check)
-        ):
-            raise ValueError(
-                f"network.outbound_check must be host:port, got {self.outbound_check!r}"
-            )
-        if not isinstance(self.tags, dict) or any(
-            not isinstance(k, str) or not isinstance(v, str) or not k
-            for k, v in self.tags.items()
-        ):
-            raise ValueError("instance.tags must map non-empty strings to strings")
         self.instance_type_for(spec)
 
     def instance_type_for(self, spec: VmSpec) -> str:
@@ -217,20 +132,24 @@ class VolcengineProvider(InstanceProvider):
             if proc.returncode == 0:
                 return json.loads(text).get("Result") or {}
             detail = (err.decode(errors="replace") or text).strip()
-            if attempt < attempts and _TRANSPORT_ERROR.search(detail):
-                self.logger.warning(
-                    "ve %s %s transport error, retrying (%d/%d): %s",
-                    service,
-                    action,
-                    attempt,
-                    attempts,
-                    detail[-300:],
+            # CLI diagnostics may contain signed URLs. Classify them locally.
+            if action == "DeleteInstance":
+                if "notfound" in detail.lower().replace(".", "").replace("_", ""):
+                    return {}
+                if "InvalidInstanceStatus" in detail:
+                    raise InstanceBusy("ECS deletion pending")
+            if attempt == attempts or not _TRANSPORT_ERROR.search(detail):
+                raise RuntimeError(
+                    f"ve {service} {action} failed (rc={proc.returncode})"
                 )
-                await asyncio.sleep(3 * attempt)
-                continue
-            raise RuntimeError(
-                f"ve {service} {action} failed (rc={proc.returncode}): {detail[-1500:]}"
+            self.logger.warning(
+                "ve %s %s transport error, retrying (%d/%d)",
+                service,
+                action,
+                attempt,
+                attempts,
             )
+            await asyncio.sleep(3 * attempt)
 
     async def create(self, spec: VmSpec) -> str:
         """Ask the cloud for one instance and return its id."""
@@ -243,7 +162,7 @@ class VolcengineProvider(InstanceProvider):
                 "--EipAddress.ReleaseWithInstance",
                 "true",
             )
-            if self.allocate_eip
+            if self.public_ip
             else ()
         )
         result = await self._ve(
@@ -291,97 +210,36 @@ class VolcengineProvider(InstanceProvider):
             raise RuntimeError("RunInstances returned no instance id")
         return vm_id
 
-    async def _wait_running(self, vm_id: str) -> str:
-        deadline = time.monotonic() + self.start_timeout_sec
-        unseen_deadline = time.monotonic() + 60
-        states: list[str] = []
-        while time.monotonic() < deadline:
-            inst = await self._describe(vm_id)
-            if inst is None:
-                # An instance that is listed and then gone, or never listed,
-                # failed creation asynchronously (e.g. no EIP quota left).
-                if states or time.monotonic() > unseen_deadline:
-                    raise RuntimeError(
-                        f"vm_not_running: {vm_id} disappeared after RunInstances "
-                        f"(creation failed asynchronously; check EIP and instance quotas); "
-                        f"states={' -> '.join(states) or '<never listed>'}"
-                    )
-                await asyncio.sleep(5)
-                continue
-            state = str(inst.get("Status") or "?").upper()
-            if not states or states[-1] != state:
-                states.append(state)
-            if state in _TERMINAL:
-                raise RuntimeError(
-                    f"vm_not_running: {vm_id} reached {state}; states={' -> '.join(states)}"
-                )
-            eip = inst.get("EipAddress") or {}
-            if eip.get("AllocationId"):
-                self._eips[vm_id] = str(eip["AllocationId"])
-            private = ((inst.get("NetworkInterfaces") or [{}])[0]).get(
-                "PrimaryIpAddress"
+    async def _describe(self, vm_id: str) -> InstanceStatus | None:
+        result = await self._ve("DescribeInstances", "--InstanceIds.1", vm_id)
+        instances = result["Instances"]
+        if not instances:
+            return None
+        inst = instances[0]
+        eip = inst.get("EipAddress") or {}
+        if eip.get("AllocationId"):
+            self._eips[vm_id] = str(eip["AllocationId"])
+        interface = (inst.get("NetworkInterfaces") or [{}])[0]
+        return InstanceStatus(
+            str(inst.get("Status") or "?").upper(),
+            interface.get("PrimaryIpAddress"),
+            bool(eip.get("IpAddress")),
+        )
+
+    async def _delete(self, vm_id: str) -> None:
+        await self._ve("DeleteInstance", "--InstanceId", vm_id)
+
+    async def _released(self, vm_id: str) -> bool:
+        if await self._describe(vm_id) is not None:
+            return False
+        if eip := self._eips.get(vm_id):
+            found = await self._ve(
+                "DescribeEipAddresses", "--AllocationIds.1", eip, service="vpc"
             )
-            if (
-                state == "RUNNING"
-                and private
-                and (not self.allocate_eip or eip.get("IpAddress"))
-            ):
-                return str(private)
-            await asyncio.sleep(5)
-        raise RuntimeError(
-            f"vm_startup_timeout: {vm_id} not RUNNING with a usable {self.access} IP "
-            f"(network.type={self.network_type}) within "
-            f"{self.start_timeout_sec}s; states={' -> '.join(states)}"
-        )
-
-    async def _describe(self, vm_id: str) -> dict | None:
-        instances = (await self._ve("DescribeInstances", "--InstanceIds.1", vm_id)).get(
-            "Instances"
-        ) or []
-        return instances[0] if instances else None
-
-    async def release(self, vm_id: str) -> None:
-        # DeleteInstance rejects an instance that is still CREATING; retry that.
-        last = ""
-        for _ in range(6):
-            try:
-                await self._ve("DeleteInstance", "--InstanceId", vm_id)
-                break
-            except RuntimeError as e:
-                last = str(e)
-                if "notfound" in last.lower().replace(".", "").replace("_", ""):
-                    break
-                if "InvalidInstanceStatus" not in last:
-                    raise
-            await asyncio.sleep(12)
-        else:
-            raise RuntimeError(last)
-        await self._wait_released(vm_id)
-
-    async def _wait_released(self, vm_id: str) -> None:
-        """DeleteInstance returns before the instance and its EIP are gone. The
-        next trial's RunInstances can then exceed the EIP quota, so wait."""
-        eip = self._eips.get(vm_id)
-        deadline = time.monotonic() + 300
-        while time.monotonic() < deadline:
-            gone = await self._describe(vm_id) is None
-            if gone and eip:
-                found = await self._ve(
-                    "DescribeEipAddresses", "--AllocationIds.1", eip, service="vpc"
-                )
-                gone = not found.get("EipAddresses")
-            if gone:
-                self._eips.pop(vm_id, None)
-                return
-            await asyncio.sleep(5)
-        raise RuntimeError(
-            f"{vm_id} or its EIP {eip} still exists 300s after DeleteInstance; "
-            f"check `ve ecs DescribeInstances --InstanceIds.1 {vm_id}` and `ve vpc DescribeEipAddresses`"
-        )
-
-    async def state(self, vm_id: str) -> str:
-        inst = await self._describe(vm_id)
-        return str(inst.get("Status") or "?").upper() if inst else "NOT_FOUND"
+            if found["EipAddresses"]:
+                return False
+            del self._eips[vm_id]
+        return True
 
     def manual_delete_hint(self, vm_id: str) -> str:
         return f"ve ecs DeleteInstance --InstanceId {vm_id} --region {self.region}"

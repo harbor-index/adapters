@@ -4,30 +4,14 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import re
+import time
 from abc import abstractmethod
-from collections.abc import Awaitable
 from dataclasses import dataclass
-from typing import Protocol, TypeVar
+from typing import Protocol
 
-_T = TypeVar("_T")
-
-
-async def settle(operation: Awaitable[_T], *, propagate_cancel: bool = True) -> _T:
-    """Defer repeated caller cancellation until the owned operation has settled."""
-    task = asyncio.ensure_future(operation)
-    interrupted = None
-    while not task.done():
-        try:
-            # Unlike awaiting the task directly, wait doesn't propagate cancellation.
-            await asyncio.wait({task})
-        except asyncio.CancelledError as exc:
-            interrupted = exc
-    if interrupted is not None and propagate_cancel:
-        if not task.cancelled() and (error := task.exception()) is not None:
-            interrupted.add_note(str(error))
-            raise interrupted from error
-        raise interrupted
-    return task.result()
+from ..config import reject_placeholders, settings
+from ..lifecycle import settle
 
 
 @dataclass(frozen=True)
@@ -79,17 +63,124 @@ class VmProvider(Protocol):
         """A credential-free manual deletion command suitable for logs."""
 
 
-def private_access(network: dict) -> str:
-    """A public IP can provide outbound access, never the CUA control channel."""
-    if network.get("access", "private") != "private":
+def network_settings(network: dict | None, public_type: str, *extra: str) -> dict:
+    """NAT and provider-specific public IP modes both keep CUA private."""
+    kind = network.get("type") if isinstance(network, dict) else None
+    if kind not in ("nat", public_type):
+        raise ValueError(f"network.type must be {public_type} or nat, got {kind!r}")
+    options = (
+        {"outbound_check": "pypi.org:443"}
+        if kind == "nat"
+        else {"bandwidth_mbps": 100, "access": "private"}
+    )
+    net = settings(
+        "network",
+        network,
+        required=("type", "subnet_id", "security_group_ids", *extra),
+        optional=options,
+    )
+    if net.get("access", "private") != "private":
         raise ValueError("network.access must be private; CUA is unauthenticated HTTP")
-    return "private"
+    return net
+
+
+@dataclass(frozen=True)
+class InstanceStatus:
+    state: str
+    private_ip: str | None
+    has_public_ip: bool
+
+
+class InstanceBusy(RuntimeError):
+    """The cloud cannot delete an instance while it is still being created."""
 
 
 class InstanceProvider(VmProvider):
-    """Shared ownership rules for clouds that allocate before waiting for boot."""
+    """Shared configuration, boot and ownership rules for the built-in clouds.
 
-    name_prefix: str
+    Both take location (region, zone), network (type, subnet_id, security_group_ids)
+    and instance (type or family, disk_type, name_prefix, tags, start_timeout_sec).
+    NAT requires a preconfigured gateway; outbound_check is host:port or null.
+    A public IP provides egress only (bandwidth_mbps); CUA always stays private.
+    """
+
+    access = "private"
+    terminal_states: tuple[str, ...]
+    delete_retry_sec: int
+    listing_grace_sec: int | None = None
+
+    def __init__(
+        self,
+        location: dict,
+        network: dict,
+        instance: dict | None,
+        *,
+        family: str,
+        disk_type: str | None = None,
+    ):
+        self.logger = logging.getLogger(type(self).__module__)
+        self.region, self.zone = location["region"], location["zone"]
+        self.network_type = network["type"]
+        self.public_ip = self.network_type != "nat"
+        self.subnet_id = network["subnet_id"]
+        self.security_group_ids = network["security_group_ids"]
+        self.bandwidth_mbps = network.get("bandwidth_mbps")
+        self.outbound_check = network.get("outbound_check")
+        machine = settings(
+            "instance",
+            instance,
+            optional={
+                "type": None,
+                "family": family,
+                "disk_type": disk_type,
+                "name_prefix": "ale-harbor",
+                "tags": {},
+                "start_timeout_sec": 900,
+            },
+        )
+        self.instance_type, self.instance_family = machine["type"], machine["family"]
+        self.disk_type, self.name_prefix = machine["disk_type"], machine["name_prefix"]
+        self.start_timeout_sec = machine["start_timeout_sec"]
+        if type(self.start_timeout_sec) is not int or self.start_timeout_sec <= 0:
+            raise ValueError("instance.start_timeout_sec must be a positive integer")
+        tags = machine["tags"]
+        if not isinstance(tags, dict) or any(
+            not isinstance(k, str) or not isinstance(v, str) or not k
+            for k, v in tags.items()
+        ):
+            raise ValueError("instance.tags must map non-empty strings to strings")
+        self.tags = {"purpose": "agents-last-exam", **tags}
+
+    def validate(self, spec: VmSpec) -> None:
+        # Never default to a potentially open security group.
+        groups = self.security_group_ids
+        if (
+            not isinstance(groups, list)
+            or not groups
+            or not all(isinstance(g, str) and g.strip() for g in groups)
+        ):
+            raise ValueError(
+                "network.security_group_ids must be a non-empty list of security group ids"
+            )
+        reject_placeholders(
+            docker_image=spec.image,
+            **{
+                "location.region": self.region,
+                "location.zone": self.zone,
+                "network.subnet_id": self.subnet_id,
+            },
+            **{f"network.security_group_ids[{i}]": sg for i, sg in enumerate(groups)},
+        )
+        if self.public_ip and (
+            type(self.bandwidth_mbps) is not int or self.bandwidth_mbps <= 0
+        ):
+            raise ValueError("network.bandwidth_mbps must be a positive integer")
+        if self.outbound_check is not None and (
+            not isinstance(self.outbound_check, str)
+            or not re.fullmatch(r"[A-Za-z0-9.-]+:[0-9]{1,5}", self.outbound_check)
+            or not 1 <= int(self.outbound_check.rpartition(":")[2]) <= 65535
+        ):
+            raise ValueError("network.outbound_check must be host:port or null")
 
     def instance_name(self, spec: VmSpec) -> str:
         return f"{self.name_prefix}-{spec.name}"[:60]
@@ -99,8 +190,47 @@ class InstanceProvider(VmProvider):
         """Submit a bounded creation request and return its instance id."""
 
     @abstractmethod
+    async def _describe(self, vm_id: str) -> InstanceStatus | None:
+        """Translate a provider response; None when not listed."""
+
+    async def state(self, vm_id: str) -> str:
+        item = await self._describe(vm_id)
+        return item.state if item else "NOT_FOUND"
+
     async def _wait_running(self, vm_id: str) -> str:
-        """Wait for a usable private address."""
+        started = time.monotonic()
+        states: list[str] = []
+        while time.monotonic() - started < self.start_timeout_sec:
+            item = await self._describe(vm_id)
+            if item is None:
+                if self.listing_grace_sec is not None and (
+                    states or time.monotonic() - started > self.listing_grace_sec
+                ):
+                    raise RuntimeError(
+                        f"vm_not_running: {vm_id} disappeared after RunInstances; "
+                        f"check quotas; states={' -> '.join(states) or '<never listed>'}"
+                    )
+            else:
+                if not states or states[-1] != item.state:
+                    states.append(item.state)
+                if item.state in self.terminal_states:
+                    raise RuntimeError(
+                        f"vm_not_running: {vm_id} reached {item.state}; states={' -> '.join(states)}"
+                    )
+                # Wait for requested egress too; never use the public IP for CUA.
+                if (
+                    item.state == "RUNNING"
+                    and item.private_ip
+                    and (not self.public_ip or item.has_public_ip)
+                ):
+                    return item.private_ip
+            await asyncio.sleep(5)
+        # Harbor treats TimeoutError as its own build timeout.
+        raise RuntimeError(
+            f"vm_startup_timeout: {vm_id} not RUNNING with a usable private IP "
+            f"(network.type={self.network_type}) within "
+            f"{self.start_timeout_sec}s; states={' -> '.join(states) or '<never listed>'}"
+        )
 
     async def acquire(self, spec: VmSpec) -> Vm:
         # A build timeout can't retract an already submitted creation request.
@@ -125,12 +255,38 @@ class InstanceProvider(VmProvider):
                     error.add_note(str(cleanup))
             raise
 
+    @abstractmethod
+    async def _delete(self, vm_id: str) -> None:
+        """Submit a deletion request or raise InstanceBusy if not yet possible."""
+
+    @abstractmethod
+    async def _released(self, vm_id: str) -> bool:
+        """Confirm the VM and any associated resources are no longer billed."""
+
+    async def release(self, vm_id: str) -> None:
+        for attempt in range(6):
+            try:
+                await self._delete(vm_id)
+                break
+            except InstanceBusy:
+                if attempt == 5:
+                    raise
+                await asyncio.sleep(self.delete_retry_sec)
+
+        # Acceptance is not completion. Keep the handle until the cloud confirms.
+        deadline = time.monotonic() + 300
+        while time.monotonic() < deadline:
+            if await self._released(vm_id):
+                return
+            await asyncio.sleep(5)
+        raise RuntimeError(f"{self.label} {vm_id} release not confirmed after 300s")
+
 
 async def release_with_retry(provider: VmProvider, vm_id: str) -> None:
     """One dropped API call must not leave a billing VM behind."""
     for attempt in range(1, 4):
         try:
-            # Allow for a pending instance and the provider's EIP release poll.
+            # Allow for a pending instance and the provider's release poll.
             async with asyncio.timeout(420):
                 await provider.release(vm_id)
             return

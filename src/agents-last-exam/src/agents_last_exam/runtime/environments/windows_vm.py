@@ -23,8 +23,9 @@ from harbor.models.task.config import TaskOS
 from harbor.models.trial.paths import EnvironmentPaths
 
 from ..cloud import build_provider
-from ..cloud.base import Vm, VmProvider, VmSpec, release_with_retry, settle
+from ..cloud.base import Vm, VmProvider, VmSpec, release_with_retry
 from ..config import reject_unknown, settings
+from ..lifecycle import settle
 from ..vm import cua
 from ..vm.collect import DEFAULT_PYTHON, Collector
 from ..vm.egress import check_outbound
