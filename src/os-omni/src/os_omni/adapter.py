@@ -42,6 +42,7 @@ COMPARISON_SHA256 = {
     "linux.impress.set_green_background": "b488a14a43ee197b35d66dd4ec9e825dcfd0ab314849b548d00d1c8b92f7b0aa",
 }
 REFERENCE_SUPPORT = {
+    "linux-cross-app-thunderbird-calendar-checkout-coffee-followup-hard": "calendar_dual",
     "linux-cross-app-thunderbird-calendar-dual-item-checkout-two-events-hard": "calendar_dual",
     "linux-cross-app-zotero-calc-author-stats-hard": "zotero",
     "linux-cross-app-zotero-impress-bibliography-slide-hard": "zotero",
