@@ -20,7 +20,7 @@ def main() -> None:
         "--split",
         choices=["full", "references", "pilot", "parity", "historical-10", *LEVELS],
         default="full",
-        help="parity selects the five measured projects. historical-10 selects the earlier proposal.",
+        help="parity selects ten projects (alias historical-10). pilot selects the five pilot IDs.",
     )
     parser.add_argument("--dataset-dir", type=Path, default=cache / "datasets")
     parser.add_argument("--upstream-dir", type=Path, default=cache / "upstream")
@@ -30,6 +30,12 @@ def main() -> None:
         help="Optional candidate sites under <level>/<task>/; no oracle shortcut",
     )
     parser.add_argument("--runtime-image", default=RUNTIME_IMAGE)
+    parser.add_argument(
+        "--timeout",
+        type=int,
+        default=36000,
+        help="Seconds per generation or verification phase, matching the native --timeout",
+    )
     parser.add_argument(
         "--memory-mb",
         type=int,
@@ -45,6 +51,8 @@ def main() -> None:
     args = parser.parse_args()
     if args.memory_mb < 1:
         parser.error("--memory-mb must be positive")
+    if args.timeout <= 0:
+        parser.error("--timeout must be positive")
     adapter = Vision2WebAdapter(
         output_dir=args.output_dir,
         dataset_dir=args.dataset_dir,
@@ -56,6 +64,7 @@ def main() -> None:
         reference_dir=args.reference_dir,
         runtime_image=args.runtime_image,
         memory_mb=args.memory_mb,
+        timeout_sec=args.timeout,
     )
     try:
         if args.list:

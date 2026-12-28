@@ -909,12 +909,12 @@ def test_reference_and_oracle_are_excluded_from_parity(tmp_path, manifest):
 
 @pytest.mark.parametrize(
     ("split", "count", "rounds"),
-    [("pilot", 5, 1), ("pilot", 5, 3), ("parity", 5, 3), ("historical-10", 10, 1)],
+    [("pilot", 5, 1), ("pilot", 5, 3), ("parity", 10, 3), ("historical-10", 10, 1)],
 )
 def test_cli_uses_packaged_manifest(tmp_path, split, count, rounds):
     manifest = json.loads(summary.MANIFEST.read_text())
     tasks = manifest["tasks"]
-    if split != "historical-10":
+    if split == "pilot":
         tasks = [row for row in tasks if row["id"] in manifest["pilot_ids"]]
     args = [sys.executable, SCRIPT, "--split", split]
     for i in range(rounds):
@@ -927,9 +927,10 @@ def test_cli_uses_packaged_manifest(tmp_path, split, count, rounds):
     assert report["runs_per_side"] == rounds
     for side in ("original", "harbor"):
         assert report["overall"][side]["runs"] == [1] * rounds
-    assert report["formal_range_match"] is None
-    assert report["split"] == ("parity" if split == "historical-10" else "pilot")
-    if split == "historical-10":
+    expected_match = True if split != "pilot" and rounds == 3 else None
+    assert report["formal_range_match"] is expected_match
+    assert report["split"] == ("pilot" if split == "pilot" else "parity")
+    if split != "pilot":
         assert sum(row["prototypes"] for row in report["levels"].values()) == 47
         assert sum(row["functional_cases"] for row in report["levels"].values()) == 56
     else:

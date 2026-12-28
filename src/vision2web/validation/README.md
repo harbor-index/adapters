@@ -8,7 +8,9 @@ The pilot below covers one site per level. We subsequently [checked all 193 refe
 ## Generation and local controls
 
 `uv run pytest -q` runs catalog, selection, path-safety, score aggregation and API opt-in controls.
-Set `VISION2WEB_TEST_UPSTREAM` and `VISION2WEB_TEST_DATA` to enable the real three-project generation check. It checks byte-identical coding prompts, hidden workflows, stable names, repeat generation, resource settings and upstream-source hashes.
+Set `VISION2WEB_TEST_UPSTREAM` and `VISION2WEB_TEST_DATA` to enable the real-input tests. These cover prompt bytes, hidden workflows, stable names, repeat generation, resource limits, input hashes and upstream source hashes.
+
+In [the scoring test](../tests/test_adapter.py), the pinned analyzer reads a temporary fixture for every project. Each fixture supplies one visual component of 0.2 and, where applicable, one passing GUI case. All other items must stay in the denominator at zero. A failed deployment must retain the same items at zero even if score files are present. This checks the scoring rules across the catalog without generating submissions or calling judges.
 
 The task data and source pins are in `src/vision2web/pins.py` and `data/`.
 

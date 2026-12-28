@@ -139,9 +139,10 @@ def test_selection_limits_explicit_ids_to_frozen_split():
         "reference_calibration_ids": ["website/ref"],
     }
     assert runner.task_selection(manifest, "pilot", None) == ["webpage/one"]
-    assert runner.task_selection(manifest, "parity", None) == ["webpage/one"]
+    assert runner.task_selection(manifest, "parity", None) == ["webpage/one", "frontend/two"]
+    assert runner.task_selection(manifest, "parity", ["frontend/two"]) == ["frontend/two"]
     with pytest.raises(ValueError, match="selected frozen split"):
-        runner.task_selection(manifest, "parity", ["frontend/two"])
+        runner.task_selection(manifest, "pilot", ["frontend/two"])
     assert runner.task_selection(manifest, "historical-10", ["frontend/two"]) == ["frontend/two"]
     assert runner.task_selection(manifest, "references", None) == ["website/ref"]
     for invalid in (["frontend/two"], ["webpage/one", "webpage/one"], ["../../foo"]):

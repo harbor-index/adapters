@@ -193,9 +193,10 @@ def test_full_scoring_requires_independent_evidence(verifier, monkeypatch, mode,
             assert record["workflow_events"][0]["scored"] == []
         if mode == "missing-verdict":
             assert record["workflow_events"][0]["missing_verdicts_blocked"] == [0]
-        if mode == "unscored-capture":
+        if mode in ("unscored-capture", "unscored-capture-missing"):
             (event,) = record["workflow_events"]
-            assert event["captured"] == ["main", "company"]
+            assert event["captured"] == list(screenshots)
+            assert event["missing_captures"] == ([] if "company" in screenshots else ["company"])
             assert event["scored"] == ["main"]
             assert fake_visual.score_all_prototypes.await_args.kwargs["actual_pages"] == screenshots
             assert "company" in tester._build_workflow_prompt.call_args.args[1]["prototype"]

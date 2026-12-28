@@ -205,7 +205,7 @@ def test_reference_selection_matches_the_audit():
 @pytest.mark.parametrize("split", ["pilot", "parity", "historical-10"])
 def test_candidate_selection_uses_the_measured_split(monkeypatch, tmp_path, split):
     plan = json.loads((fetcher.DATA / "parity_subset.json").read_text())
-    expected = plan["pilot_ids"] if split != "historical-10" else [t["id"] for t in plan["tasks"]]
+    expected = plan["pilot_ids"] if split == "pilot" else [t["id"] for t in plan["tasks"]]
 
     class Selected(Exception):
         pass

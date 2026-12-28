@@ -1,4 +1,4 @@
-# Harbor 0.28.0. Both --split parity and --split pilot produce the measured five sites.
+# Harbor 0.28.0. Generate ten sites with --split parity --memory-mb 3072 --timeout 86400.
 # Use a new job directory for each repetition. Supply authentication via environment only.
 schema_version: 2
 datasets:

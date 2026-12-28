@@ -953,7 +953,7 @@ def main():
         "--split",
         required=True,
         choices=("pilot", "parity", "historical-10"),
-        help="parity reports the five measured sites as a pilot. historical-10 uses the original ten-site protocol.",
+        help="parity and historical-10 report ten sites. pilot reports the five-site subset.",
     )
     parser.add_argument(
         "--original",
@@ -1001,9 +1001,7 @@ def main():
             if authorization in harbor_pins:
                 raise ValueError("Duplicate Harbor grading recovery authorization")
             harbor_pins[authorization] = lock
-        # Retain the exact protocol names and admission rules from the run receipts.
-        # The public parity selection is the pilot until maintainers approve a change.
-        protocol = "parity" if args.split == "historical-10" else "pilot"
+        protocol = "parity" if args.split == "historical-10" else args.split
         report = summarize(
             protocol,
             args.original,

@@ -181,7 +181,7 @@ def fetch(split, dest, cache):
         "full": [r["id"] for r in catalog["tasks"]],
         "references": manifest["reference_calibration_ids"],
         "pilot": manifest["pilot_ids"],
-        "parity": manifest["pilot_ids"],
+        "parity": [r["id"] for r in manifest["tasks"]],
         "historical-10": [r["id"] for r in manifest["tasks"]],
     }
     if dest.exists() or dest.is_symlink():

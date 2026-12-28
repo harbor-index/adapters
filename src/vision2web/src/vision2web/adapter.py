@@ -96,7 +96,13 @@ class Vision2WebAdapter:
         reference_dir: Path | None = None,
         runtime_image: str = RUNTIME_IMAGE,
         memory_mb: int = 8192,
+        timeout_sec: int = 36000,
     ):
+        if type(memory_mb) is not int or memory_mb <= 0:
+            raise ValueError("memory_mb must be a positive integer")
+        if type(timeout_sec) is not int or timeout_sec <= 0:
+            raise ValueError("timeout_sec must be a positive integer")
+        self.timeout_sec = timeout_sec
         self.output_dir = output_dir.resolve()
         self.dataset_dir = dataset_dir.resolve()
         self.upstream_dir = upstream_dir.resolve()
@@ -120,7 +126,7 @@ class Vision2WebAdapter:
             ids = {
                 "pilot": plan["pilot_ids"],
                 "references": plan["reference_calibration_ids"],
-                "parity": plan["pilot_ids"],
+                "parity": frozen_ids,
                 "historical-10": frozen_ids,
             }[self.split]
             lookup = {r["id"]: r for r in rows}
@@ -195,7 +201,6 @@ class Vision2WebAdapter:
                 substitutions = {
                     "{{TASK_NAME}}": "zai-org/" + slug(row),
                     "{{LEVEL}}": row["level"],
-                    "{{MEMORY_MB}}": str(self.memory_mb),
                     "{{RUNTIME_IMAGE}}": self.runtime_image,
                 }
                 for path in [
@@ -206,7 +211,20 @@ class Vision2WebAdapter:
                     content = path.read_text()
                     for key, value in substitutions.items():
                         content = content.replace(key, value)
-                    content = content.replace("memory_mb = 8192", f"memory_mb = {self.memory_mb}")
+                    if path.name == "task.toml":
+                        # Both phases must receive each limit. Leave build_timeout_sec intact.
+                        for key, limit in (
+                            ("memory_mb", self.memory_mb),
+                            ("timeout_sec", self.timeout_sec),
+                        ):
+                            content, matches = re.subn(
+                                rf"^{key} = [0-9]+$",
+                                f"{key} = {limit}",
+                                content,
+                                flags=re.MULTILINE,
+                            )
+                            if matches != 2:
+                                raise ValueError(f"Expected both {key} entries in task.toml")
                     path.write_text(content)
                 shutil.copy2(PACKAGE_DIR / "metrics.py", staged / "tests/metrics.py")
                 for name in ["prototypes", "resources", "prompt.txt", "prd.md"]:

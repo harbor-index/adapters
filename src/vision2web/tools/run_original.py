@@ -91,7 +91,7 @@ def write_json(path, data):
 
 def task_selection(manifest, split, requested):
     groups = {
-        "parity": manifest["pilot_ids"],
+        "parity": [row["id"] for row in manifest["tasks"]],
         "historical-10": [row["id"] for row in manifest["tasks"]],
         "pilot": manifest["pilot_ids"],
         "references": manifest["reference_calibration_ids"],

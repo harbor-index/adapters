@@ -230,10 +230,63 @@ def test_workflow_captures_cover_the_pinned_design_inventory(real_sources):
                 if filename in designs:
                     captures.append(filename)
                 else:
+                    # The pinned Company action has neither a design nor a scored GUI case.
+                    assert cases and not any(case.get("validations") for case in cases)
                     unscored.append((row["id"], index, filename))
         assert sorted(captures) == sorted(designs)
     assert (static, gui, validated) == (304, 615, 1255)
     assert unscored == [("frontend/1daycloud", 6, "company.jpg")]
+
+
+def test_pinned_analyzer_keeps_unreached_items_in_every_denominator(
+    tmp_path, real_sources, verifier, monkeypatch
+):
+    """Synthetic judge files exercise scoring, without building or grading a site."""
+    upstream, dataset = real_sources
+    source = "vision2web/analyze/analyzer.py"
+    assert source in check_upstream(upstream)
+    spec = importlib.util.spec_from_file_location("vision2web.analyze.analyzer", upstream / source)
+    analyzer = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(analyzer)
+    monkeypatch.setitem(sys.modules, spec.name, analyzer)
+    monkeypatch.setattr(sys, "path", sys.path.copy())
+    monkeypatch.setattr(verifier, "ROOT", tmp_path)
+    (tmp_path / "data").symlink_to(dataset.resolve(), target_is_directory=True)
+
+    for task in catalog():
+        results = tmp_path / task["id"]
+        monkeypatch.setattr(verifier, "RESULTS", results)
+        prototypes = results / "test_results/prototypes"
+        prototypes.mkdir(parents=True)
+        first = Path(task["prototypes"][0]).stem
+        (prototypes / f"{first}_scores.json").write_text('[{"score": 0.2}]')
+        workflows = json.loads((dataset / task["id"] / "workflow.json").read_bytes())
+        keys = [
+            f"workflow_{i}:test_case_{j}"
+            for i, wf in enumerate(workflows)
+            for j, case in enumerate(wf.get("content", []))
+            if case.get("validations")
+        ]
+        assert len(keys) == task["num_test_cases"]
+        if keys:
+            case_dir = results / "test_results" / keys[0].replace(":", "/")
+            case_dir.mkdir(parents=True)
+            (case_dir / "result.json").write_text('{"result":"Pass"}')
+
+        record = verifier.read_original_scores(task, True)
+        assert record["prototypes"] == {
+            Path(filename).stem: 0.2 if Path(filename).stem == first else 0.0
+            for filename in task["prototypes"]
+        }
+        assert record["function"] == {key: int(key == keys[0]) for key in keys}
+        expected = 0.2 / len(task["prototypes"])
+        if task["level"] != "webpage":
+            expected = (expected + (1 / len(keys) if keys else 0)) / 2
+        assert task_reward(record) == pytest.approx(expected)
+        failed = verifier.read_original_scores(task, False)
+        assert task_reward(failed) == 0
+        for kind in ("prototypes", "function"):
+            assert failed[kind].keys() == record[kind].keys()
 
 
 def test_real_task_generation_hides_workflows_and_preserves_prompts(tmp_path, real_sources):
@@ -249,6 +302,7 @@ def test_real_task_generation_hides_workflows_and_preserves_prompts(tmp_path, re
         assert not (path / "environment/input/workflow.json").exists()
         assert list((path / "tests/data").glob("*/*/workflow.json"))
         assert cfg["environment"]["memory_mb"] == 2048
+        assert cfg["agent"]["timeout_sec"] == cfg["verifier"]["timeout_sec"] == 36000
         assert cfg["verifier"]["environment_mode"] == "separate"
         assert cfg["task"]["authors"]
         assert (
@@ -278,8 +332,8 @@ def test_changed_upstream_source_is_detected(tmp_path):
 
 def test_frozen_comparison_splits(tmp_path):
     pilot = adapter(tmp_path, split="pilot").selected()
-    assert adapter(tmp_path, split="parity").selected() == pilot
-    parity = adapter(tmp_path, split="historical-10").selected()
+    parity = adapter(tmp_path, split="parity").selected()
+    assert adapter(tmp_path, split="historical-10").selected() == parity
     assert [
         sum(t["level"] == level for t in pilot) for level in ["webpage", "frontend", "website"]
     ] == [2, 2, 1]
@@ -335,3 +389,57 @@ def test_unpinned_extra_code_not_copied(tmp_path, real_sources):
     )
     [output] = obj.run()
     assert not (output / "tests/upstream/vision2web/extra.py").exists()
+
+
+@pytest.mark.parametrize("field", ["timeout_sec", "memory_mb"])
+@pytest.mark.parametrize("value", [0, -1, 1.5, True])
+def test_reject_invalid_phase_limits(tmp_path, field, value):
+    with pytest.raises(ValueError, match=field):
+        adapter(tmp_path, **{field: value})
+
+
+@pytest.mark.parametrize("flag", ["--timeout", "--memory-mb"])
+def test_invalid_limits_rejected_before_download(flag, monkeypatch, capsys):
+    from vision2web import main
+
+    monkeypatch.setattr(main, "fetch_upstream", lambda _: pytest.fail("Unexpected download"))
+    monkeypatch.setattr("sys.argv", ["vision2web", "--download", flag, "0"])
+    with pytest.raises(SystemExit) as error:
+        main.main()
+    assert error.value.code == 2
+    assert f"{flag} must be positive" in capsys.readouterr().err
+
+
+def test_parity_cli_applies_both_resource_limits(tmp_path, real_sources, monkeypatch):
+    from vision2web.main import main
+
+    upstream, dataset = real_sources
+    out = tmp_path / "parity"
+    monkeypatch.setattr(
+        "sys.argv",
+        [
+            "vision2web",
+            "--split",
+            "parity",
+            "--task-ids",
+            "frontend/forum_vectorworks",
+            "--upstream-dir",
+            str(upstream),
+            "--dataset-dir",
+            str(dataset),
+            "--output-dir",
+            str(out),
+            "--memory-mb",
+            "3072",
+            "--timeout",
+            "86400",
+        ],
+    )
+    main()
+    task = out / "vision2web-frontend-forum-vectorworks"
+    spec = tomllib.loads((task / "task.toml").read_text())
+    assert spec["agent"]["timeout_sec"] == spec["verifier"]["timeout_sec"] == 86400
+    for env in [spec["environment"], spec["verifier"]["environment"]]:
+        assert env["memory_mb"] == 3072
+        assert env["build_timeout_sec"] == 1800
+    assert json.loads((task / "tests/task.json").read_text())["id"] == "frontend/forum_vectorworks"
