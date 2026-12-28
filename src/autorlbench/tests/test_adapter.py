@@ -188,11 +188,14 @@ def test_answers_that_need_no_judge_score_zero(dataset, tmp_path):
     binary.write_bytes(b"\xff\xfe\x00")
     folder = tmp_path / "folder.md"
     folder.mkdir()
+    large = tmp_path / "large.md"
+    large.write_text("a" * (1024 * 1024 + 1))
     cases = {
         "missing": (tmp_path / "missing.md", "no_submitted_answer"),
         "link": (link, "unreadable_answer"),
         "binary": (binary, "unreadable_answer"),
         "folder": (folder, "unreadable_answer"),
+        "large": (large, "unreadable_answer"),
     }
     for label, (answer, status) in cases.items():
         output_dir = tmp_path / f"out-{label}"

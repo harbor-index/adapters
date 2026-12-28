@@ -5,6 +5,8 @@ import sys
 from pathlib import Path
 
 TESTS_DIR = Path(__file__).resolve().parent
+# The judge sees at most 42,000 characters of an answer; the limit keeps the verifier within its memory
+MAX_ANSWER_BYTES = 1024 * 1024
 
 
 def unreadable_reason(answer: Path) -> str | None:
@@ -19,6 +21,8 @@ def unreadable_reason(answer: Path) -> str | None:
         return None
     if not answer.is_file():
         return "agent_answer.md is not a regular file"
+    if answer.stat().st_size > MAX_ANSWER_BYTES:
+        return f"agent_answer.md is larger than {MAX_ANSWER_BYTES} bytes"
     try:
         answer.read_text(encoding="utf-8")
     except UnicodeDecodeError:

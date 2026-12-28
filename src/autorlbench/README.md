@@ -233,14 +233,17 @@ The same rules apply to both sides:
   Scores are comparable only between runs with the same judge model.
 - **Failed gradings.** The original writes score 0 with status `unavailable` both when the judge fails and
   when the answer cannot be read. Here a judge failure is a verifier error without a reward. An answer that
-  is a symlink, not a regular file or not UTF-8 text is the agent's doing and scores 0, like a missing one,
-  with `strict_pass` and `tiered_score` 0 in `result.json`.
+  is a symlink, not a regular file, not UTF-8 text or larger than 1 MiB is the agent's doing and scores 0,
+  like a missing one, with `strict_pass` and `tiered_score` 0 in `result.json`. The original has no size
+  limit; it shows the judge at most 42,000 characters of an answer.
 - **Network.** With an installed agent, Harbor keeps the agent's model endpoint open during the agent
   phase and the agent's shell can reach it. Give the agent a key that serves only the model under test, and
   an endpoint without hosted web search, because the reference answers are public on GitHub.
   `disable_web_search=true` only removes the agent's own tool. The original's API relay,
   `autorlbench/runtimes/api_relay.py`, rejects hosted tools and can stand in front of an endpoint that has
   them.
+- **Verifier network.** The verifier has `network_mode = "public"`, because it calls the judge at
+  `OPENAI_BASE_URL`, which can be any host. It starts after the agent phase, in its own container.
 
 ## Installation / Prerequisites
 
