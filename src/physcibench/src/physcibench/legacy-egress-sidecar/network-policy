@@ -1,0 +1,140 @@
+#!/usr/local/bin/python
+"""Apply IPv4 egress policy inside the sidecar's private network namespace."""
+
+import argparse
+import fcntl
+import ipaddress
+from pathlib import Path
+import subprocess
+import time
+
+
+CHAIN = "PHYSCI_EGRESS"
+PROXY_MARK = "114514"
+PROXY_PORT = "12345"
+ALLOWLIST = Path("/opt/egress-sidecar/allowlist.txt")
+IPV6_CONFIG = Path("/proc/sys/net/ipv6/conf")
+
+
+def require_ipv6_disabled() -> None:
+    interfaces = list(IPV6_CONFIG.glob("*/disable_ipv6"))
+    required = {"all", "default", "lo"}
+    if not required.issubset({path.parent.name for path in interfaces}) or any(
+        path.read_text().strip() != "1" for path in interfaces
+    ):
+        raise SystemExit("Legacy egress requires IPv6 disabled on every namespace interface.")
+
+
+def ipv4_addresses(values: list[str]) -> list[str]:
+    addresses = []
+    for value in values:
+        try:
+            addresses.append(str(ipaddress.IPv4Address(value)))
+        except ipaddress.AddressValueError:
+            continue
+    return list(dict.fromkeys(addresses))
+
+
+def ipv4_resolvers(config: str) -> tuple[list[str], list[str]]:
+    local, forwards = [], []
+    for line in config.splitlines():
+        fields = line.split()
+        if len(fields) >= 2 and fields[0] == "nameserver":
+            local.append(fields[1])
+        elif line.startswith("# ExtServers: [") and line.endswith("]"):
+            forwards.extend(line.removeprefix("# ExtServers: [")[:-1].split())
+    upstream = ipv4_addresses(forwards) if "127.0.0.11" in local else []
+    return ipv4_addresses(local), upstream
+
+
+def restore(table: str, rules: list[str], *, initialize: bool = False) -> None:
+    # Commit one table atomically and preserve Docker's built-in DNS rules.
+    if initialize:
+        position = "-I OUTPUT 1" if table == "filter" else "-A OUTPUT"
+        setup = [f"-N {CHAIN}", f"{position} -j {CHAIN}"]
+    else:
+        setup = [f"-F {CHAIN}"]
+    lines = [f"*{table}", *setup, *(f"-A {CHAIN} {rule}" for rule in rules), "COMMIT", ""]
+    subprocess.run(
+        ["iptables-legacy-restore", "--wait=5", "--noflush"],
+        input="\n".join(lines),
+        text=True,
+        check=True,
+    )
+
+
+def local_rules(resolvers: list[str], forwards: list[str]) -> list[str]:
+    return [
+        "-m addrtype --dst-type LOCAL -j RETURN",
+        *(
+            f"-d {address} -p {protocol} --dport 53 -j RETURN"
+            for address in resolvers
+            for protocol in ("udp", "tcp")
+        ),
+        # Docker's embedded resolver opens these upstream sockets as root in
+        # this namespace. The unprivileged Agent uses the loopback resolver.
+        *(
+            f"-d {address} -p {protocol} --dport 53 -m owner --uid-owner 0 -j RETURN"
+            for address in forwards
+            for protocol in ("udp", "tcp")
+        ),
+    ]
+
+
+def apply(mode: str, hosts: list[str], local: list[str]) -> None:
+    # Close direct traffic before touching the redirect or proxy allowlist.
+    # Keep it closed if either the NAT change or the proxy update fails.
+    blocked = [*local, "-j REJECT"]
+    restore("filter", blocked)
+
+    if mode == "allow" and hosts:
+        ALLOWLIST.write_text("\n".join(hosts) + "\n")
+        time.sleep(2)  # GOST reloads the allowlist once per second.
+        mark = f"-m mark --mark {PROXY_MARK} -j RETURN"
+        restore(
+            "nat",
+            [
+                mark,
+                *local,
+                f"-p tcp -j REDIRECT --to-ports {PROXY_PORT}",
+            ],
+        )
+        # Redirected connections are local. Only GOST's marked upstream
+        # connections can reach an external address, apart from resolver DNS.
+        restore("filter", [mark, *blocked])
+    else:
+        restore("nat", [])
+        ALLOWLIST.write_text("")
+        if mode == "allow-all":
+            restore("filter", [])
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("mode", choices=("init", "allow", "allow-all", "deny-all", "rules"))
+    parser.add_argument("hosts", nargs="*")
+    args = parser.parse_args()
+    if args.hosts and args.mode != "allow":
+        parser.error("Host arguments are only supported in allow mode.")
+    if any(host.split() != [host] for host in args.hosts):
+        parser.error("Expected one host, wildcard, or address per argument to allow.")
+
+    require_ipv6_disabled()
+    with open("/run/physci-egress.lock", "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        local = local_rules(*ipv4_resolvers(Path("/etc/resolv.conf").read_text()))
+        if args.mode == "init":
+            ALLOWLIST.write_text("")
+            restore(
+                "filter", [*local, "-j REJECT"], initialize=True
+            )
+            restore("nat", [], initialize=True)
+        elif args.mode == "rules":
+            for table in ("filter", "nat"):
+                subprocess.run(["iptables-legacy", "-t", table, "-S", CHAIN], check=True)
+        else:
+            apply(args.mode, args.hosts, local)
+
+
+if __name__ == "__main__":
+    main()

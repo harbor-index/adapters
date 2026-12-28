@@ -1,0 +1,90 @@
+[
+  {
+    "adapter_name": "physcibench",
+    "adapter_builders": [
+      "Jiaxing Zhang (zjxing9972@gmail.com)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "multimodal-qa",
+        "size": 39,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "Information extraction. Given experimental figures or scientific charts, answer by reading values, identifying trends, or explaining observed phenomena."
+      },
+      {
+        "split": "long-context-qa",
+        "size": 30,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "Scientific understanding. Given research papers or supplementary materials, synthesize evidence from multiple sections or documents to answer the question."
+      },
+      {
+        "split": "structured-information-extraction",
+        "size": 40,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "Information extraction. Given text, tables, or documents, extract the requested fields and return them as JSON or CSV in the specified format."
+      },
+      {
+        "split": "scientific-reasoning",
+        "size": 36,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "Scientific understanding. Given a scientific problem and its conditions, apply relevant principles to produce a multi-step derivation or explanation."
+      },
+      {
+        "split": "experimental-design",
+        "size": 35,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "Application and creation. Given a research goal and constraints, propose an experimental plan that can be assessed against the scoring rubric."
+      },
+      {
+        "split": "code-generation",
+        "size": 20,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": false,
+        "notes": "Application and creation. Given a scientific computing problem, submit executable code whose results are checked by the scorer. Excluded from this Harbor adapter."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "full",
+        "adapted_benchmark_size": 155,
+        "parity_benchmark_size": 15,
+        "parity_sampling_rate": 0.0967741935483871,
+        "registry_benchmark_size": 155,
+        "added_agents": [
+          "PhySciBenchCodex"
+        ],
+        "parity_matching_agents": [
+          "codex@0.167.0+gpt-6-sol"
+        ],
+        "parity_unmatching_agents": [
+          "None"
+        ],
+        "parity_costs": "$1.30",
+        "notes": "The 155-task candidate excludes 20 code-generation tasks, 18 historical Oracle exclusions, five answer-leaking instructions, and two malformed LaTeX instructions; see the packaged scope.json. Local Oracle achieved full reward on 155/155 tasks at a reported cost of CNY 2.74. PhySciBenchCodex extends Harbor's built-in Codex integration for trial failure handling. The three valid 15-task runs per side meet the score range overlap criterion for Average Score and Accuracy. The reported total for all six Parity runs is CNY 8.73. The USD estimate uses the CFETS central parity rate of CNY 6.7004 per USD on 2026-12-25 (https://www.chinamoney.com.cn/english/bmkcpr/index.html?tab=2). Maintainer acceptance is pending."
+      }
+    ]
+  }
+]

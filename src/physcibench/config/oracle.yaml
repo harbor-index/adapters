@@ -1,0 +1,14 @@
+# Run against the same candidate directory referenced by the Parity config.
+jobs_dir: jobs
+job_name: oracle
+n_attempts: 1
+n_concurrent_trials: 4
+retry:
+  max_retries: 0
+environment:
+  type: docker
+  delete: true
+agents:
+  - name: oracle
+datasets:
+  - path: datasets/physcibench

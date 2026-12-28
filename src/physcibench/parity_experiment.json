@@ -1,0 +1,56 @@
+[
+  {
+    "adapter_name": "physcibench",
+    "agent": "codex@0.167.0",
+    "model": "gpt-6-sol",
+    "date": "2026-12-26",
+    "adapted_benchmark_size": 155,
+    "parity_benchmark_size": 15,
+    "number_of_runs": 3,
+    "notes": "Local 155-task candidate, with Oracle 155/155 at full reward and zero trial errors. Three valid runs per side use the same 15 tasks, three per supported type. Predictor: gpt-6-sol with Codex CLI 0.167.0, medium reasoning effort. Judge: gpt-5.5 via Chat Completions.",
+    "original_parity_repo": "https://github.com/125jx/physci-deepresearch/tree/8d2eff61cf77662313b06982e46f6eb91294cc0c",
+    "adapter_pr": [
+      "https://github.com/harbor-index/adapters/pull/29"
+    ],
+    "dataset_pr": [
+      "https://github.com/harbor-framework/harbor-datasets/pull/374"
+    ],
+    "parity_pr": [
+      "https://huggingface.co/datasets/harborframework/parity-experiments/discussions/367"
+    ],
+    "metrics": [
+      {
+        "benchmark_name": "PhySciBench",
+        "metric": "Average Score",
+        "original": "0.455024 \u00b1 0.005435",
+        "original_runs": [
+          0.44771333333333335,
+          0.45171333333333336,
+          0.46564666666666665
+        ],
+        "harbor": "0.454718 \u00b1 0.007567",
+        "harbor_runs": [
+          0.46580666666666665,
+          0.45809333333333335,
+          0.44025333333333333
+        ]
+      },
+      {
+        "benchmark_name": "PhySciBench",
+        "metric": "Accuracy (%)",
+        "original": "33.333333 \u00b1 0.000000",
+        "original_runs": [
+          33.33333333333333,
+          33.33333333333333,
+          33.33333333333333
+        ],
+        "harbor": "33.333333 \u00b1 0.000000",
+        "harbor_runs": [
+          33.33333333333333,
+          33.33333333333333,
+          33.33333333333333
+        ]
+      }
+    ]
+  }
+]

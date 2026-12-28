@@ -1,0 +1,33 @@
+{
+  "services": [
+    {
+      "name": "transparent-egress",
+      "addr": "127.0.0.1:12345",
+      "bypass": "allowlist",
+      "handler": {
+        "type": "red",
+        "metadata": {
+          "sniffing": true,
+          "sniffing.timeout": "5s",
+          "sniffing.fallback": true
+        }
+      },
+      "listener": {
+        "type": "red"
+      },
+      "sockopts": {
+        "mark": 114514
+      }
+    }
+  ],
+  "bypasses": [
+    {
+      "name": "allowlist",
+      "whitelist": true,
+      "reload": "1s",
+      "file": {
+        "path": "/opt/egress-sidecar/allowlist.txt"
+      }
+    }
+  ]
+}

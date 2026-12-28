@@ -1,0 +1,43 @@
+jobs_dir: jobs/parity
+n_attempts: 1
+n_concurrent_trials: 1
+retry:
+  max_retries: 1
+  include_exceptions:
+    - CodexInvalidEncryptedContentError
+environment:
+  type: docker
+  delete: true
+agents:
+  - import_path: physcibench.harbor_codex:PhySciBenchCodex
+    model_name: gpt-6-sol
+    skip_model_parsing: true
+    model_api_key_name: OPENAI_API_KEY
+    model_api_format: openai_responses
+    kwargs:
+      version: "0.167.0"
+      reasoning_effort: medium
+      web_search: disabled
+datasets:
+  - path: datasets/physcibench
+    task_names:
+      # multimodal-qa: 3 tasks
+      - physci-011
+      - physci-101
+      - physci-102
+      # long-context-qa: 3 tasks
+      - physci-018
+      - physci-021
+      - physci-022
+      # structured-information-extraction: 3 tasks
+      - physci-051
+      - physci-054
+      - physci-060
+      # scientific-reasoning: 3 tasks
+      - physci-032
+      - physci-041
+      - physci-158
+      # experimental-design: 3 tasks
+      - physci-091
+      - physci-174
+      - physci-199
