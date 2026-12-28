@@ -1,0 +1,30 @@
+[
+  {
+    "adapter_name": "beyondaime",
+    "adapter_builders": ["Pratik Jayarao (35214265+jayaraopratik@users.noreply.github.com)"],
+    "original_benchmark": [
+      {
+        "split": "test",
+        "size": 100,
+        "harness": "None",
+        "supported_agents": ["None"],
+        "adaptable": true,
+        "notes": "ByteDance-Seed releases problems and integer answers without an agent harness."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "test",
+        "adapted_benchmark_size": 100,
+        "parity_benchmark_size": 0,
+        "parity_sampling_rate": 0,
+        "registry_benchmark_size": 0,
+        "added_agents": ["None"],
+        "parity_matching_agents": [],
+        "parity_unmatching_agents": [],
+        "parity_costs": null,
+        "notes": "All 100 test problems are included. Parity and registry publication are pending."
+      }
+    ]
+  }
+]
