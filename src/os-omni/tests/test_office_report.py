@@ -53,3 +53,35 @@ class OfficeReportTests(unittest.TestCase):
                 for c in writer.Text.insertString.call_args_list
             )
         )
+
+    def test_meeting_documents_release_children_before_close(self):
+        namespace = {}
+        saved = []
+
+        def save(doc, name):
+            self.assertTrue(
+                {"cursor", "table", "embedded", "document", "slide"}.isdisjoint(
+                    namespace
+                )
+            )
+            saved.append(name)
+
+        def run(script):
+            namespace.update(
+                new_doc=lambda module: Mock(),
+                save=save,
+                paragraph=Mock(),
+                blank_slide=lambda deck: Mock(Width=28000, Height=21000),
+                textbox=Mock(),
+                Point=Mock(),
+                Size=Mock(),
+                file_url=lambda name: name,
+            )
+            exec(script, namespace)  # noqa: S102 - bundled reference only
+
+        with patch.dict(sys.modules, {"native_office": Mock(run_office=run)}):
+            runpy.run_path(
+                str(ORACLES / "linux-cross-app-writer-impress-meeting-notes-hard.py")
+            )
+        self.assertEqual(saved, ["meeting_notes.odt", "meeting_presentation.odp"])
+        self.assertTrue({"writer", "deck"}.isdisjoint(namespace))
