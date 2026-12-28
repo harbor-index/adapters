@@ -1,0 +1,47 @@
+# Parity config. Generate the subset first:
+#   cd src/algoworlds && uv run algoworlds --split parity --output-dir ../../datasets/algoworlds-parity
+# then run one job per parity run, from the repo root:
+#   for i in 1 2 3; do
+#     PYTHONPATH=src/algoworlds/parity_agent harbor run -c src/algoworlds/run_algoworlds_parity.yaml \
+#       --job-name algoworlds-parity-run$i
+#   done
+# The upstream side uses the same model profile, parity/model-config.json
+# (tests/test_adapter.py checks that the two agree):
+#   src/algoworlds/parity/run_original.sh /path/to/AlgoWorlds \
+#       src/algoworlds/parity/model-config.json results/original-run$i
+# Both sides need AIAND_API_KEY. Compare them with src/algoworlds/parity/summarize.py.
+# Tested with Harbor 0.25.0. Tasks need separate-verifier support
+# ([verifier] environment_mode, [[verifier.collect]], service-scoped artifacts).
+jobs_dir: jobs
+n_attempts: 1
+timeout_multiplier: 1.0
+n_concurrent_trials: 4
+quiet: false
+environment:
+  type: docker
+  force_build: false
+  delete: true
+agents:
+  # DeepSeek V4.1 Flash through the aiand OpenAI-compatible gateway, in
+  # thinking mode. max_output_tokens is raised from upstream's 16384 default on
+  # both sides: at 16384 the model's reasoning is cut off mid-solve
+  # (finish_reason=length, no tool call), so almost no world gets a submission;
+  # single solving turns were measured at up to ~62k output tokens.
+  - name: algoworlds-llm-agent
+    import_path: algoworlds_llm_agent:AlgoWorldsLLMAgent
+    # Everything after the first "/" is the model id sent to the endpoint.
+    model_name: aiand/deepseek-ai/deepseek-v4.1-flash-1017
+    # Upstream bounds a world only by 128 turns (and a per-request timeout), not
+    # by wall clock; keep Harbor's agent timeout out of the way. summarize.py
+    # treats any timed-out trial as an incomplete run, not a 0.
+    override_timeout_sec: 43200
+    extra_allowed_hosts:
+      - api.aiand.com
+    kwargs:
+      transport: openai_chat_completions
+      api_base_url: https://api.aiand.com/v1
+      api_key_env: AIAND_API_KEY
+      max_output_tokens: 131072
+      reasoning_effort: high
+datasets:
+  - path: datasets/algoworlds-parity

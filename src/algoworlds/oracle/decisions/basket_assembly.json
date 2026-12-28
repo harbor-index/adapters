@@ -1,0 +1,296 @@
+{
+ "algoworlds/basket_assembly/L1/instance-1/direct": {
+  "tickets": [
+   "BSK-606A7A6A33DC",
+   "BSK-E63F6CAC91B7",
+   "BSK-BC98D3561BC0",
+   "BSK-48699F6D8A04",
+   "BSK-A1BF59952A74",
+   "BSK-732D383D883C"
+  ]
+ },
+ "algoworlds/basket_assembly/L1/instance-1/mediated": {
+  "tickets": [
+   "BSK-606A7A6A33DC",
+   "BSK-E63F6CAC91B7",
+   "BSK-A1BF59952A74",
+   "BSK-BC98D3561BC0",
+   "BSK-732D383D883C",
+   "BSK-48699F6D8A04"
+  ]
+ },
+ "algoworlds/basket_assembly/L1/instance-2/direct": {
+  "tickets": [
+   "BSK-A2BFAB8C672C",
+   "BSK-A0DB71473D26",
+   "BSK-A3EFBBF51E25",
+   "BSK-FD90746E944F",
+   "BSK-A3367FF87549",
+   "BSK-FC2C43EFCC68"
+  ]
+ },
+ "algoworlds/basket_assembly/L1/instance-2/mediated": {
+  "tickets": [
+   "BSK-A3367FF87549",
+   "BSK-FD90746E944F",
+   "BSK-A3EFBBF51E25",
+   "BSK-A2BFAB8C672C",
+   "BSK-FC2C43EFCC68",
+   "BSK-A0DB71473D26"
+  ]
+ },
+ "algoworlds/basket_assembly/L1/instance-3/direct": {
+  "tickets": [
+   "BSK-120BA7E84B99",
+   "BSK-470B0CD8E28B",
+   "BSK-5EF9D81D1B84",
+   "BSK-E788492AD455",
+   "BSK-6202E6D3BC91",
+   "BSK-F159CC584E04"
+  ]
+ },
+ "algoworlds/basket_assembly/L1/instance-3/mediated": {
+  "tickets": [
+   "BSK-470B0CD8E28B",
+   "BSK-120BA7E84B99",
+   "BSK-6202E6D3BC91",
+   "BSK-5EF9D81D1B84",
+   "BSK-E788492AD455",
+   "BSK-F159CC584E04"
+  ]
+ },
+ "algoworlds/basket_assembly/L2/instance-1/direct": {
+  "tickets": [
+   "BSK-A707074EF337",
+   "BSK-746AED6717BD",
+   "BSK-1A8EE814FE9E",
+   "BSK-46EDAE0972D6",
+   "BSK-9D904424A8D6",
+   "BSK-44124C67A4C7",
+   "BSK-BEE85BBAAB1D",
+   "BSK-25F361FE0B1C"
+  ]
+ },
+ "algoworlds/basket_assembly/L2/instance-1/mediated": {
+  "tickets": [
+   "BSK-25F361FE0B1C",
+   "BSK-A707074EF337",
+   "BSK-BEE85BBAAB1D",
+   "BSK-1A8EE814FE9E",
+   "BSK-746AED6717BD",
+   "BSK-46EDAE0972D6",
+   "BSK-9D904424A8D6",
+   "BSK-44124C67A4C7"
+  ]
+ },
+ "algoworlds/basket_assembly/L2/instance-2/direct": {
+  "tickets": [
+   "BSK-473DE55302B3",
+   "BSK-56C8269448B9",
+   "BSK-1C9E30B8A19E",
+   "BSK-65A5DC79A81E",
+   "BSK-0652A6A24867",
+   "BSK-ED9DA53BE29F",
+   "BSK-FD2B950C9B81",
+   "BSK-A269F4644041"
+  ]
+ },
+ "algoworlds/basket_assembly/L2/instance-2/mediated": {
+  "tickets": [
+   "BSK-0652A6A24867",
+   "BSK-473DE55302B3",
+   "BSK-ED9DA53BE29F",
+   "BSK-1C9E30B8A19E",
+   "BSK-FD2B950C9B81",
+   "BSK-65A5DC79A81E",
+   "BSK-56C8269448B9",
+   "BSK-A269F4644041"
+  ]
+ },
+ "algoworlds/basket_assembly/L2/instance-3/direct": {
+  "tickets": [
+   "BSK-F958344960DF",
+   "BSK-E1BF08E8D660",
+   "BSK-FAFAC9983953",
+   "BSK-25BB12850B26",
+   "BSK-3D9C865C6E73",
+   "BSK-CAFB89D01A3F",
+   "BSK-AE92C6347936",
+   "BSK-3ADAA93B2B15"
+  ]
+ },
+ "algoworlds/basket_assembly/L2/instance-3/mediated": {
+  "tickets": [
+   "BSK-AE92C6347936",
+   "BSK-CAFB89D01A3F",
+   "BSK-25BB12850B26",
+   "BSK-3D9C865C6E73",
+   "BSK-3ADAA93B2B15",
+   "BSK-E1BF08E8D660",
+   "BSK-FAFAC9983953",
+   "BSK-F958344960DF"
+  ]
+ },
+ "algoworlds/basket_assembly/L3/instance-1/direct": {
+  "tickets": [
+   "BSK-933C0A8B2918",
+   "BSK-613480C228A0",
+   "BSK-A0AFBDA2FC4A",
+   "BSK-20E0647DEA41",
+   "BSK-CDB2B19E0831",
+   "BSK-E61B5361B38D",
+   "BSK-68D8311FC544",
+   "BSK-685A28BFEE0E",
+   "BSK-405D8B441868"
+  ]
+ },
+ "algoworlds/basket_assembly/L3/instance-1/mediated": {
+  "tickets": [
+   "BSK-685A28BFEE0E",
+   "BSK-CDB2B19E0831",
+   "BSK-E61B5361B38D",
+   "BSK-20E0647DEA41",
+   "BSK-A0AFBDA2FC4A",
+   "BSK-68D8311FC544",
+   "BSK-613480C228A0",
+   "BSK-933C0A8B2918",
+   "BSK-405D8B441868"
+  ]
+ },
+ "algoworlds/basket_assembly/L3/instance-2/direct": {
+  "tickets": [
+   "BSK-0A56DE7BB519",
+   "BSK-988B39EDBEF7",
+   "BSK-525FFAB8EB82",
+   "BSK-381F054DB77A",
+   "BSK-1C9EF926A834",
+   "BSK-1D413444E7F9",
+   "BSK-3269E55AFA93",
+   "BSK-9D9EA9BEE20F",
+   "BSK-9B995374F8EE"
+  ]
+ },
+ "algoworlds/basket_assembly/L3/instance-2/mediated": {
+  "tickets": [
+   "BSK-1C9EF926A834",
+   "BSK-1D413444E7F9",
+   "BSK-9D9EA9BEE20F",
+   "BSK-3269E55AFA93",
+   "BSK-381F054DB77A",
+   "BSK-988B39EDBEF7",
+   "BSK-9B995374F8EE",
+   "BSK-525FFAB8EB82",
+   "BSK-0A56DE7BB519"
+  ]
+ },
+ "algoworlds/basket_assembly/L3/instance-3/direct": {
+  "tickets": [
+   "BSK-4A667166F32D",
+   "BSK-D0C4B636A2E9",
+   "BSK-09CDAE2F563B",
+   "BSK-AF59B7D39B54",
+   "BSK-59410455954C",
+   "BSK-71278CE6EAEB",
+   "BSK-3618D7101C97",
+   "BSK-F5E0BAB922DB",
+   "BSK-0427C5E467C7"
+  ]
+ },
+ "algoworlds/basket_assembly/L3/instance-3/mediated": {
+  "tickets": [
+   "BSK-09CDAE2F563B",
+   "BSK-71278CE6EAEB",
+   "BSK-0427C5E467C7",
+   "BSK-59410455954C",
+   "BSK-4A667166F32D",
+   "BSK-AF59B7D39B54",
+   "BSK-3618D7101C97",
+   "BSK-D0C4B636A2E9",
+   "BSK-F5E0BAB922DB"
+  ]
+ },
+ "algoworlds/basket_assembly/L4/instance-1/direct": {
+  "tickets": [
+   "BSK-1D423C4913FA",
+   "BSK-272BD1181283",
+   "BSK-64B7C2C7E277",
+   "BSK-BEF105D65425",
+   "BSK-2A9582F899D7",
+   "BSK-B4FF3233DA6D",
+   "BSK-2A8818EB0896",
+   "BSK-235B3E60A52D",
+   "BSK-E8A017AAAA84",
+   "BSK-31813816516C"
+  ]
+ },
+ "algoworlds/basket_assembly/L4/instance-1/mediated": {
+  "tickets": [
+   "BSK-B4FF3233DA6D",
+   "BSK-2A9582F899D7",
+   "BSK-235B3E60A52D",
+   "BSK-2A8818EB0896",
+   "BSK-BEF105D65425",
+   "BSK-31813816516C",
+   "BSK-64B7C2C7E277",
+   "BSK-272BD1181283",
+   "BSK-1D423C4913FA",
+   "BSK-E8A017AAAA84"
+  ]
+ },
+ "algoworlds/basket_assembly/L4/instance-2/direct": {
+  "tickets": [
+   "BSK-4C3356A2D8D7",
+   "BSK-CDB95A469812",
+   "BSK-9A72B29F6936",
+   "BSK-131498E0725F",
+   "BSK-E6EB59A3F38F",
+   "BSK-B5EF101E40CA",
+   "BSK-A21C807774EE",
+   "BSK-AC4B4FC5E891",
+   "BSK-CB16EEB72993",
+   "BSK-D06EB76D44C6"
+  ]
+ },
+ "algoworlds/basket_assembly/L4/instance-2/mediated": {
+  "tickets": [
+   "BSK-B5EF101E40CA",
+   "BSK-CB16EEB72993",
+   "BSK-4C3356A2D8D7",
+   "BSK-131498E0725F",
+   "BSK-CDB95A469812",
+   "BSK-9A72B29F6936",
+   "BSK-E6EB59A3F38F",
+   "BSK-A21C807774EE",
+   "BSK-AC4B4FC5E891",
+   "BSK-D06EB76D44C6"
+  ]
+ },
+ "algoworlds/basket_assembly/L4/instance-3/direct": {
+  "tickets": [
+   "BSK-6ED04DED565B",
+   "BSK-A96A46A025DA",
+   "BSK-6850AE8A43D2",
+   "BSK-C52AA76044A0",
+   "BSK-703B31C74B8E",
+   "BSK-A710AB7D82BE",
+   "BSK-68A39F23589C",
+   "BSK-452AC87BFDF4",
+   "BSK-2C649BFDF3A4",
+   "BSK-999FB36CD780"
+  ]
+ },
+ "algoworlds/basket_assembly/L4/instance-3/mediated": {
+  "tickets": [
+   "BSK-6850AE8A43D2",
+   "BSK-A96A46A025DA",
+   "BSK-2C649BFDF3A4",
+   "BSK-999FB36CD780",
+   "BSK-703B31C74B8E",
+   "BSK-C52AA76044A0",
+   "BSK-A710AB7D82BE",
+   "BSK-68A39F23589C",
+   "BSK-6ED04DED565B",
+   "BSK-452AC87BFDF4"
+  ]
+ }
+}

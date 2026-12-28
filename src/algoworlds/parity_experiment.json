@@ -1,0 +1,40 @@
+[
+  {
+    "adapter_name": "algoworlds",
+    "agent": "algoworlds-llm-agent@1.0",
+    "model": "deepseek-ai/deepseek-v4.1-flash-1017",
+    "date": "2026-12-13",
+    "adapted_benchmark_size": 216,
+    "parity_benchmark_size": 36,
+    "number_of_runs": 3,
+    "notes": "Model: DeepSeek V4.1 Flash via the aiand OpenAI-compatible gateway, thinking mode, reasoning_effort=high, temperature unset, 128 turns, 1200 s per request. max_output_tokens=131072 on both sides: upstream's default 16384 truncated the model's reasoning (finish_reason=length, no tool call), so almost no world got a submission. Dataset: 216 of 240 worlds; evidence_joined_routing is excluded because its information tools raise an uncaught ImportError at the pinned commit (reported: https://github.com/xzx34/AlgoWorlds/issues/20). Subset: instance 1 of every family and level, L1/L3 direct, L2/L4 mediated. Development runs (sanity checks, runs at the 16384-token default, and every run before the MCP keep-alive fix) are not reported; the reported results are one complete set of 3 runs per side on the final adapter version, with no run dropped or repeated. Pooled over 3 runs both sides solved 39/108. Per-world agreement (all run pairs): original vs Harbor 93.2%, between original runs 92.6%, between Harbor runs 94.4%. Fidelity checks: both sides send byte-identical model requests (checked with a scripted local model server), tool schemas and results match upstream, and Harbor rewards were re-checked with upstream score_decision. No infrastructure errors occurred. Original side: upstream unmodified at 79ecea5 via parity/run_original.sh. Harbor side: Harbor 0.25.0, run_algoworlds_parity.yaml. Parity bundle: harborframework/parity-experiments is over Hugging Face's 1M-file limit (HTTP 422), so the artifacts are at a pinned revision of zren0825/algoworlds-parity-experiments (https://huggingface.co/datasets/zren0825/algoworlds-parity-experiments/tree/a59be9de0e04937a82832f4a1a66f659d1dfd97f/adapters/algoworlds), linked from the parity_pr discussion.",
+    "original_parity_repo": "https://github.com/xzx34/AlgoWorlds",
+    "adapter_pr": [
+      "https://github.com/harbor-index/adapters/pull/65"
+    ],
+    "dataset_pr": [
+      "https://github.com/harbor-framework/harbor-datasets/pull/364"
+    ],
+    "parity_pr": [
+      "https://huggingface.co/datasets/harborframework/parity-experiments/discussions/358"
+    ],
+    "metrics": [
+      {
+        "benchmark_name": "AlgoWorlds",
+        "metric": "exact_optimality_percent",
+        "original": "36.11 ± 1.61",
+        "harbor": "36.11 ± 1.61",
+        "original_runs": [
+          38.89,
+          36.11,
+          33.33
+        ],
+        "harbor_runs": [
+          36.11,
+          38.89,
+          33.33
+        ]
+      }
+    ]
+  }
+]

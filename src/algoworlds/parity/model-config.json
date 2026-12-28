@@ -1,0 +1,10 @@
+{
+ "label": "harbor-deepseek-ai/deepseek-v4.1-flash-1017",
+ "transport": "openai_chat_completions",
+ "model": "deepseek-ai/deepseek-v4.1-flash-1017",
+ "api_key_env": "AIAND_API_KEY",
+ "base_url": "https://api.aiand.com/v1",
+ "max_output_tokens": 131072,
+ "reasoning_effort": "high",
+ "extra_parameters": {}
+}
