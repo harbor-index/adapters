@@ -1,0 +1,56 @@
+[
+  {
+    "adapter_name": "p-bench",
+    "agent": "pbench-parity-agent@0.3.0",
+    "model": "deepseek-v4-1-flash-261214",
+    "date": "2026-12-26",
+    "adapted_benchmark_size": 222,
+    "parity_benchmark_size": 22,
+    "number_of_runs": 3,
+    "notes": "Scores are percentages of the frozen 22-task parity subset (src/p_bench/parity_task_ids.txt, category-stratified, seed 42); Strict is the Harbor reward. Both sides: 2077AI /v1/chat/completions (the model is not served on upstream's /v1/completions), temperature 0.3, top_p 0.9, max_tokens 4096, stop </code> and </answer>, reasoning_effort none, 20 turns, 120 s per R call, 1 CPU and 2 GB per task, R 4.4.3 from the same image layers. Original: FisherR1@968dd38 plus the --api-mode chat patch. Harbor 0.31.0 (15914b6). Order: 5-task sanity check, run 1, runs 2-3, both sides each time. Only rollouts that did not finish were rerun, never by score.",
+    "original_parity_repo": "https://github.com/yuxinl915/FisherR1/tree/harbor-parity",
+    "adapter_pr": [
+      "https://github.com/harbor-index/adapters/pull/70"
+    ],
+    "dataset_pr": [
+      "https://github.com/harbor-framework/harbor-datasets/pull/416"
+    ],
+    "parity_pr": [
+      "https://huggingface.co/datasets/harbor-index/parity-experiments-1/discussions/14"
+    ],
+    "metrics": [
+      {
+        "benchmark_name": "P-Bench (Hard)",
+        "metric": "Strict pass@1 (%)",
+        "original": "62.12 ± 4.01",
+        "harbor": "65.15 ± 1.52",
+        "original_runs": [
+          63.64,
+          68.18,
+          54.55
+        ],
+        "harbor_runs": [
+          68.18,
+          63.64,
+          63.64
+        ]
+      },
+      {
+        "benchmark_name": "P-Bench (Hard)",
+        "metric": "Raw pass@1 (%)",
+        "original": "84.85 ± 4.01",
+        "harbor": "87.88 ± 1.52",
+        "original_runs": [
+          86.36,
+          90.91,
+          77.27
+        ],
+        "harbor_runs": [
+          90.91,
+          86.36,
+          86.36
+        ]
+      }
+    ]
+  }
+]
