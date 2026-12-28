@@ -1,0 +1,11 @@
+datasets:
+  - path: datasets/refspatial-bench
+agents:
+  - name: oracle
+  # - name: nop
+environment:
+  type: docker
+  delete: true
+orchestrator:
+  type: local
+  n_concurrent_trials: 4

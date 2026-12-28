@@ -1,0 +1,17 @@
+[project]
+name = "harbor-refspatial-bench-adapter"
+version = "0.1.0"
+description = "Generate spatial grounding tasks from BAAI's RefSpatial-Bench."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["Pillow>=11.3,<13", "pyarrow==21.0.0"]
+
+[project.scripts]
+refspatial-bench = "refspatial_bench.main:main"
+
+[build-system]
+requires = ["uv_build>=0.11.11,<0.13"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "refspatial_bench"
