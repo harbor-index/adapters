@@ -1,0 +1,1777 @@
+{
+  "01-01": {
+    "instruction": "Hang the keychain on the wall key holder.",
+    "limit": 100,
+    "robots": {
+      "Aloha": "joint_position",
+      "Dexmate": "joint_position",
+      "G1Dex3": "bfm",
+      "franka_mobile": "joint_position"
+    }
+  },
+  "01-02": {
+    "instruction": "Put the addressed letters and postcards in the drawer, stack them neatly, and close the drawer.",
+    "limit": 200,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "01-03": {
+    "instruction": "Hang the long umbrella on the far-right hook, then lay the folding umbrella across the two hooks on the left",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "01-04": {
+    "instruction": "Take the helmet out of the cabinet and place it on the shoe bench, then set out the high-top Converse shoes side by side on the carpet directly in front of the bench so they are ready to be put on",
+    "limit": 200,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "01-05": {
+    "instruction": "Gather the loose items from the top of the cabinet, including the wallet, coins, keys, cosmetics, transit card, and glasses, and place them in the tray",
+    "limit": 200,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "01-06": {
+    "instruction": "Hang the AirPods on the headphone stand.",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "01-07": {
+    "instruction": "Fold the arms of the glasses, then place the glasses on the wooden plate.",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "01-08": {
+    "instruction": "Lean the frame against the wall with the picture the right way up, and keep it at least 5 cm in from the left edge of the counter.",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "01-09": {
+    "instruction": "Open the locked door for me.",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "02-01": {
+    "instruction": "Find a fresh roll of kitchen paper towels on the counter and use it to replace the empty roll on the paper towel holder.",
+    "limit": 200,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "02-02": {
+    "instruction": "Put the cooking pot on the stove, cover it with the lid, and turn the gas stove to level 7.",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "02-03": {
+    "instruction": "Reorganize the three blue-lidded plastic containers in the rightmost cabinet compartment by nesting the smaller ones inside the larger ones, and finally reattach and close all three lids.",
+    "limit": 200,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "02-04": {
+    "instruction": "Put the two plates on the counter back onto the plate rack.",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "02-05": {
+    "instruction": "Remove the lid and use the plate gripper from the cabinet to transfer the plate from the pot to the counter.",
+    "limit": 200,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "02-06": {
+    "instruction": "Remove the empty bottle from the water dispenser and place it on the floor with the opening facing up.",
+    "limit": 100,
+    "robots": {
+      "Aloha": "joint_position",
+      "Dexmate": "joint_position",
+      "G1Dex3": "bfm",
+      "franka_mobile": "joint_position"
+    }
+  },
+  "02-07": {
+    "instruction": "Put the raw steak into the air fryer, close it securely, and set the temperature to 180°C.",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "02-08": {
+    "instruction": "Open the air fryer, season the steak with salt and black pepper, then close it securely.",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "02-09": {
+    "instruction": "Find the steak cooking guide on the wall, cook the steak in the air fryer until it reaches the \"cooked\" state, then place it on the white plate.",
+    "limit": 200,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "02-10": {
+    "instruction": "Take a paper cup from the water dispenser's lower cabinet, place it under the cold-water outlet and open the water valve.",
+    "limit": 100,
+    "robots": {
+      "Aloha": "joint_position",
+      "Dexmate": "joint_position",
+      "G1Dex3": "bfm",
+      "franka_mobile": "joint_position"
+    }
+  },
+  "02-11": {
+    "instruction": "Set the capsule timer to 60 seconds and open the air fryer after the countdown ends.",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "02-12": {
+    "instruction": "Place all the fruit in the sink and the bananas on the cabinet onto the black fruit plate.",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "03-01": {
+    "instruction": "Remove the blank card, insert the four named cards into the holders, and place one holder in front of each seat.",
+    "limit": 200,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "03-02": {
+    "instruction": "Use the whiteboard eraser to clean both sides of the whiteboard, then place the eraser back on the whiteboard tray.",
+    "limit": 200,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "03-03": {
+    "instruction": "Use code \"63\" to open the safe in the cabinet, then place the USB drive on the conference table.",
+    "limit": 200,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "03-04": {
+    "instruction": "Unfold the phone stand on the table and place the iPhone on it.",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "03-05": {
+    "instruction": "Put the single cue card lying on the conference table back inside the ring.",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "03-06": {
+    "instruction": "Unplug the projector's power cable from the table socket, and close both socket covers on the conference table.",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "03-07": {
+    "instruction": "Place the three documents scattered on the cabinet, numbered 1, 2, and 3, onto the first, second, and third tiers of the file organizer, respectively.",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "03-08": {
+    "instruction": "Put the caps back on the scattered whiteboard markers and place them on the whiteboard tray.",
+    "limit": 200,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "03-09": {
+    "instruction": "Adjust the projector so that the projected image is fully within the projection screen.",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "03-10": {
+    "instruction": "On the side of the whiteboard facing away from the conference table, write \"XL\" in blue marker and \"ANG\" in black marker on the same line to form the string \"XLANG\".",
+    "limit": 200,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "03-11": {
+    "instruction": "Use the three whiteboard magnets to secure the documents from the cabinet side by side on the board, one magnet per document.",
+    "limit": 200,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "04-01": {
+    "instruction": "Hang the thirteen open-end wrenches on the workbench pegboard neatly from smallest to largest, left to right, with all wrenches showing the same side outward.",
+    "limit": 200,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "04-02": {
+    "instruction": "Insert the six red-handled screwdrivers neatly into the workbench pegboard, with the smaller screwdrivers on the left and the larger screwdrivers on the right.",
+    "limit": 200,
+    "robots": {
+      "Aloha": "joint_position",
+      "Dexmate": "joint_position",
+      "G1Dex3": "bfm",
+      "franka_mobile": "joint_position"
+    }
+  },
+  "04-03": {
+    "instruction": "Take the shovel from the left side of the workbench and lay it flat on the upper shelf of the wooden cart underneath, making sure the entire shovel is supported and nothing hangs over the edge.",
+    "limit": 100,
+    "robots": {
+      "Aloha": "joint_position",
+      "Dexmate": "joint_position",
+      "G1Dex3": "bfm",
+      "franka_mobile": "joint_position"
+    }
+  },
+  "04-04": {
+    "instruction": "Stack all four wooden racks neatly and horizontally, with each rack right side up.",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "04-05": {
+    "instruction": "Fit the yellow power drill with the Torx bit.",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "04-06": {
+    "instruction": "Use the matching Allen key to unlock the blue box on the workbench, then open its lid.",
+    "limit": 200,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "04-07": {
+    "instruction": "Pull down the height-adjustment lever and lower the adjustable stool to its minimum height.",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "04-08": {
+    "instruction": "Fully retract the utility-knife blade, cap the marker, and place both on the green cutting mat.",
+    "limit": 200,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "04-09": {
+    "instruction": "Unlock the wall-mounted safe with the code 10-25-5, then pull its door open at least 60 degrees. Viewed from the front, turn the dial clockwise for at least three full turns and stop at 10; turn counterclockwise past 10 once and stop at 25 on the second pass; then turn clockwise directly to 5. Pause briefly at each number to register it, and wait for the bolts to retract before pulling the door open.",
+    "limit": 200,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "04-10": {
+    "instruction": "Use the adjustable wrench to fully unscrew and remove the nut from the stud on the base.",
+    "limit": 200,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "05-01": {
+    "instruction": "Match each shape block to the corresponding opening and place all the blocks into the shape sorter without opening the shape sorter's sliding lid.",
+    "limit": 200,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "05-02": {
+    "instruction": "Open the shape-block box and pour the blocks out onto the table",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "05-03": {
+    "instruction": "Put all the cube-shaped toy train blocks back onto the toy train.",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "05-04": {
+    "instruction": "Use the toy balance scale to compare the blue bridge block and the red cylindrical block, and stack the heavier one on top of another",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "05-05": {
+    "instruction": "Separate the toy block train into three sections without letting any of the blocks loaded on it fall off",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "05-06": {
+    "instruction": "Bring the toy block train onto the table intact",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "05-07": {
+    "instruction": "Place the ball on the little sofa",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "05-08": {
+    "instruction": "Move the green triangular block in the wooden geometric shape sorter to the top of the stack, while keeping the relative positions of other blocks unchanged.",
+    "limit": 200,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "05-09": {
+    "instruction": "Find the teddy bear and place it inside the leftmost compartment of the second shelf.",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "05-10": {
+    "instruction": "Stack another red cylindrical block on top of the blue cylindrical block without moving any other blocks, including the blue cylindrical block.",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "05-11": {
+    "instruction": "Build another block structure with the same shapes; colors do not matter.",
+    "limit": 200,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "05-12": {
+    "instruction": "Place the toy airplane on the forklift pallet, then raise the pallet to its highest position.",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "05-13": {
+    "instruction": "Set up a new game of tic-tac-toe on the table, with the O and X pieces grouped beside opposite sides of the board.",
+    "limit": 200,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "06-01": {
+    "instruction": "Take a bottle of orange soda from the fridge and place it upright on the checkout counter.",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "06-02": {
+    "instruction": "Move the inner trash bin through the staff entrance and put it inside the trash cabinet.",
+    "limit": 200,
+    "robots": {
+      "Aloha": "joint_position",
+      "Dexmate": "joint_position",
+      "G1Dex3": "bfm",
+      "franka_mobile": "joint_position"
+    }
+  },
+  "06-03": {
+    "instruction": "Throw the upside-down paper cup on the counter into the trash bin.",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "06-04": {
+    "instruction": "Use the tongs to take a chicken drumstick from the heated display case and place it in the paper tray.",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "06-05": {
+    "instruction": "Open the folding sign stand, find the Wednesday members’ day sign, and put it on the stand.",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "06-06": {
+    "instruction": "Transfer the sausages from the plate onto the roller grill, then switch it on.",
+    "limit": 200,
+    "robots": {
+      "Aloha": "joint_position",
+      "Dexmate": "joint_position",
+      "G1Dex3": "bfm",
+      "franka_mobile": "joint_position"
+    }
+  },
+  "06-07": {
+    "instruction": "Scan the items in the shopping basket.",
+    "limit": 200,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "07-01": {
+    "instruction": "Take both pairs of men's shoes from the master bedroom and place all four shoes on the lowest shelf of the laundry-room storage rack.",
+    "limit": 200,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "07-02": {
+    "instruction": "Find the two bottles of Coke on the wooden cabinet beside the dining area and place both bottles on the patio table.",
+    "limit": 200,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "07-03": {
+    "instruction": "Move all seven toy blocks from the children's room to the patio table and rebuild the same three-span bridge.",
+    "limit": 200,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "07-04": {
+    "instruction": "Find the five plates around the house and place them inside the kitchen sink.",
+    "limit": 200,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "08-01": {
+    "instruction": "Hang the hanger from the stool on the pull-out clothes rail at the top of the bookshelf.",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "08-02": {
+    "instruction": "Clear everything on the drying rack into the laundry basket, then fold that wing down.",
+    "limit": 200,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "08-03": {
+    "instruction": "Sweep the red clothespin on the floor into the laundry basket with the broom and dustpan, then put them back where they were.",
+    "limit": 200,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "08-04": {
+    "instruction": "Use the pole to hang the hanger on the washing machine onto the high wall rail, then put the pole back where it was.",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "08-05": {
+    "instruction": "Put the blue-striped T-shirt and all three socks from the floor into the washing machine drum, then close the door.",
+    "limit": 200,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "08-06": {
+    "instruction": "Hang the T-shirt and socks on the drying rack, one item per hanger.",
+    "limit": 200,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "09-01": {
+    "instruction": "Find the Petri dish with green colonies on the mobile lab cart, place it on the microscope stage, and switch the microscope to the 100x objective.",
+    "limit": 100,
+    "robots": {
+      "Aloha": "joint_position",
+      "Dexmate": "joint_position",
+      "G1Dex3": "bfm",
+      "franka_mobile": "joint_position"
+    }
+  },
+  "09-02": {
+    "instruction": "Place only the red slide on the microscope stage, horizontal with the tissue over the light hole, then turn on the rear lamp and rotate the disk until the light is brightest.",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "09-03": {
+    "instruction": "Select a chloride reagent that introduces no acid-derived anion, and add 6 to 10 granules to the beaker without spilling any.",
+    "limit": 200,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "09-04": {
+    "instruction": "Find the HNO3 bottle, remove its cap, and keep the fume-extractor hood directly above the bottle opening, including after the cap has been removed.",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "09-05": {
+    "instruction": "Find all empty test tubes and place them neatly back into the test-tube rack.",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "09-06": {
+    "instruction": "Find the test tube containing the red reagent and the test tube containing the blue reagent, and pour both liquids into the beaker to mix them.",
+    "limit": 100,
+    "robots": {
+      "Aloha": "joint_position",
+      "Dexmate": "joint_position",
+      "G1Dex3": "bfm",
+      "franka_mobile": "joint_position"
+    }
+  },
+  "09-07": {
+    "instruction": "Insert the test-tube stopper on the table back into its corresponding test tube and seat it firmly.",
+    "limit": 200,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "09-08": {
+    "instruction": "Lower and align the separatory funnel so that its outlet is within approximately 3 cm directly above the conical-flask opening, tighten the height-lock knob so the funnel stays in place, and turn the stopcock to the open position.",
+    "limit": 200,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "09-09": {
+    "instruction": "Put the microscope into the cabinet directly beneath it and close the cabinet door.",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "09-10": {
+    "instruction": "Move the transparent shelf inside the drying oven down by one level.",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "09-11": {
+    "instruction": "Load the clean Petri dishes into the drying oven, ensuring that no culture samples, plastic items, or contaminated equipment are included, then press the red button to start processing.",
+    "limit": 200,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "10-01": {
+    "instruction": "Insert the Nintendo Switch console into its dock.",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "10-02": {
+    "instruction": "Find the Red Dead Redemption 2 game disc and place it in front of the PS5 console.",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "10-03": {
+    "instruction": "Assemble the two mouse standees, stand them upright, and place them in front of the Switch dock.",
+    "limit": 100,
+    "robots": {
+      "Aloha": "joint_position",
+      "Dexmate": "joint_position",
+      "G1Dex3": "bfm",
+      "franka_mobile": "joint_position"
+    }
+  },
+  "10-04": {
+    "instruction": "Place the books on the right upright in the white storage box on the bottom shelf of the cabinet.",
+    "limit": 200,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "10-05": {
+    "instruction": "Swap the positions of the two speakers.",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "10-06": {
+    "instruction": "Neatly align the game disc cases.",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "10-07": {
+    "instruction": "Place both PS5 game controllers on the controller stand.",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "11-01": {
+    "instruction": "Put the smaller pet-food bowl on the floor and fill it with the biscuits from the tin.",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "11-02": {
+    "instruction": "Place the pet-medicine book on the floor and leave it open.",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "11-03": {
+    "instruction": "Put all the scattered toys into the toy box, then push the box into the cabinet.",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "11-04": {
+    "instruction": "Refill the food dispenser from the open dog-food box, then dispense five pellets into the large dog-food bowl.",
+    "limit": 200,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "12-01": {
+    "instruction": "Put away the bowls from the drying rack, stacking them right-side up next to the wooden tray on the back counter.",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "12-02": {
+    "instruction": "Remove the top two purple coffee capsules from the capsule rack and place them on the preparation tray at the front counter.",
+    "limit": 100,
+    "robots": {
+      "Aloha": "joint_position",
+      "Dexmate": "joint_position",
+      "G1Dex3": "bfm",
+      "franka_mobile": "joint_position"
+    }
+  },
+  "12-03": {
+    "instruction": "Sort the stacked paper cups on the front counter into neat stacks by color, with their openings facing upward.",
+    "limit": 200,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "12-04": {
+    "instruction": "Take one of each type of bread from the middle shelf and place them on the preparation tray at the front counter, then close the bread cabinet door.",
+    "limit": 200,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "12-05": {
+    "instruction": "Set out the open COLD BREW coffee-bean canister upright on the back counter, taking it from the cabinet below while leaving its lid inside and closing the cabinet afterward.",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "12-06": {
+    "instruction": "Put the loose coffee capsules on the countertop into the capsule box, then leave the box standing upright on the countertop.",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "13-01": {
+    "instruction": "Replace the empty toilet paper roll so that the empty cardboard tube is in the trash can and the new roll from the washbasin cubby is mounted on the toilet paper holder.",
+    "limit": 200,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "13-02": {
+    "instruction": "Insert all four diffuser reeds into the reed diffuser bottle.",
+    "limit": 100,
+    "robots": {
+      "Aloha": "joint_position",
+      "Dexmate": "joint_position",
+      "G1Dex3": "bfm",
+      "franka_mobile": "joint_position"
+    }
+  },
+  "13-03": {
+    "instruction": "Place the green shampoo bottle and the body wash bottle labeled IKKARI upright in the middle section of the shelf over the bathtub, and move the rubber duck from the center to the section closest to the outer edge of the bathtub.",
+    "limit": 200,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "14-01": {
+    "instruction": "Put the two pool cues on the table back to the pool rack on your right in an upright direction.",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "14-02": {
+    "instruction": "Gather all the colored pool balls and rack them up with the rack on the shelf on your right.",
+    "limit": 200,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "14-03": {
+    "instruction": "Retrieve all pocketed balls and place them on the table.",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "14-04": {
+    "instruction": "Shoot the cue ball with the bridge to hit a solid while avoiding the stripes. Do not foul.",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "15-01": {
+    "instruction": "Pack the clock and the laundry detergent into the large cardboard box on the table, keeping the box upright on the table and both objects fully contained below its rim.",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "15-02": {
+    "instruction": "Put the pasta box into the matching cardboard box on the table.",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "15-03": {
+    "instruction": "Take all the tape rolls from the plastic box on the shelf and hang them on the long silver hooks on the pegboard.",
+    "limit": 200,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "16-01": {
+    "instruction": "Take the blue folder from the workstation drawer and put it on the manager's desk.",
+    "limit": 200,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "16-02": {
+    "instruction": "Put the phone from the bathroom on a desk in the workroom and close the bathroom door.",
+    "limit": 200,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "16-03": {
+    "instruction": "Put the glasses from the meeting table and the mug from the employee desk in the pantry sink.",
+    "limit": 200,
+    "robots": {
+      "Aloha": "joint_position",
+      "Dexmate": "joint_position",
+      "G1Dex3": "bfm",
+      "franka_mobile": "joint_position"
+    }
+  },
+  "17-01": {
+    "instruction": "Take the helmet from the storage-room shelf and place it upright on the reception desk beside the main entrance.",
+    "limit": 200,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "17-02": {
+    "instruction": "Move the single-wheel wheelbarrow from the storage room down the ramp into the reception room. Park it upright in the clear floor area, leaving the entrance and passage unobstructed.",
+    "limit": 200,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "18-01": {
+    "instruction": "Pour all five watermelon pieces from the plate into the box.",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "18-02": {
+    "instruction": "Use the barbecue tongs to flip the steak on the grill.",
+    "limit": 100,
+    "robots": {
+      "Aloha": "joint_position",
+      "Dexmate": "joint_position",
+      "G1Dex3": "bfm",
+      "franka_mobile": "joint_position"
+    }
+  },
+  "18-03": {
+    "instruction": "Hang each of the two steaks on the cutting board from a different hook on the meat rack.",
+    "limit": 200,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "18-04": {
+    "instruction": "Unfold the folding table.",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "18-05": {
+    "instruction": "Use the charcoal tongs to place a piece of cold charcoal into the grill's charcoal drawer.",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "18-06": {
+    "instruction": "Use the blowtorch to light all the charcoal in the grill, then close the charcoal drawer.",
+    "limit": 200,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "19-01": {
+    "instruction": "Drop all the coins into the piggy bank.",
+    "limit": 200,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "19-02": {
+    "instruction": "Stand the tipped-over cotton swab container upright, then put all the spilled cotton swabs back inside.",
+    "limit": 200,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "19-03": {
+    "instruction": "Stand all three makeup brushes, bristles up, in the back compartment of the small wooden holder next to the white drawer organizer.",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "19-04": {
+    "instruction": "Swap the positions of the wooden and silver jewelry stands, then hang all the bracelet on the wooden stand and put the rings in the storage slot separately according to their material.",
+    "limit": 200,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "19-05": {
+    "instruction": "Put all the jewelry inside the wooden jewelry box, close the lid, and return the box to its original position and orientation on the wall shelf.",
+    "limit": 200,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "19-06": {
+    "instruction": "Find the picture frame and stand it on the table on its own.",
+    "limit": 200,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "20-01": {
+    "instruction": "Dwight is promoted. Help him pack his stuff from his table and drawers into the wooden box. Only the telephone, computer, keyboard, mouse, folder should be left untouched.",
+    "limit": 200,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "20-02": {
+    "instruction": "Find the two client profiles on Jim's desk and put them to the clipboard.",
+    "limit": 200,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "20-03": {
+    "instruction": "Pam is about to process some contracts on Jim's desk. Put the APPROVED and RECEIVED stamps on the wooden tray and place the tray in front of the computer.",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "20-04": {
+    "instruction": "I'm Jim, and I want to look at the photo of our baby on my wife's desk. Place it near the photo of my wife. Also, bring me our AirPods Max and put them in front of my phone.",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "20-05": {
+    "instruction": "I'm Dwight and I'm really thirsty. Find my water bottle and place it in front of my computer. I swear it's somewhere around my desk.",
+    "limit": 200,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "20-06": {
+    "instruction": "Swap the mouse, trackpad, and keyboard setups between the two Mac users.",
+    "limit": 200,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "20-07": {
+    "instruction": "Take the profile out of the blue folder and place it on the folder's cover.",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "21-01": {
+    "instruction": "Use the letter blocks in the upper-middle drawer to spell “XLANG” on top of the cabinet.",
+    "limit": 200,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "21-02": {
+    "instruction": "Reassemble the toy track",
+    "limit": 200,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "21-03": {
+    "instruction": "Arrange the pieces on the wheel sorter by size, from the largest at the bottom to the smallest at the top.",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "21-04": {
+    "instruction": "Roll the six-sided dice, then move the yellow Aeroplane Chess piece by the number of spaces rolled.",
+    "limit": 100,
+    "robots": {
+      "Aloha": "joint_position",
+      "Dexmate": "joint_position",
+      "G1Dex3": "bfm",
+      "franka_mobile": "joint_position"
+    }
+  },
+  "21-05": {
+    "instruction": "Set the bicycle upright and push it into the corner to the left of the cabinet.",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "21-06": {
+    "instruction": "Park the yellow toy car in the parking area, and neatly line up the remaining cars in front of the entrance to the toy park.",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "21-07": {
+    "instruction": "Take apart the toy track and put all the track pieces into the upper-right drawer.",
+    "limit": 200,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "21-08": {
+    "instruction": "Arrange the zebra and giraffe on the table so that their relative position and orientation match those shown in the framed picture, without knocking over any other toys.",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "21-09": {
+    "instruction": "Rest the ping-pong paddle against a ping-pong ball and keep it stable.",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "22-01": {
+    "instruction": "Use the pizza server to place one slice from the open pizza box onto the empty white plate.",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "22-02": {
+    "instruction": "Put a round glass cup from the rack on the coffee machine's platform, then hang the blue mug on the cup holder.",
+    "limit": 200,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "22-03": {
+    "instruction": "Take the two golden wine bottles from the wine rack and place both standing upright directly on the dining table.",
+    "limit": 100,
+    "robots": {
+      "Aloha": "joint_position",
+      "Dexmate": "joint_position",
+      "G1Dex3": "bfm",
+      "franka_mobile": "joint_position"
+    }
+  },
+  "22-04": {
+    "instruction": "Unfold the folded chair by the wall and place it beside the dining table, facing the table.",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "22-05": {
+    "instruction": "Set the overturned snack bin upright and put all the spilled snack boxes back inside.",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "22-06": {
+    "instruction": "Take the lid off the dark pizza box and set it aside.",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "22-07": {
+    "instruction": "Move the red velvet cake on its cutting board from the mini fridge to the dining table between the pizza boxes.",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "22-08": {
+    "instruction": "Place the wooden block under the shortened leg of the damaged chair so that the chair sits level and no longer wobbles.",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "22-09": {
+    "instruction": "Clear all the cereal rings from the high chair bowl and tray into the trash bin.",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "22-10": {
+    "instruction": "Put the cake dome on the cake stand.",
+    "limit": 100,
+    "robots": {
+      "Aloha": "joint_position",
+      "Dexmate": "joint_position",
+      "G1Dex3": "bfm",
+      "franka_mobile": "joint_position"
+    }
+  },
+  "22-11": {
+    "instruction": "Put the tea infuser back inside the electric kettle.",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "23-01": {
+    "instruction": "Take all the eggs out of the egg holder in the fridge and place them on the kitchen counter.",
+    "limit": 200,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "23-02": {
+    "instruction": "Pour all the ice cubes from the ice tray onto a plate from the dish rack, use the ice tongs to place two ice cubes into the red cup.",
+    "limit": 200,
+    "robots": {
+      "Aloha": "joint_position",
+      "Dexmate": "joint_position",
+      "G1Dex3": "bfm",
+      "franka_mobile": "joint_position"
+    }
+  },
+  "23-03": {
+    "instruction": "Take 100g of blueberries out of the fridge, then place them on a plate in the dish rack.",
+    "limit": 200,
+    "robots": {
+      "Aloha": "joint_position",
+      "Dexmate": "joint_position",
+      "G1Dex3": "bfm",
+      "franka_mobile": "joint_position"
+    }
+  },
+  "23-04": {
+    "instruction": "Cover the dessert with the plate cover, then place the covered dessert in the refrigerator compartment and close the refrigerator door securely.",
+    "limit": 200,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "23-05": {
+    "instruction": "Refer to how the two cups are hung on the rack, then hang the countertop cup on the other side.",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "23-06": {
+    "instruction": "Take out three cookies and place them on a plate from the dish rack",
+    "limit": 200,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "23-07": {
+    "instruction": "Remove the wilted flowers from the vase and throw them into the trash bin",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "23-08": {
+    "instruction": "Take one macaron out of the macaron box in the fridge and place it on one of the plates in the dish rack.",
+    "limit": 200,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "23-09": {
+    "instruction": "Assemble the four-piece puzzle magnet and attach it to the upper refrigerator door.",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "24-01": {
+    "instruction": "Open all the windows in the second-floor bedroom and bathroom.",
+    "limit": 200,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "24-02": {
+    "instruction": "Take down the three hangers in the laundry room and place them on the table in front of the living room sofa.",
+    "limit": 200,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "24-03": {
+    "instruction": "Put two plums on a plate from the dish rack on the kitchen counter, and place them on the table in front of the living room sofa.",
+    "limit": 200,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "25-01": {
+    "instruction": "Move the blue Project Plan document from the employee's desk to the desktop in the boss's office.",
+    "limit": 200,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "25-02": {
+    "instruction": "Take the crystal commemorative award labeled \"INNOVATION CHALLENGE 2026 WINNER\" from the honor wall and put it inside the meeting-room safe. The safe combination is 62.",
+    "limit": 200,
+    "robots": {
+      "Aloha": "joint_position",
+      "Dexmate": "joint_position",
+      "G1Dex3": "bfm",
+      "franka_mobile": "joint_position"
+    }
+  },
+  "25-03": {
+    "instruction": "Take the four nameplate holders from the storage cabinet in the employee office and place one at each of the four positions in the meeting room.",
+    "limit": 200,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "25-04": {
+    "instruction": "Move both Amazon cardboard boxes from the corner into the meeting room and set them down.",
+    "limit": 200,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "26-01": {
+    "instruction": "Move the screwdriver from the red single-layer toolbox on the bottom shelf to the table.",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "26-02": {
+    "instruction": "From the red toolbox on the table, take the screwdriver and the wrench, and place both of them on the workbench to the left of the bench vise.",
+    "limit": 100,
+    "robots": {
+      "Aloha": "joint_position",
+      "Dexmate": "joint_position",
+      "G1Dex3": "bfm",
+      "franka_mobile": "joint_position"
+    }
+  },
+  "26-03": {
+    "instruction": "Secure the crowbar in the bench vise.",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "26-04": {
+    "instruction": "Move the white battery from the left side of the lower workbench shelf onto the tabletop, then connect the battery clips correctly with red to positive and black to negative.",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "26-05": {
+    "instruction": "Collect all black gears and place them in the red crate on the bottom right of the workbench.",
+    "limit": 200,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "26-06": {
+    "instruction": "Place the round stool upside down on the workbench.",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "26-07": {
+    "instruction": "Move only the nuts from the wooden cabinet on the right to the workbench. Leave all bolts inside.",
+    "limit": 200,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "26-08": {
+    "instruction": "Use the pipe wrench on the left of the workbench to grip the silver T-fitting in the bottom shelf's wooden box.",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "26-09": {
+    "instruction": "Pick up the pipe wrench on the left side of the workbench and hang it on the hook on the right panel of the workbench.",
+    "limit": 100,
+    "robots": {
+      "Aloha": "joint_position",
+      "Dexmate": "joint_position",
+      "G1Dex3": "bfm",
+      "franka_mobile": "joint_position"
+    }
+  },
+  "27-01": {
+    "instruction": "Open the shoebox, put both shoes inside, close the shoebox, then place it in the bottom drawer under the stairs and close the drawer.",
+    "limit": 200,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "27-02": {
+    "instruction": "Flip open the calendar's first page and leave the calendar on the table upright.",
+    "limit": 100,
+    "robots": {
+      "Aloha": "joint_position",
+      "Dexmate": "joint_position",
+      "G1Dex3": "bfm",
+      "franka_mobile": "joint_position"
+    }
+  },
+  "27-03": {
+    "instruction": "Close the scissors, put them in the pen holder, and put one yellow pencil in the pencil case with the case closed.",
+    "limit": 200,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "27-04": {
+    "instruction": "Put the card on the table into the wallet.",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "27-05": {
+    "instruction": "Turn the desk lamp up to its maximum brightness.",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "27-06": {
+    "instruction": "Place the bookmark between the notebook's pages with its end protruding from the top edge, then close the notebook",
+    "limit": 100,
+    "robots": {
+      "Aloha": "joint_position",
+      "Dexmate": "joint_position",
+      "G1Dex3": "bfm",
+      "franka_mobile": "joint_position"
+    }
+  },
+  "27-07": {
+    "instruction": "Unscrew the water bottle cap, remove it, and place it on the table.",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "28-01": {
+    "instruction": "Hang all the pet collars on the pegs.",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "28-02": {
+    "instruction": "Untangle the cat teasers completely.",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "28-03": {
+    "instruction": "Take the chew toys out of the bowl and place them on the ottoman.",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "28-04": {
+    "instruction": "Replace the photo in the display stand with a photo of a parrot.",
+    "limit": 200,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "28-05": {
+    "instruction": "Fasten the buckle on the longest orange pet collar.",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "28-06": {
+    "instruction": "Sweep all the spilled dog food off the floor into the trash can using the broom and dustpan.",
+    "limit": 200,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "28-07": {
+    "instruction": "Use the lint roller to remove the cat fur from the cat tree’s mat.",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "29-01": {
+    "instruction": "Put the hanging utensils away in the cabinet above, leaving it closed.",
+    "limit": 200,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "29-02": {
+    "instruction": "Place the spicy seasonings to the right of the cutting board.",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "29-03": {
+    "instruction": "Group plates of the same type together on the platestand.",
+    "limit": 200,
+    "robots": {
+      "Aloha": "joint_position",
+      "Dexmate": "joint_position",
+      "G1Dex3": "bfm",
+      "franka_mobile": "joint_position"
+    }
+  },
+  "29-04": {
+    "instruction": "Twist off the cap of the juice box.",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "29-05": {
+    "instruction": "Turn on the induction cooktop and stir-fry the shrimp with a utensil until cooked.",
+    "limit": 200,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "29-06": {
+    "instruction": "Rinse the carrot in the sink.",
+    "limit": 100,
+    "robots": {
+      "Aloha": "joint_position",
+      "Dexmate": "joint_position",
+      "G1Dex3": "bfm",
+      "franka_mobile": "joint_position"
+    }
+  },
+  "30-01": {
+    "instruction": "Put the laptop table away on the coffee table's lower shelf.",
+    "limit": 200,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "30-02": {
+    "instruction": "Fold the screen against the wall.",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "30-03": {
+    "instruction": "Pack up the chess set.",
+    "limit": 200,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "30-04": {
+    "instruction": "Refill the tissue box with the new pack on the side table.",
+    "limit": 200,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "30-05": {
+    "instruction": "Set the analog clock to the time shown on the digital clock.",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "30-06": {
+    "instruction": "Sort the chocolates into the empty compartment of the snack tray.",
+    "limit": 200,
+    "robots": {
+      "Aloha": "joint_position",
+      "Dexmate": "joint_position",
+      "G1Dex3": "bfm",
+      "franka_mobile": "joint_position"
+    }
+  },
+  "30-07": {
+    "instruction": "Play the Black Swan record from the coffee table's lower shelf on the turntable.",
+    "limit": 200,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "30-08": {
+    "instruction": "Put the matching magazines back in the rack and sort them by month.",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "30-09": {
+    "instruction": "Reassemble the tea tray and neatly put away the tea set.",
+    "limit": 200,
+    "robots": {
+      "Aloha": "joint_position",
+      "Dexmate": "joint_position",
+      "G1Dex3": "bfm",
+      "franka_mobile": "joint_position"
+    }
+  },
+  "31-01": {
+    "instruction": "Put the toilet gel from the top shelf of the metal rack onto its correct shelf on the wooden rack.",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "31-02": {
+    "instruction": "Take the snack box off the top shelf of the wooden rack and put it in the dusty white storage box. Make sure both snack boxes stay inside, then put the storage box back roughly where it was.",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "31-03": {
+    "instruction": "Hang the mop and broom on the lower prongs of the two leftmost wall hooks.",
+    "limit": 100,
+    "robots": {
+      "Aloha": "joint_position",
+      "Dexmate": "joint_position",
+      "G1Dex3": "bfm",
+      "franka_mobile": "joint_position"
+    }
+  },
+  "31-04": {
+    "instruction": "Help me retrieve the gray storage box from the top shelf by unfolding the ladder and placing it directly below the box.",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "31-05": {
+    "instruction": "Put the hardware tools scattered on the floor back into the yellow toolbox, then close the lid.",
+    "limit": 200,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "31-06": {
+    "instruction": "Sweep the leaves on the floor into the dustpan with the broom, then empty the dustpan into the trash bin.",
+    "limit": 200,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "32-01": {
+    "instruction": "Move both throw pillows from the sofa onto the bed.",
+    "limit": 200,
+    "robots": {
+      "Aloha": "joint_position",
+      "Dexmate": "joint_position",
+      "G1Dex3": "bfm",
+      "franka_mobile": "joint_position"
+    }
+  },
+  "32-02": {
+    "instruction": "Put the shampoo bottle from the shower into the trash bin and turn off the bathroom lights.",
+    "limit": 200,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "32-03": {
+    "instruction": "Hang the felt hat from the sofa on the highest branch of the coat stand.",
+    "limit": 200,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "33-01": {
+    "instruction": "Take one long board from the storage-room lumber rack to the repair room. Leave it standing upright, leaning against the wall immediately to the left of the inside doorway, without blocking the doorway.",
+    "limit": 200,
+    "robots": {
+      "Aloha": "joint_position",
+      "Dexmate": "joint_position",
+      "G1Dex3": "bfm",
+      "franka_mobile": "joint_position"
+    }
+  },
+  "33-02": {
+    "instruction": "Take one wooden box from the top tier of the right-hand storage shelf and place it on the reception desk. Placing it on the laptop is acceptable.",
+    "limit": 200,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "33-03": {
+    "instruction": "Take the spare-parts carton from the lower tier of the repair-room cart and put it in the cleared left-hand space on the second shelf from the bottom of the right-hand storage rack.",
+    "limit": 200,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "34-01": {
+    "instruction": "Throw the paper coffee cup into the trash bin",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "34-02": {
+    "instruction": "Put the AirPods back into their charging case.",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "34-03": {
+    "instruction": "Put the pencil into the pencil case, then store the pencil case in the top drawer under the desk",
+    "limit": 200,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "34-04": {
+    "instruction": "Switch the keyboard currently in use with the one in the cabinet on the right.",
+    "limit": 200,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "34-05": {
+    "instruction": "Raise the laptop stand, then open the MacBook resting on it",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "34-06": {
+    "instruction": "Return the magazine from the keyboard to the front slot of the leather holder on the right cabinet.",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "34-07": {
+    "instruction": "Put all the electronics on the desk, except for the keyboard, mouse, light, and monitor, into the top drawer underneath the desk.",
+    "limit": 200,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "35-01": {
+    "instruction": "Put the beer bottles scattered beside the beer dispenser into the wooden crate, keeping the crate on its original shelf level.",
+    "limit": 200,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "35-02": {
+    "instruction": "Put the three bottles from the bottom tier of the back-bar liquor cabinet's bottle rack into its drawer, then close the drawer.",
+    "limit": 200,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "35-03": {
+    "instruction": "Tidy the counter by putting the loose cigarette butts in the ashtray and stacking the coasters neatly.",
+    "limit": 200,
+    "robots": {
+      "Aloha": "joint_position",
+      "Dexmate": "joint_position",
+      "G1Dex3": "bfm",
+      "franka_mobile": "joint_position"
+    }
+  },
+  "35-04": {
+    "instruction": "Organize the glasses on the wooden rack by type, hanging each lone glass with the matching pair.",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "36-01": {
+    "instruction": "Plate the sliced carrots using a spatula from the rack.",
+    "limit": 100,
+    "robots": {
+      "Aloha": "joint_position",
+      "Dexmate": "joint_position",
+      "G1Dex3": "bfm",
+      "franka_mobile": "joint_position"
+    }
+  },
+  "36-02": {
+    "instruction": "Insert both knives into the knife holder.",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "36-03": {
+    "instruction": "Collect the eggs into the egg carton then latch the lid.",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "37-01": {
+    "instruction": "Stack the chips in the pot beside the community cards by their values, and sort the stacks from the smallest value to the largest in one line from left to right.",
+    "limit": 200,
+    "robots": {
+      "Aloha": "joint_position",
+      "Dexmate": "joint_position",
+      "G1Dex3": "bfm",
+      "franka_mobile": "joint_position"
+    }
+  },
+  "37-02": {
+    "instruction": "Use the chip rake to pull all the left-most player's chips behind (not bet) to the black dealer tray in front of you.",
+    "limit": 100,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "38-01": {
+    "instruction": "Bring the instrument tray together with the forceps, scoopula and weighing boat inside it from the laboratory to the treatment room. Place the loaded tray on the clinician desk beside the examination bed.",
+    "limit": 200,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "38-02": {
+    "instruction": "Pull the bedside curtain aside to open access to the bed. Take the notebook from the bed and place it on the monitoring-room desk.",
+    "limit": 200,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  },
+  "38-03": {
+    "instruction": "Bring the three-tier medical case from the monitoring room to the clinician desk in the treatment room. Unfold the case and take the bandage out.",
+    "limit": 200,
+    "robots": {
+      "Dexmate": "joint_position"
+    }
+  }
+}

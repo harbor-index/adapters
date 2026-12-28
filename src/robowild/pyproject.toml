@@ -1,0 +1,20 @@
+[project]
+name = "harbor-robowild-adapter"
+version = "0.1.0"
+description = "Harbor adapter for RoboWild robotic tasks in Isaac Lab."
+readme = "README.md"
+authors = [
+    { name = "Mikael Nida", email = "mikaelnida@gmail.com" }
+]
+requires-python = ">=3.13"
+dependencies = []
+
+[project.scripts]
+robowild = "robowild.main:main"
+
+[build-system]
+requires = ["uv_build>=0.11.7,<0.12.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "robowild"
