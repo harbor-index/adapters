@@ -6,14 +6,14 @@ The standalone driver reads the pinned Mini rows and calls OpenHands directly. H
 
 ## Profile format
 
-Record the provider-qualified request name in `model` and the dated checkpoint returned by the gateway in `served_model`. Confirm the latter against the actual responses for each run. If the endpoint only reports an alias, resolve the checkpoint with the provider before using that endpoint for parity. A timeout before the first response can leave that individual receipt without a model response.
+Record the exact OpenAI-compatible request name `openai/<gateway-id>` in `model` and the dated checkpoint returned by the gateway in `served_model`. Confirm the latter against the actual responses for each run. If the endpoint only reports an alias, resolve the checkpoint with the provider before using that endpoint for parity. A timeout before the first response can leave that individual receipt without a model response.
 
 This example uses synthetic fixture values. Use a public endpoint label that uniquely identifies the deployment, the exact resolved sampling and budget values, and SHA-256 digests of the system prompt and tool definitions. Hash the UTF-8 prompt as sent and serialize the ordered tool definitions with `json.dumps(tools, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")`. Use null for reasoning effort only when the parameter is unused.
 
 ```json
 {
   "side": "original",
-  "driver_revision": "201a4fbc7de14c5cc11b79df028d1acae6bae614",
+  "driver_revision": "5004332b6f49c41e3794ea8d88cc13d87457e63a",
   "agent": "openhands",
   "agent_version": "0.56.0",
   "model": "openai/example-deployment",
@@ -47,13 +47,13 @@ Copying or renaming a run preserves its ID. The comparison rejects a repeated ID
 
 ## Attempts and retries
 
-Grade the answer available when the agent stops. A missing answer earns zero. Keep valid agent timeouts, context limits, refusals and other graded agent failures in the denominator. The standalone records use `completed: true` for a recorded attempt with outcome `completed`, `timeout`, `context_limit` or `agent_error`. Harbor must have a valid binary reward from a separate verifier. Infrastructure failures and missing or invalid verifier results block scoring. Retry only infrastructure failures and retain the retry history.
+Grade the answer available when the agent stops. A missing answer earns zero. Keep valid agent timeouts, context limits, refusals and other graded agent failures in the denominator. The standalone records use `completed: true` for a recorded attempt with outcome `completed`, `timeout`, `context_limit` or `agent_error`. Harbor must have a valid binary reward from a separate verifier. Infrastructure failures and missing or invalid verifier results block scoring. Retry only infrastructure failures and retain the retry history. On the original side, use `--resume` with the same run configuration. The audit reconciles the rerun count with the archived failure markers. If OpenHands reports a provider outage in the last controller event, treat the attempt as an infrastructure failure even if an earlier request succeeded.
 
 The comparison reports each run's UUID and counts under `executions`. The `scored` count includes all 46 grades. The `reruns` count sums the standalone receipts' `reruns` fields or uses Harbor's `stats.n_retries`. The `attempted` count adds scored trials and recorded reruns. Report any attempts outside those launcher records separately.
 
 ## Scoring
 
-From `src/bbeh`, use a fresh output directory for each side. Auditing the [six raw runs](https://github.com/shibo769/bbeh/blob/201a4fbc7de14c5cc11b79df028d1acae6bae614/upstream-parity/audit_pairs.py) checks prompt delivery, agent outcomes and reuse of receipts. Retain those logs. Profiles supply settings absent from individual receipts, including the launcher revision and prompt and tool fingerprints. Scoring cross-checks the recorded model, agent and version for every task, the original prompt digest and execution limits, and Harbor's configured model, agent overrides and timeout. It checks the served checkpoint against original receipts and the `response.model` fields in Harbor's local OpenHands completion logs when present. A profile alone cannot attest to the contents of private logs.
+From `src/bbeh`, use a fresh output directory for each side. Auditing the [six raw runs](https://github.com/shibo769/bbeh/blob/5004332b6f49c41e3794ea8d88cc13d87457e63a/upstream-parity/audit_pairs.py) checks prompt delivery, agent outcomes and reuse of receipts. Retain those logs. Profiles supply settings absent from individual receipts, including the launcher revision and prompt and tool fingerprints. Scoring cross-checks the recorded model, agent and version for every task, the original prompt digest and execution limits, and Harbor's configured model, agent overrides and timeout. It checks the served checkpoint against original receipts and the `response.model` fields in Harbor's local OpenHands completion logs when present. A profile alone cannot attest to the contents of private logs.
 
 ```bash
 set -eu

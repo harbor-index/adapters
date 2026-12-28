@@ -13,7 +13,7 @@ Generate one Harbor task per [official BBEH Mini example](https://github.com/goo
 - Verify the Mini data, evaluator, license and upstream README against SHA-256 digests at revision `80d12ca916b7158f22293fcf3144f4d3d854d4be`. Read a local checkout or download the pinned files.
 - Keep the one-based upstream row IDs. Generate all rows, specific IDs or a deterministic sample stratified by family.
 - Collect `/workspace/answer.txt` and evaluate it in a separate, offline verifier using the unmodified upstream `evaluate_correctness`. A missing, unreadable or non-UTF-8 answer earns zero. A verifier crash leaves the trial unscored.
-- Use Harbor's built-in agents. The [standalone driver](https://github.com/shibo769/bbeh/tree/201a4fbc7de14c5cc11b79df028d1acae6bae614/upstream-parity) runs OpenHands on raw Mini rows outside Harbor for comparison.
+- Use Harbor's built-in agents. The [standalone driver](https://github.com/shibo769/bbeh/tree/5004332b6f49c41e3794ea8d88cc13d87457e63a/upstream-parity) runs OpenHands on raw Mini rows outside Harbor for comparison.
 
 ## Generated Task Structure
 
@@ -62,13 +62,13 @@ To generate offline, add `--source-dir "$BBEH_SOURCE_DIR"` pointing to a clean c
 
 Rank each family's one-based row numbers by the SHA-256 digest of `bbeh-mini-v1:{row}` and take the two lowest. Sort the resulting 46 task IDs. Use the first five for a separate smoke check, then evaluate the 46 IDs three times on each side. Keep smoke trials out of the estimates.
 
-Prepare the [standalone runner](https://github.com/shibo769/bbeh/blob/201a4fbc7de14c5cc11b79df028d1acae6bae614/upstream-parity/README.md) from `src/bbeh` in a fresh shell with Docker, Git, Python 3.11+ and uv. Put the runner and pinned data outside the adapter checkout.
+Prepare the [standalone runner](https://github.com/shibo769/bbeh/blob/5004332b6f49c41e3794ea8d88cc13d87457e63a/upstream-parity/README.md) from `src/bbeh` in a fresh shell with Docker, Git, Python 3.11+ and uv. Put the runner and pinned data outside the adapter checkout.
 
 ```bash
 set -eu
 work=$(mktemp -d)
 git clone https://github.com/shibo769/bbeh.git "$work/driver"
-git -C "$work/driver" checkout --detach 201a4fbc7de14c5cc11b79df028d1acae6bae614
+git -C "$work/driver" checkout --detach 5004332b6f49c41e3794ea8d88cc13d87457e63a
 git -C "$work/driver" -c core.autocrlf=false worktree add --detach "$work/source" 80d12ca916b7158f22293fcf3144f4d3d854d4be
 export BBEH_SOURCE_DIR="$work/source"
 driver="$work/driver/upstream-parity"
@@ -78,7 +78,7 @@ uv run --locked bbeh --source-dir "$BBEH_SOURCE_DIR" --split parity --limit 5 --
 uv run --locked bbeh --source-dir "$BBEH_SOURCE_DIR" --split parity --output-dir "$work/parity"
 ```
 
-The commands below use **billable inference**. Use an approved DeepSeek V4.1 Flash deployment. Set `LLM_MODEL` to its provider-qualified ID, `LLM_BASE_URL` to its OpenAI-compatible HTTPS base URL, and `LLM_API_KEY` privately on the host. Use fresh `raw/` and `jobs/` directories. Keep secrets, responses and trajectories out of version control.
+The commands below use **billable inference**. Use an approved DeepSeek V4.1 Flash deployment. Set `LLM_MODEL` to `openai/<gateway-id>` on both sides, keeping any namespace inside the gateway ID, `LLM_BASE_URL` to its OpenAI-compatible HTTPS base URL, and `LLM_API_KEY` privately on the host. Use fresh `raw/` and `jobs/` directories. Keep secrets, responses and trajectories out of version control.
 
 ```bash
 run_pair() {
@@ -113,6 +113,12 @@ audit_pairs --pair raw/1 jobs/1 --pair raw/2 jobs/2 --pair raw/3 jobs/3
 ```
 
 Follow [the run profile and scoring instructions](scripts/parity.md) to score each directory and compare results. Report per-run micro-accuracies, means, sample standard errors, observed range overlap, paired mean squared differences and disagreements by task. Retain independent run IDs. Include agent failures with valid grades and report attempted, scored and rerun counts. Only rerun infrastructure failures. Preserve logs for every attempt.
+
+If the standalone process reports an infrastructure interruption, correct it and repeat only its original command with `--resume`, retaining the same settings and output directory. For example, to finish an interrupted first full run, use the command below. It skips recorded attempts and archives the failed infrastructure logs. If the failure is unclassified, stop for inspection.
+
+```bash
+python3 "$driver/run_mini.py" --source-dir "$BBEH_SOURCE_DIR" --run --resume --output-dir raw/1
+```
 
 ## Notes & Caveats
 
