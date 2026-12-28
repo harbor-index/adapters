@@ -1,0 +1,38 @@
+[
+  {
+    "harbor": 1,
+    "original": 0,
+    "round": 1,
+    "task": "atom_production_queue"
+  },
+  {
+    "harbor": 0,
+    "original": 1,
+    "round": 1,
+    "task": "combo_chaser"
+  },
+  {
+    "harbor": 1,
+    "original": 0,
+    "round": 1,
+    "task": "combo_escort_tow"
+  },
+  {
+    "harbor": 0,
+    "original": 1,
+    "round": 2,
+    "task": "combo_sweep_collision"
+  },
+  {
+    "harbor": 0,
+    "original": 1,
+    "round": 3,
+    "task": "atom_dice_read"
+  },
+  {
+    "harbor": 0,
+    "original": 1,
+    "round": 3,
+    "task": "atom_dodge_hold"
+  }
+]

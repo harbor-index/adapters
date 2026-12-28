@@ -1,0 +1,72 @@
+{
+  "checked_at": "2026-12-14T07:45:47.615041+00:00",
+  "included_in_metrics": false,
+  "model": "gpt-5-mini",
+  "run": null,
+  "side": "original",
+  "stage": "pilot",
+  "started_at": "2026-12-14T07:28:26.334126+00:00",
+  "task_pass_rate_percent": 33.33333333333333,
+  "tasks": {
+    "atom_dice_read": {
+      "cached_tokens": 154496,
+      "finished_at": "2026-12-14T07:29:57+00:00",
+      "input_tokens": 177249,
+      "output_tokens": 4849,
+      "reported_cost_usd": null,
+      "result_sha256": "0441ba2a158175dc68451919671469080f931ced746b95b9494a009ee0ded1e9",
+      "reward": 0,
+      "verdicts_sha256": "db8d5639e6d94b2ea641a6c68d69228539066a8b4e377dca4a6813666a59e62b"
+    },
+    "atom_dodge_hold": {
+      "cached_tokens": 231808,
+      "finished_at": "2026-12-14T07:30:51+00:00",
+      "input_tokens": 256715,
+      "output_tokens": 4724,
+      "reported_cost_usd": null,
+      "result_sha256": "ba59877f6106789d8987b3d28b0fe0f3f1e2e42e27e133261905ae7db64a1e4e",
+      "reward": 1,
+      "verdicts_sha256": "e82a4ddca31caf0d029af3c814dc6f9d06cba88312486c7f34d11cdacd9757d3"
+    },
+    "combo_alert_escalation_loop": {
+      "cached_tokens": 898432,
+      "finished_at": "2026-12-14T07:33:36+00:00",
+      "input_tokens": 933728,
+      "output_tokens": 12672,
+      "reported_cost_usd": null,
+      "result_sha256": "181e2369f5e6a4cce4d9e8dd165a8fb658c522385f373b5bd35cacde352d5ef2",
+      "reward": 0,
+      "verdicts_sha256": "5c04542b53e03293ac3ef763b705fcbce6e8c3b30f666038dab84a6cc9298361"
+    },
+    "combo_chaser": {
+      "cached_tokens": 583040,
+      "finished_at": "2026-12-14T07:33:15+00:00",
+      "input_tokens": 619518,
+      "output_tokens": 12234,
+      "reported_cost_usd": null,
+      "result_sha256": "bbebca10dafb3fe5f6607045c9be7599b930b90ea7eea438b9564a80cbfca878",
+      "reward": 1,
+      "verdicts_sha256": "de49743a07d52882ce5f19fd4338c11af0ea5669e251ce9dc7627750bbc8c8e9"
+    },
+    "repo_damage_control": {
+      "cached_tokens": 497408,
+      "finished_at": "2026-12-14T07:34:16+00:00",
+      "input_tokens": 537055,
+      "output_tokens": 7100,
+      "reported_cost_usd": null,
+      "result_sha256": "a68f345a3c25f9fe0d2451bcf22fb8719afd9f6ebb742da3737930abe6c4eeab",
+      "reward": 0,
+      "verdicts_sha256": "7af46490455337a2877b1cb5a276a4de866e7b933496b954c208e2c609ca2b9d"
+    },
+    "repo_dothop_move_engine": {
+      "cached_tokens": 1833600,
+      "finished_at": "2026-12-14T07:43:30+00:00",
+      "input_tokens": 1878100,
+      "output_tokens": 19999,
+      "reported_cost_usd": null,
+      "result_sha256": "1b9ef084dea4aec9b848ef88c1e2490e43fc3b50ce8041e668757c49e2047117",
+      "reward": 0,
+      "verdicts_sha256": "d4ffe27ec48a04f2967530d9ecb4530c7f545c315087298d28d181ca6423cd9b"
+    }
+  }
+}

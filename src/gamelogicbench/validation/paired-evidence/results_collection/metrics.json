@@ -1,0 +1,75 @@
+{
+  "metrics": [
+    {
+      "benchmark_name": "GameLogicBench",
+      "harbor": "12.5000 \u00b1 4.1667",
+      "harbor_runs": [
+        16.666666666666668,
+        16.666666666666668,
+        4.166666666666667
+      ],
+      "metric": "task_pass_rate_percent",
+      "original": "15.2778 \u00b1 2.7778",
+      "original_runs": [
+        12.5,
+        20.833333333333332,
+        12.5
+      ]
+    },
+    {
+      "benchmark_name": "GameLogicBench/atom",
+      "harbor": "23.3333 \u00b1 6.6667",
+      "harbor_runs": [
+        30.0,
+        30.0,
+        10.0
+      ],
+      "metric": "task_pass_rate_percent",
+      "original": "26.6667 \u00b1 3.3333",
+      "original_runs": [
+        20.0,
+        30.0,
+        30.0
+      ]
+    },
+    {
+      "benchmark_name": "GameLogicBench/combo",
+      "harbor": "8.3333 \u00b1 4.1667",
+      "harbor_runs": [
+        12.5,
+        12.5,
+        0.0
+      ],
+      "metric": "task_pass_rate_percent",
+      "original": "12.5000 \u00b1 7.2169",
+      "original_runs": [
+        12.5,
+        25.0,
+        0.0
+      ]
+    },
+    {
+      "benchmark_name": "GameLogicBench/repo",
+      "harbor": "0.0000 \u00b1 0.0000",
+      "harbor_runs": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "metric": "task_pass_rate_percent",
+      "original": "0.0000 \u00b1 0.0000",
+      "original_runs": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  ],
+  "model_snapshot_verified": false,
+  "range_overlap": {
+    "GameLogicBench": true,
+    "GameLogicBench/atom": true,
+    "GameLogicBench/combo": true,
+    "GameLogicBench/repo": true
+  }
+}

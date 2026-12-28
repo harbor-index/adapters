@@ -1,0 +1,6 @@
+{
+  "new_checker": "1959ed4a7bb7dd3a5f55e65cdc3a2e9657d751915d91fe91d5d40bc762134709",
+  "original_checker": "7323752898f717e45398b0ae4e3cb1030cf9e5ec49093bc56f10f97d7d9af550",
+  "reason": "Offline validation now checks the Mac file creation evidence for native VM clock skew. Model driver unchanged.",
+  "start_sha256": "cb04edd6aca083ae5781b026eed26dee659240778acd4f887924f5229763028b"
+}

@@ -1,0 +1,148 @@
+{
+  "ids": [
+    "atom_dice_read",
+    "atom_dodge_hold",
+    "combo_alert_escalation_loop",
+    "combo_chaser",
+    "repo_damage_control",
+    "repo_dothop_move_engine"
+  ],
+  "lock": {
+    "adapter_commit": "f7986621d2d5d43377412d495587ea9b42b4fd65",
+    "budget_seconds": 3600,
+    "checker": "251d0d606bd1deccc5b3bdfcccea1b143850917faba894fcc9fcb641afd42eb5",
+    "codex": "0.144.1",
+    "driver_sha256": "1c6f4da28500b2dbf11cd32ecb4a5b3d997723a41945388079736fcc4f7c8bc9",
+    "effort": "high",
+    "endpoint_host": "app.ppapi.ai",
+    "harbor_commit": "956fcb575dcc0cc21810c18445f68f38a4efb22a",
+    "harness": "979cd919689c8bba021ef56808887bc58e49f3db",
+    "image_digest": "sha256:0436911ba9d137507fbacff10d15a072375355497114ec70fa0450e08f1f6862",
+    "model": "gpt-5-mini",
+    "model_snapshot_verified": false,
+    "task_source": "fcc0b01fcc2fd2d95998478152222e6ab916fcdf",
+    "tasks": {
+      "atom_dice_read": {
+        "cells": 20,
+        "prompt": "d9539689efb321d395d3586f2fc43b3e6bfbad6bf042e1e3a90edd047341d98b",
+        "tree": "81c8d97ec2e93929af4820e3c4755789aece6b7ef737770aed71e85acbdcb75e"
+      },
+      "atom_dodge_hold": {
+        "cells": 15,
+        "prompt": "d9539689efb321d395d3586f2fc43b3e6bfbad6bf042e1e3a90edd047341d98b",
+        "tree": "e6cf2aa48b6bc21301cd9bfaad5579c1d2c586da78208728a21bc7f6d01da210"
+      },
+      "atom_hitstun_recovery": {
+        "cells": 19,
+        "prompt": "d9539689efb321d395d3586f2fc43b3e6bfbad6bf042e1e3a90edd047341d98b",
+        "tree": "6430cf1e1f106b0288c648b2dc228390585394e1b4324b290404616a22e6d9d3"
+      },
+      "atom_jump_landing": {
+        "cells": 15,
+        "prompt": "d9539689efb321d395d3586f2fc43b3e6bfbad6bf042e1e3a90edd047341d98b",
+        "tree": "08be955965b4766efae844af5e2ec56537e2b741e30a6b11cabc3c711bf4d1b6"
+      },
+      "atom_light_occlusion": {
+        "cells": 17,
+        "prompt": "d9539689efb321d395d3586f2fc43b3e6bfbad6bf042e1e3a90edd047341d98b",
+        "tree": "89b7a35107020544704abf9183e29d2f4bfc70c189b356fc52e8fcee55cc7253"
+      },
+      "atom_move_slide_3d": {
+        "cells": 17,
+        "prompt": "d9539689efb321d395d3586f2fc43b3e6bfbad6bf042e1e3a90edd047341d98b",
+        "tree": "090fe905b80a56b991025468f748cdae4cbf67c6dd5afea4338d713d91fefce1"
+      },
+      "atom_plan_orchestrator": {
+        "cells": 23,
+        "prompt": "d9539689efb321d395d3586f2fc43b3e6bfbad6bf042e1e3a90edd047341d98b",
+        "tree": "24041af073a8e3e96504f2165d0341cbb46986c1ee1e07251fe86c28b4edf57a"
+      },
+      "atom_platform_ride": {
+        "cells": 15,
+        "prompt": "d9539689efb321d395d3586f2fc43b3e6bfbad6bf042e1e3a90edd047341d98b",
+        "tree": "23a7d694398047b7542146bc1c05689b99afe020f777a64299410ccf4620f73d"
+      },
+      "atom_production_queue": {
+        "cells": 17,
+        "prompt": "d9539689efb321d395d3586f2fc43b3e6bfbad6bf042e1e3a90edd047341d98b",
+        "tree": "80fccd61486a520b20712f327abd5d1ffd4ce25d0f6e0410790d17e5b692f0c6"
+      },
+      "atom_root_motion_3d": {
+        "cells": 11,
+        "prompt": "d9539689efb321d395d3586f2fc43b3e6bfbad6bf042e1e3a90edd047341d98b",
+        "tree": "2e379b875b02edd2137957fd7f1b3ba8e0b9d6b5c171148bd9fe996260e4bd64"
+      },
+      "combo_alert_escalation_loop": {
+        "cells": 30,
+        "prompt": "d9539689efb321d395d3586f2fc43b3e6bfbad6bf042e1e3a90edd047341d98b",
+        "tree": "9266978637ced80691ca72cb7e826a273b9f1f09da729db4fa92fc3fb0be5c9d"
+      },
+      "combo_chaser": {
+        "cells": 21,
+        "prompt": "d9539689efb321d395d3586f2fc43b3e6bfbad6bf042e1e3a90edd047341d98b",
+        "tree": "e48c2739198fe60eb523673fe337d21a25becec5202b8efd44fb30fe3ae9d957"
+      },
+      "combo_escort_tow": {
+        "cells": 15,
+        "prompt": "d9539689efb321d395d3586f2fc43b3e6bfbad6bf042e1e3a90edd047341d98b",
+        "tree": "1c4a2d969bcdca61a2b9fb839bca33c2264bd5e4a541d7f1bd42cb714824f953"
+      },
+      "combo_formation_commit": {
+        "cells": 20,
+        "prompt": "d9539689efb321d395d3586f2fc43b3e6bfbad6bf042e1e3a90edd047341d98b",
+        "tree": "424bf3f67dafd07b89e9878dcf5e2639973b04b8da14c1b5c04537e4181aaa40"
+      },
+      "combo_interest_ledger": {
+        "cells": 20,
+        "prompt": "d9539689efb321d395d3586f2fc43b3e6bfbad6bf042e1e3a90edd047341d98b",
+        "tree": "56f0897a322bb377587b793e0fd86852df7918b574606e839a99d11b5b6f55f7"
+      },
+      "combo_kite": {
+        "cells": 26,
+        "prompt": "d9539689efb321d395d3586f2fc43b3e6bfbad6bf042e1e3a90edd047341d98b",
+        "tree": "bca72b6bbd50cb214d66dd656bc7d5825405cb2df9158ac74817e590c2668ef3"
+      },
+      "combo_search_last_known": {
+        "cells": 15,
+        "prompt": "d9539689efb321d395d3586f2fc43b3e6bfbad6bf042e1e3a90edd047341d98b",
+        "tree": "354612c1c1ebac7a8437bfe60003c211e3b3434c93c85636bf6301f9ccbbd2ac"
+      },
+      "combo_sweep_collision": {
+        "cells": 21,
+        "prompt": "d9539689efb321d395d3586f2fc43b3e6bfbad6bf042e1e3a90edd047341d98b",
+        "tree": "4617d002df544ff827bf66870603f39e93f36ecbef8085b54cbf27e0a4dc0925"
+      },
+      "repo_damage_control": {
+        "cells": 41,
+        "prompt": "d9539689efb321d395d3586f2fc43b3e6bfbad6bf042e1e3a90edd047341d98b",
+        "tree": "9d4ed4ad948e657a7d0d57f9443bf3203ee2e5db30389aa6dd1107bb2b3b024c"
+      },
+      "repo_dothop_move_engine": {
+        "cells": 20,
+        "prompt": "139e4ae2b72a925aa809bc0022937064e5a53e3af9fd9075a2b271aeb9a49110",
+        "tree": "5fdeada14887b364b0cf719103b6a43c79645b3d1d59ccff58d7827676f5aad8"
+      },
+      "repo_rts_harvest_engine": {
+        "cells": 21,
+        "prompt": "426b12258c88a42872cca9b4527557691eccdefb717c5e548a60eeb56705dd52",
+        "tree": "8b9cc4f7593818bda114f680bdc43100461690ee754cadc5548a6b61ebc954b2"
+      },
+      "repo_td_income": {
+        "cells": 32,
+        "prompt": "d9539689efb321d395d3586f2fc43b3e6bfbad6bf042e1e3a90edd047341d98b",
+        "tree": "7e78a975fb8780da43de6edd7123a5c582d054d5ff40a3ebbc54e753cfcedecb"
+      },
+      "repo_watch_rotation": {
+        "cells": 36,
+        "prompt": "d9539689efb321d395d3586f2fc43b3e6bfbad6bf042e1e3a90edd047341d98b",
+        "tree": "4b1c1066cc42ca51ab30f3e6dfe0af20182f444caf56c1f9cd6f9ed8e1a146ef"
+      },
+      "repo_worldwarii_conquest": {
+        "cells": 20,
+        "prompt": "4395b1a5107ba36a7295b8bdd3e80f454af5cd627a9f827ddbf26e96d7e1b13e",
+        "tree": "fd17ace6abf6ada559ac91889dd47933bcebb18eeb5e97be4d511e6152aebf40"
+      }
+    }
+  },
+  "started": "2026-12-14T07:28:26.334126+00:00"
+}
