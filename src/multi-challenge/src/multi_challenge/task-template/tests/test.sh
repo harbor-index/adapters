@@ -1,5 +1,5 @@
 #!/bin/bash
 set -euo pipefail
 mkdir -p /logs/verifier
-# judge.py writes /logs/verifier/reward.txt, or exits non-zero on a judge error.
+rm -f /logs/verifier/reward.txt /logs/verifier/grading_details.json
 python3 /tests/judge.py

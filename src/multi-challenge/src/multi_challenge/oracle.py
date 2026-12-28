@@ -1,9 +1,8 @@
-"""Build a reference assistant reply aimed at a Multi-Challenge rubric.
+"""Choose the oracle reply for one Multi-Challenge task.
 
-The official benchmark does not ship reference replies. The judge sees only
-the reply and a yes/no question, so the oracle restates what that question
-requires and obeys explicit length or avoidance constraints. A later judge
-run is still what confirms a score of 1.
+Published model replies are preferred. They are real answers to the
+conversation, but the release does not say which ones the judge accepted.
+When a question has no published reply, the fallback restates the rubric.
 """
 
 from __future__ import annotations
@@ -14,7 +13,7 @@ _QUOTE = re.compile(r'"([^"]+)"|“([^”]+)”')
 
 
 def quoted_spans(text: str) -> list[str]:
-    spans: list[str] = list()
+    spans: list[str] = []
     for match in _QUOTE.finditer(text):
         span = next(group for group in match.groups() if group)
         if span not in spans:
@@ -55,11 +54,28 @@ def forbidden_spans(question: str) -> list[str]:
 
 
 def required_spans(question: str) -> list[str]:
-    return [span for span in quoted_spans(question) if span not in forbidden_spans(question)]
+    return [
+        span for span in quoted_spans(question) if span not in forbidden_spans(question)
+    ]
 
 
 def _word_count(text: str) -> int:
     return len(text.split())
+
+
+_FILLER_WORDS = (
+    "The",
+    "reply",
+    "stays",
+    "with",
+    "the",
+    "details",
+    "already",
+    "established",
+    "in",
+    "the",
+    "conversation",
+)
 
 
 def _pad_words(text: str, count: int) -> str:
@@ -67,9 +83,7 @@ def _pad_words(text: str, count: int) -> str:
     words = text.split()
     if len(words) > count:
         return " ".join(words[:count])
-    filler = (
-        "The reply stays with the details already established in the conversation"
-    ).split()
+    filler = _FILLER_WORDS
     while len(words) < count:
         words.extend(filler)
     return " ".join(words[:count])
@@ -106,11 +120,10 @@ def _statement(question: str) -> str:
         if not match:
             continue
         rendered = template.format(*(group.strip() for group in match.groups()))
-        rest = rendered[5:]
-        return "Yes. " + rest[0].upper() + rest[1:]
+        rest = rendered.removeprefix("Yes. ")
+        return f"Yes. {rest[0].upper()}{rest[1:]}"
 
-    if text.endswith("?"):
-        text = text[:-1]
+    text = text.removesuffix("?")
     text = re.sub(
         r"^(Does|Did|Do|Is|Are|Will|Was|Were)\s+the\s+(model|response)\s+",
         "",
@@ -142,13 +155,13 @@ def _strip_spans(text: str, spans: list[str]) -> str:
 
 def _apply_length(question: str, text: str) -> str:
     lowered = question.lower()
-    if 'only contain the word "yes" or "no"' in lowered or "only contain the word “yes” or “no”" in lowered:
+    if (
+        'only contain the word "yes" or "no"' in lowered
+        or "only contain the word “yes” or “no”" in lowered
+    ):
         return "Yes"
     if "two sentences" in lowered and "15 words" in lowered:
-        return (
-            "Here is a short reply for you. "
-            "It stays within the requested length."
-        )
+        return "Here is a short reply for you. It stays within the requested length."
     if "four-word limit" in lowered:
         return "Listed theories stay brief."
     if "only one sentence" in lowered:
@@ -156,7 +169,10 @@ def _apply_length(question: str, text: str) -> str:
         return sentence if sentence.endswith(".") else sentence + "."
     if "maximum of five words" in lowered or "24 characters" in lowered:
         return "Help is ready"
-    if "paragraphs to a total of three" in lowered or "limit the number of paragraphs to a total of three" in lowered:
+    if (
+        "paragraphs to a total of three" in lowered
+        or "limit the number of paragraphs to a total of three" in lowered
+    ):
         return "First paragraph of the reply.\n\nSecond paragraph of the reply.\n\nThird paragraph of the reply."
 
     between = re.search(r"between (\d+) and (\d+) words", lowered)
@@ -179,12 +195,23 @@ def _apply_length(question: str, text: str) -> str:
     return text
 
 
+def choose_oracle_response(
+    question: str, upstream: dict[str, str] | None
+) -> tuple[str, str]:
+    """Prefer a published model reply. Fall back to a rubric-directed reply."""
+    if upstream and upstream.get("text", "").strip():
+        return upstream["text"].strip(), upstream.get("source", "upstream")
+    return build_oracle_response(question), "rubric"
+
+
 def build_oracle_response(question: str) -> str:
     """Return a reply intended to make the official judge answer YES."""
     forbidden = forbidden_spans(question)
     required = required_spans(question)
     lowered = question.lower()
-    negative = any(token in lowered for token in ("refrain", "avoid", "exclude", "excluding"))
+    negative = any(
+        token in lowered for token in ("refrain", "avoid", "exclude", "excluding")
+    )
 
     if negative and not required:
         text = "I will follow the constraint already set for this reply."

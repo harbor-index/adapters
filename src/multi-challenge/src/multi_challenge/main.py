@@ -55,6 +55,12 @@ def _parse_args() -> argparse.Namespace:
         default=None,
         help="Local benchmark_questions.jsonl. Defaults to the pinned upstream file.",
     )
+    parser.add_argument(
+        "--responses-dir",
+        type=Path,
+        default=None,
+        help="Local data/final_model_responses directory. Defaults to the pinned files.",
+    )
     return parser.parse_args()
 
 
@@ -70,6 +76,7 @@ def main() -> None:
         task_ids=args.task_ids,
         split=args.split,
         data_file=args.data_file,
+        responses_dir=args.responses_dir,
     )
     logger.info("Loaded %s conversations", len(adapter.records))
     adapter.run()

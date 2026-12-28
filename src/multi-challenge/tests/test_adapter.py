@@ -11,7 +11,7 @@ from pathlib import Path
 
 from multi_challenge.adapter import MultiChallengeAdapter
 from multi_challenge.data import parity_ids
-from multi_challenge.oracle import build_oracle_response
+from multi_challenge.oracle import build_oracle_response, choose_oracle_response
 
 ROOT = Path(__file__).resolve().parents[1]
 _JUDGE_PATH = ROOT / "src" / "multi_challenge" / "task-template" / "tests" / "judge.py"
@@ -109,9 +109,7 @@ class AdapterTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as tmp:
             output = Path(tmp)
-            adapter = MultiChallengeAdapter(
-                output, overwrite=True, records=FIXTURE
-            )
+            adapter = MultiChallengeAdapter(output, overwrite=True, records=FIXTURE)
             adapter.run()
             names = sorted(path.name for path in output.iterdir())
             self.assertEqual(
@@ -132,7 +130,10 @@ class AdapterTests(unittest.TestCase):
             config = tomllib.loads((task_dir / "task.toml").read_text(encoding="utf-8"))
             self.assertEqual(config["task"]["name"], "scale/multi-challenge-aaa")
             self.assertEqual(config["version"], "1.0")
+            self.assertEqual(config["verifier"]["environment_mode"], "separate")
+            self.assertIn("/workspace/response.txt", config["artifacts"])
             self.assertGreaterEqual(len(config["task"]["authors"]), 1)
+            self.assertTrue((task_dir / "tests" / "Dockerfile").is_file())
 
             script = (task_dir / "solution" / "solve.sh").read_text(encoding="utf-8")
             encoded = script.split('base64.b64decode("', 1)[1].split('")', 1)[0]
@@ -147,6 +148,7 @@ class AdapterTests(unittest.TestCase):
             judge_py = (task_dir / "tests" / "judge.py").read_text()
             self.assertIn("/logs/verifier/reward.txt", test_sh)
             self.assertIn("/logs/verifier/reward.txt", judge_py)
+            self.assertIn("rm -f /logs/verifier/reward.txt", test_sh)
 
     def test_filters(self) -> None:
         import tempfile
@@ -159,7 +161,9 @@ class AdapterTests(unittest.TestCase):
                 task_ids=["multi-challenge-ccc"],
                 limit=5,
             ).run()
-            self.assertEqual([path.name for path in output.iterdir()], ["multi-challenge-ccc"])
+            self.assertEqual(
+                [path.name for path in output.iterdir()], ["multi-challenge-ccc"]
+            )
 
     def test_parity_sample_is_stable_and_stratified(self) -> None:
         records = []
@@ -187,6 +191,108 @@ class AdapterTests(unittest.TestCase):
             ("RELIABLE_VERSION_EDITING", 4),
         ):
             self.assertEqual(sum(1 for item in first if item.startswith(axis)), count)
+
+
+class ReplySelectionTests(unittest.TestCase):
+    def test_published_reply_beats_the_rubric(self) -> None:
+        import tempfile
+
+        reply, source = choose_oracle_response(
+            FIXTURE[0]["TARGET_QUESTION"],
+            {"text": "A real published answer.", "source": "claude.jsonl"},
+        )
+        self.assertEqual(reply, "A real published answer.")
+        self.assertEqual(source, "claude.jsonl")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            output = Path(tmp)
+            MultiChallengeAdapter(
+                output,
+                overwrite=True,
+                records=FIXTURE[:1],
+                replies={
+                    "aaa": {
+                        "text": "A real published answer.",
+                        "source": "claude.jsonl",
+                    }
+                },
+            ).run()
+            script = (
+                output / "multi-challenge-aaa" / "solution" / "solve.sh"
+            ).read_text()
+            encoded = script.split('base64.b64decode("', 1)[1].split('")', 1)[0]
+            self.assertEqual(
+                base64.b64decode(encoded).decode("utf-8"), "A real published answer."
+            )
+
+    def test_unknown_task_ids_fail(self) -> None:
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            adapter = MultiChallengeAdapter(
+                Path(tmp),
+                records=FIXTURE,
+                task_ids=["does-not-exist"],
+            )
+            with self.assertRaises(SystemExit):
+                adapter.run()
+
+
+class JudgePolicyTests(unittest.TestCase):
+    def test_missing_ground_truth_writes_no_reward(self) -> None:
+        import os
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            os.environ["MULTI_CHALLENGE_LOG_DIR"] = str(root / "logs")
+            os.environ["MULTI_CHALLENGE_GROUND_TRUTH"] = str(root / "missing.json")
+            os.environ["MULTI_CHALLENGE_RESPONSE"] = str(root / "response.txt")
+            (root / "response.txt").write_text("hello", encoding="utf-8")
+            try:
+                code = _JUDGE.main()
+            finally:
+                for key in (
+                    "MULTI_CHALLENGE_LOG_DIR",
+                    "MULTI_CHALLENGE_GROUND_TRUTH",
+                    "MULTI_CHALLENGE_RESPONSE",
+                ):
+                    os.environ.pop(key, None)
+            self.assertEqual(code, 1)
+            self.assertFalse((root / "logs" / "reward.txt").exists())
+
+    def test_oversized_reply_scores_zero(self) -> None:
+        import os
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            os.environ["MULTI_CHALLENGE_LOG_DIR"] = str(root / "logs")
+            os.environ["MULTI_CHALLENGE_GROUND_TRUTH"] = str(root / "ground.json")
+            os.environ["MULTI_CHALLENGE_RESPONSE"] = str(root / "response.txt")
+            (root / "ground.json").write_text("{}", encoding="utf-8")
+            (root / "response.txt").write_bytes(b"x" * (_JUDGE.MAX_REPLY_BYTES + 1))
+            try:
+                code = _JUDGE.main()
+            finally:
+                for key in (
+                    "MULTI_CHALLENGE_LOG_DIR",
+                    "MULTI_CHALLENGE_GROUND_TRUTH",
+                    "MULTI_CHALLENGE_RESPONSE",
+                ):
+                    os.environ.pop(key, None)
+            self.assertEqual(code, 0)
+            self.assertEqual((root / "logs" / "reward.txt").read_text(), "0")
+
+    def test_non_utf8_reply_is_readable(self) -> None:
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "response.txt"
+            path.write_bytes(b"caf\xff")
+            text, truncated = _JUDGE.read_reply(path)
+            self.assertIn("caf", text)
+            self.assertFalse(truncated)
 
 
 class PromptTests(unittest.TestCase):
