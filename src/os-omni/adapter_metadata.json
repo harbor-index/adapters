@@ -13,7 +13,7 @@
           "os-omni@7dbf4b63a8bc1ea6c68f154caceb3ace5aa5ade1"
         ],
         "adaptable": true,
-        "notes": "OS-Copilot/OS-Omni, Apache-2.0. Only the 48 desktop tasks in executions/v1/linux.yaml are adapted. The Web track shares the Linux VM but requires separate browser fixtures and verification; other platforms require their own runtimes."
+        "notes": "OS-Copilot/OS-Omni, Apache-2.0. Each task includes tests/task.yaml, tests/upstream-evaluators.tar.gz, tests/LICENSE and tests/provenance.json. The three Zotero references also include the unmodified AGPL-3.0-or-later BibTeX translator and its license. Only the 48 desktop tasks in executions/v1/linux.yaml are adapted. Web shares the guest but requires separate browser fixtures and verification; other platforms require their own runtimes."
       }
     ],
     "harbor_adapter": [

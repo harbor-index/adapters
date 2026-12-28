@@ -44,6 +44,7 @@ datasets/os-omni/<task>/
   tests/test.sh                # verifier entry point
   tests/task.yaml              # pinned original specification
   tests/upstream-evaluators.tar.gz
+  tests/LICENSE                # upstream Apache-2.0 license
   tests/provenance.json
 ```
 
@@ -181,9 +182,13 @@ Check that both point to the same model configuration before a paired run.
 - Harbor's Docker network policy blocks external access during the agent and
   verifier phases. Use host-side inference. Plain `docker compose up` does not
   apply Harbor's phase policies.
-  The shared controller assumes an unprivileged agent; privileged or unrestricted
-  shell agents are outside this evaluation profile. Office references are read
-  on the controller; submitted files are read from the guest.
+- Harbor 0.31.0 lint flags `shared-verifier` and `compose-external-bind-mount`.
+  The verifier needs the live desktop, including unsaved state. It runs as
+  root after the unprivileged agent exits. The controller holds the Office
+  references; the guest supplies the submitted files. Privileged or unrestricted
+  shell agents are outside this profile. Mount only the dedicated, read-only
+  disk directory, never a home directory. A separate container with a fresh
+  VM would grade a different desktop.
 - Web tasks use the same guest but are a separate execution track. Browser
   setup and grading were not validated here. Other platforms require different
   runtimes. None of those tasks contribute to the Linux scores.
@@ -203,6 +208,9 @@ If a disk hash differs, verify the trusted preparation manifest. Do not skip
 the check. If the desktop does not start, check KVM access and the guest
 runtime, display resolution and `/var/log/os-omni/qemu.log`. For scoring,
 inspect `verifier/evaluation.json` and `verifier/error.txt` in the trial.
+An ordinary `FAIL` writes `0` and the test script exits 1. Harbor 0.31.0
+reads the reward file and counts a valid zero. Both stale reward formats
+are removed because Harbor reads JSON first.
 Command-check failures with return code 126 or 127 are evaluation errors.
 Do not replace an infrastructure failure with zero or retry a genuine failure.
 
@@ -210,8 +218,15 @@ Do not replace an infrastructure failure with zero or retry a genuine failure.
 
 Credit [OS-Copilot/OS-Omni](https://github.com/OS-Copilot/OS-Omni/tree/7dbf4b63a8bc1ea6c68f154caceb3ace5aa5ade1)
 ([Apache-2.0](https://github.com/OS-Copilot/OS-Omni/blob/7dbf4b63a8bc1ea6c68f154caceb3ace5aa5ade1/LICENSE)).
-Each task redistributes the original YAML and evaluator archive in `tests/`.
-The VM and third-party application assets are separate inputs.
+Each task redistributes the original YAML as `tests/task.yaml` and the pinned
+`evaluators/` tree as `tests/upstream-evaluators.tar.gz`. `tests/provenance.json`
+records the revision, source paths and any external comparison file's URL and
+SHA-256. Four Office tasks include references from the
+[OSWorld file cache](https://huggingface.co/datasets/xlangai/ubuntu_osworld_file_cache).
+The three Zotero references include the unmodified
+[BibTeX translator](https://github.com/zotero/translators/blob/6d4490de0544787693fe849b5215181bf19bda5c/BibTeX.js)
+and its separate AGPL-3.0-or-later license in `solution/`. The VM is not
+redistributed.
 
 ```bibtex
 @misc{osomni-v1-linux,

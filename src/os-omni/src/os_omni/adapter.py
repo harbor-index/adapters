@@ -29,6 +29,9 @@ DELTACHAT_INITIALIZER = "initializers.linux.deltachat:DeltaChatInitializer"
 DELTACHAT_SEED_REVISION = "a83222a1298936362d0714f21f7a6877ce7e3912"
 BIBTEX_REVISION = "6d4490de0544787693fe849b5215181bf19bda5c"
 BIBTEX_SHA256 = "2a99c1591f62ed3c52f85343ed6234d0318f458ab173efd2ef18549bd6ae7680"
+BIBTEX_URL = (
+    f"https://raw.githubusercontent.com/zotero/translators/{BIBTEX_REVISION}/BibTeX.js"
+)
 # The pinned v1 specs point at mutable Hugging Face resolve/main URLs.
 COMPARISON_SHA256 = {
     "linux.calc.demographic_profile_pivots": "8a32d39129088ab172e7275193a51880d8241157041d10c71f3cf656a49fae93",
@@ -50,8 +53,7 @@ REFERENCE_SUPPORT = {
 
 @cache
 def zotero_bibtex() -> bytes:
-    url = f"https://raw.githubusercontent.com/zotero/translators/{BIBTEX_REVISION}/BibTeX.js"
-    with urlopen(url, timeout=30) as response:
+    with urlopen(BIBTEX_URL, timeout=30) as response:
         source = response.read()
     if hashlib.sha256(source).hexdigest() != BIBTEX_SHA256:
         raise ValueError("Zotero BibTeX translator did not match its pinned SHA-256")
@@ -263,6 +265,7 @@ class OSOmniAdapter:
         evaluators = gzip.compress(
             git_bytes(repo, "archive", UPSTREAM_REVISION, "evaluators"), mtime=0
         )
+        license_text = self._read(repo, "LICENSE")
         rows = []
         self.output_dir.mkdir(parents=True, exist_ok=True)
         for entry in entries:
@@ -282,6 +285,7 @@ class OSOmniAdapter:
                     ignore=shutil.ignore_patterns("__pycache__", "*.pyc"),
                 )
                 self._render(staged, entry, task, raw, evaluators, oracle)
+                (staged / "tests/LICENSE").write_bytes(license_text)
                 dest = self.output_dir / slug
                 if dest.exists():
                     shutil.rmtree(dest)
@@ -336,6 +340,20 @@ class OSOmniAdapter:
         public, fixtures = split_task_inputs(task)
         (dest / "environment/task.json").write_text(json.dumps(public, indent=2) + "\n")
         (dest / "tests/task.yaml").write_bytes(raw)
+        (dest / "tests/upstream-evaluators.tar.gz").write_bytes(evaluators)
+        provenance = {
+            "repo": UPSTREAM_URL,
+            "revision": UPSTREAM_REVISION,
+            "license": "Apache-2.0",
+            "license_file": "tests/LICENSE",
+            "task_path": entry["task_path"],
+            "release": "v1",
+            "instruction_modified": False,
+            "redistributed": {
+                "tests/task.yaml": entry["task_path"],
+                "tests/upstream-evaluators.tar.gz": "evaluators/",
+            },
+        }
         if fixtures:
             fixture = fixtures[0]
             name = "expected" + Path(fixture["path"]).suffix
@@ -346,14 +364,11 @@ class OSOmniAdapter:
                     f"Comparison fixture did not match its pinned SHA-256: {task['task_id']}"
                 )
             (dest / "tests" / name).write_bytes(data)
-        (dest / "tests/upstream-evaluators.tar.gz").write_bytes(evaluators)
-        provenance = {
-            "repo": UPSTREAM_URL,
-            "revision": UPSTREAM_REVISION,
-            "task_path": entry["task_path"],
-            "release": "v1",
-            "instruction_modified": False,
-        }
+            provenance["comparison_fixture"] = {
+                "file": f"tests/{name}",
+                "url": fixture["url"],
+                "sha256": COMPARISON_SHA256[task["task_id"]],
+            }
         if (public.get("init") or {}).get("initializer_id") == DELTACHAT_INITIALIZER:
             seed = "deltachat_guest_seed.py"
             shutil.copyfile(ORACLE_SUPPORT / seed, dest / "environment" / seed)
@@ -365,15 +380,25 @@ class OSOmniAdapter:
                 "revision": DELTACHAT_SEED_REVISION,
                 "path": f"initializers/linux/{seed}",
             }
-        (dest / "tests/provenance.json").write_text(
-            json.dumps(provenance, indent=2) + "\n"
-        )
         if oracle:
             shutil.copyfile(oracle, dest / "solution/reference.py")
             support = REFERENCE_SUPPORT.get(task_slug(task["task_id"]))
             if support and oracle.parent == ORACLES:
                 shutil.copytree(
-                    ORACLE_SUPPORT / support, dest / "solution", dirs_exist_ok=True
+                    ORACLE_SUPPORT / support,
+                    dest / "solution",
+                    dirs_exist_ok=True,
+                    ignore=shutil.ignore_patterns("__pycache__", "*.pyc"),
                 )
                 if support == "zotero":
                     (dest / "solution/BibTeX.js").write_bytes(zotero_bibtex())
+                    provenance["translator"] = {
+                        "file": "solution/BibTeX.js",
+                        "url": BIBTEX_URL,
+                        "sha256": BIBTEX_SHA256,
+                        "license": "AGPL-3.0-or-later",
+                        "license_file": "solution/AGPL-3.0-or-later.txt",
+                    }
+        (dest / "tests/provenance.json").write_text(
+            json.dumps(provenance, indent=2) + "\n"
+        )

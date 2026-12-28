@@ -1,5 +1,6 @@
 """Contract checks without Docker or model calls."""
 
+import asyncio
 import hashlib
 import importlib.util
 import io
@@ -36,6 +37,7 @@ class AdapterContractTests(unittest.TestCase):
         self.repo = self.root / "upstream"
         self.repo.mkdir()
         self.git("init", "-q")
+        (self.repo / "LICENSE").write_text("Pinned upstream license\n")
         (self.repo / "evaluators").mkdir()
         (self.repo / "evaluators/__init__.py").write_text("")
         (self.repo / "evaluators/fake.py").write_text("# evaluator-private-sentinel\n")
@@ -190,6 +192,75 @@ class AdapterContractTests(unittest.TestCase):
         self.assertFalse(expected.startswith(("/tmp/", "/home/user/", "/home/oai/")))
         self.assertTrue(Path(expected).samefile(dest / "tests/expected.xlsx"))
         self.assertEqual(raw["evaluation"]["params"]["expected_path"], "/tmp/gold.xlsx")
+
+    def test_redistributed_inputs_include_the_pinned_license_and_sources(self):
+        (self.repo / "LICENSE").write_text("uncommitted change")
+        self.build(task_ids=self.ids[:2])
+        for slug in ("linux-app-a", "linux-app-b"):
+            dest = self.root / "out" / slug
+            info = json.loads((dest / "tests/provenance.json").read_text())
+            self.assertEqual(info["license"], "Apache-2.0")
+            self.assertEqual(
+                (dest / info["license_file"]).read_text(), "Pinned upstream license\n"
+            )
+            self.assertEqual(
+                info["redistributed"],
+                {
+                    "tests/task.yaml": info["task_path"],
+                    "tests/upstream-evaluators.tar.gz": "evaluators/",
+                },
+            )
+            if slug == "linux-app-a":
+                fixture = info["comparison_fixture"]
+                self.assertEqual(fixture["url"], "https://example.test/gold.xlsx")
+                self.assertEqual(
+                    fixture["sha256"],
+                    hashlib.sha256((dest / fixture["file"]).read_bytes()).hexdigest(),
+                )
+            else:
+                self.assertNotIn("comparison_fixture", info)
+
+    @unittest.skipUnless(importlib.util.find_spec("harbor"), "requires Harbor 0.31.0")
+    def test_harbor_scores_ordinary_fail_despite_nonzero_exit(self):
+        from harbor.models.task.config import TaskOS
+        from harbor.models.task.task import Task
+        from harbor.models.trial.paths import TrialPaths
+        from harbor.models.trial.result import TrialResult
+        from harbor.verifier.verifier import Verifier
+
+        self.build(task_ids=self.ids[:1])
+        task = Task(self.root / "out/linux-app-a")
+        paths = TrialPaths(self.root / "trial")
+        paths.mkdir()
+        # Stub the container boundary, not Harbor's parser or validity check.
+        spec = importlib.util.spec_from_file_location(
+            "reward", task.paths.tests_dir / "reward.py"
+        )
+        reward = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(reward)
+
+        async def execute(command, **kwargs):
+            if command.startswith(("rm ", "chmod ")):
+                return SimpleNamespace(return_code=0)
+            self.assertIn("test.sh", command)
+            paths.reward_json_path.write_text('{"reward": 1}')
+            paths.reward_text_path.write_text("1\n")
+            rc = reward.record_result(
+                {"status": "FAIL", "metadata": {"returncode": 1}}, paths.verifier_dir
+            )
+            self.assertEqual(rc, 1)
+            return SimpleNamespace(return_code=rc)
+
+        env = SimpleNamespace(
+            os=TaskOS.LINUX, exec=execute, is_path_mounted=lambda *_: True
+        )
+        result = asyncio.run(
+            Verifier(task, paths, env, skip_tests_upload=True).verify()
+        )
+        self.assertEqual(result.rewards, {"reward": 0.0})
+        self.assertTrue(
+            TrialResult.model_construct(verifier_result=result).reward_valid
+        )
 
     def test_missing_comparison_file_cannot_fall_back_to_guest(self):
         task = SimpleNamespace(
