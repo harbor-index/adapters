@@ -1,0 +1,30 @@
+[
+  {
+    "adapter_name": "adsbench",
+    "adapter_builders": ["Pratik Jayarao (35214265+jayaraopratik@users.noreply.github.com)"],
+    "original_benchmark": [
+      {
+        "split": "test",
+        "size": 25,
+        "harness": "agent",
+        "supported_agents": ["bash@verifiers-v1"],
+        "adaptable": true,
+        "notes": "The AdsBench verifiers environment uses the bash harness in offline workspace_files mode. Upstream does not pin a separate bash agent version."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "test",
+        "adapted_benchmark_size": 25,
+        "parity_benchmark_size": 25,
+        "parity_sampling_rate": 1.0,
+        "registry_benchmark_size": 0,
+        "added_agents": ["None"],
+        "parity_matching_agents": ["codex@0.166.0+gpt-5.4-2026-03-05"],
+        "parity_unmatching_agents": ["None"],
+        "parity_costs": "$21.23",
+        "notes": "Four symmetric aligned passes on T01–T25 with codex@0.166.0+gpt-5.4-2026-03-05 using identical installers, codex exec commands and solver permissions on both sides ($21.0242 across 100 clean pairs plus $0.2032 for one UTC-midnight-interrupted pair). Original 70.00 ± 3.46% vs Harbor 73.00 ± 3.42% (identical [64%, 80%] ranges). Earlier exploratory gpt-5.4-mini runs ($17.35 total) are kept separate. Companion dataset submitted in harbor-framework/harbor-datasets#418."
+      }
+    ]
+  }
+]

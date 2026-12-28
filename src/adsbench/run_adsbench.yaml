@@ -1,0 +1,13 @@
+schema_version: 2
+jobs_dir: jobs
+n_samples: 1
+n_concurrent_trials: 4
+environment:
+  type: docker
+  delete: true
+agents:
+  - name: oracle
+  # For model evaluation, select a host-side or container-installed agent.
+  # Use the same pinned agent on both sides of a parity run.
+datasets:
+  - path: datasets/adsbench

@@ -1,0 +1,9 @@
+web_search = "disabled"
+model_reasoning_effort = "medium"
+model_reasoning_summary = "auto"
+[features]
+apps = false
+plugins = false
+code_mode = false
+multi_agent = false
+multi_agent_v2 = { enabled = false }
