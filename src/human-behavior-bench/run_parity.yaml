@@ -1,0 +1,10 @@
+# Pass the exact model with -a human_behavior_bench.agent:HumanBehaviorDirect -m MODEL.
+datasets:
+  - path: datasets/parity
+agents:
+  - import_path: human_behavior_bench.agent:HumanBehaviorDirect
+environment:
+  type: docker
+orchestrator:
+  type: local
+  n_concurrent_trials: 2
