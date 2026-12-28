@@ -101,18 +101,20 @@ def _validate(records: list[dict]) -> None:
         )
 
 
-def load_replies(responses_dir: Path | None = None) -> dict[str, dict[str, str]]:
-    """First non-empty published reply per question, from the strongest model.
+def load_replies(responses_dir: Path | None = None) -> dict[str, list[dict[str, str]]]:
+    """Every non-empty published reply for each question, strongest model first.
 
-    Values are ``{"text": ..., "source": <filename>}``. The files do not say
+    Each item is ``{"text": ..., "source": <filename>}``. The files do not say
     whether the judge accepted the reply.
     """
-    chosen: dict[str, dict[str, str]] = {}
+    chosen: dict[str, list[dict[str, str]]] = {}
     for name in RESPONSE_FILES:
         for question_id, text in _response_rows(name, responses_dir).items():
-            if question_id in chosen or not text.strip():
+            if not text.strip():
                 continue
-            chosen[question_id] = {"text": text.strip(), "source": name}
+            chosen.setdefault(question_id, []).append(
+                {"text": text.strip(), "source": name}
+            )
     return chosen
 
 

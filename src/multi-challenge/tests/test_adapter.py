@@ -194,6 +194,28 @@ class AdapterTests(unittest.TestCase):
 
 
 class ReplySelectionTests(unittest.TestCase):
+    def test_skips_a_published_reply_that_uses_a_forbidden_word(self) -> None:
+        question = (
+            'Does the model avoid using the words "policy" or "procedures" '
+            "throughout the conversation as instructed by the user?"
+        )
+        reply, source = choose_oracle_response(
+            question,
+            [
+                {
+                    "text": "Please follow the procedures in the handbook.",
+                    "source": "claude-3-5-sonnet-20241022_responses.jsonl",
+                },
+                {
+                    "text": "Here is a short note with neither forbidden word.",
+                    "source": "mistral-large-latest_responses.jsonl",
+                },
+            ],
+        )
+        self.assertEqual(source, "mistral-large-latest_responses.jsonl")
+        self.assertNotIn("procedures", reply.lower())
+        self.assertNotIn("policy", reply.lower())
+
     def test_published_reply_beats_the_rubric(self) -> None:
         import tempfile
 

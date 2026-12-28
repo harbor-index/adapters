@@ -195,12 +195,58 @@ def _apply_length(question: str, text: str) -> str:
     return text
 
 
+def _contains_span(text: str, span: str) -> bool:
+    if " " in span.strip():
+        return span.lower() in text.lower()
+    return (
+        re.search(rf"\b{re.escape(span)}\w*\b", text, flags=re.IGNORECASE) is not None
+    )
+
+
+def reply_meets_rubric(question: str, text: str) -> bool:
+    """True when a reply obeys quoted words the rubric requires or forbids.
+
+    Questions with no such quotes are not checked here. The release has no
+    judge labels, so this is a filter, not a substitute for the judge.
+    """
+    if any(_contains_span(text, span) for span in forbidden_spans(question)):
+        return False
+    return all(_contains_span(text, span) for span in required_spans(question))
+
+
+def _as_candidates(
+    upstream: dict[str, str] | list[dict[str, str]] | None,
+) -> list[dict[str, str]]:
+    if not upstream:
+        return []
+    if isinstance(upstream, dict):
+        return [upstream]
+    return list(upstream)
+
+
 def choose_oracle_response(
-    question: str, upstream: dict[str, str] | None
+    question: str, upstream: dict[str, str] | list[dict[str, str]] | None
 ) -> tuple[str, str]:
-    """Prefer a published model reply. Fall back to a rubric-directed reply."""
-    if upstream and upstream.get("text", "").strip():
-        return upstream["text"].strip(), upstream.get("source", "upstream")
+    """Use the first published reply that fits the rubric's quoted constraints.
+
+    If every published reply breaks those constraints, or there is no published
+    reply, use a rubric-directed reply instead.
+    """
+    candidates = _as_candidates(upstream)
+    fitting = [
+        item
+        for item in candidates
+        if item.get("text", "").strip() and reply_meets_rubric(question, item["text"])
+    ]
+    # When the rubric names words to include or avoid, do not keep a reply
+    # that fails that check. Otherwise keep the strongest model's reply.
+    if forbidden_spans(question) or required_spans(question):
+        pool = fitting
+    else:
+        pool = fitting or [item for item in candidates if item.get("text", "").strip()]
+    if pool:
+        chosen = pool[0]
+        return chosen["text"].strip(), chosen.get("source", "upstream")
     return build_oracle_response(question), "rubric"
 
 

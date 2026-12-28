@@ -24,7 +24,7 @@ The four axes are instruction retention, inference memory, reliable versioned ed
 - The verifier uses the upstream judge prompt, `gpt-4o-2024-08-06`, temperature 0, and a structured YES/NO verdict. Reward is 1 when the verdict equals `PASS_CRITERIA` (YES on every row) and 0 otherwise.
 - A Harbor job mean is a micro-average over tasks. Upstream `overall_score` is the unweighted mean of the four axis accuracies. Parity must compare those the same way on both sides, and should also report the four axis scores. `run_multi-challenge.yaml` sets `n_attempts: 1`. Upstream treats several attempts as a pass if any attempt passes. Harbor `n_attempts` greater than 1 averages trials instead, so it needs a different reducer.
 - `--split parity` regenerates a fixed 27-task subset: 10% of each axis, seed `20260323`, at least one task per axis.
-- The oracle writes the first non-empty published reply, preferring Claude 3.5 Sonnet, then o1-preview, then the other files in `data/final_model_responses`. Those files do not say whether the judge accepted the reply. A question with no published reply falls back to a rubric-directed reply.
+- The oracle checks every published reply in `data/final_model_responses`, strongest model first. It keeps the first reply that does not use a quoted word the rubric forbids and does include a quoted word the rubric requires. If none qualify, it uses a rubric-directed reply. The files do not say whether the judge accepted a reply, so this is not a judge pass.
 
 ## Generated Task Structure
 

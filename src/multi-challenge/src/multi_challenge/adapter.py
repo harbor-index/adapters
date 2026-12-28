@@ -29,7 +29,7 @@ class MultiChallengeAdapter:
         split: str = "full",
         data_file: Path | None = None,
         records: list[dict] | None = None,
-        replies: dict[str, dict[str, str]] | None = None,
+        replies: dict[str, dict[str, str] | list[dict[str, str]]] | None = None,
         responses_dir: Path | None = None,
         **kwargs: object,
     ):
