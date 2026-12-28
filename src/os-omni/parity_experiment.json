@@ -10,8 +10,11 @@
     "notes": "Development runs, not a maintainer-approved protocol. Percentages over 48 Linux tasks per side, one scored episode per task per run. Pinned upstream 7dbf4b63a8bc1ea6c68f154caceb3ace5aa5ade1; Harbor 0.31.0; screenshot_only, code_adapter, history 3, 300 steps. Requested model ID, not a dated backend snapshot. Runs 1 and 2: Harbor 38,36; native 37,35. Ranges overlap. Supplemental run 3 (Harbor 38/48, native 36/48) is excluded from these metrics: recovery changed the inference client and retained conversation history across steps. See evidence/gui-results.csv for the original attempts and evidence/gui-run3-retries.csv for the 19 replacements after quota exhaustion.",
     "original_parity_repo": "https://github.com/OS-Copilot/OS-Omni/tree/7dbf4b63a8bc1ea6c68f154caceb3ace5aa5ade1",
     "adapter_pr": ["https://github.com/harbor-index/adapters/pull/79"],
-    "dataset_pr": null,
-    "parity_pr": null,
+    "dataset_pr": ["https://github.com/harbor-framework/harbor-datasets/pull/422"],
+    "parity_pr": [
+      "https://huggingface.co/datasets/harborframework/parity-experiments/discussions/412",
+      "https://huggingface.co/datasets/harbor-index/parity-experiments-1/discussions/15"
+    ],
     "metrics": [
       {
         "benchmark_name": "OS-Omni v1 Linux",

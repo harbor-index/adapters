@@ -8,7 +8,15 @@ SETUP_REPO = (
 )
 SETUP_REVISION = "e28460ae734cb1b33901d232cef8747c20ccd677"
 # Public initializer inputs only. Never include comparison documents.
+GIMP_INPUT = "gimp/045bf3ff-9077-4b86-b483-a1040a949cff/gate.jpeg"
+# Only the pinned, download-only run_bash step can use this substitution.
+GIMP_DOWNLOAD_SHA256 = (
+    "fcdb026331b80624d12ff4ed782a4ef4a86cf7e36d83512485cc2420c3caaf50"
+)
 SETUP_DIGESTS = {
+    GIMP_INPUT: "2f1f826c512fab955cc88de83793bc3670a851947e311411c93956f078fdaef6",
+    "libreoffice_calc/30e3e107-1cfb-46ee-a755-2cd080d7ba6a/DemographicProfile.xlsx": "63b02a319f350d65643fe4923ea63f9b50eae7dedd2073a92b4e56e0315107d5",
+    "libreoffice_calc/4188d3a4-077d-46b7-9c86-23e1a036f6c1/Freeze_row_column2.xlsx": "d70cd1383ae8bf74de2903cc7ffd616aca6d29f3c3483d426b28a42ff87ec51b",
     "libreoffice_writer/4bcb1253-a636-4df4-8cb0-a35c04dfef31/View_Person_Organizational_Summary.docx": "7500009b2c15e5f3097a39dfc683ee34cc4f5bcd621c94fb4ceaa937d44cb9fc",
     "thunderbird/dd84e895-72fd-4023-a336-97689ded257c/thunderbird-profile.tar.gz": "8a714a4102d6f3aa604c0fd2bb96e63ba51594485977ed5c8dd19af846ae07e8",
     "thunderbird/d38192b0-17dc-4e1d-99c3-786d0117de77/show-thunderbird-attachments.py": "cc02fca7f8bbb5fc0de1f016558917ffb460decb36808e532f62fac7c5cb8650",
@@ -27,7 +35,21 @@ SETUP_DIGESTS = {
 
 def stage_inputs(public: dict, environment: Path, cache_dir: Path) -> dict:
     params = (public.get("init") or {}).get("params") or {}
-    steps = [x for x in params.get("steps", []) if x.get("type") == "download"]
+    steps = []
+    for step in params.get("steps", []):
+        if (
+            step.get("type") == "run_bash"
+            and hashlib.sha256(step.get("script", "").encode()).hexdigest()
+            == GIMP_DOWNLOAD_SHA256
+        ):
+            step.clear()
+            step.update(
+                type="download",
+                url=SETUP_REPO + "main/" + GIMP_INPUT,
+                path="/tmp/helloworld_gimp/input.png",
+            )
+        if step.get("type") == "download":
+            steps.append(step)
     seeds = params.get("seed_downloads", [])
     staged = {}
     for item in steps + seeds:

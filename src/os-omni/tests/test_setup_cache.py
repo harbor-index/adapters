@@ -40,3 +40,29 @@ class SetupCacheTests(unittest.TestCase):
             self.assertEqual(other["type"], "download")
             self.assertEqual((env / "setup-inputs/input.docx").read_bytes(), b"input")
             self.assertIn("COPY setup-inputs/", (env / "Dockerfile").read_text())
+
+    def test_only_exact_download_script_is_staged(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            (base / "gate.jpeg").write_bytes(b"fixture")
+            (base / "Dockerfile").touch()
+            script = "download only"
+            step = {"type": "run_bash", "script": script}
+            other = {"type": "run_bash", "script": script + " and transform"}
+            task = {"init": {"params": {"steps": [step, other]}}}
+            with (
+                patch.object(
+                    cache,
+                    "GIMP_DOWNLOAD_SHA256",
+                    hashlib.sha256(script.encode()).hexdigest(),
+                ),
+                patch.dict(
+                    cache.SETUP_DIGESTS,
+                    {cache.GIMP_INPUT: hashlib.sha256(b"fixture").hexdigest()},
+                ),
+            ):
+                cache.stage_inputs(task, base, base)
+            self.assertEqual(step["type"], "upload_file")
+            self.assertEqual(step["path"], "/tmp/helloworld_gimp/input.png")
+            self.assertEqual(other["type"], "run_bash")
+            self.assertEqual((base / "setup-inputs/gate.jpeg").read_bytes(), b"fixture")

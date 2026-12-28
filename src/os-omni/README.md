@@ -97,7 +97,10 @@ The generator checks the SHA-256 of each requested file against the
 inputs. Only listed setup files enter the build context. The guest receives
 the same inputs at the original paths. Other downloads are unchanged.
 The selected hashes and revision are recorded in `tests/provenance.json`.
-Use identical files on the original benchmark side.
+Use identical files on the original benchmark side. The optional cache also
+covers the two Calc seed workbooks and the JPEG shared by four GIMP tasks.
+For GIMP, only the exact pinned download script is replaced with a file upload.
+All other shell steps run unchanged.
 
 To populate the directory from the pinned public dataset, run this from the repository root.
 
@@ -134,7 +137,12 @@ Native passed 37 and 35 tasks; Harbor passed 38 and 36. The ranges overlap.
 Harbor alone passed 2 and 3 tasks; native alone passed 1 and 2. No task
 favored the same side exclusively in both runs. See
 [metrics](parity_experiment.json) and [episode records](evidence/gui-results.csv).
-The dataset and parity artifact PRs are pending.
+The [dataset PR](https://github.com/harbor-framework/harbor-datasets/pull/422)
+uses the default network downloads. The [parity tracking PR](https://huggingface.co/datasets/harborframework/parity-experiments/discussions/412)
+links to the [result files on Harbor Index](https://huggingface.co/datasets/harbor-index/parity-experiments-1/discussions/15)
+because the primary repository reached its file limit.
+The two reported runs used an existing subscription with $0 in additional
+model charges. This excludes the subscription and computing infrastructure.
 
 For a new comparison, agree on the provider, model, cost and run order first.
 Use the same registered model key, endpoint, generation settings and history
