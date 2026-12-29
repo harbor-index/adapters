@@ -1,0 +1,17 @@
+jobs_dir: jobs
+n_attempts: 1
+environment:
+  type: docker
+  delete: true
+orchestrator:
+  type: local
+  n_concurrent_trials: 1
+agents:
+  - name: oracle
+# For screenshot-only evaluation replace the Oracle block above with:
+# agents:
+#   - name: os-omni-gui
+#     import_path: os_omni.agent:OSOmniAgent
+#     model_name: ${OS_OMNI_MODEL}
+datasets:
+  - path: datasets/os-omni

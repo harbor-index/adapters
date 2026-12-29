@@ -1,0 +1,22 @@
+[project]
+name = "harbor-os-omni-adapter"
+version = "0.1.0"
+description = "OS-Omni v1 Linux GUI tasks for Harbor (development adapter)"
+readme = "README.md"
+requires-python = ">=3.12"
+authors = [{name = "Jing Xiong", email = "menik1126@gmail.com"}]
+dependencies = ["PyYAML==6.0.3"]
+
+[project.optional-dependencies]
+probe = ["Pillow==11.0.0", "requests==2.31.0", "openpyxl==3.1.5", "python-docx==1.2.0", "python-pptx==1.0.2", "pypdf==6.4.1"]
+
+[project.scripts]
+os-omni = "os_omni.main:main"
+os-omni-probe = "os_omni.probe:main"
+
+[build-system]
+requires = ["uv_build>=0.13.12,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "os_omni"

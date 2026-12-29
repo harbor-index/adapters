@@ -1,0 +1,87 @@
+{
+    "schema_version": 1,
+    "id": "c16df7bf-b388-429f-a959-117dff57a800",
+    "started_at": "2026-12-04T02:12:05.095860",
+    "updated_at": "2026-12-04T03:22:56.914845",
+    "finished_at": "2026-12-04T03:22:56.914845",
+    "n_total_trials": 48,
+    "stats": {
+        "n_completed_trials": 48,
+        "n_errored_trials": 0,
+        "n_running_trials": 0,
+        "n_pending_trials": 0,
+        "n_cancelled_trials": 0,
+        "n_retries": 0,
+        "evals": {
+            "oracle__mounted-dataset": {
+                "n_trials": 48,
+                "n_errors": 0,
+                "metrics": [
+                    {
+                        "mean": 1.0
+                    }
+                ],
+                "pass_at_k": {},
+                "reward_stats": {
+                    "reward": {
+                        "1.0": [
+                            "linux-cross-app-marble-impress-m__xdsPm4a",
+                            "linux-impress-create-six-image-s__SshhwvE",
+                            "linux-cross-app-calc-writer-expe__TjoRLbJ",
+                            "linux-spotube-import-city-weathe__K9uMdVJ",
+                            "linux-marble-east-africa-briefin__779sVhX",
+                            "linux-thunderbird-calendar-5-5-g__fXoKun8",
+                            "linux-blender-pedestal-orbit-stu__jyxGQbw",
+                            "linux-cross-app-writer-impress-m__R3gZSnd",
+                            "linux-vscode-apply-theme-ticket__YgEeT6N",
+                            "linux-cross-app-zotero-impress-b__Z8SAKbP",
+                            "linux-cross-app-writer-save-copy__sdfonMV",
+                            "linux-thunderbird-calendar-goal6__EZZ2d3m",
+                            "linux-thunderbird-mail-thunderbi__5mefoP6",
+                            "linux-cross-app-wireshark-impres__m6yWoY5",
+                            "linux-cross-app-zotero-subcollec__TbCikKT",
+                            "linux-cross-app-thunderbird-cale__avuBqMn",
+                            "linux-vscode-prepare-release-pac__xPfWfQU",
+                            "linux-deltachat-coordination-rou__fM5W2Bb",
+                            "linux-blender-5-3-product-stage__PoXALV6",
+                            "linux-cross-app-writer-attach-so__uhDiHcA",
+                            "linux-cross-app-calc-writer-budg__A6KmV5r",
+                            "linux-thunderbird-calendar-thund__XN4ZGk2",
+                            "linux-deltachat-end-of-day-wrap__8Bw4MH4",
+                            "linux-vscode-update-heading__2NCYsht",
+                            "linux-notepadqq-prepare-release__dUgGQM3",
+                            "linux-calc-freeze-header-range__8Wvqh4r",
+                            "linux-thunderbird-6-4-mail-filte__kvoL73H",
+                            "linux-calc-demographic-profile-p__CH9cYf9",
+                            "linux-spotube-set-market-algeria__N5LwtEt",
+                            "linux-notepadqq-update-banner__o4qUMsk",
+                            "linux-cross-app-gimp-writer-colo__fprZnge",
+                            "linux-impress-add-dissolve-trans__gJTCEg6",
+                            "linux-cross-app-wireshark-calc-s__LaV3VCf",
+                            "linux-thunderbird-qa66-mail-fold__QaKSNyD",
+                            "linux-deltachat-support-escalati__RUr8unU",
+                            "linux-cross-app-gimp-calc-image__qfMASoB",
+                            "linux-blender-goal6-3-launch-car__cnjCuPh",
+                            "linux-cross-app-zotero-calc-auth__SsbdyG3",
+                            "linux-cross-app-wireshark-writer__Kps2avb",
+                            "linux-cross-app-writer-export-pd__VjYPY4P",
+                            "linux-blender-product-gallery-re__iF4zf5o",
+                            "linux-notepadqq-sync-ops-bundle__mwq7w27",
+                            "linux-cross-app-gimp-impress-ima__PnJ4z2u",
+                            "linux-cross-app-marble-calc-dist__mSptCKa",
+                            "linux-cross-app-thunderbird-cale__iTepTJP",
+                            "linux-cross-app-gimp-writer-impr__tq3eHhA",
+                            "linux-impress-set-green-backgrou__xU5fTHs",
+                            "linux-spotube-import-focus-capsu__wx6bjnJ"
+                        ]
+                    }
+                },
+                "exception_stats": {}
+            }
+        },
+        "n_input_tokens": null,
+        "n_cache_tokens": null,
+        "n_output_tokens": null,
+        "cost_usd": null
+    }
+}
