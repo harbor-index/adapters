@@ -11,8 +11,12 @@
     "adapter_pr": [
       "https://github.com/harbor-index/adapters/pull/18"
     ],
-    "dataset_pr": null,
-    "parity_pr": null,
+    "dataset_pr": [
+      "https://github.com/harbor-framework/harbor-datasets/pull/423"
+    ],
+    "parity_pr": [
+      "https://huggingface.co/datasets/harbor-index/parity-experiments-1/discussions/16"
+    ],
     "metrics": [
       {
         "benchmark_name": "Vision2Web",
@@ -31,6 +35,6 @@
         ]
       }
     ],
-    "notes": "Ten projects from a fixed selection (5 L1, 4 L2, 1 L3) out of 193. We retained three rounds on five pilot sites, added three rounds on five more sites under the same settings, and pooled the underlying items by level and round. Range overlap = True. Task-mean MSE = 0.02805259. Scored trials cost an estimated USD 84.91, plus USD 14.72 for interrupted attempts. Includes 4 deployment zeros and 2 scoring recoveries. Coding uses low effort. GUI uses claude-haiku-5-5 with the upstream GUI effort. Visual scoring uses gemini-3.1-pro-preview. The gateway reported model names without immutable dated revisions. See the receipts for all returned IDs. Linux ARM64 Docker, two CPUs, 3072 MiB, 86400 s per phase. Website UID 1000 with user-local npm prefix on each side. Docker swap allowances differ. The original checkout is pinned and run via the local adapter wrapper. Sample scope, model substitutions, local Docker use in place of Daytona and oracle coverage are pending maintainer review. Registration remains local pending distribution guidance."
+    "notes": "Ten projects from a fixed selection (5 L1, 4 L2, 1 L3) out of 193. We retained three rounds on five pilot sites, added three rounds on five more sites under the same settings, and pooled the underlying items by level and round. Range overlap = True. Task-mean MSE = 0.02805259. Scored trials cost an estimated USD 84.91, plus USD 14.72 for interrupted attempts. Includes 4 deployment zeros and 2 scoring recoveries. Coding uses low effort. GUI uses claude-haiku-5-5 with the upstream GUI effort. Visual scoring uses gemini-3.1-pro-preview. The gateway reported model names without immutable dated revisions. See the receipts for all returned IDs. Linux ARM64 Docker, two CPUs, 3072 MiB, 86400 s per phase. Website UID 1000 with user-local npm prefix on each side. Docker swap allowances differ. The original checkout is pinned and run via the local adapter wrapper. Sample scope, model substitutions, local Docker use in place of Daytona and oracle coverage are pending maintainer review. The dataset PR proposes manifests only. Task packages remain unpublished."
   }
 ]
