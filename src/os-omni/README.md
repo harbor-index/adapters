@@ -190,6 +190,34 @@ Check that both point to the same model configuration before a paired run.
 
 ## Notes & Caveats
 
+### Known differences from upstream
+
+- The adapter covers the 48 Linux desktop tasks. Each trial boots a fresh QEMU overlay.
+- Delta Chat uses offline messages. Historical GUI trials used cached profiles.
+- The controller can stage verified public inputs and synthesizes music fixtures.
+  Office startup allows at least 45 seconds.
+- The verifier reads expected Office files outside the guest and grades the live desktop.
+
+### Verifier isolation
+
+The agent and verifier share the container to preserve unsaved desktop state.
+Before grading, `osomni-agent` can write to `/workspace`, its home
+`/home/osomni-agent`, and temporary directories such as `/tmp` and `/var/tmp`.
+It can also change guest files through the desktop. None of these locations
+is a verifier import root. The agent can create its own modules there.
+
+The health check prepares root-only `/tests` and root-owned `/logs/verifier`
+(mode 0755). Harbor provisions the tests after the agent finishes.
+The root verifier clears both reward formats and uses `/run/os-omni-private`
+for temporary files. Python starts with `-I`, excluding the working directory,
+user site and `PYTHONPATH`. The verifier prepends only `/tests`,
+`/opt/os-omni-adapter` and `/opt/os-omni` to the image interpreter's paths.
+The image code and installed packages are root-owned. This assumes the
+provided image and mounts with no additional writable import paths.
+See the [import regression test](tests/test_verifier_imports.py).
+
+### Run history and setup details
+
 - **Run 3 (supplemental): Harbor 38/48, native 36/48.** Both sides passed
   35 tasks, Harbor alone passed three, native alone passed one, and both
   failed nine. We exclude this run from the mean and SEM because the inference
@@ -229,12 +257,8 @@ Check that both point to the same model configuration before a paired run.
   verifier phases. Use host-side inference. Plain `docker compose up` does not
   apply Harbor's phase policies.
 - Harbor 0.31.0 lint flags `shared-verifier` and `compose-external-bind-mount`.
-  The verifier needs the live desktop, including unsaved state. It runs as
-  root after the unprivileged agent exits. The controller holds the Office
-  references; the guest supplies the submitted files. Privileged or unrestricted
-  shell agents are outside this profile. Mount only the dedicated, read-only
-  disk directory, never a home directory. A separate container with a fresh
-  VM would grade a different desktop.
+  Use an unprivileged agent and mount only the dedicated read-only disk
+  directory. Privileged shell agents are outside this profile.
 - Web tasks use the same guest but are a separate execution track. Browser
   setup and grading were not validated here. Other platforms require different
   runtimes. None of those tasks contribute to the Linux scores.

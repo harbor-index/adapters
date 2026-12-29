@@ -33,7 +33,7 @@
           "None"
         ],
         "parity_costs": "$0",
-        "notes": "The author reports $0 in additional model charges for the two measured runs under an existing subscription. This excludes subscription and infrastructure costs. Development comparison only: the score ranges for runs 1 and 2 overlap. Run 3 has 48 scored pairs after recovery but is supplemental because the client and history policy changed. The 48 bundled references passed on historical TCG and KVM setups, including retries, not a clean run of the revised template. No registry publication or maintainer approval is implied."
+        "notes": "Two paired development runs, $0 incremental model spend excluding subscription and infrastructure. Run 3 changed client and history and is excluded. See README for offline Delta Chat, cached inputs, guest setup and shared grading."
       }
     ]
   }
