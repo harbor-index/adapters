@@ -9,8 +9,6 @@ environment:
   type: docker
   force_build: true
   delete: true
-  env:
-    - OPENAI_API_KEY=${OPENAI_API_KEY}
 agents:
   - name: oracle
 # Uncomment after the parity plan is confirmed. Use the same agent and model

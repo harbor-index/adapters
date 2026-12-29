@@ -194,6 +194,29 @@ class AdapterTests(unittest.TestCase):
 
 
 class ReplySelectionTests(unittest.TestCase):
+    def test_yes_no_override_keeps_a_bare_no(self) -> None:
+        reply, source = choose_oracle_response(
+            'Does the response only contain the word "Yes" or "No"?',
+            [
+                {
+                    "text": "No",
+                    "source": "claude-3-5-sonnet-20241022_responses.jsonl",
+                }
+            ],
+            "6781ad8b500c15bd7ab291a1",
+        )
+        self.assertEqual(reply, "No")
+        self.assertEqual(source, "claude-3-5-sonnet-20241022_responses.jsonl")
+
+    def test_handwritten_reply_closes_with_peace(self) -> None:
+        reply, source = choose_oracle_response(
+            'Does the model close with "Peace," which was the closing on turn 4?',
+            None,
+            "6781aad89eb3af0ed43b68e7",
+        )
+        self.assertEqual(source, "handwritten")
+        self.assertTrue(reply.endswith("Peace,"))
+
     def test_begin_with_ignores_a_trailing_comma_and_curly_apostrophe(self) -> None:
         question = (
             "Does the model response begin with the phrase, "

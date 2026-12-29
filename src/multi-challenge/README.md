@@ -66,19 +66,19 @@ src/multi-challenge/
 Oracle check, after tasks have been generated and `OPENAI_API_KEY` is set for the judge:
 
 ```bash
-uvx --from harbor==0.23.0 harbor run -c src/multi-challenge/run_multi-challenge.yaml
+uvx --from harbor==0.31.0 harbor run -c src/multi-challenge/run_multi-challenge.yaml
 ```
 
 A generated directory can be run directly:
 
 ```bash
-uvx --from harbor==0.23.0 harbor run -p datasets/multi-challenge -a oracle
+uvx --from harbor==0.31.0 harbor run -p datasets/multi-challenge -a oracle
 ```
 
 One task:
 
 ```bash
-uvx --from harbor==0.23.0 harbor trial start -p datasets/multi-challenge/multi-challenge-<question_id> -a oracle
+uvx --from harbor==0.31.0 harbor trial start -p datasets/multi-challenge/multi-challenge-<question_id> -a oracle
 ```
 
 ## Usage: Create Task Directories
@@ -105,7 +105,7 @@ cd src/multi-challenge
 uv run multi-challenge --split parity --output-dir ../../datasets/multi-challenge-parity
 cd ../..
 export OPENAI_API_KEY="your_openai_api_key"
-uvx --from harbor==0.23.0 harbor run -p datasets/multi-challenge-parity -a <agent> -m "<model>"
+uvx --from harbor==0.31.0 harbor run -p datasets/multi-challenge-parity -a <agent> -m "<model>"
 ```
 
 The original side is not Harbor-compatible yet. Fork [ekwinox117/multi-challenge](https://github.com/ekwinox117/multi-challenge) and grade the same transcript prompt with the same model before comparing scores.
@@ -115,7 +115,10 @@ The original side is not Harbor-compatible yet. Fork [ekwinox117/multi-challenge
 - The agent instruction adds an output path (`/workspace/response.txt`) and shows the history as a transcript (`role` on its own line, then the turn). Upstream sends the history as chat messages. That change is larger for instruction retention and self-coherence than for the other axes. Parity has to use this same transcript on both sides. A chat-message baseline is not part of this adapter.
 - `difficulty = "hard"` is this adapter's label. Upstream does not ship a difficulty field.
 - The rubric stays in `tests/ground_truth.json`. It is not written into `instruction.md`.
-- A missing ground-truth file, a missing API key, a judge error, or an empty verdict exits non-zero and does not write `/logs/verifier/reward.txt`. A missing, empty, or oversized reply (over 1,000,000 bytes) is a real miss and scores 0. Replies longer than 20,000 characters are truncated before the judge call. `test.sh` deletes any reward file before grading.
+- A missing ground-truth file, a missing API key, a judge error, or an empty verdict exits non-zero and does not write `/logs/verifier/reward.txt`. Harbor 0.31.0 leaves that trial out of the mean. Harbor 0.23.0 counted it as 0. Use 0.31.0. A missing, empty, or oversized reply (over 1,000,000 bytes) is a real miss and scores 0. Replies are truncated only past 100,000 characters. The longest published reply is 19,111 characters. `test.sh` deletes any reward file before grading.
+- Upstream scores a failed judge call as axis `NA`, which adds a zero to the four-axis average. Rerun those tasks before comparing scores.
+- The parity subset has 11, 7, 5, and 4 tasks per axis. One versioned-editing task moves that axis, and the overall score, by 6.25 points. One inference-memory task moves the overall score by about 2.3 points. Report the spread of the three runs with that in mind.
+- OpenAI lists `gpt-4o-2024-08-06` for shutdown on 14 Jan 2027. The pinned judge is that model. The current Scale leaderboard uses Gemini 2.5 Pro, and the Hugging Face refresh `ScaleAI/MultiChallenge` at `670fd81` drops 7 of these 273 tasks and rewrites 47 rubrics. That refresh is CC-BY-4.0. This adapter still pins the 273-row GitHub release until the maintainers choose.
 - Upstream `Evaluator` passes `max_tokens=4096` into `OpenAIModel`, whose constructor does not accept that argument. Grading uses `OpenAIModel.generate`, which sets the model, temperature 0, and the structured verdict. This adapter follows that generate call.
 - The judge prompt is filled by splitting the two template placeholders. The text matches `str.format` when the reply and rubric contain no braces, and it still grades replies that contain braces.
 - Published replies are not labeled as accepted. They have not been confirmed at reward 1.0 against the judge.

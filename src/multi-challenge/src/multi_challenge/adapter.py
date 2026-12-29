@@ -116,6 +116,7 @@ class MultiChallengeAdapter:
         reply, source = choose_oracle_response(
             record["TARGET_QUESTION"],
             self.replies.get(record["QUESTION_ID"]),
+            record["QUESTION_ID"],
         )
         (tests_dir / "ground_truth.json").write_text(
             json.dumps(

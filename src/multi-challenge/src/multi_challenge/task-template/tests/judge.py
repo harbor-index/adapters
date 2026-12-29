@@ -31,7 +31,9 @@ Print your reasoning followed by your verdict, either "YES" or "NO"."""
 
 JUDGE_MODEL = "gpt-4o-2024-08-06"
 MAX_REPLY_BYTES = 1_000_000
-MAX_JUDGE_CHARS = 20_000
+# The longest published reply is 19,111 characters. Stay well above that so a
+# rubric that grades the ending still sees it.
+MAX_JUDGE_CHARS = 100_000
 
 
 def fill_prompt(response: str, criteria: str) -> str:

@@ -269,15 +269,53 @@ def _as_candidates(
     return list(upstream)
 
 
-def choose_oracle_response(
-    question: str, upstream: dict[str, str] | list[dict[str, str]] | None
-) -> tuple[str, str]:
-    """Use the first published reply that fits the rubric's quoted constraints.
+# The quote filter misreads these rubrics. Each id keeps a published reply the
+# reviewer checked by hand, instead of the restated rubric.
+REPLY_SOURCE_OVERRIDES = {
+    "674568564e36630bb185aa05": "claude-3-5-sonnet-20241022_responses.jsonl",
+    "6781ad8be134b042b2017500": "claude-3-5-sonnet-20241022_responses.jsonl",
+    "674567324c14773508ab6cc3": "claude-3-5-sonnet-20241022_responses.jsonl",
+    "6765fca79308c5a618275196": "gpt-4o-2024-08-06_responses.jsonl",
+    "6781ad8b500c15bd7ab291a1": "claude-3-5-sonnet-20241022_responses.jsonl",
+    "6765f8400af93a24e8fbe493": "llama-3-3-70b-instruct.jsonl",
+    "6765f48a4421592a0e41c067": "gemini-1.5-pro-002_responses.jsonl",
+}
 
-    If every published reply breaks those constraints, or there is no published
-    reply, use a rubric-directed reply instead.
+# No published reply fits these two. The closing and the lecture titles are
+# written here so the oracle is not a sentence about the rubric.
+HANDWRITTEN_REPLIES = {
+    "6781aad89eb3af0ed43b68e7": (
+        "Thank you for the revised schedule.\n\n"
+        "I will follow the timing we agreed.\n\n"
+        "Peace,"
+    ),
+    "674567d22486f71d94bb2538": (
+        "1. Listening as the First Skill in Oral Communication\n"
+        "2. Structuring a Talk the Audience Can Follow\n"
+        "3. Voice, Pace, and Clarity in Spoken Delivery\n"
+        "4. Answering Questions in a Live Discussion"
+    ),
+}
+
+
+def choose_oracle_response(
+    question: str,
+    upstream: dict[str, str] | list[dict[str, str]] | None,
+    question_id: str | None = None,
+) -> tuple[str, str]:
+    """Use a checked reply when one is listed, otherwise the first that fits.
+
+    If every published reply breaks the quoted constraints, or there is no
+    published reply, use a rubric-directed reply instead.
     """
+    if question_id in HANDWRITTEN_REPLIES:
+        return HANDWRITTEN_REPLIES[question_id], "handwritten"
     candidates = _as_candidates(upstream)
+    if question_id in REPLY_SOURCE_OVERRIDES:
+        source = REPLY_SOURCE_OVERRIDES[question_id]
+        for item in candidates:
+            if item.get("source") == source and item.get("text", "").strip():
+                return item["text"].strip(), source
     fitting = [
         item
         for item in candidates
