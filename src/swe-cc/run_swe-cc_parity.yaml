@@ -1,0 +1,23 @@
+# Reference Round 1 config, relative to the adapters repository root.
+# Generate the tasks and agent.yaml with parity/prepare.py before launching.
+# Prefer the generated round{1,2,3}.yaml files for independent repeats.
+jobs_dir: jobs
+n_samples: 1
+timeout_multiplier: 1.0
+n_concurrent_trials: 1
+quiet: false
+
+environment:
+  type: docker
+  force_build: false
+  delete: true
+
+agents:
+  - name: mini-swe-agent
+    model_name: deepseek/deepseek-flash
+    kwargs:
+      version: "2.4.5"
+      config_file: datasets/swe-cc-aligned/agent.yaml
+
+datasets:
+  - path: datasets/swe-cc-aligned/tasks
