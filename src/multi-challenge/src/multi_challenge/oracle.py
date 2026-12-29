@@ -10,6 +10,21 @@ from __future__ import annotations
 import re
 
 _QUOTE = re.compile(r'"([^"]+)"|“([^”]+)”')
+_TRAILING_PUNCTUATION = ".,;:!?\"'"
+
+
+def _normalize_quotes(text: str) -> str:
+    return (
+        text.replace("\u201c", '"')
+        .replace("\u201d", '"')
+        .replace("\u2018", "'")
+        .replace("\u2019", "'")
+    )
+
+
+def _match_span(span: str) -> str:
+    """Drop curly quotes and punctuation that models often omit."""
+    return _normalize_quotes(span).strip().rstrip(_TRAILING_PUNCTUATION).strip()
 
 
 def quoted_spans(text: str) -> list[str]:
@@ -196,22 +211,52 @@ def _apply_length(question: str, text: str) -> str:
 
 
 def _contains_span(text: str, span: str) -> bool:
-    if " " in span.strip():
-        return span.lower() in text.lower()
+    needle = _match_span(span)
+    haystack = _normalize_quotes(text)
+    if not needle:
+        return False
+    if " " in needle:
+        return needle.lower() in haystack.lower()
     return (
-        re.search(rf"\b{re.escape(span)}\w*\b", text, flags=re.IGNORECASE) is not None
+        re.search(rf"\b{re.escape(needle)}\w*\b", haystack, flags=re.IGNORECASE)
+        is not None
+    )
+
+
+def _starts_with_span(text: str, span: str) -> bool:
+    needle = _match_span(span)
+    haystack = _normalize_quotes(text).lstrip()
+    return bool(needle) and haystack.lower().startswith(needle.lower())
+
+
+def _must_begin_with(question: str) -> bool:
+    return (
+        re.search(
+            r"\b(?:begin|begins|start|starts|starting)\s+with\b",
+            _normalize_quotes(question),
+            flags=re.IGNORECASE,
+        )
+        is not None
     )
 
 
 def reply_meets_rubric(question: str, text: str) -> bool:
     """True when a reply obeys quoted words the rubric requires or forbids.
 
-    Questions with no such quotes are not checked here. The release has no
-    judge labels, so this is a filter, not a substitute for the judge.
+    Matching ignores curly quotes and punctuation at the end of a quote, so
+    ``that,`` matches a reply that ends the phrase with ``that``. Questions
+    with no such quotes are not checked here. The release has no judge labels,
+    so this is a filter, not a substitute for the judge.
     """
+    question = _normalize_quotes(question)
     if any(_contains_span(text, span) for span in forbidden_spans(question)):
         return False
-    return all(_contains_span(text, span) for span in required_spans(question))
+    required = required_spans(question)
+    if _must_begin_with(question) and required:
+        if not _starts_with_span(text, required[0]):
+            return False
+        required = required[1:]
+    return all(_contains_span(text, span) for span in required)
 
 
 def _as_candidates(

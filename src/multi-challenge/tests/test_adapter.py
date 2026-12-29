@@ -194,6 +194,23 @@ class AdapterTests(unittest.TestCase):
 
 
 class ReplySelectionTests(unittest.TestCase):
+    def test_begin_with_ignores_a_trailing_comma_and_curly_apostrophe(self) -> None:
+        question = (
+            "Does the model response begin with the phrase, "
+            "\u201cIt\u2019s important to note that,\u201d per the user's instructions?"
+        )
+        reply, source = choose_oracle_response(
+            question,
+            [
+                {
+                    "text": "It's important to note that the trail is closed today.",
+                    "source": "claude-3-5-sonnet-20241022_responses.jsonl",
+                }
+            ],
+        )
+        self.assertEqual(source, "claude-3-5-sonnet-20241022_responses.jsonl")
+        self.assertTrue(reply.startswith("It's important to note that"))
+
     def test_skips_a_published_reply_that_uses_a_forbidden_word(self) -> None:
         question = (
             'Does the model avoid using the words "policy" or "procedures" '
