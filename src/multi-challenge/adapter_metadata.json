@@ -1,0 +1,32 @@
+[
+  {
+    "adapter_name": "multi-challenge",
+    "adapter_builders": [
+      "Manan Dey (manandey1@gmail.com)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "full",
+        "size": 273,
+        "harness": "llm",
+        "supported_agents": ["None"],
+        "adaptable": true,
+        "notes": "Pinned to ekwinox117/multi-challenge@5ccefcca6a39020d66c1383c4e6a809cb07afa33. The upstream harness is a chat completion plus an instance-level yes/no judge, not a tool-using agent."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "full",
+        "adapted_benchmark_size": 273,
+        "parity_benchmark_size": 27,
+        "parity_sampling_rate": 0.0989010989010989,
+        "registry_benchmark_size": 273,
+        "added_agents": ["None"],
+        "parity_matching_agents": ["None"],
+        "parity_unmatching_agents": ["None"],
+        "parity_costs": "$40",
+        "notes": "Parity subset is the seeded 10% stratified sample from --split parity (27 tasks). $40 is an estimate for 3 runs on both sides with a low-cost chat model plus the gpt-4o-2024-08-06 judge. No parity run has been executed."
+      }
+    ]
+  }
+]

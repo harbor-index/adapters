@@ -1,0 +1,24 @@
+[
+  {
+    "adapter_name": "multi-challenge",
+    "agent": "pending",
+    "model": "pending",
+    "date": "2026-12-24",
+    "adapted_benchmark_size": 273,
+    "parity_benchmark_size": 27,
+    "number_of_runs": 3,
+    "notes": "Plan only. No runs have been recorded. Confirm the agent and model with the Harbor team before spending API budget. Proposed setup: same transcript prompt and gpt-4o-2024-08-06 judge on both sides, DeepSeek 4.1 Flash or the model the team assigns, 3 runs, 27-task --split parity subset, attempts=1 so the score is mean reward.",
+    "original_parity_repo": "https://github.com/ekwinox117/multi-challenge",
+    "adapter_pr": null,
+    "dataset_pr": null,
+    "parity_pr": null,
+    "metrics": [
+      {
+        "benchmark_name": "MultiChallenge",
+        "metric": "accuracy",
+        "original": "",
+        "harbor": ""
+      }
+    ]
+  }
+]
