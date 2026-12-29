@@ -1,0 +1,59 @@
+[
+  {
+    "adapter_name": "undobench",
+    "adapter_builders": [
+      "alina-lllu (68525410+alina-lllu@users.noreply.github.com)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "test",
+        "size": 24,
+        "harness": "agent",
+        "supported_agents": [
+          "direct_tool_calling@v4",
+          "langgraph_agent@v4"
+        ],
+        "adaptable": true,
+        "notes": "12 frozen TEST workflows in TEST_MANIFEST_V1_0_1.json x 2 counterfactual conditions (CONTROL: SCN-NO-FAULT, FAULT: SCN-LOST-ACK) = 24 independent trials."
+      },
+      {
+        "split": "dev",
+        "size": 14,
+        "harness": "agent",
+        "supported_agents": [
+          "direct_tool_calling@v4",
+          "langgraph_agent@v4"
+        ],
+        "adaptable": true,
+        "notes": "Development split; excluded from adapted dataset (only the frozen v1.0.1 TEST split is adapted)."
+      },
+      {
+        "split": "validation",
+        "size": 10,
+        "harness": "agent",
+        "supported_agents": [
+          "direct_tool_calling@v4",
+          "langgraph_agent@v4"
+        ],
+        "adaptable": true,
+        "notes": "Validation split; excluded from adapted dataset (only the frozen v1.0.1 TEST split is adapted)."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "test",
+        "adapted_benchmark_size": 24,
+        "parity_benchmark_size": 0,
+        "parity_sampling_rate": 0.0,
+        "registry_benchmark_size": 0,
+        "added_agents": [
+          "None"
+        ],
+        "parity_matching_agents": [],
+        "parity_unmatching_agents": [],
+        "parity_costs": null,
+        "notes": "WIP: 24-task frozen TEST split (12 workflows x control/fault, recovery=none) with dual-container sidecar isolation and separate-container StateOracle verification. Verified with oracle (24/24) and nop (0/24); live LLM parity experiments and registry publication are pending."
+      }
+    ]
+  }
+]
