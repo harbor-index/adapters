@@ -1,0 +1,40 @@
+[
+  {
+    "adapter_name": "ether0-benchmark",
+    "agent": "codex@0.166.0",
+    "model": "gpt-5-mini",
+    "date": "2026-12-19",
+    "adapted_benchmark_size": 250,
+    "parity_benchmark_size": 250,
+    "number_of_runs": 3,
+    "notes": "All 250 adapted tasks, 3 runs per side, codex@0.166.0 with gpt-5-mini (reasoning effort medium) on both sides; the Harbor side ran on Harbor 0.29.0. Both sides restrict the agent phase to the model endpoint (Harbor's egress-control allowlist; the original-side runner uses the same sidecar) and run Codex with web search disabled. The 2077AI endpoint used for parity offers only the gpt-5-mini alias; its Chat Completions responses report gpt-5-mini-2025-08-07 for it. Both sides used the same endpoint, and the two sides of each run ran concurrently. The original side (Lloyd-Jahn/ether0 @ f499acb) runs the same codex command in the same container image with byte-identical prompts and scores /app/answer.txt with ether0's own reward functions. Accuracy is the percentage of the 250 tasks with reward 1. No trial failed for infrastructure reasons. Run-score ranges overlap: original [28.8, 34.0], Harbor [31.2, 34.8]. These runs supersede an earlier set run with open agent network access and web search (original 39.07 ± 0.74, Harbor 39.73 ± 0.27).",
+    "original_parity_repo": "https://github.com/Lloyd-Jahn/ether0/tree/f499acb6da4dca5eb97e60eeb6471e9e111b64e9",
+    "adapter_pr": [
+      "https://github.com/harbor-index/adapters/pull/13"
+    ],
+    "dataset_pr": [
+      "https://github.com/harbor-framework/harbor-datasets/pull/289"
+    ],
+    "parity_pr": [
+      "https://huggingface.co/datasets/harborframework/parity-experiments/discussions/295"
+    ],
+    "metrics": [
+      {
+        "benchmark_name": "ether0-benchmark",
+        "metric": "Accuracy (%)",
+        "original": "31.73 ± 1.54",
+        "harbor": "33.20 ± 1.06",
+        "original_runs": [
+          34.0,
+          32.4,
+          28.8
+        ],
+        "harbor_runs": [
+          34.8,
+          31.2,
+          33.6
+        ]
+      }
+    ]
+  }
+]
