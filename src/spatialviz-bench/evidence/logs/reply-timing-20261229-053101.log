@@ -1,0 +1,7 @@
+task question 0-3-3-2 gold D
+right reply: (1, 1)
+wrong reply: (0, 1)
+1000 newlines: score (0, 1), 1.0 s CPU
+2000 newlines: score (0, 1), 8.7 s CPU
+4000 newlines: score (0, 1), 68.1 s CPU
+8000 newlines: score (0, 1), 585.1 s CPU

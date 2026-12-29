@@ -132,6 +132,39 @@ def test_the_original_failed_call_marker_scores_0(questions, tmp_path, grade):
     assert run_grade(tmp_path, record, marker) == ("0\n", "failed_call_marker")
 
 
+def score_with_one_second_limit(record, reply):
+    # A fresh single-threaded interpreter, since grade.py forks; the subprocess timeout catches a hang.
+    script = (
+        "import importlib.util, json, sys\n"
+        "spec = importlib.util.spec_from_file_location('spatialviz_grade', sys.argv[1])\n"
+        "grade = importlib.util.module_from_spec(spec)\n"
+        "spec.loader.exec_module(grade)\n"
+        "record, reply = json.load(sys.stdin)\n"
+        "try:\n"
+        "    print(json.dumps(grade.score_within_limit(record, reply, limit_sec=1)))\n"
+        "except RuntimeError:\n"
+        "    print(json.dumps('grader_error'))\n"
+    )
+    completed = subprocess.run(
+        [sys.executable, "-c", script, str(TESTS_TEMPLATE / "grade.py")],
+        input=json.dumps([record, reply]),
+        capture_output=True,
+        text=True,
+        timeout=60,
+        check=True,
+    )
+    return json.loads(completed.stdout.splitlines()[-1])
+
+
+def test_a_reply_that_grades_too_slowly_scores_0(questions):
+    record = questions[0].record
+    assert score_with_one_second_limit(record, oracle_reply(record["Answer"]))[:2] == [1, 1]
+    # Without a limit this reply takes over 10 s of CPU: the original's first pattern backtracks over the newlines.
+    assert score_with_one_second_limit(record, "<answer>" + "\n" * 3000) is None
+    # Any other failure in the grading process is a grader error, not a 0.
+    assert score_with_one_second_limit({}, "<answer>A</answer>") == "grader_error"
+
+
 class FakeGetResponse:
     def __init__(self, outcomes):
         self.outcomes = list(outcomes)

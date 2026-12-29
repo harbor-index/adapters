@@ -124,6 +124,11 @@ uv run --extra parity harbor run -p ../../datasets/spatialviz-bench \
   -m openrouter/openai/gpt-4o-2024-08-06 --base-url https://openrouter.ai/api/v1 --api-key-name OPENROUTER_API_KEY
 ```
 
+If a Harbor-side trial ends with a verifier timeout or another verifier infrastructure error, it would be missing
+only from the Harbor side. Such a run is rescored from the saved replies, without new model calls, with
+`uv run --extra parity harbor job regrade <job dir> -p ../../datasets/spatialviz-bench`, which runs the verifiers of
+every trial again into a new job directory; the original job and the count of regraded trials are reported.
+
 ## Notes & Caveats
 
 ### Oracle
@@ -175,6 +180,14 @@ on the changed one (`evidence/logs/negative-verifier-20261224-112803.log`).
   `question.json`), it writes no reward: the reward file is written last, and `test.sh` has already removed any
   earlier one. Harbor then records the trial as having no valid reward instead of a 0, so a grader bug shows up as
   an error rather than as a wrong answer.
+- A reply that takes more than 30 s of CPU time to grade scores 0 (status `reply_too_slow`). An unclosed `<answer>` followed by
+  a few thousand newlines makes the original's first answer pattern backtrack for roughly the cube of the length:
+  without the limit, 8.7 s of CPU for 2,000 newlines and 585 s for 8,000
+  (`evidence/logs/reply-timing-20261229-053101.log` from `evidence/scripts/reply_timing.py`), past the 120 s verifier
+  timeout, which Harbor would leave out of the score. Grading runs in a child process whose CPU limit the kernel
+  enforces, since some of the regex engine's inner loops never check for Python signals. In the verifier image with
+  one CPU, a correct reply scored 1, and both 8,000 newlines and a 24 MiB reply scored 0 after about 30 s
+  (`evidence/logs/reply-limit-linux-20261229-060731.log`).
 - Running `evaluate.py --run_mode modify` a second time in the same results directory does not only retry failed
   calls: it asks again for every record without a valid A–D answer. The Harbor side asks once per task, so each
   original-side run is a single invocation in a new directory.
@@ -193,6 +206,12 @@ on the changed one (`evidence/logs/negative-verifier-20261224-112803.log`).
 - **Malformed reply files.** A reply file that is missing or a directory scores 0. A reply that is not valid UTF-8
   is decoded with replacement characters and then graded as usual. The original always receives the reply as a
   string.
+- **Grading time limit.** The original has no limit on grading, so a reply that takes minutes to grade is still
+  scored there, normally as wrong. Here it scores 0 after 30 s of CPU time (see above).
+- **Never-correct option (from the original data).** 373 of the 1,180 questions offer "All three other options are
+  incorrect", and it is never the answer. Guessing among the other three options on those questions raises chance
+  accuracy from 25% to 27.6% (`evidence/logs/never-correct-option-20261229-053056.log` from
+  `evidence/scripts/never_correct_option.py`).
 
 ### Docker build context reuse
 
