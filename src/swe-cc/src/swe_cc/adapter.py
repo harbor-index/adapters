@@ -51,6 +51,18 @@ class SweCCRecord:
     n_policies: int
     raw_swebench: dict[str, Any]
 
+    @property
+    def cpus(self) -> int:
+        # Pylint skips this required regression test on a single core.
+        # SWE-bench counts a skipped PASS_TO_PASS test as a failure.
+        if self.repo == "pylint-dev/pylint":
+            tests = self.raw_swebench.get("PASS_TO_PASS", [])
+            if isinstance(tests, str):
+                tests = json.loads(tests)
+            if "tests/test_self.py::TestRunTC::test_jobs_score" in tests:
+                return 2
+        return 1
+
 
 class HarborTaskPaths:
     """Standard Harbor task directory layout."""
@@ -272,6 +284,7 @@ class SweCCAdapter:
             n_policies=str(rec.n_policies),
             source_commit=SWE_CC_COMMIT,
             base_commit=rec.base_commit,
+            cpus=str(rec.cpus),
             max_timeout=f"{self.max_timeout:.1f}",
         )
         paths.config_path.write_text(task_toml, encoding="utf-8")

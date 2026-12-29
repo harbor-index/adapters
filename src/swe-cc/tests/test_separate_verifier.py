@@ -41,6 +41,7 @@ def export_submission(agent: Path, verifier: Path) -> Path:
     task = tomllib.loads(
         template.replace("{base_commit}", git(verifier, "rev-parse", "HEAD"))
         .replace("{n_policies}", "1")
+        .replace("{cpus}", "1")
         .replace("{max_timeout}", "3000")
     )
     submission = agent.parent / "submission"

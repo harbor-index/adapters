@@ -143,6 +143,33 @@ def _make_fake_upstream(tmp_path: Path) -> tuple[Path, Path]:
     return repo, swebench_jsonl
 
 
+def test_cpu_budget_follows_pylint_required_test(tmp_path: Path) -> None:
+    repo, swebench_jsonl = _make_fake_upstream(tmp_path)
+    iid = "pylint-dev__pylint-4551"
+    test = "tests/test_self.py::TestRunTC::test_jobs_score"
+    rows = [json.loads(line) for line in swebench_jsonl.read_text().splitlines()]
+    row = next(r for r in rows if r["instance_id"] == iid)
+    # Exercise the serialized dataset format and already-decoded local records.
+    for tests, cpus in [
+        ("[]", 1),
+        (json.dumps([test]), 2),
+        ([test], 2),
+        ([test + "_other"], 1),
+    ]:
+        swebench_jsonl.write_text(json.dumps({**row, "PASS_TO_PASS": tests}) + "\n")
+        adapter = SweCCAdapter(
+            output_dir=tmp_path / "out",
+            swe_cc_path=repo,
+            swebench_data_path=swebench_jsonl,
+            task_ids=[iid],
+            overwrite=True,
+        )
+        (task,) = adapter.run()
+        config = tomllib.loads((task / "task.toml").read_text(encoding="utf-8"))
+        assert config["environment"]["cpus"] == cpus
+        assert config["verifier"]["environment_mode"] == "separate"
+
+
 def test_generate_consolidated_and_native_tasks(tmp_path: Path) -> None:
     repo, swebench_jsonl = _make_fake_upstream(tmp_path)
 

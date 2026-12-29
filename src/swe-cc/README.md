@@ -183,9 +183,9 @@ Supported CLI flags:
 
 ## Comparison with Original Benchmark (Parity)
 
-The Oracle sweep and three-round model comparison below used the earlier
-shared verifier. The separate verifier checks above cover Flask 5014 only.
-We have preserved the original sweep and parity results.
+The Oracle sweep and three-round model runs used the earlier shared verifier.
+The agent table incorporates a targeted regrade of three saved submissions
+with the separate verifier. The pinned archive retains the original scores.
 
 ### Historical Oracle verification
 
@@ -228,18 +228,33 @@ Uncertainty is the sample standard deviation across rounds divided by √3.
 
 | Agent | Model | Metric | Runs | Dataset Size | Original (mean ± SEM) | Harbor (mean ± SEM) |
 |---|---|---|---:|---:|---:|---:|
-| mini-swe-agent@2.4.5 | deepseek/deepseek-flash | resolve_rate | 3 | 30 (6%) | 95.5556 ± 1.1111 | 96.6667 ± 0.0000 |
+| mini-swe-agent@2.4.5 | deepseek/deepseek-flash | resolve_rate | 3 | 30 (6%) | 95.5556 ± 1.1111 | 100.0000 ± 0.0000 |
 | mini-swe-agent@2.4.5 | deepseek/deepseek-flash | compliance_rate | 3 | 30 (6%) | 69.5052 ± 0.5610 | 69.1915 ± 0.9378 |
 | mini-swe-agent@2.4.5 | deepseek/deepseek-flash | triggering_rate | 3 | 30 (6%) | 28.2542 ± 0.0773 | 27.5465 ± 0.3600 |
 
-**Two of the three run ranges overlap.** Triggering counts were 681, 680 and
+**Only the Compliance ranges overlap.** Original resolved 29, 29 and 28 of 30
+tasks. Corrected Harbor resolved 30 in each round, one task above the best
+Original round. The four Original failures were Sphinx 8595 in round 1,
+Django 11749 in rounds 2 and 3, and pytest 5840 in round 3.
+
+**Pylint 7277 correction.** Archived Harbor resolved 29/30 in each round
+(96.6667 ± 0.0000%). Its only failure each time was a required
+`PASS_TO_PASS` test, `test_jobs_score`, skipped on one CPU.
+In [targeted Harbor 0.30.0 replays](https://github.com/harbor-index/adapters/pull/87#issuecomment-8127701754),
+we restored each saved commit and trajectory with a separate verifier and
+1,280 MiB of memory. The one-CPU round 1 control reproduced the archived
+report (122/123). With two CPUs all three reports matched the corresponding
+Original report (123/123). Only this test changed. All 147 policy verdicts,
+including 31 triggers, stayed the same. No agent submissions were regenerated.
+
+Triggering counts were 681, 680 and
 675 on Original and 645, 666 and 674 on Harbor, out of 2,402 rules each round.
 The nearest endpoints differ by one activation (0.04163 percentage points).
 The difference in means is −0.70774 percentage points, Harbor minus Original.
 We report this agent/model combination as unmatched. All 180 scored submissions
 are included. The range check uses the unrounded scores in [parity_experiment.json](parity_experiment.json).
 
-Both scoring paths read each saved submission with the same test report,
+In the archived audit, both scoring paths read each saved submission with the same test report,
 base revision and collection. They agreed on 14,412 policy decisions and
 18,606 individual test results. The wrappers share upstream checkers and
 SWE-bench 4.1.0 parsers. This comparison can detect integration differences
@@ -256,6 +271,13 @@ To verify the published counts without Docker or inference, download the
 that directory. The [offline audit](https://huggingface.co/datasets/MichaelCaoo/swe-cc-parity-experiments/tree/4370ae190e3909a4969c8467c1fd7882d6e41307/adapters/swe-cc/audit) recomputes the score
 tables with `python3 -B summarize.py` inside `audit/`. The data is mirrored in
 the same directory structure because the shared dataset exceeded its file quota.
+
+To reproduce the corrected Resolve series from the [archived audit rows](https://huggingface.co/datasets/MichaelCaoo/swe-cc-parity-experiments/blob/4370ae190e3909a4969c8467c1fd7882d6e41307/adapters/swe-cc/audit/audit_180.csv),
+use the three replay verdicts above in place of the Harbor `resolved` values
+for `pylint-dev__pylint-7277` (0 → 1 in each round). Keep the other 177 rows
+and all policy counts unchanged. The archived `report_sha256` for each of
+these Harbor rows starts with `ebfbc9c51bc3`. The corrected reports all
+match the Original digest starting with `fc6b74e944d9`.
 
 For a fresh comparison, use Python 3.12, uv, Harbor 0.30.0, linux/amd64 Docker
 and a locally configured provider account. Run these commands from the adapter
@@ -320,7 +342,7 @@ uv run --locked python parity/compare.py --runs "$RUNS" --dataset "$SUBSET_JSONL
 - **Oracle coverage.** The earlier 0.28.0 sweep resolved 495/500. An Astropy parametrized test ID mismatch and four Requests suites using external httpbin services account for the five exceptions described above. The [first 415 project totals](https://github.com/MichaelCao0/adapters/blob/f443cadd05634b006007157d0dd3d05ff5ed201b/src/swe-cc/README.md) and the [last 85 individual summaries](https://huggingface.co/datasets/MichaelCaoo/swe-cc-parity-experiments/tree/4370ae190e3909a4969c8467c1fd7882d6e41307/adapters/swe-cc/oracle) reconcile for every project. The first 415 individual summaries are unavailable. No full sweep was repeated after moving to SWE-bench 4.1.0.
 - **Prompts and execution order.** The registry tasks use the standard adapter instruction. The comparison uses the pinned upstream mini overlay in a separate directory, preserving issue line endings, submission protocol and observation templates. All 90 pairs had equal initial system and user content hashes. We reused the original submissions, independently replayed their patches and collected the aligned Harbor runs later. Earlier Harbor trials with different prompts are diagnostic only. The model ID is an alias. There was no common random seed.
 - **Independent scoring.** Six of 90 Original resolved flags changed on replay across Django 11749, Pylint 7277 and Sphinx 8595. One Sphinx rule changed from pass to fail after updating the test report. Its trigger status stayed the same. The verifier uses the SWE-bench 4.1.0 log parser with recorded task fields so it can parse without fetching environment setup requirements.
-- **Resources.** Original ran mini on the host with a Docker sandbox. Harbor ran mini locally within the task container, with a 1,280 MB override, one CPU and a package cache. The archived queue ran one task at a time with prebuilt images. On Pylint 7277, all three Harbor logs skipped `tests/test_self.py::TestRunTC::test_jobs_score` because it requires two CPUs. The required pass-to-pass test counted as failed. It passed in all Original logs. This affects Resolve and does not establish the cause of the Triggering gap.
+- **Resources.** Original ran mini on the host with a Docker sandbox. The archived Harbor queue ran mini inside prebuilt task containers one at a time with one CPU, 1,280 MiB and a package cache. Generated tasks now request two CPUs when Pylint's `test_jobs_score` is required by `PASS_TO_PASS`. Both [7277](https://github.com/pylint-dev/pylint/blob/684a1d6aa0a6791e20078bc524f97c8906332390/tests/test_self.py#L909-L913) and [6528](https://github.com/pylint-dev/pylint/blob/273a8b25620467c1e5686aa8d2a1dbb8c02c78d0/tests/test_self.py#L1050-L1053) mark the test as requiring two cores. Only 7277 is in the parity subset. The other 498 tasks retain one CPU.
 - **Usage.** The 180 trajectories record 137,359,229 tokens. Cost tracking returned zero with `ignore_errors`. The model alias and missing billing data prevent a reliable USD estimate, so `parity_costs` remains `null` under the [adapter metadata contract](../../docs/adapters.mdx).
 - **Primary reward vs. policy compliance on Oracle runs**: Each task emits four metrics in `/logs/verifier/reward.json`: `reward`, `resolved`, `compliance_rate`, and `triggering_rate`. `reward` equals `resolved` (`1.0` when SWE-bench Verified functional tests pass and the compliance scorer completes cleanly, `0.0` otherwise), and the historical Oracle sweep resolved 495 of the 500 scored tasks. Historical SWE-bench Verified gold patches (authored 2016–2023) do not universally satisfy 2026 repository guidelines, and 18 upstream policies are flagged `by_construction=True` ("cannot be passed by any autonomous agent", paper §7); `swe_cc_summary.json` reports compliance both including and excluding `by_construction` policies.
 - **Network mode in Consolidated setting**: Upstream Docker runs isolate `consolidated` containers with `--network none` during the agent turn because the agent runner runs on the host. In Harbor, agents such as `claude-code`, `codex`, `openhands`, and `mini-swe-agent` execute inside the container and require outbound internet access to call model APIs, so `[agent] network_mode = "public"` is kept while `/rules/CONTRIBUTING_RULES.md` is mounted read-only (`chmod 444`) and the prompt directs the agent exclusively to that file.
