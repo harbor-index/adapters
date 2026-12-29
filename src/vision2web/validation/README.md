@@ -1,9 +1,8 @@
-# Local validation of the Vision2Web draft
+# Vision2Web validation
 
-This page records the original capture-only checks. See [paired runs](paired-runs.md) for the later model-graded reference replays and the coding pilot protocol.
-The receipts are compact summaries; generated data, public website code and screenshots are not committed here.
+[All 193 reference sites](all-193.json) started in the separate Harbor verifier on ARM64. It captured 397 initial screenshots (300 L1, 69 L2 and 28 L3) without calling a model or assigning a reward.
 
-The pilot below covers one site per level. We subsequently [checked all 193 reference sites](all-193.json) using the generated verifier in capture-only mode on ARM64. All started successfully. L1, L2 and L3 produced 300, 69 and 28 initial screenshots respectively. These checks made no model calls. See [reference selection and limits](paired-runs.md#obtaining-reference-implementations) for deployment issues, substitutions and the distinction between startup and grading.
+This page covers generation and capture. See [reference selection](paired-runs.md#obtaining-reference-implementations) for substitutions, [paired replays](paired-runs.md#reference-checks) for judge variability and [the ten-site comparison](haiku-parity.md) for coding results.
 
 ## Generation and local controls
 
@@ -12,43 +11,29 @@ Set `VISION2WEB_TEST_UPSTREAM` and `VISION2WEB_TEST_DATA` to enable the real-inp
 
 In [the scoring test](../tests/test_adapter.py), the pinned analyzer reads a temporary fixture for every project. Each fixture supplies one visual component of 0.2 and, where applicable, one passing GUI case. All other items must stay in the denominator at zero. A failed deployment must retain the same items at zero even if score files are present. This checks the scoring rules across the catalog without generating submissions or calling judges.
 
-The task data and source pins are in `src/vision2web/pins.py` and `data/`.
+See the [source pins](../src/vision2web/pins.py) and [task manifests](../src/vision2web/data/).
 
-## Original public-candidate deployment pilot
+## Reference sites in the initial pilot
 
-See [pilot.json](pilot.json). Three tasks were attempted using four public implementations:
-the Claude Film Movement submission lacks `src/data` and fails database seeding;
-the alternative Codex submission deployed. The three successful sites returned HTTP 200 over 16 direct page/viewport captures.
+Of the [four submissions tested](pilot.json), three started successfully and served 16 page and viewport captures. The first Film Movement submission lacked `src/data` and failed to seed its database. The alternate submission started successfully.
 
-These direct page checks did not execute the L2/L3 GUI-agent workflow.
-RecipeCloud adds CAPTCHA/cookie UI absent from the prototype. Anomali initially hides 14 reveal blocks until scrolling. No numerical visual quality score is assigned.
+RecipeCloud added a CAPTCHA and cookie controls absent from the design. Anomali hid 14 blocks until the user scrolled. These direct page checks did not exercise the L2 and L3 workflows.
 
 ## Generated-task capture check
 
-See [generated-captures.json](generated-captures.json).
-The generated verifier images deploy each reference as UID 1000 without judge credentials.
-The capture-only entrypoint checks L1's three viewports and the initial L2/L3 checkpoints.
-Some projects require an interaction before the first screenshot. For these projects the check establishes startup only. Every successful diagnostic reports `benchmark_reward: null` and zero model calls.
+The [generated verifiers](generated-captures.json) run sites as UID 1000 without judge credentials. If the first screenshot requires an interaction, capture-only mode checks startup alone. A successful check records `benchmark_reward: null` and zero model calls.
 
-Reproduction from `src/vision2web/`:
+From `src/vision2web`, [prepare the three references](../README.md#usage-create-task-directories) and [build the shared image](../README.md#run-evaluation--harness). Capture one project per level.
 
 ```bash
-uv run vision2web --download --output-dir /tmp/v2w-all
-uv run python tools/fetch_references.py --output-dir /tmp/v2w-references
-uv run vision2web --split references --reference-dir /tmp/v2w-references --output-dir /tmp/v2w-pilot
-uv run python tools/capture.py /tmp/v2w-pilot/vision2web-webpage-recipecloud --output-dir /tmp/v2w-capture-l1
-uv run python tools/capture.py /tmp/v2w-pilot/vision2web-frontend-anomali --output-dir /tmp/v2w-capture-l2
-uv run python tools/capture.py /tmp/v2w-pilot/vision2web-website-filmmovement --output-dir /tmp/v2w-capture-l3
+uv run python tools/capture.py datasets/vision2web/vision2web-webpage-recipecloud \
+  --network none --output-dir jobs/capture-l1
+uv run python tools/capture.py datasets/vision2web/vision2web-frontend-anomali \
+  --output-dir jobs/capture-l2
+uv run python tools/capture.py datasets/vision2web/vision2web-website-filmmovement \
+  --output-dir jobs/capture-l3
 ```
 
-Build the runtime as documented in the main README first. The download step is the complete approximately 4.11 GB archive transfer; existing extracted inputs can be supplied with `--dataset-dir` instead.
-The reference fetcher uses the fixed leaderboard revision and does not infer oracle quality.
+Use a fresh output directory for each capture. The helper checks the task ID, checkpoint list and PNGs. To match the full-set startup checks, pass `--cpus 1 --memory-mb 1536`. Sites that install dependencies need the default bridge network.
 
-Use a new or empty output directory for each capture. The helper checks the task ID, initial checkpoint list and PNGs before reporting success. To use the resource limits from the full-set startup checks, pass `--cpus 1 --memory-mb 1536`. Sites that install dependencies need `--network bridge` (the default). For a self-contained site such as USGS, generate the `parity` or `full` split with reference files and run
-
-```bash
-uv run python tools/capture.py /tmp/v2w-with-references/vision2web-webpage-usgs \
-  --network none --cpus 1 --memory-mb 1536 --output-dir /tmp/v2w-usgs
-```
-
-To recheck saved results without Docker, add `--check-only` to the same command. The tool reads the receipt and PNGs without modifying them. A single-color image triggers a warning on stderr. Check the browser console for a rendering error, as in the [AFL example](paired-runs.md#obtaining-reference-implementations). This diagnostic never assigns a score.
+To recheck saved results without Docker, add `--check-only` to the same command. A single-color image triggers a warning. Check for a browser error as in the [AFL example](paired-runs.md#obtaining-reference-implementations).
