@@ -128,7 +128,16 @@ uv run --locked medcalc-bench-verified --split parity --output-dir datasets/medc
 
 All six sides have exactly the same 55 distinct frozen row IDs, with binary rewards. The original range is 36.36–50.91%; Harbor is 38.18–45.45%; the ranges overlap. This meets the range criterion, not a formal equivalence test. The earlier 110-case selection is retained for pre-publication validation only.
 
-[Round 1](https://github.com/mimosapudical/adapters/actions/runs/46588199408), [Round 2](https://github.com/mimosapudical/adapters/actions/runs/46616140814), [Round 3 and cumulative raw evidence](https://github.com/mimosapudical/adapters/actions/runs/46616363474). The third artifact includes all stages, plan, source-file hashes and comparison.json. See Notes & Caveats for actual recorded usage, billing limitations and publication links.
+**How to read the scores.** The native controller accepts only its exact
+answer format. In 158 of 330 formal trials it reached the 20-call limit
+without accepting an answer. These trials scored zero even if the model
+had proposed a number. This happened in 78/165 original trials (22, 31, 25)
+and 80/165 Harbor trials (28, 29, 23). The table therefore measures both
+calculation and compliance with the controller's answer format. Standard
+CLI agents write an answer file directly. Their scores are not comparable
+to this table.
+
+[Raw parity archive](https://huggingface.co/datasets/harbor-index/parity-experiments-1/discussions/2) · [Per-trial results](https://github.com/mimosapudical/harbor-index-adapters/blob/50a15a40753e3c06e3875c47d19c90f7e451df23/medcalc-validation/native.csv)
 
 To prepare a full-test plan, run `uv run python -m medcalc_bench_verified.parity
 prepare --full-test --output full-test-plan.json` on one line. This freezes all
@@ -146,7 +155,7 @@ same original controller, HTTP transport, pinned worker image and restricted
 scorer. A shared worker limits each Python block to 30 seconds and 64 KiB of
 console output. It starts without network access or host mounts. Review these
 execution differences from the published native harness with the team before
-running parity. A keyless standard Terminus-2 smoke was attempted separately; one case produced a collected correct answer, one scored zero and one exceeded the CPU inference time limit. A subsequent independent-case matrix completed all six trials with no execution exceptions. Terminus-2 with Qwen3 4B (qwen3:4b-instruct-2507-q4_K_M) collected answers for 3/3 cases and scored 1/3 (case-1077 correct); Qwen2.5-Coder 1.5B collected no answer files and scored 0/3. The Qwen3 route alone passed the pre-existing smoke gate. These fixed cases are integration checks, not a representative accuracy benchmark or a substitute for any team-required Codex/Claude-Code experiment. See [r56 validation and all raw artifacts](https://github.com/mimosapudical/adapters/actions/runs/46754470646).
+running parity. A keyless standard Terminus-2 smoke was attempted separately; one case produced a collected correct answer, one scored zero and one exceeded the CPU inference time limit. A subsequent independent-case matrix completed all six trials with no execution exceptions. Terminus-2 with Qwen3 4B (qwen3:4b-instruct-2507-q4_K_M) collected answers for 3/3 cases and scored 1/3 (case-1077 correct); Qwen2.5-Coder 1.5B collected no answer files and scored 0/3. The Qwen3 route alone passed the pre-existing smoke gate. These fixed cases are integration checks, not a representative accuracy benchmark or a substitute for any team-required Codex/Claude-Code experiment. See [standard-agent results](https://github.com/mimosapudical/harbor-index-adapters/blob/50a15a40753e3c06e3875c47d19c90f7e451df23/medcalc-validation/standard.json).
 
 For a team-approved hosted endpoint, fill the plan, pull its digest-pinned image
 with Docker, and provide the API key in the execution environment:
@@ -189,15 +198,13 @@ API costs. See Notes & Caveats for current publication status.
 
 **Credit and usage accounting.** The retained pilot and three paired runs contain 340 case attempts and 3,482 recorded API calls (3,395 formal; 87 pilot), all reporting model deepseek-v4-1-flash-261017. Provider-reported usage: 13,027,380 input tokens (11,820,800 cached, included in input), 2,501,392 output tokens; 15,528,772 total. The sponsor budget was USD 50; actual USD/credit debits are not available in the retained traces and may include earlier attempts. `parity_costs` remains null until the provider statement is confirmed. No new paid calls were made for final integration or publication.
 
-**Publication status.** The official HF upload was rejected by the server file-count limit (1,367,622 files after push versus 1,000,000 allowed). All 19,643 files were preserved in a lossless contributor-hosted archive, uploaded and downloaded for SHA-256 verification in [publication CI](https://github.com/mimosapudical/adapters/actions/runs/46763287552). [Immutable evidence mirror](https://huggingface.co/datasets/Nikki11111111111111/medcalc-bench-verified-parity-evidence/tree/59c443b27de39f48377e0b7cc68095afc271afee); [official HF discussion/PR](https://huggingface.co/datasets/harborframework/parity-experiments/discussions/338) (draft, alternate storage acceptance pending). Archive SHA-256: `b10af299d775f64068ec878f45db3275258e9a1fa68b7b6c124e937c83d5b7eb`. [Dataset PR](https://github.com/harbor-framework/harbor-datasets/pull/332) is open; registry publication and post-publish validation remain pending.
+**Publication status.** The [Harbor submission](https://huggingface.co/datasets/harbor-index/parity-experiments-1/discussions/2) contains the same 19,643-file archive as the [Immutable evidence mirror](https://huggingface.co/datasets/Nikki11111111111111/medcalc-bench-verified-parity-evidence/tree/59c443b27de39f48377e0b7cc68095afc271afee). Archive SHA-256: `b10af299d775f64068ec878f45db3275258e9a1fa68b7b6c124e937c83d5b7eb`. [Dataset PR](https://github.com/harbor-framework/harbor-datasets/pull/332) is open; registry publication and post-publish validation remain pending.
 
-Historical reference and parity evidence predates the review hardening of task
-instructions, verifier error handling, and worker failure reporting. Native
-controller inputs and valid-answer grading are intended to remain unchanged.
-Regenerate the dataset and repeat keyless oracle, Nop, and integration checks
-before claiming validation of the revised generated bytes. The prior strict
-byte-equivalence script is historical and is not evidence of equivalence for
-the revised templates.
+The Docker controls and live parity runs predate the latest verifier
+changes. Offline replay with the updated scorer reproduced all 330 archived
+rewards. Local checks on regenerated tasks accepted all 1,100 reference
+answers and scored all 1,100 missing answers zero. These checks did not
+rerun Docker or call a model. See the [per-case control results](https://github.com/mimosapudical/harbor-index-adapters/blob/50a15a40753e3c06e3875c47d19c90f7e451df23/medcalc-validation/verification.csv).
 
 Reference validation used Harbor Docker and a separate verifier on all 1,100
 test cases. Oracle returned reward 1 on 1,100/1,100 and Nop returned reward 0 on
@@ -215,10 +222,6 @@ cases and the score wrapper returns zero for the other 60 cases. Both paired
 runners use the restricted scorer, which returns zero for that malformed text
 on all 1,100 cases. An endpoint or infrastructure failure is recorded as a
 failed run, rather than a graded answer.
-
-- [Final reference evidence and raw trial artifacts](https://github.com/mimosapudical/adapters/actions/runs/44444712671)
-- [Native transport and Docker smoke](https://github.com/mimosapudical/adapters/actions/runs/45017558842)
-- [Exploratory local-model transport run](https://github.com/mimosapudical/adapters/actions/runs/45018712034)
 
 The original oracle replays the released gold files. Numerical answer handling
 uses restricted Python arithmetic for both sides of the proposed experiment.

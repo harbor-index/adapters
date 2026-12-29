@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 from medcalc_bench_verified.adapter import MedCalcBenchVerifiedAdapter, upstream_prompt
 from medcalc_bench_verified.source import load_source
 from medcalc_bench_verified.grading import load_scorer, score_answer, numeric_eval
@@ -43,6 +44,15 @@ class AdapterTests(unittest.TestCase):
         for text in ["__import__('os').system('false')", "float('nan')", "(1).__class__", "True", "9**9999999"]:
             with self.subTest(text=text), self.assertRaises((ValueError, SyntaxError)):
                 numeric_eval(text)
+
+    def test_reject_sequences_before_evaluation(self):
+        row = next(r for r in self.rows if r["Calculator ID"] == "4")
+        for text in ["'1' * 3", "3 * b'1'", "(1, 2) * 3", "3 * (1,)", "((1,), 2)", "True + 1"]:
+            with self.subTest(text=text), patch("medcalc_bench_verified.grading.eval", create=True) as evaluate:
+                self.assertEqual(score_answer(text, row, self.safe), 0)
+                evaluate.assert_not_called()
+        self.assertEqual(numeric_eval("(1 + 2, 4 / 2)"), (3, 2))
+        self.assertEqual(numeric_eval("3 * (1 + 2)"), 9)
 
     def test_phase_network_policy(self):
         from harbor.models.task.config import TaskConfig
