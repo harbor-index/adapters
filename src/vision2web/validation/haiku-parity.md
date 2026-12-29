@@ -82,6 +82,27 @@ In round one the Caplugs GUI judges passed 0/8 cases on the original and 4/8 on 
 
 Estimated API charges for this comparison were USD 99.63. This includes USD 84.914 for the 60 admitted trials, including grading recoveries, and USD 14.720 for 16 interrupted attempts. Model selection, earlier DeepSeek attempts and separate reference checks are excluded. Figures use recorded usage and available prices. Role and trial estimates are rounded separately. A request without a usage response cannot be priced. Times include generation and evaluation and are per trial. Concurrent trials overlap in wall time.
 
+## Additional Harbor oracle checks
+
+[Offline verification readout](oracle-checks.png) · [Paired controls](paired-runs.md#reference-checks) · [Reference sources](paired-runs.md#obtaining-reference-implementations)
+
+The oracle agent deployed five fixed public submissions, one for each pilot project. For a negative control we served the same blank page on a separate project at each level. Each row is a single Harbor trial with the regular judges. None of these eight trials enters the 60 coding scores.
+
+| Submission | Project | Visual | GUI pass | Reward |
+| --- | --- | ---: | ---: | ---: |
+| Reference | webpage/classic-clashes | 0.871693 | — | 0.871693 |
+| Reference | webpage/vouchercodes | 0.967857 | — | 0.967857 |
+| Reference | frontend/blackbeltacandelectric | 0.849537 | 12/12 | 0.924769 |
+| Reference | frontend/foerstergroup | 0.679464 | 5/5 | 0.839732 |
+| Reference | website/scenario | 0.472917 | 17/24 | 0.590625 |
+| Blank page | webpage/recipecloud | 0.000000 | — | 0.000000 |
+| Blank page | frontend/anomali | 0.000000 | 0/5 | 0.000000 |
+| Blank page | website/filmmovement | 0.000000 | 0/20 | 0.000000 |
+
+The five public submissions passed 34/41 functional cases in total. All three blank pages scored zero.
+
+The extra judge calls cost an estimated USD 3.340. A startup check only confirms that a site opens. The reference scores measure quality, and the blank page tests how much credit an empty submission can receive. None of these checks certifies perfect solutions for all 193 projects.
+
 ## Interpreting the results
 
 The coding and GUI roles used Claude Haiku 5.5 and the visual role used Gemini 3.1 Pro Preview. The gateway returned aliases. The [runtime record](paired-runs.md#live-coding-settings) describes matching inputs, resource limits and observed differences. The [deployment checks](paired-runs.md#deployment-diagnostic) are unscored. The [fixed-site checks](paired-runs.md#reference-checks) measure judge variation separately.
