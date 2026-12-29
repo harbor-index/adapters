@@ -55,8 +55,10 @@ class EegNativeAgent(BaseInstalledAgent):
         # The task image has neither the upstream package nor the scenario file, so both
         # come from the task's eeg-tools directory.
         tools = Path(environment.environment_dir) / "eeg-tools"
-        for name in ("requirements.txt", "scenario.jsonl", "tools.yaml"):
+        for name in ("requirements.txt", "tools.yaml"):
             await environment.upload_file(tools / name, f"{REMOTE}/{name}")
+        [scenario] = tools.glob("scenario-*.jsonl")
+        await environment.upload_file(scenario, f"{REMOTE}/scenario.jsonl")
         await environment.upload_file(Path(__file__).with_name(RUNNER), f"{REMOTE}/{RUNNER}")
         await self.exec_as_root(environment, command=f"pip install --no-cache-dir -q -r {REMOTE}/requirements.txt")
 

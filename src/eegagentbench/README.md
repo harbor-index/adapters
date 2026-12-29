@@ -52,7 +52,7 @@ datasets/eegagentbench/
     └── tests/
         ├── Dockerfile, requirements.txt
         ├── test.sh, evaluate.py
-        └── scenario.jsonl, answer_key.jsonl
+        └── scenario-*.jsonl, answer_key-*.jsonl
 ```
 
 The original task ID is in `task.toml` as `upstream_scenario_id`.
@@ -91,27 +91,47 @@ uv run eegagentbench --output-dir ../../datasets/eegagentbench-one --task-ids t6
 
 ## Comparison with Original Benchmark (Parity)
 
-Parity has not been run. The plan below still needs the Harbor team's approval in [PR 91](https://github.com/harbor-index/adapters/pull/91).
+The scores of the two sides match: for every task type, the ranges of the three run scores overlap. The runs are from 28 December 2026. Adapter PR: [harbor-index/adapters#91](https://github.com/harbor-index/adapters/pull/91).
 
 | Agent | Model | Metric | Number of Runs | Dataset Size | Original Benchmark Performance | Harbor Adapter Performance |
 |-------|-------|--------|----------------|--------------|--------------------------------|----------------------------|
-| eeg-native-agent@279601a3 | deepseek-v4.1-flash | T1 Accuracy | 0 | 12 (31.6%) | TBD | TBD |
-| eeg-native-agent@279601a3 | deepseek-v4.1-flash | T2 Macro-F1 | 0 | 18 (6.0%) | TBD | TBD |
-| eeg-native-agent@279601a3 | deepseek-v4.1-flash | T4 Macro-F1 | 0 | 15 (21.7%) | TBD | TBD |
-| eeg-native-agent@279601a3 | deepseek-v4.1-flash | T5 Event-F1 (subject average) | 0 | 20 (7.1%) | TBD | TBD |
-| eeg-native-agent@279601a3 | deepseek-v4.1-flash | T6 Macro-F1 | 0 | 20 (10.2%) | TBD | TBD |
+| eeg-native-agent@279601a3 | deepseek-v4.1-flash | T1 Accuracy | 3 | 12 (31.6%) | 0.750 ± 0.000 | 0.778 ± 0.028 |
+| eeg-native-agent@279601a3 | deepseek-v4.1-flash | T2 Macro-F1 | 3 | 18 (6.0%) | 0.637 ± 0.013 | 0.668 ± 0.043 |
+| eeg-native-agent@279601a3 | deepseek-v4.1-flash | T4 Macro-F1 | 3 | 15 (21.7%) | 0.274 ± 0.051 | 0.327 ± 0.032 |
+| eeg-native-agent@279601a3 | deepseek-v4.1-flash | T5 Event-F1 (subject average) | 3 | 20 (7.1%) | 0.491 ± 0.091 | 0.400 ± 0.061 |
+| eeg-native-agent@279601a3 | deepseek-v4.1-flash | T6 Macro-F1 | 3 | 20 (10.2%) | 0.405 ± 0.008 | 0.387 ± 0.008 |
+
+Scores are mean ± sample SEM over three runs. The scores of the single runs are:
+
+| Task | Original runs | Harbor runs |
+|------|---------------|-------------|
+| T1 | 0.750, 0.750, 0.750 | 0.750, 0.833, 0.750 |
+| T2 | 0.611, 0.648, 0.653 | 0.750, 0.648, 0.607 |
+| T4 | 0.372, 0.250, 0.200 | 0.386, 0.276, 0.319 |
+| T5 | 0.361, 0.444, 0.667 | 0.475, 0.444, 0.280 |
+| T6 | 0.411, 0.415, 0.388 | 0.400, 0.372, 0.388 |
+
+The scores come from `metric.py --parity`. All 85 tasks were valid in all six runs, and no task was rerun or dropped. In T6 the model gave no usable answer in 12 of the 60 original trials and 16 of the 60 Harbor trials. These trials are valid and count as a night of only Wake on both sides, as in the original code. Harbor's own reward is 0 for them, so the mean T6 reward of the Harbor jobs is lower than the score in the table (0.386, 0.337 and 0.364 for the three runs). The served model was `deepseek-v4-1-flash-261214` in every check before and after a run.
+
+**Claude Code.** The parity agent does not read `instruction.md`, so Claude Code 2.1.358 also ran once on the 85 parity tasks with the same model. It used Harbor's default settings and the normal time limits, on Harbor 0.27.0 and local Docker. To save time, the Claude Code binary was mounted from the host. All 85 trials finished and submitted an answer. This run is not part of the parity comparison.
+
+| Task | Metric | Claude Code, one run |
+|------|--------|----------------------|
+| T1 | Accuracy | 0.833 |
+| T2 | Macro-F1 | 0.561 |
+| T4 | Macro-F1 | 0.312 |
+| T5 | Event-F1 | 0.767 |
+| T6 | Macro-F1 | 0.563 |
+
+T5 and T6 are higher than in any run of the parity agent. The logs show no web access. In T1 to T5 it only used the EEG tools, and in some T6 tasks it also wrote scripts and started subagents. The model often guessed the source dataset: it named it in all T4 and T6 tasks and in 12 of the 20 T5 tasks. In one T5 task it also remembered the seizure times of two other CHB-MIT recordings, but it did not use them in its answer.
 
 **Tasks.** The parity split has 85 of the 884 tasks (9.6%): 12 of T1 (3 for each correct letter), 18 of T2 (6 per class), 15 of T4 (5 per class), 20 of T5 (10 with seizures, 10 without) and 20 of T6. It takes the tasks whose original IDs have the smallest sha256, separately for each class in T1, T2, T4 and T5, and over all nights in T6.
 
 **Agent.** Both sides run the original agent loop with the settings in `parity_agent.yaml`. The original side uses `eeg-bench run` from the [original repository](https://github.com/528why/EEGAgentBenchmark/tree/279601a3b689437f2484f50b025ea0fefcbb83ef), the Harbor side uses `eeg_native_agent.py`. `OPENAI_API_KEY` has to be a key for the `base_url` in `parity_agent.yaml`, not an OpenAI key.
 
-**Runs.** First the `oracle` agent on Daytona, on one task of each type:
+**Runs.** Before the first Harbor run, five tasks, one of each type, were run on both sides. The order of the full runs was original run 1, Harbor run 1, original run 2, Harbor run 2, original run 3, Harbor run 3. Before and after every run, `served_model.py` sent one short request with the parity settings and saved the `model` field of the reply in `parity-served-model.jsonl`. Both sides ran on the same computer, the Harbor side with Harbor 0.27.0 and local Docker, 4 tasks at a time. Two things differed from the commands below, only to save time: the original side was split into 13 parts that ran at the same time, and the parity agent installed the same pinned packages from a local folder.
 
-```bash
-harbor run -p datasets/eegagentbench -a oracle -e daytona -i t1-0921cd89 -i t2-033796b4 -i t4-0112394d -i t5-1ee90ae1 -i t6-c96cb51f
-```
-
-Then five tasks on both sides, then one full run per side, then two more per side, each run of one side followed by the same run of the other. Results will be reported as mean ± sample SEM, and the ranges of the run scores on the two sides have to overlap. Before and after every run on both sides, `served_model.py` sends one short request with the parity settings and appends the `model` field of the reply to `parity-served-model.jsonl`. That file will be uploaded with the parity results. A change of the model behind the name shows up there if the provider reports a different `model` value. After parity, a standard CLI agent will run the split once, and its trajectories will be posted with a note on whether it fetched anything from GitHub, Hugging Face, OpenNeuro or PhysioNet.
+The first attempt at Harbor run 1 was stopped after about 30 tasks and is not counted, because some images held a file of another task (see Notes & Caveats). After the fix, the files in the images of all 85 tasks were compared with the dataset, and Harbor run 1 was started again from the beginning. The original side does not use these images.
 
 Original side (the recordings take 2.3 GB). These commands do the first full run. For the next two, replace `run1` with `run2` and `run3`:
 
@@ -155,7 +175,7 @@ uv run python metric.py --parity \
     --harbor-run ../../jobs/parity-run2 --harbor-run ../../jobs/parity-run3
 ```
 
-Each `--harbor-run` takes the first job of a run followed by its rerun jobs, in order. `metric.py` lists the dropped tasks and reports for each run how many tasks were attempted, valid, rerun and dropped. It scores every run on the split without the dropped tasks and gives mean ± sample SEM per type and whether the ranges of the two sides overlap. If a task that was not dropped is missing or still has attempts left, it lists it by Harbor task name and original ID and stops. A dropped task is not asked for again. If the drops remove every task of one class, that type has no defined score, and `metric.py` says so instead of giving one. These counts will be listed in this README with the results.
+Each `--harbor-run` takes the first job of a run followed by its rerun jobs, in order. `metric.py` lists the dropped tasks and reports for each run how many tasks were attempted, valid, rerun and dropped. It scores every run on the split without the dropped tasks and gives mean ± sample SEM per type and whether the ranges of the two sides overlap. If a task that was not dropped is missing or still has attempts left, it lists it by Harbor task name and original ID and stops. A dropped task is not asked for again. If the drops remove every task of one class, that type has no defined score, and `metric.py` says so instead of giving one.
 
 ## Notes & Caveats
 
@@ -177,15 +197,19 @@ Every `instruction.md` also starts with a short note that tells the agent to use
 
 **Limits.** The agent gets 15 min for T1, 30 min for T2, 1 h for T4 and 3 h for T5 and T6. The original has no time limit, so the parity command multiplies these limits by 4. An answer submitted before the timeout counts. The original loop also allows at most three tool calls per model reply and 1,000 replies. Those two limits apply to the parity agent only.
 
-**Oracle results.** With Harbor 0.28.0 and Docker, the `oracle` agent ran on all 884 tasks at commit `45fb48e`, without exceptions or retries. Since then only `tests/evaluate.py` changed in the tasks, so that run was graded again with the current `evaluate.py`: the reward is 1.0 on all 687 T1, T2, T4 and T5 tasks and on 178 T6 tasks, and 0.8 on the 19 T6 nights without N3 (mean 0.9957, T6 mean 0.9807). These nights are `t6-153b76db`, `t6-220efa20`, `t6-2355cb76`, `t6-3869ad91`, `t6-45bc994f`, `t6-4878d99e`, `t6-5a4e6c9f`, `t6-79f9a622`, `t6-85bfb651`, `t6-8fbfed54`, `t6-ad45feff`, `t6-c6a01741`, `t6-c96cb51f`, `t6-cfa52695`, `t6-d230bdf3`, `t6-df6137b8`, `t6-e48bf5d0`, `t6-f40ede95` and `t6-ff11ea8e`. `metric.py` gives 1.0 for T1, T2, T4 and T5 and 0.9807 for T6. With the current code, `oracle` and the `nop` agent, which submits nothing, were run on one task of each type. `oracle` scored 1.0 on the T1, T2, T4 and T5 tasks and 0.8 on `t6-c96cb51f`, a night without N3. `nop` scored 0 on all five.
+**Oracle results.** With Harbor 0.28.0 and Docker, the `oracle` agent ran on all 884 tasks at commit `45fb48e`, without exceptions or retries. Its answers were graded again with the current `evaluate.py`: the reward is 1.0 on all 687 T1, T2, T4 and T5 tasks and on 178 T6 tasks, and 0.8 on the 19 T6 nights without N3 (mean 0.9957, T6 mean 0.9807). These nights are `t6-153b76db`, `t6-220efa20`, `t6-2355cb76`, `t6-3869ad91`, `t6-45bc994f`, `t6-4878d99e`, `t6-5a4e6c9f`, `t6-79f9a622`, `t6-85bfb651`, `t6-8fbfed54`, `t6-ad45feff`, `t6-c6a01741`, `t6-c96cb51f`, `t6-cfa52695`, `t6-d230bdf3`, `t6-df6137b8`, `t6-e48bf5d0`, `t6-f40ede95` and `t6-ff11ea8e`. `metric.py` gives 1.0 for T1, T2, T4 and T5 and 0.9807 for T6. With the current code and Harbor 0.27.0, `oracle` ran on the 85 parity tasks without exceptions: 1.0 on 84 tasks and 0.8 on `t6-153b76db`, a night without N3. The `nop` agent, which submits nothing, scored 0 on one task of each type.
 
-**Not tested yet.** No agent has been run with a real model, and no task has been run on Daytona. The parity commands were tested with a fake model server: the original side on all 85 parity tasks with two reruns, the parity agent on three tasks with one rerun, `served_model.py` on both sides, and `metric.py --parity` on both sides together, where it asked for the 82 Harbor tasks that had not been run. Claude Code ran on two tasks with an earlier version of the adapter. On the slow connection used, it needed `--agent-setup-timeout-multiplier 6` to install.
+The full run is from before the file names were changed (see the next paragraph), so it does not show that every image held its own recording.
+
+**File names.** Docker's builder takes a file for unchanged if its path, size and modification time are the same as in an earlier build. Files such as `signal.json` had the same name in every task, and some also had the same size and time, so an image could get the file of another task. Now every file in the Docker build folders that differs between tasks has the hash of the task in its name, and a test checks this. The files in the images of the 85 parity tasks were compared with the dataset and all are correct.
+
+**Not tested yet.** No task has been run on Daytona. The images of the 799 tasks outside the parity split have not been checked since the file names changed.
 
 ## Installation / Prerequisites
 
 - Docker with Compose
 - Python 3.12 or newer and `uv`
-- Harbor (`uv tool install harbor`); tested with 0.28.0
+- Harbor (`uv tool install harbor`); tested with 0.27.0 and 0.28.0
 
 T5 and T6 tasks request 8 GB of memory, T2 and T4 request 4 GB and T1 requests 2 GB. All recordings together are 24.2 GB, and the largest is 177 MB. Building the images needs access to Docker Hub, the Debian package servers, PyPI, GitHub and Hugging Face.
 

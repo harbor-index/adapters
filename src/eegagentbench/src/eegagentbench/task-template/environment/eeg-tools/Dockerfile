@@ -7,10 +7,13 @@ COPY requirements.txt ./
 RUN pip install --no-cache-dir -r requirements.txt
 
 # Only this task's recording, checked against its size and sha256.
-COPY fetch_signal.py signal.json ./
+COPY fetch_signal.py ./
+COPY signal-*.json ./signal.json
 RUN python fetch_signal.py
 
-COPY server.py scenario.jsonl runtime.jsonl tools.yaml ./
+COPY server.py tools.yaml ./
+COPY scenario-*.jsonl ./scenario.jsonl
+COPY runtime-*.jsonl ./runtime.jsonl
 
 EXPOSE 8000
 CMD ["python", "server.py"]

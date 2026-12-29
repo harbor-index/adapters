@@ -26,7 +26,9 @@ sys.path.insert(0, str(HERE / "src"))
 import metric  # noqa: E402
 import run_eeg_native_agent as native  # noqa: E402
 from eeg_agent_bench.types import ActionType, AgentAction, AgentResponse, ToolCallRequest  # noqa: E402
-from eegagentbench.adapter import TASKS, fetch_upstream, hide_source, oracle_answer, parity_ids, read_jsonl  # noqa: E402
+from eegagentbench.adapter import (  # noqa: E402
+    TASKS, EegAgentBenchAdapter, fetch_upstream, hide_source, oracle_answer, parity_ids, read_jsonl,
+)
 
 
 @pytest.fixture(scope="session")
@@ -294,3 +296,16 @@ def test_one_side_gives_no_overlap_verdict(source, golds, tmp_path):
     metric.parity({"original": [gold_attempts(golds, ids)]}, set(ids), scenarios, out)
     report = json.loads(out.read_text(encoding="utf-8"))
     assert all(report["scores"][task]["ranges_overlap"] is None for task in report["scores"])
+
+
+# ── files in the Docker build contexts ──────────────────────────────────
+
+def test_files_that_differ_between_tasks_differ_in_name(source, tmp_path):
+    """Docker may reuse a context file from another task's build if name, size and mtime agree."""
+    tasks = EegAgentBenchAdapter(tmp_path, source, split="parity").run()
+    for context in ("environment", "environment/eeg-tools", "tests"):
+        seen = {}
+        for task in tasks:
+            for path in (task / context).iterdir():
+                if path.is_file():
+                    assert seen.setdefault(path.name, path.read_bytes()) == path.read_bytes(), f"{context}/{path.name}"

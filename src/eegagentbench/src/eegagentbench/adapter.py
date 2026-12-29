@@ -207,11 +207,14 @@ class EegAgentBenchAdapter:
         shutil.rmtree(task_dir, ignore_errors=True)
         shutil.copytree(TEMPLATE, task_dir, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
 
+        # Docker takes a context file for unchanged if its path, size and mtime match the last build.
+        # Two tasks can agree in size and mtime, so the files that differ get the task's hash in their name.
+        key = name.rsplit("-", 1)[1]
         tests = task_dir / "tests"
         public_line = hide_source(display_id, public_line)
-        write(tests / "scenario.jsonl", public_line + "\n")
-        write(tests / "answer_key.jsonl", key_line + "\n")
-        scenario = load_scenarios(tests / "scenario.jsonl")[0]
+        write(tests / f"scenario-{key}.jsonl", public_line + "\n")
+        write(tests / f"answer_key-{key}.jsonl", key_line + "\n")
+        scenario = load_scenarios(tests / f"scenario-{key}.jsonl")[0]
         if display_task_id(scenario.task_id) != display_id:
             raise ValueError(f"{sid}: task id {scenario.task_id} is not {display_id}")
 
@@ -244,9 +247,9 @@ class EegAgentBenchAdapter:
             file = "recording" + Path(path).suffix
             runtime["records"][0]["data_path"] = file
             signal = {"repo": HF_REPO, "revision": HF_REVISION, "path": path, "file": file, **SIGNAL_FILES[path]}
-        write(tools / "scenario.jsonl", public_line + "\n")
-        write(tools / "runtime.jsonl", json.dumps(runtime) + "\n")
-        write(tools / "signal.json", json.dumps(signal, indent=2) + "\n")
+        write(tools / f"scenario-{key}.jsonl", public_line + "\n")
+        write(tools / f"runtime-{key}.jsonl", json.dumps(runtime) + "\n")
+        write(tools / f"signal-{key}.json", json.dumps(signal, indent=2) + "\n")
         write(tools / "tools.yaml", (self.source_dir / "configs" / "tools.yaml").read_text(encoding="utf-8"))
 
         oracle = {"record_id": RECORD_ID.get(display_id), "answer": oracle_answer(display_id, json.loads(key_line)["gold"])}

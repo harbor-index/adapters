@@ -3,21 +3,102 @@
     "adapter_name": "eegagentbench",
     "agent": "eeg-native-agent@279601a3",
     "model": "deepseek-v4.1-flash",
-    "date": "TODO_YYYY-MM-DD",
+    "date": "2026-12-28",
     "adapted_benchmark_size": 884,
     "parity_benchmark_size": 85,
-    "number_of_runs": 0,
-    "notes": "Not run yet. Original side: eeg-bench run on parity_subset.py output. Harbor side: eeg_native_agent.py on --split parity (85 tasks: 12 T1, 18 T2, 15 T4, 20 T5, 20 T6). Both use parity_agent.yaml (temperature 0, max_tokens 8192, text protocol) and the upstream limits (999 tool calls, none for T1, and 1,000 turns), and are scored together with metric.py --parity. In each run, an invalid task is rerun at most twice, the same way on both sides; a task still invalid after three attempts in any run is dropped from every run on both sides and listed. served_model.py logs the served model before and after every run.",
+    "number_of_runs": 3,
+    "notes": "Original side: eeg-bench run on parity_subset.py output. Harbor side: eeg_native_agent.py on --split parity (85 tasks: 12 T1, 18 T2, 15 T4, 20 T5, 20 T6), Harbor 0.27.0, local Docker, 4 tasks at a time. Both use parity_agent.yaml (deepseek-v4.1-flash, temperature 0, max_tokens 8192, text protocol) and the upstream limits (999 tool calls, none for T1, and 1,000 turns), and are scored together with metric.py --parity. Before the first Harbor run, five tasks, one of each type, were run on both sides. Order of the full runs: original run 1, Harbor run 1, original run 2, Harbor run 2, original run 3, Harbor run 3. All 85 tasks were valid in all six runs: no reruns, no dropped tasks, no trial exceptions. The run ranges overlap for every task type. In T6 the model gave no usable answer in 12 of 60 original and 16 of 60 Harbor trials. Both sides score these as a night of only Wake. served_model.py reported deepseek-v4-1-flash-261214 before and after every run. The six runs used 418.5 million input tokens and 15.2 million output tokens. A first attempt at Harbor run 1 was stopped after about 30 tasks and is not counted, because the Docker builder had put files of other tasks into some images. The file names in the tasks were changed to prevent this, the images of all 85 tasks were checked, and Harbor run 1 was started again. To save time, the original side ran in 13 parts at the same time and the parity agent installed the same pinned packages from a local folder.",
     "original_parity_repo": "https://github.com/528why/EEGAgentBenchmark/tree/279601a3b689437f2484f50b025ea0fefcbb83ef",
-    "adapter_pr": ["https://github.com/harbor-index/adapters/pull/91"],
-    "dataset_pr": ["https://github.com/laude-institute/harbor-datasets/pull/TODO"],
-    "parity_pr": ["https://huggingface.co/datasets/harborframework/parity-experiments/discussions/TODO"],
+    "adapter_pr": [
+      "https://github.com/harbor-index/adapters/pull/91"
+    ],
+    "dataset_pr": [
+      "https://github.com/laude-institute/harbor-datasets/pull/TODO"
+    ],
+    "parity_pr": [
+      "https://huggingface.co/datasets/harborframework/parity-experiments/discussions/TODO"
+    ],
     "metrics": [
-      {"benchmark_name": "EEGAgentBench T1", "metric": "Accuracy", "original": "TODO", "harbor": "TODO", "original_runs": [], "harbor_runs": []},
-      {"benchmark_name": "EEGAgentBench T2", "metric": "Macro-F1", "original": "TODO", "harbor": "TODO", "original_runs": [], "harbor_runs": []},
-      {"benchmark_name": "EEGAgentBench T4", "metric": "Macro-F1", "original": "TODO", "harbor": "TODO", "original_runs": [], "harbor_runs": []},
-      {"benchmark_name": "EEGAgentBench T5", "metric": "Event-F1 (subject average)", "original": "TODO", "harbor": "TODO", "original_runs": [], "harbor_runs": []},
-      {"benchmark_name": "EEGAgentBench T6", "metric": "Macro-F1", "original": "TODO", "harbor": "TODO", "original_runs": [], "harbor_runs": []}
+      {
+        "benchmark_name": "EEGAgentBench T1",
+        "metric": "Accuracy",
+        "original": "0.750 ± 0.000",
+        "harbor": "0.778 ± 0.028",
+        "original_runs": [
+          0.75,
+          0.75,
+          0.75
+        ],
+        "harbor_runs": [
+          0.75,
+          0.8333,
+          0.75
+        ]
+      },
+      {
+        "benchmark_name": "EEGAgentBench T2",
+        "metric": "Macro-F1",
+        "original": "0.637 ± 0.013",
+        "harbor": "0.668 ± 0.043",
+        "original_runs": [
+          0.6111,
+          0.6476,
+          0.6529
+        ],
+        "harbor_runs": [
+          0.75,
+          0.6476,
+          0.6071
+        ]
+      },
+      {
+        "benchmark_name": "EEGAgentBench T4",
+        "metric": "Macro-F1",
+        "original": "0.274 ± 0.051",
+        "harbor": "0.327 ± 0.032",
+        "original_runs": [
+          0.3723,
+          0.25,
+          0.2
+        ],
+        "harbor_runs": [
+          0.3862,
+          0.2762,
+          0.3185
+        ]
+      },
+      {
+        "benchmark_name": "EEGAgentBench T5",
+        "metric": "Event-F1 (subject average)",
+        "original": "0.491 ± 0.091",
+        "harbor": "0.400 ± 0.061",
+        "original_runs": [
+          0.3607,
+          0.4444,
+          0.6667
+        ],
+        "harbor_runs": [
+          0.475,
+          0.4444,
+          0.28
+        ]
+      },
+      {
+        "benchmark_name": "EEGAgentBench T6",
+        "metric": "Macro-F1",
+        "original": "0.405 ± 0.008",
+        "harbor": "0.387 ± 0.008",
+        "original_runs": [
+          0.4108,
+          0.4149,
+          0.3881
+        ],
+        "harbor_runs": [
+          0.3998,
+          0.372,
+          0.3882
+        ]
+      }
     ]
   }
 ]
