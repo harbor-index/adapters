@@ -10,5 +10,11 @@ environment:
   delete: true
 agents:
   - name: oracle
+# For paired runs, replace the oracle entry with the following agent.
+# Add src/opticslab and the pinned upstream checkout to host PYTHONPATH.
+# Use the same approved model ID as the native API harness and change
+# the dataset path to the output of --split parity.
+#  - import_path: parity_agent:OpticsLabAgent
+#    model_name: <approved-model-id>
 datasets:
   - path: datasets/opticslab

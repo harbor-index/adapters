@@ -9,7 +9,9 @@
     "number_of_runs": 0,
     "notes": "Proposed experiment only. No model runs, no scores. Awaiting approval of the model route and ten-task parity subset.",
     "original_parity_repo": "https://github.com/qhjqhj00/OpticsLab/tree/ef94a411ea5a34fe22cf9639aee6c8acdbd64bc8",
-    "adapter_pr": null,
+    "adapter_pr": [
+      "https://github.com/harbor-index/adapters/pull/171"
+    ],
     "dataset_pr": null,
     "parity_pr": null,
     "metrics": [
