@@ -9,7 +9,9 @@
     "number_of_runs": 0,
     "notes": "WIP adapter PR. No paid model parity runs have been executed yet. Proposed parity evaluation uses --split parity (20 domain-stratified complete problem classes, 77 task instances) across 3 paired runs on upstream eth-sri/mathconstruct (17a60e015ad0ccc208880f7e918a5b54feca1083) and Harbor once model, agent, and API route are confirmed with maintainers.",
     "original_parity_repo": "https://github.com/eth-sri/mathconstruct/tree/17a60e015ad0ccc208880f7e918a5b54feca1083",
-    "adapter_pr": null,
+    "adapter_pr": [
+      "https://github.com/harbor-index/adapters/pull/172"
+    ],
     "dataset_pr": null,
     "parity_pr": null,
     "metrics": [
