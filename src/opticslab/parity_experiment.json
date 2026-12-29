@@ -1,0 +1,26 @@
+[
+  {
+    "adapter_name": "opticslab",
+    "agent": "opticslab-eval@0.3.0",
+    "model": null,
+    "date": null,
+    "adapted_benchmark_size": 40,
+    "parity_benchmark_size": 0,
+    "number_of_runs": 0,
+    "notes": "Proposed experiment only. No model runs, no scores. Awaiting approval of the model route and ten-task parity subset.",
+    "original_parity_repo": "https://github.com/qhjqhj00/OpticsLab/tree/ef94a411ea5a34fe22cf9639aee6c8acdbd64bc8",
+    "adapter_pr": null,
+    "dataset_pr": null,
+    "parity_pr": null,
+    "metrics": [
+      {
+        "benchmark_name": "OpticsLab",
+        "metric": "FullCalib pass@1",
+        "original": null,
+        "harbor": null,
+        "original_runs": [],
+        "harbor_runs": []
+      }
+    ]
+  }
+]

@@ -1,0 +1,14 @@
+# From the adapters repo root, after generating datasets/opticslab.
+jobs_dir: jobs
+n_attempts: 1
+orchestrator:
+  type: local
+  n_concurrent_trials: 3
+environment:
+  type: docker
+  force_build: true
+  delete: true
+agents:
+  - name: oracle
+datasets:
+  - path: datasets/opticslab

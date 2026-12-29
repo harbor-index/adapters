@@ -1,0 +1,36 @@
+[
+  {
+    "adapter_name": "opticslab",
+    "adapter_builders": [
+      "Zehao Li (269437593+zehaoli0324-cloud@users.noreply.github.com)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "test",
+        "size": 200,
+        "harness": "llm",
+        "supported_agents": [
+          "opticslab-eval@0.3.0"
+        ],
+        "adaptable": true,
+        "notes": "OpticsLab eval200 (Lite200 v3). The official strict denominator is 200."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "test",
+        "adapted_benchmark_size": 40,
+        "parity_benchmark_size": 0,
+        "parity_sampling_rate": 0,
+        "registry_benchmark_size": 0,
+        "added_agents": [
+          "None"
+        ],
+        "parity_matching_agents": [],
+        "parity_unmatching_agents": [],
+        "parity_costs": "$11.20",
+        "notes": "WIP. Complete T7, T8, T10 and T19 topics. Docker Compose only. The proposed parity subset has ten tasks. No model runs or registry upload yet. Cost is an estimate for 70 episodes with caching, pending team confirmation."
+      }
+    ]
+  }
+]

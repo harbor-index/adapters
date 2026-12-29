@@ -1,0 +1,23 @@
+services:
+  main:
+    depends_on:
+      lab:
+        condition: service_healthy
+    volumes:
+      - exchange:/exchange:ro
+  lab:
+    build:
+      context: ${CONTEXT_DIR}
+      target: lab
+    network_mode: none
+    command: ["@TASK_ID@"]
+    volumes:
+      - exchange:/exchange
+    healthcheck:
+      test: ["CMD-SHELL", "test -S /exchange/lab.sock"]
+      interval: 1s
+      timeout: 3s
+      retries: 60
+    stop_grace_period: 2s
+volumes:
+  exchange:
