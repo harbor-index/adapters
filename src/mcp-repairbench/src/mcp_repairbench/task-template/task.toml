@@ -1,0 +1,51 @@
+schema_version = "1.3"
+
+# The agent edits /workspace/repo in its own sandbox with no network except LLM APIs. Grading
+# runs in a separate verifier sandbox; only the agent's working tree is handed over.
+# Only the agent's working tree crosses into the verifier sandbox. Verifier logs and the reward are
+# written inside the verifier sandbox and collected from there, so nothing the agent leaves under
+# /logs/verifier can reach the grader.
+artifacts = [
+  "/workspace/repo",
+]
+
+[task]
+name = "mcp-repair/mcp-repairbench__{{TASK_NAME}}"
+description = "Repair a real bug in the MCP software project {{REPOSITORY}} (MCP-RepairBench {{CASE_ID}}, {{CONDITION}} condition)."
+authors = [
+    { name = "Mina Taraghi" },
+    { name = "Mohammad Mehdi Morovati" },
+    { name = "Foutse Khomh" },
+]
+keywords = {{KEYWORDS}}
+
+[metadata]
+difficulty = "medium"
+category = "debugging"
+tags = {{KEYWORDS}}
+case_id = "{{CASE_ID}}"
+condition = "{{CONDITION}}"
+benchmark_commit = "{{BENCHMARK_COMMIT}}"
+
+[agent]
+timeout_sec = 1800.0
+network_mode = "allowlist"
+allowed_hosts = ["api.anthropic.com", "api.openai.com"]
+
+[verifier]
+timeout_sec = 900.0
+environment_mode = "separate"
+network_mode = "{{VERIFIER_NETWORK}}"
+
+{{VERIFIER_ENV}}
+[verifier.environment]
+build_timeout_sec = 900.0
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240
+
+[environment]
+build_timeout_sec = 900.0
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240

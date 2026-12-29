@@ -1,0 +1,42 @@
+# Harbor-side parity run for MCP-RepairBench: claude-code 2.1.353 + claude-haiku-5-5, 16-task
+# stratified subset (--split parity), issue-only, 3 runs per side (results in parity_experiment.json).
+# The original side ran the same agent, model, prompt and limits through scripts/parity_run.py in
+# the upstream fork (harbor-parity branch).
+#
+# Generate the 16-task parity subset first (stratified: all 8 fault groups, 16 of 25 repos):
+#   cd src/mcp-repairbench
+#   uv run mcp-repairbench --split parity --output-dir ../../datasets/mcp-repairbench-parity
+#
+# Required order (both sides): 5-10 task sanity check -> 1 full run -> 3 runs. Run the same
+# commands on the original side with identical agent, model, prompt, limits and timeouts.
+#
+# Sanity check on a few tasks:
+#   harbor run -c src/mcp-repairbench/run_mcp-repairbench_parity.yaml -i 'case-0001-*' -i 'case-0031-*'
+# Full runs (repeat 3 times, one jobs_dir per run):
+#   harbor run -c src/mcp-repairbench/run_mcp-repairbench_parity.yaml
+
+schema_version: 2
+jobs_dir: jobs/parity          # use jobs/parity-run1, parity-run2, parity-run3 for the three runs
+n_samples: 1                   # one attempt per task; repeat the whole job for the 3 runs
+timeout_multiplier: 1.0
+n_concurrent_trials: 4
+quiet: false
+
+environment:
+  type: docker                 # use `daytona` once keys are provided
+  force_build: true
+  delete: true
+  env:
+    ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}   # personal key; source it from ~/.config/harbor-parity/anthropic.env
+    # DAYTONA_API_KEY: ${DAYTONA_API_KEY}
+
+agents:
+  # Pin the agent version and use the identical model ID on both sides.
+  - name: claude-code
+    model_name: anthropic/claude-haiku-5-5
+    kwargs:
+      version: "2.1.353"
+    # The agent phase reaches api.anthropic.com by default (task.toml allowlist), so no extra hosts.
+
+datasets:
+  - path: datasets/mcp-repairbench-parity

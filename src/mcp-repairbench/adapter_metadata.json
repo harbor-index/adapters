@@ -1,0 +1,40 @@
+[
+  {
+    "adapter_name": "mcp-repairbench",
+    "adapter_builders": [
+      "Xiangnan He (hexiangnan@gmail.com)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "full",
+        "size": 60,
+        "harness": "agent",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "Release v1.0.0 (60 cases from 25 repositories). The paper evaluates repair agents with its own MCP-aware repair agent; the benchmark repository ships only the per-case evaluators and does not bundle an agent harness."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "full",
+        "adapted_benchmark_size": 60,
+        "parity_benchmark_size": 16,
+        "parity_sampling_rate": 0.2667,
+        "registry_benchmark_size": 60,
+        "added_agents": [
+          "None"
+        ],
+        "parity_matching_agents": [
+          "claude-code@2.1.353+claude-haiku-5-5"
+        ],
+        "parity_unmatching_agents": [
+          "None"
+        ],
+        "parity_costs": "$1",
+        "notes": "Parity on a 16-task stratified subset, 3 runs per side, issue-only. Ranges overlap only at the boundary (original 37.5; Harbor 37.5-43.75). See parity_experiment.json notes for the rate-limit recovery."
+      }
+    ]
+  }
+]
