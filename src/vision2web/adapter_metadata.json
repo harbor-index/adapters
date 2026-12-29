@@ -23,8 +23,8 @@
       {
         "split": "full",
         "adapted_benchmark_size": 193,
-        "parity_benchmark_size": 5,
-        "parity_sampling_rate": 0.025906735751295335,
+        "parity_benchmark_size": 10,
+        "parity_sampling_rate": 0.05181347150259067,
         "registry_benchmark_size": 0,
         "added_agents": [
           "None"
@@ -35,8 +35,8 @@
         "parity_unmatching_agents": [
           "None"
         ],
-        "parity_costs": "$40.90",
-        "notes": "The two observed Overall ranges overlap on the fixed five-site pilot (3 paired rounds, 30 independent grades including deployment zeros). Cost includes interrupted pilot attempts and excludes calibration and model selection. All 193 tasks passed the offline generation audit. The proposed scope, model substitutions and oracle evidence await review. Registry and evidence publication are pending."
+        "parity_costs": "$99.63",
+        "notes": "The observed Overall ranges overlap across three rounds per side on ten projects. We retained the original five pilot projects and pooled the raw design and functional scores by level in each round. Costs include interrupted parity attempts and exclude model selection and separate reference checks. All 193 projects passed generation and unscored startup checks. Model substitutions, the phased local Docker protocol and the continuous-score oracle require review. The registry release is pending."
       }
     ]
   }

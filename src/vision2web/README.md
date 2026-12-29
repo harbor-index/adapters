@@ -4,20 +4,20 @@
 
 **Draft.** Each Vision2Web project becomes one Harbor task. Its workflows are internal verification steps. Harbor 0.28.0 parsed [all 193 generated tasks](validation/all-193.json), covering 100 static pages, 66 interactive frontends and 27 full-stack websites.
 
-We replayed [three fixed websites](validation/paired-runs.md#reference-checks) on both harnesses with live judges. The [five-site coding pilot](#comparison-with-original-benchmark-parity) has three complete paired rounds. Review of the comparison and oracle coverage is pending.
+We replayed [three fixed websites](validation/paired-runs.md#reference-checks) on both harnesses with live judges. The [ten-site comparison](#comparison-with-original-benchmark-parity) has three complete paired rounds. Review of the comparison and oracle coverage is pending.
 
-Sources: [benchmark](https://github.com/zai-org/Vision2Web/tree/d80a4a3d0ea7326541ad87314294269a633789e4), [task data](https://huggingface.co/datasets/zai-org/Vision2Web/tree/8f03299d92b9bd852e93852d0c21e8a4848ab661), [paper](https://arxiv.org/abs/2603.26648).
+[Benchmark](https://github.com/zai-org/Vision2Web/tree/d80a4a3d0ea7326541ad87314294269a633789e4), [task data](https://huggingface.co/datasets/zai-org/Vision2Web/tree/8f03299d92b9bd852e93852d0c21e8a4848ab661), [paper](https://arxiv.org/abs/2603.26648).
 
 ## What is Vision2Web?
 
 A coding agent receives a visual brief, implements a website, and delivers code plus `/workspace/start.sh`. Evaluation restarts that website in a fresh environment at `http://localhost:3000`.
 
-Think of L1 as turning a design board into a responsive page; L2 makes the pages clickable; L3 makes the business behind those clicks work.
+L1 tests whether a page matches the design at different screen sizes. L2 adds interactions. L3 also requires a working backend and initialized data.
 
 | Level | Input to the coding agent | Expected output | Verification |
 |---|---|---|---|
-| **L1 · 100 static pages** | Desktop, tablet and mobile prototype images; supplied assets | A runnable responsive page | Browser captures each prescribed viewport; a visual model compares it with the prototype |
-| **L2 · 66 interactive frontends** | Multiple prototypes, assets and `prompt.txt` | Connected pages and working UI interactions; mock data is allowed upstream | GUI agent follows workflows; visual model compares captured page states |
+| **L1 · 100 static pages** | Desktop, tablet and mobile prototype images plus assets | A runnable responsive page | A visual model compares each viewport capture with its prototype |
+| **L2 · 66 interactive frontends** | Multiple prototypes, assets and `prompt.txt` | Connected pages with working interactions, optionally using mock data | A GUI agent follows workflows and a visual model grades captured page states |
 | **L3 · 27 full-stack websites** | Prototypes, assets and `prd.md` | A working frontend, backend and initialized data, reproducible from `start.sh` | The same two judges inspect business workflows and visual fidelity |
 
 For example, **RecipeCloud** asks for a responsive account page. **Anomali** adds navigation among product and resource pages. **Film Movement** adds a film/DVD catalog with backend data and state. There are 918 prototype images and 1,255 scored functional cases across the benchmark.
@@ -38,16 +38,16 @@ flowchart LR
     G --> I["Visual score"]
 ```
 
-**Two judging roles are separate from the coding model.** Upstream defaults are:
+After generation, an interaction judge tests workflows and a visual judge scores screenshots. The table shows the upstream defaults. The [reported comparison](#comparison-with-original-benchmark-parity) used separate sessions of the same Haiku model for coding and interaction checks.
 
 | Role | Default model / tool | Recorded settings |
 |---|---|---|
-| GUI / functional judge | `claude-sonnet-4-5-20250929` through Claude Code + Playwright CLI | Claude Code 2.1.221; high effort; 64,000 output-token limit; 200,000-token compaction-window setting |
-| Visual judge | `gemini-3-pro-preview` through an OpenAI-compatible endpoint | 64,000 max output tokens; temperature, top-p and seed are not explicitly set by the visual call |
+| GUI / functional judge | `claude-sonnet-4-5-20250929` through Claude Code + Playwright CLI | Claude Code 2.1.221, high effort, 64,000 output tokens and a 200,000-token compaction window |
+| Visual judge | `gemini-3-pro-preview` through an OpenAI-compatible endpoint | 64,000 max output tokens. The visual call omits temperature, top-p and seed. |
 
 The GUI judge reports Pass/Fail/Blocked for workflow validations. The visual prompt requests block scores of 0, 0.25, 0.5, 0.75 or 1 with reasons. As in the upstream average, valid fractional scores between those marks also count. This measures resemblance to a supplied design, but model judgments can vary.
 
-Within each level, upstream pools per-prototype visual scores and scored functional cases. L1 uses visual score; L2/L3 average visual and functional scores; Overall averages the three levels equally. **A flat mean of Harbor task rewards is not the official Overall.** Raw denominators are retained for `tools/aggregate.py`.
+Within each level, upstream pools per-prototype visual scores and scored functional cases. L1 uses visual scores alone. L2 and L3 each average their visual and functional scores. **Overall weights the three levels equally.** Use [the aggregator](tools/aggregate.py) to preserve the original denominators.
 
 ## Adapter Features
 
@@ -55,8 +55,8 @@ Within each level, upstream pools per-prototype visual scores and scored functio
 - Stable task names and fixed selections for reference replays, the coding pilot and the parity comparison.
 - Byte-identical upstream coding instructions. Workflows and trusted prototypes stay in the separate verifier.
 - Original functional prompt generation, VLM comparison and result analysis are reused from the verified upstream snapshot.
-- ARM64 uses Playwright Chromium; amd64 retains the upstream Google Chrome installation.
-- Optional reference candidates are evaluated normally; there is no oracle reward shortcut.
+- ARM64 uses Playwright Chromium. AMD64 uses the upstream Google Chrome installation.
+- Reference candidates go through the same judges as generated websites.
 - Explicit model-grading opt-in. Capture-only mode writes diagnostics and **no reward**.
 
 The website runs as an unprivileged user without judge credentials. The verifier keeps judge outputs separate from the submission. The [original runner](tools/run_original.py) uses the same site user and judge working directory for the coding comparison.
@@ -100,7 +100,7 @@ The [reference YAML](run_vision2web.yaml) runs the oracle agent on `datasets/vis
 
 Provide `VISION2WEB_VISUAL_API_KEY` and `VISION2WEB_VISUAL_BASE_URL` at every level. Use an OpenAI-compatible endpoint including `/v1`. For L2 and L3, provide `VISION2WEB_FUNCTIONAL_API_KEY` and an Anthropic-compatible `VISION2WEB_FUNCTIONAL_BASE_URL` on both harnesses. Keep credentials in runtime environment variables.
 
-To use the judges from the repeated five-site pilot, explicitly override the released model IDs. After [staging the references](#usage-create-task-directories), run this command from the adapter directory. It makes paid judge calls for every task in the directory.
+To use the judges from the ten-site comparison, explicitly override the released model IDs. After [staging the references](#usage-create-task-directories), run this command from the adapter directory. It makes paid judge calls for every task in the directory.
 
 ```bash
 export VISION2WEB_ENABLE_MODEL_GRADING=1
@@ -109,7 +109,7 @@ export VISION2WEB_VISUAL_MODEL=gemini-3.1-pro-preview
 harbor run -c run_vision2web.yaml
 ```
 
-For a no-model deployment/capture diagnostic of a generated task with a candidate:
+To test deployment and capture without judge calls, run the following command on a generated task with a candidate.
 
 ```bash
 uv run python tools/capture.py /path/to/generated/task --output-dir /tmp/vision2web-capture
@@ -147,27 +147,29 @@ Inputs and reference exports use the layout `<root>/<webpage|frontend|website>/<
 
 ## Comparison with Original Benchmark (Parity)
 
-**Three paired pilot rounds complete.** The [fixed five-site sample](validation/paired-runs.md#sample) covers 2.59% of the full benchmark. It includes two static pages, two interactive frontends and one full-stack website. The [original PR](https://github.com/harbor-index/adapters/pull/18) proposed 19 projects. Acceptance of the revised scope, models and oracle evidence is pending.
+**Three paired rounds complete.** The [fixed ten-site sample](validation/paired-runs.md#sample) covers 5.18% of the full benchmark. It includes five static pages, four interactive frontends and one full-stack website. We retained the five pilot sites and filled the remaining slots with the shortest public build times in each level of the original pool. All ten IDs were fixed before these Haiku experiments. The [original PR](https://github.com/harbor-index/adapters/pull/18) proposed 19 projects. Acceptance of the revised scope, models and oracle evidence is pending.
 
 | Agent | Model | Metric | Runs | Dataset Size | Original (mean ± SEM) | Harbor (mean ± SEM) |
 |---|---|---|---|---|---|---|
-| claude-code@2.1.221 | claude-haiku-5-5 | Overall (0–1) | 3 per side | 5/193 (2.59%) | 0.705186 ± 0.040196 | 0.585438 ± 0.064579 |
+| claude-code@2.1.221 | claude-haiku-5-5 | Overall (0–1) | 3 per side | 10/193 (5.18%) | 0.640848 ± 0.051565 | 0.542184 ± 0.063567 |
 
-The observed ranges overlap on this sample (original 0.627178 to 0.761022, Harbor 0.489927 to 0.708490). Task-mean MSE was 0.04652662. See the [recorded runs](parity_experiment.json) and [project breakdown](validation/haiku-pilot.md). The original runs used the [upstream checkout](https://github.com/zai-org/Vision2Web/tree/d80a4a3d0ea7326541ad87314294269a633789e4) and the adapter's native launcher. Dataset registration and the parity evidence upload are pending.
+The observed ranges overlap on this sample (original 0.549483 to 0.727959, Harbor 0.456469 to 0.666355). Task-mean MSE was 0.02805259. See the [recorded runs](parity_experiment.json), [project breakdown](validation/haiku-parity.md) and [five-site pilot](validation/haiku-pilot.md). The original runs used the [upstream checkout](https://github.com/zai-org/Vision2Web/tree/d80a4a3d0ea7326541ad87314294269a633789e4) and the adapter's native launcher. Dataset registration and the parity evidence upload are pending.
+
+The comparison cost an estimated USD 99.63, including 16 interrupted attempts. Four deployments failed and scored zero. The mean difference was -0.098664 (Harbor minus original). Scenario contributed -0.133149 and the other nine sites together contributed +0.034485. Scenario carries one third of Overall as the only L3 task. Two Harbor submissions for this site failed to start.
 
 The earlier [DeepSeek attempts](validation/paired-runs.md#interrupted-builds-and-valid-zeros), model-selection probes, fixed-site replays and blank-page checks are separate from this comparison.
 
-Each harness builds a fresh site from the same instructions for every project in every round. Each side has 26 design checkpoints and 41 functional checks per round. Three paired rounds give 15 pairs and 30 independent builds.
+Each harness builds a fresh site from the same instructions for every project in every round. Each side has 47 design checkpoints and 56 functional checks per round. Three paired rounds give 30 pairs and 60 independent builds.
 
 Follow the [paired launch and collection commands](validation/paired-runs.md#running-the-comparison) with the [upstream checkout](https://github.com/zai-org/Vision2Web/tree/d80a4a3d0ea7326541ad87314294269a633789e4), [original runner](tools/run_original.py) and [Harbor configuration](run_vision2web_parity.yaml). The coding agent needs `ANTHROPIC_BASE_URL` and `ANTHROPIC_AUTH_TOKEN` in addition to the judge settings. Omit `--candidate-dir` for coding runs. Both harnesses use Haiku 5.5 for GUI workflows and Gemini 3.1 Pro Preview for visual comparisons.
 
-Summarize the five pairs after collecting both sides. For interrupted grading, supply the [native evidence](validation/paired-runs.md#auditing-a-native-scoring-recovery) or [Harbor evidence](validation/paired-runs.md#auditing-a-harbor-verifier-retry) when applicable. Each build counts once.
+Summarize one round of ten pairs after collecting both sides. For interrupted grading, supply the [native evidence](validation/paired-runs.md#auditing-a-native-scoring-recovery) or [Harbor evidence](validation/paired-runs.md#auditing-a-harbor-verifier-retry) when applicable. Each build counts once.
 
 ```bash
-uv run python tools/parity_summary.py --split pilot --original jobs/native-1 --harbor jobs/harbor-1
+uv run python tools/parity_summary.py --split parity --original jobs/native-1 --harbor jobs/harbor-1
 ```
 
-For all three rounds, the [summary tool](tools/parity_summary.py) reports the raw Overall scores, their mean and sample SEM, and whether the observed score ranges overlap. For MSE, average each project's rewards over the three rounds on each side, square the difference between those two means, then average over the five projects. Real deployment failures count as zero. Missing evidence and transport failures require investigation.
+For all three rounds, the [summary tool](tools/parity_summary.py) reports the raw Overall scores, their mean and sample SEM, and whether the observed score ranges overlap. For MSE, average each project's rewards over the three rounds on each side, square the difference between those two means, then average over the ten projects. Real deployment failures count as zero. Missing evidence and transport failures require investigation.
 
 ## Notes & Caveats
 
@@ -197,13 +199,13 @@ The second command enables real-input generation checks. The plain test suite sk
 
 ## Troubleshooting
 
-- **Missing task data:** use the complete pinned archives, not metadata previews.
-- **Upstream source mismatch:** use the exact revision; the generator checks Python-file hashes.
-- **Missing browser on ARM:** rebuild the provided runtime and inspect the Playwright global executable configuration.
-- **No reference candidate:** `solve.sh` fails until `--reference-dir` supplies one.
-- **Model grading disabled / missing judge key:** expected in this draft; coordinate access before enabling it.
-- **No reward from capture-only:** intentional. Inspect `capture.json` and screenshots.
-- **Missing runtime image:** both Harbor configurations set `delete: true`. Verify that the shared base image is present before launching a new job.
+- **Missing task data.** Use the complete pinned archives.
+- **Upstream source mismatch.** Use the pinned revision. The generator checks Python file hashes.
+- **Missing browser on ARM.** Rebuild the provided runtime and inspect the Playwright global executable configuration.
+- **No reference candidate.** `solve.sh` fails until `--reference-dir` supplies one.
+- **Model grading disabled.** Set the judge credentials before enabling model grading in the [evaluation instructions](#run-evaluation--harness).
+- **Capture-only diagnostics.** Inspect `capture.json` and screenshots.
+- **Missing runtime image.** Both Harbor configurations set `delete: true`. Verify that the shared base image is present before launching a new job.
 
 ## Citation
 
@@ -219,6 +221,6 @@ The second command enables real-input generation checks. The plain test suite sk
 
 ## Authors & Contributions
 
-Benchmark: the Vision2Web authors at Z.ai. Adapter: Shuting Zhao (`stzoozz`).
+The Vision2Web team at Z.ai created the benchmark. Shuting Zhao (`stzoozz`) built the Harbor adapter.
 
 The source benchmark, grading prompts, public candidate implementations and datasets retain their original attribution. This draft contributes Harbor packaging, generation, ARM browser configuration and local validation.
