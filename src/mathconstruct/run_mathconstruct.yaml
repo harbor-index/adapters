@@ -1,0 +1,25 @@
+# From the adapters repository root, after generating datasets/mathconstruct:
+#   (cd src/mathconstruct && uv run mathconstruct --output-dir ../../datasets/mathconstruct)
+#   harbor run -c src/mathconstruct/run_mathconstruct.yaml
+jobs_dir: jobs
+n_attempts: 1
+timeout_multiplier: 1.0
+orchestrator:
+  type: local
+  n_concurrent_trials: 4
+  quiet: false
+  retry:
+    max_retries: 0
+environment:
+  type: docker
+  force_build: false
+  delete: true
+agents:
+  - name: oracle
+  # Example agent runs (replace oracle above, set API key env vars):
+  # - name: codex
+  #   model_name: openai/o3-mini
+  # - name: claude-code
+  #   model_name: anthropic/claude-sonnet-4-5
+datasets:
+  - path: datasets/mathconstruct
