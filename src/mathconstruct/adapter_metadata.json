@@ -1,0 +1,37 @@
+[
+  {
+    "adapter_name": "mathconstruct",
+    "adapter_builders": [
+      "Junhao Chen (yisuanwang@gmail.com)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "full",
+        "size": 455,
+        "harness": "llm",
+        "supported_agents": [
+          "mathconstruct-cot",
+          "mathconstruct-code"
+        ],
+        "adaptable": true,
+        "notes": "121 active olympiad/competition constructive math problem classes at pinned commit 17a60e015ad0ccc208880f7e918a5b54feca1083 (after the Sep 2025 problem audit and Nov 2026 verifier fixes), generating 455 deterministic instances via generate_multiple(4) (121 originals + 334 seeded variations)."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "full",
+        "adapted_benchmark_size": 455,
+        "parity_benchmark_size": 0,
+        "parity_sampling_rate": 0,
+        "registry_benchmark_size": 0,
+        "added_agents": [
+          "None"
+        ],
+        "parity_matching_agents": [],
+        "parity_unmatching_agents": [],
+        "parity_costs": "$25",
+        "notes": "WIP. All 455 instances pass in-process upstream parse_and_check oracle verification; 80 tasks (all 77 domain-stratified --split parity tasks plus 3 parser edge-case tasks) verified in Docker via Harbor 0.32.0 with Oracle 80/80 (1.000, 0 errors) and NOP 0/80 (0.000, 0 errors). Proposed parity subset (--split parity) contains 20 domain-stratified complete problem classes (77 instances, 16.9% of full set) so both macro avg_acc and robust all_correct metrics can be compared symmetrically. Parity runs and registry upload pending team coordination and API key assignment."
+      }
+    ]
+  }
+]
