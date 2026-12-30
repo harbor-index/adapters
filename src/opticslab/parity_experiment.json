@@ -7,7 +7,7 @@
     "adapted_benchmark_size": 40,
     "parity_benchmark_size": 0,
     "number_of_runs": 0,
-    "notes": "Proposed experiment only. No model runs, no scores. Awaiting approval of the model route and ten-task parity subset.",
+    "notes": "Proposed only. No model runs or scores. Ten fixed tasks per side per round (T7/T8/T10/T19: 1/1/4/4). Keep all submissions and count timeouts, crashes and missing submissions as failures. Only a model API error before submission permits a replacement attempt on the same task and side. Report retries and withhold incomplete rounds. Exclude smoke runs.",
     "original_parity_repo": "https://github.com/qhjqhj00/OpticsLab/tree/ef94a411ea5a34fe22cf9639aee6c8acdbd64bc8",
     "adapter_pr": [
       "https://github.com/harbor-index/adapters/pull/171"

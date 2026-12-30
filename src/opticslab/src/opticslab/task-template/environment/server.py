@@ -8,9 +8,11 @@ from pathlib import Path
 
 from opticslab.paths import load_task_index
 from opticslab.scoring import _load_canonical_modules
+from public_response import public_response
 
 EXCHANGE = Path("/exchange")
 TASK = load_task_index()[sys.argv[1]]
+TASK_NAME = sys.argv[2]
 RECORD = Path("/runs/trial") / (TASK["task_id"] + ".json")
 
 
@@ -21,7 +23,7 @@ def publish():
     row = normalize.normalize_record(TASK, raw, "trial")
     valid = not (row["crashed"] or raw.get("error")) and row["submitted"]
     verdict = {
-        "task_id": TASK["task_id"],
+        "task_name": TASK_NAME,
         "valid": bool(valid),
         "full_calib": bool(valid and score.is_full_calib(row)),
         "meets_spec": row["meets_spec"],
@@ -60,7 +62,7 @@ class Bridge(socketserver.StreamRequestHandler):
             raise SystemExit("OpticsLab stdio process stopped")
         if RECORD.exists() and not (EXCHANGE / "verdict.json").exists():
             publish()
-        self.wfile.write(response)
+        self.wfile.write(public_response(msg, response))
 
 
 if __name__ == "__main__":

@@ -10,7 +10,7 @@ FROM runtime AS lab
 WORKDIR /opt/opticslab
 COPY upstream.tar.gz /tmp/
 RUN tar -xzf /tmp/upstream.tar.gz --strip-components=1 && rm /tmp/upstream.tar.gz
-COPY server.py .
+COPY server.py public_response.py .
 ENTRYPOINT ["python", "-u", "server.py"]
 
 FROM runtime AS client

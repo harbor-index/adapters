@@ -47,44 +47,28 @@ class _CrystalBench:
         return {"stage_deg": angles, "shg_au": powers}
 
 
-def _eimerl(polarization, nm):
-    """D. Eimerl et al., J. Appl. Phys. 62, 1968 (1987), Sellmeier fit."""
-    u = (nm / 1000) ** 2
-    if polarization == "o":
-        return math.sqrt(2.7405 + 0.0184 / (u - 0.0179) - 0.0155 * u)
-    return math.sqrt(2.3730 + 0.0128 / (u - 0.0156) - 0.0044 * u)
-
-
-def _refine_cut(bench, estimates):
-    """Choose the dispersion giving the most consistent cut across both scans."""
+def _cut_uncertainty(bench, estimates):
+    """Propagate the two peak fit errors using the lab catalog alone."""
     from env_t10 import pm_angle_deg
     from expert_t10 import NC, fit_peak
 
     alpha = estimates["alpha0_deg"]
     sign = estimates["handedness"]
-    peaks = []
-    for x, y, nm in bench.fine_scans:
-        center, _, sigma, _, _ = fit_peak(x, y, nm, alpha)
-        peaks.append((math.radians(center - alpha), sigma, nm))
+    cuts, sigmas = [], []
+    for angles, powers, nm in bench.fine_scans:
+        center, _, sigma, _, _ = fit_peak(angles, powers, nm, alpha)
+        incidence = math.radians(center - alpha)
+        n = NC("o", nm)
+        psi = math.asin(math.sin(incidence) / n)
+        cuts.append(pm_angle_deg(nm, NC) - sign * math.degrees(psi))
+        sigmas.append(sigma * math.cos(incidence) / (n * math.cos(psi)))
 
-    def fit(index):
-        cuts = []
-        sigmas = []
-        for incidence, sigma, nm in peaks:
-            n = index("o", nm)
-            psi = math.asin(math.sin(incidence) / n)
-            cuts.append(pm_angle_deg(nm, index) - sign * math.degrees(psi))
-            sigmas.append(sigma * math.cos(incidence) / (n * math.cos(psi)))
-        return abs(cuts[0] - cuts[1]), sum(cuts) / 2, math.hypot(*sigmas) / 2
-
-    models = {"lab catalog": fit(NC), "Eimerl (1987)": fit(_eimerl)}
-    selected = min(models, key=lambda name: models[name][0])
-    mismatch, cut, fit_error = models[selected]
-    # Keep the upstream expert's catalog allowance and combine fit errors
-    # and half the residual two-color discrepancy in quadrature.
-    estimates["cut_angle_deg"] = cut
-    estimates["sigma_cut_deg"] = math.hypot(0.05, mismatch / 2, fit_error)
-    return selected, mismatch
+    # The expert averages the two cut angles. Independent peak errors shrink
+    # in the mean, but a shared catalog bias need not average away.
+    first, second = cuts
+    mismatch = abs(first - second)
+    fit_error = math.hypot(*sigmas) / 2
+    return math.hypot(0.05, mismatch, fit_error), mismatch
 
 
 def solve(call, brief):
@@ -97,7 +81,7 @@ def solve(call, brief):
         raise ValueError("T10 requires a nominal cut and target wavelength")
     bench = _CrystalBench(call, float(label[1]), float(target[1]))
     estimates = expert(bench)
-    model, mismatch = _refine_cut(bench, estimates)
+    estimates["sigma_cut_deg"], mismatch = _cut_uncertainty(bench, estimates)
     claims = {
         key: float(estimates[key])
         for key in (
@@ -115,12 +99,11 @@ def solve(call, brief):
         f"{first:.4f} and {second:.4f} nm, then fitted the fine scans with robust "
         "sinc-squared phase-mismatch profiles using the BBO catalog. The two peaks "
         f"gave handedness {estimates['handedness']:+.0f} after refraction correction. "
-        "I compared the lab catalog with the Eimerl Sellmeier equations. "
-        f"The {model} dispersion gave the smaller cut discrepancy ({mismatch:.4f} deg), "
-        "so I used its mean cut. For the target stage reading, I "
-        f"extrapolated the empirical catalog correction to {target[1]} nm "
-        "and inverted Snell's law. "
-        "The cut uncertainty includes peak fit error and catalog mismatch. Thickness "
+        "I averaged the two catalog-based cut angles. For the cut uncertainty, "
+        f"I combined their full difference ({mismatch:.4f} deg), the propagated "
+        "peak fit error and a 0.05 deg catalog allowance in quadrature. "
+        f"I extrapolated the catalog correction to {target[1]} nm and inverted "
+        "Snell's law to predict the target stage reading. Thickness "
         "uses inverse-variance weighting with a 2% systematic in quadrature."
     )
     return claims, report

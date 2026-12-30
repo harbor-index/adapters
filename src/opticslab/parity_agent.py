@@ -10,12 +10,15 @@ import asyncio
 import hashlib
 import json
 import os
+import re
 import shlex
 import tempfile
+import tomllib
 from pathlib import Path
 from types import FunctionType
 
 from harbor.agents.base import BaseAgent
+from harbor.agents.capabilities import AgentCapabilities
 from harbor.environments.base import BaseEnvironment
 from harbor.models.agent.context import AgentContext
 
@@ -73,7 +76,12 @@ class LabTransport:
             ],
             "max_turns": 80,
         }
-        self.task_id = task["task_id"]
+        # Read the upstream ID on the host only. It is the simulator seed,
+        # so it must never enter a tool response or a model message.
+        config = self.env.environment_dir.parent / "task.toml"
+        self.task_id = tomllib.loads(config.read_text())["metadata"]["upstream_id"]
+        if not re.fullmatch(r"T(?:7|8|10|19)_[0-9]+", self.task_id):
+            raise ValueError("Invalid OpticsLab task metadata")
 
     def dispatch(self, url, payload, headers=None, timeout=240):
         if url == "/api/session/start":
@@ -117,6 +125,10 @@ class LabTransport:
 
 
 class OpticsLabAgent(BaseAgent):
+    # Harbor 0.23 rejects unknown capability fields. 0.32 checks this one.
+    if "mcp_servers" in AgentCapabilities.model_fields:
+        capabilities = AgentCapabilities(mcp_servers=True)
+
     @staticmethod
     def name():
         return "opticslab-eval"
@@ -125,6 +137,16 @@ class OpticsLabAgent(BaseAgent):
         return "0.3.0"
 
     async def setup(self, environment: BaseEnvironment):
+        if len(self.mcp_servers) != 1:
+            raise ValueError("Expected one OpticsLab MCP server")
+        server = self.mcp_servers[0]
+        if (
+            server.name != "opticslab"
+            or server.transport != "stdio"
+            or server.command != "/usr/local/bin/opticslab-client"
+            or server.args
+        ):
+            raise ValueError("Unsupported OpticsLab MCP configuration")
         for module, digest in PINS.items():
             if hashlib.sha256(Path(module.__file__).read_bytes()).hexdigest() != digest:
                 raise RuntimeError("Use the pinned upstream OpticsLab checkout")

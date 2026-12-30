@@ -44,10 +44,16 @@ def select_tasks(manifest, split, task_ids, limit):
         group = [t for t in manifest["tasks"] if t["prefix"] == prefix]
         if len(group) != count:
             raise ValueError(f"Unexpected Lite200 size for {prefix}")
-        for task in group[::4] if split == "parity" else group:
-            selected[slug(task["task_id"])] = task
+        # The upstream ID encodes the simulator seed. Use a stable ordinal
+        # in task names and mount paths, assigned before any subsetting.
+        for index, task in enumerate(group):
+            if split == "parity" and index % 4:
+                continue
+            selected[f"{prefix.lower()}-{index + 1:02d}"] = task
     if task_ids:
-        requested = {slug(t) for t in task_ids}
+        # Accept both Harbor names and upstream IDs for paired runs.
+        aliases = {slug(t["task_id"]): name for name, t in selected.items()}
+        requested = {aliases.get(slug(t), slug(t)) for t in task_ids}
         if unknown := requested - selected.keys():
             raise ValueError(f"Unknown task IDs for {split}: {sorted(unknown)}")
         selected = {k: v for k, v in selected.items() if k in requested}
@@ -128,6 +134,13 @@ class OpticsLabAdapter:
             )
             tasks = select_tasks(manifest, self.split, self.task_ids, self.limit)
             self.output_dir.mkdir(parents=True, exist_ok=True)
+            # Never mix seed-bearing pre-migration tasks into a new dataset.
+            for task in manifest["tasks"]:
+                old = self.output_dir / slug(task["task_id"])
+                if task["prefix"] in TOPICS and (old / "task.toml").exists():
+                    raise ValueError(
+                        f"Legacy task {old} found. Use a fresh output directory."
+                    )
             for name, task in tasks:
                 target = self.output_dir / name
                 if target.is_symlink():

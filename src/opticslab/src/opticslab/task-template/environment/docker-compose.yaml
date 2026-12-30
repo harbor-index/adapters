@@ -10,7 +10,7 @@ services:
       context: ${CONTEXT_DIR}
       target: lab
     network_mode: none
-    command: ["@TASK_ID@"]
+    command: ["@TASK_ID@", "@TASK_NAME@"]
     volumes:
       - exchange:/exchange
     healthcheck:

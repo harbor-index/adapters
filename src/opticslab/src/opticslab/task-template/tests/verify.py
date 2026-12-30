@@ -9,7 +9,7 @@ if not verdict.exists():
     raise SystemExit(0)
 
 result = json.loads(verdict.read_text())
-if result["task_id"] != "@TASK_ID@" or not result["valid"]:
+if result["task_name"] != "@TASK_NAME@" or not result["valid"]:
     raise RuntimeError("Invalid OpticsLab record")
 print(json.dumps(result, sort_keys=True))
 if result["full_calib"] is True:
