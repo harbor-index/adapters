@@ -1,0 +1,34 @@
+[
+  {
+    "adapter_name": "olymmath-lean",
+    "adapter_builders": [
+      "Xiao Cui (cuixiao2001@mail.ustc.edu.cn)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "OlymMATH-LEAN",
+        "size": 150,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "Formal proof completion. This is not the bilingual numerical-answer split."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "verified-76",
+        "adapted_benchmark_size": 76,
+        "parity_benchmark_size": 76,
+        "parity_sampling_rate": 1,
+        "registry_benchmark_size": 0,
+        "added_agents": ["olymmath-lean-whole-proof@0.1.0"],
+        "parity_matching_agents": ["olymmath-lean-whole-proof@0.1.0+deepseek-v4.1-flash-1214"],
+        "parity_unmatching_agents": ["None"],
+        "parity_costs": "Unpriced shared endpoint: 159066 input and 9804222 completion tokens",
+        "notes": "Three complete paired rounds on the revised grader. All 456 attempts scored. Dataset PR #420 contains all 76 tasks; registry publication is pending."
+      }
+    ]
+  }
+]

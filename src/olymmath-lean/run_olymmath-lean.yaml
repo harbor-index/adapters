@@ -1,0 +1,20 @@
+datasets:
+  - path: datasets/olymmath-lean
+
+agents:
+  - name: oracle
+
+# Replace the agents block above for a paid whole-proof run.
+# agents:
+#   - import_path: olymmath_lean.agent:WholeProofAgent
+#     model_name: bedrock/openai.gpt-5.4-2026-03-05
+
+environment:
+  type: docker
+  delete: true
+
+orchestrator:
+  type: local
+  n_concurrent_trials: 2
+  retry:
+    max_retries: 0

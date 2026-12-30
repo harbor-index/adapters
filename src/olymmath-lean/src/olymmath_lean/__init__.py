@@ -1,0 +1,1 @@
+"""OlymMATH-LEAN adapter."""

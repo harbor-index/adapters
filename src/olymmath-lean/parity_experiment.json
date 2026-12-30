@@ -1,0 +1,40 @@
+[
+  {
+    "adapter_name": "olymmath-lean",
+    "agent": "olymmath-lean-whole-proof@0.1.0",
+    "model": "deepseek-v4.1-flash-1214",
+    "date": "2026-12-29",
+    "adapted_benchmark_size": 76,
+    "parity_benchmark_size": 76,
+    "number_of_runs": 3,
+    "original_parity_repo": "https://github.com/2018cx/adapters/tree/c94ced95e7be0d70a9bbdadef5125112089fbce3/src/olymmath-lean/src/olymmath_lean",
+    "adapter_pr": [
+      "https://github.com/harbor-index/adapters/pull/167"
+    ],
+    "dataset_pr": [
+      "https://github.com/harbor-framework/harbor-datasets/pull/420"
+    ],
+    "parity_pr": [
+      "https://huggingface.co/datasets/harborframework/parity-experiments/discussions/410"
+    ],
+    "notes": "Three paired rounds on the revised verifier. Independent calls, high reasoning, temperature 0.6, 32768 tokens, no tools. Responses frozen and replayed through the direct JSONL runner and Harbor 0.29.0 respectively. All 456 scored. Six identical payloads per task, distinct response IDs. https://github.com/2018cx/adapters/tree/a43caf3cbaab658f00f2a6f17d594cadfbeee2b5/adapters/olymmath-lean",
+    "metrics": [
+      {
+        "benchmark_name": "OlymMATH-LEAN",
+        "metric": "pass@1",
+        "original": "0.33333333 ± 0.01160417",
+        "harbor": "0.30263158 ± 0.02009902",
+        "original_runs": [
+          0.35526315789473684,
+          0.3157894736842105,
+          0.32894736842105265
+        ],
+        "harbor_runs": [
+          0.3157894736842105,
+          0.2631578947368421,
+          0.32894736842105265
+        ]
+      }
+    ]
+  }
+]
