@@ -1,0 +1,27 @@
+[project]
+name = "harbor-hardsecbench-adapter"
+version = "0.1.0"
+description = "Convert HardSecBench hardware-security code generation tasks into Harbor tasks."
+readme = "README.md"
+authors = [{ name = "Ankit Solanki" }]
+requires-python = ">=3.12"
+dependencies = []
+
+[project.optional-dependencies]
+parity = ["openai>=1.0"]
+
+[project.scripts]
+hardsecbench = "hardsecbench.main:main"
+
+[build-system]
+requires = ["uv_build>=0.13.15,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "hardsecbench"
+
+[tool.ruff]
+src = ["src"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["hardsecbench"]
