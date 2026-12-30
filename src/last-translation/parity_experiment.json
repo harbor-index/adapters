@@ -1,0 +1,41 @@
+[
+  {
+    "adapter_name": "last-translation",
+    "agent": "codex@0.171.0",
+    "model": "openai/deepseek-v4.1-flash",
+    "date": "2026-12-27",
+    "adapted_benchmark_size": 907,
+    "parity_benchmark_size": 69,
+    "number_of_runs": 3,
+    "notes": "Result: the run ranges overlap (original 11.59 to 15.94, Harbor 8.70 to 15.94); per-item gap, Harbor minus original, -0.48 [-3.98, +3.02] (95% t-interval over the 69 items). 17 of the 69 items pass in at least one of the six runs and a run has 6 to 11 passes, so only a large gap between the sides would show. Every item has one counted attempt per run and side; 62 of the 414 left no answer and count as failed (original 28, Harbor 34). Two judgings: the agents ran once, 2026-12-16 to 2026-12-18, on 70 items, judged as they ran with google/gemini-3.8-flash (upstream's leaderboard scorer); that result was posted on the adapter PR on 2026-12-19. The judge change was proposed there on 2026-12-25, and on 2026-12-27 the stored answers of both sides were judged again with gemini-3.1-pro-preview (one of upstream's six reference verifiers, the one whose verdicts upstream releases). Item 378 left the comparison: its human reference fails this judge in 4 of 5 repeats, and its attempts fail on both sides in every run under both judges. The metrics here are from the second judging. All four views, original vs Harbor: gemini-3.8-flash on 70 items 11.43/15.71/12.86 vs 14.29/10.00/12.86 = 13.33 ± 1.26 vs 12.38 ± 1.26, gap -0.95 [-5.23, +3.32]; gemini-3.8-flash on 69 items 13.53 ± 1.28 vs 12.56 ± 1.28, gap -0.97 [-5.30, +3.37]; gemini-3.1-pro-preview on 70 items 11.43/15.71/11.43 vs 15.71/8.57/12.86 = 12.86 ± 1.43 vs 12.38 ± 2.08, gap -0.48 [-3.92, +2.97]; gemini-3.1-pro-preview on 69 items: the metrics. The run ranges overlap in all four. The two judges agree on 349 of the 352 attempts on the 69 items that have an answer (355 of 358 on the 70); the other 62 are empty and fail without a judge call. Pass rates under this judge are not on the scale of upstream's leaderboard. Items 378, 3999, 4220 and 4465 are not adapted: the judge fails their human reference in most of five repeats (rules and counts in the README, Excluded items). Settings, same on both sides: Codex CLI 0.171.0, model deepseek-v4.1-flash, reasoning effort high, web search off; judge gemini-3.1-pro-preview at https://app.ppapi.ai/v1 with upstream's verification prompt and parser, one call per rule; local Docker (Colima), 2 items at a time; container python:3.13-slim (pinned digest), 1 CPU, 1 GB; agent time limit 900 s, install time limit 1800 s; both sides of a run at the same time; runs 2026-12-16 to 2026-12-18 (UTC). Original side: a fork of upstream at dff5868 whose added agents/ runner installs and launches Codex with Harbor 0.28.0's commands in a container built like the Harbor task and scores the answer file with upstream's verification prompt and parser (https://github.com/gloriaowowo/last-translation-benchmark/tree/c90784bbd283d73901aceefadffc2ce3ecdf19b3, branch harbor-parity). Harbor side: run_last-translation_codex.yaml. Items: the 69-item parity split (parity/parity_ids.txt, one item from each of 69 language pairs: 70 drawn from the 911 with a fixed seed, without item 378), 69 of 907 = 7.6%. Agent endpoint: an installed agent's shell commands can read the key it runs with, and a key that can call several models lets the agent ask other models (harbor-framework/harbor#4838). A first set of runs with one shared multi-model key (2026-12-13 to 12-15) showed such calls on both sides and is no part of the result. In the reported runs the agent gets a single-model relay and a run token; the relay holds the provider key, forwards only requests naming deepseek-v4.1-flash and refuses other models, hosted tools and fallback or routing fields. Relay log for the three runs, both sides, all 70 items: 6,186 forwarded requests, all naming deepseek-v4.1-flash (about 1,860 of them sent by the agents' own shell commands); 33 requests naming another model, all refused. Remaining gaps: public host names resolve in the agent's container and a TCP connection opens, the TLS handshake then fails and no content arrives; every port of the relay's host accepts a connection (no other port returned content); the relay log has no model name from the provider's replies. Provider changes during the runs: the served snapshot changed inside run 1 (2026-12-17, about 02:40 to 03:35 UTC), and from about 06:50 UTC that day (inside run 2) no response exceeds 8,192 output tokens. Attempts that ended on the output limit (max_output_tokens): Harbor 0/14/13, original 1/11/6. Without the 22 items with such an ending (47 items): original 14.89 ± 2.13, Harbor 14.89 ± 1.23. Counting rule, same on both sides (parity/collect_parity.py): the time limit and the output limit are scored with whatever is in the answer file; a missing or empty answer fails every rule; failed installs, sandbox failures, an unreachable judge and attempts stopped by an interruption leave the attempt unscored, and the item runs again. The collector reads the Codex transcript of every attempt it would count and leaves the attempt unscored when a turn failed and no later turn completed (unless the failure is Codex's message for an output limit, an exhausted context or a refusal, or Harbor's patterns name it as one of those), when the transcript has no turn end and no time limit was recorded, or when there is no transcript or no session id in it. In these runs every failed turn carries the output-limit message and no counted attempt's last turn failed on a provider or relay error; item 3320 (below) timed out during an outage. Interruptions: three (host sleep, network outage, provider outage); cut-short attempts ran again. Item 3320 in run 3 was treated unevenly: the Harbor attempt ended at the time limit during the provider outage and counts as failed; the fork's attempt was stopped by the watchdog and the item passed when run again. Without this item run 3 is 10.29 (original) and 13.24 (Harbor); the ranges still overlap. Oracle (harbor run, Docker, 2026-12-27, all 911 references, same judge): 908 of 911 before the exclusion, 906 of 907 after it; the one failure is item 673, whose reference the judge passes in 4 of 5 repeats. With gemini-3.8-flash 890 of the 911 references passed (2026-12-13 UTC). Judge: the API reported gemini-3.1-pro-preview for all 642 judge requests on the 69 items (original 329, Harbor 313) and rejected none (HTTP 400/422). The task files of the agent runs differ from the current ones only in tests/judge.py and the judge's settings in task.toml; the second judging used the current files. Cost: about $20 (estimate). Order of events, relay rules, attempt and interruption records: README, Comparison with Original Benchmark.",
+    "original_parity_repo": "https://github.com/gloriaowowo/last-translation-benchmark/tree/c90784bbd283d73901aceefadffc2ce3ecdf19b3",
+    "adapter_pr": [
+      "https://github.com/harbor-index/adapters/pull/71"
+    ],
+    "dataset_pr": [
+      "https://github.com/harbor-framework/harbor-datasets/pull/387"
+    ],
+    "parity_pr": [
+      "https://huggingface.co/datasets/harborframework/parity-experiments/discussions/387",
+      "https://huggingface.co/datasets/gigiiii2025/last-translation-parity-experiments/tree/a49b6c50ce2f82c3c0608420918295cf4a9f1dc5/adapters/last-translation/codex-parity"
+    ],
+    "metrics": [
+      {
+        "benchmark_name": "Last Translation Benchmark (LTBv1-eval)",
+        "metric": "Pass rate (%)",
+        "original": "13.04 ± 1.45",
+        "harbor": "12.56 ± 2.11",
+        "original_runs": [
+          11.5942,
+          15.942,
+          11.5942
+        ],
+        "harbor_runs": [
+          15.942,
+          8.6957,
+          13.0435
+        ]
+      }
+    ]
+  }
+]
