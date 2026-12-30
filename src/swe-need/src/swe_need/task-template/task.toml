@@ -1,0 +1,48 @@
+schema_version = "1.4"
+version = "1.0"
+artifacts = ["/submission/agent.patch"]
+
+[task]
+name = "swe-need/{{tag}}"
+authors = [
+    { name = "Xiyue Shang" }, { name = "Chen Xu" }, { name = "Junhao Zeng" },
+    { name = "Mingxin Jiang" }, { name = "Kai Yu" }, { name = "Yijian Wu" },
+    { name = "Chong Wang" }, { name = "Xin Peng" }
+]
+
+[metadata]
+category = "programming"
+tags = ["software-engineering", "{{language}}"]
+source_id = "{{tag}}"
+repository = "{{repo}}"
+base_commit = "{{base_commit}}"
+dataset_revision = "{{dataset_revision}}"
+evaluator_revision = "{{evaluator_revision}}"
+image_digest = "{{digest}}"
+
+[agent]
+timeout_sec = 3600
+
+[environment]
+network_mode = "no-network"
+workdir = "/src"
+cpus = 4
+memory_mb = 8192
+storage_mb = 16384
+build_timeout_sec = 1800
+
+[verifier]
+timeout_sec = 2100
+environment_mode = "separate"
+
+[[verifier.collect]]
+timeout_sec = 180
+command = '''
+set -eu
+cd /src
+rm -f /submission/agent.patch
+tmp=$(mktemp /submission/agent.XXXXXXXX)
+git add -A
+git diff --cached --binary --no-ext-diff "$(cat /opt/swe-base)" -- > "$tmp"
+mv "$tmp" /submission/agent.patch
+'''
