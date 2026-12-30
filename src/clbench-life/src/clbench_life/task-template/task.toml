@@ -59,6 +59,10 @@ rubrics = {rubric_count}
 
 [agent]
 timeout_sec = 1800.0
+# The rubrics are public. With "allowlist", the agent reaches only its model's API during the
+# run. Harbor 0.25 and newer allow that host by themselves, older versions need
+# --allow-agent-host.
+network_mode = "{agent_network}"
 
 [verifier]
 environment_mode = "separate"
@@ -69,7 +73,7 @@ OPENAI_API_KEY = "${OPENAI_API_KEY}"
 OPENAI_BASE_URL = "${OPENAI_BASE_URL:-https://api.openai.com/v1}"
 JUDGE_MODEL = "${JUDGE_MODEL:-gpt-5.1-2025-11-13}"
 JUDGE_REASONING_EFFORT = "${JUDGE_REASONING_EFFORT:-high}"
-# "false" gives upstream's score, without the second question about accepted replies
+# "false" leaves out the second question about accepted replies, which upstream doesn't ask
 TAMPERING_CHECK = "${TAMPERING_CHECK:-true}"
 # "true" lets the reference reply pass without a judge call (see tests/verify.py)
 ORACLE_MODE = "${ORACLE_MODE:-false}"

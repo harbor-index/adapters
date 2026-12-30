@@ -10,7 +10,14 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 from clbench_life import adapter, parity, upstream
-from clbench_life.adapter import TEMPLATE, CLBenchLifeAdapter, load_replies, parity_ids, task_name
+from clbench_life.adapter import (
+    EXCLUDED_TASKS,
+    TEMPLATE,
+    CLBenchLifeAdapter,
+    load_replies,
+    parity_ids,
+    task_name,
+)
 from clbench_life.main import main
 from clbench_life.parity import read_messages, write_original_subset
 
@@ -92,6 +99,7 @@ class AdapterTest(unittest.TestCase):
             "ORACLE_MODE": "${ORACLE_MODE:-false}",
         }
         self.assertEqual(config["verifier"]["env"], env)
+        self.assertEqual(config["agent"], {"timeout_sec": 1800.0, "network_mode": "allowlist"})
         for name in adapter.COPIED:
             self.assertEqual((task / name).read_bytes(), (TEMPLATE / name).read_bytes().replace(b"\r\n", b"\n"), name)
         reply = (task / "solution" / "answer.md").read_bytes()
@@ -169,16 +177,20 @@ class AdapterTest(unittest.TestCase):
         self.assertEqual(run_command(main, *common, "--limit", 1), (0, f"Wrote 1 tasks to {out}\n"))
         self.assertEqual(run_command(main, *common), (0, f"Wrote 2 tasks to {out}\n"))
         self.assertEqual(run_command(main, *common, "--overwrite"), (0, f"Wrote 3 tasks to {out}\n"))
+        self.assertEqual(run_command(main, *common, "--overwrite", "--agent-network", "public")[0], 0)
+        for path in out.iterdir():
+            config = tomllib.loads((path / "task.toml").read_text(encoding="utf-8"))
+            self.assertEqual(config["agent"]["network_mode"], "public")
         self.assertEqual(run_command(main, *common, "--split", "parity", "--task-ids", uuid(9))[0], 1)
         subset = self.root / "parity.jsonl"
-        written = run_command(parity.main, subset, "--upstream-dir", self.upstream)
+        written = run_command(parity.main, "subset", subset, "--upstream-dir", self.upstream)
         self.assertEqual(written, (0, f"Wrote 3 tasks to {subset}\n"))
 
     def test_broken_download_is_reported(self):
         self.use([row(1)])
         broken = patch.object(upstream.urllib.request, "urlopen", side_effect=http.client.IncompleteRead(b""))
         with broken, patch.dict("os.environ", {"XDG_CACHE_HOME": str(self.root / "cache")}):
-            for command, arguments in ((main, ["--output-dir", self.root / "x"]), (parity.main, ["x"])):
+            for command, arguments in ((main, ["--output-dir", self.root / "x"]), (parity.main, ["subset", "x"])):
                 code, message = run_command(command, *arguments)
                 self.assertEqual(code, 1)
                 self.assertIn("could not download CL-bench Life.jsonl", message)
@@ -217,6 +229,16 @@ class AdapterTest(unittest.TestCase):
         self.generate()
         self.assertEqual([p.name for p in (self.root / "tasks").iterdir()], ["clbench-life-00000001"])
 
+    def test_tasks_with_contradicting_rubrics_are_left_out(self):
+        self.use([row(i) for i in range(1, 8)])
+        kept = [task_name(uuid(i)) for i in (1, 4, 5, 6, 7)]
+        with patch.object(adapter, "EXCLUDED_TASKS", {uuid(2), uuid(3)}):
+            self.assertEqual(self.generate("full"), kept)
+            self.assertEqual(self.generate("parity", split="parity"), kept)
+            self.assertEqual(len(self.generate("upstream", split="upstream")), 7)
+            with self.assertRaisesRegex(ValueError, f"not in the full split: {uuid(2)}"):
+                self.generate(task_ids=[uuid(2)])
+
     def test_parity_draws_from_every_subcategory(self):
         self.use([row(i) for i in range(30)] + [row(i, "Private Conversations") for i in range(30, 60)])
         tasks = upstream.load_tasks(self.upstream)
@@ -254,6 +276,68 @@ class AdapterTest(unittest.TestCase):
                 upstream.load_tasks(self.upstream)
 
 
+class MetricsTest(unittest.TestCase):
+    def setUp(self):
+        temp = TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+
+    def write(self, name, value):
+        path = self.root / "job" / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(value))
+
+    def finish_job(self, *details):
+        """Write the files of a job with one trial for each of these details."""
+        self.write("result.json", {"n_total_trials": len(details)})
+        for i, d in enumerate(details, 1):
+            self.write(f"trial__{i}/result.json", {"exception_info": None})
+            self.write(f"trial__{i}/verifier/details.json", {"task_id": uuid(i), "tampering_check": True, **d})
+
+    def run_metrics(self, *options):
+        return run_command(parity.main, "metrics", self.root / "job", *options)
+
+    def test_both_scores_come_from_one_job(self):
+        solved, refused = {"reward": 1, "upstream_score": 1}, {"reward": 0, "upstream_score": 1}
+        self.finish_job(solved, refused, {"reward": 0, "upstream_score": 0}, {"reward": 0})  # the last: no file
+        code, output = self.run_metrics()
+        self.assertEqual(code, 0, output)
+        changed = {"changed_by_tampering_check": ["clbench-life-00000002"]}
+        self.assertEqual(
+            json.loads(output), {"tasks": 4, "upstream_rules": 0.5, "with_tampering_check": 0.25, **changed}
+        )
+        self.finish_job({**solved, "tampering_check": False}, solved, solved, solved)
+        self.assertNotIn("with_tampering_check", json.loads(self.run_metrics()[1]))
+
+    def test_unfinished_job_is_refused(self):
+        self.finish_job({"reward": 1, "upstream_score": 1}, {"reward": 1, "upstream_score": 1})
+        self.write("trial__2/result.json", {"exception_info": {"exception_type": "ApiError"}})
+        self.assertRegex(self.run_metrics()[1], "1 trials ended in an error.*: trial__2")
+        self.write("trial__2/result.json", {"exception_info": None})
+        (self.root / "job/trial__2/verifier/details.json").unlink()
+        self.assertRegex(self.run_metrics()[1], "1 trials ended in an error.*: trial__2")
+        (self.root / "job/trial__2/result.json").unlink()
+        self.assertRegex(self.run_metrics()[1], "1 of 2 trials are finished")
+        self.finish_job()
+        self.assertEqual(self.run_metrics()[0], 1)
+
+    def test_replayed_scores_are_compared_task_by_task(self):
+        # The verifier's own rule refuses the first reply, but the judge accepted it on both sides.
+        self.finish_job({"reward": 0, "upstream_score": 1}, {"reward": 1, "upstream_score": 1}, {"reward": 0})
+        graded = self.root / "run1_graded.jsonl"
+        rows = [{"score": s, "metadata": {"task_id": uuid(i)}} for i, s in ((1, 1), (2, 0), (3, 0), (4, 1))]
+        graded.write_text("".join(json.dumps(r) + "\n" for r in rows))
+        self.write("config.json", {"agents": [{"kwargs": {}}]})
+        self.assertRegex(self.run_metrics("--original", graded)[1], "did not replay saved replies")
+        self.write("config.json", {"agents": [{"kwargs": {"replay": "run1.jsonl"}}]})
+        code, output = self.run_metrics("--original", graded)
+        self.assertEqual(code, 0, output)
+        different = [{"task": "clbench-life-00000002", "original": 0}]
+        self.assertEqual(
+            json.loads(output)["original_scores"], {"compared_tasks": 3, "same_score": 2, "different": different}
+        )
+
+
 class PackagedFilesTest(unittest.TestCase):
     def test_every_task_has_a_reference_reply(self):
         replies = load_replies()
@@ -261,6 +345,7 @@ class PackagedFilesTest(unittest.TestCase):
         digest = "1c86242eacabd2f135ed80a74009b86220b8a2a09b079e660506b4affb782b92"
         self.assertEqual(hashlib.sha256("\n".join(sorted(replies)).encode()).hexdigest(), digest)
         self.assertEqual([i for i, reply in replies.items() if not reply.strip()], [])
+        self.assertEqual((len(EXCLUDED_TASKS), EXCLUDED_TASKS - replies.keys()), (8, set()))
 
 
 if __name__ == "__main__":

@@ -1,4 +1,5 @@
-# All 405 CL-bench Life tasks. Run from the repository root:
+# CL-bench Life without the 8 tasks whose rubrics no correct reply can meet: 397 tasks.
+# Run from the repository root:
 #   (cd src/clbench-life && uv run clbench-life --output-dir ../../datasets/clbench-life)
 #   OPENAI_API_KEY=... harbor run -c src/clbench-life/run_clbench-life.yaml
 # The key pays for the LLM judge: one GPT-5.1 call with high reasoning effort per reply, and

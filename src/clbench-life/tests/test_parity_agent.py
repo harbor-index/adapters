@@ -119,6 +119,25 @@ class ParityAgentTest(unittest.TestCase):
             with self.subTest(name), broken, self.assertRaises(ApiError):
                 self.ask((200, {"content": "Ann"}))
 
+    def test_replay_saves_upstreams_reply_without_a_request(self):
+        outputs = self.logs / "run1.jsonl"
+        with patch.dict("os.environ", {"MODEL_API_KEY": "", "OPENAI_API_KEY": ""}):
+            for messages, reply, saved in (
+                (MESSAGES, "Ann – I think.\r\n", "Ann – I think.\r\n"),
+                (MESSAGES, None, ""),
+                (MESSAGES[:1], "Ann", None),  # another conversation
+            ):
+                outputs.write_text(json.dumps({"messages": messages, "model_output": reply}) + "\n")
+                agent, container = CLBenchLifeLLM(self.logs, "m", replay=str(outputs)), Container()
+                run = agent.run("the instruction is not used", container, AgentContext())
+                if saved is None:
+                    with self.assertRaisesRegex(ApiError, "no reply to this task's conversation"):
+                        asyncio.run(run)
+                else:
+                    asyncio.run(run)
+                self.assertEqual(container.answer, saved)
+        self.assertEqual(self.server.seen, [])
+
     def test_client_is_set_up_like_upstreams(self):
         client = CLBenchLifeLLM(self.logs, "m")._client
         self.assertEqual((client.timeout.read, client.max_retries), (600, 2))

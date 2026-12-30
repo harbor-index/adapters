@@ -22,14 +22,14 @@
         "adapted_benchmark_size": 405,
         "parity_benchmark_size": 45,
         "parity_sampling_rate": 0.1111,
-        "registry_benchmark_size": 405,
+        "registry_benchmark_size": 397,
         "added_agents": [
           "clbench-life-llm@1.0.0"
         ],
         "parity_matching_agents": [],
         "parity_unmatching_agents": [],
         "parity_costs": null,
-        "notes": "Parity is pending. Its 45 tasks are 5 from each of the 9 subcategories (seed 42, --split parity). registry_benchmark_size is the size of the dataset to be published. Upstream has no reference replies, so a language model wrote the oracle's; 15 of the 405 failed a check with upstream's judge prompt and are marked in reference_replies.jsonl."
+        "notes": "The dataset to be published leaves out 8 tasks whose rubrics contradict the conversation or each other (EXCLUDED_TASKS in adapter.py); --split upstream generates all 405. Parity is pending. Its 45 tasks are 5 of the others from each of the 9 subcategories (seed 42, --split parity). Upstream has no reference replies, so a language model wrote the oracle's; 13 of the 397 failed a check with upstream's judge prompt and are marked in reference_replies.jsonl."
       }
     ]
   }

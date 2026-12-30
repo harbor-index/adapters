@@ -1,7 +1,8 @@
 """CL-bench's own inference as a Harbor agent, for the parity runs.
 
 It sends the conversation as one chat completion, as infer.py does, with the same client,
-request and number of tries, and saves the reply as /app/answer.md.
+request and number of tries, and saves the reply as /app/answer.md. With replay, it saves the
+reply that infer.py got to the same conversation instead (see parity.py).
 
 If there is no reply, or anything else goes wrong on our side, the trial ends in ApiError.
 Harbor 0.26 and newer leaves such trials out of the score, so an outage is never counted as
@@ -25,17 +26,23 @@ from harbor.agents.installed.base import ApiError
 from harbor.environments.base import BaseEnvironment
 from harbor.models.agent.context import AgentContext
 
-from .parity import read_messages
+from .parity import conversation, read_messages, saved_replies
 
 TRIES = 3
 RETRY_SEC = 3
 
 
 class CLBenchLifeLLM(BaseAgent):
-    """One request, no tools. The model name is sent to the endpoint as given."""
+    """One request, no tools. The model name is sent to the endpoint as given.
 
-    def __init__(self, logs_dir: Path, model_name: str | None = None, **kwargs):
+    replay is the path of infer.py's output; then no request is sent and no key is needed.
+    """
+
+    def __init__(self, logs_dir: Path, model_name: str | None = None, replay: str | None = None, **kwargs):
         super().__init__(logs_dir=logs_dir, model_name=model_name, **kwargs)
+        self._saved = saved_replies(Path(replay)) if replay else None
+        if replay:
+            return
         api_key = os.environ.get("MODEL_API_KEY") or os.environ.get("OPENAI_API_KEY")
         if not model_name or not api_key:
             raise ValueError("clbench-life-llm needs a model name and MODEL_API_KEY (or OPENAI_API_KEY)")
@@ -79,14 +86,22 @@ class CLBenchLifeLLM(BaseAgent):
         folder.mkdir(parents=True, exist_ok=True)
         await environment.download_dir("/app/messages", folder)
 
-        completion = await self.ask(read_messages(folder))
+        answer = self.logs_dir / "answer.md"
+        answer.write_text(await self.reply(read_messages(folder), context), encoding="utf-8", newline="\n")
+        await environment.upload_file(answer, "/app/answer.md")
+
+    async def reply(self, messages: list[dict[str, str]], context: AgentContext) -> str:
+        """Return the text for the answer file."""
+        if self._saved is not None:
+            if conversation(messages) not in self._saved:
+                raise ApiError("the replayed file has no reply to this task's conversation")
+            return self._saved[conversation(messages)]
+
+        completion = await self.ask(messages)
         (self.logs_dir / "response.json").write_text(completion.model_dump_json(indent=2), encoding="utf-8")
         if usage := completion.usage:
             context.n_input_tokens = usage.prompt_tokens
             context.n_output_tokens = usage.completion_tokens
             context.cost_usd = getattr(usage, "cost", None)  # OpenRouter reports it
-
         # A reply without text scores 0, as upstream does.
-        answer = self.logs_dir / "answer.md"
-        answer.write_text(completion.choices[0].message.content or "", encoding="utf-8", newline="\n")
-        await environment.upload_file(answer, "/app/answer.md")
+        return completion.choices[0].message.content or ""

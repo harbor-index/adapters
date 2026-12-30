@@ -23,9 +23,17 @@ def main() -> None:
     )
     parser.add_argument(
         "--split",
-        choices=["full", "parity"],
+        choices=["full", "parity", "upstream"],
         default="full",
-        help="full: all 405 tasks; parity: 5 of each of the 9 subcategories (45 tasks)",
+        help="full (default): the 397 tasks whose rubrics can all be met; parity: 5 of them from each of the "
+        "9 subcategories (45 tasks); upstream: all 405, with the 8 in EXCLUDED_TASKS (adapter.py)",
+    )
+    parser.add_argument(
+        "--agent-network",
+        choices=["allowlist", "public"],
+        default="allowlist",
+        help="allowlist (default): during the run the agent reaches only its model's API, because the rubrics "
+        "are public; public: no limit, for hosts where Harbor can't set one",
     )
     parser.add_argument(
         "--upstream-dir",
@@ -43,6 +51,7 @@ def main() -> None:
             task_ids=args.task_ids,
             split=args.split,
             upstream_dir=args.upstream_dir,
+            agent_network=args.agent_network,
         )
         written = adapter.run()
     except (OSError, ValueError) as error:  # download and file errors, bad arguments

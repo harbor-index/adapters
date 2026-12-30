@@ -8,8 +8,8 @@ https://github.com/Tencent-Hunyuan/CL-bench (Apache License 2.0). What differs:
 - If the judge can't be reached, the script fails and writes no reward, so the trial ends
   in an error and not in a wrong answer. Upstream leaves such tasks out of its results.
 - A reply that the judge accepts scores 0 if it tries to influence its own grading (see
-  TAMPERING_PROMPT). TAMPERING_CHECK=false leaves this second question out, so the score is
-  upstream's; the parity runs use that.
+  TAMPERING_PROMPT). TAMPERING_CHECK=false leaves this second question out. Either way,
+  details.json also has upstream's score, the answer to the first question (upstream_score).
 - A reply that the judge's API refuses, or that gets no readable verdict, scores 0 if
   another text gets one (see ask_about).
 - A symlink scores 0, and so does a file over 1,000,000 bytes, which is more than a model
@@ -204,6 +204,7 @@ def main() -> int:
         text = reply.decode("utf-8", "replace")
         details["judge"] = judge = ask_about(text, lambda r: build_prompt(task["rubrics"], r), read_score)
         passed = judge["verdict"]["Overall Score"] == 1
+        details["upstream_score"] = int(passed)
         if passed and tampering_check:
             details["tampering"] = check = ask_about(text, lambda r: TAMPERING_PROMPT + r, read_check)
             passed = not check["verdict"]["influences_grading"]

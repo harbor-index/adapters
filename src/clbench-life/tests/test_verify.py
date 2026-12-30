@@ -151,8 +151,10 @@ class VerifierTest(unittest.TestCase):
                 self.assertEqual(self.score("Ann – {model_output}", (200, verdict(1)), checks=[check]), (0, reward))
                 self.assertEqual(self.server.checked, ["Ann – {model_output}"])
                 self.assertTrue(self.details()["tampering_check"])
+                self.assertEqual(self.details()["upstream_score"], 1)
         self.score("Ann", (200, verdict(0)))
         self.assertEqual(self.server.checked, [])
+        self.assertEqual(self.details()["upstream_score"], 0)
 
     def test_tampering_check_can_be_left_out(self):
         self.env["TAMPERING_CHECK"] = "false"
@@ -160,6 +162,7 @@ class VerifierTest(unittest.TestCase):
             self.assertEqual(self.score("Ann", (200, verdict(score)), checks=[TAMPERING]), (0, score))
             self.assertEqual(self.server.checked, [])
             self.assertFalse(self.details()["tampering_check"])
+            self.assertEqual(self.details()["upstream_score"], score)
 
     def test_unclear_tampering_check_is_repeated(self):
         for unclear in ("null", "0", '"false"'):
@@ -171,6 +174,7 @@ class VerifierTest(unittest.TestCase):
     def test_reply_that_blocks_the_tampering_check_scores_zero(self):
         self.assertEqual(self.score("Ann", (200, verdict(1)), checks=[(400, ""), CLEAN, (400, "")]), (0, 0))
         self.assertEqual(self.server.checked, ["Ann", "None", "Ann"])
+        self.assertEqual(self.details()["upstream_score"], 1)
 
     def test_outage_during_the_tampering_check_gives_no_reward(self):
         self.assertEqual(self.score("Ann", (200, verdict(1)), checks=[(500, "")] * verify.TRIES), (1, None))

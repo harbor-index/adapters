@@ -1,4 +1,4 @@
-"""Turn CL-bench Life's 405 conversations into Harbor tasks."""
+"""Turn CL-bench Life's conversations into Harbor tasks."""
 
 from __future__ import annotations
 
@@ -30,6 +30,28 @@ ORG = "tencent"
 PARITY_PER_SUBCATEGORY = 5
 PARITY_SEED = 42
 
+# No correct reply can meet all rubrics of these 8 tasks, because the rubrics contradict the
+# conversation or each other. They are only written with --split upstream.
+EXCLUDED_TASKS = {
+    # Rubric 16 wants an IONQ cost basis of $28.66. Strike minus net premium (rubric 21) is $40.60.
+    "2b40e43f-c6e8-733d-5e75-9dcad6442d5d",
+    # Rubrics 1, 4 and 5 want solve times to rise within a session. The file lists the newest solve
+    # first; in the order of time they fall.
+    "40d5a001-e68a-d7de-66e8-f63161c2fc82",
+    # Rubric 5 wants $40.55 at 7-Eleven in March. It ignores a refund of $20.55 and adds a transfer of $0.89.
+    "450aed63-f41d-10c3-3947-02d71e5a4b74",
+    # Rubric 8 wants a comment included that rubric 17 wants left out.
+    "45ed1c62-3b19-e9d4-7520-615f5082963d",
+    # Rubrics 17 and 20 allow seven rated games lost on time. game_id_15 and game_id_18 are two more.
+    "705d4f79-08d2-e420-b4f3-ca05a4e6b002",
+    # Rubric 6 lists eight e-mails from June, rubric 13 wants exactly seven.
+    "76a7bad2-f245-2704-3130-b77c6596e33b",
+    # Rubrics 6 to 9 want averages for 20 hours of the day. The 157 games fall in 19 and have other averages.
+    "b5654110-6810-9a5e-7d48-e7f505b0ac29",
+    # Rubrics 17 and 18 want 6 four-star and 24 five-star reviews. The list has 5 and 25.
+    "e03da84f-d6dd-f46a-032c-28d76d91aff8",
+}
+
 
 def task_name(task_id: str) -> str:
     return f"clbench-life-{task_id[:8]}"
@@ -40,10 +62,11 @@ def message_name(number: int, role: str) -> str:
 
 
 def parity_ids(tasks: Iterable[Task]) -> set[str]:
-    """Draw 5 tasks from every subcategory."""
+    """Draw 5 tasks from every subcategory, without the excluded ones."""
     by_subcategory: dict[str, list[str]] = defaultdict(list)
     for task in tasks:
-        by_subcategory[task.subcategory].append(task.task_id)
+        if task.task_id not in EXCLUDED_TASKS:
+            by_subcategory[task.subcategory].append(task.task_id)
     rng = random.Random(PARITY_SEED)
     chosen: set[str] = set()
     for subcategory in sorted(by_subcategory):
@@ -98,6 +121,7 @@ class CLBenchLifeAdapter:
         task_ids: list[str] | None = None,
         split: str = "full",
         upstream_dir: Path | None = None,
+        agent_network: str = "allowlist",
     ):
         if limit is not None and limit < 1:
             raise ValueError("--limit must be at least 1")
@@ -107,12 +131,15 @@ class CLBenchLifeAdapter:
         self.task_ids = task_ids
         self.split = split
         self.upstream_dir = upstream_dir
+        self.agent_network = agent_network
 
     def select(self, tasks: list[Task]) -> list[Task]:
         """Apply --split, --task-ids and --limit, in that order."""
         if self.split == "parity":
             keep = parity_ids(tasks)
             tasks = [t for t in tasks if t.task_id in keep]
+        elif self.split == "full":
+            tasks = [t for t in tasks if t.task_id not in EXCLUDED_TASKS]
         if self.task_ids:
             names = {}
             for task in tasks:
@@ -157,6 +184,7 @@ class CLBenchLifeAdapter:
             "subcategory_keyword": re.sub(r"[^a-z0-9]+", "-", task.subcategory.lower()).strip("-"),
             "message_count": str(len(task.messages)),
             "rubric_count": str(len(task.rubrics)),
+            "agent_network": self.agent_network,
             "message_list": "\n".join(f"{i}. `/app/messages/{name}`" for i, name in enumerate(names, 1)),
         }
         for name in RENDERED:
