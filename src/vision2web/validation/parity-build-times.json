@@ -1,0 +1,87 @@
+{
+  "source_root": "https://huggingface.co/datasets/zai-org/Vision2Web-Leaderboard/blob/dd464e60b02f836e768fd9d21baa49c97a53edf6/ClaudeCode%2BDeepSeek-V4-Flash-Vision-Exp",
+  "source_path": "<level>/<project>/results/<project>.json",
+  "model": "deepseek-v4-flash-vision-exp",
+  "framework": "claude_code",
+  "field": "duration",
+  "unit": "seconds",
+  "original_manifest_sha256": "f979d88d4a31d94f8afa0772db8e7fee924cd2cbcf2070dc62b9bbb558d2cf6b",
+  "records": {
+    "webpage/classic-clashes": {
+      "seconds": 2984.41938,
+      "source_sha256": "07a5ba71bf71db3c76ed4baa039b0fb2132325cf6dd11260a44ba41aeb9231cd"
+    },
+    "webpage/vouchercodes": {
+      "seconds": 985.179848,
+      "source_sha256": "5f5915691c3b129134a4378904fc28c85460dd0504afbc2b5e159428378a9e18"
+    },
+    "webpage/saskatoon": {
+      "seconds": 1707.658668,
+      "source_sha256": "c739f6bbc280aa88806226ff39f58b9b7f3fdef21c725411076edfcfbe2dc749"
+    },
+    "webpage/makeshift": {
+      "seconds": 1390.290732,
+      "source_sha256": "73e1caa654dfe33deb05037d9a44cfe220480860f362395c1c5e807ac5a34d89"
+    },
+    "webpage/hachette": {
+      "seconds": 1484.052593,
+      "source_sha256": "0476f83da7fa46b77ae11ab5bb661b0c842f5e16ffa955e65b301b78ebac8e5f"
+    },
+    "webpage/usgs": {
+      "seconds": 1064.40155,
+      "source_sha256": "123b35284e37bce4fed633619f7e13ddb2db4c34f3918bd6f3568b5eed3773f2"
+    },
+    "webpage/general_assembly": {
+      "seconds": 1483.30637,
+      "source_sha256": "48f21ec8a250f6f668b9254fff757a6245bad993f469d6315b3924b9d65ddb4e"
+    },
+    "webpage/teenink": {
+      "seconds": 1656.695288,
+      "source_sha256": "84e252c6e6df63e6e44428c00fbc0be33a38898d6d7c9a0472267ff2f4fc7e36"
+    },
+    "webpage/backupassist": {
+      "seconds": 1388.515785,
+      "source_sha256": "b072f34c460dea5cade37d14d934e92b9b6a6e6df770c98953a9b44077ca6443"
+    },
+    "webpage/cesium": {
+      "seconds": 1422.349438,
+      "source_sha256": "3f159017cbdd59f62978cdc9ee0857fca0cca0a3d4eb698eebe0e9da2baf7e79"
+    },
+    "frontend/foerstergroup": {
+      "seconds": 1391.118799,
+      "source_sha256": "28c4a4e011f9037e21ae1e979d8152a42a4762393b46ac0662ddf01fd00cf52e"
+    },
+    "frontend/anomali": {
+      "seconds": 2624.717816,
+      "source_sha256": "21654e2fdfcd7cb4afd5b274f0633223bd57a4af705e8206d186731c9bfd24c0"
+    },
+    "frontend/yeacamp": {
+      "seconds": 2453.44444,
+      "source_sha256": "6b0f72db1a1d6b0e7527212c6a8dc362c2111226f3222c1cb80951e101eeb532"
+    },
+    "frontend/forum_vectorworks": {
+      "seconds": 2355.506164,
+      "source_sha256": "de721d0fe4c9f5e361272f1290e640ad94b8fe2295e35de73f019eac428f27e0"
+    },
+    "frontend/blackbeltacandelectric": {
+      "seconds": 1167.626749,
+      "source_sha256": "c8bc5bba5bdc1d489e8401d2cb470bc950b331c1392316782e251c1670e7d947"
+    },
+    "frontend/caplugs": {
+      "seconds": 1288.36642,
+      "source_sha256": "1ac0b83d06ad18c5ae64a40d5c7ac3edcaad9eef7812c393d300ce260e55e93d"
+    },
+    "website/stjohnsschool": {
+      "seconds": 1172.516939,
+      "source_sha256": "bc4904f1d7c83170d08dcfa868852e8ccb54cafc3e5a65b7d00e93dfa542e7aa"
+    },
+    "website/scenario": {
+      "seconds": 2585.736729,
+      "source_sha256": "f5bfc695aa9d1b61a7b09f895e15747dab44ed47401a635b0e073e1495df92c5"
+    },
+    "website/biblio": {
+      "seconds": 4466.894697,
+      "source_sha256": "7b5204a8463d81ef8b50605e25b8d8e9f41fbdb3da927375fc53356e14e6ded3"
+    }
+  }
+}

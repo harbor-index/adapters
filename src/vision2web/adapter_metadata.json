@@ -1,0 +1,43 @@
+[
+  {
+    "adapter_name": "vision2web",
+    "adapter_builders": [
+      "Shuting Zhao (68221091+stzoozz@users.noreply.github.com)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "full",
+        "size": 193,
+        "harness": "agent",
+        "supported_agents": [
+          "claude-code@2.1.221",
+          "codex@0.170.0",
+          "gemini-cli@0.68.0",
+          "openhands@1.16.0"
+        ],
+        "adaptable": true,
+        "notes": "100 L1 / 66 L2 / 27 L3. Versions reflect the inspected local runtime, not completed model runs."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "full",
+        "adapted_benchmark_size": 193,
+        "parity_benchmark_size": 10,
+        "parity_sampling_rate": 0.05181347150259067,
+        "registry_benchmark_size": 0,
+        "added_agents": [
+          "None"
+        ],
+        "parity_matching_agents": [
+          "claude-code@2.1.221+claude-haiku-5-5"
+        ],
+        "parity_unmatching_agents": [
+          "None"
+        ],
+        "parity_costs": "$99.63",
+        "notes": "The observed Overall ranges overlap across three rounds per side on ten projects. We retained the original five pilot projects and pooled the raw design and functional scores by level in each round. Costs include interrupted parity attempts and exclude model selection and separate reference checks. All 193 projects passed generation and unscored startup checks. Model substitutions, the phased local Docker protocol and the continuous-score oracle require review. The registry release is pending."
+      }
+    ]
+  }
+]

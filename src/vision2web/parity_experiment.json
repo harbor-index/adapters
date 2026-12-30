@@ -1,0 +1,40 @@
+[
+  {
+    "adapter_name": "vision2web",
+    "agent": "claude-code@2.1.221",
+    "model": "claude-haiku-5-5",
+    "date": "2026-12-27",
+    "adapted_benchmark_size": 193,
+    "parity_benchmark_size": 10,
+    "number_of_runs": 3,
+    "original_parity_repo": "https://github.com/zai-org/Vision2Web/tree/d80a4a3d0ea7326541ad87314294269a633789e4",
+    "adapter_pr": [
+      "https://github.com/harbor-index/adapters/pull/18"
+    ],
+    "dataset_pr": [
+      "https://github.com/harbor-framework/harbor-datasets/pull/423"
+    ],
+    "parity_pr": [
+      "https://huggingface.co/datasets/harbor-index/parity-experiments-1/discussions/16"
+    ],
+    "metrics": [
+      {
+        "benchmark_name": "Vision2Web",
+        "metric": "Overall",
+        "original": "0.640848 ± 0.051565",
+        "harbor": "0.542184 ± 0.063567",
+        "original_runs": [
+          0.5494830372174122,
+          0.7279589170474589,
+          0.6451019871332372
+        ],
+        "harbor_runs": [
+          0.4564690806878307,
+          0.5037261051063134,
+          0.6663553537511872
+        ]
+      }
+    ],
+    "notes": "Ten projects from a fixed selection (5 L1, 4 L2, 1 L3) out of 193. We retained three rounds on five pilot sites, added three rounds on five more sites under the same settings, and pooled the underlying items by level and round. Range overlap = True. Task-mean MSE = 0.02805259. Scored trials cost an estimated USD 84.91, plus USD 14.72 for interrupted attempts. Includes 4 deployment zeros and 2 scoring recoveries. Coding uses low effort. GUI uses claude-haiku-5-5 with the upstream GUI effort. Visual scoring uses gemini-3.1-pro-preview. The gateway reported model names without immutable dated revisions. See the receipts for all returned IDs. Linux ARM64 Docker, two CPUs, 3072 MiB, 86400 s per phase. Website UID 1000 with user-local npm prefix on each side. Docker swap allowances differ. The original checkout is pinned and run via the local adapter wrapper. Sample scope, model substitutions, local Docker use in place of Daytona and oracle coverage are pending maintainer review. The dataset PR proposes manifests only. Task packages remain unpublished."
+  }
+]

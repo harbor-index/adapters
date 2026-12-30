@@ -1,0 +1,292 @@
+{
+  "harbor": "0.28.0",
+  "generated_tasks": 193,
+  "inventory": {
+    "frontend": 66,
+    "resources": 16915,
+    "prototypes": 918,
+    "validated_cases": 1255,
+    "workflows": 919,
+    "webpage": 100,
+    "website": 27
+  },
+  "all_tasks_passed": [
+    "Harbor Task parsing and names",
+    "agent input file hashes excluding workflow",
+    "prompt equality",
+    "verifier-only workflow and prototype hashes",
+    "pinned Python evaluator file set and hashes",
+    "required task layout and separate verifier",
+    "candidate start.sh and all candidate file hashes match pinned inventory",
+    "instruction, task.toml, agent environment, verifier and solve.sh byte-identical with and without candidate files"
+  ],
+  "model_calls": 0,
+  "candidate_files": 15215,
+  "manifest_sha256": "31adc5973c7d29d5f78d58c0b87750ab0f741f10cefe95a7a7d7f3f8ef577256",
+  "candidate_revision": "dd464e60b02f836e768fd9d21baa49c97a53edf6",
+  "candidate_sources": [
+    {
+      "level": "frontend",
+      "submission": "ClaudeCode+Claude-Opus-4.8",
+      "tasks": 3
+    },
+    {
+      "level": "frontend",
+      "submission": "ClaudeCode+Claude-Opus-5",
+      "tasks": 57
+    },
+    {
+      "level": "frontend",
+      "submission": "Codex+GPT-5.6-Sol",
+      "tasks": 6
+    },
+    {
+      "level": "webpage",
+      "submission": "ClaudeCode+Claude-Opus-4.8",
+      "tasks": 2
+    },
+    {
+      "level": "webpage",
+      "submission": "ClaudeCode+Claude-Opus-5",
+      "tasks": 82
+    },
+    {
+      "level": "webpage",
+      "submission": "ClaudeCode+GLM-5.3-Flash",
+      "tasks": 4
+    },
+    {
+      "level": "webpage",
+      "submission": "Codex+GPT-5.6-Sol",
+      "tasks": 12
+    },
+    {
+      "level": "website",
+      "submission": "ClaudeCode+Claude-Opus-4.8",
+      "tasks": 17
+    },
+    {
+      "level": "website",
+      "submission": "Codex+GPT-5.6-Sol",
+      "tasks": 10
+    }
+  ],
+  "projects_with_candidate": 193,
+  "coverage_scope": "All 193 projects were checked for packaging, reference startup and initial captures. The two L1 subsets below overlap the complete set. Scores and interactive behavior are outside these checks.",
+  "replacement_capture_checks": {
+    "sites": 18,
+    "png_files": 54,
+    "model_calls": 0,
+    "score": null,
+    "network": "none",
+    "cpus": 1,
+    "memory_mb": 1536,
+    "verifier_sha256": "b5df37074ae5b4fe96fcbacd5ac0c916d58456192410f7b5771fe331871b5c6b",
+    "image_id": "sha256:33c7d81cf33691ba3a521b86e4473d774500ae84c29c92b5d62891e0519c2ad8",
+    "description": "Each selected L1 replacement started and produced desktop, tablet and mobile screenshots in capture-only mode. This checks startup and capture, not screenshot quality or oracle acceptance.",
+    "tasks": [
+      "webpage/aihw",
+      "webpage/alberta_alis",
+      "webpage/ani",
+      "webpage/clickatell",
+      "webpage/cloudera",
+      "webpage/cms",
+      "webpage/dermstore",
+      "webpage/golfonline",
+      "webpage/hachette",
+      "webpage/hcss",
+      "webpage/monash",
+      "webpage/nxp",
+      "webpage/saskatoon",
+      "webpage/statista",
+      "webpage/weill-cornell-medicine",
+      "webpage/wikipedia",
+      "webpage/windpower_monthly",
+      "webpage/zoom"
+    ],
+    "screenshot_manifest_sha256": "9d2a8418cc5901383b3fdc6ef64efc6a97e4a0ef81a66dbf843ecb006d3d0df1"
+  },
+  "static_capture_checks": {
+    "sites": 100,
+    "png_files": 300,
+    "model_calls": 0,
+    "score": null,
+    "network": {
+      "bridge": 15,
+      "none": 85
+    },
+    "cpus": 1,
+    "memory_mb": 1536,
+    "verifier_sha256": "b5df37074ae5b4fe96fcbacd5ac0c916d58456192410f7b5771fe331871b5c6b",
+    "image_id": "sha256:33c7d81cf33691ba3a521b86e4473d774500ae84c29c92b5d62891e0519c2ad8",
+    "includes_replacement_checks": true,
+    "bridge_tasks": [
+      "webpage/abc",
+      "webpage/aspose",
+      "webpage/aws",
+      "webpage/backupassist",
+      "webpage/bayleys",
+      "webpage/broadcastpro",
+      "webpage/brother",
+      "webpage/busride",
+      "webpage/butting",
+      "webpage/cahill",
+      "webpage/cake",
+      "webpage/capitalandmain",
+      "webpage/cesium",
+      "webpage/classic-clashes",
+      "webpage/recipecloud"
+    ],
+    "receipt_manifest_sha256": "b4cf0c1fa479e72f05e3f21eef334bf502dea40a0239f0719d3658fd5e130134"
+  },
+  "startup_checks": {
+    "sites": 193,
+    "sites_by_level": {
+      "frontend": 66,
+      "webpage": 100,
+      "website": 27
+    },
+    "png_files": 397,
+    "pngs_by_level": {
+      "frontend": 69,
+      "webpage": 300,
+      "website": 28
+    },
+    "no_initial_checkpoint": [
+      "frontend/uk_ixl",
+      "website/scenario"
+    ],
+    "network": {
+      "bridge": 108,
+      "none": 85
+    },
+    "replacements_by_level": {
+      "frontend": 9,
+      "webpage": 18,
+      "website": 17
+    },
+    "cpus": 1,
+    "memory_mb": 1536,
+    "model_calls": 0,
+    "score": null,
+    "image_id": "sha256:33c7d81cf33691ba3a521b86e4473d774500ae84c29c92b5d62891e0519c2ad8",
+    "verifier_sha256": "b5df37074ae5b4fe96fcbacd5ac0c916d58456192410f7b5771fe331871b5c6b",
+    "receipt_manifest_sha256": "5c4666bec369ffbcb8604d788e456fe662495d213b1352021a8a2e6d85ae440e",
+    "submission_map_sha256": "58f2af7d5c3e0dd7de8c9f30407c77e31675d96487b69399d03978c66ef47de5",
+    "comparison_subset": {
+      "sites": 10,
+      "png_files": 19,
+      "task_manifest_sha256": "23d9e421bc2655592187b384c98b16c01a65c5c835c00bb0cad9daf48534ba43",
+      "receipt_manifest_sha256": "a639872452ef596051a237f862376ab19fb41cd5ee112ee2001abf5b720a25cf"
+    },
+    "constant_color_pngs": 0,
+    "pngs_shared_across_projects": 0
+  },
+  "workflow_checks": {
+    "previous_verifier_sha256": "b5df37074ae5b4fe96fcbacd5ac0c916d58456192410f7b5771fe331871b5c6b",
+    "current_verifier_sha256": "2a522bd90bc320e8bdbffa8ee7ce64c5136b74d9222f73c4ad843f64586caa0a",
+    "unchanged_outside_evaluate_sha256": "f33031ff36985409fd12fc36cd6ecc55a2f83f4c5ebc9ae0027641b305265419",
+    "generated_tasks": 193,
+    "files_compared": 41007,
+    "changed_paths_per_task": [
+      "tests/verify.py"
+    ],
+    "gui_prompts_matched": 615,
+    "static_commands_matched": 303,
+    "static_commands": 304,
+    "quoted_path": {
+      "id": "frontend/fsb",
+      "workflow": 3,
+      "file": "Climate-related Risks_actual.png"
+    },
+    "capture_without_design": {
+      "id": "frontend/1daycloud",
+      "workflow": 6,
+      "file": "company.jpg",
+      "designs": 6,
+      "manual_capture_sha256": "baa2b2e00303ff17144979a204502e7e9782bf1fdd14e749da84e11f49d42df5"
+    },
+    "capture_only_sha256": {
+      "frontend/1daycloud": {
+        "home_actual.png": "34db223fd05253b298359052063da334cf75435a2ab34ee9ee8f3e2d447aefe5"
+      },
+      "frontend/fsb": {
+        "Climate-related Risks_actual.png": "29720f189eb9a5010f6bb0de1d51a945f017bb902085932ed3417d40b5247835",
+        "Homepage_actual.png": "29720f189eb9a5010f6bb0de1d51a945f017bb902085932ed3417d40b5247835"
+      }
+    },
+    "model_calls": 0,
+    "score": null
+  },
+  "scoring_revision": {
+    "compared_to_startup_sha256": "b5df37074ae5b4fe96fcbacd5ac0c916d58456192410f7b5771fe331871b5c6b",
+    "prior_workflow_verifier_sha256": "2a522bd90bc320e8bdbffa8ee7ce64c5136b74d9222f73c4ad843f64586caa0a",
+    "verifier_sha256": "07ded69ed09c74019dc42e66e00ba2108c973855d497cab9396349477bd78675",
+    "changed_functions_since_workflow_audit": [
+      "capture_static",
+      "evaluate",
+      "validate_functional_evidence",
+      "validate_visual_evidence"
+    ],
+    "executable_mode_0755_to_0700": {
+      "solution/solve.sh": 193,
+      "tests/test.sh": 193
+    },
+    "changed_bytes_per_task": [
+      "tests/verify.py"
+    ],
+    "generated_and_parsed": 193,
+    "files_checked": 41007,
+    "model_calls": 0,
+    "score": null,
+    "unchanged_definitions_sha256": "29976f3b6fdffb3fd942ae9d87e3062f9a52f616983a540c3d7fdd4edbf186cc"
+  },
+  "deployment_revision": {
+    "prior_scoring_verifier_sha256": "07ded69ed09c74019dc42e66e00ba2108c973855d497cab9396349477bd78675",
+    "verifier_sha256": "3c9472750f49a45e378e108075d07edd54f2e7e9f1feea1740c442e9d342b1f5",
+    "changed_functions_since_scoring_audit": [
+      "deploy"
+    ],
+    "unchanged_definitions_sha256": "cc2df9c7c340fc20db992c4077f2733b38dbdd138a6f882a290c6bcb84e1f294",
+    "generated_and_parsed": 193,
+    "files_checked": 41007,
+    "changed_bytes_per_task": [
+      "tests/verify.py"
+    ],
+    "model_calls": 0,
+    "score": null,
+    "startup_control": {
+      "task_id": "webpage/vouchercodes",
+      "origin": "one frozen Claude Haiku 4.5 diagnostic submission",
+      "start_sha256": "b05c954736eb60462f6c8418d2f11c0999cfe03b957d7c400aa2c7993de794fe",
+      "index_sha256": "1893cd06b8f3d088b9a5f87174330821e961ffd9d3ca603b43c3561f99ea2379",
+      "prior_uid_1000": "npm EACCES",
+      "fixed_uid_1000": "served exact index",
+      "upstream_root": "served exact index",
+      "npm_package": "http-server@14.1.1",
+      "harbor_initial_captures": 3,
+      "model_calls": 0,
+      "score": null
+    }
+  },
+  "verdict_revision": {
+    "prior_deployment_verifier_sha256": "3c9472750f49a45e378e108075d07edd54f2e7e9f1feea1740c442e9d342b1f5",
+    "verifier_sha256": "0a4a0c139a8aa9ba4c2bee079754f5980d663563cdd22a0c5da113a4506ab8dd",
+    "prior_metrics_sha256": "be4b61c66a592f756cc193e7ad759e7c724e53f58d6cf0b8afd918d2f4285af2",
+    "metrics_sha256": "46681f69cdd272da7635c135f9b21694b4e30428b2ff9ad63c221e57ed4a746a",
+    "changed_verifier_functions": [
+      "evaluate",
+      "validate_functional_evidence"
+    ],
+    "unchanged_definitions_sha256": "4c4c92e4f4da487773e928a9d1b5b0fa04f1948dc47ce9ea54374d20be65124d",
+    "harbor": "0.28.0",
+    "generated_and_parsed": 193,
+    "files_checked": 41007,
+    "changed_bytes_per_task": [
+      "tests/metrics.py",
+      "tests/verify.py"
+    ],
+    "model_calls": 0,
+    "score": null
+  }
+}
