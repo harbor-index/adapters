@@ -1,0 +1,25 @@
+services:
+  main:
+    volumes:
+      - workspace:/loca/task/agent_workspace
+    depends_on:
+      loca-services:
+        condition: service_healthy
+
+  loca-services:
+    build:
+      context: ./loca-services
+    volumes:
+      - workspace:/loca/task/agent_workspace
+    expose:
+      - "8000"
+    healthcheck:
+      # Healthy only after the task state was generated and every app is up.
+      test: ["CMD", "python3", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+      start_period: 7200s
+
+volumes:
+  workspace:

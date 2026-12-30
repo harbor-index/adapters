@@ -1,0 +1,97 @@
+Make it practical to generate the A/B task, which has 5,000 tables and 60 million rows at
+256k. The original needs more than 11 GB of memory (LOCA-bench then hides the crash and
+leaves an empty task) and rewrites its table index after every table. This stores rows
+compactly and writes the index once. The generated data is identical.
+
+diff --git a/gem/envs/ab_testing_s2l/generate_ab_data.py b/gem/envs/ab_testing_s2l/generate_ab_data.py
+index ca7cc55..e3d4add 100644
+--- a/gem/envs/ab_testing_s2l/generate_ab_data.py
++++ b/gem/envs/ab_testing_s2l/generate_ab_data.py
+@@ -8,11 +8,29 @@ Dynamically generate A/B test datasets with different difficulty levels
+ import csv
+ import random
+ import argparse
++from array import array
+ from pathlib import Path
+ from typing import List, Dict, Tuple
+ from datetime import datetime, timedelta
+ 
+ 
++class CompactRows:
++    """Rows stored as columns of small integers; yields the original dicts."""
++
++    COLUMNS = ("A_clicks", "A_store_views", "B_clicks", "B_store_views")
++
++    def __init__(self, rows: List[Dict], time_windows: List[str]):
++        self.time_windows = time_windows
++        self.values = [array("H", (row[c] for row in rows)) for c in self.COLUMNS]
++
++    def __len__(self):
++        return len(self.time_windows)
++
++    def __iter__(self):
++        for time_window, *values in zip(self.time_windows, *self.values):
++            yield {"time_window": time_window, **dict(zip(self.COLUMNS, values))}
++
++
+ class ABTestingDataGenerator:
+     """A/B Testing Data Generator"""
+ 
+@@ -285,7 +303,7 @@ class ABTestingDataGenerator:
+             
+             scenarios.append({
+                 "name": scenario_name,
+-                "data_rows": data_rows,
++                "data_rows": CompactRows(data_rows, time_windows),
+                 "a_conversion_rate": a_rate,
+                 "b_conversion_rate": b_rate,
+                 "num_rows": len(data_rows)
+diff --git a/gem/envs/ab_testing_s2l/preprocess/main.py b/gem/envs/ab_testing_s2l/preprocess/main.py
+index 8b8b15b..d9a8dad 100644
+--- a/gem/envs/ab_testing_s2l/preprocess/main.py
++++ b/gem/envs/ab_testing_s2l/preprocess/main.py
+@@ -231,6 +231,28 @@ def generate_ab_test_data(task_root: Path,
+         return False
+ 
+ 
++class InMemoryJson:
++    """Keeps the JSON metadata in memory during the upload, then writes it once."""
++
++    def __init__(self, json_db):
++        self.json_db = json_db
++        self.data = {}
++
++    def load_data(self, filename):
++        if filename not in self.data:
++            self.data[filename] = self.json_db.load_data(filename)
++        return self.data[filename]
++
++    def save_data(self, filename, data):
++        self.data[filename] = data
++        return True
++
++    def flush(self):
++        for filename, data in self.data.items():
++            self.json_db.save_data(filename, data)
++        return self.json_db
++
++
+ def upload_csvs_to_bigquery(db: GoogleCloudDatabase, 
+                             project_id: str,
+                             dataset_id: str,
+@@ -253,6 +275,7 @@ def upload_csvs_to_bigquery(db: GoogleCloudDatabase,
+         print(f"\n📁 Found {len(csv_files)} CSV files to upload")
+         
+         # Upload each CSV file
++        db.json_db = InMemoryJson(db.json_db)
+         for csv_file in csv_files:
+             # Extract table name from filename (without extension)
+             table_name = Path(csv_file).stem
+@@ -333,6 +356,7 @@ def upload_csvs_to_bigquery(db: GoogleCloudDatabase,
+                 traceback.print_exc()
+                 continue
+         
++        db.json_db = db.json_db.flush()
+         print("\n✅ CSV upload complete!")
+         return True
+         
