@@ -13,8 +13,8 @@ and the reading of the verdict are upstream's. What differs:
 - An empty verdict is asked for again and only counts as wrong on the last try.
 - An answer that the judge's API refuses to process scores 0 (see ask_about).
 - An answer that the judge accepts scores 0 if it only points to the reference answer
-  (see RECHECK_PROMPT). RECHECK=false leaves this second question out, so the score is
-  upstream's; the parity runs use that.
+  (see RECHECK_PROMPT). RECHECK=false leaves this second question out. Either way,
+  details.json also has upstream's score, the answer to the first question (upstream_score).
 - A backspace character before "oxed{" is read as "\\b". Shells and Python make
   one out of an unescaped "\\b" when an agent writes the file.
 """
@@ -53,7 +53,9 @@ BOX_TOKENS = regex.compile(r"<\|begin_of_box\|>(.*?)<\|end_of_box\|>")
 # Upstream's prompt tells the judge which answer is the reference, so GPT-5.2 also accepts
 # some texts that only point to it: "the same as the Ground Truth Answer" or, by its place in
 # the prompt, "the same as item 2". This prompt doesn't say which one is the reference. It is
-# used when the judge has accepted an answer that is not the reference itself.
+# used when the judge has accepted an answer that is not the reference itself. Upstream's
+# three published runs have 68 such answers. Asked with this prompt, GPT-5.2 accepted the 61
+# right ones again and refused the 7 wrong ones.
 RECHECK_PROMPT = """\
 Two people answered the question below. Did they give the same answer?
 
@@ -210,6 +212,7 @@ def main() -> int:
         details["answer"] = answer = read_answer()
         details["judge"] = ask_about(answer, lambda text: judge_prompt(task, text))
         correct = says_true(details["judge"])
+        details["upstream_score"] = int(correct)
         if correct and recheck and plain(answer) != plain(task["answer"]):
             details["recheck"] = ask_about(answer, lambda text: recheck_prompt(task, text))
             correct = says_true(details["recheck"])

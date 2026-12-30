@@ -20,8 +20,8 @@
       {
         "split": "full",
         "adapted_benchmark_size": 388,
-        "parity_benchmark_size": 39,
-        "parity_sampling_rate": 0.1005,
+        "parity_benchmark_size": 388,
+        "parity_sampling_rate": 1.0,
         "registry_benchmark_size": 388,
         "added_agents": [
           "babyvision-llm@1.0.0"
@@ -29,7 +29,7 @@
         "parity_matching_agents": [],
         "parity_unmatching_agents": [],
         "parity_costs": null,
-        "notes": "Parity is pending. Its 39 questions are 10% of each of the 22 subtypes, at least one each (seed 42, --split parity). registry_benchmark_size is the size of the dataset to be published."
+        "notes": "Parity is pending and planned on all 388 questions. For a first check, --split parity draws 39 of them: 10% of each of the 22 subtypes, at least one each (seed 42). registry_benchmark_size is the size of the dataset to be published."
       }
     ]
   }

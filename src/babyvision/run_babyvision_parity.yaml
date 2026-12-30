@@ -1,22 +1,24 @@
-# Harbor side of the parity runs: 39 questions, one chat completion each.
+# Harbor side of the parity runs: all 388 questions, one chat completion each.
 # Set model_name below, then run from the repository root:
-#   (cd src/babyvision && uv run babyvision --split parity --output-dir ../../datasets/babyvision-parity)
+#   (cd src/babyvision && uv run babyvision --output-dir ../../datasets/babyvision)
 #   PYTHONPATH=src/babyvision/src harbor run -c src/babyvision/run_babyvision_parity.yaml
+#   (cd src/babyvision && uv run babyvision-parity metrics ../../jobs/<job>)
+# For a first check on 39 questions, generate them and add -p datasets/babyvision-parity:
+#   (cd src/babyvision && uv run babyvision --split parity --output-dir ../../datasets/babyvision-parity)
 # MODEL_API_KEY and MODEL_BASE_URL are for the model. Without them it uses the judge's
 # OPENAI_API_KEY and OPENAI_BASE_URL. If the judge runs on OpenRouter, it needs JUDGE_MODEL
 # too, see run_babyvision.yaml. The request has OpenRouter's "reasoning" field, as
 # upstream's does, so the model's endpoint has to accept it.
+# The judge is asked as for the published tasks. metrics prints upstream's score and the
+# published one, from the same verdicts.
 jobs_dir: jobs
 n_concurrent_trials: 8 # upstream's NUM_PROCESSES
 environment:
   type: docker
   delete: true
-verifier:
-  env:
-    RECHECK: "false" # upstream's scoring, as on the original side
 agents:
   - import_path: babyvision.parity_agent:BabyVisionLLM
     model_name: to-be-agreed # sent to the endpoint as written
     override_timeout_sec: 18000 # upstream only limits single requests, to 1800 s
 datasets:
-  - path: datasets/babyvision-parity
+  - path: datasets/babyvision

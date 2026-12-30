@@ -159,12 +159,16 @@ class VerifierTest(unittest.TestCase):
         second = self.server.seen[1][2]["messages"][0]["content"]
         self.assertTrue(second.endswith("Question: Where?\nFirst reply: (4,7)\nSecond reply: same as R"))
         self.assertTrue(self.details()["recheck_enabled"])
+        self.assertEqual(self.details()["upstream_score"], 1)
 
     def test_recheck_can_be_left_out(self):
         self.env["RECHECK"] = "false"
         self.assertEqual(self.score("\\boxed{same as R}", (200, "True")), (0, 1))
         self.assertEqual(self.judged(), ["same as R"])
         self.assertFalse(self.details()["recheck_enabled"])
+        self.assertEqual(self.details()["upstream_score"], 1)
+        self.score("\\boxed{(1,1)}", (200, "False"))
+        self.assertEqual(self.details()["upstream_score"], 0)
 
     def test_reference_in_other_words_passes(self):
         self.assertEqual(self.score("\\boxed{row 4, column 7}", (200, "True"), (200, "True")), (0, 1))
@@ -179,6 +183,7 @@ class VerifierTest(unittest.TestCase):
         self.assertEqual(self.score("\\boxed{row 4, column 7}", *replies), (0, 0))
         asked = [body["messages"][0]["content"].split("Second reply: ")[-1] for _, _, body in self.server.seen[1:]]
         self.assertEqual(asked, ["row 4, column 7", "None", "row 4, column 7"])
+        self.assertEqual(self.details()["upstream_score"], 1)
 
     def test_temporary_failures_are_retried(self):
         failures = [(429, ""), (402, WAIT), (502, CUT_OFF), (200, CUT_OFF), (200, None)]

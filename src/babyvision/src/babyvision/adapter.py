@@ -81,6 +81,7 @@ class BabyVisionAdapter:
         task_ids: list[str] | None = None,
         split: str = "full",
         checkout: Path | None = None,
+        agent_network: str = "allowlist",
     ):
         if limit is not None and limit < 1:
             raise ValueError("--limit must be at least 1")
@@ -90,6 +91,7 @@ class BabyVisionAdapter:
         self.task_ids = task_ids
         self.split = split
         self.checkout = checkout
+        self.agent_network = agent_network
 
     def select(self, questions: list[Question]) -> list[Question]:
         """Apply --split, --task-ids and --limit, in that order."""
@@ -138,6 +140,7 @@ class BabyVisionAdapter:
             "image_name": image_name,
             "prompt": question.prompt,
             "answer": question.answer,
+            "agent_network": self.agent_network,
         }
         for name in RENDERED:
             text = (TEMPLATE / name).read_text(encoding="utf-8")

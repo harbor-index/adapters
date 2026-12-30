@@ -4,21 +4,32 @@ import json
 import tomllib
 import unittest
 import zipfile
-from contextlib import redirect_stderr
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from babyvision import upstream
+from babyvision import parity, upstream
 from babyvision.adapter import TEMPLATE, BabyVisionAdapter, parity_ids, parse_task_id, task_name
 from babyvision.main import main
-from babyvision.parity import chat_request, split_instruction, write_original_subset
+from babyvision.parity import chat_request, split_instruction
 
 PNG = b"\x89PNG\r\n\x1a\n pixels"
 JPEG = b"\xff\xd8\xff\xe0 pixels"
 WEBP = b"RIFF\x0f\x00\x00\x00WEBPVP8  pixels"
 SUFFIX = "\nThink about the question and give your final answer in \\boxed{Answer} format."
 UTILS = 'import regex\n\nLLM_JUDGE_PROMPT = """Q {question}\nR {groundtruth}\nA {modeloutput}\n"""\n'
+
+
+def run_command(command, *arguments):
+    """Return (exit code, output) of one of the two command lines."""
+    output = io.StringIO()
+    with patch("sys.argv", ["x", *map(str, arguments)]), redirect_stdout(output), redirect_stderr(output):
+        try:
+            command()
+        except SystemExit as e:
+            return e.code, output.getvalue()
+    return 0, output.getvalue()
 
 
 def blank(task_id, answer="(4,7)", image="a.png", subtype="Maze", question="Where is it?"):
@@ -82,6 +93,7 @@ class AdapterTest(unittest.TestCase):
             "RECHECK": "${RECHECK:-true}",
         }
         self.assertEqual(config["verifier"]["env"], env)
+        self.assertEqual(config["agent"], {"timeout_sec": 1800.0, "network_mode": "allowlist"})
         for name in ("Dockerfile", "test.sh", "verify.py"):
             self.assertEqual((task / "tests" / name).read_text(), (TEMPLATE / "tests" / name).read_text())
         self.assertEqual((task / "environment" / "image.png").read_bytes(), PNG)
@@ -135,18 +147,23 @@ class AdapterTest(unittest.TestCase):
         self.assertEqual(self.generate(limit=2, overwrite=True), ["babyvision-0003", "babyvision-0001"])
 
     def test_wrong_limit_is_refused_before_the_download(self):
-        errors = io.StringIO()
-        with (
-            patch.dict("os.environ", {"XDG_CACHE_HOME": str(self.root / "cache")}),
-            patch.object(upstream.urllib.request, "urlopen") as download,
-            patch("sys.argv", ["babyvision", "--limit", "0", "--output-dir", str(self.root / "x")]),
-            redirect_stderr(errors),
-            self.assertRaises(SystemExit) as stopped,
-        ):
-            main()
-        self.assertEqual((stopped.exception.code, errors.getvalue()), (1, "babyvision: --limit must be at least 1\n"))
+        no_cache = patch.dict("os.environ", {"XDG_CACHE_HOME": str(self.root / "cache")})
+        with no_cache, patch.object(upstream.urllib.request, "urlopen") as download:
+            result = run_command(main, "--limit", 0, "--output-dir", self.root / "x")
+        self.assertEqual(result, (1, "babyvision: --limit must be at least 1\n"))
         download.assert_not_called()
         self.assertFalse((self.root / "x").exists())
+
+    def test_command_line(self):
+        self.use([blank(1), blank(2), blank(3)])
+        out = self.root / "tasks"
+        common = ["--output-dir", out, "--upstream-dir", self.checkout]
+        self.assertEqual(run_command(main, *common, "--limit", 1), (0, f"Wrote 1 tasks to {out}\n"))
+        self.assertEqual(run_command(main, *common), (0, f"Wrote 2 tasks to {out}\n"))
+        self.assertEqual(run_command(main, *common, "--overwrite", "--agent-network", "public")[0], 0)
+        for path in out.iterdir():
+            config = tomllib.loads((path / "task.toml").read_text(encoding="utf-8"))
+            self.assertEqual(config["agent"]["network_mode"], "public")
 
     def test_task_ids(self):
         self.use([blank(i) for i in (445, 464, 507)])
@@ -229,7 +246,9 @@ class AdapterTest(unittest.TestCase):
         folder = self.checkout / "data" / "babyvision_data"
         folder.mkdir()
         (folder / "meta_data.jsonl").write_text("\n".join(json.dumps(r) for r in rows) + "\n", encoding="utf-8")
-        subset = [json.loads(line) for line in write_original_subset(self.checkout).read_text().splitlines()]
+        path = folder / "parity.jsonl"
+        self.assertEqual(run_command(parity.main, "subset", self.checkout), (0, f"Wrote {path}\n"))
+        subset = [json.loads(line) for line in path.read_text().splitlines()]
         self.assertEqual({task_name(row["taskId"]) for row in subset}, set(self.generate(split="parity")))
         self.assertTrue(all(row in rows for row in subset))
 
@@ -244,6 +263,46 @@ class AdapterTest(unittest.TestCase):
             self.use(rows)
             with self.assertRaises(ValueError):
                 upstream.load_questions(self.checkout)
+
+
+class MetricsTest(unittest.TestCase):
+    def setUp(self):
+        temp = TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.job = Path(temp.name)
+
+    def write(self, name, value):
+        path = self.job / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(value))
+
+    def finish_job(self, *details):
+        """Write the files of a job with one trial for each of these details."""
+        self.write("result.json", {"n_total_trials": len(details)})
+        common = {"reference": "8−5=3", "answer": "3", "recheck_enabled": True}
+        for i, d in enumerate(details, 1):
+            self.write(f"trial__{i}/result.json", {"exception_info": None})
+            self.write(f"trial__{i}/verifier/details.json", {"task_id": i, **common, **d})
+
+    def test_both_scores_come_from_one_job(self):
+        right, refused = {"reward": 1, "upstream_score": 1}, {"reward": 0, "upstream_score": 1}
+        self.finish_job(right, refused, {"reward": 0, "upstream_score": 0}, {"reward": 0})  # the last: no answer
+        code, output = run_command(parity.main, "metrics", self.job)
+        self.assertEqual(code, 0, output)
+        changed = {"changed_by_recheck": [{"task": "babyvision-0002", "reference": "8−5=3", "answer": "3"}]}
+        self.assertEqual(json.loads(output), {"questions": 4, "upstream_rules": 0.5, "with_recheck": 0.25, **changed})
+        self.finish_job({**right, "recheck_enabled": False}, right, right, right)
+        self.assertNotIn("with_recheck", json.loads(run_command(parity.main, "metrics", self.job)[1]))
+
+    def test_unfinished_job_is_refused(self):
+        self.finish_job({"reward": 1, "upstream_score": 1}, {"reward": 1, "upstream_score": 1})
+        self.write("trial__2/result.json", {"exception_info": {"exception_type": "ApiError"}})
+        self.assertRegex(run_command(parity.main, "metrics", self.job)[1], "1 trials ended in an error.*: trial__2")
+        self.write("trial__2/result.json", {"exception_info": None})
+        (self.job / "trial__2/verifier/details.json").unlink()
+        self.assertRegex(run_command(parity.main, "metrics", self.job)[1], "1 trials ended in an error.*: trial__2")
+        (self.job / "trial__2/result.json").unlink()
+        self.assertRegex(run_command(parity.main, "metrics", self.job)[1], "1 of 2 trials are finished")
 
 
 if __name__ == "__main__":

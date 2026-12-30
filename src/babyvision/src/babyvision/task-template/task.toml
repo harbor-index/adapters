@@ -50,6 +50,10 @@ answer_type = "{answer_type}"
 
 [agent]
 timeout_sec = 1800.0
+# The reference answers are public. With "allowlist", the agent reaches only its model's API
+# during the run. Harbor 0.25 and newer allow that host by themselves, older versions need
+# --allow-agent-host.
+network_mode = "{agent_network}"
 
 [verifier]
 environment_mode = "separate"
@@ -59,7 +63,7 @@ timeout_sec = 900.0
 OPENAI_API_KEY = "${OPENAI_API_KEY}"
 OPENAI_BASE_URL = "${OPENAI_BASE_URL:-https://api.openai.com/v1}"
 JUDGE_MODEL = "${JUDGE_MODEL:-gpt-5.2-2025-12-11}"
-# "false" gives upstream's score, without the second question about accepted answers
+# "false" leaves out the second question about accepted answers, which upstream doesn't ask
 RECHECK = "${RECHECK:-true}"
 
 [environment]

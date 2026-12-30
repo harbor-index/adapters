@@ -1,15 +1,24 @@
 """What the parity runs need on each side.
 
+Both sides run all 388 questions. The 39 of --split parity are for a first check.
+
 Harbor side: parity_agent.py sends the request built here, the one evaluate_model.py
 sends. The prompt is cut out of the task's instruction, so the instruction is what is
 being tested. One label can differ: upstream takes an image's MIME type from its file
-extension, which is wrong for ten images. None of them is a parity question. The job sets
-RECHECK=false, so both sides are scored by upstream's rules.
+extension, which is wrong for ten images (none of them in the 39). The scores come from the
+verifier's details.json files:
 
-Original side: evaluate_model.py runs unchanged on the parity questions. Write them to
-data/babyvision_data/parity.jsonl of an upstream checkout with its data unzipped:
+    uv run babyvision-parity metrics jobs/<job>
 
-    uv run babyvision-parity /path/to/BabyVision
+This prints the accuracy by upstream's rules, for the comparison with the original side, and
+with the verifier's second question, as the published tasks are scored. Both come from the
+same verdicts.
+
+Original side: evaluate_model.py runs unchanged on its own meta_data.jsonl. For the first
+check, write the 39 questions to data/babyvision_data/parity.jsonl of an upstream checkout
+with its data unzipped:
+
+    uv run babyvision-parity subset /path/to/BabyVision
 """
 
 from __future__ import annotations
@@ -20,7 +29,7 @@ import json
 import re
 from pathlib import Path, PurePosixPath
 
-from .adapter import parity_ids
+from .adapter import parity_ids, task_name
 from .upstream import load_questions
 
 # task-template/instruction.md, with upstream's prompt in the middle
@@ -66,14 +75,57 @@ def write_original_subset(checkout: Path) -> Path:
     return path
 
 
+def read_details(job: Path) -> list[dict]:
+    """Return the verifier's details for every trial of a finished job.
+
+    A trial that ended in an error says nothing about the model, so it must not be counted.
+    """
+    total = json.loads((job / "result.json").read_text(encoding="utf-8"))["n_total_trials"]
+    details, failed = [], []
+    for file in sorted(job.glob("*/result.json")):
+        trial = json.loads(file.read_text(encoding="utf-8"))
+        path = file.parent / "verifier" / "details.json"
+        if trial.get("exception_info") or not path.is_file():
+            failed.append(file.parent.name)
+        else:
+            details.append(json.loads(path.read_text(encoding="utf-8")))
+    if failed:
+        raise ValueError(f"{len(failed)} trials ended in an error, resume the job first: {', '.join(failed)}")
+    if not details or len(details) != total:
+        raise ValueError(f"{len(details)} of {total} trials are finished, resume the job first")
+    return details
+
+
+def report(details: list[dict]) -> dict:
+    """Return the accuracy by both rules."""
+    upstream = [d.get("upstream_score", 0) for d in details]  # 0 if there was no answer to judge
+    result = {"questions": len(details), "upstream_rules": sum(upstream) / len(details)}
+    if all(d["recheck_enabled"] for d in details):
+        result["with_recheck"] = sum(d["reward"] for d in details) / len(details)
+    # To read by hand: the second question should only refuse answers that are wrong or point to the reference
+    result["changed_by_recheck"] = [
+        {"task": task_name(d["task_id"]), "reference": d["reference"], "answer": d["answer"]}
+        for d, score in zip(details, upstream, strict=True)
+        if d["reward"] != score
+    ]
+    return result
+
+
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Write the parity questions for upstream's evaluate_model.py.")
-    parser.add_argument("checkout", type=Path, help="BabyVision checkout with data/babyvision_data.zip unzipped")
+    parser = argparse.ArgumentParser(description="Prepare and evaluate the parity runs.")
+    commands = parser.add_subparsers(dest="command", required=True)
+    subset = commands.add_parser("subset", help="write the 39 questions of --split parity for evaluate_model.py")
+    subset.add_argument("checkout", type=Path, help="BabyVision checkout with data/babyvision_data.zip unzipped")
+    summary = commands.add_parser("metrics", help="print the accuracy of a Harbor job")
+    summary.add_argument("job", type=Path, help="the job's folder")
+    args = parser.parse_args()
     try:
-        path = write_original_subset(parser.parse_args().checkout)
+        if args.command == "subset":
+            print(f"Wrote {write_original_subset(args.checkout)}")
+        else:
+            print(json.dumps(report(read_details(args.job)), indent=2, ensure_ascii=False))
     except (OSError, ValueError) as error:
         parser.exit(1, f"babyvision-parity: {error}\n")
-    print(f"Wrote {path}")
 
 
 if __name__ == "__main__":
