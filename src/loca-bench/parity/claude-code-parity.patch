@@ -1,0 +1,50 @@
+Run the original benchmark with the same Claude Code as Harbor. Upstream uses the command
+line program bundled with the SDK, an empty system prompt and no time limit; Harbor uses a
+pinned version, the default system prompt and a two-hour limit.
+
+diff --git a/inference/run_claude_agent.py b/inference/run_claude_agent.py
+index 783794c..5db774c 100644
+--- a/inference/run_claude_agent.py
++++ b/inference/run_claude_agent.py
+@@ -329,6 +329,21 @@ def message_to_dict(message) -> Dict[str, Any]:
+     return result
+ 
+ 
++async def _until_time_limit(stream):
++    """Stop after the same agent time limit as Harbor; the task is then graded as it is."""
++    loop = asyncio.get_running_loop()
++    deadline = loop.time() + float(os.environ["LOCA_AGENT_TIMEOUT_SEC"])
++    while True:
++        try:
++            message = await asyncio.wait_for(anext(stream), deadline - loop.time())
++        except StopAsyncIteration:
++            return
++        except asyncio.TimeoutError:
++            print("Agent time limit reached")
++            return
++        yield message
++
++
+ async def run_claude_agent_async(
+     user_prompt: str,
+     mcp_servers: Dict[str, Any],
+@@ -433,6 +448,10 @@ async def run_claude_agent_async(
+         allowed_tools=allowed_tools,
+         permission_mode="bypassPermissions",
+         hooks=hooks_config,
++        cli_path=os.environ["LOCA_CLAUDE_CLI"],
++        system_prompt={"type": "preset", "preset": "claude_code"},
++        # Some tool descriptions and limits depend on how Claude Code was started.
++        env={"CLAUDE_CODE_ENTRYPOINT": "sdk-cli"},
+     )
+ 
+     async with ClaudeSDKClient(options) as client:
+@@ -440,7 +459,7 @@ async def run_claude_agent_async(
+         await client.query(user_prompt)
+ 
+         # Receive all messages until ResultMessage
+-        async for message in client.receive_response():
++        async for message in _until_time_limit(client.receive_response()):
+             step_count += 1
+             message_dict = message_to_dict(message)
+             message_dict["step"] = step_count

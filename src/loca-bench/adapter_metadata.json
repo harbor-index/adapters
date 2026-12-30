@@ -1,0 +1,34 @@
+[
+  {
+    "adapter_name": "loca-bench",
+    "adapter_builders": [
+      "Abhishek Dharmaratnakar (abhid95@gmail.com)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "256k",
+        "size": 75,
+        "harness": "agent",
+        "supported_agents": [
+          "claude-code"
+        ],
+        "adaptable": true,
+        "notes": "75 tasks = 15 task types x 5 seeds at the 256k setting. Pinned commit 8b6fac49d9edd92922593e703b74ea255357c3ec."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "256k",
+        "adapted_benchmark_size": 75,
+        "parity_benchmark_size": null,
+        "parity_sampling_rate": null,
+        "registry_benchmark_size": null,
+        "added_agents": [],
+        "parity_matching_agents": [],
+        "parity_unmatching_agents": null,
+        "parity_costs": null,
+        "notes": "All 75 tasks. Two upstream bugs are fixed by patch files; see README."
+      }
+    ]
+  }
+]

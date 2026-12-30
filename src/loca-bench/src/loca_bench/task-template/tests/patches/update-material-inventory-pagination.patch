@@ -1,0 +1,17 @@
+Read all products when grading. list_products() returns one page of 10, and the grader
+fails every product it did not get. At 256k there are 12 products, so no answer could
+pass without this fix.
+
+diff --git a/gem/envs/update_material_inventory_s2l/evaluation/check_woocommerce.py b/gem/envs/update_material_inventory_s2l/evaluation/check_woocommerce.py
+index 2bba10e..eb8dd70 100644
+--- a/gem/envs/update_material_inventory_s2l/evaluation/check_woocommerce.py
++++ b/gem/envs/update_material_inventory_s2l/evaluation/check_woocommerce.py
+@@ -104,7 +104,7 @@ def check_woocommerce_inventory_sync(woocommerce_db: WooCommerceDatabase, expect
+ 
+     try:
+         # Get all products from local database (returns a list of dicts)
+-        all_products = woocommerce_db.list_products()
++        all_products = woocommerce_db.list_products({"perPage": 1000})
+         if not all_products:
+             return False, {'error': 'No products found in WooCommerce database'}
+ 
