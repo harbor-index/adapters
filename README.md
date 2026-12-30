@@ -106,6 +106,10 @@ Key conventions (enforced by [`scripts/validate_adapter.py`](scripts/validate_ad
   `<AdapterName>Adapter` class whose `run(self)` writes tasks under `self.output_dir`.
 - Task names must be stable across runs and unique / registry-safe.
 
+## Reviewing an adapter
+
+The [reviewer guide](docs/reviewer-guide.md) covers the first bot report, oracle checks, parity results and final sign-off.
+
 ## Citation
 
 If you use **Harbor adapters** in academic work, please cite the paper:
