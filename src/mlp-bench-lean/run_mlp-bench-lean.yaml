@@ -1,0 +1,17 @@
+schema_version: 2
+n_concurrent_trials: 1
+datasets:
+  - path: datasets/mlp-bench-lean
+agents:
+  - name: oracle
+# Change the agent list only after the parity protocol and budget are approved.
+# agents:
+#   - name: claude-code
+#     model_name: anthropic/claude-opus-5
+environment:
+  type: docker
+  delete: true
+metrics:
+  - type: uv-script
+    kwargs:
+      script_path: datasets/mlp-bench-lean/metric.py

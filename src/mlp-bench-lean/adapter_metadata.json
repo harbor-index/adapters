@@ -1,0 +1,37 @@
+[
+  {
+    "adapter_name": "mlp-bench-lean",
+    "adapter_builders": [
+      "Yegor Denisov-Blanch (83659005+ydenisov8@users.noreply.github.com)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "forward-construction",
+        "size": 80,
+        "harness": "agent",
+        "supported_agents": [
+          "claude-code@2.1.241",
+          "codex@0.145.0"
+        ],
+        "adaptable": true,
+        "notes": "Full Lean proving track with 120 theorem targets and 121 declarations in 80 workspaces."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "forward-construction",
+        "adapted_benchmark_size": 80,
+        "parity_benchmark_size": 0,
+        "parity_sampling_rate": 0.0,
+        "registry_benchmark_size": 0,
+        "added_agents": [
+          "None"
+        ],
+        "parity_matching_agents": [],
+        "parity_unmatching_agents": [],
+        "parity_costs": "$42",
+        "notes": "Oracle passed all 80 tasks. Score by targets solved out of 120. Parity and registration are pending. The API cost is a planning estimate for 496 sessions with cached inputs, not measured spend."
+      }
+    ]
+  }
+]
