@@ -1,0 +1,13 @@
+{
+  "upstream_url": "https://github.com/IBM/ACPBench",
+  "upstream_revision": "c93f61c31efb63fa662bcc24d27c15556d319710",
+  "adapter_contract_revision": "7b4df9deb2381ae32f26e6cebec06aaa2975dc56",
+  "harbor_version": "0.27.0",
+  "reference_prs": [
+    "https://github.com/harbor-framework/adapters/pull/8",
+    "https://github.com/harbor-framework/adapters/pull/58"
+  ],
+  "parity_status": "Complete: 104 tasks, three runs per side, 624 scored trials.",
+  "oracle_status": "Final prompt revision: 1,040 of 1,040 passed with zero exceptions before the answer-decoding fix.",
+  "evidence_url": "https://huggingface.co/datasets/oBluemist/acpbench-hard-parity-evidence/tree/46e52155bb12775434ad97b390c302cb065fe2d6"
+}

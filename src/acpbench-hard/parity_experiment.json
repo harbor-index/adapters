@@ -1,0 +1,40 @@
+[
+  {
+    "adapter_name": "acpbench-hard",
+    "agent": "codex@0.118.0",
+    "model": "gpt-6-luna",
+    "date": "2026-12-02",
+    "adapted_benchmark_size": 1040,
+    "parity_benchmark_size": 104,
+    "number_of_runs": 3,
+    "notes": "Three runs per side on 104 tasks covering eight categories and thirteen domains. All 624 trials scored. Two provider rate-limit attempts were retried. All 312 Harbor scores matched independent upstream regrading. Uncertainty is sample SEM.",
+    "original_parity_repo": "https://github.com/Chenghao-Zhang/ACPBench/tree/2ec9486daf4747444832aa952aaee2935e9260e1/harbor_parity",
+    "adapter_pr": [
+      "https://github.com/harbor-index/adapters/pull/55"
+    ],
+    "dataset_pr": [
+      "https://github.com/harbor-framework/harbor-datasets/pull/317"
+    ],
+    "parity_pr": [
+      "https://huggingface.co/datasets/oBluemist/acpbench-hard-parity-evidence/discussions/1"
+    ],
+    "metrics": [
+      {
+        "benchmark_name": "ACPBench Hard",
+        "metric": "accuracy",
+        "original": "0.394231 ± 0.014688",
+        "original_runs": [
+          0.40384615384615385,
+          0.41346153846153844,
+          0.36538461538461536
+        ],
+        "harbor": "0.397436 ± 0.008480",
+        "harbor_runs": [
+          0.38461538461538464,
+          0.41346153846153844,
+          0.3942307692307692
+        ]
+      }
+    ]
+  }
+]
