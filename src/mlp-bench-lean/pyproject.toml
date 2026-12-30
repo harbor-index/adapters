@@ -1,0 +1,17 @@
+[project]
+name = "harbor-mlp-bench-lean-adapter"
+version = "0.1.0"
+description = "Harbor adapter for the complete MLP-Bench proving track"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+mlp-bench-lean = "mlp_bench_lean.main:main"
+mlp-bench-lean-score = "mlp_bench_lean.results:main"
+
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.package-data]
+mlp_bench_lean = ["pins.json", "task-template/*", "task-template/*/*"]

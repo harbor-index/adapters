@@ -1,0 +1,31 @@
+version = "1.0"
+artifacts = ["/work/@@file@@"]
+
+[task]
+name = "mlp-bench-lean/@@slug@@"
+authors = [{ name = "Yaowenqi Liu" }, { name = "Ruida Wang" }, { name = "Rui Pan" }, { name = "Yuxing Liu" }, { name = "Yifan Hao" }, { name = "Tong Zhang" }]
+
+[metadata]
+category = "mathematics"
+difficulty = "hard"
+tags = ["lean4", "proof", "ml-theory"]
+source_id = "@@id@@"
+level = "@@level@@"
+n_targets = 1 # rendered
+revision = "832180591d58de502f7975d76132b04889511e0a"
+
+[agent]
+user = "prover"
+timeout_sec = 2400.0
+
+[verifier]
+user = "root"
+environment_mode = "separate"
+timeout_sec = 2100.0
+
+[environment]
+network_mode = "no-network"
+build_timeout_sec = 3600.0
+cpus = 2
+memory_mb = 16384
+storage_mb = 32768
