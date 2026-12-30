@@ -1,0 +1,10 @@
+schema_version: 2
+datasets:
+  - path: datasets/swe-need
+agents:
+  - name: oracle
+  # For the unchanged control, replace oracle with nop.
+environment:
+  type: docker
+  delete: true
+n_concurrent_trials: 2
