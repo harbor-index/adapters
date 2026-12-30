@@ -21,7 +21,7 @@ import time
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
-from metrics import task_reward
+from metrics import task_reward, verdict_events
 
 ROOT = Path(__file__).parent
 WORKSPACE = Path("/workspace")
@@ -278,7 +278,6 @@ async def evaluate(task, workflows, config):
         # prototype zero. Browser startup or a failed GUI runner is not a score.
         if code and not (static and code == 42):
             raise VerificationError("workflow_runner", f"Workflow {index} runner exited {code}")
-        blocked = validate_functional_evidence(workflow, index)
         result = tester._collect_results(RESULTS, index, workflow)
         missing = sorted(name for name in expected if not result["screenshots"].get(name))
         scores = await visual.score_all_prototypes(
@@ -298,41 +297,12 @@ async def evaluate(task, workflows, config):
                 "workflow": index,
                 "runner_exit": code,
                 "missing_captures": missing,
-                "missing_verdicts_blocked": blocked,
+                **verdict_events(RESULTS / "test_results", index, workflow),
                 "captured": list(result["screenshots"]),
                 "scored": list(scores),
             }
         )
     return events
-
-
-def validate_functional_evidence(workflow, index):
-    blocked = []
-    for case_index, _ in enumerate(workflow.get("content", [])):
-        path = (
-            RESULTS
-            / "test_results"
-            / f"workflow_{index}"
-            / f"test_case_{case_index}"
-            / "result.json"
-        )
-        try:
-            data = json.loads(path.read_text())
-        except FileNotFoundError:
-            # A successful GUI run may not reach every case. The pinned collector
-            # reports Blocked and the analyzer leaves that case at zero.
-            blocked.append(case_index)
-            continue
-        except (OSError, ValueError) as exc:
-            raise VerificationError(
-                "functional_evidence",
-                f"Workflow {index}, case {case_index}: missing or unreadable verdict",
-            ) from exc
-        if not isinstance(data, dict) or data.get("result") not in ("Pass", "Fail", "Blocked"):
-            raise VerificationError(
-                "functional_evidence", f"Workflow {index}, case {case_index}: invalid verdict"
-            )
-    return blocked
 
 
 def validate_visual_evidence(name, index, scores):

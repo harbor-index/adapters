@@ -106,7 +106,8 @@ def test_failed_attempt_invalidates_old_scores(verifier, monkeypatch, category):
         ("off-grid", None),
         ("nonzero", "workflow_runner"),
         ("missing-verdict", None),
-        ("malformed-verdict", "functional_evidence"),
+        ("malformed-verdict", None),
+        ("nonstandard-verdict", None),
         ("missing-image", None),
         ("empty-visual", "visual_evidence"),
         ("invalid-visual", "visual_evidence"),
@@ -154,7 +155,11 @@ def test_full_scoring_requires_independent_evidence(verifier, monkeypatch, mode,
         path = test_results / "workflow_0/test_case_0/result.json"
         path.parent.mkdir(parents=True)
         if mode != "missing-verdict":
-            path.write_text("?" if mode == "malformed-verdict" else '{"result":"Fail"}')
+            payload = {
+                "malformed-verdict": "?",
+                "nonstandard-verdict": '{"result":"Passed"}',
+            }.get(mode, '{"result":"Fail"}')
+            path.write_text(payload)
         return 1 if mode == "nonzero" else 0
 
     async def visual(**kwargs):
@@ -191,8 +196,13 @@ def test_full_scoring_requires_independent_evidence(verifier, monkeypatch, mode,
         if mode == "missing-image":
             assert record["workflow_events"][0]["missing_captures"] == ["main"]
             assert record["workflow_events"][0]["scored"] == []
-        if mode == "missing-verdict":
-            assert record["workflow_events"][0]["missing_verdicts_blocked"] == [0]
+        verdict_fields = {
+            "missing-verdict": "missing_verdicts_blocked",
+            "malformed-verdict": "unreadable_verdicts",
+            "nonstandard-verdict": "nonstandard_verdicts",
+        }
+        if mode in verdict_fields:
+            assert record["workflow_events"][0][verdict_fields[mode]] == [0]
         if mode in ("unscored-capture", "unscored-capture-missing"):
             (event,) = record["workflow_events"]
             assert event["captured"] == list(screenshots)
@@ -208,7 +218,6 @@ def test_full_scoring_requires_independent_evidence(verifier, monkeypatch, mode,
         assert json.loads((verifier.LOGS / "failure.json").read_text())["category"] == category
         if category in (
             "workflow_runner",
-            "functional_evidence",
             "missing_screenshot",
             "prototype_inventory",
         ):

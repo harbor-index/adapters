@@ -2,9 +2,27 @@
 
 from __future__ import annotations
 
+import json
 import math
 
 LEVELS = ("webpage", "frontend", "website")
+
+
+def verdict_events(root, index, workflow):
+    """Record case indices only. The upstream collector and analyzer own the verdicts."""
+    events = {"missing_verdicts_blocked": []}
+    for i, _ in enumerate(workflow.get("content", [])):
+        path = root / f"workflow_{index}/test_case_{i}/result.json"
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except FileNotFoundError:
+            events["missing_verdicts_blocked"].append(i)
+        except (OSError, ValueError):
+            events.setdefault("unreadable_verdicts", []).append(i)
+        else:
+            if not isinstance(data, dict) or data.get("result") not in ("Pass", "Fail", "Blocked"):
+                events.setdefault("nonstandard_verdicts", []).append(i)
+    return events
 
 
 def mean(values):

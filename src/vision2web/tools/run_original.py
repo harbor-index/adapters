@@ -403,23 +403,14 @@ def observe_visual(evaluator, observations):
 
 
 def validate_scores(workspace, workflows, observations):
+    verdict_events = runpy.run_path(str(PACKAGE / "metrics.py"))["verdict_events"]
     root = workspace / "test_results"
     events = []
     for index, workflow in enumerate(workflows):
         if index not in observations:
             raise TrialFailure("Workflow scoring was not invoked", "workflow_runner")
         seen, returned = observations[index]
-        missing, blocked = [], []
-        for i in range(len(workflow.get("content", []))):
-            case = root / f"workflow_{index}/test_case_{i}/result.json"
-            try:
-                case.stat()
-            except FileNotFoundError:
-                blocked.append(i)
-                continue
-            data = checked_json(case, "functional_evidence")
-            if not isinstance(data, dict) or data.get("result") not in ("Pass", "Fail", "Blocked"):
-                raise TrialFailure("Invalid GUI judge result", "functional_evidence")
+        missing = []
         names = workflow.get("prototype", {})
         for name in names:
             image = root / "prototypes" / f"{name}_actual.png"
@@ -447,7 +438,7 @@ def validate_scores(workspace, workflows, observations):
                 "captured": sorted(seen),
                 "scored": sorted(returned),
                 "missing_captures": sorted(missing),
-                "missing_verdicts_blocked": blocked,
+                **verdict_events(root, index, workflow),
             }
         )
     return events

@@ -268,5 +268,25 @@
       "model_calls": 0,
       "score": null
     }
+  },
+  "verdict_revision": {
+    "prior_deployment_verifier_sha256": "3c9472750f49a45e378e108075d07edd54f2e7e9f1feea1740c442e9d342b1f5",
+    "verifier_sha256": "0a4a0c139a8aa9ba4c2bee079754f5980d663563cdd22a0c5da113a4506ab8dd",
+    "prior_metrics_sha256": "be4b61c66a592f756cc193e7ad759e7c724e53f58d6cf0b8afd918d2f4285af2",
+    "metrics_sha256": "46681f69cdd272da7635c135f9b21694b4e30428b2ff9ad63c221e57ed4a746a",
+    "changed_verifier_functions": [
+      "evaluate",
+      "validate_functional_evidence"
+    ],
+    "unchanged_definitions_sha256": "4c4c92e4f4da487773e928a9d1b5b0fa04f1948dc47ce9ea54374d20be65124d",
+    "harbor": "0.28.0",
+    "generated_and_parsed": 193,
+    "files_checked": 41007,
+    "changed_bytes_per_task": [
+      "tests/metrics.py",
+      "tests/verify.py"
+    ],
+    "model_calls": 0,
+    "score": null
   }
 }

@@ -1,6 +1,6 @@
 # Vision2Web validation
 
-[All 193 reference sites](all-193.json) started in the separate Harbor verifier on ARM64. It captured 397 initial screenshots (300 L1, 69 L2 and 28 L3) without calling a model or assigning a reward.
+After [replacing incompatible submissions](paired-runs.md#obtaining-reference-implementations), all [193 selected reference sites](all-193.json) started in the separate Harbor verifier on ARM64. It captured 397 initial screenshots (300 L1, 69 L2 and 28 L3) without calling a model or assigning a reward.
 
 This page covers generation and capture. See [reference selection](paired-runs.md#obtaining-reference-implementations) for substitutions, [paired replays](paired-runs.md#reference-checks) for judge variability and [the ten-site comparison](haiku-parity.md) for coding results.
 

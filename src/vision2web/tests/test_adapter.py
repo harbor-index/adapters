@@ -238,10 +238,8 @@ def test_workflow_captures_cover_the_pinned_design_inventory(real_sources):
     assert unscored == [("frontend/1daycloud", 6, "company.jpg")]
 
 
-def test_pinned_analyzer_keeps_unreached_items_in_every_denominator(
-    tmp_path, real_sources, verifier, monkeypatch
-):
-    """Synthetic judge files exercise scoring, without building or grading a site."""
+@pytest.fixture
+def pinned_verifier(tmp_path, real_sources, verifier, monkeypatch):
     upstream, dataset = real_sources
     source = "vision2web/analyze/analyzer.py"
     assert source in check_upstream(upstream)
@@ -252,7 +250,48 @@ def test_pinned_analyzer_keeps_unreached_items_in_every_denominator(
     monkeypatch.setattr(sys, "path", sys.path.copy())
     monkeypatch.setattr(verifier, "ROOT", tmp_path)
     (tmp_path / "data").symlink_to(dataset.resolve(), target_is_directory=True)
+    return verifier
 
+
+@pytest.mark.parametrize(
+    "case,verdict,diagnostic,passed",
+    [
+        (1, '{"result":"Fail"}', None, 23),
+        (1, '{"result":"Pass","reasoning":"open "menu""}', "unreadable_verdicts", 23),
+        (1, '{"result":"Passed"}', "nonstandard_verdicts", 24),
+        (0, "?", "unreadable_verdicts", 24),
+    ],
+)
+def test_scenario_verdict_only_affects_its_scored_case(
+    tmp_path, pinned_verifier, monkeypatch, case, verdict, diagnostic, passed
+):
+    task = next(row for row in catalog() if row["id"] == "website/scenario")
+    workflows = json.loads((tmp_path / "data/website/scenario/workflow.json").read_bytes())
+    monkeypatch.setattr(pinned_verifier, "RESULTS", tmp_path)
+    root = tmp_path / "test_results"
+    for i, workflow in enumerate(workflows):
+        for j, _ in enumerate(workflow["content"]):
+            path = root / f"workflow_{i}/test_case_{j}/result.json"
+            path.parent.mkdir(parents=True)
+            path.write_text(verdict if (i, j) == (1, case) else '{"result":"Pass"}')
+    (root / "prototypes").mkdir()
+    for filename in task["prototypes"]:
+        (root / "prototypes" / f"{Path(filename).stem}_scores.json").write_text('[{"score":0.5}]')
+
+    events = pinned_verifier.verdict_events(root, 1, workflows[1])
+    assert {k: v for k, v in events.items() if v} == ({diagnostic: [case]} if diagnostic else {})
+    record = pinned_verifier.read_original_scores(task, True)
+    assert len(record["function"]) == 24
+    assert sum(record["function"].values()) == passed
+    assert task_reward(record) == pytest.approx((0.5 + passed / 24) / 2)
+
+
+def test_pinned_analyzer_keeps_unreached_items_in_every_denominator(
+    tmp_path, real_sources, pinned_verifier, monkeypatch
+):
+    """Synthetic judge files exercise scoring, without building or grading a site."""
+    _, dataset = real_sources
+    verifier = pinned_verifier
     for task in catalog():
         results = tmp_path / task["id"]
         monkeypatch.setattr(verifier, "RESULTS", results)

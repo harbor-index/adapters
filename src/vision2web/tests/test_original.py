@@ -214,6 +214,23 @@ def test_visual_and_functional_evidence(tmp_path):
         runner.validate_scores(tmp_path, workflow, {})
 
 
+def test_verdict_diagnostics_do_not_rewrite_or_reject_cases(tmp_path):
+    workflow = {"content": [{}, {"validations": ["first"]}, {"validations": ["second"]}]}
+    root = tmp_path / "test_results/workflow_0"
+    payloads = ["?", '{"result":"Passed"}', '{"result":"Unclear"}']
+    for i, payload in enumerate(payloads):
+        path = root / f"test_case_{i}/result.json"
+        path.parent.mkdir(parents=True)
+        path.write_text(payload)
+
+    (event,) = runner.validate_scores(tmp_path, [workflow], {0: (set(), {})})
+    assert event["unreadable_verdicts"] == [0]
+    assert event["nonstandard_verdicts"] == [1, 2]
+    assert event["missing_verdicts_blocked"] == []
+    for i, payload in enumerate(payloads):
+        assert (root / f"test_case_{i}/result.json").read_text() == payload
+
+
 def test_trace_scrubbing_before_both_native_writers():
     engine = Mock()
     original_save_logs, original_save_result = engine._save_logs, engine._save_result

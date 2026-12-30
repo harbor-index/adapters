@@ -164,7 +164,15 @@ def test_reference_selection_matches_the_audit():
     assert scoring["prior_workflow_verifier_sha256"] == workflow["current_verifier_sha256"]
     runtime = audit["deployment_revision"]
     assert runtime["prior_scoring_verifier_sha256"] == scoring["verifier_sha256"]
-    assert hashlib.sha256(verifier).hexdigest() == runtime["verifier_sha256"]
+    verdict = audit["verdict_revision"]
+    assert verdict["prior_deployment_verifier_sha256"] == runtime["verifier_sha256"]
+    assert hashlib.sha256(verifier).hexdigest() == verdict["verifier_sha256"]
+    metrics = (fetcher.DATA.parent / "metrics.py").read_bytes()
+    assert hashlib.sha256(metrics).hexdigest() == verdict["metrics_sha256"]
+    assert verdict["generated_and_parsed"] == len(tasks)
+    assert verdict["files_checked"] == runtime["files_checked"]
+    assert verdict["changed_bytes_per_task"] == ["tests/metrics.py", "tests/verify.py"]
+    assert verdict["model_calls"] == 0 and verdict["score"] is None
     assert runtime["generated_and_parsed"] == len(tasks)
     assert runtime["files_checked"] == scoring["files_checked"]
     assert runtime["model_calls"] == 0 and runtime["score"] is None
@@ -183,13 +191,14 @@ def test_reference_selection_matches_the_audit():
         "validate_visual_evidence",
     }
     assert set(scoring["changed_functions_since_workflow_audit"]) == allowed
+    assert verdict["changed_verifier_functions"] == ["evaluate", "validate_functional_evidence"]
     other = "\n".join(
         ast.dump(node)
         for node in ast.parse(verifier).body
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
-        and node.name != "deploy"
+        and node.name not in verdict["changed_verifier_functions"]
     )
-    assert hashlib.sha256(other.encode()).hexdigest() == runtime["unchanged_definitions_sha256"]
+    assert hashlib.sha256(other.encode()).hexdigest() == verdict["unchanged_definitions_sha256"]
     assert workflow["generated_tasks"] == len(tasks)
     assert workflow["model_calls"] == 0 and workflow["score"] is None
     assert (

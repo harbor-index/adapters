@@ -18,6 +18,8 @@ The 919 requested screenshots correspond to 918 supplied designs. Workflow 6 in 
 
 The [initial audit](all-193.json) records the verifier at `774d93b`. After revising deployment and scoring, we regenerated all 193 projects. Only the copies of `tests/verify.py` changed among 41,007 files. We repeated the full capture-only pass with the verifier used for the comparison. All 193 sites started again. Each pass produced 397 initial PNGs and no model grades.
 
+After the ten-site comparison, we changed how both runners handle individual GUI verdicts. We regenerated and parsed all 193 tasks with references before and after the change. Only `tests/metrics.py` and `tests/verify.py` differed per task. An offline replay of the 60 recorded runs with the pinned analyzer reproduced every score. The 56 graded runs had one missing verdict, already counted as blocked, and no malformed or nonstandard verdicts. The other four sites failed to start. No models were called for this check.
+
 ### Sample
 
 The ten-project selection predates the Haiku comparison. Five projects ran first. We retained their three paired rounds, then added the remaining five under the same settings. All ten projects contribute to each pooled round. The sample, revised models and phased schedule are subject to maintainer review.
@@ -232,7 +234,9 @@ After the same normalization as above, the first live coding requests had the sa
 
 ### Site and judge failures
 
-Both runners retain deployment failures at zero. A failed screenshot after the browser opens and resizes leaves the design at zero. A missing verdict after a successful GUI run counts as Blocked. A finite component score within [0, 1] counts as returned, including values such as 0.2. Browser launch failures, judge interruptions and invalid model outputs require [separate investigation](#infrastructure-exclusions). We retain the original evidence and use the same submission for a grading retry.
+Both runners retain deployment failures at zero. A failed screenshot after the browser opens and resizes leaves the design at zero. A finite component score within [0, 1] counts as returned, including values such as 0.2. Browser launch failures, judge interruptions and invalid visual scores require [separate investigation](#infrastructure-exclusions). We retain the original evidence and use the same submission for a grading retry.
+
+After a successful GUI run, both runners record missing, unreadable and nonstandard verdicts by case index in `workflow_events`. The [collector](https://github.com/zai-org/Vision2Web/blob/d80a4a3d0ea7326541ad87314294269a633789e4/vision2web/evaluation/functional_tester.py#L281-L307) treats missing or malformed JSON as `Blocked`. The [analyzer](https://github.com/zai-org/Vision2Web/blob/d80a4a3d0ea7326541ad87314294269a633789e4/vision2web/analyze/analyzer.py#L184-L211) scores only cases with validations. They default to zero and pass when the result contains the case-sensitive string `Pass`, including `Passed`. A malformed setup verdict has no effect on the score.
 
 The round-one native Forum Vectorworks agent ended normally after 81 turns but omitted `start.sh`. The original runner recorded `missing_start_script`, with no judge calls. The upstream analyzer returns zero when the evaluator skips such a project. Both the raw and redacted replays leave its evaluation file absent and count all six designs and seven functional cases in the denominators.
 
