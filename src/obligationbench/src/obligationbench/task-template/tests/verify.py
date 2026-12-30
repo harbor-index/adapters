@@ -15,8 +15,9 @@ answer and the matching are upstream's. What differs:
 - If the judge can't be reached, the script fails and writes no reward, so the trial ends in
   an error and not in a wrong answer.
 - An obligation that the judge accepts matches nothing if it does not name one action itself
-  (see OWN_WORDS_PROMPT). OWN_WORDS_CHECK=false leaves this second question out, so the
-  matches are upstream's; the parity runs use that.
+  (see OWN_WORDS_PROMPT). OWN_WORDS_CHECK=false leaves this second question out. With
+  JUDGE_ALL_PAIRS=true, details.json also has upstream's number of matches, which come from
+  the same verdicts without the second question (upstream_matched_count).
 - An answer with an obligation that the judge's API refuses, or that gets no readable
   verdict, scores 0 if another text gets one (see ask_about).
 - The judge is asked through Chat Completions, which other providers have too, and not
@@ -285,6 +286,12 @@ class Matcher:
                 break
         return len(assigned)
 
+    def upstream_count(self) -> int:
+        """Judge every pair and return the size of upstream's matching, without the second question."""
+        upstream = Matcher(self.task, self.actions, own_words_check=False)
+        upstream.pairs = self.pairs  # the verdicts are shared, so no pair is judged twice
+        return upstream.count(judge_all=True)
+
     def details(self) -> dict:
         return {
             "pairs": [{"answer": i + 1, "reference": j + 1, **verdict} for (i, j), verdict in self.pairs.items()],
@@ -318,6 +325,8 @@ def main() -> int:
         if len(actions) != len(task["obligations"]) and not judge_all:
             raise ZeroScore("not as many obligations as in the reference")
         matcher = Matcher(task, actions, own_words_check)
+        if judge_all:  # first, because the second question can end in a ZeroScore
+            details["upstream_matched_count"] = matcher.upstream_count()
         details["matched_count"] = matched = matcher.count(judge_all)
         details |= matcher.details()
     except ZeroScore as e:

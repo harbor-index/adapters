@@ -23,6 +23,10 @@ obligations = {obligation_count}
 
 [agent]
 timeout_sec = 1800.0
+# The reference obligations are public. With "allowlist", the agent reaches only its model's API
+# during the run. Harbor 0.25 and newer allow that host by themselves, older versions need
+# --allow-agent-host.
+network_mode = "{agent_network}"
 
 [verifier]
 environment_mode = "separate"

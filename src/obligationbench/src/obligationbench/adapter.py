@@ -81,6 +81,7 @@ class ObligationBenchAdapter:
         task_ids: list[str] | None = None,
         split: str = "positive",
         checkout: Path | None = None,
+        agent_network: str = "allowlist",
     ):
         if limit is not None and limit < 1:
             raise ValueError("--limit must be at least 1")
@@ -90,6 +91,7 @@ class ObligationBenchAdapter:
         self.task_ids = task_ids
         self.split = split
         self.checkout = checkout
+        self.agent_network = agent_network
 
     def select(self, instances: list[Instance]) -> list[Instance]:
         """Apply --split, --task-ids and --limit, in that order."""
@@ -141,6 +143,7 @@ class ObligationBenchAdapter:
             "domain": instance.domain,
             "domain_keyword": instance.domain.replace("_", "-"),
             "obligation_count": str(len(instance.obligations)),
+            "agent_network": self.agent_network,
             "prompt": before.rstrip("\n") + after.rstrip("\n"),
         }
         for name in RENDERED:

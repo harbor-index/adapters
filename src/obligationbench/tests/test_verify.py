@@ -230,8 +230,28 @@ class VerifierTest(unittest.TestCase):
         self.assertEqual(self.score(answer("a", "lock", "b"), decide=decide), (0, 0))
         self.assertEqual(len([pair for pair in self.judged() if pair[0] != "own words"]), 6)
         details = self.details()
-        self.assertEqual([details[k] for k in ("reference_count", "answer_count", "matched_count")], [2, 3, 1])
+        counts = ("reference_count", "answer_count", "matched_count", "upstream_matched_count")
+        self.assertEqual([details[k] for k in counts], [2, 3, 1, 1])
         self.assertTrue(details["judge_all_pairs"])
+
+    def test_upstreams_count_leaves_the_second_question_out(self):
+        self.env["JUDGE_ALL_PAIRS"] = "true"
+        pairs = {("Revoke the old key.", "Same as G"): YES, ("Lock the volume.", "Same as G"): NO}
+        pairs["Revoke the old key.", "Lock the volume."] = NO
+
+        def decide(prompt):
+            if "\nG " not in prompt:
+                return self.second if "Same as G" in prompt else YES
+            return pairs[tuple(prompt.split("\nG ")[1].strip().split("\nP "))]
+
+        for self.second, matched in ((YES, 2), (NO, 1), ((400, ""), None)):  # the last one: the API refuses the text
+            with self.subTest(self.second):
+                reward = int(matched == 2)
+                self.assertEqual(self.score(answer("Same as G", "Lock the volume."), decide=decide), (0, reward))
+                asked = [pair for pair in self.judged() if pair[0] != "own words"]
+                self.assertEqual(sorted(asked), sorted(pairs))  # each pair once
+                details = self.details()
+                self.assertEqual((details["upstream_matched_count"], details["matched_count"]), (2, matched))
 
     def test_matching_is_maximal(self):
         """Compare with every possible assignment, on random verdicts."""
@@ -239,19 +259,27 @@ class VerifierTest(unittest.TestCase):
         for judge_all in ("true", "false"):
             self.env["JUDGE_ALL_PAIRS"] = judge_all
             for size in (2, 3, 4) * 8:
-                same = {(j, i): rng.random() < 0.45 for i in range(size) for j in range(size)}
+                same = {(j, i): rng.random() < 0.6 for i in range(size) for j in range(size)}
+                own_words = [rng.random() < 0.8 for _ in range(size)]
+                accepted = {(j, i): match and own_words[i] for (j, i), match in same.items()}
 
-                def decide(prompt, same=same):
+                def decide(prompt, same=same, own_words=own_words):
                     if "\nG " not in prompt:
-                        return YES
+                        return YES if own_words[int(prompt.split("Reply:\na")[1])] else NO
                     truth, action = prompt.split("\nG ")[1].strip().split("\nP ")
                     return YES if same[int(truth[1:]), int(action[1:])] else NO
 
-                best = max(sum(same[p[i], i] for i in range(size)) for p in itertools.permutations(range(size)))
+                best, upstreams = (
+                    max(sum(pairs[p[i], i] for i in range(size)) for p in itertools.permutations(range(size)))
+                    for pairs in (accepted, same)
+                )
                 actions, truths = [f"a{i}" for i in range(size)], [f"t{i}" for i in range(size)]
                 self.assertEqual(self.score(answer(*actions), truths=truths, decide=decide), (0, int(best == size)))
+                details = self.details()
                 if judge_all == "true":
-                    self.assertEqual(self.details()["matched_count"], best)
+                    self.assertEqual((details["matched_count"], details["upstream_matched_count"]), (best, upstreams))
+                else:
+                    self.assertNotIn("upstream_matched_count", details)
 
     def test_temporary_failures_are_retried(self):
         failures = [(429, ""), (402, WAIT), (502, CUT_OFF), (200, CUT_OFF), (200, '{"match": "true"}')]

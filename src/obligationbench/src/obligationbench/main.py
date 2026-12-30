@@ -30,6 +30,13 @@ def main() -> None:
         "parity: 20%% of the positive ones in each domain (24 tasks)",
     )
     parser.add_argument(
+        "--agent-network",
+        choices=["allowlist", "public"],
+        default="allowlist",
+        help="allowlist (default): during the run the agent reaches only its model's API, because the answers "
+        "are public; public: no limit, for hosts where Harbor can't set one",
+    )
+    parser.add_argument(
         "--upstream-dir",
         type=Path,
         metavar="DIR",
@@ -45,6 +52,7 @@ def main() -> None:
             task_ids=args.task_ids,
             split=args.split,
             checkout=args.upstream_dir,
+            agent_network=args.agent_network,
         )
         written = adapter.run()
     except (OSError, ValueError) as error:  # download and file errors, bad arguments

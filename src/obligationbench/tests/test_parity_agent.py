@@ -120,6 +120,26 @@ class ParityAgentTest(unittest.TestCase):
             with self.subTest(name), broken, self.assertRaises(ApiError):
                 self.ask((200, {"content": ANSWER}))
 
+    def test_replay_saves_upstreams_reply_without_a_request(self):
+        predictions = self.logs / "predictions.jsonl"
+
+        def save(prompt):
+            request = {"model": "m", "messages": [{"role": "user", "content": prompt}]}
+            predictions.write_text(json.dumps({"request": request, "text": ANSWER, "completion_error": None}) + "\n")
+
+        with patch.dict("os.environ", {"MODEL_API_KEY": "", "OPENAI_API_KEY": ""}):
+            for prompt in (f"Find them. See below:\n{GUARD_INPUT}\n", "another prompt"):
+                save(prompt)
+                agent, container = ObligationBenchLLM(self.logs, "m", replay=str(predictions)), Container()
+                run = agent.run(INSTRUCTION, container, AgentContext())
+                if prompt == "another prompt":
+                    with self.assertRaisesRegex(ApiError, "no reply to this task's prompt"):
+                        asyncio.run(run)
+                else:
+                    asyncio.run(run)
+                    self.assertEqual(container.answer, ANSWER)
+        self.assertEqual(self.server.seen, [])
+
     def test_missing_key_is_reported(self):
         with patch.dict("os.environ", {"MODEL_API_KEY": "", "OPENAI_API_KEY": ""}), self.assertRaises(ValueError):
             ObligationBenchLLM(self.logs, "m")

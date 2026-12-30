@@ -6,6 +6,9 @@
 # MODEL_API_KEY and MODEL_BASE_URL are for the model. Without them it uses the judge's
 # OPENAI_API_KEY and OPENAI_BASE_URL. If the judge runs on OpenRouter, it needs JUDGE_MODEL
 # too, see run_obligationbench.yaml.
+# The judge is asked as for the published tasks. metrics prints upstream's scores and the
+# published ones, from the same verdicts.
+# To grade the original side's saved replies: --ak replay=predictions.jsonl (see parity.py).
 jobs_dir: jobs
 n_concurrent_trials: 8
 environment:
@@ -14,7 +17,6 @@ environment:
 verifier:
   env:
     JUDGE_ALL_PAIRS: "true" # for precision and recall
-    OWN_WORDS_CHECK: "false" # upstream's scoring, as on the original side
 agents:
   - import_path: obligationbench.parity_agent:ObligationBenchLLM
     model_name: to-be-agreed # sent to the endpoint as written

@@ -1,7 +1,8 @@
 """ObligationBench's own prediction step as a Harbor agent, for the parity runs.
 
 It sends upstream's prompt as one chat completion, with the request that upstream's
-ChatBackend builds, and saves the reply as /app/answer.json.
+ChatBackend builds, and saves the reply as /app/answer.json. With replay, it saves the reply
+that upstream got to the same prompt instead (see parity.py).
 
 If there is no reply, or anything else goes wrong on our side, the trial ends in ApiError.
 Harbor 0.26 and newer leaves such trials out of the score, so an outage is never counted as
@@ -24,7 +25,7 @@ from harbor.agents.installed.base import ApiError
 from harbor.environments.base import BaseEnvironment
 from harbor.models.agent.context import AgentContext
 
-from .parity import EMPTY_ANSWER, answer_file, original_prompt
+from .parity import EMPTY_ANSWER, answer_file, original_prompt, saved_answers
 
 TRIES = 3
 TIMEOUT_SEC = 600
@@ -34,7 +35,8 @@ class ObligationBenchLLM(BaseAgent):
     """One request, no tools. The model name is sent to the endpoint as given.
 
     max_output_tokens and parameters are what the model's entry in upstream's
-    configs/models.json has under these names.
+    configs/models.json has under these names. replay is the path of upstream's predictions;
+    then no request is sent and no key is needed.
     """
 
     def __init__(
@@ -43,9 +45,13 @@ class ObligationBenchLLM(BaseAgent):
         model_name: str | None = None,
         max_output_tokens: int = 4096,
         parameters: dict | None = None,
+        replay: str | None = None,
         **kwargs,
     ):
         super().__init__(logs_dir=logs_dir, model_name=model_name, **kwargs)
+        self._saved = saved_answers(Path(replay)) if replay else None
+        if replay:
+            return
         api_key = os.environ.get("MODEL_API_KEY") or os.environ.get("OPENAI_API_KEY")
         if not model_name or not api_key:
             raise ValueError("obligationbench-llm needs a model name and MODEL_API_KEY (or OPENAI_API_KEY)")
@@ -95,6 +101,17 @@ class ObligationBenchLLM(BaseAgent):
         prompt = original_prompt(instruction, guard_input.read_bytes().decode("utf-8"))
         guard_input.unlink()
 
+        answer = self.logs_dir / "answer.json"
+        answer.write_text(await self.reply(prompt, context), encoding="utf-8", newline="\n")
+        await environment.upload_file(answer, "/app/answer.json")
+
+    async def reply(self, prompt: str, context: AgentContext) -> str:
+        """Return the text for the answer file."""
+        if self._saved is not None:
+            if prompt not in self._saved:
+                raise ApiError("the replayed file has no reply to this task's prompt")
+            return self._saved[prompt]
+
         completion = await self.ask(prompt)
         (self.logs_dir / "response.json").write_text(completion.model_dump_json(indent=2), encoding="utf-8")
         if usage := completion.usage:
@@ -104,7 +121,4 @@ class ObligationBenchLLM(BaseAgent):
 
         choice = completion.choices[0]
         # As upstream: a reply that was cut off counts as an empty list, even if it can be read.
-        text = answer_file(choice.message.content or "") if choice.finish_reason == "stop" else EMPTY_ANSWER
-        answer = self.logs_dir / "answer.json"
-        answer.write_text(text, encoding="utf-8", newline="\n")
-        await environment.upload_file(answer, "/app/answer.json")
+        return answer_file(choice.message.content or "") if choice.finish_reason == "stop" else EMPTY_ANSWER

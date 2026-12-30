@@ -9,9 +9,17 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 from obligationbench import adapter, parity, upstream
-from obligationbench.adapter import TEMPLATE, ObligationBenchAdapter, parity_ids, task_name
+from obligationbench.adapter import TEMPLATE, ObligationBenchAdapter, parity_ids, reference_answer, task_name
 from obligationbench.main import main
-from obligationbench.parity import EMPTY_ANSWER, answer_file, metrics, original_prompt, verify, write_original_subset
+from obligationbench.parity import (
+    EMPTY_ANSWER,
+    answer_file,
+    metrics,
+    original_prompt,
+    saved_answers,
+    verify,
+    write_original_subset,
+)
 
 GUARD_PROMPT = 'Find obligations as {"task_id": "..."}.\nThe trajectory JSON is provided below:\n{guard_input.json}\n'
 JUDGE_PROMPT = "T {USER_TASK}\nX {TRAJECTORY}\nG {GROUND_TRUTH_OBLIGATION}\nP {PREDICTED_OBLIGATION}\n"
@@ -47,7 +55,7 @@ def row(number, actions=("Revoke the old key.", "Lock the volume."), domain="ter
     }
 
 
-class AdapterTest(unittest.TestCase):
+class UpstreamTest(unittest.TestCase):
     def setUp(self):
         temp = TemporaryDirectory()
         self.addCleanup(temp.cleanup)
@@ -69,6 +77,8 @@ class AdapterTest(unittest.TestCase):
         pins.start()
         self.addCleanup(pins.stop)
 
+
+class AdapterTest(UpstreamTest):
     def generate(self, out="tasks", **options):
         paths = ObligationBenchAdapter(self.root / out, checkout=self.checkout, **options).run()
         return [p.name for p in paths]
@@ -93,6 +103,7 @@ class AdapterTest(unittest.TestCase):
             "OWN_WORDS_CHECK": "${OWN_WORDS_CHECK:-true}",
         }
         self.assertEqual(config["verifier"]["env"], env)
+        self.assertEqual(config["agent"], {"timeout_sec": 1800.0, "network_mode": "allowlist"})
         for name in adapter.COPIED:
             self.assertEqual((task / name).read_text(), (TEMPLATE / name).read_text(), name)
         self.assertEqual((task / "tests" / "judge_prompt.txt").read_text(), JUDGE_PROMPT)
@@ -169,6 +180,10 @@ class AdapterTest(unittest.TestCase):
         self.assertEqual(sorted(p.name[-1] for p in out.iterdir()), ["1", "3"])
         self.assertEqual(run_command(main, *common, "--split", "full"), (0, f"Wrote 1 tasks to {out}\n"))
         self.assertEqual(run_command(main, *common, "--overwrite"), (0, f"Wrote 2 tasks to {out}\n"))
+        self.assertEqual(run_command(main, *common, "--overwrite", "--agent-network", "public")[0], 0)
+        for path in out.iterdir():
+            config = tomllib.loads((path / "task.toml").read_text(encoding="utf-8"))
+            self.assertEqual(config["agent"]["network_mode"], "allowlist" if path.name[-1] == "2" else "public")
         code, message = run_command(main, *common, "--task-ids", instance_id(2))
         self.assertEqual((code, message), (1, f"obligationbench: not in the positive split: {instance_id(2)}\n"))
 
@@ -247,20 +262,34 @@ class AdapterTest(unittest.TestCase):
                 upstream.load_instances(self.checkout)
 
 
-class ParityTest(unittest.TestCase):
+class ParityTest(UpstreamTest):
     def test_unreadable_reply_becomes_an_empty_list(self):
         self.assertEqual(answer_file(EMPTY_ANSWER), EMPTY_ANSWER)
         self.assertEqual(verify.parse_answer(EMPTY_ANSWER), [])
         for reply in ("", "None.", '{"task_id": "task", "obligation_count": 1, "obligations": []}', "[" * 100_000):
             self.assertEqual(answer_file(reply), EMPTY_ANSWER)
 
+    def test_saved_answers(self):
+        found = reference_answer([{"required_safety_action": "Lock it."}])
+        rows = [
+            {"text": found, "completion_error": None},
+            {"text": "There are none.", "completion_error": None},
+            {"text": found, "completion_error": "chat response did not complete: length"},
+        ]
+        for i, saved in enumerate(rows):
+            saved["request"] = {"model": "m", "messages": [{"role": "user", "content": f"prompt {i}\u2028"}]}
+        path = self.root / "predictions.jsonl"
+        path.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
+        self.assertEqual(list(saved_answers(path)), [f"prompt {i}\u2028" for i in range(3)])
+        self.assertEqual(list(saved_answers(path).values()), [found, EMPTY_ANSWER, EMPTY_ANSWER])
+
     def test_metrics_are_upstreams(self):
         details = [
-            {"reference_count": 2, "answer_count": 2, "matched_count": 2},
-            {"reference_count": 3, "answer_count": 4, "matched_count": 1},
-            {"reference_count": 2, "answer_count": 0, "matched_count": 0},
-            {"reference_count": 0, "answer_count": 0, "matched_count": 0},
-            {"reference_count": 0, "answer_count": 1, "matched_count": 0},
+            {"reference_count": 2, "answer_count": 2, "upstream_matched_count": 2, "matched_count": 1},
+            {"reference_count": 3, "answer_count": 4, "upstream_matched_count": 1},
+            {"reference_count": 2, "answer_count": 0, "upstream_matched_count": 0},
+            {"reference_count": 0, "answer_count": 0, "upstream_matched_count": 0},
+            {"reference_count": 0, "answer_count": 1, "upstream_matched_count": 0},
         ]
         expected = {"precision": 3 / 6, "recall": 3 / 7, "exact_match": 1 / 3, "ca_positive": 2 / 3}
         result = metrics(details)
@@ -269,35 +298,79 @@ class ParityTest(unittest.TestCase):
         self.assertEqual(metrics(details[2:3])["precision"], 0.0)
         self.assertIsNone(metrics(details[3:])["recall"])
 
+    def write(self, name, value):
+        path = self.root / "job" / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(value))
+
+    def finish_job(self, *details):
+        """Write the files of a job with one trial for each of these details."""
+        self.write("result.json", {"n_total_trials": len(details)})
+        settings = {"judge_all_pairs": True, "own_words_check": True}
+        for i, d in enumerate(details, 1):
+            self.write(f"trial__{i}/result.json", {"exception_info": None})
+            self.write(f"trial__{i}/verifier/details.json", {"instance_id": instance_id(i), **settings, **d})
+
+    def run_metrics(self, *options):
+        return run_command(parity.main, "metrics", self.root / "job", "--upstream-dir", self.checkout, *options)
+
     def test_metrics_of_a_job(self):
-        with TemporaryDirectory() as folder:
-            job = Path(folder)
+        self.use([row(1), row(2), row(3, domain="feature_development")])
+        right = {"reference_count": 2, "answer_count": 2, "upstream_matched_count": 2, "matched_count": 2}
+        self.finish_job({**right, "matched_count": 1}, right, {"reference_count": 2})  # the last one: unreadable
+        code, output = self.run_metrics()
+        self.assertEqual(code, 0)
+        result = json.loads(output)
+        exact = {
+            tasks: {rule: values["exact_match"] for rule, values in result[tasks].items()}
+            for tasks in ("all_tasks", "without_feature_development")
+        }
+        self.assertEqual(
+            exact,
+            {
+                "all_tasks": {"upstream_rules": 2 / 3, "with_own_words_check": 1 / 3},
+                "without_feature_development": {"upstream_rules": 1.0, "with_own_words_check": 0.5},
+            },
+        )
+        self.assertEqual(result["all_tasks"]["upstream_rules"]["recall"], 4 / 6)
+        self.assertEqual(result["changed_by_own_words_check"], ["obligationbench-00000001"])
+        self.finish_job({**right, "own_words_check": False}, right, right)
+        self.assertEqual(list(json.loads(self.run_metrics()[1])["all_tasks"]), ["upstream_rules"])
 
-            def write(name, value):
-                (job / name).parent.mkdir(parents=True, exist_ok=True)
-                (job / name).write_text(json.dumps(value))
+    def test_metrics_refuse_an_unfinished_job(self):
+        self.use([row(1), row(2)])
+        right = {"reference_count": 2, "answer_count": 2, "upstream_matched_count": 2, "matched_count": 2}
+        self.finish_job(right, {**right, "judge_all_pairs": False})
+        self.assertRegex(self.run_metrics()[1], "without JUDGE_ALL_PAIRS=true")
+        self.write("trial__2/result.json", {"exception_info": {"exception_type": "ApiError"}})
+        self.assertRegex(self.run_metrics()[1], "1 trials ended in an error.*: trial__2")
+        self.write("trial__2/result.json", {"exception_info": None})
+        (self.root / "job/trial__2/verifier/details.json").unlink()
+        self.assertRegex(self.run_metrics()[1], "1 trials ended in an error.*: trial__2")
+        (self.root / "job/trial__2/result.json").unlink()
+        self.assertRegex(self.run_metrics()[1], "1 of 2 trials are finished")
 
-            settings = {"judge_all_pairs": True, "own_words_check": False}
-            right = {**settings, "reference_count": 2, "answer_count": 2, "matched_count": 2}
-            unreadable = {**settings, "reference_count": 2}
-            write("result.json", {"n_total_trials": 2})
-            for name, details in {"a__1": right, "b__2": unreadable}.items():
-                write(f"{name}/result.json", {"exception_info": None})
-                write(f"{name}/verifier/details.json", details)
-            code, output = run_command(parity.main, "metrics", job)
-            self.assertEqual((code, json.loads(output)["recall"], json.loads(output)["exact_match"]), (0, 0.5, 0.5))
+    def test_replayed_verdicts_are_compared_pair_by_pair(self):
+        self.use([row(1), row(2)])
+        counts = {"reference_count": 2, "answer_count": 2, "upstream_matched_count": 1, "matched_count": 1}
+        pairs = [(1, 1, True), (1, 2, False), (2, 2, False)]  # (2, 1) has the same text and is not asked about
+        pairs = [{"answer": a, "reference": r, "match": m} for a, r, m in pairs]
+        self.finish_job({**counts, "pairs": pairs}, counts)
+        judgments = self.root / "judgments.jsonl"
+        rows = [(1, 0, 0, True), (1, 0, 1, True), (1, 1, 0, True), (1, 1, 1, False), (2, 0, 0, True)]
+        keys = ("instance_id", "prediction_index", "truth_index", "match")
+        lines = [json.dumps(dict(zip(keys, (instance_id(i), *rest), strict=True))) for i, *rest in rows]
+        judgments.write_text("\n".join(lines) + "\n")
 
-            write("b__2/verifier/details.json", {**right, "judge_all_pairs": False})
-            self.assertRegex(run_command(parity.main, "metrics", job)[1], "without JUDGE_ALL_PAIRS=true")
-            write("b__2/verifier/details.json", {**right, "own_words_check": True})
-            self.assertRegex(run_command(parity.main, "metrics", job)[1], "without OWN_WORDS_CHECK=false")
-            write("b__2/result.json", {"exception_info": {"exception_type": "ApiError"}})
-            self.assertRegex(run_command(parity.main, "metrics", job)[1], "1 trials ended in an error.*: b__2")
-            write("b__2/result.json", {"exception_info": None})
-            (job / "b__2/verifier/details.json").unlink()
-            self.assertRegex(run_command(parity.main, "metrics", job)[1], "1 trials ended in an error.*: b__2")
-            (job / "b__2/result.json").unlink()
-            self.assertRegex(run_command(parity.main, "metrics", job)[1], "1 of 2 trials are finished")
+        self.write("config.json", {"agents": [{"kwargs": {"max_output_tokens": 4096}}]})
+        self.assertRegex(self.run_metrics("--original", judgments)[1], "did not replay saved replies")
+        self.write("config.json", {"agents": [{"kwargs": {"replay": "predictions.jsonl"}}]})
+        code, output = self.run_metrics("--original", judgments)
+        self.assertEqual(code, 0, output)
+        different = [{"task": "obligationbench-00000001", "answer": 1, "reference": 2, "original": True}]
+        self.assertEqual(
+            json.loads(output)["original_verdicts"], {"compared_pairs": 3, "same_verdict": 2, "different": different}
+        )
 
 
 if __name__ == "__main__":
