@@ -146,7 +146,7 @@ uv run loca-bench --output-dir ../../datasets/loca-bench
 |-------|-------|--------|------|--------------|-----------------------|---------------------|
 | claude-code@2.1.352 | [TODO] | Accuracy | [TODO] | 8 (10.7%) | [TODO] | [TODO] |
 
-Links: [original benchmark](https://github.com/hkust-nlp/LOCA-bench), [TODO: adapter PR], [TODO: dataset PR], [TODO: parity PR].
+Links: [original benchmark](https://github.com/hkust-nlp/LOCA-bench), [adapter PR](https://github.com/harbor-index/adapters/pull/174), [TODO: dataset PR], [TODO: parity PR].
 
 **Subset.** Parity ran on 8 of the 75 tasks to limit cost: seed 42 of `academic-warning`, `apply-phd-email`, `canvas-arrange-exam`, `filter-low-selling-products`, `nhl-b2b-analysis`, `payable-invoice-checker`, `set-conf-cr-ddl` and `update-material-inventory`. Together they use every simulated app and every workspace tool. They were chosen before any model was run.
 
