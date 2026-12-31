@@ -247,4 +247,3 @@ ClaudeCodeRunner = _runner_for(
     INNER_DISALLOWED_TOOLS=("WebFetch", "WebSearch"),
     INNER_SETTINGS_FROM="/app/.claude/settings.json",
 )
-CodexRunner = _runner_for(AgentName.CODEX)

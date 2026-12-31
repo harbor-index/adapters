@@ -62,8 +62,10 @@ Composite Reliability Score CRS = (TCR + SC·FD) / 2, with SC and FD also averag
   - the reply is the text of every assistant message of the turn, joined, as upstream reads it from the SDK stream;
   - Claude Code is started with `--system-prompt ''`, as upstream's claude-agent-sdk does when no system prompt is
     set (upstream sets none); auto-memory is left at Claude Code's default, as upstream left it;
+  - WebFetch and WebSearch are disallowed on every call (`--disallowedTools`), and upstream's `settings.json` (which
+    denies them too) is placed both in the workspace's `.claude/` and in Claude Code's config directory, as upstream
+    does;
   - if a turn fails, the round is answered with an empty reply and the conversation continues, as upstream does.
-  A `CodexRunner` (wrapping `codex`) uses the same protocol; it has not been tested.
 - **Oracle.** Answer keys for multiple-choice rounds and a reference script for every executable round
   (`src/clawarena/oracle/<scenario>/qN.sh`, written for this adapter; upstream ships no solutions for these
   scenarios). The oracle answers through the same message protocol as an agent.
