@@ -1,9 +1,10 @@
 """CLI entry point: `uv run agentif --output-dir <dir>` (run from src/agentif/)."""
 
 import argparse
+import sys
 from pathlib import Path
 
-from .adapter import DEFAULT_CACHE_DIR, AgentIFAdapter
+from .adapter import DEFAULT_CACHE_DIR, PARITY_SEED, PARITY_SIZE, SANITY_SIZE, AgentIFAdapter, SelectionError
 
 # Default output dir: <repo>/datasets/agentif
 DEFAULT_OUTPUT_DIR = Path(__file__).resolve().parents[4] / "datasets" / "agentif"
@@ -21,7 +22,7 @@ def main() -> None:
         "--limit",
         type=int,
         default=None,
-        help="Generate only the first N tasks",
+        help="Generate only the first N tasks (full split only; not with --task-ids)",
     )
     parser.add_argument(
         "--overwrite",
@@ -32,7 +33,7 @@ def main() -> None:
         "--task-ids",
         nargs="+",
         default=None,
-        help="Only generate these task IDs (e.g. agentif-000 agentif-549)",
+        help="Only generate these task IDs, e.g. agentif-000 agentif-549 (full split only; not with --limit)",
     )
     parser.add_argument(
         "--source",
@@ -49,34 +50,57 @@ def main() -> None:
     )
     parser.add_argument(
         "--split",
-        choices=["full", "parity"],
+        choices=["full", "parity", "sanity"],
         default="full",
-        help="full: all 707 tasks (default). parity: the fixed, stratified 20-task subset used "
-        "for the parity sanity stage (see README).",
+        help=f"full: all 707 tasks (default). parity: the fixed {PARITY_SIZE}-task sample (seed "
+        f"{PARITY_SEED}, see README). sanity: the first {SANITY_SIZE} of that sample, for the sanity "
+        "stage. A parity or sanity output directory must hold nothing but that sample.",
     )
     parser.add_argument(
-        "--export-eval-json",
+        "--check",
+        action="store_true",
+        help="Do not write anything; exit 1 unless --output-dir holds exactly the selected tasks, "
+        "byte-identical to a fresh generation.",
+    )
+    parser.add_argument(
+        "--export-upstream-dir",
         type=Path,
         default=None,
-        help="Instead of generating tasks, write the selected upstream records to this path as an "
-        "upstream eval.json (for running the original benchmark on the same tasks).",
+        help="Instead of generating tasks, write the selected upstream records to <dir>/eval.json "
+        "for upstream `run.sh --input-dir <dir>`. The directory must be new or hold only that eval.json.",
+    )
+    parser.add_argument(
+        "--id-map",
+        type=Path,
+        default=None,
+        help="With --export-upstream-dir: where to write the task-id mapping "
+        "(default: <dir>.ids.json next to the directory, never inside it).",
     )
     args = parser.parse_args()
 
-    adapter = AgentIFAdapter(
-        args.output_dir,
-        overwrite=args.overwrite,
-        limit=args.limit,
-        task_ids=args.task_ids,
-        source=args.source,
-        cache_dir=args.cache_dir,
-        split=args.split,
-    )
-    if args.export_eval_json:
-        n = adapter.export_upstream(args.export_eval_json)
-        print(f"Wrote {n} upstream record(s) to {args.export_eval_json}")
-        return
-    written = adapter.run()
+    try:
+        adapter = AgentIFAdapter(
+            args.output_dir,
+            overwrite=args.overwrite,
+            limit=args.limit,
+            task_ids=args.task_ids,
+            source=args.source,
+            cache_dir=args.cache_dir,
+            split=args.split,
+        )
+        if args.export_upstream_dir:
+            n = adapter.export_upstream(args.export_upstream_dir, args.id_map)
+            print(f"Wrote {n} upstream record(s) to {args.export_upstream_dir / 'eval.json'}")
+            return
+        if args.check:
+            problems = adapter.check_output_dir()
+            for problem in problems:
+                print(problem, file=sys.stderr)
+            print(f"{args.output_dir}: {'OK' if not problems else f'{len(problems)} problem(s)'}")
+            sys.exit(1 if problems else 0)
+        written = adapter.run()
+    except SelectionError as exc:
+        parser.error(str(exc))
     print(f"Wrote {len(written)} task(s) to {args.output_dir}")
 
 

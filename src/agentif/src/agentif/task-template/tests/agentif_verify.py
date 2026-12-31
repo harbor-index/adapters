@@ -14,6 +14,14 @@ numerator and denominator. Here they end the trial as a verifier error instead, 
 never silently dropped from a Harbor job. Every other outcome, including "not applicable"
 constraints, checker code errors and the data-driven "judge_unparsed" of condition-only
 constraints (see is_condition_only), follows upstream exactly.
+
+Two things are added around upstream, neither of which changes a score:
+
+- A trial whose oracle was missing (solve.sh left ORACLE_MISSING_MARKER) is refused, so it
+  can never pass, even on the tasks where upstream accepts the empty reply.
+- Every conditional judge reply is recorded and classified (see ConditionReplies). Upstream
+  treats any reply without "YES" as "condition not met", so an empty or unparsable reply to a
+  YES/NO condition silently drops the constraint. Those cases are counted, not changed.
 """
 
 from __future__ import annotations
@@ -29,6 +37,7 @@ from pathlib import Path
 # Judge failure reasons that upstream excludes from scoring. Here they are evaluation errors.
 JUDGE_ERROR_REASONS = frozenset({"judge_null", "judge_unparsed", "not_evaluated", "unknown"})
 EXIT_EVALUATION_ERROR = 3  # same code upstream uses for JUDGE_UNAVAILABLE
+ORACLE_MISSING_MARKER = Path("/workspace/agentif-oracle-missing")
 HARBOR_REWARD_KEYS = ("reward", "csr", "isr_applicable", "prediction_null")
 
 
@@ -107,6 +116,81 @@ def judge_errors(result: dict) -> list[dict]:
     return errors
 
 
+def classify_condition_reply(reply: str | None) -> str:
+    """How upstream's conditional check reads a judge reply, split more finely for reporting.
+
+    Upstream: None -> judge_null (a judge failure here); "YES" anywhere -> condition holds;
+    anything else -> condition_not_met. "no" is a clean NO; "empty" and "other" (e.g. "MAYBE")
+    are also condition_not_met upstream, but they are not answers to a YES/NO question.
+    """
+    if reply is None:
+        return "none"
+    if "YES" in reply:
+        return "yes"
+    if not reply.strip():
+        return "empty"
+    if "NO" in reply:
+        return "no"
+    return "other"
+
+
+class ConditionReplies:
+    """Records the judge's reply to every llm_conditional_check during upstream process_item.
+
+    It wraps the module-level upstream ``llm_checker`` (process_item looks it up at call time)
+    and returns exactly what upstream returned, so scoring is unchanged. Calls are matched to
+    constraints by the identity of the prompt object, which process_item passes through from
+    the constraint's ``exec`` field.
+    """
+
+    def __init__(self, upstream, vert: dict):
+        self.upstream = upstream
+        self.original = upstream.llm_checker
+        self.owner: dict[int, list[int]] = {}
+        for j, constraint in enumerate(vert["constraints"]):
+            for step in constraint["evaluation"]:
+                if step["type"] == "llm_conditional_check":
+                    self.owner.setdefault(id(step["exec"]), []).append(j)
+        self.vert = vert
+        self.calls: list[dict] = []
+
+    def __enter__(self):
+        original = self.original
+
+        def recording_llm_checker(model, response, prompt, llm_checker_type="llm"):
+            out = original(model, response, prompt, llm_checker_type=llm_checker_type)
+            if llm_checker_type == "llm_conditional_check":
+                owners = self.owner.get(id(prompt)) or []
+                j = owners.pop(0) if owners else None
+                self.calls.append(
+                    {
+                        "constraint_index": j,
+                        "constraint_id": None if j is None else self.vert["constraints"][j].get("id"),
+                        "reply_class": classify_condition_reply(out),
+                        "reply": None if out is None else out[:300],
+                    }
+                )
+            return out
+
+        self.upstream.llm_checker = recording_llm_checker
+        return self
+
+    def __exit__(self, *exc):
+        self.upstream.llm_checker = self.original
+
+    def summary(self) -> dict:
+        counts = {key: 0 for key in ("yes", "no", "empty", "other", "none")}
+        for call in self.calls:
+            counts[call["reply_class"]] += 1
+        return {
+            "counts": counts,
+            # Constraints upstream dropped as condition_not_met although the judge gave no clean
+            # NO. Scored as upstream does; flagged for review pending the team's policy.
+            "ambiguous": [c for c in self.calls if c["reply_class"] in ("empty", "other")],
+            "calls": self.calls,
+        }
+
+
 def task_reward(report: dict, result: dict) -> dict[str, float | int]:
     """Per-task metrics. All values numeric so Harbor accepts reward.json.
 
@@ -143,6 +227,7 @@ def main() -> int:
     parser.add_argument("--code-dir", type=Path, default=Path("/tests/code4eval"))
     parser.add_argument("--response", type=Path, default=Path("/workspace/response.txt"))
     parser.add_argument("--log-dir", type=Path, default=Path("/logs/verifier"))
+    parser.add_argument("--oracle-marker", type=Path, default=ORACLE_MISSING_MARKER)
     parser.add_argument("--api-key", default=None, help="default: $OPENAI_API_KEY")
     parser.add_argument("--base-url", default=None, help="default: $OPENAI_BASE_URL or the judge config")
     ns = parser.parse_args()
@@ -163,6 +248,12 @@ def main() -> int:
         print(f"AGENTIF_EVALUATION_ERROR: {status}: {detail}", file=sys.stderr)
         return EXIT_EVALUATION_ERROR
 
+    if ns.oracle_marker.exists():
+        return fail(
+            "oracle_missing",
+            "solve.sh had no oracle reply for this task (oracle/README.md); a missing oracle is never scored",
+        )
+
     if needs_judge(reference):
         if not api_key.strip():
             return fail("judge_key_missing", "this task has LLM-judged constraints; set OPENAI_API_KEY")
@@ -181,10 +272,14 @@ def main() -> int:
     vert = copy.deepcopy(reference)
     vert.pop("_harbor", None)
     vert["output"] = {"content": content}
+    replies = ConditionReplies(upstream, vert)
     try:
-        result = upstream.process_item(vert)
+        with replies:
+            result = upstream.process_item(vert)
     except upstream.JudgeUnavailableError as exc:
+        record["condition_replies"] = replies.summary()
         return fail("judge_unavailable", str(exc)[:500])
+    record["condition_replies"] = replies.summary()
 
     errors = judge_errors(result)
     if errors:

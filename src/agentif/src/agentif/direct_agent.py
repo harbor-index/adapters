@@ -12,8 +12,18 @@ the request upstream makes, by calling the unmodified upstream ``process_single_
 
 The reply is written to ``/workspace/response.txt`` for the verifier. Like upstream, a reply
 that fails after all retries is scored as the empty reply (upstream drops it, then
-``add_missing_from_reference`` scores it as ""), except for auth / billing / quota errors,
-which upstream treats as fatal: those raise, so the trial errors instead of scoring 0.
+``add_missing_from_reference`` scores it as ""), and that failure is recorded in
+``prediction.json`` so agentif-aggregate can apply upstream's consecutive-failure abort per job.
+
+Errors matching upstream's ``FATAL_API_ERROR`` (auth, billing, quota) abort upstream's whole
+run. Here they raise one of Harbor's own error types, whose policy gives the trial no valid
+reward, so it can never be graded as an empty reply:
+
+- auth (401/403, unauthorized, invalid key or token): ``AgentAuthenticationError``
+  (not retried, not graded, no valid reward)
+- billing / quota (402, insufficient, balance, quota, billing, arrears):
+  ``ApiUsageLimitError`` (no valid reward; the reference configs also turn off grading and
+  retries for it so no judge call is spent on it)
 
 Run it with an upstream-format API model config, e.g. (from the repository root):
 
@@ -29,18 +39,32 @@ import asyncio
 import importlib.util
 import json
 import os
+import re
 import sys
 from pathlib import Path
 from typing import Any
 
 import yaml
 from harbor.agents.base import BaseAgent
+from harbor.agents.installed.base import AgentAuthenticationError, ApiUsageLimitError
 from harbor.environments.base import BaseEnvironment
 from harbor.models.agent.context import AgentContext
 
 UPSTREAM_CODE_DIR = Path(__file__).resolve().parent / "upstream" / "code4eval"
 MESSAGES_PATH = "/opt/agentif/messages.json"
 RESPONSE_PATH = "/workspace/response.txt"
+AGENT_VERSION = "1.1.0"
+
+# The auth part of upstream's FATAL_API_ERROR; the rest of it (402, insufficient, balance, quota,
+# billing, arrears) is a usage limit.
+AUTH_ERROR = re.compile(r"401|403|unauthorized|invalid.{0,20}(api.?key|token)", re.IGNORECASE)
+
+
+def fatal_error_type(prediction, error: str) -> type[Exception] | None:
+    """The Harbor error to raise for a failed prediction, or None when upstream scores it as ""."""
+    if not prediction.FATAL_API_ERROR.search(error):
+        return None
+    return AgentAuthenticationError if AUTH_ERROR.search(error) else ApiUsageLimitError
 
 
 def load_prediction_module():
@@ -158,7 +182,7 @@ class AgentIFDirectAgent(BaseAgent):
         return "agentif-direct"
 
     def version(self) -> str:
-        return "1.0.0+agentif.1a117691"
+        return f"{AGENT_VERSION}+agentif.1a117691"
 
     async def setup(self, environment: BaseEnvironment) -> None:
         return None
@@ -187,9 +211,11 @@ class AgentIFDirectAgent(BaseAgent):
         if "__failed__" in result:
             error = result["__failed__"] or ""
             record["prediction_failed"] = error[:2000]
-            if prediction.FATAL_API_ERROR.search(error):
+            fatal = fatal_error_type(prediction, error)
+            record["fatal"] = fatal.__name__ if fatal else None
+            if fatal:
                 self._write_record(record)
-                raise RuntimeError(f"fatal model API error (upstream aborts the run): {error[:300]}")
+                raise fatal(f"fatal model API error (upstream aborts the run here): {error[:300]}")
             content = ""  # upstream scores a failed prediction as the empty reply
         else:
             output = result["output"]

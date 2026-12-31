@@ -40,7 +40,10 @@ def upstream_checkout() -> Path:
     """A THU-KEG/AgentIF checkout at the pinned commit (needed only for batch_eval.py)."""
     path = os.environ.get("AGENTIF_UPSTREAM_DIR")
     if not path or not (Path(path) / "code4eval" / "batch_eval.py").exists():
-        pytest.skip("set AGENTIF_UPSTREAM_DIR to an AgentIF checkout at 1a117691")
+        message = "set AGENTIF_UPSTREAM_DIR to an AgentIF checkout at 1a117691"
+        if os.environ.get("AGENTIF_STRICT") == "1":
+            pytest.fail(message + " (AGENTIF_STRICT=1 turns this skip into a failure)")
+        pytest.skip(message)
     return Path(path)
 
 

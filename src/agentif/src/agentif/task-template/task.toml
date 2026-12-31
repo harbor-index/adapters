@@ -1,7 +1,9 @@
 version = "1.0"
 # The verifier runs in a separate container, so the agent's reply must be declared
-# here to be copied in. A missing file is skipped and scored as the empty reply.
-artifacts = ["/workspace/response.txt"]
+# here to be copied in. A missing reply is skipped and scored as the empty reply, as upstream
+# does. The second file only exists when solve.sh had no oracle reply: the verifier then refuses
+# to score the trial, so a missing oracle never passes.
+artifacts = ["/workspace/response.txt", "{{ORACLE_MISSING_MARKER}}"]
 
 [task]
 name = "{{TASK_NAME}}"
@@ -29,7 +31,9 @@ num_code_steps = {{NUM_CODE_STEPS}}
 
 [verifier]
 environment_mode = "separate"
-# Upstream judges a reply's constraints one after another; allow about 60 s per judge call.
+# Upstream judges a reply's constraints one after another. 300 s for code-only tasks; otherwise
+# 120 s + 60 s per declared LLM step + one fully stalled judge attempt (3 SDK requests x 600 s)
+# + upstream's 135 s of retry back-off. See verifier_timeout_sec in adapter.py.
 timeout_sec = {{VERIFIER_TIMEOUT}}
 
 [verifier.env]
@@ -40,6 +44,9 @@ OPENAI_BASE_URL = "${OPENAI_BASE_URL:-https://api.openai.com/v1}"
 
 [agent]
 timeout_sec = 1800.0
+# The agent only writes /workspace/response.txt. agentif-direct runs on the Harbor host, and
+# Harbor still allows an installed CLI agent's model endpoint under no-network.
+network_mode = "no-network"
 
 [environment]
 build_timeout_sec = 600.0

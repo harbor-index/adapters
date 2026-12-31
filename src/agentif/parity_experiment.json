@@ -1,15 +1,17 @@
 [
   {
     "adapter_name": "agentif",
-    "agent": "agentif-direct@1.0.0",
-    "model": "TBD",
+    "agent": "agentif-direct@1.1.0",
+    "model": "deepseek-flash (DeepSeek-V4.1-Flash-1214 per DeepSeek docs, 2026-12-30; floating alias, no dated id)",
     "date": null,
     "adapted_benchmark_size": 707,
-    "parity_benchmark_size": 707,
+    "parity_benchmark_size": 50,
     "number_of_runs": 3,
-    "notes": "PLANNED, NOT RUN. Waiting for team approval of the model, the judge key and the budget. Original side: upstream run.sh at 1a117691 with the judge's num_workers set to 1 (avoids an upstream judge-cache race). Harbor side: run_agentif_direct.yaml with the same upstream model config and mode, then agentif-aggregate.",
+    "notes": "PLANNED, NOT RUN: waiting on team approval of the model, keys and budget (proposed: about $5 expected, $3-12 range, $15 API cap; estimates, nothing spent). Sample: 50 of 707 tasks, seed 20261220, rank by sha256(\"20261220:<task id>\"), first 50 in source order (ids in the README). Order: 10-task sanity stage on both sides, then run 1, then runs 2-3. Original side: upstream run.sh at 1a117691 via agentif-parity prepare-upstream (fresh clone, shared Flash config with one mode, judge copy with num_workers 1 to avoid an upstream judge-cache race). Harbor side: run_agentif_parity.yaml (agentif-direct, same Flash config and mode), then agentif-aggregate --split parity; agentif-parity report gives mean +/- sample SEM and inclusive range overlap per metric. Mock-only validation so far: identical request bodies on both sides, 0 per-constraint mismatches over 8,561 constraints on frozen replies.",
     "original_parity_repo": null,
-    "adapter_pr": null,
+    "adapter_pr": [
+      "https://github.com/harbor-index/adapters/pull/72"
+    ],
     "dataset_pr": null,
     "parity_pr": null,
     "metrics": [

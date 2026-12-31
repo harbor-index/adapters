@@ -3,8 +3,12 @@
 AgentIF ships no reference replies, so the oracle is built here: `responses.json` maps a task id
 to a reply written to genuinely satisfy every constraint of that instruction, plus a short
 `basis` and the `checks` that validated it. `solve.sh` writes the reply to
-`/workspace/response.txt`; tasks without an entry have a `solve.sh` that exits 1 with an
-explanation, so a missing oracle can never pass silently.
+`/workspace/response.txt`. A task without an entry gets a `solve.sh` that explains why, creates
+`/workspace/agentif-oracle-missing` and exits 1. Harbor grades a non-zero oracle exit with a valid
+reward, and 11 routing tasks (`agentif-158` … `-168`) accept the empty reply, so the exit code
+alone is not enough. The marker is a declared artifact, the verifier refuses to score a trial that
+has it (`oracle_missing`, no reward), and `agentif-aggregate` reports it as an invalid trial. An
+agent's own empty reply is unaffected and still scores like upstream.
 
 Rules for adding replies:
 
@@ -19,7 +23,9 @@ Rules for adding replies:
 Current coverage: 66 of 707 tasks, i.e. every code-checked instruction. The first 4 were written
 by hand; the other 62 come from `build_code_only.py`, which keeps every reply in one reviewable
 place (hand-written text for routing, health and architecture replies; computed answers for the
-tour planner and tic-tac-toe). All 66 pass the real verifier. The 641 tasks with LLM-judged
+tour planner and tic-tac-toe). All 66 pass the real verifier, and Harbor's oracle scored 66/66
+on them in Docker. The public PR head (`d2a14c0`) had 4 (`agentif-160`, `-225`, `-381`, `-401`);
+the other 62 were added locally and are checked by the same tests. The 641 tasks with LLM-judged
 constraints still need replies, and validating those needs the paid judge, which is waiting on
 approval.
 

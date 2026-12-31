@@ -12,14 +12,17 @@
 jobs_dir: jobs
 n_attempts: 1
 timeout_multiplier: 1.0
-orchestrator:
-  type: local
-  n_concurrent_trials: 4
-  quiet: false
+n_concurrent_trials: 4
+quiet: false
 environment:
   type: docker
   force_build: false
   delete: true
+# Billing / quota failures have no valid reward; also skip grading and retrying them.
+override_error_policy:
+  ApiUsageLimitError:
+    should_retry: false
+    should_grade: false
 agents:
   - import_path: agentif.direct_agent:AgentIFDirectAgent
     kwargs:

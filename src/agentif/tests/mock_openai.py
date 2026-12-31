@@ -7,6 +7,9 @@ for the same judge prompt):
 - "faulty": like yesno, but some prompts get "" (judge_null) or "MAYBE" (judge_unparsed)
 - "yes":    always "YES"
 - "down":   HTTP 500 for every request (judge unavailable)
+- "status:<code>[:<message>]": that HTTP status for every request (e.g. 401, 402)
+- "stall:<seconds>": answer "YES", but only after sleeping (request-timeout tests)
+- a callable: prompt -> reply; a reply of None is sent as `"content": null`
 
 Model policy "model": a deterministic reply derived from the request's messages.
 
@@ -18,7 +21,9 @@ from __future__ import annotations
 import hashlib
 import json
 import threading
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 
 
 def prompt_hash(text: str) -> int:
@@ -53,21 +58,44 @@ class MockOpenAI:
             def log_message(self, *args):  # keep test output quiet
                 pass
 
+            def do_GET(self):
+                # Upstream batch_eval.py's judge preflight lists models; nothing else uses GET.
+                payload = json.dumps({"object": "list", "data": [{"id": "mock", "object": "model"}]}).encode()
+                self.send_response(200 if self.path.rstrip("/").endswith("/models") else 404)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(payload)))
+                self.end_headers()
+                self.wfile.write(payload)
+
             def do_POST(self):
                 body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
                 with mock._lock:
                     mock.requests.append(body)
-                if not self.path.endswith("/chat/completions") or mock.policy == "down":
-                    self.send_response(500)
+                policy = mock.policy
+                status = None
+                if not self.path.endswith("/chat/completions") or policy == "down":
+                    status, message = 500, "mock server error"
+                elif isinstance(policy, str) and policy.startswith("status:"):
+                    _, code, *rest = policy.split(":", 2)
+                    status, message = int(code), (rest[0] if rest else f"mock error {code}")
+                if status is not None:
+                    error = json.dumps({"error": {"message": message, "type": "mock_error", "code": status}})
+                    self.send_response(status)
                     self.send_header("Content-Type", "application/json")
                     self.end_headers()
-                    self.wfile.write(b'{"error": {"message": "mock server error", "type": "server_error"}}')
+                    self.wfile.write(error.encode())
                     return
                 messages = body.get("messages", [])
-                if mock.policy == "model":
+                prompt = messages[-1]["content"] if messages else ""
+                if callable(policy):
+                    content = policy(prompt)
+                elif policy == "model":
                     content = model_answer(messages)
+                elif policy.startswith("stall:"):
+                    time.sleep(float(policy.split(":", 1)[1]))
+                    content = "YES"
                 else:
-                    content = judge_answer(mock.policy, messages[-1]["content"] if messages else "")
+                    content = judge_answer(policy, prompt)
                 payload = {
                     "id": "chatcmpl-mock",
                     "object": "chat.completion",
@@ -90,6 +118,7 @@ class MockOpenAI:
                 self.wfile.write(data)
 
         self.server = ThreadingHTTPServer((host, port), Handler)
+        self.server.daemon_threads = True
         self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
 
     @property
@@ -108,9 +137,21 @@ class MockOpenAI:
 
 if __name__ == "__main__":
     # Standalone use for Harbor end-to-end checks: python tests/mock_openai.py yesno 0.0.0.0 18080
+    import signal
     import sys
 
     policy, host, port = sys.argv[1], sys.argv[2], int(sys.argv[3])
+    log_path = sys.argv[4] if len(sys.argv) > 4 else None  # request bodies, written on SIGTERM
     with MockOpenAI(policy, host, port) as server:
+
+        def stop(*_):
+            if log_path:
+                with server._lock:
+                    Path(log_path).write_text(
+                        "\n".join(json.dumps(r, ensure_ascii=False) for r in server.requests)
+                    )
+            sys.exit(0)
+
+        signal.signal(signal.SIGTERM, stop)
         print(f"mock {policy} server at {server.base_url}", flush=True)
         server.thread.join()

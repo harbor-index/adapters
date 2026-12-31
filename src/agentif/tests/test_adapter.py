@@ -2,26 +2,34 @@
 
 from __future__ import annotations
 
-import hashlib
 import json
 import re
+import shutil
+import subprocess
+import sys
 import tomllib
 from pathlib import Path
 
+import pytest
 from harbor.models.task.config import TaskConfig
 
-from agentif.adapter import EXPECTED_TASKS, AgentIFAdapter, render_conversation, task_id_for
+from agentif.adapter import (
+    EXPECTED_TASKS,
+    ORACLE_MISSING_MARKER,
+    UPSTREAM_BACKOFF_SEC,
+    AgentIFAdapter,
+    SelectionError,
+    count_steps,
+    render_conversation,
+    sha256_file,
+    split_task_ids,
+    task_id_for,
+    tree_digest,
+    verifier_timeout_sec,
+    verify_export,
+)
 
 REQUIRED = ["task.toml", "instruction.md", "environment/Dockerfile", "solution/solve.sh", "tests/test.sh"]
-
-
-def tree_digest(root: Path) -> str:
-    digest = hashlib.sha256()
-    for path in sorted(p for p in root.rglob("*") if p.is_file()):
-        digest.update(str(path.relative_to(root)).encode())
-        digest.update(path.read_bytes())
-        digest.update(str(path.stat().st_mode & 0o777).encode())
-    return digest.hexdigest()
 
 
 def test_one_task_per_upstream_record(tasks_dir, records):
@@ -39,7 +47,7 @@ def test_required_files_and_valid_task_config(tasks_dir):
         assert config.task.name == f"thu-keg/{task.name}"
         assert re.fullmatch(r"[a-z0-9-]+/[a-z0-9-]+", config.task.name)
         assert config.verifier.environment_mode.value == "separate"
-        assert config.artifacts == ["/workspace/response.txt"]
+        assert config.artifacts == ["/workspace/response.txt", ORACLE_MISSING_MARKER]
         names.add(config.task.name)
     assert len(names) == EXPECTED_TASKS
 
@@ -111,53 +119,260 @@ def test_verifier_bundle_is_the_pinned_upstream_evaluator(tasks_dir):
 def test_tasks_without_oracle_fail_loudly(tasks_dir):
     solve = (tasks_dir / "agentif-000" / "solution" / "solve.sh").read_text()
     assert "exit 1" in solve and "No oracle reply" in solve
+    assert f": > {ORACLE_MISSING_MARKER}" in solve
+    config = TaskConfig.model_validate(tomllib.loads((tasks_dir / "agentif-000" / "task.toml").read_text()))
+    assert ORACLE_MISSING_MARKER in config.artifacts
 
 
-PARITY_IDS = [
+def test_missing_oracle_for_an_empty_accepting_task(tmp_path, eval_json):
+    """agentif-168 accepts the empty reply; without its oracle entry it must still not pass."""
+    oracles = tmp_path / "oracles.json"
+    oracles.write_text("{}")
+    out = tmp_path / "out"
+    AgentIFAdapter(out, source=eval_json, task_ids=["agentif-168"], oracle_file=oracles).run()
+    assert f": > {ORACLE_MISSING_MARKER}" in (out / "agentif-168" / "solution" / "solve.sh").read_text()
+    AgentIFAdapter(tmp_path / "real", source=eval_json, task_ids=["agentif-168"]).run()
+    solve = (tmp_path / "real" / "agentif-168" / "solution" / "solve.sh").read_text()
+    assert ORACLE_MISSING_MARKER not in solve and "base64 -d" in solve
+
+
+def test_agent_phase_has_no_network(tasks_dir):
+    for task in sorted(tasks_dir.iterdir())[::25]:
+        config = TaskConfig.model_validate(tomllib.loads((task / "task.toml").read_text()))
+        assert config.agent.network_mode.value == "no-network"
+        assert config.verifier.network_mode is None  # the verifier keeps its default, to reach the judge
+
+
+# ----------------------------------------------------------------------------- verifier budget
+
+
+def test_verifier_timeout_policy(tasks_dir, records):
+    # 3 + 6 + ... + 27 s of upstream back-off; 3 SDK requests per upstream attempt.
+    assert UPSTREAM_BACKOFF_SEC == 135
+    assert verifier_timeout_sec(0) == 300  # code-only (short)
+    assert verifier_timeout_sec(2) == 120 + 2 * 60 + 3 * 600 + 135 == 2175
+    assert verifier_timeout_sec(167) == 12075  # agentif-525 (long)
+    for index, record in enumerate(records):
+        n_llm, _ = count_steps(record)
+        config = TaskConfig.model_validate(
+            tomllib.loads((tasks_dir / task_id_for(index) / "task.toml").read_text())
+        )
+        assert config.verifier.timeout_sec == verifier_timeout_sec(n_llm)
+        if n_llm:
+            # Any judged task survives one fully stalled attempt plus the whole back-off schedule.
+            assert config.verifier.timeout_sec >= 3 * 600 + 135 + 60 * n_llm
+    # Conditional steps count as steps (an upper bound: a failed condition skips what follows).
+    conditional = next(
+        r
+        for r in records
+        if any(s["type"] == "llm_conditional_check" for c in r["constraints"] for s in c["evaluation"])
+    )
+    n_llm, _ = count_steps(conditional)
+    assert n_llm == sum(
+        s["type"] in ("llm", "llm_conditional_check")
+        for c in conditional["constraints"]
+        for s in c["evaluation"]
+    )
+
+
+# ----------------------------------------------------------------------------- splits
+
+DOC_PARITY_IDS = [
     "agentif-009",
-    "agentif-014",
-    "agentif-022",
-    "agentif-046",
-    "agentif-128",
-    "agentif-138",
-    "agentif-158",
+    "agentif-018",
+    "agentif-020",
+    "agentif-033",
+    "agentif-036",
+    "agentif-048",
+    "agentif-073",
+    "agentif-074",
+    "agentif-089",
+    "agentif-109",
+    "agentif-111",
+    "agentif-115",
+    "agentif-121",
+    "agentif-134",
+    "agentif-168",
+    "agentif-187",
+    "agentif-205",
     "agentif-242",
-    "agentif-250",
-    "agentif-256",
-    "agentif-283",
-    "agentif-285",
-    "agentif-355",
-    "agentif-465",
-    "agentif-476",
-    "agentif-524",
-    "agentif-642",
-    "agentif-664",
+    "agentif-269",
+    "agentif-272",
+    "agentif-300",
+    "agentif-307",
+    "agentif-316",
+    "agentif-323",
+    "agentif-337",
+    "agentif-351",
+    "agentif-367",
+    "agentif-380",
+    "agentif-390",
+    "agentif-393",
+    "agentif-421",
+    "agentif-430",
+    "agentif-450",
+    "agentif-468",
+    "agentif-488",
+    "agentif-525",
+    "agentif-535",
+    "agentif-547",
+    "agentif-574",
+    "agentif-590",
+    "agentif-610",
+    "agentif-611",
+    "agentif-630",
+    "agentif-636",
+    "agentif-643",
+    "agentif-648",
+    "agentif-655",
+    "agentif-668",
+    "agentif-694",
     "agentif-695",
-    "agentif-702",
 ]
 
 
-def test_parity_split_is_fixed_and_stratified(tmp_path, eval_json, records):
-    from agentif.adapter import parity_subset, task_features
+def test_parity_split_is_the_documented_seeded_sample(records):
+    from hashlib import sha256
 
-    subset = parity_subset(records)
-    assert [task_id_for(i) for i in subset] == PARITY_IDS
-    feats = [task_features(records[i]) for i in subset]
-    assert sum(f["language"] == "zh" for f in feats) == 8
-    assert sum(f["grading"] == "code" for f in feats) == 3
-    assert sum(f["turns"] == "multi" for f in feats) == 5
-    assert sum(f["condition_only"] for f in feats) >= 1
-    written = AgentIFAdapter(tmp_path / "p", source=eval_json, split="parity").run()
-    assert sorted(p.name for p in written) == PARITY_IDS
+    seed = "20261220"
+    ids = [f"agentif-{i:03d}" for i in range(707)]
+    chosen = sorted(sorted(ids, key=lambda t: sha256(f"{seed}:{t}".encode()).digest())[:50])
+    assert split_task_ids("parity") == chosen == DOC_PARITY_IDS
+    readme = (Path(__file__).resolve().parents[1] / "README.md").read_text()
+    assert all(t in readme for t in DOC_PARITY_IDS)
+
+    sample = [records[int(t[-3:])] for t in DOC_PARITY_IDS]
+    steps = [s["type"] for r in sample for c in r["constraints"] for s in c["evaluation"]]
+    code_only = [t for t, r in zip(DOC_PARITY_IDS, sample) if count_steps(r)[0] == 0]
+    assert len({r.get("agent_name") for r in sample}) == 32
+    assert code_only == ["agentif-168", "agentif-367", "agentif-390", "agentif-393"]
+    assert sum(len(r["constraints"]) for r in sample) == 658
+    assert sum(t in ("code", "code_conditional_check") for t in steps) == 349
+    assert sum(t in ("llm", "llm_conditional_check") for t in steps) == 613
+    assert steps.count("llm_conditional_check") == 178
+    assert count_steps(records[525])[0] == 167 and "agentif-525" in DOC_PARITY_IDS
 
 
-def test_export_matches_generated_subset(tmp_path, eval_json, records):
-    out = tmp_path / "data" / "parity" / "eval.json"
-    assert AgentIFAdapter(tmp_path / "unused", source=eval_json, split="parity").export_upstream(out) == 20
-    exported = json.loads(out.read_text(encoding="utf-8"))
-    assert exported == [records[int(t.split("-")[1])] for t in PARITY_IDS]
-    assert not (tmp_path / "unused").exists()
+def test_sanity_split_is_a_subset_of_parity():
+    sanity = split_task_ids("sanity")
+    assert len(sanity) == 10 and set(sanity) < set(split_task_ids("parity"))
+    assert sanity == sorted(sanity)
+
+
+def test_split_generation_twice_is_identical_and_exact(tmp_path, eval_json):
+    for split, n in (("parity", 50), ("sanity", 10)):
+        a, b = tmp_path / f"{split}-a", tmp_path / f"{split}-b"
+        AgentIFAdapter(a, source=eval_json, split=split).run()
+        AgentIFAdapter(b, source=eval_json, split=split).run()
+        assert sorted(p.name for p in a.iterdir()) == split_task_ids(split)
+        assert len(list(a.iterdir())) == n and tree_digest(a) == tree_digest(b)
+        assert AgentIFAdapter(a, source=eval_json, split=split).check_output_dir() == []
+
+
+@pytest.mark.parametrize(
+    "kwargs",
+    [
+        {"split": "parity", "task_ids": ["agentif-009"]},
+        {"split": "parity", "limit": 5},
+        {"split": "sanity", "limit": 1},
+        {"task_ids": ["agentif-001"], "limit": 1},
+        {"limit": 0},
+        {"task_ids": ["agentif-707"]},
+        {"task_ids": ["agentif-1"]},
+        {"task_ids": ["agentif-001", "agentif-001"]},
+        {"split": "smoke"},
+    ],
+)
+def test_conflicting_or_invalid_selection_is_refused(tmp_path, eval_json, kwargs):
+    with pytest.raises(SelectionError):
+        AgentIFAdapter(tmp_path / "out", source=eval_json, **kwargs)
+
+
+def test_cli_reports_conflicting_flags(tmp_path):
+    out = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "agentif.main",
+            "--split",
+            "parity",
+            "--limit",
+            "3",
+            "--output-dir",
+            str(tmp_path),
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert out.returncode == 2 and "fixed sample" in out.stderr
+
+
+def test_split_directory_refuses_stale_and_foreign_tasks(tmp_path, eval_json):
+    out = tmp_path / "parity"
+    AgentIFAdapter(out, source=eval_json, task_ids=["agentif-001"]).run()  # a full-set task
+    (out / "notes.txt").write_text("unrelated")
+    with pytest.raises(SelectionError, match="outside the parity split"):
+        AgentIFAdapter(out, source=eval_json, split="parity").run()
+    assert (out / "agentif-001").exists() and (out / "notes.txt").exists()  # nothing deleted
+
+    shutil.rmtree(out / "agentif-001")
+    AgentIFAdapter(out, source=eval_json, split="parity").run()
+    assert (out / "notes.txt").exists()
+    (out / "agentif-009" / "instruction.md").write_text("edited")
+    with pytest.raises(SelectionError, match="--overwrite"):
+        AgentIFAdapter(out, source=eval_json, split="parity").run()
+    problems = AgentIFAdapter(out, source=eval_json, split="parity").check_output_dir()
+    assert problems == ["stale task agentif-009 (differs from a fresh generation)"]
+    AgentIFAdapter(out, source=eval_json, split="parity", overwrite=True).run()
+    assert AgentIFAdapter(out, source=eval_json, split="parity").check_output_dir() == []
+    shutil.rmtree(out / "agentif-695")
+    assert AgentIFAdapter(out, source=eval_json, split="parity").check_output_dir() == [
+        "missing task agentif-695"
+    ]
 
 
 def test_full_split_is_unchanged(tasks_dir):
     assert len(list(tasks_dir.iterdir())) == EXPECTED_TASKS
+    assert AgentIFAdapter(tasks_dir, source=None).selected_ids() == split_task_ids("full")
+
+
+# ----------------------------------------------------------------------------- upstream export
+
+
+def test_upstream_export_is_isolated_and_row_exact(tmp_path, eval_json, records):
+    input_dir = tmp_path / "data" / "agentif-parity"
+    adapter = AgentIFAdapter(tmp_path / "unused", source=eval_json, split="parity")
+    assert adapter.export_upstream(input_dir) == 50
+    assert sorted(p.name for p in input_dir.iterdir()) == ["eval.json"]
+    id_map = tmp_path / "data" / "agentif-parity.ids.json"
+    mapping = json.loads(id_map.read_text())
+    assert [t["task_id"] for t in mapping["tasks"]] == DOC_PARITY_IDS
+    exported = json.loads((input_dir / "eval.json").read_text(encoding="utf-8"))
+    assert exported == [records[int(t[-3:])] for t in DOC_PARITY_IDS]
+    assert verify_export(input_dir, id_map, records) == []
+    assert not (tmp_path / "unused").exists()
+    # Idempotent for the same records; refuses anything else.
+    assert adapter.export_upstream(input_dir) == 50
+    with pytest.raises(SelectionError, match="different content"):
+        AgentIFAdapter(tmp_path / "u", source=eval_json, split="sanity").export_upstream(input_dir)
+    with pytest.raises(SelectionError, match="outside the input directory"):
+        adapter.export_upstream(tmp_path / "x", tmp_path / "x" / "ids.json")
+    (input_dir / "extra.txt").write_text("x")
+    with pytest.raises(SelectionError, match="only eval.json"):
+        adapter.export_upstream(input_dir)
+    # Tampering is caught by the check.
+    (input_dir / "extra.txt").unlink()
+    exported[3]["constraints"][0]["desc"] += " (edited)"
+    (input_dir / "eval.json").write_text(json.dumps(exported, ensure_ascii=False, indent=4), encoding="utf-8")
+    problems = verify_export(input_dir, id_map, records)
+    assert "eval.json changed after export" in problems
+    assert any("is not pinned row" in p for p in problems)
+
+
+def test_export_never_writes_into_the_pinned_data_dir(tmp_path, eval_json):
+    data_dir = eval_json.parent
+    before = sha256_file(eval_json)
+    with pytest.raises(SelectionError):
+        AgentIFAdapter(tmp_path / "unused", source=eval_json, split="parity").export_upstream(data_dir)
+    assert sha256_file(eval_json) == before

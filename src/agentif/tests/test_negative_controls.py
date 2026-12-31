@@ -19,12 +19,25 @@ ORACLES = json.loads(
 )
 
 
-def verify(tasks_dir: Path, task_id: str, reply: str | None, tmp_path: Path, api_key: str = "") -> dict:
+def verify(
+    tasks_dir: Path,
+    task_id: str,
+    reply: str | None,
+    tmp_path: Path,
+    api_key: str = "",
+    base_url: str | None = None,
+    oracle_missing: bool = False,
+) -> dict:
     task = tasks_dir / task_id
-    response = tmp_path / f"{task_id}-response.txt"
+    tag = f"{task_id}-{abs(hash((reply, api_key, base_url, oracle_missing)))}"
+    response = tmp_path / f"{tag}-response.txt"
     if reply is not None:
         response.write_text(reply, encoding="utf-8")
-    log_dir = tmp_path / f"{task_id}-{abs(hash(reply))}"
+    marker = tmp_path / f"{tag}-oracle-missing"
+    if oracle_missing:
+        marker.write_text("")
+    log_dir = tmp_path / tag
+    extra = ["--base-url", base_url] if base_url else []
     proc = subprocess.run(
         [
             sys.executable,
@@ -41,6 +54,9 @@ def verify(tasks_dir: Path, task_id: str, reply: str | None, tmp_path: Path, api
             str(log_dir),
             "--api-key",
             api_key,
+            "--oracle-marker",
+            str(marker),
+            *extra,
         ],
         check=False,
         capture_output=True,
@@ -50,6 +66,7 @@ def verify(tasks_dir: Path, task_id: str, reply: str | None, tmp_path: Path, api
     result_file = log_dir / "agentif_result.json"
     return {
         "exit": proc.returncode,
+        "stderr": proc.stderr,
         "reward": json.loads(reward_file.read_text()) if reward_file.exists() else None,
         "record": json.loads(result_file.read_text()) if result_file.exists() else None,
     }
