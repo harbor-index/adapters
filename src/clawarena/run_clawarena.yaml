@@ -19,6 +19,6 @@ agents:
   # The ClawArena round runner: delivers each message as a new user turn to Claude Code,
   # the way upstream's Claude Code engine does (see README, "Adapter Features").
   # - import_path: clawarena_round_runner:ClaudeCodeRunner
-  #   model_name: anthropic/<dated-model-id>
+  #   model_name: anthropic/<model-id>
 datasets:
   - path: datasets/clawarena
