@@ -1,0 +1,37 @@
+{
+  "job_name": "supplement-disabled-template",
+  "jobs_dir": "future-jobs/PLACEHOLDER",
+  "n_attempts": 1,
+  "n_concurrent_trials": 1,
+  "retry": {
+    "max_retries": 0
+  },
+  "environment": {
+    "type": "docker"
+  },
+  "verifier": {
+    "disable": false
+  },
+  "agents": [
+    {
+      "name": "opencode",
+      "model_name": "ppapi/deepseek-v4.1-flash",
+      "base_url": "http://127.0.0.1:1/v1",
+      "model_api_key_name": "PARITY_RELAY_TOKEN",
+      "model_api_format": "openai_chat_completions",
+      "extra_allowed_hosts": [
+        "127.0.0.1"
+      ],
+      "kwargs": {
+        "version": "1.19.6",
+        "skip_install": true,
+        "disable_web_search": true
+      }
+    }
+  ],
+  "datasets": [
+    {
+      "path": "inputs/PLACEHOLDER"
+    }
+  ]
+}

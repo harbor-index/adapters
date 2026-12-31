@@ -1,0 +1,485 @@
+{
+  "kind": "fresh-oracle-verified-full94",
+  "date": "2026-12-30",
+  "adapter_source_revision": "06c54f841abae749249f6b9774f4070547ed0407",
+  "harbor_runtime": "0.26.0",
+  "model_calls": 0,
+  "valid_references": 94,
+  "mean_reward": 1.0,
+  "upstream_tests_executed": 2102,
+  "valid_reference_exception_count": 0,
+  "valid_reference_timeout_count": 0,
+  "execution_note": "Two disjoint jobs: 36 valid references retained from the interrupted first job, then only 58 missing references run; no valid reference repeated. All 94 checked individually. This is not an uninterrupted single job.",
+  "tasks": [
+    {
+      "task_id": "ClassEval_0",
+      "reward": 1,
+      "tests_run": 19
+    },
+    {
+      "task_id": "ClassEval_1",
+      "reward": 1,
+      "tests_run": 26
+    },
+    {
+      "task_id": "ClassEval_2",
+      "reward": 1,
+      "tests_run": 21
+    },
+    {
+      "task_id": "ClassEval_3",
+      "reward": 1,
+      "tests_run": 27
+    },
+    {
+      "task_id": "ClassEval_4",
+      "reward": 1,
+      "tests_run": 31
+    },
+    {
+      "task_id": "ClassEval_5",
+      "reward": 1,
+      "tests_run": 15
+    },
+    {
+      "task_id": "ClassEval_6",
+      "reward": 1,
+      "tests_run": 11
+    },
+    {
+      "task_id": "ClassEval_7",
+      "reward": 1,
+      "tests_run": 15
+    },
+    {
+      "task_id": "ClassEval_8",
+      "reward": 1,
+      "tests_run": 22
+    },
+    {
+      "task_id": "ClassEval_9",
+      "reward": 1,
+      "tests_run": 17
+    },
+    {
+      "task_id": "ClassEval_10",
+      "reward": 1,
+      "tests_run": 21
+    },
+    {
+      "task_id": "ClassEval_11",
+      "reward": 1,
+      "tests_run": 21
+    },
+    {
+      "task_id": "ClassEval_12",
+      "reward": 1,
+      "tests_run": 18
+    },
+    {
+      "task_id": "ClassEval_13",
+      "reward": 1,
+      "tests_run": 21
+    },
+    {
+      "task_id": "ClassEval_14",
+      "reward": 1,
+      "tests_run": 7
+    },
+    {
+      "task_id": "ClassEval_15",
+      "reward": 1,
+      "tests_run": 16
+    },
+    {
+      "task_id": "ClassEval_16",
+      "reward": 1,
+      "tests_run": 19
+    },
+    {
+      "task_id": "ClassEval_18",
+      "reward": 1,
+      "tests_run": 37
+    },
+    {
+      "task_id": "ClassEval_19",
+      "reward": 1,
+      "tests_run": 11
+    },
+    {
+      "task_id": "ClassEval_20",
+      "reward": 1,
+      "tests_run": 22
+    },
+    {
+      "task_id": "ClassEval_21",
+      "reward": 1,
+      "tests_run": 24
+    },
+    {
+      "task_id": "ClassEval_22",
+      "reward": 1,
+      "tests_run": 16
+    },
+    {
+      "task_id": "ClassEval_23",
+      "reward": 1,
+      "tests_run": 26
+    },
+    {
+      "task_id": "ClassEval_24",
+      "reward": 1,
+      "tests_run": 21
+    },
+    {
+      "task_id": "ClassEval_25",
+      "reward": 1,
+      "tests_run": 19
+    },
+    {
+      "task_id": "ClassEval_26",
+      "reward": 1,
+      "tests_run": 17
+    },
+    {
+      "task_id": "ClassEval_27",
+      "reward": 1,
+      "tests_run": 24
+    },
+    {
+      "task_id": "ClassEval_28",
+      "reward": 1,
+      "tests_run": 21
+    },
+    {
+      "task_id": "ClassEval_29",
+      "reward": 1,
+      "tests_run": 16
+    },
+    {
+      "task_id": "ClassEval_30",
+      "reward": 1,
+      "tests_run": 31
+    },
+    {
+      "task_id": "ClassEval_31",
+      "reward": 1,
+      "tests_run": 21
+    },
+    {
+      "task_id": "ClassEval_32",
+      "reward": 1,
+      "tests_run": 19
+    },
+    {
+      "task_id": "ClassEval_33",
+      "reward": 1,
+      "tests_run": 26
+    },
+    {
+      "task_id": "ClassEval_34",
+      "reward": 1,
+      "tests_run": 21
+    },
+    {
+      "task_id": "ClassEval_35",
+      "reward": 1,
+      "tests_run": 21
+    },
+    {
+      "task_id": "ClassEval_36",
+      "reward": 1,
+      "tests_run": 26
+    },
+    {
+      "task_id": "ClassEval_37",
+      "reward": 1,
+      "tests_run": 18
+    },
+    {
+      "task_id": "ClassEval_38",
+      "reward": 1,
+      "tests_run": 19
+    },
+    {
+      "task_id": "ClassEval_39",
+      "reward": 1,
+      "tests_run": 37
+    },
+    {
+      "task_id": "ClassEval_40",
+      "reward": 1,
+      "tests_run": 16
+    },
+    {
+      "task_id": "ClassEval_41",
+      "reward": 1,
+      "tests_run": 16
+    },
+    {
+      "task_id": "ClassEval_42",
+      "reward": 1,
+      "tests_run": 23
+    },
+    {
+      "task_id": "ClassEval_43",
+      "reward": 1,
+      "tests_run": 28
+    },
+    {
+      "task_id": "ClassEval_44",
+      "reward": 1,
+      "tests_run": 23
+    },
+    {
+      "task_id": "ClassEval_45",
+      "reward": 1,
+      "tests_run": 26
+    },
+    {
+      "task_id": "ClassEval_46",
+      "reward": 1,
+      "tests_run": 13
+    },
+    {
+      "task_id": "ClassEval_47",
+      "reward": 1,
+      "tests_run": 16
+    },
+    {
+      "task_id": "ClassEval_49",
+      "reward": 1,
+      "tests_run": 36
+    },
+    {
+      "task_id": "ClassEval_50",
+      "reward": 1,
+      "tests_run": 16
+    },
+    {
+      "task_id": "ClassEval_52",
+      "reward": 1,
+      "tests_run": 16
+    },
+    {
+      "task_id": "ClassEval_53",
+      "reward": 1,
+      "tests_run": 10
+    },
+    {
+      "task_id": "ClassEval_54",
+      "reward": 1,
+      "tests_run": 28
+    },
+    {
+      "task_id": "ClassEval_55",
+      "reward": 1,
+      "tests_run": 11
+    },
+    {
+      "task_id": "ClassEval_56",
+      "reward": 1,
+      "tests_run": 30
+    },
+    {
+      "task_id": "ClassEval_57",
+      "reward": 1,
+      "tests_run": 20
+    },
+    {
+      "task_id": "ClassEval_59",
+      "reward": 1,
+      "tests_run": 16
+    },
+    {
+      "task_id": "ClassEval_60",
+      "reward": 1,
+      "tests_run": 16
+    },
+    {
+      "task_id": "ClassEval_61",
+      "reward": 1,
+      "tests_run": 42
+    },
+    {
+      "task_id": "ClassEval_62",
+      "reward": 1,
+      "tests_run": 11
+    },
+    {
+      "task_id": "ClassEval_63",
+      "reward": 1,
+      "tests_run": 16
+    },
+    {
+      "task_id": "ClassEval_64",
+      "reward": 1,
+      "tests_run": 31
+    },
+    {
+      "task_id": "ClassEval_65",
+      "reward": 1,
+      "tests_run": 28
+    },
+    {
+      "task_id": "ClassEval_66",
+      "reward": 1,
+      "tests_run": 17
+    },
+    {
+      "task_id": "ClassEval_67",
+      "reward": 1,
+      "tests_run": 17
+    },
+    {
+      "task_id": "ClassEval_68",
+      "reward": 1,
+      "tests_run": 16
+    },
+    {
+      "task_id": "ClassEval_70",
+      "reward": 1,
+      "tests_run": 16
+    },
+    {
+      "task_id": "ClassEval_71",
+      "reward": 1,
+      "tests_run": 16
+    },
+    {
+      "task_id": "ClassEval_72",
+      "reward": 1,
+      "tests_run": 51
+    },
+    {
+      "task_id": "ClassEval_73",
+      "reward": 1,
+      "tests_run": 26
+    },
+    {
+      "task_id": "ClassEval_74",
+      "reward": 1,
+      "tests_run": 26
+    },
+    {
+      "task_id": "ClassEval_75",
+      "reward": 1,
+      "tests_run": 23
+    },
+    {
+      "task_id": "ClassEval_76",
+      "reward": 1,
+      "tests_run": 26
+    },
+    {
+      "task_id": "ClassEval_77",
+      "reward": 1,
+      "tests_run": 21
+    },
+    {
+      "task_id": "ClassEval_78",
+      "reward": 1,
+      "tests_run": 16
+    },
+    {
+      "task_id": "ClassEval_79",
+      "reward": 1,
+      "tests_run": 32
+    },
+    {
+      "task_id": "ClassEval_80",
+      "reward": 1,
+      "tests_run": 25
+    },
+    {
+      "task_id": "ClassEval_81",
+      "reward": 1,
+      "tests_run": 36
+    },
+    {
+      "task_id": "ClassEval_82",
+      "reward": 1,
+      "tests_run": 38
+    },
+    {
+      "task_id": "ClassEval_83",
+      "reward": 1,
+      "tests_run": 16
+    },
+    {
+      "task_id": "ClassEval_84",
+      "reward": 1,
+      "tests_run": 21
+    },
+    {
+      "task_id": "ClassEval_85",
+      "reward": 1,
+      "tests_run": 36
+    },
+    {
+      "task_id": "ClassEval_86",
+      "reward": 1,
+      "tests_run": 16
+    },
+    {
+      "task_id": "ClassEval_87",
+      "reward": 1,
+      "tests_run": 36
+    },
+    {
+      "task_id": "ClassEval_88",
+      "reward": 1,
+      "tests_run": 26
+    },
+    {
+      "task_id": "ClassEval_89",
+      "reward": 1,
+      "tests_run": 18
+    },
+    {
+      "task_id": "ClassEval_90",
+      "reward": 1,
+      "tests_run": 32
+    },
+    {
+      "task_id": "ClassEval_91",
+      "reward": 1,
+      "tests_run": 19
+    },
+    {
+      "task_id": "ClassEval_92",
+      "reward": 1,
+      "tests_run": 21
+    },
+    {
+      "task_id": "ClassEval_93",
+      "reward": 1,
+      "tests_run": 22
+    },
+    {
+      "task_id": "ClassEval_94",
+      "reward": 1,
+      "tests_run": 27
+    },
+    {
+      "task_id": "ClassEval_95",
+      "reward": 1,
+      "tests_run": 32
+    },
+    {
+      "task_id": "ClassEval_96",
+      "reward": 1,
+      "tests_run": 22
+    },
+    {
+      "task_id": "ClassEval_98",
+      "reward": 1,
+      "tests_run": 23
+    },
+    {
+      "task_id": "ClassEval_99",
+      "reward": 1,
+      "tests_run": 25
+    }
+  ]
+}

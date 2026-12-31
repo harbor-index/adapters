@@ -1,0 +1,32 @@
+{
+  "kind": "offline-preparation-validation-no-inference",
+  "date": "2026-12-30",
+  "source_adapter_revision": "c1b308df34afc114a755ecec34548dfb61e74acd",
+  "historical_result_evidence_unchanged": true,
+  "team_scope_approved": false,
+  "model_requests": 0,
+  "harbor_jobs_started": 0,
+  "provider_credits_used": 0,
+  "local_private_preflight": {
+    "runtime": "0.26.0",
+    "full94_matching_agent_input_pairs": 94,
+    "fallback24_matching_agent_input_pairs": 24,
+    "all_local_slot_configs_resolved_one_task": {
+      "full94": 564,
+      "fallback24": 144
+    },
+    "candidate_artifacts_or_traces_created": false
+  },
+  "public_portable_generator": {
+    "plan_sha256": "d898a98deab0fc38c5a7d3d629a688b98f78c81131cd3c75d691aefd88edeb19",
+    "slot_configs": 708,
+    "logical_alternative_configs": 12,
+    "all_720_configs_schema_validated": true,
+    "representative_print_config_checks": 4,
+    "disabled_relay": "http://127.0.0.1:1/v1",
+    "config_materialization_manifest_sha256": "653ddd3ba664ab6b78f1d846b87c399f4de51834f0fb2fda4388644e2bdf9ff1",
+    "offline_tool_copies": 4,
+    "config_bytes_match_previous_schema_validated_materialization": true
+  },
+  "limits": "Local-only input tree was not uploaded and is not part of the portable config output. No Docker Oracle rerun or model inference was performed. Full or fallback plan, cap and model, budget, sanity accounting, infrastructure retry policy, runtime and formal acceptance remain pending."
+}

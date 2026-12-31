@@ -1,0 +1,289 @@
+{
+  "kind": "completed-independent-full94-parity-aggregate",
+  "date": "2026-12-30",
+  "upstream_revision": "eaeac44d0d5dcd8a95feec50726d66fedc73a98f",
+  "agent": "OpenCode 1.19.6",
+  "harbor_runtime": "0.26.0",
+  "requested_model_id": "deepseek-v4.1-flash",
+  "served_model_id": "deepseek-v4-1-flash-261214",
+  "response_token_upper_cap": 16384,
+  "verified_task_count": 94,
+  "repeats_per_side": 3,
+  "valid_trials": 564,
+  "protocol": "validation/supplement-plan-cap16384.json",
+  "independent_original_scoring": "Verification-disabled original generation; exact artifact independently Docker-scored from pinned upstream JSON. Harbor verifier scores the matched agent artifact.",
+  "comparison": {
+    "scores": {
+      "original": {
+        "passed_per_repeat": [
+          53,
+          51,
+          56
+        ],
+        "task_count_per_repeat": 94,
+        "run_scores": [
+          0.5638297872340425,
+          0.5425531914893617,
+          0.5957446808510638
+        ],
+        "mean": 0.5673758865248226,
+        "sample_sem": 0.015457088452271898,
+        "range": [
+          0.5425531914893617,
+          0.5957446808510638
+        ]
+      },
+      "harbor": {
+        "passed_per_repeat": [
+          55,
+          50,
+          54
+        ],
+        "task_count_per_repeat": 94,
+        "run_scores": [
+          0.5851063829787234,
+          0.5319148936170213,
+          0.574468085106383
+        ],
+        "mean": 0.5638297872340425,
+        "sample_sem": 0.016250268421829233,
+        "range": [
+          0.5319148936170213,
+          0.5851063829787234
+        ]
+      }
+    },
+    "paired_task_repeat_total": 282,
+    "paired_agreement_count": 257,
+    "paired_outcomes": {
+      "both_pass": 147,
+      "both_fail": 110,
+      "original_only_pass": 13,
+      "harbor_only_pass": 12
+    },
+    "paired_run_mse_fraction_scale": 0.00033952014486192747,
+    "paired_ranges_overlap": true,
+    "formal_parity_verified": false
+  },
+  "diagnostics": {
+    "all": {
+      "valid_trials": 564,
+      "unchanged_starter_trials": 6,
+      "length_finish_trials": 4,
+      "length_finish_events": 4,
+      "terminal_length_trials": 4,
+      "missing_terminal_finish_trials": 0,
+      "missing_output_telemetry_trials": 0,
+      "length_finish_reported_output_histogram": {
+        "16384": 4
+      },
+      "terminal_finish_counts": {
+        "stop": 557,
+        "tool-calls": 3,
+        "length": 4
+      },
+      "scored_exception_counts": {
+        "AgentTimeoutError": 3
+      },
+      "maximum_observed_response_output_tokens": 16384,
+      "strict_diagnostic_gate_pass_trials": 557
+    },
+    "by_side": {
+      "original": {
+        "valid_trials": 282,
+        "unchanged_starter_trials": 3,
+        "length_finish_trials": 3,
+        "length_finish_events": 3,
+        "terminal_length_trials": 3,
+        "missing_terminal_finish_trials": 0,
+        "missing_output_telemetry_trials": 0,
+        "length_finish_reported_output_histogram": {
+          "16384": 3
+        },
+        "terminal_finish_counts": {
+          "stop": 279,
+          "length": 3
+        },
+        "scored_exception_counts": {},
+        "maximum_observed_response_output_tokens": 16384,
+        "strict_diagnostic_gate_pass_trials": 279
+      },
+      "harbor": {
+        "valid_trials": 282,
+        "unchanged_starter_trials": 3,
+        "length_finish_trials": 1,
+        "length_finish_events": 1,
+        "terminal_length_trials": 1,
+        "missing_terminal_finish_trials": 0,
+        "missing_output_telemetry_trials": 0,
+        "length_finish_reported_output_histogram": {
+          "16384": 1
+        },
+        "terminal_finish_counts": {
+          "stop": 278,
+          "tool-calls": 3,
+          "length": 1
+        },
+        "scored_exception_counts": {
+          "AgentTimeoutError": 3
+        },
+        "maximum_observed_response_output_tokens": 16384,
+        "strict_diagnostic_gate_pass_trials": 278
+      }
+    },
+    "targeted_ClassEval_53_77": {
+      "ClassEval_53": {
+        "original": {
+          "passed": 0,
+          "valid_trials": 3,
+          "unchanged_starter_trials": 0,
+          "length_finish_trials": 0,
+          "length_finish_events": 0,
+          "terminal_length_trials": 0,
+          "missing_terminal_finish_trials": 0,
+          "missing_output_telemetry_trials": 0,
+          "length_finish_reported_output_histogram": {},
+          "terminal_finish_counts": {
+            "stop": 3
+          },
+          "scored_exception_counts": {},
+          "maximum_observed_response_output_tokens": 2334,
+          "strict_diagnostic_gate_pass_trials": 3
+        },
+        "harbor": {
+          "passed": 0,
+          "valid_trials": 3,
+          "unchanged_starter_trials": 0,
+          "length_finish_trials": 0,
+          "length_finish_events": 0,
+          "terminal_length_trials": 0,
+          "missing_terminal_finish_trials": 0,
+          "missing_output_telemetry_trials": 0,
+          "length_finish_reported_output_histogram": {},
+          "terminal_finish_counts": {
+            "stop": 3
+          },
+          "scored_exception_counts": {},
+          "maximum_observed_response_output_tokens": 7425,
+          "strict_diagnostic_gate_pass_trials": 3
+        }
+      },
+      "ClassEval_77": {
+        "original": {
+          "passed": 3,
+          "valid_trials": 3,
+          "unchanged_starter_trials": 0,
+          "length_finish_trials": 0,
+          "length_finish_events": 0,
+          "terminal_length_trials": 0,
+          "missing_terminal_finish_trials": 0,
+          "missing_output_telemetry_trials": 0,
+          "length_finish_reported_output_histogram": {},
+          "terminal_finish_counts": {
+            "stop": 3
+          },
+          "scored_exception_counts": {},
+          "maximum_observed_response_output_tokens": 15824,
+          "strict_diagnostic_gate_pass_trials": 3
+        },
+        "harbor": {
+          "passed": 1,
+          "valid_trials": 3,
+          "unchanged_starter_trials": 1,
+          "length_finish_trials": 1,
+          "length_finish_events": 1,
+          "terminal_length_trials": 1,
+          "missing_terminal_finish_trials": 0,
+          "missing_output_telemetry_trials": 0,
+          "length_finish_reported_output_histogram": {
+            "16384": 1
+          },
+          "terminal_finish_counts": {
+            "stop": 2,
+            "length": 1
+          },
+          "scored_exception_counts": {},
+          "maximum_observed_response_output_tokens": 16384,
+          "strict_diagnostic_gate_pass_trials": 2
+        }
+      }
+    },
+    "initial_four": {
+      "valid_trials": 4,
+      "unchanged_starter_trials": 0,
+      "length_finish_trials": 0,
+      "length_finish_events": 0,
+      "terminal_length_trials": 0,
+      "missing_terminal_finish_trials": 0,
+      "missing_output_telemetry_trials": 0,
+      "length_finish_reported_output_histogram": {},
+      "terminal_finish_counts": {
+        "stop": 4
+      },
+      "scored_exception_counts": {},
+      "maximum_observed_response_output_tokens": 6403,
+      "strict_diagnostic_gate_pass_trials": 4
+    },
+    "sanity_18": {
+      "valid_trials": 18,
+      "unchanged_starter_trials": 0,
+      "length_finish_trials": 0,
+      "length_finish_events": 0,
+      "terminal_length_trials": 0,
+      "missing_terminal_finish_trials": 0,
+      "missing_output_telemetry_trials": 0,
+      "length_finish_reported_output_histogram": {},
+      "terminal_finish_counts": {
+        "stop": 18
+      },
+      "scored_exception_counts": {},
+      "maximum_observed_response_output_tokens": 6403,
+      "strict_diagnostic_gate_pass_trials": 18
+    }
+  },
+  "attempt_audit": {
+    "valid_attempts": 564,
+    "all_attempts": 578,
+    "invalid_attempts": 14,
+    "infrastructure_replacements": 13,
+    "manual_auth_corrections": 1,
+    "invalid_attempt_requested_calls": 58,
+    "request_counter_gaps_between_attempts": 0,
+    "request_counter_tail": 0,
+    "invalid_reason_counts": {
+      "provider_http_401": 1,
+      "provider_tls_eof": 8,
+      "provider_read_timeout": 3,
+      "provider_http_500": 1,
+      "local_runtime_interruption": 1
+    }
+  },
+  "accounting": {
+    "requested_http_calls": 3880,
+    "accepted_exact_cap_requests_with_reported_usage": 3848,
+    "accounted_input_tokens": 36550243,
+    "accounted_output_tokens": 3608405,
+    "actual_provider_cost_usd": null,
+    "usage_caveat": "Conservative accounting retains reservations where provider usage unavailable, including failed requests; actual bill unknown."
+  },
+  "cohorts_not_pooled": {
+    "historical_4096_valid_trials": 54,
+    "historical_8192_valid_trials": 22
+  },
+  "validation": "All 564 distinct recorded result and artifact checksums, matched diagnostics, binary rewards, exact original prediction bytes and independent scorer proofs checked locally. No raw task/candidate/trace data published.",
+  "derived_score_table": {
+    "filename": "parity-full94-cap16384-derived-scores.json",
+    "sha256": "8f5ac1b5eb79b63f70a966bf78aabe0e5f8f610a36fff0f354518e5ccb5e759e",
+    "rows": 564,
+    "fields": [
+      "task_id",
+      "repeat",
+      "side",
+      "reward",
+      "unchanged_starter",
+      "length_finish_count",
+      "terminal_finish_reason",
+      "scored_agent_exception"
+    ]
+  }
+}

@@ -1,0 +1,673 @@
+{
+  "kind": "oracle-reference-regression",
+  "model_inference": false,
+  "harbor_version": "0.26.0",
+  "start": "2026-12-29T10:44:51.658842",
+  "finish": "2026-12-29T10:59:14.687282",
+  "completed": 94,
+  "passed": 94.0,
+  "tests": 2102,
+  "exceptions": 0,
+  "timeouts": 0,
+  "job_result_sha256": "3e11cc5679ceaafc30bc35c19c73cc798f0a58251a2551e6ef2e631ae5f16d1c",
+  "tasks": [
+    {
+      "task_name": "fudanselab/classeval-0",
+      "reward": 1.0,
+      "tests_run": 19,
+      "timeout_classes": [],
+      "exception": null
+    },
+    {
+      "task_name": "fudanselab/classeval-10",
+      "reward": 1.0,
+      "tests_run": 21,
+      "timeout_classes": [],
+      "exception": null
+    },
+    {
+      "task_name": "fudanselab/classeval-11",
+      "reward": 1.0,
+      "tests_run": 21,
+      "timeout_classes": [],
+      "exception": null
+    },
+    {
+      "task_name": "fudanselab/classeval-12",
+      "reward": 1.0,
+      "tests_run": 18,
+      "timeout_classes": [],
+      "exception": null
+    },
+    {
+      "task_name": "fudanselab/classeval-13",
+      "reward": 1.0,
+      "tests_run": 21,
+      "timeout_classes": [],
+      "exception": null
+    },
+    {
+      "task_name": "fudanselab/classeval-14",
+      "reward": 1.0,
+      "tests_run": 7,
+      "timeout_classes": [],
+      "exception": null
+    },
+    {
+      "task_name": "fudanselab/classeval-15",
+      "reward": 1.0,
+      "tests_run": 16,
+      "timeout_classes": [],
+      "exception": null
+    },
+    {
+      "task_name": "fudanselab/classeval-16",
+      "reward": 1.0,
+      "tests_run": 19,
+      "timeout_classes": [],
+      "exception": null
+    },
+    {
+      "task_name": "fudanselab/classeval-18",
+      "reward": 1.0,
+      "tests_run": 37,
+      "timeout_classes": [],
+      "exception": null
+    },
+    {
+      "task_name": "fudanselab/classeval-19",
+      "reward": 1.0,
+      "tests_run": 11,
+      "timeout_classes": [],
+      "exception": null
+    },
+    {
+      "task_name": "fudanselab/classeval-1",
+      "reward": 1.0,
+      "tests_run": 26,
+      "timeout_classes": [],
+      "exception": null
+    },
+    {
+      "task_name": "fudanselab/classeval-20",
+      "reward": 1.0,
+      "tests_run": 22,
+      "timeout_classes": [],
+      "exception": null
+    },
+    {
+      "task_name": "fudanselab/classeval-21",
+      "reward": 1.0,
+      "tests_run": 24,
+      "timeout_classes": [],
+      "exception": null
+    },
+    {
+      "task_name": "fudanselab/classeval-22",
+      "reward": 1.0,
+      "tests_run": 16,
+      "timeout_classes": [],
+      "exception": null
+    },
+    {
+      "task_name": "fudanselab/classeval-23",
+      "reward": 1.0,
+      "tests_run": 26,
+      "timeout_classes": [],
+      "exception": null
+    },
+    {
+      "task_name": "fudanselab/classeval-24",
+      "reward": 1.0,
+      "tests_run": 21,
+      "timeout_classes": [],
+      "exception": null
+    },
+    {
+      "task_name": "fudanselab/classeval-25",
+      "reward": 1.0,
+      "tests_run": 19,
+      "timeout_classes": [],
+      "exception": null
+    },
+    {
+      "task_name": "fudanselab/classeval-26",
+      "reward": 1.0,
+      "tests_run": 17,
+      "timeout_classes": [],
+      "exception": null
+    },
+    {
+      "task_name": "fudanselab/classeval-27",
+      "reward": 1.0,
+      "tests_run": 24,
+      "timeout_classes": [],
+      "exception": null
+    },
+    {
+      "task_name": "fudanselab/classeval-28",
+      "reward": 1.0,
+      "tests_run": 21,
+      "timeout_classes": [],
+      "exception": null
+    },
+    {
+      "task_name": "fudanselab/classeval-29",
+      "reward": 1.0,
+      "tests_run": 16,
+      "timeout_classes": [],
+      "exception": null
+    },
+    {
+      "task_name": "fudanselab/classeval-2",
+      "reward": 1.0,
+      "tests_run": 21,
+      "timeout_classes": [],
+      "exception": null
+    },
+    {
+      "task_name": "fudanselab/classeval-30",
+      "reward": 1.0,
+      "tests_run": 31,
+      "timeout_classes": [],
+      "exception": null
+    },
+    {
+      "task_name": "fudanselab/classeval-31",
+      "reward": 1.0,
+      "tests_run": 21,
+      "timeout_classes": [],
+      "exception": null
+    },
+    {
+      "task_name": "fudanselab/classeval-32",
+      "reward": 1.0,
+      "tests_run": 19,
+      "timeout_classes": [],
+      "exception": null
+    },
+    {
+      "task_name": "fudanselab/classeval-33",
+      "reward": 1.0,
+      "tests_run": 26,
+      "timeout_classes": [],
+      "exception": null
+    },
+    {
+      "task_name": "fudanselab/classeval-34",
+      "reward": 1.0,
+      "tests_run": 21,
+      "timeout_classes": [],
+      "exception": null
+    },
+    {
+      "task_name": "fudanselab/classeval-35",
+      "reward": 1.0,
+      "tests_run": 21,
+      "timeout_classes": [],
+      "exception": null
+    },
+    {
+      "task_name": "fudanselab/classeval-36",
+      "reward": 1.0,
+      "tests_run": 26,
+      "timeout_classes": [],
+      "exception": null
+    },
+    {
+      "task_name": "fudanselab/classeval-37",
+      "reward": 1.0,
+      "tests_run": 18,
+      "timeout_classes": [],
+      "exception": null
+    },
+    {
+      "task_name": "fudanselab/classeval-38",
+      "reward": 1.0,
+      "tests_run": 19,
+      "timeout_classes": [],
+      "exception": null
+    },
+    {
+      "task_name": "fudanselab/classeval-39",
+      "reward": 1.0,
+      "tests_run": 37,
+      "timeout_classes": [],
+      "exception": null
+    },
+    {
+      "task_name": "fudanselab/classeval-3",
+      "reward": 1.0,
+      "tests_run": 27,
+      "timeout_classes": [],
+      "exception": null
+    },
+    {
+      "task_name": "fudanselab/classeval-40",
+      "reward": 1.0,
+      "tests_run": 16,
+      "timeout_classes": [],
+      "exception": null
+    },
+    {
+      "task_name": "fudanselab/classeval-41",
+      "reward": 1.0,
+      "tests_run": 16,
+      "timeout_classes": [],
+      "exception": null
+    },
+    {
+      "task_name": "fudanselab/classeval-42",
+      "reward": 1.0,
+      "tests_run": 23,
+      "timeout_classes": [],
+      "exception": null
+    },
+    {
+      "task_name": "fudanselab/classeval-43",
+      "reward": 1.0,
+      "tests_run": 28,
+      "timeout_classes": [],
+      "exception": null
+    },
+    {
+      "task_name": "fudanselab/classeval-44",
+      "reward": 1.0,
+      "tests_run": 23,
+      "timeout_classes": [],
+      "exception": null
+    },
+    {
+      "task_name": "fudanselab/classeval-45",
+      "reward": 1.0,
+      "tests_run": 26,
+      "timeout_classes": [],
+      "exception": null
+    },
+    {
+      "task_name": "fudanselab/classeval-46",
+      "reward": 1.0,
+      "tests_run": 13,
+      "timeout_classes": [],
+      "exception": null
+    },
+    {
+      "task_name": "fudanselab/classeval-47",
+      "reward": 1.0,
+      "tests_run": 16,
+      "timeout_classes": [],
+      "exception": null
+    },
+    {
+      "task_name": "fudanselab/classeval-49",
+      "reward": 1.0,
+      "tests_run": 36,
+      "timeout_classes": [],
+      "exception": null
+    },
+    {
+      "task_name": "fudanselab/classeval-4",
+      "reward": 1.0,
+      "tests_run": 31,
+      "timeout_classes": [],
+      "exception": null
+    },
+    {
+      "task_name": "fudanselab/classeval-50",
+      "reward": 1.0,
+      "tests_run": 16,
+      "timeout_classes": [],
+      "exception": null
+    },
+    {
+      "task_name": "fudanselab/classeval-52",
+      "reward": 1.0,
+      "tests_run": 16,
+      "timeout_classes": [],
+      "exception": null
+    },
+    {
+      "task_name": "fudanselab/classeval-53",
+      "reward": 1.0,
+      "tests_run": 10,
+      "timeout_classes": [],
+      "exception": null
+    },
+    {
+      "task_name": "fudanselab/classeval-54",
+      "reward": 1.0,
+      "tests_run": 28,
+      "timeout_classes": [],
+      "exception": null
+    },
+    {
+      "task_name": "fudanselab/classeval-55",
+      "reward": 1.0,
+      "tests_run": 11,
+      "timeout_classes": [],
+      "exception": null
+    },
+    {
+      "task_name": "fudanselab/classeval-56",
+      "reward": 1.0,
+      "tests_run": 30,
+      "timeout_classes": [],
+      "exception": null
+    },
+    {
+      "task_name": "fudanselab/classeval-57",
+      "reward": 1.0,
+      "tests_run": 20,
+      "timeout_classes": [],
+      "exception": null
+    },
+    {
+      "task_name": "fudanselab/classeval-59",
+      "reward": 1.0,
+      "tests_run": 16,
+      "timeout_classes": [],
+      "exception": null
+    },
+    {
+      "task_name": "fudanselab/classeval-5",
+      "reward": 1.0,
+      "tests_run": 15,
+      "timeout_classes": [],
+      "exception": null
+    },
+    {
+      "task_name": "fudanselab/classeval-60",
+      "reward": 1.0,
+      "tests_run": 16,
+      "timeout_classes": [],
+      "exception": null
+    },
+    {
+      "task_name": "fudanselab/classeval-61",
+      "reward": 1.0,
+      "tests_run": 42,
+      "timeout_classes": [],
+      "exception": null
+    },
+    {
+      "task_name": "fudanselab/classeval-62",
+      "reward": 1.0,
+      "tests_run": 11,
+      "timeout_classes": [],
+      "exception": null
+    },
+    {
+      "task_name": "fudanselab/classeval-63",
+      "reward": 1.0,
+      "tests_run": 16,
+      "timeout_classes": [],
+      "exception": null
+    },
+    {
+      "task_name": "fudanselab/classeval-64",
+      "reward": 1.0,
+      "tests_run": 31,
+      "timeout_classes": [],
+      "exception": null
+    },
+    {
+      "task_name": "fudanselab/classeval-65",
+      "reward": 1.0,
+      "tests_run": 28,
+      "timeout_classes": [],
+      "exception": null
+    },
+    {
+      "task_name": "fudanselab/classeval-66",
+      "reward": 1.0,
+      "tests_run": 17,
+      "timeout_classes": [],
+      "exception": null
+    },
+    {
+      "task_name": "fudanselab/classeval-67",
+      "reward": 1.0,
+      "tests_run": 17,
+      "timeout_classes": [],
+      "exception": null
+    },
+    {
+      "task_name": "fudanselab/classeval-68",
+      "reward": 1.0,
+      "tests_run": 16,
+      "timeout_classes": [],
+      "exception": null
+    },
+    {
+      "task_name": "fudanselab/classeval-6",
+      "reward": 1.0,
+      "tests_run": 11,
+      "timeout_classes": [],
+      "exception": null
+    },
+    {
+      "task_name": "fudanselab/classeval-70",
+      "reward": 1.0,
+      "tests_run": 16,
+      "timeout_classes": [],
+      "exception": null
+    },
+    {
+      "task_name": "fudanselab/classeval-71",
+      "reward": 1.0,
+      "tests_run": 16,
+      "timeout_classes": [],
+      "exception": null
+    },
+    {
+      "task_name": "fudanselab/classeval-72",
+      "reward": 1.0,
+      "tests_run": 51,
+      "timeout_classes": [],
+      "exception": null
+    },
+    {
+      "task_name": "fudanselab/classeval-73",
+      "reward": 1.0,
+      "tests_run": 26,
+      "timeout_classes": [],
+      "exception": null
+    },
+    {
+      "task_name": "fudanselab/classeval-74",
+      "reward": 1.0,
+      "tests_run": 26,
+      "timeout_classes": [],
+      "exception": null
+    },
+    {
+      "task_name": "fudanselab/classeval-75",
+      "reward": 1.0,
+      "tests_run": 23,
+      "timeout_classes": [],
+      "exception": null
+    },
+    {
+      "task_name": "fudanselab/classeval-76",
+      "reward": 1.0,
+      "tests_run": 26,
+      "timeout_classes": [],
+      "exception": null
+    },
+    {
+      "task_name": "fudanselab/classeval-77",
+      "reward": 1.0,
+      "tests_run": 21,
+      "timeout_classes": [],
+      "exception": null
+    },
+    {
+      "task_name": "fudanselab/classeval-78",
+      "reward": 1.0,
+      "tests_run": 16,
+      "timeout_classes": [],
+      "exception": null
+    },
+    {
+      "task_name": "fudanselab/classeval-79",
+      "reward": 1.0,
+      "tests_run": 32,
+      "timeout_classes": [],
+      "exception": null
+    },
+    {
+      "task_name": "fudanselab/classeval-7",
+      "reward": 1.0,
+      "tests_run": 15,
+      "timeout_classes": [],
+      "exception": null
+    },
+    {
+      "task_name": "fudanselab/classeval-80",
+      "reward": 1.0,
+      "tests_run": 25,
+      "timeout_classes": [],
+      "exception": null
+    },
+    {
+      "task_name": "fudanselab/classeval-81",
+      "reward": 1.0,
+      "tests_run": 36,
+      "timeout_classes": [],
+      "exception": null
+    },
+    {
+      "task_name": "fudanselab/classeval-82",
+      "reward": 1.0,
+      "tests_run": 38,
+      "timeout_classes": [],
+      "exception": null
+    },
+    {
+      "task_name": "fudanselab/classeval-83",
+      "reward": 1.0,
+      "tests_run": 16,
+      "timeout_classes": [],
+      "exception": null
+    },
+    {
+      "task_name": "fudanselab/classeval-84",
+      "reward": 1.0,
+      "tests_run": 21,
+      "timeout_classes": [],
+      "exception": null
+    },
+    {
+      "task_name": "fudanselab/classeval-85",
+      "reward": 1.0,
+      "tests_run": 36,
+      "timeout_classes": [],
+      "exception": null
+    },
+    {
+      "task_name": "fudanselab/classeval-86",
+      "reward": 1.0,
+      "tests_run": 16,
+      "timeout_classes": [],
+      "exception": null
+    },
+    {
+      "task_name": "fudanselab/classeval-87",
+      "reward": 1.0,
+      "tests_run": 36,
+      "timeout_classes": [],
+      "exception": null
+    },
+    {
+      "task_name": "fudanselab/classeval-88",
+      "reward": 1.0,
+      "tests_run": 26,
+      "timeout_classes": [],
+      "exception": null
+    },
+    {
+      "task_name": "fudanselab/classeval-89",
+      "reward": 1.0,
+      "tests_run": 18,
+      "timeout_classes": [],
+      "exception": null
+    },
+    {
+      "task_name": "fudanselab/classeval-8",
+      "reward": 1.0,
+      "tests_run": 22,
+      "timeout_classes": [],
+      "exception": null
+    },
+    {
+      "task_name": "fudanselab/classeval-90",
+      "reward": 1.0,
+      "tests_run": 32,
+      "timeout_classes": [],
+      "exception": null
+    },
+    {
+      "task_name": "fudanselab/classeval-91",
+      "reward": 1.0,
+      "tests_run": 19,
+      "timeout_classes": [],
+      "exception": null
+    },
+    {
+      "task_name": "fudanselab/classeval-92",
+      "reward": 1.0,
+      "tests_run": 21,
+      "timeout_classes": [],
+      "exception": null
+    },
+    {
+      "task_name": "fudanselab/classeval-93",
+      "reward": 1.0,
+      "tests_run": 22,
+      "timeout_classes": [],
+      "exception": null
+    },
+    {
+      "task_name": "fudanselab/classeval-94",
+      "reward": 1.0,
+      "tests_run": 27,
+      "timeout_classes": [],
+      "exception": null
+    },
+    {
+      "task_name": "fudanselab/classeval-95",
+      "reward": 1.0,
+      "tests_run": 32,
+      "timeout_classes": [],
+      "exception": null
+    },
+    {
+      "task_name": "fudanselab/classeval-96",
+      "reward": 1.0,
+      "tests_run": 22,
+      "timeout_classes": [],
+      "exception": null
+    },
+    {
+      "task_name": "fudanselab/classeval-98",
+      "reward": 1.0,
+      "tests_run": 23,
+      "timeout_classes": [],
+      "exception": null
+    },
+    {
+      "task_name": "fudanselab/classeval-99",
+      "reward": 1.0,
+      "tests_run": 25,
+      "timeout_classes": [],
+      "exception": null
+    },
+    {
+      "task_name": "fudanselab/classeval-9",
+      "reward": 1.0,
+      "tests_run": 17,
+      "timeout_classes": [],
+      "exception": null
+    }
+  ]
+}

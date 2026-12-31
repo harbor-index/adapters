@@ -1,0 +1,5645 @@
+{
+  "kind": "derived-per-slot-scores-and-finish-flags-no-source-or-trajectories",
+  "rows": [
+    {
+      "task_id": "ClassEval_53",
+      "repeat": 1,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_53",
+      "repeat": 1,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_77",
+      "repeat": 1,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_77",
+      "repeat": 1,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_56",
+      "repeat": 1,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_56",
+      "repeat": 1,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_82",
+      "repeat": 1,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_82",
+      "repeat": 1,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_50",
+      "repeat": 1,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_50",
+      "repeat": 1,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_1",
+      "repeat": 1,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_1",
+      "repeat": 1,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_36",
+      "repeat": 1,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_36",
+      "repeat": 1,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_7",
+      "repeat": 1,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_7",
+      "repeat": 1,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_47",
+      "repeat": 1,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_47",
+      "repeat": 1,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_94",
+      "repeat": 1,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_94",
+      "repeat": 1,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_18",
+      "repeat": 1,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_18",
+      "repeat": 1,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_87",
+      "repeat": 1,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_87",
+      "repeat": 1,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_49",
+      "repeat": 1,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_49",
+      "repeat": 1,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_12",
+      "repeat": 1,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_12",
+      "repeat": 1,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_78",
+      "repeat": 1,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_78",
+      "repeat": 1,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_42",
+      "repeat": 1,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_42",
+      "repeat": 1,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_21",
+      "repeat": 1,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_21",
+      "repeat": 1,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_41",
+      "repeat": 1,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_41",
+      "repeat": 1,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_79",
+      "repeat": 1,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_79",
+      "repeat": 1,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_38",
+      "repeat": 1,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_38",
+      "repeat": 1,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_65",
+      "repeat": 1,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_65",
+      "repeat": 1,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_10",
+      "repeat": 1,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_10",
+      "repeat": 1,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_83",
+      "repeat": 1,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_83",
+      "repeat": 1,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_64",
+      "repeat": 1,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_64",
+      "repeat": 1,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_9",
+      "repeat": 1,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_9",
+      "repeat": 1,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_91",
+      "repeat": 1,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_91",
+      "repeat": 1,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_72",
+      "repeat": 1,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_72",
+      "repeat": 1,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_44",
+      "repeat": 1,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_44",
+      "repeat": 1,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_2",
+      "repeat": 1,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_2",
+      "repeat": 1,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_54",
+      "repeat": 1,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_54",
+      "repeat": 1,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_30",
+      "repeat": 1,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_30",
+      "repeat": 1,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_24",
+      "repeat": 1,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_24",
+      "repeat": 1,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_55",
+      "repeat": 1,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_55",
+      "repeat": 1,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_73",
+      "repeat": 1,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_73",
+      "repeat": 1,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_96",
+      "repeat": 1,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_96",
+      "repeat": 1,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_71",
+      "repeat": 1,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_71",
+      "repeat": 1,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_11",
+      "repeat": 1,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_11",
+      "repeat": 1,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_26",
+      "repeat": 1,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_26",
+      "repeat": 1,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_15",
+      "repeat": 1,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_15",
+      "repeat": 1,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_8",
+      "repeat": 1,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_8",
+      "repeat": 1,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_0",
+      "repeat": 1,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_0",
+      "repeat": 1,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_16",
+      "repeat": 1,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_16",
+      "repeat": 1,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_60",
+      "repeat": 1,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_60",
+      "repeat": 1,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_31",
+      "repeat": 1,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_31",
+      "repeat": 1,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_52",
+      "repeat": 1,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_52",
+      "repeat": 1,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_85",
+      "repeat": 1,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_85",
+      "repeat": 1,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_40",
+      "repeat": 1,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": true,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "tool-calls",
+      "scored_agent_exception": "AgentTimeoutError"
+    },
+    {
+      "task_id": "ClassEval_40",
+      "repeat": 1,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": true,
+      "length_finish_count": 1,
+      "terminal_finish_reason": "length",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_14",
+      "repeat": 1,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_14",
+      "repeat": 1,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_68",
+      "repeat": 1,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_68",
+      "repeat": 1,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_70",
+      "repeat": 1,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_70",
+      "repeat": 1,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_67",
+      "repeat": 1,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_67",
+      "repeat": 1,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_35",
+      "repeat": 1,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_35",
+      "repeat": 1,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_5",
+      "repeat": 1,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_5",
+      "repeat": 1,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_39",
+      "repeat": 1,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_39",
+      "repeat": 1,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_66",
+      "repeat": 1,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_66",
+      "repeat": 1,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_61",
+      "repeat": 1,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_61",
+      "repeat": 1,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_19",
+      "repeat": 1,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_19",
+      "repeat": 1,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_33",
+      "repeat": 1,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_33",
+      "repeat": 1,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_6",
+      "repeat": 1,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_6",
+      "repeat": 1,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_88",
+      "repeat": 1,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_88",
+      "repeat": 1,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_89",
+      "repeat": 1,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_89",
+      "repeat": 1,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_20",
+      "repeat": 1,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_20",
+      "repeat": 1,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_27",
+      "repeat": 1,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_27",
+      "repeat": 1,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_23",
+      "repeat": 1,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_23",
+      "repeat": 1,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_86",
+      "repeat": 1,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_86",
+      "repeat": 1,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_4",
+      "repeat": 1,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_4",
+      "repeat": 1,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_3",
+      "repeat": 1,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_3",
+      "repeat": 1,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_28",
+      "repeat": 1,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_28",
+      "repeat": 1,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_80",
+      "repeat": 1,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_80",
+      "repeat": 1,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_45",
+      "repeat": 1,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_45",
+      "repeat": 1,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_57",
+      "repeat": 1,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_57",
+      "repeat": 1,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_63",
+      "repeat": 1,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_63",
+      "repeat": 1,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_37",
+      "repeat": 1,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_37",
+      "repeat": 1,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_59",
+      "repeat": 1,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_59",
+      "repeat": 1,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_84",
+      "repeat": 1,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_84",
+      "repeat": 1,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_34",
+      "repeat": 1,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_34",
+      "repeat": 1,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_46",
+      "repeat": 1,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_46",
+      "repeat": 1,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_90",
+      "repeat": 1,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_90",
+      "repeat": 1,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_81",
+      "repeat": 1,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_81",
+      "repeat": 1,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_95",
+      "repeat": 1,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_95",
+      "repeat": 1,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_43",
+      "repeat": 1,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_43",
+      "repeat": 1,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_29",
+      "repeat": 1,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_29",
+      "repeat": 1,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_13",
+      "repeat": 1,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_13",
+      "repeat": 1,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_74",
+      "repeat": 1,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_74",
+      "repeat": 1,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_98",
+      "repeat": 1,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_98",
+      "repeat": 1,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_75",
+      "repeat": 1,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_75",
+      "repeat": 1,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_62",
+      "repeat": 1,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_62",
+      "repeat": 1,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_22",
+      "repeat": 1,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_22",
+      "repeat": 1,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_92",
+      "repeat": 1,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_92",
+      "repeat": 1,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_32",
+      "repeat": 1,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_32",
+      "repeat": 1,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_93",
+      "repeat": 1,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_93",
+      "repeat": 1,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_76",
+      "repeat": 1,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_76",
+      "repeat": 1,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_25",
+      "repeat": 1,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_25",
+      "repeat": 1,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_99",
+      "repeat": 1,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_99",
+      "repeat": 1,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_7",
+      "repeat": 2,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_7",
+      "repeat": 2,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_68",
+      "repeat": 2,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_68",
+      "repeat": 2,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_12",
+      "repeat": 2,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_12",
+      "repeat": 2,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_23",
+      "repeat": 2,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_23",
+      "repeat": 2,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_31",
+      "repeat": 2,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_31",
+      "repeat": 2,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_90",
+      "repeat": 2,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_90",
+      "repeat": 2,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_5",
+      "repeat": 2,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_5",
+      "repeat": 2,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_3",
+      "repeat": 2,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_3",
+      "repeat": 2,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_16",
+      "repeat": 2,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_16",
+      "repeat": 2,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_96",
+      "repeat": 2,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_96",
+      "repeat": 2,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_33",
+      "repeat": 2,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_33",
+      "repeat": 2,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_30",
+      "repeat": 2,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_30",
+      "repeat": 2,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_24",
+      "repeat": 2,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_24",
+      "repeat": 2,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_35",
+      "repeat": 2,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_35",
+      "repeat": 2,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_0",
+      "repeat": 2,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_0",
+      "repeat": 2,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_82",
+      "repeat": 2,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_82",
+      "repeat": 2,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_99",
+      "repeat": 2,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_99",
+      "repeat": 2,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_44",
+      "repeat": 2,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_44",
+      "repeat": 2,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_86",
+      "repeat": 2,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_86",
+      "repeat": 2,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_62",
+      "repeat": 2,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_62",
+      "repeat": 2,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_13",
+      "repeat": 2,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_13",
+      "repeat": 2,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_65",
+      "repeat": 2,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": true,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "tool-calls",
+      "scored_agent_exception": "AgentTimeoutError"
+    },
+    {
+      "task_id": "ClassEval_65",
+      "repeat": 2,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_22",
+      "repeat": 2,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_22",
+      "repeat": 2,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_10",
+      "repeat": 2,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_10",
+      "repeat": 2,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_36",
+      "repeat": 2,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_36",
+      "repeat": 2,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_91",
+      "repeat": 2,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_91",
+      "repeat": 2,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_4",
+      "repeat": 2,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_4",
+      "repeat": 2,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_15",
+      "repeat": 2,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_15",
+      "repeat": 2,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_92",
+      "repeat": 2,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_92",
+      "repeat": 2,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_25",
+      "repeat": 2,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_25",
+      "repeat": 2,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_41",
+      "repeat": 2,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_41",
+      "repeat": 2,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_47",
+      "repeat": 2,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_47",
+      "repeat": 2,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_74",
+      "repeat": 2,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_74",
+      "repeat": 2,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_20",
+      "repeat": 2,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_20",
+      "repeat": 2,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_88",
+      "repeat": 2,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_88",
+      "repeat": 2,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_21",
+      "repeat": 2,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_21",
+      "repeat": 2,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_72",
+      "repeat": 2,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_72",
+      "repeat": 2,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_93",
+      "repeat": 2,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_93",
+      "repeat": 2,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_8",
+      "repeat": 2,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_8",
+      "repeat": 2,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_27",
+      "repeat": 2,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_27",
+      "repeat": 2,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_59",
+      "repeat": 2,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_59",
+      "repeat": 2,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_26",
+      "repeat": 2,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_26",
+      "repeat": 2,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_46",
+      "repeat": 2,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_46",
+      "repeat": 2,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_50",
+      "repeat": 2,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_50",
+      "repeat": 2,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_79",
+      "repeat": 2,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_79",
+      "repeat": 2,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_6",
+      "repeat": 2,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_6",
+      "repeat": 2,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_45",
+      "repeat": 2,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_45",
+      "repeat": 2,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_81",
+      "repeat": 2,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_81",
+      "repeat": 2,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_43",
+      "repeat": 2,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_43",
+      "repeat": 2,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_85",
+      "repeat": 2,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_85",
+      "repeat": 2,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_28",
+      "repeat": 2,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_28",
+      "repeat": 2,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_49",
+      "repeat": 2,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_49",
+      "repeat": 2,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_52",
+      "repeat": 2,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_52",
+      "repeat": 2,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_71",
+      "repeat": 2,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_71",
+      "repeat": 2,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_42",
+      "repeat": 2,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_42",
+      "repeat": 2,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_37",
+      "repeat": 2,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_37",
+      "repeat": 2,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_60",
+      "repeat": 2,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_60",
+      "repeat": 2,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_73",
+      "repeat": 2,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_73",
+      "repeat": 2,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_56",
+      "repeat": 2,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_56",
+      "repeat": 2,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_14",
+      "repeat": 2,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_14",
+      "repeat": 2,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_66",
+      "repeat": 2,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_66",
+      "repeat": 2,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_29",
+      "repeat": 2,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_29",
+      "repeat": 2,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_98",
+      "repeat": 2,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_98",
+      "repeat": 2,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_40",
+      "repeat": 2,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": true,
+      "length_finish_count": 1,
+      "terminal_finish_reason": "length",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_40",
+      "repeat": 2,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_54",
+      "repeat": 2,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_54",
+      "repeat": 2,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_57",
+      "repeat": 2,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_57",
+      "repeat": 2,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_80",
+      "repeat": 2,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_80",
+      "repeat": 2,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_94",
+      "repeat": 2,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_94",
+      "repeat": 2,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_9",
+      "repeat": 2,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_9",
+      "repeat": 2,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_55",
+      "repeat": 2,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_55",
+      "repeat": 2,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_1",
+      "repeat": 2,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_1",
+      "repeat": 2,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_19",
+      "repeat": 2,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_19",
+      "repeat": 2,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_38",
+      "repeat": 2,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_38",
+      "repeat": 2,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_61",
+      "repeat": 2,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_61",
+      "repeat": 2,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_63",
+      "repeat": 2,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_63",
+      "repeat": 2,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_39",
+      "repeat": 2,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_39",
+      "repeat": 2,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_53",
+      "repeat": 2,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_53",
+      "repeat": 2,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_11",
+      "repeat": 2,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_11",
+      "repeat": 2,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_77",
+      "repeat": 2,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_77",
+      "repeat": 2,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": true,
+      "length_finish_count": 1,
+      "terminal_finish_reason": "length",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_87",
+      "repeat": 2,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_87",
+      "repeat": 2,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_18",
+      "repeat": 2,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_18",
+      "repeat": 2,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_95",
+      "repeat": 2,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_95",
+      "repeat": 2,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_89",
+      "repeat": 2,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_89",
+      "repeat": 2,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_83",
+      "repeat": 2,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_83",
+      "repeat": 2,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_34",
+      "repeat": 2,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_34",
+      "repeat": 2,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_32",
+      "repeat": 2,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_32",
+      "repeat": 2,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_67",
+      "repeat": 2,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_67",
+      "repeat": 2,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_75",
+      "repeat": 2,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_75",
+      "repeat": 2,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_64",
+      "repeat": 2,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_64",
+      "repeat": 2,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_70",
+      "repeat": 2,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_70",
+      "repeat": 2,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_78",
+      "repeat": 2,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_78",
+      "repeat": 2,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_2",
+      "repeat": 2,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_2",
+      "repeat": 2,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_84",
+      "repeat": 2,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_84",
+      "repeat": 2,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_76",
+      "repeat": 2,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_76",
+      "repeat": 2,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_15",
+      "repeat": 3,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_15",
+      "repeat": 3,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_93",
+      "repeat": 3,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_93",
+      "repeat": 3,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_84",
+      "repeat": 3,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_84",
+      "repeat": 3,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_52",
+      "repeat": 3,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_52",
+      "repeat": 3,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_73",
+      "repeat": 3,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_73",
+      "repeat": 3,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_45",
+      "repeat": 3,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_45",
+      "repeat": 3,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_60",
+      "repeat": 3,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_60",
+      "repeat": 3,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_79",
+      "repeat": 3,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_79",
+      "repeat": 3,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_57",
+      "repeat": 3,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_57",
+      "repeat": 3,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_55",
+      "repeat": 3,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_55",
+      "repeat": 3,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_63",
+      "repeat": 3,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_63",
+      "repeat": 3,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_10",
+      "repeat": 3,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_10",
+      "repeat": 3,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_54",
+      "repeat": 3,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_54",
+      "repeat": 3,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_92",
+      "repeat": 3,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_92",
+      "repeat": 3,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_75",
+      "repeat": 3,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_75",
+      "repeat": 3,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_99",
+      "repeat": 3,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_99",
+      "repeat": 3,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_27",
+      "repeat": 3,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_27",
+      "repeat": 3,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_46",
+      "repeat": 3,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_46",
+      "repeat": 3,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_83",
+      "repeat": 3,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_83",
+      "repeat": 3,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_81",
+      "repeat": 3,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_81",
+      "repeat": 3,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_65",
+      "repeat": 3,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_65",
+      "repeat": 3,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_6",
+      "repeat": 3,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_6",
+      "repeat": 3,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_30",
+      "repeat": 3,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_30",
+      "repeat": 3,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_32",
+      "repeat": 3,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_32",
+      "repeat": 3,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_95",
+      "repeat": 3,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_95",
+      "repeat": 3,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_66",
+      "repeat": 3,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_66",
+      "repeat": 3,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_1",
+      "repeat": 3,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_1",
+      "repeat": 3,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_89",
+      "repeat": 3,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_89",
+      "repeat": 3,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_11",
+      "repeat": 3,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_11",
+      "repeat": 3,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_25",
+      "repeat": 3,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_25",
+      "repeat": 3,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_8",
+      "repeat": 3,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_8",
+      "repeat": 3,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_13",
+      "repeat": 3,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_13",
+      "repeat": 3,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_28",
+      "repeat": 3,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_28",
+      "repeat": 3,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_24",
+      "repeat": 3,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_24",
+      "repeat": 3,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_85",
+      "repeat": 3,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_85",
+      "repeat": 3,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_26",
+      "repeat": 3,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_26",
+      "repeat": 3,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_90",
+      "repeat": 3,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_90",
+      "repeat": 3,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_7",
+      "repeat": 3,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_7",
+      "repeat": 3,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_87",
+      "repeat": 3,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_87",
+      "repeat": 3,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_42",
+      "repeat": 3,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_42",
+      "repeat": 3,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_53",
+      "repeat": 3,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_53",
+      "repeat": 3,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_0",
+      "repeat": 3,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_0",
+      "repeat": 3,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_19",
+      "repeat": 3,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_19",
+      "repeat": 3,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_94",
+      "repeat": 3,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_94",
+      "repeat": 3,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_37",
+      "repeat": 3,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_37",
+      "repeat": 3,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_78",
+      "repeat": 3,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_78",
+      "repeat": 3,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_88",
+      "repeat": 3,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_88",
+      "repeat": 3,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_56",
+      "repeat": 3,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_56",
+      "repeat": 3,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_80",
+      "repeat": 3,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_80",
+      "repeat": 3,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_41",
+      "repeat": 3,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_41",
+      "repeat": 3,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_38",
+      "repeat": 3,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_38",
+      "repeat": 3,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_22",
+      "repeat": 3,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_22",
+      "repeat": 3,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_43",
+      "repeat": 3,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_43",
+      "repeat": 3,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_47",
+      "repeat": 3,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_47",
+      "repeat": 3,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_5",
+      "repeat": 3,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_5",
+      "repeat": 3,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_62",
+      "repeat": 3,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_62",
+      "repeat": 3,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_50",
+      "repeat": 3,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_50",
+      "repeat": 3,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_2",
+      "repeat": 3,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_2",
+      "repeat": 3,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_59",
+      "repeat": 3,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_59",
+      "repeat": 3,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_33",
+      "repeat": 3,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_33",
+      "repeat": 3,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_16",
+      "repeat": 3,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_16",
+      "repeat": 3,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": true,
+      "length_finish_count": 1,
+      "terminal_finish_reason": "length",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_86",
+      "repeat": 3,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_86",
+      "repeat": 3,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_74",
+      "repeat": 3,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_74",
+      "repeat": 3,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_49",
+      "repeat": 3,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_49",
+      "repeat": 3,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_3",
+      "repeat": 3,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_3",
+      "repeat": 3,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_91",
+      "repeat": 3,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_91",
+      "repeat": 3,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_12",
+      "repeat": 3,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_12",
+      "repeat": 3,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_44",
+      "repeat": 3,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_44",
+      "repeat": 3,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_18",
+      "repeat": 3,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_18",
+      "repeat": 3,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_39",
+      "repeat": 3,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_39",
+      "repeat": 3,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_64",
+      "repeat": 3,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_64",
+      "repeat": 3,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_82",
+      "repeat": 3,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_82",
+      "repeat": 3,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_29",
+      "repeat": 3,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_29",
+      "repeat": 3,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_70",
+      "repeat": 3,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_70",
+      "repeat": 3,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_72",
+      "repeat": 3,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_72",
+      "repeat": 3,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_36",
+      "repeat": 3,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_36",
+      "repeat": 3,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_61",
+      "repeat": 3,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_61",
+      "repeat": 3,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_21",
+      "repeat": 3,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_21",
+      "repeat": 3,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_34",
+      "repeat": 3,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_34",
+      "repeat": 3,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_76",
+      "repeat": 3,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_76",
+      "repeat": 3,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_31",
+      "repeat": 3,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_31",
+      "repeat": 3,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_9",
+      "repeat": 3,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_9",
+      "repeat": 3,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_68",
+      "repeat": 3,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_68",
+      "repeat": 3,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_20",
+      "repeat": 3,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_20",
+      "repeat": 3,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_40",
+      "repeat": 3,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "tool-calls",
+      "scored_agent_exception": "AgentTimeoutError"
+    },
+    {
+      "task_id": "ClassEval_40",
+      "repeat": 3,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_4",
+      "repeat": 3,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_4",
+      "repeat": 3,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_96",
+      "repeat": 3,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_96",
+      "repeat": 3,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_77",
+      "repeat": 3,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_77",
+      "repeat": 3,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_71",
+      "repeat": 3,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_71",
+      "repeat": 3,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_35",
+      "repeat": 3,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_35",
+      "repeat": 3,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_23",
+      "repeat": 3,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_23",
+      "repeat": 3,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_67",
+      "repeat": 3,
+      "side": "original",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_67",
+      "repeat": 3,
+      "side": "harbor",
+      "reward": 0,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_98",
+      "repeat": 3,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_98",
+      "repeat": 3,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_14",
+      "repeat": 3,
+      "side": "original",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    },
+    {
+      "task_id": "ClassEval_14",
+      "repeat": 3,
+      "side": "harbor",
+      "reward": 1,
+      "unchanged_starter": false,
+      "length_finish_count": 0,
+      "terminal_finish_reason": "stop",
+      "scored_agent_exception": null
+    }
+  ]
+}

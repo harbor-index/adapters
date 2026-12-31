@@ -1,0 +1,831 @@
+{
+  "kind": "post-hoc-discordance-analysis-no-new-model-inference",
+  "derived_score_table_sha256": "8f5ac1b5eb79b63f70a966bf78aabe0e5f8f610a36fff0f354518e5ccb5e759e",
+  "replays": [
+    {
+      "task_id": "ClassEval_56",
+      "repeat": 1,
+      "artifact_from": "harbor",
+      "graded_with": "original",
+      "recorded_reward": 1,
+      "replay_reward": 1,
+      "tests_run_matches": true,
+      "candidate_status_matches": true,
+      "timeout_count_matches": true
+    },
+    {
+      "task_id": "ClassEval_56",
+      "repeat": 1,
+      "artifact_from": "original",
+      "graded_with": "harbor",
+      "recorded_reward": 0,
+      "replay_reward": 0,
+      "tests_run_matches": true,
+      "candidate_status_matches": true,
+      "timeout_count_matches": true
+    },
+    {
+      "task_id": "ClassEval_18",
+      "repeat": 1,
+      "artifact_from": "harbor",
+      "graded_with": "original",
+      "recorded_reward": 0,
+      "replay_reward": 0,
+      "tests_run_matches": true,
+      "candidate_status_matches": true,
+      "timeout_count_matches": true
+    },
+    {
+      "task_id": "ClassEval_18",
+      "repeat": 1,
+      "artifact_from": "original",
+      "graded_with": "harbor",
+      "recorded_reward": 1,
+      "replay_reward": 1,
+      "tests_run_matches": true,
+      "candidate_status_matches": true,
+      "timeout_count_matches": true
+    },
+    {
+      "task_id": "ClassEval_78",
+      "repeat": 1,
+      "artifact_from": "harbor",
+      "graded_with": "original",
+      "recorded_reward": 1,
+      "replay_reward": 1,
+      "tests_run_matches": true,
+      "candidate_status_matches": true,
+      "timeout_count_matches": true
+    },
+    {
+      "task_id": "ClassEval_78",
+      "repeat": 1,
+      "artifact_from": "original",
+      "graded_with": "harbor",
+      "recorded_reward": 0,
+      "replay_reward": 0,
+      "tests_run_matches": true,
+      "candidate_status_matches": true,
+      "timeout_count_matches": true
+    },
+    {
+      "task_id": "ClassEval_35",
+      "repeat": 1,
+      "artifact_from": "harbor",
+      "graded_with": "original",
+      "recorded_reward": 1,
+      "replay_reward": 1,
+      "tests_run_matches": true,
+      "candidate_status_matches": true,
+      "timeout_count_matches": true
+    },
+    {
+      "task_id": "ClassEval_35",
+      "repeat": 1,
+      "artifact_from": "original",
+      "graded_with": "harbor",
+      "recorded_reward": 0,
+      "replay_reward": 0,
+      "tests_run_matches": true,
+      "candidate_status_matches": true,
+      "timeout_count_matches": true
+    },
+    {
+      "task_id": "ClassEval_33",
+      "repeat": 1,
+      "artifact_from": "harbor",
+      "graded_with": "original",
+      "recorded_reward": 0,
+      "replay_reward": 0,
+      "tests_run_matches": true,
+      "candidate_status_matches": true,
+      "timeout_count_matches": true
+    },
+    {
+      "task_id": "ClassEval_33",
+      "repeat": 1,
+      "artifact_from": "original",
+      "graded_with": "harbor",
+      "recorded_reward": 1,
+      "replay_reward": 1,
+      "tests_run_matches": true,
+      "candidate_status_matches": true,
+      "timeout_count_matches": true
+    },
+    {
+      "task_id": "ClassEval_75",
+      "repeat": 1,
+      "artifact_from": "harbor",
+      "graded_with": "original",
+      "recorded_reward": 1,
+      "replay_reward": 1,
+      "tests_run_matches": true,
+      "candidate_status_matches": true,
+      "timeout_count_matches": true
+    },
+    {
+      "task_id": "ClassEval_75",
+      "repeat": 1,
+      "artifact_from": "original",
+      "graded_with": "harbor",
+      "recorded_reward": 0,
+      "replay_reward": 0,
+      "tests_run_matches": true,
+      "candidate_status_matches": true,
+      "timeout_count_matches": true
+    },
+    {
+      "task_id": "ClassEval_82",
+      "repeat": 2,
+      "artifact_from": "harbor",
+      "graded_with": "original",
+      "recorded_reward": 0,
+      "replay_reward": 0,
+      "tests_run_matches": true,
+      "candidate_status_matches": true,
+      "timeout_count_matches": true
+    },
+    {
+      "task_id": "ClassEval_82",
+      "repeat": 2,
+      "artifact_from": "original",
+      "graded_with": "harbor",
+      "recorded_reward": 1,
+      "replay_reward": 1,
+      "tests_run_matches": true,
+      "candidate_status_matches": true,
+      "timeout_count_matches": true
+    },
+    {
+      "task_id": "ClassEval_93",
+      "repeat": 2,
+      "artifact_from": "harbor",
+      "graded_with": "original",
+      "recorded_reward": 1,
+      "replay_reward": 1,
+      "tests_run_matches": true,
+      "candidate_status_matches": true,
+      "timeout_count_matches": true
+    },
+    {
+      "task_id": "ClassEval_93",
+      "repeat": 2,
+      "artifact_from": "original",
+      "graded_with": "harbor",
+      "recorded_reward": 0,
+      "replay_reward": 0,
+      "tests_run_matches": true,
+      "candidate_status_matches": true,
+      "timeout_count_matches": true
+    },
+    {
+      "task_id": "ClassEval_50",
+      "repeat": 2,
+      "artifact_from": "harbor",
+      "graded_with": "original",
+      "recorded_reward": 0,
+      "replay_reward": 0,
+      "tests_run_matches": true,
+      "candidate_status_matches": true,
+      "timeout_count_matches": true
+    },
+    {
+      "task_id": "ClassEval_50",
+      "repeat": 2,
+      "artifact_from": "original",
+      "graded_with": "harbor",
+      "recorded_reward": 1,
+      "replay_reward": 1,
+      "tests_run_matches": true,
+      "candidate_status_matches": true,
+      "timeout_count_matches": true
+    },
+    {
+      "task_id": "ClassEval_71",
+      "repeat": 2,
+      "artifact_from": "harbor",
+      "graded_with": "original",
+      "recorded_reward": 1,
+      "replay_reward": 1,
+      "tests_run_matches": true,
+      "candidate_status_matches": true,
+      "timeout_count_matches": true
+    },
+    {
+      "task_id": "ClassEval_71",
+      "repeat": 2,
+      "artifact_from": "original",
+      "graded_with": "harbor",
+      "recorded_reward": 0,
+      "replay_reward": 0,
+      "tests_run_matches": true,
+      "candidate_status_matches": true,
+      "timeout_count_matches": true
+    },
+    {
+      "task_id": "ClassEval_56",
+      "repeat": 2,
+      "artifact_from": "harbor",
+      "graded_with": "original",
+      "recorded_reward": 0,
+      "replay_reward": 0,
+      "tests_run_matches": true,
+      "candidate_status_matches": true,
+      "timeout_count_matches": true
+    },
+    {
+      "task_id": "ClassEval_56",
+      "repeat": 2,
+      "artifact_from": "original",
+      "graded_with": "harbor",
+      "recorded_reward": 1,
+      "replay_reward": 1,
+      "tests_run_matches": true,
+      "candidate_status_matches": true,
+      "timeout_count_matches": true
+    },
+    {
+      "task_id": "ClassEval_40",
+      "repeat": 2,
+      "artifact_from": "harbor",
+      "graded_with": "original",
+      "recorded_reward": 1,
+      "replay_reward": 1,
+      "tests_run_matches": true,
+      "candidate_status_matches": true,
+      "timeout_count_matches": true
+    },
+    {
+      "task_id": "ClassEval_40",
+      "repeat": 2,
+      "artifact_from": "original",
+      "graded_with": "harbor",
+      "recorded_reward": 0,
+      "replay_reward": 0,
+      "tests_run_matches": true,
+      "candidate_status_matches": true,
+      "timeout_count_matches": true
+    },
+    {
+      "task_id": "ClassEval_77",
+      "repeat": 2,
+      "artifact_from": "harbor",
+      "graded_with": "original",
+      "recorded_reward": 0,
+      "replay_reward": 0,
+      "tests_run_matches": true,
+      "candidate_status_matches": true,
+      "timeout_count_matches": true
+    },
+    {
+      "task_id": "ClassEval_77",
+      "repeat": 2,
+      "artifact_from": "original",
+      "graded_with": "harbor",
+      "recorded_reward": 1,
+      "replay_reward": 1,
+      "tests_run_matches": true,
+      "candidate_status_matches": true,
+      "timeout_count_matches": true
+    },
+    {
+      "task_id": "ClassEval_75",
+      "repeat": 2,
+      "artifact_from": "harbor",
+      "graded_with": "original",
+      "recorded_reward": 1,
+      "replay_reward": 1,
+      "tests_run_matches": true,
+      "candidate_status_matches": true,
+      "timeout_count_matches": true
+    },
+    {
+      "task_id": "ClassEval_75",
+      "repeat": 2,
+      "artifact_from": "original",
+      "graded_with": "harbor",
+      "recorded_reward": 0,
+      "replay_reward": 0,
+      "tests_run_matches": true,
+      "candidate_status_matches": true,
+      "timeout_count_matches": true
+    },
+    {
+      "task_id": "ClassEval_2",
+      "repeat": 2,
+      "artifact_from": "harbor",
+      "graded_with": "original",
+      "recorded_reward": 0,
+      "replay_reward": 0,
+      "tests_run_matches": true,
+      "candidate_status_matches": true,
+      "timeout_count_matches": true
+    },
+    {
+      "task_id": "ClassEval_2",
+      "repeat": 2,
+      "artifact_from": "original",
+      "graded_with": "harbor",
+      "recorded_reward": 1,
+      "replay_reward": 1,
+      "tests_run_matches": true,
+      "candidate_status_matches": true,
+      "timeout_count_matches": true
+    },
+    {
+      "task_id": "ClassEval_15",
+      "repeat": 3,
+      "artifact_from": "harbor",
+      "graded_with": "original",
+      "recorded_reward": 0,
+      "replay_reward": 0,
+      "tests_run_matches": true,
+      "candidate_status_matches": true,
+      "timeout_count_matches": true
+    },
+    {
+      "task_id": "ClassEval_15",
+      "repeat": 3,
+      "artifact_from": "original",
+      "graded_with": "harbor",
+      "recorded_reward": 1,
+      "replay_reward": 1,
+      "tests_run_matches": true,
+      "candidate_status_matches": true,
+      "timeout_count_matches": true
+    },
+    {
+      "task_id": "ClassEval_93",
+      "repeat": 3,
+      "artifact_from": "harbor",
+      "graded_with": "original",
+      "recorded_reward": 1,
+      "replay_reward": 1,
+      "tests_run_matches": true,
+      "candidate_status_matches": true,
+      "timeout_count_matches": true
+    },
+    {
+      "task_id": "ClassEval_93",
+      "repeat": 3,
+      "artifact_from": "original",
+      "graded_with": "harbor",
+      "recorded_reward": 0,
+      "replay_reward": 0,
+      "tests_run_matches": true,
+      "candidate_status_matches": true,
+      "timeout_count_matches": true
+    },
+    {
+      "task_id": "ClassEval_78",
+      "repeat": 3,
+      "artifact_from": "harbor",
+      "graded_with": "original",
+      "recorded_reward": 0,
+      "replay_reward": 0,
+      "tests_run_matches": true,
+      "candidate_status_matches": true,
+      "timeout_count_matches": true
+    },
+    {
+      "task_id": "ClassEval_78",
+      "repeat": 3,
+      "artifact_from": "original",
+      "graded_with": "harbor",
+      "recorded_reward": 1,
+      "replay_reward": 1,
+      "tests_run_matches": true,
+      "candidate_status_matches": true,
+      "timeout_count_matches": true
+    },
+    {
+      "task_id": "ClassEval_56",
+      "repeat": 3,
+      "artifact_from": "harbor",
+      "graded_with": "original",
+      "recorded_reward": 0,
+      "replay_reward": 0,
+      "tests_run_matches": true,
+      "candidate_status_matches": true,
+      "timeout_count_matches": true
+    },
+    {
+      "task_id": "ClassEval_56",
+      "repeat": 3,
+      "artifact_from": "original",
+      "graded_with": "harbor",
+      "recorded_reward": 1,
+      "replay_reward": 1,
+      "tests_run_matches": true,
+      "candidate_status_matches": true,
+      "timeout_count_matches": true
+    },
+    {
+      "task_id": "ClassEval_50",
+      "repeat": 3,
+      "artifact_from": "harbor",
+      "graded_with": "original",
+      "recorded_reward": 0,
+      "replay_reward": 0,
+      "tests_run_matches": true,
+      "candidate_status_matches": true,
+      "timeout_count_matches": true
+    },
+    {
+      "task_id": "ClassEval_50",
+      "repeat": 3,
+      "artifact_from": "original",
+      "graded_with": "harbor",
+      "recorded_reward": 1,
+      "replay_reward": 1,
+      "tests_run_matches": true,
+      "candidate_status_matches": true,
+      "timeout_count_matches": true
+    },
+    {
+      "task_id": "ClassEval_2",
+      "repeat": 3,
+      "artifact_from": "harbor",
+      "graded_with": "original",
+      "recorded_reward": 1,
+      "replay_reward": 1,
+      "tests_run_matches": true,
+      "candidate_status_matches": true,
+      "timeout_count_matches": true
+    },
+    {
+      "task_id": "ClassEval_2",
+      "repeat": 3,
+      "artifact_from": "original",
+      "graded_with": "harbor",
+      "recorded_reward": 0,
+      "replay_reward": 0,
+      "tests_run_matches": true,
+      "candidate_status_matches": true,
+      "timeout_count_matches": true
+    },
+    {
+      "task_id": "ClassEval_33",
+      "repeat": 3,
+      "artifact_from": "harbor",
+      "graded_with": "original",
+      "recorded_reward": 1,
+      "replay_reward": 1,
+      "tests_run_matches": true,
+      "candidate_status_matches": true,
+      "timeout_count_matches": true
+    },
+    {
+      "task_id": "ClassEval_33",
+      "repeat": 3,
+      "artifact_from": "original",
+      "graded_with": "harbor",
+      "recorded_reward": 0,
+      "replay_reward": 0,
+      "tests_run_matches": true,
+      "candidate_status_matches": true,
+      "timeout_count_matches": true
+    },
+    {
+      "task_id": "ClassEval_82",
+      "repeat": 3,
+      "artifact_from": "harbor",
+      "graded_with": "original",
+      "recorded_reward": 1,
+      "replay_reward": 1,
+      "tests_run_matches": true,
+      "candidate_status_matches": true,
+      "timeout_count_matches": true
+    },
+    {
+      "task_id": "ClassEval_82",
+      "repeat": 3,
+      "artifact_from": "original",
+      "graded_with": "harbor",
+      "recorded_reward": 0,
+      "replay_reward": 0,
+      "tests_run_matches": true,
+      "candidate_status_matches": true,
+      "timeout_count_matches": true
+    },
+    {
+      "task_id": "ClassEval_77",
+      "repeat": 3,
+      "artifact_from": "harbor",
+      "graded_with": "original",
+      "recorded_reward": 0,
+      "replay_reward": 0,
+      "tests_run_matches": true,
+      "candidate_status_matches": true,
+      "timeout_count_matches": true
+    },
+    {
+      "task_id": "ClassEval_77",
+      "repeat": 3,
+      "artifact_from": "original",
+      "graded_with": "harbor",
+      "recorded_reward": 1,
+      "replay_reward": 1,
+      "tests_run_matches": true,
+      "candidate_status_matches": true,
+      "timeout_count_matches": true
+    },
+    {
+      "task_id": "ClassEval_35",
+      "repeat": 3,
+      "artifact_from": "harbor",
+      "graded_with": "original",
+      "recorded_reward": 0,
+      "replay_reward": 0,
+      "tests_run_matches": true,
+      "candidate_status_matches": true,
+      "timeout_count_matches": true
+    },
+    {
+      "task_id": "ClassEval_35",
+      "repeat": 3,
+      "artifact_from": "original",
+      "graded_with": "harbor",
+      "recorded_reward": 1,
+      "replay_reward": 1,
+      "tests_run_matches": true,
+      "candidate_status_matches": true,
+      "timeout_count_matches": true
+    }
+  ],
+  "private_exact_byte_checks_aggregate": {
+    "all_paired_byte_identical": 17,
+    "byte_identical_agreements": 17,
+    "discordant_byte_identical": 0,
+    "discordant_byte_different": 25
+  },
+  "limitations": "Saved-file reciprocal replay tests the two scoring payloads on 50 discordant candidates, not the entire agent/orchestration or all 564 trials. Raw submissions, tests, candidate hashes and trace content remain private.",
+  "analysis": {
+    "paired_count": 282,
+    "discordant_pairs": 25,
+    "discordant_tasks": 14,
+    "original_only": 13,
+    "harbor_only": 12,
+    "discordant_by_repeat": {
+      "1": 6,
+      "2": 9,
+      "3": 10
+    },
+    "discordant_by_stratum": {
+      "documented_contradiction": {
+        "discordant": 2,
+        "pair_denominator": 39
+      },
+      "documented_under_specification": {
+        "discordant": 5,
+        "pair_denominator": 39
+      },
+      "other_starter_example_cpu_caveat": {
+        "discordant": 3,
+        "pair_denominator": 12
+      },
+      "not_previously_flagged": {
+        "discordant": 15,
+        "pair_denominator": 192
+      }
+    },
+    "discordant_tasks_with_any_repeat_variability": 14,
+    "discordant_tasks_with_both_sides_variable": 9,
+    "failed_side_diagnostics": {
+      "unchanged": 2,
+      "any_length": 2,
+      "unchanged_and_length": 2,
+      "scored_exceptions": 0,
+      "terminal_stop": 23
+    },
+    "by_task": [
+      {
+        "task_id": "ClassEval_2",
+        "original_passes": 2,
+        "harbor_passes": 2,
+        "discordant_repeats": [
+          2,
+          3
+        ],
+        "direction_by_repeat": [
+          "1/0",
+          "0/1"
+        ],
+        "caveat_stratum": "not_previously_flagged",
+        "original_repeat_varies": true,
+        "harbor_repeat_varies": true
+      },
+      {
+        "task_id": "ClassEval_15",
+        "original_passes": 2,
+        "harbor_passes": 1,
+        "discordant_repeats": [
+          3
+        ],
+        "direction_by_repeat": [
+          "1/0"
+        ],
+        "caveat_stratum": "not_previously_flagged",
+        "original_repeat_varies": true,
+        "harbor_repeat_varies": true
+      },
+      {
+        "task_id": "ClassEval_18",
+        "original_passes": 2,
+        "harbor_passes": 1,
+        "discordant_repeats": [
+          1
+        ],
+        "direction_by_repeat": [
+          "1/0"
+        ],
+        "caveat_stratum": "documented_under_specification",
+        "original_repeat_varies": true,
+        "harbor_repeat_varies": true
+      },
+      {
+        "task_id": "ClassEval_33",
+        "original_passes": 1,
+        "harbor_passes": 1,
+        "discordant_repeats": [
+          1,
+          3
+        ],
+        "direction_by_repeat": [
+          "1/0",
+          "0/1"
+        ],
+        "caveat_stratum": "not_previously_flagged",
+        "original_repeat_varies": true,
+        "harbor_repeat_varies": true
+      },
+      {
+        "task_id": "ClassEval_35",
+        "original_passes": 1,
+        "harbor_passes": 1,
+        "discordant_repeats": [
+          1,
+          3
+        ],
+        "direction_by_repeat": [
+          "0/1",
+          "1/0"
+        ],
+        "caveat_stratum": "other_starter_example_cpu_caveat",
+        "original_repeat_varies": true,
+        "harbor_repeat_varies": true
+      },
+      {
+        "task_id": "ClassEval_40",
+        "original_passes": 1,
+        "harbor_passes": 2,
+        "discordant_repeats": [
+          2
+        ],
+        "direction_by_repeat": [
+          "0/1"
+        ],
+        "caveat_stratum": "other_starter_example_cpu_caveat",
+        "original_repeat_varies": true,
+        "harbor_repeat_varies": true
+      },
+      {
+        "task_id": "ClassEval_50",
+        "original_passes": 3,
+        "harbor_passes": 1,
+        "discordant_repeats": [
+          2,
+          3
+        ],
+        "direction_by_repeat": [
+          "1/0",
+          "1/0"
+        ],
+        "caveat_stratum": "not_previously_flagged",
+        "original_repeat_varies": false,
+        "harbor_repeat_varies": true
+      },
+      {
+        "task_id": "ClassEval_56",
+        "original_passes": 2,
+        "harbor_passes": 1,
+        "discordant_repeats": [
+          1,
+          2,
+          3
+        ],
+        "direction_by_repeat": [
+          "0/1",
+          "1/0",
+          "1/0"
+        ],
+        "caveat_stratum": "not_previously_flagged",
+        "original_repeat_varies": true,
+        "harbor_repeat_varies": true
+      },
+      {
+        "task_id": "ClassEval_71",
+        "original_passes": 2,
+        "harbor_passes": 3,
+        "discordant_repeats": [
+          2
+        ],
+        "direction_by_repeat": [
+          "0/1"
+        ],
+        "caveat_stratum": "not_previously_flagged",
+        "original_repeat_varies": true,
+        "harbor_repeat_varies": false
+      },
+      {
+        "task_id": "ClassEval_75",
+        "original_passes": 0,
+        "harbor_passes": 2,
+        "discordant_repeats": [
+          1,
+          2
+        ],
+        "direction_by_repeat": [
+          "0/1",
+          "0/1"
+        ],
+        "caveat_stratum": "documented_under_specification",
+        "original_repeat_varies": false,
+        "harbor_repeat_varies": true
+      },
+      {
+        "task_id": "ClassEval_77",
+        "original_passes": 3,
+        "harbor_passes": 1,
+        "discordant_repeats": [
+          2,
+          3
+        ],
+        "direction_by_repeat": [
+          "1/0",
+          "1/0"
+        ],
+        "caveat_stratum": "documented_contradiction",
+        "original_repeat_varies": false,
+        "harbor_repeat_varies": true
+      },
+      {
+        "task_id": "ClassEval_78",
+        "original_passes": 2,
+        "harbor_passes": 2,
+        "discordant_repeats": [
+          1,
+          3
+        ],
+        "direction_by_repeat": [
+          "0/1",
+          "1/0"
+        ],
+        "caveat_stratum": "not_previously_flagged",
+        "original_repeat_varies": true,
+        "harbor_repeat_varies": true
+      },
+      {
+        "task_id": "ClassEval_82",
+        "original_passes": 1,
+        "harbor_passes": 1,
+        "discordant_repeats": [
+          2,
+          3
+        ],
+        "direction_by_repeat": [
+          "1/0",
+          "0/1"
+        ],
+        "caveat_stratum": "documented_under_specification",
+        "original_repeat_varies": true,
+        "harbor_repeat_varies": true
+      },
+      {
+        "task_id": "ClassEval_93",
+        "original_passes": 0,
+        "harbor_passes": 2,
+        "discordant_repeats": [
+          2,
+          3
+        ],
+        "direction_by_repeat": [
+          "0/1",
+          "0/1"
+        ],
+        "caveat_stratum": "not_previously_flagged",
+        "original_repeat_varies": false,
+        "harbor_repeat_varies": true
+      }
+    ],
+    "cross_replay": {
+      "total": 50,
+      "matches": 50,
+      "harbor_to_original_matches": 25,
+      "original_to_harbor_matches": 25,
+      "tests_run_matches": 50,
+      "candidate_status_matches": 50,
+      "timeout_count_matches": 50
+    }
+  }
+}

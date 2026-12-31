@@ -1,0 +1,72 @@
+[
+  {
+    "parity_between": "ClassEval original upstream scoring (independent agent-only bridge) vs Harbor adapter",
+    "adapter_name": "classeval",
+    "agent": "opencode@1.19.6",
+    "model": "ppapi/deepseek-v4.1-flash",
+    "date": "2026-12-29",
+    "adapted_benchmark_size": 94,
+    "parity_benchmark_size": 9,
+    "number_of_runs": 3,
+    "notes": "Same nine predeclared tasks, same pinned agent executable and model, provider served deepseek-v4-1-flash-261214. Independently generated original artifacts directly scored offline from pinned upstream JSON; Harbor verifier disabled on original generation. 54 valid trials; 3 infrastructure-canceled attempts excluded and replaced, no valid trial rerun. Numerical ranges overlap; formal reviewer acceptance pending. Per-task scores/hashes in validation/parity-results-2026-12-29.json. Dataset and parity upload links pending; actual provider charge unavailable. Temporary contributor-owned public mirror of the 18 redacted evidence files (not canonical PR; all files SHA-256 verified): https://huggingface.co/datasets/adeleinwonderland/classeval-parity-experiments/tree/65fc3649c5130e40ffd2e547a95b9d9f1df553a8. Official parity upload rejected HTTP 422 because target already exceeded its file-count limit. Canonical parity_pr and dataset_pr remain pending. Dec 30 private log diagnostics: six unchanged ClassEval_77 attempts ended length at exactly 4096 output tokens; other 21 zeros ended stop, changed file, no recorded length/error events. Only task 75 varied; overlap has limited diagnostic sensitivity. Historical 4,096-cap cohort only; the independent higher-cap full94 cohort is recorded separately. Historical Harbor 0.26.0 installed release; dated served ID enforced by relay, not directly requested. One-task paired sanity check below 5–10 guideline; precise execution order and corrected one-attempt configurations documented in README and validation. Original experiment scores and artifacts unchanged.",
+    "original_parity_repo": "https://github.com/FudanSELab/ClassEval",
+    "adapter_pr": [
+      "https://github.com/harbor-index/adapters/pull/129"
+    ],
+    "dataset_pr": null,
+    "parity_pr": null,
+    "metrics": [
+      {
+        "benchmark_name": "ClassEval",
+        "metric": "class_pass_at_1",
+        "original": "51.85% ± 3.70%",
+        "original_runs": [
+          55.55555555555556,
+          44.44444444444444,
+          55.55555555555556
+        ],
+        "harbor": "48.15% ± 3.70%",
+        "harbor_runs": [
+          44.44444444444444,
+          44.44444444444444,
+          55.55555555555556
+        ]
+      }
+    ]
+  },
+  {
+    "parity_between": "ClassEval original upstream scoring (independent agent-only bridge) vs Harbor adapter",
+    "adapter_name": "classeval",
+    "agent": "opencode@1.19.6",
+    "model": "ppapi/deepseek-v4.1-flash",
+    "date": "2026-12-30",
+    "adapted_benchmark_size": 94,
+    "parity_benchmark_size": 94,
+    "number_of_runs": 3,
+    "notes": "Independent full94 matched 16,384 upper-cap cohort; 564 validated scores. Prior 4,096 and 8,192 runs remain separate. Served deepseek-v4-1-flash-261214; exact artifact independently upstream-scored on original side. See validation/parity-results-full94-cap16384.json for aggregate metrics and diagnostics. Formal reviewer acceptance pending; actual PPAPI cost unknown. Canonical dataset and parity PR URLs remain pending. Derived task/repeat/side scores and non-sensitive finish flags are available in validation/parity-full94-cap16384-derived-scores.json.",
+    "original_parity_repo": "https://github.com/FudanSELab/ClassEval",
+    "adapter_pr": [
+      "https://github.com/harbor-index/adapters/pull/129"
+    ],
+    "dataset_pr": null,
+    "parity_pr": null,
+    "metrics": [
+      {
+        "benchmark_name": "ClassEval",
+        "metric": "class_pass_at_1",
+        "original": "56.74% ± 1.55%",
+        "original_runs": [
+          56.38297872340425,
+          54.25531914893617,
+          59.57446808510638
+        ],
+        "harbor": "56.38% ± 1.63%",
+        "harbor_runs": [
+          58.51063829787234,
+          53.191489361702125,
+          57.446808510638306
+        ]
+      }
+    ]
+  }
+]

@@ -1,0 +1,582 @@
+{
+  "date": "2026-12-29",
+  "adapter_code_commit": "a5f9dbcd429d0d2d2fb2406a2a9d7d195dbf6d07",
+  "upstream_commit": "eaeac44d0d5dcd8a95feec50726d66fedc73a98f",
+  "agent": "opencode",
+  "agent_version": "1.19.6",
+  "requested_model_id": "deepseek-v4.1-flash",
+  "served_model_id": "deepseek-v4-1-flash-261214",
+  "agent_binary_sha256": "0dc19cfbfaa07fbde5a8b574aab2319e898e2215a138618d7a7bd41ae7dee567",
+  "cached_agent_input_manifest_sha256": "8f5f98f6d5da6eeefe7e86ff6a634a85a1acb36ca5c460145d081b479bd81554",
+  "valid_trials": 54,
+  "original_independent_artifacts": 27,
+  "harbor_trials": 27,
+  "paired_task_agreements": 26,
+  "paired_task_total": 27,
+  "comparison": {
+    "kind": "score-comparison-only",
+    "original_runs": [
+      0.5555555555555556,
+      0.4444444444444444,
+      0.5555555555555556
+    ],
+    "harbor_runs": [
+      0.4444444444444444,
+      0.4444444444444444,
+      0.5555555555555556
+    ],
+    "original_mean": 0.5185185185185185,
+    "harbor_mean": 0.48148148148148145,
+    "original_sample_sem": 0.03703703703703706,
+    "harbor_sample_sem": 0.03703703703703706,
+    "paired_run_mse": 0.0041152263374485635,
+    "run_ranges_overlap": true,
+    "formal_parity_verified": false,
+    "reason": "Independent original generation, pinned identical agent/model/settings, and maintainer approval require separate evidence."
+  },
+  "accounting": {
+    "requested_http_calls_including_pretrial_identity_and_infra_failures": 323,
+    "accounted_input_tokens": 2599352,
+    "accounted_output_tokens": 188586
+  },
+  "historical_infrastructure_aborts": [
+    {
+      "repeat": 1,
+      "side": "original",
+      "task_id": "ClassEval_52",
+      "reason": "transport/client disconnect"
+    },
+    {
+      "repeat": 1,
+      "side": "original",
+      "task_id": "ClassEval_55",
+      "reason": "transport/client disconnect"
+    },
+    {
+      "repeat": 3,
+      "side": "original",
+      "task_id": "ClassEval_55",
+      "reason": "provider-read JSON decode error after machine disconnect"
+    }
+  ],
+  "aggregate_original_rescoring_sha256": [
+    "265ec909b5c7977925286e828070b93a83c14c13b08fe3f7cc32bf061ad9a5c2",
+    "1b0e228cd3f52cbccac98e043ae1f7431ca69918eb0e1640c658f49577c3a3d5",
+    "b6d802144ba2a548b212520df15c707be36fc974b4357d39f96f9ea0698a7bf1"
+  ],
+  "trials": [
+    {
+      "repeat": 1,
+      "side": "original",
+      "task_id": "ClassEval_12",
+      "reward": 0,
+      "trial_id": "b7cbb62e-a732-41bf-b916-65ca00def3e6",
+      "result_sha256": "8f5f8ce956980c0057cc03cc9dfa9f92fe542227d1625229b02d324a0d0c6306",
+      "solution_sha256": "a06ba6254c6e819f3db259da5d10ee1d9e485c34842d1009e323d91bef71c12d",
+      "single_task_original_scoring_summary_sha256": "0742fbcacf97b8dfbff32969a3979f3a23b8357b15236e84b0987c361b25a6c8"
+    },
+    {
+      "repeat": 1,
+      "side": "original",
+      "task_id": "ClassEval_52",
+      "reward": 1,
+      "trial_id": "90717476-ce77-4c60-ac04-2980a5aab080",
+      "result_sha256": "92817eee9a7e2916b52bf2d897a42d013bd7f1dabc30773dbe28dd2c068bd5e6",
+      "solution_sha256": "003f9de206f03a0f8cbb2b1818ce9908b5e7953727439a60dadb76d059c498ff",
+      "single_task_original_scoring_summary_sha256": "fdceeb4148e510a6544ad44d8c8a642c0cf5c47494208c5c5c1d259ee1a08960"
+    },
+    {
+      "repeat": 1,
+      "side": "original",
+      "task_id": "ClassEval_55",
+      "reward": 1,
+      "trial_id": "87fa208d-c48e-45d2-8d6d-07270544e4df",
+      "result_sha256": "9baa24897cc34af140eb428884e8de8e271d44085b575c4fc87ba63733277edc",
+      "solution_sha256": "9493cdfe36964510c5b92a907ad47cc20815370fd739f7bfe7a52e950529fb3a",
+      "single_task_original_scoring_summary_sha256": "98d6d086386cef92c882d2bc9d995f8078eb006925dbbaf301bdc584d3e3cda0"
+    },
+    {
+      "repeat": 1,
+      "side": "original",
+      "task_id": "ClassEval_70",
+      "reward": 1,
+      "trial_id": "18b6524e-1b6c-4584-ae1e-84a5e8896673",
+      "result_sha256": "fe0d4b7b8293598a8c86e96e9674243683cf15434d2e852ae9a80083d5df2c27",
+      "solution_sha256": "c998f6caa0b9525c4fdb8d028dff4504b3635ea65fcbd8db4bf80b87e8f5dd9f",
+      "single_task_original_scoring_summary_sha256": "5457ee27cdb82015644de6390f7afc9d3282972ec8cf694a55521504bf5e1193"
+    },
+    {
+      "repeat": 1,
+      "side": "original",
+      "task_id": "ClassEval_75",
+      "reward": 1,
+      "trial_id": "1d4ae4f4-9a7a-48a8-9b9d-520868327ea8",
+      "result_sha256": "5f4d1d9be3735f4a26bd44d380f8d7b0ec79716901bf22a57db13fb9d8046ed2",
+      "solution_sha256": "f6638dd7ec0a2a19fd3f7f80791dd7dece9f6e086cecd8bc0e26e57f94680201",
+      "single_task_original_scoring_summary_sha256": "f109200d593c53d0de2a4d9e7abdf37a7434d2b44037a414a4602ddb4528851d"
+    },
+    {
+      "repeat": 1,
+      "side": "original",
+      "task_id": "ClassEval_77",
+      "reward": 0,
+      "trial_id": "e39eeb54-386b-4a1f-a812-90ac64ba17f6",
+      "result_sha256": "6aadec7fe72e36914c14ca9d17b12278c4ace3245fffc9d33283fb389b2d9f21",
+      "solution_sha256": "79940996a02143cd477dee91e8b7f1fc73446159007e78cc15aab0fbfc89d46a",
+      "single_task_original_scoring_summary_sha256": "af0160cf35324222b691f2c14c3d9e1b3a5142390f2825f1a40ac60e34010a02"
+    },
+    {
+      "repeat": 1,
+      "side": "original",
+      "task_id": "ClassEval_90",
+      "reward": 0,
+      "trial_id": "8f775a02-0201-408b-bd0b-b1d823debbc5",
+      "result_sha256": "5aa15614ba327fb7d0ba47c8a6b657ef72861aad8154dcc4de0e4af32099f7ba",
+      "solution_sha256": "900635269887b6c2b72508f6ec393eee88e2dd26c9d7efca707ef70e2d7a5d7c",
+      "single_task_original_scoring_summary_sha256": "8d0cd94128e4fa1510cd5c0c12afcd4b14fb3aa7c09c320341a3e607533b67c6"
+    },
+    {
+      "repeat": 1,
+      "side": "original",
+      "task_id": "ClassEval_94",
+      "reward": 0,
+      "trial_id": "f785b664-3414-4264-be07-d2f1e5bd7238",
+      "result_sha256": "cf92df8f6166d38736d6584c73a438514bc118dbb4151eb329b18ce30ca3eb56",
+      "solution_sha256": "367756d86ea56a63c004163a8fd61288d5c67d452dc2d4e516b8a8ee48ceeeca",
+      "single_task_original_scoring_summary_sha256": "a8db06e90eb2c78ece287cb279739b62fd7ccb295c132e11e4d6ee69e9498213"
+    },
+    {
+      "repeat": 1,
+      "side": "original",
+      "task_id": "ClassEval_95",
+      "reward": 1,
+      "trial_id": "bd637e26-2cca-4146-bf3b-2e8eb4596075",
+      "result_sha256": "c633445a73d4791468fc92b8f375a9e636495f91a47f5d0dfa03687320624f62",
+      "solution_sha256": "4e726074105e1fc6def186233f75dbc8d9fc129ab32800abe337ebe78c692863",
+      "single_task_original_scoring_summary_sha256": "0ca5ae543c0cfd9009a8243dadd0b248c94d7d39103a7a0afe47c084c8f67d33"
+    },
+    {
+      "repeat": 1,
+      "side": "harbor",
+      "task_id": "ClassEval_12",
+      "reward": 0,
+      "trial_id": "67f6a101-92bc-4db5-9c21-c99f6ca5137c",
+      "result_sha256": "c5800381722a62ffb1fac014de172682f5ee4beb4a5bd08f7157c69e3d501e51",
+      "solution_sha256": "f209b7f2f0c08a49d15e6e7f62a7873f22141c75ae64f1c3f6857b42a8f7b171"
+    },
+    {
+      "repeat": 1,
+      "side": "harbor",
+      "task_id": "ClassEval_52",
+      "reward": 1,
+      "trial_id": "f7c44bfd-de9f-49c6-a1a1-feaaca29008c",
+      "result_sha256": "0f5d6201789df554598f9d374790280b220f5c23d5a3b4ac80c90f46b6f3a834",
+      "solution_sha256": "eb5e6658bd819431bf77ebdfe1a4290f155ac9d3aeb6938b21e3b2b345215b58"
+    },
+    {
+      "repeat": 1,
+      "side": "harbor",
+      "task_id": "ClassEval_55",
+      "reward": 1,
+      "trial_id": "cd7baae6-6878-4047-8411-f1761fc8f4ce",
+      "result_sha256": "0dad1c42e454c6cbfaf223ca2355ce1ca0f21f63c77fdee6f1c0051c84848a4a",
+      "solution_sha256": "272021e60cd8bc6524a9ade52ea2028a3970786234c130933a31dff8e9e7f356"
+    },
+    {
+      "repeat": 1,
+      "side": "harbor",
+      "task_id": "ClassEval_70",
+      "reward": 1,
+      "trial_id": "51cf8ef9-62ac-454a-ac02-033d1c38177a",
+      "result_sha256": "461d221ec98ec7bf5bf25aa3663290a568df45ec49cbfbc546e2cdad2f372c50",
+      "solution_sha256": "91da0966468e15645583438a28a2be26aa4475cb9e70c09f0b57278ef7aac472"
+    },
+    {
+      "repeat": 1,
+      "side": "harbor",
+      "task_id": "ClassEval_75",
+      "reward": 0,
+      "trial_id": "d0387b13-8afe-40f3-a290-4cbad94be97f",
+      "result_sha256": "e637aef220abcd214f1be96dcb3dd006ff40730412fa61e37708742ffb2ebef5",
+      "solution_sha256": "c9da0c8430c574d0ea0d7b3d300bb19c7c40556fc145a63019423c999da77360"
+    },
+    {
+      "repeat": 1,
+      "side": "harbor",
+      "task_id": "ClassEval_77",
+      "reward": 0,
+      "trial_id": "092a6158-c604-485c-ade7-68caaf881359",
+      "result_sha256": "2dee6c15a576d0936b3268f3ef97af2c39547eab6bdf2d552f0639936abe724d",
+      "solution_sha256": "79940996a02143cd477dee91e8b7f1fc73446159007e78cc15aab0fbfc89d46a"
+    },
+    {
+      "repeat": 1,
+      "side": "harbor",
+      "task_id": "ClassEval_90",
+      "reward": 0,
+      "trial_id": "1a538adc-ee68-462f-bb8e-4524e9e297fa",
+      "result_sha256": "b1e2c4bf964352282785ff8ef06d02d3422311bbef3a9eeeb02530918bdd9382",
+      "solution_sha256": "2d1d7fca7c8351e71d898b27d26849033b49a657748996acd2e0cc490ad7f6a0"
+    },
+    {
+      "repeat": 1,
+      "side": "harbor",
+      "task_id": "ClassEval_94",
+      "reward": 0,
+      "trial_id": "6a885003-c2aa-4bbd-ba74-4379acbfe83f",
+      "result_sha256": "08a06b51f7b217805cde668e33f04b5ba029f190712596aa84b1df7f9794034f",
+      "solution_sha256": "a29f9d3a891471d7f2b517eef507716d7bb6ec40e20d1cb148105d6593e0fcb2"
+    },
+    {
+      "repeat": 1,
+      "side": "harbor",
+      "task_id": "ClassEval_95",
+      "reward": 1,
+      "trial_id": "e66d5f6a-7b5c-4c24-a2e5-dc81034cfe66",
+      "result_sha256": "42cc0f83cf4eb0f770d7f4ebb8fe7ac66a43485813b0142c47dabfeb91814aff",
+      "solution_sha256": "f61c469888e43193f85bb33507d4a18e0ae246ca746cd02946da3afb77250604"
+    },
+    {
+      "repeat": 2,
+      "side": "original",
+      "task_id": "ClassEval_12",
+      "reward": 0,
+      "trial_id": "41059b12-3258-46e3-8ce5-a1f920d3237c",
+      "result_sha256": "df1021ac1d3ba032802854a86ea63cd08d79999abca7a1f3c3d28e1ae015e5f4",
+      "solution_sha256": "c14584f870eed2b8af3abbd2a8aa6c1ebe4f8ebc4e1f5239cadeeea31a02d311",
+      "single_task_original_scoring_summary_sha256": "0694d7ec626585ee46ffcfafe2256d8f0075a9aa43b55fc929a9f614fd2cdbe9"
+    },
+    {
+      "repeat": 2,
+      "side": "original",
+      "task_id": "ClassEval_52",
+      "reward": 1,
+      "trial_id": "b6597fe7-b7a3-473c-9409-acde9c0fc642",
+      "result_sha256": "a6d248711ecad69605c1649d414a1367b572300743744515f05e57fa6c44f5f9",
+      "solution_sha256": "d11adff429ea2f4100ef5d5914d3b685d275bc6fcfa746126993d77e0b50e919",
+      "single_task_original_scoring_summary_sha256": "c0e6cf8c1d4054d1ed88d0d6262e80a47078581af2adbbd43a7acab15169c40e"
+    },
+    {
+      "repeat": 2,
+      "side": "original",
+      "task_id": "ClassEval_55",
+      "reward": 1,
+      "trial_id": "41c100b3-e515-4b18-b351-8a5786c11303",
+      "result_sha256": "4b7944a946d191b9d19f3b9b26c1aa9f62e257dfaecf8d4e063546291de1e867",
+      "solution_sha256": "d9ac16fef74001e11dbeebebbe10a841824a78a17404e65b98003196ea5f5b65",
+      "single_task_original_scoring_summary_sha256": "798962319ffba3f0936dcafa652f5dfe2e711608d8e4324ef9ffef1a0ada9946"
+    },
+    {
+      "repeat": 2,
+      "side": "original",
+      "task_id": "ClassEval_70",
+      "reward": 1,
+      "trial_id": "5460e167-f1c8-4f5a-9532-e863cccb1fa9",
+      "result_sha256": "3a471f029b06682e4816b503000757cfdf17d457539a4b2ba1f42a4cb05a9a5a",
+      "solution_sha256": "91da0966468e15645583438a28a2be26aa4475cb9e70c09f0b57278ef7aac472",
+      "single_task_original_scoring_summary_sha256": "3ffb184b24aa241527af3018b790a356b42f55c8c650d1c765216cf9c3a4c2f3"
+    },
+    {
+      "repeat": 2,
+      "side": "original",
+      "task_id": "ClassEval_75",
+      "reward": 0,
+      "trial_id": "d1df7e63-fa33-4837-b09f-91e90f99b521",
+      "result_sha256": "6468294bcabe701712de5b5c9685bad969293599866b854305c7ef6668ac7ced",
+      "solution_sha256": "9420e80e7b0ff13a3c1645be0efc57ad63c0c3aa6be1330ef7cef74a0608bdbe",
+      "single_task_original_scoring_summary_sha256": "55405bd60b0a2fce19b7b4008d407c439711fcd3563d1f2fdf53fcc082ab7eaa"
+    },
+    {
+      "repeat": 2,
+      "side": "original",
+      "task_id": "ClassEval_77",
+      "reward": 0,
+      "trial_id": "3d43c9fe-70b3-407a-acab-f3b078f806ac",
+      "result_sha256": "92a8fe2e64ac0cd99ecd71d1f5402b2d97c3e9416d7c80de856710a0ac2cf632",
+      "solution_sha256": "79940996a02143cd477dee91e8b7f1fc73446159007e78cc15aab0fbfc89d46a",
+      "single_task_original_scoring_summary_sha256": "b3a07365322146c9da2c6562a1e042f5280535b0073227a431e10ded58c5538f"
+    },
+    {
+      "repeat": 2,
+      "side": "original",
+      "task_id": "ClassEval_90",
+      "reward": 0,
+      "trial_id": "6bcba697-de33-4b23-82cc-6df79ff3c6dc",
+      "result_sha256": "23d08a54d1557a21e67e37a530dec97180956d64eaa246a812753e671da13f2f",
+      "solution_sha256": "8ab5819d34a1d60d230b0544dfa3d9642511913c7134abda3e54955fd7cab314",
+      "single_task_original_scoring_summary_sha256": "cf858a45d00a4a19333f9a33d8eb175bb778a1f302fb41d9a43491f6b81482f5"
+    },
+    {
+      "repeat": 2,
+      "side": "original",
+      "task_id": "ClassEval_94",
+      "reward": 0,
+      "trial_id": "3220c97f-7cad-4d2f-96dd-2b2014acb214",
+      "result_sha256": "85c04b2cd804b3cd62f7d760c5acc3a327690f6e49b5f3cebc252b3ad35ffbfa",
+      "solution_sha256": "504a1863cb7276972940eaf1ef8b6decdadd977d25ac9ca0e9e2c75d2692e5a2",
+      "single_task_original_scoring_summary_sha256": "23e8e835ec931bdbd24dc2e237c011c7a24a9ac760a167f975eb032aa7e09f9f"
+    },
+    {
+      "repeat": 2,
+      "side": "original",
+      "task_id": "ClassEval_95",
+      "reward": 1,
+      "trial_id": "3fa75a85-9675-4adf-b1c8-b89af2a27440",
+      "result_sha256": "9ef907a7753179457849dd492c732343762ce5f3e801e911d22ea07db721273f",
+      "solution_sha256": "26ddde60db7c8ff81cbdce0dc1a7314cdff331df9cd4638b2a3d7dbf2be071b4",
+      "single_task_original_scoring_summary_sha256": "184b6b9e43f1d794d1e6b4f555fa7ea67cc444097aaaec000f01a8cee19a6956"
+    },
+    {
+      "repeat": 2,
+      "side": "harbor",
+      "task_id": "ClassEval_12",
+      "reward": 0,
+      "trial_id": "434fd272-0081-4dcb-a65c-46e7fdb99f6e",
+      "result_sha256": "af7b71dc0a5c8fd9d280b0e663fdfe919d09c6e441f028286be4dff5d269bd7e",
+      "solution_sha256": "a083eb35636fc4e753ba46f64a544f4677211a274051e0bfa2412e548dd58873"
+    },
+    {
+      "repeat": 2,
+      "side": "harbor",
+      "task_id": "ClassEval_52",
+      "reward": 1,
+      "trial_id": "e0a9905b-d3eb-4bc6-ad27-886607456af8",
+      "result_sha256": "67bbd552c2edf0f580ea4d42b0c500574a17f3150a0f9121f3028a94aacf267e",
+      "solution_sha256": "1618138ccae17d5c0502a4e4ba49218b518bf9fc3bc99d47b7e27666dcb63125"
+    },
+    {
+      "repeat": 2,
+      "side": "harbor",
+      "task_id": "ClassEval_55",
+      "reward": 1,
+      "trial_id": "bdb16eae-4169-4728-b003-c170ff40d686",
+      "result_sha256": "5afc119b0ccce11b7959b3f6638d0646f4510323cee60f3fa15352f40a3ffc45",
+      "solution_sha256": "fb4b730f92bc355a5e6a4189db95815726d67158901c755b3ea66eb3a66b7134"
+    },
+    {
+      "repeat": 2,
+      "side": "harbor",
+      "task_id": "ClassEval_70",
+      "reward": 1,
+      "trial_id": "75c5a406-33ec-42e3-9819-e5645f792cfe",
+      "result_sha256": "59d7d746b1dcac79d09336436617d5d5aeb1189d50b2b6a533404a78a4051877",
+      "solution_sha256": "91da0966468e15645583438a28a2be26aa4475cb9e70c09f0b57278ef7aac472"
+    },
+    {
+      "repeat": 2,
+      "side": "harbor",
+      "task_id": "ClassEval_75",
+      "reward": 0,
+      "trial_id": "d1c65cb9-3994-4074-b87b-3cbbc1168a75",
+      "result_sha256": "3458df4c6068cd1b05642e33cdc1bf71817f31ff61754845dd4008244b5c9714",
+      "solution_sha256": "813f0ef3b87ded34d88b91b04c5660362a37cf26a7510fe5d9a4ccc7365720f9"
+    },
+    {
+      "repeat": 2,
+      "side": "harbor",
+      "task_id": "ClassEval_77",
+      "reward": 0,
+      "trial_id": "a04b1bd6-02ff-4d4f-be04-9af2e00236a7",
+      "result_sha256": "455247654ff83cc1368dbacb5febd9155bea450535f927dad9599f205adb4ca4",
+      "solution_sha256": "79940996a02143cd477dee91e8b7f1fc73446159007e78cc15aab0fbfc89d46a"
+    },
+    {
+      "repeat": 2,
+      "side": "harbor",
+      "task_id": "ClassEval_90",
+      "reward": 0,
+      "trial_id": "f02b7fa0-74ff-4edb-9d97-b60da5772ea8",
+      "result_sha256": "e76d7606a7f739a15b79118d1f315531205083d48394fb5210e17923cd5d9b6c",
+      "solution_sha256": "82cbe0bb0d7773dfa8be9799a0d9f61aefb0b28b0e05d8894b7f6f4c4598a137"
+    },
+    {
+      "repeat": 2,
+      "side": "harbor",
+      "task_id": "ClassEval_94",
+      "reward": 0,
+      "trial_id": "9177fd4a-4696-4d2f-870a-0ad7b8cb167f",
+      "result_sha256": "0a54f45d9e26f3aed736d26568da8f565b8174cf2c94d499481a22203f37ba08",
+      "solution_sha256": "498cd1e49097e29f1e831d4a931056244a2c3dcda4f14b90ed65ab0b73aef1e2"
+    },
+    {
+      "repeat": 2,
+      "side": "harbor",
+      "task_id": "ClassEval_95",
+      "reward": 1,
+      "trial_id": "c3cf5ce8-f069-4536-aa9b-a16a10fadc1a",
+      "result_sha256": "7ed29075469a693e33580d00d8154fbf26ecad7708366e4eadf9e409e516dd99",
+      "solution_sha256": "e926f8b3db3c802e215c4692309a42da117a6be7218e8c4b68722a8ead93865e"
+    },
+    {
+      "repeat": 3,
+      "side": "original",
+      "task_id": "ClassEval_12",
+      "reward": 0,
+      "trial_id": "cfe120d5-f301-4e00-9baa-5a2ec39f27f2",
+      "result_sha256": "6cb08bdf81e9748cb2037eaa725bda58195b89c7073d99b855d2e94763c13961",
+      "solution_sha256": "fc012be105441b7aa045dd664d20bf9b7c454d56aa543667383090b61e0b6aab",
+      "single_task_original_scoring_summary_sha256": "ae4abe3f0aed0ec9f6c0a34d3892346308ca14b6bf3568651151c59937f83b6c"
+    },
+    {
+      "repeat": 3,
+      "side": "original",
+      "task_id": "ClassEval_52",
+      "reward": 1,
+      "trial_id": "bc12de48-f140-46f3-b61a-dc15d6d7944c",
+      "result_sha256": "47ee30e5e74ddd8a9e3c8ba7dca4f67f0b6187195d5f7925010770ea4e77e3c5",
+      "solution_sha256": "4ac2d6beb747065e10400211350d83321e7bd35836f294611374567ded24621f",
+      "single_task_original_scoring_summary_sha256": "d372ac3bf9144ced6a7936b9ce747b22b003fcdbc98d255ab3b55b687b600a84"
+    },
+    {
+      "repeat": 3,
+      "side": "original",
+      "task_id": "ClassEval_55",
+      "reward": 1,
+      "trial_id": "c3a4cfd8-9fb5-4c22-bd07-02642dcb7323",
+      "result_sha256": "227e758a0473744e164fe1633b6864d6b9084a03bfad545e8c85eb09711cd926",
+      "solution_sha256": "8bdb2a1f887eb9ca4a13eba4a831ccbdef167f5ba14979a91e334861909da4b5",
+      "single_task_original_scoring_summary_sha256": "f7fd681282a9c3d9bc601e3c44156b670bfb23ef34d8fe75c45ddd4a805fa63e"
+    },
+    {
+      "repeat": 3,
+      "side": "original",
+      "task_id": "ClassEval_70",
+      "reward": 1,
+      "trial_id": "28434cfe-a604-41bd-9f09-52989e0f8315",
+      "result_sha256": "922403b2a5b7e4cf303497ede5ff66f0e57e9d7c177f257a71daa98983115546",
+      "solution_sha256": "91da0966468e15645583438a28a2be26aa4475cb9e70c09f0b57278ef7aac472",
+      "single_task_original_scoring_summary_sha256": "2d052d769ab2b599b69b8678818bbb5942984ea5209bc45c2fd8cc888c66f3d6"
+    },
+    {
+      "repeat": 3,
+      "side": "original",
+      "task_id": "ClassEval_75",
+      "reward": 1,
+      "trial_id": "8b092116-2ab4-4433-b356-5f76da792773",
+      "result_sha256": "05a66271817c38e7700bb736532598101225a8024a4f5996ae869f9b2cb26be5",
+      "solution_sha256": "165820f96992c706ff201815ee81a8d92610a99d9d5b3aa08341e2a248ce6c00",
+      "single_task_original_scoring_summary_sha256": "f6401c51127f4f88ecc18d2924b02b9456aaeabf500263aba5e3d9515b490b70"
+    },
+    {
+      "repeat": 3,
+      "side": "original",
+      "task_id": "ClassEval_77",
+      "reward": 0,
+      "trial_id": "3e854e4c-9c67-4151-ad06-8a1c8ed64efa",
+      "result_sha256": "946a36173c309512a7114ad53cd7a21e1314c6f1f71f23e1cf9a628a4e9e3d78",
+      "solution_sha256": "79940996a02143cd477dee91e8b7f1fc73446159007e78cc15aab0fbfc89d46a",
+      "single_task_original_scoring_summary_sha256": "fa604c94ce6364fbdcd57a6a1a600418d592fec4529ffdf4f1ccaf2694a610f1"
+    },
+    {
+      "repeat": 3,
+      "side": "original",
+      "task_id": "ClassEval_90",
+      "reward": 0,
+      "trial_id": "ae1bd1a4-ecde-4f93-8542-533e8b8e1101",
+      "result_sha256": "303b5c4fa5939c946892ce23393974d6270e2c68de9978ef50db77bd40e35927",
+      "solution_sha256": "cda098ade64e8d45ca83bc9613bd09c5905c59491f4c109692747c783cf619a6",
+      "single_task_original_scoring_summary_sha256": "a026da12b3076ce67c3a2e55cb63413ed3a0086b8ec1b9915d083ffdfb1ee704"
+    },
+    {
+      "repeat": 3,
+      "side": "original",
+      "task_id": "ClassEval_94",
+      "reward": 0,
+      "trial_id": "0378ef4c-9ae9-454a-8fe7-034fb5066281",
+      "result_sha256": "4b64029b9e84a494535c2aa7f8fc41036af66180dd2f90bfcf7283a63f1cec2a",
+      "solution_sha256": "5403004b57de0e71173dde8ac4a19ea5241a392f3fea8efff1ac26af414acf72",
+      "single_task_original_scoring_summary_sha256": "b8b25c77640e94d70d62679e38a92ae86a5e575991025ba6dc4f0905cee6e910"
+    },
+    {
+      "repeat": 3,
+      "side": "original",
+      "task_id": "ClassEval_95",
+      "reward": 1,
+      "trial_id": "e4b663bf-28aa-46a9-b0f1-489598f3ff42",
+      "result_sha256": "4ae0b3caf9e380104cbbe4ad115a8f57da82c814d702a0a461b72b24f1846340",
+      "solution_sha256": "37d94cf38f25a25c7c7657b927f1877effcad353041e73e9c40c6862e78eb2e5",
+      "single_task_original_scoring_summary_sha256": "e8be48349b7afe1314312f0ae299d0f2ae9962a18ffaae7936a87ce5cfc32f14"
+    },
+    {
+      "repeat": 3,
+      "side": "harbor",
+      "task_id": "ClassEval_12",
+      "reward": 0,
+      "trial_id": "76a5451a-4797-40b5-b70c-cd995a3fb018",
+      "result_sha256": "b67295d1666a12dde9debcc3e1c66ad235f2197096a0fa6e1ac7ba96a9820278",
+      "solution_sha256": "9327784eccc1d255a0798400bf007e0e53abdd88dbe000d6e00fb1031c4ceb54"
+    },
+    {
+      "repeat": 3,
+      "side": "harbor",
+      "task_id": "ClassEval_52",
+      "reward": 1,
+      "trial_id": "88f1a1f5-f907-4a78-9d73-d6285748c6a8",
+      "result_sha256": "cfdc0875d350809f3c8b34ce29e3f55db3ca5d530e22246033d1c12cec5b2b47",
+      "solution_sha256": "7ed420aeb8c17a5319edcaf17c3ed772819d9c4960415dad3d7136e8e4420a25"
+    },
+    {
+      "repeat": 3,
+      "side": "harbor",
+      "task_id": "ClassEval_55",
+      "reward": 1,
+      "trial_id": "cc947dbd-c863-49a1-916b-0691051037d5",
+      "result_sha256": "a07c4da20fcd0bde7099c5aeb9ee1ef241d1a0a53e9246b1a11cc8bd7fdc592e",
+      "solution_sha256": "52468806f3ee4cda4981075f2165b426690dcf45da3804b867d93df566c48033"
+    },
+    {
+      "repeat": 3,
+      "side": "harbor",
+      "task_id": "ClassEval_70",
+      "reward": 1,
+      "trial_id": "5cdad441-524f-43a9-b34c-7eb86b3cc6fd",
+      "result_sha256": "eb7ade5ff63dd573ab2a888abe3945223b33db7764743714f3b6d0a6a6f60761",
+      "solution_sha256": "be67454742e968c074ec44e633816f47239f9fa34076d1f5ce780d1a581366a9"
+    },
+    {
+      "repeat": 3,
+      "side": "harbor",
+      "task_id": "ClassEval_75",
+      "reward": 1,
+      "trial_id": "ffe6fba8-87db-4c27-b126-c85e1dd94e15",
+      "result_sha256": "3fb29377e627d4191c18538ffff55622859d3df90d3febf010029a983c9a8e03",
+      "solution_sha256": "a8e7d0bb59bdb86b7569ced67b59be57e69e539052548d49213d555a0ac43c80"
+    },
+    {
+      "repeat": 3,
+      "side": "harbor",
+      "task_id": "ClassEval_77",
+      "reward": 0,
+      "trial_id": "8609403d-01bb-4578-b173-b7bfb50d7257",
+      "result_sha256": "4dcc77991c1ffe1dd70f476a44c81e032eecc1755333f843df8e86dec8318626",
+      "solution_sha256": "79940996a02143cd477dee91e8b7f1fc73446159007e78cc15aab0fbfc89d46a"
+    },
+    {
+      "repeat": 3,
+      "side": "harbor",
+      "task_id": "ClassEval_90",
+      "reward": 0,
+      "trial_id": "4ef838d7-8b61-4880-9f5b-fec66a63c848",
+      "result_sha256": "d6d5f9a0216d32e0b97cd9a3acd374c62ce4d4beb9922e84cde98e9974e054a9",
+      "solution_sha256": "8875f226177a99975d76081c4acb8b36f1af29763b134726a5f5530aa9b7d008"
+    },
+    {
+      "repeat": 3,
+      "side": "harbor",
+      "task_id": "ClassEval_94",
+      "reward": 0,
+      "trial_id": "c0ddfdba-35ab-4a2a-a454-a6beca359747",
+      "result_sha256": "97aebe965adfe562cdbc459cbb084a86bbb270d8a19df51f00287736c028f1be",
+      "solution_sha256": "56d85d659d1412e334dbb2b3d7073b503669c1fe8dddf74c784e6260463b78cb"
+    },
+    {
+      "repeat": 3,
+      "side": "harbor",
+      "task_id": "ClassEval_95",
+      "reward": 1,
+      "trial_id": "59c0d314-4244-4882-8b9d-aa2dd9201abe",
+      "result_sha256": "3c0eadc7dcf27f37a41f3ec476dcbb0dcb9d8e62eda7c0cd785fd83aeace2176",
+      "solution_sha256": "0de9aec015b8d334f1f522cbd7bc9c2b8836f75e30c7a2b3122c9a21a4056104"
+    }
+  ]
+}

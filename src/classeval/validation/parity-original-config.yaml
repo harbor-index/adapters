@@ -1,0 +1,37 @@
+{
+  "job_name": "classeval-original-parity",
+  "jobs_dir": "jobs",
+  "n_attempts": 1,
+  "n_concurrent_trials": 1,
+  "retry": {
+    "max_retries": 0
+  },
+  "environment": {
+    "type": "docker"
+  },
+  "verifier": {
+    "disable": true
+  },
+  "agents": [
+    {
+      "name": "opencode",
+      "model_name": "ppapi/deepseek-v4.1-flash",
+      "base_url": "http://192.168.65.254:8787/v1",
+      "model_api_key_name": "PARITY_RELAY_TOKEN",
+      "model_api_format": "openai_chat_completions",
+      "extra_allowed_hosts": [
+        "192.168.65.254"
+      ],
+      "kwargs": {
+        "version": "1.19.6",
+        "skip_install": true,
+        "disable_web_search": true
+      }
+    }
+  ],
+  "datasets": [
+    {
+      "path": "parity-bridge/original-agent-bridge"
+    }
+  ]
+}

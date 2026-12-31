@@ -1,0 +1,40 @@
+[
+  {
+    "adapter_name": "classeval",
+    "adapter_builders": [
+      "Wenyan LI (anonymousguestme@gmail.com)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "full",
+        "size": 100,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "Class-level holistic generation. Code MIT; dataset CC BY-NC 4.0."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "verified",
+        "adapted_benchmark_size": 94,
+        "parity_benchmark_size": 94,
+        "parity_sampling_rate": 1.0,
+        "registry_benchmark_size": 0,
+        "added_agents": [
+          "None"
+        ],
+        "parity_matching_agents": [
+          "opencode@1.19.6+ppapi/deepseek-v4.1-flash"
+        ],
+        "parity_unmatching_agents": [
+          "None"
+        ],
+        "parity_costs": null,
+        "notes": "Independent full94 higher-cap parity cohort completed locally; observed run-score ranges overlap (descriptive, not formal equivalence); review and canonical dataset/parity uploads remain pending. Six upstream-problem tasks excluded; full diagnostic split generates 100. Known caveats retained. Original 4,096-cap and stopped 8,192-cap cohorts separate. Actual provider charge unavailable; conservative token/request accounting in validation/parity-results-full94-cap16384.json."
+      }
+    ]
+  }
+]

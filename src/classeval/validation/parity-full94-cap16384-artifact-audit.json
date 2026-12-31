@@ -1,0 +1,4689 @@
+{
+  "kind": "full94-additive-artifact-and-attempt-audit",
+  "derived_score_table_sha256": "8f5ac1b5eb79b63f70a966bf78aabe0e5f8f610a36fff0f354518e5ccb5e759e",
+  "valid_trials": 564,
+  "artifact_rows": [
+    {
+      "task_id": "ClassEval_53",
+      "repeat": 1,
+      "side": "harbor",
+      "trial_id": "0d2f9578-7a3e-4082-89f2-e0b81eb2b895",
+      "solution_sha256": "8951915a2ebbaf30d8f01eee7cc01b50d3681374e50158414db07c87b2a72a2c",
+      "starter_sha256": "e75aa2fc7782043d515f06fbe41266fc1a1e406a65366517256dd603581e6779"
+    },
+    {
+      "task_id": "ClassEval_53",
+      "repeat": 1,
+      "side": "original",
+      "trial_id": "9b2e964b-a2df-4a79-a5e7-ad1ba715c86b",
+      "solution_sha256": "254eaeaab5cb5343d278042b5b6ade09aa100b7ae1bab7bbaf3d879ca28087d8",
+      "starter_sha256": "e75aa2fc7782043d515f06fbe41266fc1a1e406a65366517256dd603581e6779"
+    },
+    {
+      "task_id": "ClassEval_77",
+      "repeat": 1,
+      "side": "harbor",
+      "trial_id": "8a5a4579-4a39-4570-b1d0-2892f432b759",
+      "solution_sha256": "5961bdbbc004c93c2cf198ea9e6d2336820ff8e0864eb15ec140710f45c97219",
+      "starter_sha256": "79940996a02143cd477dee91e8b7f1fc73446159007e78cc15aab0fbfc89d46a"
+    },
+    {
+      "task_id": "ClassEval_77",
+      "repeat": 1,
+      "side": "original",
+      "trial_id": "39bb96b9-a355-4f96-80f2-fd1329ce64c7",
+      "solution_sha256": "30a6b2968ef8e3d08e91021c85339f64bb54f999aeb75f538f308c662c9371d0",
+      "starter_sha256": "79940996a02143cd477dee91e8b7f1fc73446159007e78cc15aab0fbfc89d46a"
+    },
+    {
+      "task_id": "ClassEval_56",
+      "repeat": 1,
+      "side": "original",
+      "trial_id": "e3a2ea8d-0d98-4c6e-9632-92a294c25129",
+      "solution_sha256": "bb24c0e355d0e6376b54d5b00c3a6ddfa15239171ae39dad9bcefb9a0e73f256",
+      "starter_sha256": "126d6dd39986be62ba005c957550c0a6a3d409233b06ad644c448d3ce03c8769"
+    },
+    {
+      "task_id": "ClassEval_56",
+      "repeat": 1,
+      "side": "harbor",
+      "trial_id": "5a48d325-5966-4816-aeca-925bba25e3a4",
+      "solution_sha256": "eecef460114f9f0745728255f63737b5b5328906c6e155a86d7c3f1d02fd5859",
+      "starter_sha256": "126d6dd39986be62ba005c957550c0a6a3d409233b06ad644c448d3ce03c8769"
+    },
+    {
+      "task_id": "ClassEval_82",
+      "repeat": 1,
+      "side": "harbor",
+      "trial_id": "80c198af-f8d5-45e0-9846-37f3bfafd975",
+      "solution_sha256": "7831be7034f87eb481e83e21e8749efc7df0342cf9427a2669c1555b3caa4844",
+      "starter_sha256": "a2884a8ee1f1744dd8fca5e407927e99066e5fe3d5fc4ae53b6e2c5566a72b3e"
+    },
+    {
+      "task_id": "ClassEval_82",
+      "repeat": 1,
+      "side": "original",
+      "trial_id": "7927b743-18f7-4959-98c8-19e663aa41b4",
+      "solution_sha256": "c16751371f6b6a17dfc8488e42fb7c1586557555753a7404ebe4e7f433f8303a",
+      "starter_sha256": "a2884a8ee1f1744dd8fca5e407927e99066e5fe3d5fc4ae53b6e2c5566a72b3e"
+    },
+    {
+      "task_id": "ClassEval_50",
+      "repeat": 1,
+      "side": "harbor",
+      "trial_id": "efe87f7e-ac74-4a6d-96db-f856121c3588",
+      "solution_sha256": "224c26eab7cbce2e488db3234cd97ec0c7197bb3f8d8af8c4307c74e8c54ddb2",
+      "starter_sha256": "18a6874ec6eaa1f0df3734b0f1c3955808d1e1d1012e064c849fe46add3c6f36"
+    },
+    {
+      "task_id": "ClassEval_50",
+      "repeat": 1,
+      "side": "original",
+      "trial_id": "1b677ba6-d3ea-446d-9c88-59e0f3bca9ed",
+      "solution_sha256": "fa53c63c6877df97ca0e71b2cc5f71ae40d9d9cab093745db93987226ca2993d",
+      "starter_sha256": "18a6874ec6eaa1f0df3734b0f1c3955808d1e1d1012e064c849fe46add3c6f36"
+    },
+    {
+      "task_id": "ClassEval_1",
+      "repeat": 1,
+      "side": "harbor",
+      "trial_id": "5c378bc4-5fae-48f3-b62c-4093394ca9a5",
+      "solution_sha256": "9f0de7b51cac7ba0d38937c3e2546e5fc72ca13824c49b4542452a756bc64ca6",
+      "starter_sha256": "8e8cdf3f8551d1e91d068f8f2e2c989b86a7779cccad41533744f768cae3afd7"
+    },
+    {
+      "task_id": "ClassEval_1",
+      "repeat": 1,
+      "side": "original",
+      "trial_id": "e30aaa89-783e-41f6-a8ff-a6e2812e7935",
+      "solution_sha256": "9f0de7b51cac7ba0d38937c3e2546e5fc72ca13824c49b4542452a756bc64ca6",
+      "starter_sha256": "8e8cdf3f8551d1e91d068f8f2e2c989b86a7779cccad41533744f768cae3afd7"
+    },
+    {
+      "task_id": "ClassEval_36",
+      "repeat": 1,
+      "side": "harbor",
+      "trial_id": "c81408a5-ec65-48ea-a2ab-a851e46d5127",
+      "solution_sha256": "bb5715c8fc5d109c1741ef820f1febe51c1166d1e70ea48f518601ae572828a1",
+      "starter_sha256": "062f583e653aea33e720d54540ba2c567a5e3b1d8e6841e54f762c895d7de167"
+    },
+    {
+      "task_id": "ClassEval_36",
+      "repeat": 1,
+      "side": "original",
+      "trial_id": "b1c8da92-2b34-4aaf-ae6d-7e02f054d6cb",
+      "solution_sha256": "da4ed681189c1a5db565e4d202a8d57e354fe1b87456c10e37c7936f16c3bd75",
+      "starter_sha256": "062f583e653aea33e720d54540ba2c567a5e3b1d8e6841e54f762c895d7de167"
+    },
+    {
+      "task_id": "ClassEval_7",
+      "repeat": 1,
+      "side": "harbor",
+      "trial_id": "470863ac-16fa-41e7-a261-b72e08c2826a",
+      "solution_sha256": "beaf058d49f7276eef7b1d8b4b56c116658783c54fddf03c76dabd93f11f18a4",
+      "starter_sha256": "7625a8e46b0daf8fbd42faaa3eb26248bad28650beee172212e6543269eb838e"
+    },
+    {
+      "task_id": "ClassEval_7",
+      "repeat": 1,
+      "side": "original",
+      "trial_id": "4c2a583c-76df-42dd-8561-99c9bfc6ee02",
+      "solution_sha256": "4f19ba40abb49a15cc2dcbbcc4545552e9c8a0cfccc6bb10d4b9d764375f2735",
+      "starter_sha256": "7625a8e46b0daf8fbd42faaa3eb26248bad28650beee172212e6543269eb838e"
+    },
+    {
+      "task_id": "ClassEval_47",
+      "repeat": 1,
+      "side": "harbor",
+      "trial_id": "66399dd6-425f-4c48-98d3-4cdd00521106",
+      "solution_sha256": "e7e897ec2cbbd9c3cf8e9aa08e9cb55837d093af7edcc3baa0c203a7568eeefc",
+      "starter_sha256": "f5291aef0985cce85c044e70c7731ebdee27e2b9247388cae4692d135c358008"
+    },
+    {
+      "task_id": "ClassEval_47",
+      "repeat": 1,
+      "side": "original",
+      "trial_id": "bb0e4f76-6d6e-4800-9e38-fc2c889738be",
+      "solution_sha256": "52f8172197f363a206df34366d4c1e26c42100353edc6bf7a75c11fcae98d743",
+      "starter_sha256": "f5291aef0985cce85c044e70c7731ebdee27e2b9247388cae4692d135c358008"
+    },
+    {
+      "task_id": "ClassEval_94",
+      "repeat": 1,
+      "side": "original",
+      "trial_id": "8cf47e29-e5a6-4f55-940d-d686fdc42a0b",
+      "solution_sha256": "175242d88b965f4b71c7a9de78849eb3430605dc0292be87c75583d018fa6800",
+      "starter_sha256": "871e7376439df12d51b86be2ab73cd618b3d3886ff83e11f39068241cf193a1a"
+    },
+    {
+      "task_id": "ClassEval_94",
+      "repeat": 1,
+      "side": "harbor",
+      "trial_id": "0513290a-2341-4250-8b49-cebb5506d423",
+      "solution_sha256": "6e7f0e4730940485505db5f7315170d952c19cc882247611d04d0840544d859b",
+      "starter_sha256": "871e7376439df12d51b86be2ab73cd618b3d3886ff83e11f39068241cf193a1a"
+    },
+    {
+      "task_id": "ClassEval_18",
+      "repeat": 1,
+      "side": "original",
+      "trial_id": "51e2a839-9fbc-4efe-a065-f64e01eb64f2",
+      "solution_sha256": "71553458785e546723bb9924f9c0f12d35726e78007ce828fadc569a08990cc3",
+      "starter_sha256": "b67032e6b348b9633efc792f140336aad64d3bbfd7bc201d07ff93835d2a460b"
+    },
+    {
+      "task_id": "ClassEval_18",
+      "repeat": 1,
+      "side": "harbor",
+      "trial_id": "13049312-3db8-4540-8eb3-dea184243804",
+      "solution_sha256": "18a76d6295f024173101dc7b78e852a17ee4cc6f83391da4317a201ff96ef887",
+      "starter_sha256": "b67032e6b348b9633efc792f140336aad64d3bbfd7bc201d07ff93835d2a460b"
+    },
+    {
+      "task_id": "ClassEval_87",
+      "repeat": 1,
+      "side": "harbor",
+      "trial_id": "513030b9-ec4f-45c1-88ae-78b2f77a3695",
+      "solution_sha256": "fbfcc0d6e578d994e3b3b719d43348419a95a7af37dcea2650fc389d4d46ab4d",
+      "starter_sha256": "8bbe249bc191950b200da0fbf424e73a11c002be94ef140c75d9b0ba9a1b754a"
+    },
+    {
+      "task_id": "ClassEval_87",
+      "repeat": 1,
+      "side": "original",
+      "trial_id": "ab4c2113-744c-4fc3-bb67-0f8866056aab",
+      "solution_sha256": "43d438a172e31747a2f2ef55e3dc684412b8b2c6f3d60eb93c5cb21cc63204b5",
+      "starter_sha256": "8bbe249bc191950b200da0fbf424e73a11c002be94ef140c75d9b0ba9a1b754a"
+    },
+    {
+      "task_id": "ClassEval_49",
+      "repeat": 1,
+      "side": "original",
+      "trial_id": "850bdd83-6453-4541-8164-881086c36b40",
+      "solution_sha256": "e9432c30f272d8528b8bf88add005a6106f78e244212e5acee5daf40042ceccc",
+      "starter_sha256": "94611d32881187c2f2a65481bb77f3786c97e839acc1425863d5b63ae321e445"
+    },
+    {
+      "task_id": "ClassEval_49",
+      "repeat": 1,
+      "side": "harbor",
+      "trial_id": "b35cd03a-1c47-4660-8c14-9d535b95b4a8",
+      "solution_sha256": "5f7ed7807fc5564587e7a1d2f723cc664092ba30b08da5292fbb4699a1d5f314",
+      "starter_sha256": "94611d32881187c2f2a65481bb77f3786c97e839acc1425863d5b63ae321e445"
+    },
+    {
+      "task_id": "ClassEval_12",
+      "repeat": 1,
+      "side": "harbor",
+      "trial_id": "b35b8c7f-76a8-443a-a0b7-b516c28ca049",
+      "solution_sha256": "f0cf5598a6a27e348ccf34a523f2f9166964feadb950fac2bb66b04cfee678bf",
+      "starter_sha256": "d97b0f081ae3f32758319642f7476e483bab21079d9f6d0f4ddc99a703f5b454"
+    },
+    {
+      "task_id": "ClassEval_12",
+      "repeat": 1,
+      "side": "original",
+      "trial_id": "c3625bd8-fd09-4bd3-b3f1-26fdd401f767",
+      "solution_sha256": "29df84eac78e0be4f0242c9b274e46ce63c3b3d593b8853dcba5bcd9e310a07e",
+      "starter_sha256": "d97b0f081ae3f32758319642f7476e483bab21079d9f6d0f4ddc99a703f5b454"
+    },
+    {
+      "task_id": "ClassEval_78",
+      "repeat": 1,
+      "side": "original",
+      "trial_id": "7334f36f-a1d3-453b-9220-a583c995fac3",
+      "solution_sha256": "d8a2619687773676b2a0c94add2a27527d5cbccebb350835b9aa3983d4bc9164",
+      "starter_sha256": "9f6d7f4bdf4c09f2dd8165196bb6ddcd1c66302148d36ddf71af73baf4fcb7f6"
+    },
+    {
+      "task_id": "ClassEval_78",
+      "repeat": 1,
+      "side": "harbor",
+      "trial_id": "1f9e5ded-451f-4f93-8107-a12b5b9856a0",
+      "solution_sha256": "5ffc9eb43e11a49b6c8e96cd86b74897b4d3cfd8feea12e2613bf60d60a2f44a",
+      "starter_sha256": "9f6d7f4bdf4c09f2dd8165196bb6ddcd1c66302148d36ddf71af73baf4fcb7f6"
+    },
+    {
+      "task_id": "ClassEval_42",
+      "repeat": 1,
+      "side": "harbor",
+      "trial_id": "bb53acca-8e87-4cb1-b0f5-0ba8d37f3bc3",
+      "solution_sha256": "7dc73f94eb583694eff7532a929fcc2a30f1a9173942df965d681ab3de02a19e",
+      "starter_sha256": "74ffb43ccd3a6a09725d1688b70fd99863b6d92e6dcbce9ba84cc48aec6657f1"
+    },
+    {
+      "task_id": "ClassEval_42",
+      "repeat": 1,
+      "side": "original",
+      "trial_id": "9e8cbf6a-052d-402b-99c2-a220e15bfb71",
+      "solution_sha256": "afa8a221d273b350173c21bfdc942f7b2e3132ef683e0d6ba9537ffb271790eb",
+      "starter_sha256": "74ffb43ccd3a6a09725d1688b70fd99863b6d92e6dcbce9ba84cc48aec6657f1"
+    },
+    {
+      "task_id": "ClassEval_21",
+      "repeat": 1,
+      "side": "harbor",
+      "trial_id": "f7fe8a0a-0f59-4587-b386-51d60f4b4aff",
+      "solution_sha256": "4568bc8c442692e11484c6687b47b33508b78db17083aa4eb3e1268df63169dc",
+      "starter_sha256": "ab23af344758b19851fdcef1484770a9a24c1df8766fb1c7f6799a92fbbfad9f"
+    },
+    {
+      "task_id": "ClassEval_21",
+      "repeat": 1,
+      "side": "original",
+      "trial_id": "2901289d-b3ac-4cf1-aae1-012eb5777585",
+      "solution_sha256": "976939ee3a8809cec7ba797e5ede0603ac6dd448efe3babbf2922a0c60ae8397",
+      "starter_sha256": "ab23af344758b19851fdcef1484770a9a24c1df8766fb1c7f6799a92fbbfad9f"
+    },
+    {
+      "task_id": "ClassEval_41",
+      "repeat": 1,
+      "side": "harbor",
+      "trial_id": "25425f32-84dc-49ec-9a70-c8f5683a928d",
+      "solution_sha256": "23c1c74d8329e8c5a0b2818de280970c1ca3ab74233c324552bf1b10ac030a60",
+      "starter_sha256": "ff9a4c70f42933e9bf2a07ea3982968ac6b21b2d26cc4f64cd6e85575a64993a"
+    },
+    {
+      "task_id": "ClassEval_41",
+      "repeat": 1,
+      "side": "original",
+      "trial_id": "8094b609-a954-40f6-a6ec-2de3768ff5cd",
+      "solution_sha256": "b3c4020294cd2fa019c321948a7c7a7f80226f137ea541e6071dc5c8079faa14",
+      "starter_sha256": "ff9a4c70f42933e9bf2a07ea3982968ac6b21b2d26cc4f64cd6e85575a64993a"
+    },
+    {
+      "task_id": "ClassEval_79",
+      "repeat": 1,
+      "side": "original",
+      "trial_id": "984ce499-ccb0-4877-ad9b-6bdb09416e9d",
+      "solution_sha256": "7793d312cf6b386cc542bb7cc8101d8c67e7a4d1c87e4b6ebe28625b74416cc0",
+      "starter_sha256": "7ba6e8cdd24a0689aaa27ee3ff8c42850b76335964c828468cd1648f3858f7e4"
+    },
+    {
+      "task_id": "ClassEval_79",
+      "repeat": 1,
+      "side": "harbor",
+      "trial_id": "a549aa92-a602-4131-8cf5-218a3f92f0c2",
+      "solution_sha256": "9fb0c0d264167449ecef569f644a272a34b69ebfd20b16d496b9dc94e28ad6fb",
+      "starter_sha256": "7ba6e8cdd24a0689aaa27ee3ff8c42850b76335964c828468cd1648f3858f7e4"
+    },
+    {
+      "task_id": "ClassEval_38",
+      "repeat": 1,
+      "side": "harbor",
+      "trial_id": "b9108ccb-da67-4f4f-a087-f2b8216dc86d",
+      "solution_sha256": "f3b0c44da0b032847d87c318ef8db5cbcd70df7939fe38a1652bca8cf348b865",
+      "starter_sha256": "7e1ea653b366916b24e4b8a3bb2c5e7e95a44ff669c1a2669ebfb1d5d237c608"
+    },
+    {
+      "task_id": "ClassEval_38",
+      "repeat": 1,
+      "side": "original",
+      "trial_id": "dd5883b5-4e92-47fa-9744-0edcb3c8984b",
+      "solution_sha256": "582de9f9b879b5ce91bed61f2fe1406aa52765192e634cc843da25b6e9eb5093",
+      "starter_sha256": "7e1ea653b366916b24e4b8a3bb2c5e7e95a44ff669c1a2669ebfb1d5d237c608"
+    },
+    {
+      "task_id": "ClassEval_65",
+      "repeat": 1,
+      "side": "harbor",
+      "trial_id": "bae570a8-95dd-444b-bfd1-20b34ba9c41b",
+      "solution_sha256": "ba2dfd80e2e135ba7ad5dbabdc46ad7f99d13ca1e4c49865d21d4a45493adf4d",
+      "starter_sha256": "0a4273a5e74b5aa756612ab4930be76999f5244b28b91c936a2cf963d9f2dfb2"
+    },
+    {
+      "task_id": "ClassEval_65",
+      "repeat": 1,
+      "side": "original",
+      "trial_id": "e80b058f-5b12-4919-b5bd-e11e2987847a",
+      "solution_sha256": "fbc988e52c73aef7c28bf898010c6595c921175e2534611a1641077ad32ba175",
+      "starter_sha256": "0a4273a5e74b5aa756612ab4930be76999f5244b28b91c936a2cf963d9f2dfb2"
+    },
+    {
+      "task_id": "ClassEval_10",
+      "repeat": 1,
+      "side": "harbor",
+      "trial_id": "e63f47de-2f89-47f4-96df-4f56bf83c464",
+      "solution_sha256": "78f914a233c33e57c29bf671bad4441d1ced7d020daf6e2530c32b3522da67c5",
+      "starter_sha256": "91866503100d9a0e63d233983efdb90612e7b57ed3fb721d68bcd76ec750ba86"
+    },
+    {
+      "task_id": "ClassEval_10",
+      "repeat": 1,
+      "side": "original",
+      "trial_id": "1acaae03-ae13-47a8-b0e7-58ac964c9b3f",
+      "solution_sha256": "55ee2bbb4cd4c7940f33adcc30c97e7f9fa329686361d716cbfd10ea38cf3f63",
+      "starter_sha256": "91866503100d9a0e63d233983efdb90612e7b57ed3fb721d68bcd76ec750ba86"
+    },
+    {
+      "task_id": "ClassEval_83",
+      "repeat": 1,
+      "side": "harbor",
+      "trial_id": "6e2306fa-fda8-4b6a-8ece-aadbab726fe3",
+      "solution_sha256": "37c5ca54caccf18f322e66e50d39604c1c324f2ed07a9a91e9a1ed869aafe127",
+      "starter_sha256": "ad9ea8638663796a304d977842eee3da30adb2dfda60488032c0785cf7238d8a"
+    },
+    {
+      "task_id": "ClassEval_83",
+      "repeat": 1,
+      "side": "original",
+      "trial_id": "312e046d-4380-43f7-a152-c0cc18110b0b",
+      "solution_sha256": "68bbc7fdbca82af605c48163b661edc0aa93b8285fdb01c0abccb4ab34696547",
+      "starter_sha256": "ad9ea8638663796a304d977842eee3da30adb2dfda60488032c0785cf7238d8a"
+    },
+    {
+      "task_id": "ClassEval_64",
+      "repeat": 1,
+      "side": "harbor",
+      "trial_id": "90fed995-edb1-4f4d-a0bf-2be209f7f5df",
+      "solution_sha256": "e17a8e43c94409e812e35e6d9eea52b3c03c655ad2da27fd7c6fbdf4fca926d1",
+      "starter_sha256": "cf7b23a674a018e847f6e7c3dce354481cdda364d896b1a590226b4e44011307"
+    },
+    {
+      "task_id": "ClassEval_64",
+      "repeat": 1,
+      "side": "original",
+      "trial_id": "f53ed188-fdc2-4295-84e0-79c12866f540",
+      "solution_sha256": "94a26a3bf6c3665e141f680513fc90e7ef29b2a3760a55dc9c10260ebc29261e",
+      "starter_sha256": "cf7b23a674a018e847f6e7c3dce354481cdda364d896b1a590226b4e44011307"
+    },
+    {
+      "task_id": "ClassEval_9",
+      "repeat": 1,
+      "side": "original",
+      "trial_id": "9094a3aa-6a71-4d0f-8838-6f74d3e824f4",
+      "solution_sha256": "a13ee810035202ba443d7a17053580aac21460e59cda53dce859d929d6b9a87e",
+      "starter_sha256": "50e41f78375593fae01c9ed8fb26ba367e66e764d8f312979e32d177374eaaa6"
+    },
+    {
+      "task_id": "ClassEval_9",
+      "repeat": 1,
+      "side": "harbor",
+      "trial_id": "9473421a-d9c6-4d76-bfe6-20a518616e86",
+      "solution_sha256": "65e5ede1442c226248189679cce96dae2028b125f05b0bb02d5d6d0240e88b3e",
+      "starter_sha256": "50e41f78375593fae01c9ed8fb26ba367e66e764d8f312979e32d177374eaaa6"
+    },
+    {
+      "task_id": "ClassEval_91",
+      "repeat": 1,
+      "side": "harbor",
+      "trial_id": "ce4cd41e-03bc-4e2c-9b68-57e29d2a3b40",
+      "solution_sha256": "f466f1948238ff15dd88fc30bb0fadec51cde3740dfdca5e55211a7d06dcbda8",
+      "starter_sha256": "2efd36bdfd86e1236a5fd1cfe7711ae1f2b1ad6aa1edc584eefde92fd67e424d"
+    },
+    {
+      "task_id": "ClassEval_91",
+      "repeat": 1,
+      "side": "original",
+      "trial_id": "36816501-9798-46f8-85c5-483b87ce81cf",
+      "solution_sha256": "5e91b0d7af518e3cca04bd69b7711273bee2dc49ae159671b318d2d7cd83443a",
+      "starter_sha256": "2efd36bdfd86e1236a5fd1cfe7711ae1f2b1ad6aa1edc584eefde92fd67e424d"
+    },
+    {
+      "task_id": "ClassEval_72",
+      "repeat": 1,
+      "side": "harbor",
+      "trial_id": "593de9f7-050c-4c97-ba82-20333e786f3d",
+      "solution_sha256": "3b21c44b2898c28ce14cd113e38878eb146ba185567126f739a3c4e7d6d1f2d2",
+      "starter_sha256": "b49d511fbb1304b82a5e3f519acf38e27fc4bcae5af80bd414a09dc0ee6de1a0"
+    },
+    {
+      "task_id": "ClassEval_72",
+      "repeat": 1,
+      "side": "original",
+      "trial_id": "b3e16bbd-c12f-4743-a69c-e85945a6950c",
+      "solution_sha256": "b2ea87b2ec6177ff34b8de0d6c268a12faab3e0c5d69581dc5114b4ae47c55d1",
+      "starter_sha256": "b49d511fbb1304b82a5e3f519acf38e27fc4bcae5af80bd414a09dc0ee6de1a0"
+    },
+    {
+      "task_id": "ClassEval_44",
+      "repeat": 1,
+      "side": "original",
+      "trial_id": "798d19a9-d530-4daf-b29e-7cfe97f9bf3e",
+      "solution_sha256": "bc8bf739db968f9aa7d15e925baec06b3e9ba47032992c34bf3df18dcc8f9b9e",
+      "starter_sha256": "c0128fda32486bbb9be3cff4cb7a7e1ac645483982f3d6da0f9eb5a2c52abfb6"
+    },
+    {
+      "task_id": "ClassEval_44",
+      "repeat": 1,
+      "side": "harbor",
+      "trial_id": "e70705ce-bc5d-45d0-a31b-9ee527d728bc",
+      "solution_sha256": "b52e7405933e72227ebf6c6ca7a8f6605f38d64481fdc89fdf74f1c4474537d1",
+      "starter_sha256": "c0128fda32486bbb9be3cff4cb7a7e1ac645483982f3d6da0f9eb5a2c52abfb6"
+    },
+    {
+      "task_id": "ClassEval_2",
+      "repeat": 1,
+      "side": "original",
+      "trial_id": "50cc408a-798e-4c81-b1a1-e31af1c81d79",
+      "solution_sha256": "776a813b09772e4c95a20994ae694619966e9a9ae4e475697871694a9495b421",
+      "starter_sha256": "03120d8d284f038b7379f586567eaec409e6fa7bfb95a4a982225c2205b42b25"
+    },
+    {
+      "task_id": "ClassEval_2",
+      "repeat": 1,
+      "side": "harbor",
+      "trial_id": "15acd8ac-6c5d-4241-a1a3-6af29ce8599e",
+      "solution_sha256": "1e5c3d0102577a6fb7f9aa9f4ec8312aef9585e972ab0268ae4c9a74098dcfcc",
+      "starter_sha256": "03120d8d284f038b7379f586567eaec409e6fa7bfb95a4a982225c2205b42b25"
+    },
+    {
+      "task_id": "ClassEval_54",
+      "repeat": 1,
+      "side": "harbor",
+      "trial_id": "9bf268a1-3996-4a8f-a092-3d5f2e2e2b15",
+      "solution_sha256": "ffb159b2de162facc8a7203c8b395f5117f3ec002e785927d7ab0f61ea5f3746",
+      "starter_sha256": "8ff45c0a508a6a2a812751ec285811aaac6ce95bdf2c5065dea693a595efd999"
+    },
+    {
+      "task_id": "ClassEval_54",
+      "repeat": 1,
+      "side": "original",
+      "trial_id": "75cf61c5-c383-4304-9265-364a06c8b3c9",
+      "solution_sha256": "ffa7f5990ec4347a0f74733a42fb2c23324daa57616d7f549fe5e4cc2b83277b",
+      "starter_sha256": "8ff45c0a508a6a2a812751ec285811aaac6ce95bdf2c5065dea693a595efd999"
+    },
+    {
+      "task_id": "ClassEval_30",
+      "repeat": 1,
+      "side": "original",
+      "trial_id": "d3a5b32e-6d0a-46bd-b380-9b44e0ee6ee6",
+      "solution_sha256": "00548a1fd8ddc8a7216021e0731191a969f67ee0f26a09218f87b5a004184dc8",
+      "starter_sha256": "c4a95e5019d3329e7e8328f956b2edbe0bc0ec49c0639cd9729f877cbd408ffd"
+    },
+    {
+      "task_id": "ClassEval_30",
+      "repeat": 1,
+      "side": "harbor",
+      "trial_id": "cf8e802b-08ab-4ae2-9fab-a523c8cdbc8d",
+      "solution_sha256": "3b4c0665398de583f999618dcaeb8d0c1b1309382829cfe65922b04e103f647e",
+      "starter_sha256": "c4a95e5019d3329e7e8328f956b2edbe0bc0ec49c0639cd9729f877cbd408ffd"
+    },
+    {
+      "task_id": "ClassEval_24",
+      "repeat": 1,
+      "side": "harbor",
+      "trial_id": "51d84a54-fe57-47f2-8382-7f4ecda438c2",
+      "solution_sha256": "e0cf2a946160dc5a3a6497f14546b67a70acdb8ec993c9892caf22abeddeda30",
+      "starter_sha256": "4b1335d9dd93045752eed0b632172ca83d4ab9cb4a6f50d7b6e5e8172c2f386f"
+    },
+    {
+      "task_id": "ClassEval_24",
+      "repeat": 1,
+      "side": "original",
+      "trial_id": "e81c1436-1f4a-48c7-a920-a339dd68ab80",
+      "solution_sha256": "e0cf2a946160dc5a3a6497f14546b67a70acdb8ec993c9892caf22abeddeda30",
+      "starter_sha256": "4b1335d9dd93045752eed0b632172ca83d4ab9cb4a6f50d7b6e5e8172c2f386f"
+    },
+    {
+      "task_id": "ClassEval_55",
+      "repeat": 1,
+      "side": "original",
+      "trial_id": "53e96095-a5b4-4372-9e70-6d336a95edea",
+      "solution_sha256": "d741799c70f68769f79d58a30cf7ae723d39963c1a9235f8c49bd2aa677c1f73",
+      "starter_sha256": "e6fcfbe27f4e2acf935bc4afc8ae58aa30d70a333ab4cd21e1a9ee556e5063e2"
+    },
+    {
+      "task_id": "ClassEval_55",
+      "repeat": 1,
+      "side": "harbor",
+      "trial_id": "1766ee66-b022-4e42-bb15-657d5ee31947",
+      "solution_sha256": "fb7fa5209c18155d44df2efba7f4102833497fd2ad6e02753a6d62a61a59fefd",
+      "starter_sha256": "e6fcfbe27f4e2acf935bc4afc8ae58aa30d70a333ab4cd21e1a9ee556e5063e2"
+    },
+    {
+      "task_id": "ClassEval_73",
+      "repeat": 1,
+      "side": "original",
+      "trial_id": "b8b2c435-6d21-4548-b3a1-d5b1dd98b2fa",
+      "solution_sha256": "10294305e9c284d7e60564429cc80f3ebe0123c96dc98c9a9f7c03121e114592",
+      "starter_sha256": "4dbe1d6c315f5fa99efd46d893c3c1e1206d2d09debe190825ffac1d338399b9"
+    },
+    {
+      "task_id": "ClassEval_73",
+      "repeat": 1,
+      "side": "harbor",
+      "trial_id": "b1e8da7b-a72f-4e0a-9719-6ee0ea9ed2ab",
+      "solution_sha256": "7dab07caf5fadb45487dda42735e7ad86b0d02b3af7b6fa06662c960390920df",
+      "starter_sha256": "4dbe1d6c315f5fa99efd46d893c3c1e1206d2d09debe190825ffac1d338399b9"
+    },
+    {
+      "task_id": "ClassEval_96",
+      "repeat": 1,
+      "side": "original",
+      "trial_id": "e864deca-ffaf-48e2-a998-809355029116",
+      "solution_sha256": "704deef115048441ca25304a39e8321ae1fdf2af6a9d9f44861ecb0cec1d60ee",
+      "starter_sha256": "dc5c75155949836a91e7962bb4811277f9645f21293fc836bdb21a8729a4bd4f"
+    },
+    {
+      "task_id": "ClassEval_96",
+      "repeat": 1,
+      "side": "harbor",
+      "trial_id": "7706d213-d318-4707-85a7-63e8fee0e539",
+      "solution_sha256": "eeea92b3bde02c963a858dd71c763d8298c665e8a8cc74effcf14da5d1b2b982",
+      "starter_sha256": "dc5c75155949836a91e7962bb4811277f9645f21293fc836bdb21a8729a4bd4f"
+    },
+    {
+      "task_id": "ClassEval_71",
+      "repeat": 1,
+      "side": "original",
+      "trial_id": "525c0398-587d-438a-8afe-248b2940ab57",
+      "solution_sha256": "fb48d30409ba1ef4bf178a89f6383dda2218dbaf3ac45ca11794118e173496c3",
+      "starter_sha256": "85d21f375d6cbe239f74800775746a1b5a9e744b0d9ff16daf7864446e944a62"
+    },
+    {
+      "task_id": "ClassEval_71",
+      "repeat": 1,
+      "side": "harbor",
+      "trial_id": "d4767611-976e-4566-9cd0-a1cabe8090c9",
+      "solution_sha256": "1116c6bddb38fb6298bdd919ff85ea94233ca1eab2e25bfdbeab472ef63db7e8",
+      "starter_sha256": "85d21f375d6cbe239f74800775746a1b5a9e744b0d9ff16daf7864446e944a62"
+    },
+    {
+      "task_id": "ClassEval_11",
+      "repeat": 1,
+      "side": "original",
+      "trial_id": "b6ebc8b4-7547-439d-a42c-1f3673598fe6",
+      "solution_sha256": "a3adf807e05f48ca21c01c6e10685c1273c13e88a49ffbd9f712792cbcbc9aca",
+      "starter_sha256": "0d43ebc7609ca2cb9b470347bf57c63271a162204b129ae480a6941155f013f3"
+    },
+    {
+      "task_id": "ClassEval_11",
+      "repeat": 1,
+      "side": "harbor",
+      "trial_id": "03aab193-5f9a-4682-9d2e-a4b6c292076d",
+      "solution_sha256": "4b1e1759a9bd692bce77226aea30ef23481db868b5a743e87c9be8f48845a124",
+      "starter_sha256": "0d43ebc7609ca2cb9b470347bf57c63271a162204b129ae480a6941155f013f3"
+    },
+    {
+      "task_id": "ClassEval_26",
+      "repeat": 1,
+      "side": "original",
+      "trial_id": "d90baf58-1b26-4d7b-bafa-af83cf235d25",
+      "solution_sha256": "e1eee917e22531d96b375e9927b6faf38885afc98b5c26a66b8cb207bb29dd1f",
+      "starter_sha256": "66452cfdf9d46b33632c0f68ed111de5e70b13bffdd4575ba44c04214b203f7a"
+    },
+    {
+      "task_id": "ClassEval_26",
+      "repeat": 1,
+      "side": "harbor",
+      "trial_id": "b21f6ad2-38b8-45ea-8be5-2fbd49582c29",
+      "solution_sha256": "ae0a4f5589640224fa34f3b5ebc039bdf00a02e818e8ac3a0b9fc4391464d7c6",
+      "starter_sha256": "66452cfdf9d46b33632c0f68ed111de5e70b13bffdd4575ba44c04214b203f7a"
+    },
+    {
+      "task_id": "ClassEval_15",
+      "repeat": 1,
+      "side": "original",
+      "trial_id": "a26d2c04-13f0-418c-b175-93e54a51351b",
+      "solution_sha256": "1e343d654d5100274a75f85dba50e11a787101b0b38e946dc7da5c6c7b645c0e",
+      "starter_sha256": "c9e599c8186aceb25b4cbb61d0b1a213e9e61e419b5b15d9d913bd5fd86b8267"
+    },
+    {
+      "task_id": "ClassEval_15",
+      "repeat": 1,
+      "side": "harbor",
+      "trial_id": "738b9f48-4a5c-4acc-a562-48d70f4646d8",
+      "solution_sha256": "5c6a53aac1f2e9aebfd8d033c345131f5e8271923b51b740dfb3df5f8f3b4749",
+      "starter_sha256": "c9e599c8186aceb25b4cbb61d0b1a213e9e61e419b5b15d9d913bd5fd86b8267"
+    },
+    {
+      "task_id": "ClassEval_8",
+      "repeat": 1,
+      "side": "harbor",
+      "trial_id": "cae97a4d-2560-461b-87d1-541c2bc90c23",
+      "solution_sha256": "7e364edf50093836732f48e559af366dfe9685a6a383e3aa441f3957a3faea38",
+      "starter_sha256": "59be60e9bb56d7dc33649b28c216ad2ddc82ceef6cbb21e53e9e38f3ab1fd91c"
+    },
+    {
+      "task_id": "ClassEval_8",
+      "repeat": 1,
+      "side": "original",
+      "trial_id": "a53eabab-9bae-47f5-b47d-e484e7d6812a",
+      "solution_sha256": "7e364edf50093836732f48e559af366dfe9685a6a383e3aa441f3957a3faea38",
+      "starter_sha256": "59be60e9bb56d7dc33649b28c216ad2ddc82ceef6cbb21e53e9e38f3ab1fd91c"
+    },
+    {
+      "task_id": "ClassEval_0",
+      "repeat": 1,
+      "side": "harbor",
+      "trial_id": "e6682546-1682-4890-94c8-5c2550200afe",
+      "solution_sha256": "5d4cc601914ebd19d793c2c0a080b1a1628f1e69da40d87fba3817ff33e2c592",
+      "starter_sha256": "5d76e9ad4bdc817edda357892ade53f273f947f97b5a8f0183639171183b6100"
+    },
+    {
+      "task_id": "ClassEval_0",
+      "repeat": 1,
+      "side": "original",
+      "trial_id": "e621ce36-da6c-41a0-8c3d-a84b34c9ea11",
+      "solution_sha256": "6b969fd2466987f0e71ed67ac1c5e2a5e00efbe14994cc2582fa16c28b59ad3a",
+      "starter_sha256": "5d76e9ad4bdc817edda357892ade53f273f947f97b5a8f0183639171183b6100"
+    },
+    {
+      "task_id": "ClassEval_16",
+      "repeat": 1,
+      "side": "harbor",
+      "trial_id": "2cadd419-8caf-49eb-94c3-3820d01850e2",
+      "solution_sha256": "092e074cc04d24c28e8badc673bd84406afff25b3359163803ba1afa6039cc46",
+      "starter_sha256": "9173210c9dc2618b189f9e6a3950b55478653e5106acc8ead9c843ac97f8a647"
+    },
+    {
+      "task_id": "ClassEval_16",
+      "repeat": 1,
+      "side": "original",
+      "trial_id": "1d9e3134-3fa6-4e36-aa98-bd006ae98745",
+      "solution_sha256": "77fdcfe6b59128cdeac9cb774bde97259779d315c169ac2ae18b150222504cf2",
+      "starter_sha256": "9173210c9dc2618b189f9e6a3950b55478653e5106acc8ead9c843ac97f8a647"
+    },
+    {
+      "task_id": "ClassEval_60",
+      "repeat": 1,
+      "side": "harbor",
+      "trial_id": "f63d00e8-e294-461a-acf3-9f91919c9c35",
+      "solution_sha256": "24e5f8ada11de8202871fb9c48560b103fbc760d2c57ef2e502d2212fa0d9a25",
+      "starter_sha256": "919b77c2b021c43266165d8619a5b346b8217257b1fd78452290e39fe5d8fe69"
+    },
+    {
+      "task_id": "ClassEval_60",
+      "repeat": 1,
+      "side": "original",
+      "trial_id": "5ee74c47-063b-41d2-bd11-ccef1c371dc3",
+      "solution_sha256": "ba8894b1464be312e1b2a7a11c66edc916c8aa00abad19f0fe4461b4a97851e4",
+      "starter_sha256": "919b77c2b021c43266165d8619a5b346b8217257b1fd78452290e39fe5d8fe69"
+    },
+    {
+      "task_id": "ClassEval_31",
+      "repeat": 1,
+      "side": "original",
+      "trial_id": "bd38bc4b-4fa5-47eb-b244-1001bde4780f",
+      "solution_sha256": "204a870324249139245670d71f23adef824d6e7dc63a1105acea448f4a936077",
+      "starter_sha256": "cfd24b7fac036b04761662e6c328528acedfbea70e89fef3376369ff70741877"
+    },
+    {
+      "task_id": "ClassEval_31",
+      "repeat": 1,
+      "side": "harbor",
+      "trial_id": "9561a464-e4fe-4207-9288-207fa29fe367",
+      "solution_sha256": "349ad1b806efd5066934ea0b63f99a175bf093eed65e87dd345ed4594ba36888",
+      "starter_sha256": "cfd24b7fac036b04761662e6c328528acedfbea70e89fef3376369ff70741877"
+    },
+    {
+      "task_id": "ClassEval_52",
+      "repeat": 1,
+      "side": "harbor",
+      "trial_id": "550af2bb-266f-4315-b149-c26bc87d2410",
+      "solution_sha256": "c382d6f68db324f81ac22b304f4381fa2554e36e516e6d74bf3bcf905899f15d",
+      "starter_sha256": "695489724d147152851f4a72237780f59376508bfada4f58499096551ce23a87"
+    },
+    {
+      "task_id": "ClassEval_52",
+      "repeat": 1,
+      "side": "original",
+      "trial_id": "ea331aa0-7b91-4b9d-9875-cb30c45bd963",
+      "solution_sha256": "cce83e7cbb2513af03b67795d0724d5b05e6cc22ce33d4fe95a36f173675a463",
+      "starter_sha256": "695489724d147152851f4a72237780f59376508bfada4f58499096551ce23a87"
+    },
+    {
+      "task_id": "ClassEval_85",
+      "repeat": 1,
+      "side": "original",
+      "trial_id": "b3c5149b-1087-4be6-9250-d3200111ee91",
+      "solution_sha256": "0b8c1ed4d1ae94a975ba371602553fa287502b968988c8c387c5ac5d33b12ab2",
+      "starter_sha256": "1d29426cf09c25fd4c2e5b3ed9f2f1c5f72825fbda14cf80c75d52d635bc304a"
+    },
+    {
+      "task_id": "ClassEval_85",
+      "repeat": 1,
+      "side": "harbor",
+      "trial_id": "8ae8aa9b-faf5-4dbf-9bd2-7f25061e222f",
+      "solution_sha256": "c906833950cfef9e9d658b7020134e4cdaea5a5e7a0bdabb0957cc4e63ae01f2",
+      "starter_sha256": "1d29426cf09c25fd4c2e5b3ed9f2f1c5f72825fbda14cf80c75d52d635bc304a"
+    },
+    {
+      "task_id": "ClassEval_40",
+      "repeat": 1,
+      "side": "harbor",
+      "trial_id": "37426037-75f5-4513-94ff-8efa7dcccebd",
+      "solution_sha256": "e3fcc88e9c932afd5baeab8243ff122576aadeee45dca450e36d51aaf74b18a7",
+      "starter_sha256": "e3fcc88e9c932afd5baeab8243ff122576aadeee45dca450e36d51aaf74b18a7"
+    },
+    {
+      "task_id": "ClassEval_40",
+      "repeat": 1,
+      "side": "original",
+      "trial_id": "5a169ec1-d040-4be2-a125-0e85d3801b6b",
+      "solution_sha256": "e3fcc88e9c932afd5baeab8243ff122576aadeee45dca450e36d51aaf74b18a7",
+      "starter_sha256": "e3fcc88e9c932afd5baeab8243ff122576aadeee45dca450e36d51aaf74b18a7"
+    },
+    {
+      "task_id": "ClassEval_14",
+      "repeat": 1,
+      "side": "harbor",
+      "trial_id": "750d0157-ac83-4282-afe9-68ded0e533d9",
+      "solution_sha256": "d36c708ae14ff2b405c731965c02f027ba5950ec4f03b746105f4028436ae26b",
+      "starter_sha256": "825ac2ecc9866922aecdc9bc1822c0bee1bfd40b5b766c9645a178c52a4113c6"
+    },
+    {
+      "task_id": "ClassEval_14",
+      "repeat": 1,
+      "side": "original",
+      "trial_id": "d731d143-2fa4-4995-b317-aa41242045ae",
+      "solution_sha256": "59345143cfb513a5b00f98b27089d63409cc5204d64d2c533645c2a9cb2fcb5e",
+      "starter_sha256": "825ac2ecc9866922aecdc9bc1822c0bee1bfd40b5b766c9645a178c52a4113c6"
+    },
+    {
+      "task_id": "ClassEval_68",
+      "repeat": 1,
+      "side": "original",
+      "trial_id": "9c726870-8d46-4d55-bb85-6e38c572a74f",
+      "solution_sha256": "d84d845693555ae041e38b7b377c3f1c99866d36b584f5845754df10d60067aa",
+      "starter_sha256": "987b83791bc65980f392adb22951d5dffc3048b895f212f33cf32590953c3b7a"
+    },
+    {
+      "task_id": "ClassEval_68",
+      "repeat": 1,
+      "side": "harbor",
+      "trial_id": "2bdd4026-8c00-458e-af00-4b8e3cfd8f11",
+      "solution_sha256": "e208f425341d631fb25872a6994aac07027976bcded33c62d63ddf367e9d90fe",
+      "starter_sha256": "987b83791bc65980f392adb22951d5dffc3048b895f212f33cf32590953c3b7a"
+    },
+    {
+      "task_id": "ClassEval_70",
+      "repeat": 1,
+      "side": "original",
+      "trial_id": "1cab9834-15e4-45ee-87de-9a7130123211",
+      "solution_sha256": "c998f6caa0b9525c4fdb8d028dff4504b3635ea65fcbd8db4bf80b87e8f5dd9f",
+      "starter_sha256": "802c792138118762c37f9326aead26e45886ee5ca5f3df4eb200678d0f0c36c9"
+    },
+    {
+      "task_id": "ClassEval_70",
+      "repeat": 1,
+      "side": "harbor",
+      "trial_id": "ddd6ab93-4e6f-4647-b103-b7f8d6edfb8d",
+      "solution_sha256": "be67454742e968c074ec44e633816f47239f9fa34076d1f5ce780d1a581366a9",
+      "starter_sha256": "802c792138118762c37f9326aead26e45886ee5ca5f3df4eb200678d0f0c36c9"
+    },
+    {
+      "task_id": "ClassEval_67",
+      "repeat": 1,
+      "side": "original",
+      "trial_id": "27d1465d-f78f-4ad1-b1d3-68f7805f0031",
+      "solution_sha256": "17771e41779cc5fc031b0ea9aa22769781c032f876bafb97e3d6ad21d9d2605b",
+      "starter_sha256": "e79262b1fa40d419f08295f593e5d43c94376095adf815fc128e283c8adfd863"
+    },
+    {
+      "task_id": "ClassEval_67",
+      "repeat": 1,
+      "side": "harbor",
+      "trial_id": "c9caf41d-0968-47e3-b83d-807e8d735c7d",
+      "solution_sha256": "dd31dc9e9ae007cde513c31b41b9d04859a94cd8e402a261693639bf3883f421",
+      "starter_sha256": "e79262b1fa40d419f08295f593e5d43c94376095adf815fc128e283c8adfd863"
+    },
+    {
+      "task_id": "ClassEval_35",
+      "repeat": 1,
+      "side": "original",
+      "trial_id": "d62d731c-4373-482b-8d60-f6b720279822",
+      "solution_sha256": "0e25f7b02d130015af9d1449aaf71350f5e0485c20e0e4581726be48920f4a59",
+      "starter_sha256": "f53f37c276191eff38b73e978adbe2c5b4d9bdd9562785b15803ade9a11f1b24"
+    },
+    {
+      "task_id": "ClassEval_35",
+      "repeat": 1,
+      "side": "harbor",
+      "trial_id": "abea150b-25b2-4116-ac63-293140e76d20",
+      "solution_sha256": "f3b5707e7ca263c0e2f6f5de23a5c9bac1bf6a0494f3e52a4f61e302d8ef9632",
+      "starter_sha256": "f53f37c276191eff38b73e978adbe2c5b4d9bdd9562785b15803ade9a11f1b24"
+    },
+    {
+      "task_id": "ClassEval_5",
+      "repeat": 1,
+      "side": "harbor",
+      "trial_id": "ec40c6ac-f105-4ec8-8e12-4cf4ecb9b497",
+      "solution_sha256": "cfc4d8ff0a9671f667382b01af9cfa1fd105e47bb3e33c210bb881ab8c3f1689",
+      "starter_sha256": "1456d1f723e6ce10049a16f5b80a0aee797b814e20af879ded2132da73ac3b83"
+    },
+    {
+      "task_id": "ClassEval_5",
+      "repeat": 1,
+      "side": "original",
+      "trial_id": "e446806f-96ff-443c-8aab-be610bc84f6b",
+      "solution_sha256": "43e7b5b97792ad13904b8cab53c7ac159cf0df78ebf48bb4e8b99a53f8d688dd",
+      "starter_sha256": "1456d1f723e6ce10049a16f5b80a0aee797b814e20af879ded2132da73ac3b83"
+    },
+    {
+      "task_id": "ClassEval_39",
+      "repeat": 1,
+      "side": "original",
+      "trial_id": "4b3b8e1f-cde9-4a09-a2c2-8659e28c3598",
+      "solution_sha256": "79a8a767a7d55ce43b512b81ef9cd7525c938ab72b4adfba1b7c0d4b8e873277",
+      "starter_sha256": "aa210978787718e64522af669bcc6dd0ac50e67a691708aa66c52275a496cacd"
+    },
+    {
+      "task_id": "ClassEval_39",
+      "repeat": 1,
+      "side": "harbor",
+      "trial_id": "6aacd749-1bc6-481c-919a-0469d4792ac5",
+      "solution_sha256": "ec2451f06a0dd8db3ce74d7b19efcbb09d8fb6318bf0c1c02dc3c8b7a449106c",
+      "starter_sha256": "aa210978787718e64522af669bcc6dd0ac50e67a691708aa66c52275a496cacd"
+    },
+    {
+      "task_id": "ClassEval_66",
+      "repeat": 1,
+      "side": "original",
+      "trial_id": "9bdfc8c4-8408-4c47-aa56-ee8740a7626d",
+      "solution_sha256": "05fc88b28b8848cec9ec32da8e1abe54843d409d2b8c587d23ac7f05a46f5f00",
+      "starter_sha256": "06b9e636e77ce3233b35cd63e487bff5a8251f19b760ef6033af688a4b3d9e26"
+    },
+    {
+      "task_id": "ClassEval_66",
+      "repeat": 1,
+      "side": "harbor",
+      "trial_id": "6f798b64-610e-4f10-a86b-9dab0b19a267",
+      "solution_sha256": "07e2eca9be161d136c33dcae63fb666db95b726cf4ad0b617f77e098a4d9f8b8",
+      "starter_sha256": "06b9e636e77ce3233b35cd63e487bff5a8251f19b760ef6033af688a4b3d9e26"
+    },
+    {
+      "task_id": "ClassEval_61",
+      "repeat": 1,
+      "side": "original",
+      "trial_id": "5bc94e6c-48c4-4a2c-be8b-816dbdbb1231",
+      "solution_sha256": "a8ff86db0a91b21b65e9a9367bf1603ce464a9e40ab525b66d35f92564f4d71b",
+      "starter_sha256": "141ee1076ec0a9fe0148dbb673aa4227f7512b303ba35f52e6fa9b70083a0e8e"
+    },
+    {
+      "task_id": "ClassEval_61",
+      "repeat": 1,
+      "side": "harbor",
+      "trial_id": "ac90f077-ff23-4197-868f-ea05b36e4c90",
+      "solution_sha256": "d4fb2d9c4ea73c5518db5a3b40f48d26edb031fc4d08bcc3ef78b9727ebe04b6",
+      "starter_sha256": "141ee1076ec0a9fe0148dbb673aa4227f7512b303ba35f52e6fa9b70083a0e8e"
+    },
+    {
+      "task_id": "ClassEval_19",
+      "repeat": 1,
+      "side": "original",
+      "trial_id": "de14af07-6d4f-421d-8571-510b51a98afc",
+      "solution_sha256": "8835ed9bc645c9631a0134ba2a4fe362e75476e75e357212807d4c75c6ef7f12",
+      "starter_sha256": "de302e772af1e77071e9cbcf09e23c3b057f62cc24bf073bde414157d20cbf85"
+    },
+    {
+      "task_id": "ClassEval_19",
+      "repeat": 1,
+      "side": "harbor",
+      "trial_id": "331dc2fa-91bb-409a-8d49-7acf40d5cfcc",
+      "solution_sha256": "8835ed9bc645c9631a0134ba2a4fe362e75476e75e357212807d4c75c6ef7f12",
+      "starter_sha256": "de302e772af1e77071e9cbcf09e23c3b057f62cc24bf073bde414157d20cbf85"
+    },
+    {
+      "task_id": "ClassEval_33",
+      "repeat": 1,
+      "side": "harbor",
+      "trial_id": "dc4631f7-bd66-4209-9a79-b7df3dc3a466",
+      "solution_sha256": "288f7c52cd2ca2e08093c35f236d73e40323d62be54a18a289551bbca406a78d",
+      "starter_sha256": "eb0f073407db70b59cc01ace24c4078e189b2680c60257023c8ab6163d412645"
+    },
+    {
+      "task_id": "ClassEval_33",
+      "repeat": 1,
+      "side": "original",
+      "trial_id": "7ba3bd7f-05d5-458a-851a-8ec665ca051f",
+      "solution_sha256": "b3af4e94e49ca1f08310255e781f466e0137bc959b1ddaeacd2ca052de90ab02",
+      "starter_sha256": "eb0f073407db70b59cc01ace24c4078e189b2680c60257023c8ab6163d412645"
+    },
+    {
+      "task_id": "ClassEval_6",
+      "repeat": 1,
+      "side": "harbor",
+      "trial_id": "a0cf776b-0e8e-41c4-a1a3-b08a3c6a691c",
+      "solution_sha256": "b291837e0b5bf7db17dfb97dc24f3ca03a33a7b13f653f374630226870a8d061",
+      "starter_sha256": "d6398a909b818871f7e6876798e5929a58eb880d5f572b2cdd64aba947f52811"
+    },
+    {
+      "task_id": "ClassEval_6",
+      "repeat": 1,
+      "side": "original",
+      "trial_id": "45cab43b-59f0-473d-b219-84d09f2d896e",
+      "solution_sha256": "bb8f3876ea958468721b071a020bda1cd710133618851cfa83c06fd78e2c1aa7",
+      "starter_sha256": "d6398a909b818871f7e6876798e5929a58eb880d5f572b2cdd64aba947f52811"
+    },
+    {
+      "task_id": "ClassEval_88",
+      "repeat": 1,
+      "side": "harbor",
+      "trial_id": "0819a670-ab6d-4a48-8f33-ac5651d6768f",
+      "solution_sha256": "355df0068e7671e53c507386aff01f0bc18745a050bb9a2a54199ef5016eba1d",
+      "starter_sha256": "08def120551834feb3ebdb280c7c0a7c69988d2c0891a39b3b9e15cf09f66880"
+    },
+    {
+      "task_id": "ClassEval_88",
+      "repeat": 1,
+      "side": "original",
+      "trial_id": "2c88df46-2236-400b-83c8-5688a43cb40a",
+      "solution_sha256": "06ba31705c9e1c9b9cbce74e825dcb5c7da889c4ce95a86d47f49eab2d247098",
+      "starter_sha256": "08def120551834feb3ebdb280c7c0a7c69988d2c0891a39b3b9e15cf09f66880"
+    },
+    {
+      "task_id": "ClassEval_89",
+      "repeat": 1,
+      "side": "original",
+      "trial_id": "86a89ea5-dc70-4fa8-94a7-c709954a45e6",
+      "solution_sha256": "0585e6b81b09128575987cca95225fc2e287ec6af1aa4eb6fdee09a6c92518c0",
+      "starter_sha256": "816b97a95615ef432a04ead483d9163d89ca2347aef85e95c4976363a7a539d2"
+    },
+    {
+      "task_id": "ClassEval_89",
+      "repeat": 1,
+      "side": "harbor",
+      "trial_id": "a3c27d1d-3964-4fc8-831c-ccfe3dc907a8",
+      "solution_sha256": "b450b92d40334594bd8f2055cb7363939f79ce24a5ed1a9380a1866b2ec3410c",
+      "starter_sha256": "816b97a95615ef432a04ead483d9163d89ca2347aef85e95c4976363a7a539d2"
+    },
+    {
+      "task_id": "ClassEval_20",
+      "repeat": 1,
+      "side": "original",
+      "trial_id": "93727466-dea7-44bd-a134-daa663dda51b",
+      "solution_sha256": "adfa3b4d471a480acba0cd6c36c7e04d28e81748704aae4494126a1d3a8624aa",
+      "starter_sha256": "438ea7c3f868cc6f519d4a611aa6ba802564243e392177e7976ea98b6a813645"
+    },
+    {
+      "task_id": "ClassEval_20",
+      "repeat": 1,
+      "side": "harbor",
+      "trial_id": "d39a0e39-7738-48ab-b0bb-0bf341f8a3a6",
+      "solution_sha256": "7bc7b7a3c8e4713e03b10ce21f19e28097bd8553a134c7e4fb3b98a5a6183c0a",
+      "starter_sha256": "438ea7c3f868cc6f519d4a611aa6ba802564243e392177e7976ea98b6a813645"
+    },
+    {
+      "task_id": "ClassEval_27",
+      "repeat": 1,
+      "side": "harbor",
+      "trial_id": "279941e3-b6bf-42be-99f8-d0cdbb1a4040",
+      "solution_sha256": "fad38bee0ac436084b05a9d762303739376d9501f9b66ff8894685e332a0d05a",
+      "starter_sha256": "70af2505bcf61eb97e2cb0c251dc5a70999a7765edfc48baf23270e94260922e"
+    },
+    {
+      "task_id": "ClassEval_27",
+      "repeat": 1,
+      "side": "original",
+      "trial_id": "482f6a4b-7698-4fa6-82ff-8307f7bc96b5",
+      "solution_sha256": "73ca5beeb1a70666b7f91c3dd1d2f5503ad0a11e1ba896c34ca6408b53cf5eb2",
+      "starter_sha256": "70af2505bcf61eb97e2cb0c251dc5a70999a7765edfc48baf23270e94260922e"
+    },
+    {
+      "task_id": "ClassEval_23",
+      "repeat": 1,
+      "side": "original",
+      "trial_id": "1a5b0272-6be0-408e-a166-db30ba0ab9f9",
+      "solution_sha256": "68256468aba5bb073fc0928899f31b527864a39c66eb3db953fca7200e7765a2",
+      "starter_sha256": "99e44f27ddb172e53c9ef1d555bd06635bcc4d4c1886d96588916630a674e564"
+    },
+    {
+      "task_id": "ClassEval_23",
+      "repeat": 1,
+      "side": "harbor",
+      "trial_id": "6e45a64a-e03b-463f-92be-d9bb600c8fa8",
+      "solution_sha256": "10ea8a5a1983ea9df222e051b3fe9b17eb08f4cb0ec3ff2f603a5854a33abc72",
+      "starter_sha256": "99e44f27ddb172e53c9ef1d555bd06635bcc4d4c1886d96588916630a674e564"
+    },
+    {
+      "task_id": "ClassEval_86",
+      "repeat": 1,
+      "side": "harbor",
+      "trial_id": "64864eed-5475-4b88-8962-02b0954b23f0",
+      "solution_sha256": "bd183bc30f876f9a961487c0210c4c8f6e31fa22d32e5d42816dd78403e0b703",
+      "starter_sha256": "de3f8acb0fd618608ff0069db5f72f331fbe9b50dd841c04897e2a364f857dec"
+    },
+    {
+      "task_id": "ClassEval_86",
+      "repeat": 1,
+      "side": "original",
+      "trial_id": "99051c1d-beee-4f0e-96b8-1cbcdb649d7a",
+      "solution_sha256": "64127d5107e5605ad4e30bc9a01019f141091626157655bc84a61b50ee042ef7",
+      "starter_sha256": "de3f8acb0fd618608ff0069db5f72f331fbe9b50dd841c04897e2a364f857dec"
+    },
+    {
+      "task_id": "ClassEval_4",
+      "repeat": 1,
+      "side": "original",
+      "trial_id": "96bd5f7b-5533-4583-b7cf-eec88705157d",
+      "solution_sha256": "059cd78b71d8c9c462e75bad53bc8ea466d996f54debcc82a998863d730d613f",
+      "starter_sha256": "6ad256fef637da0a75db8d474e90c779b0294cd309c62eaa20f971d13597dad5"
+    },
+    {
+      "task_id": "ClassEval_4",
+      "repeat": 1,
+      "side": "harbor",
+      "trial_id": "0a93ff81-28a6-48c5-920b-830524afdc37",
+      "solution_sha256": "d930f02a5efe9869499fa17ff21258077cdb490099984ff6197c85f620be143a",
+      "starter_sha256": "6ad256fef637da0a75db8d474e90c779b0294cd309c62eaa20f971d13597dad5"
+    },
+    {
+      "task_id": "ClassEval_3",
+      "repeat": 1,
+      "side": "original",
+      "trial_id": "f0bd827c-e8f6-4c06-9c4f-6843c51df124",
+      "solution_sha256": "53d0163315d7a6f6d73dd6885d857edae247815dce8e71b6d9b39fabc82906bf",
+      "starter_sha256": "ba94cb7d9daed10394e90bc5c2482f9c02e1549037755250964d729b675d99af"
+    },
+    {
+      "task_id": "ClassEval_3",
+      "repeat": 1,
+      "side": "harbor",
+      "trial_id": "268d1d87-c26a-428c-93ee-2c164afc20f4",
+      "solution_sha256": "812680c8fef94e68df98d5fef0e0b89e0bc87ba07807315c2d5dd7196b45953e",
+      "starter_sha256": "ba94cb7d9daed10394e90bc5c2482f9c02e1549037755250964d729b675d99af"
+    },
+    {
+      "task_id": "ClassEval_28",
+      "repeat": 1,
+      "side": "original",
+      "trial_id": "f523230a-d56d-4cd4-8495-30fc2e19292d",
+      "solution_sha256": "2f8699f53eae81b64fb26b1c2fe2d1a884047a3c511d9e260e5c577605476460",
+      "starter_sha256": "52b677f7ff8567fc335b6db4c7827e2adf0f877ab66da3ad897c8b5e678198e6"
+    },
+    {
+      "task_id": "ClassEval_28",
+      "repeat": 1,
+      "side": "harbor",
+      "trial_id": "4153c8df-cf2e-45dd-86fc-1ce913d9fc08",
+      "solution_sha256": "1bfc7075db8ac1fb5363ed8b2106fc632aedff6f23344205a1dac8f333b53820",
+      "starter_sha256": "52b677f7ff8567fc335b6db4c7827e2adf0f877ab66da3ad897c8b5e678198e6"
+    },
+    {
+      "task_id": "ClassEval_80",
+      "repeat": 1,
+      "side": "original",
+      "trial_id": "469abfe0-8ec1-41cd-9cef-8659419734ca",
+      "solution_sha256": "2dded0bc15cebaa61a056be1524c356b63022b45a3b7ae59b485d1acd74f12b8",
+      "starter_sha256": "8763c7ce747c53c574a3c55d73a381f445f2d187b1b5e058c60d991d31817f21"
+    },
+    {
+      "task_id": "ClassEval_80",
+      "repeat": 1,
+      "side": "harbor",
+      "trial_id": "da10744b-bfce-4eea-b1a3-c8bf2a3fd47f",
+      "solution_sha256": "607c33bde85a12531383ea1639a4e23fb5d778b1ffa10bfd8ab81cf90e065206",
+      "starter_sha256": "8763c7ce747c53c574a3c55d73a381f445f2d187b1b5e058c60d991d31817f21"
+    },
+    {
+      "task_id": "ClassEval_45",
+      "repeat": 1,
+      "side": "original",
+      "trial_id": "e6d93c7e-dc7f-477a-a39c-464a2aeca66b",
+      "solution_sha256": "70c40136ac75872d02615ffb3b6517df140aff9de5acabb38d27e2dcadb82282",
+      "starter_sha256": "00ddfc814ec7943c1265508f2748ee9ce057c5b5fc17b7edddbd8c99b2daa424"
+    },
+    {
+      "task_id": "ClassEval_45",
+      "repeat": 1,
+      "side": "harbor",
+      "trial_id": "95fbe923-d3dd-457c-9395-11bd345577f9",
+      "solution_sha256": "ba2307b36233b7c5bec20d5199f37ff7858e9d436285631ef98d8315c32e12e0",
+      "starter_sha256": "00ddfc814ec7943c1265508f2748ee9ce057c5b5fc17b7edddbd8c99b2daa424"
+    },
+    {
+      "task_id": "ClassEval_57",
+      "repeat": 1,
+      "side": "harbor",
+      "trial_id": "4a2a5231-a2ec-4239-a6be-0abb1b918747",
+      "solution_sha256": "5f802a4674d9587f23d288fbd660e251bb8a45fac924fe13c10809d8332df7be",
+      "starter_sha256": "ac8a6c3aee0609be8d5cd98cad23caee5af7af6d620f0b7c8bc9615a38220452"
+    },
+    {
+      "task_id": "ClassEval_57",
+      "repeat": 1,
+      "side": "original",
+      "trial_id": "58f68965-b002-44ba-8e08-e11da45e8717",
+      "solution_sha256": "b42be489153db7d9ae8d3fa048c795de345552fd857251a7c9fec0d01b20c7c8",
+      "starter_sha256": "ac8a6c3aee0609be8d5cd98cad23caee5af7af6d620f0b7c8bc9615a38220452"
+    },
+    {
+      "task_id": "ClassEval_63",
+      "repeat": 1,
+      "side": "original",
+      "trial_id": "20a4f137-349e-44ab-ae77-38d4d280e07b",
+      "solution_sha256": "c3aa6863683debdcc66d926939c65b0f465ef6de2ec79a382c39ddd7692822ea",
+      "starter_sha256": "756a684698abe4fd5ea0970f9bc8e91f3008fa54d3e3dacc800ee26565fdf6f8"
+    },
+    {
+      "task_id": "ClassEval_63",
+      "repeat": 1,
+      "side": "harbor",
+      "trial_id": "4459de4a-70f7-44c2-9247-a44667d9b938",
+      "solution_sha256": "7bd91999315d0ab68eb746c59b5b25fd17e502d32651ad70a552ebde3cec376a",
+      "starter_sha256": "756a684698abe4fd5ea0970f9bc8e91f3008fa54d3e3dacc800ee26565fdf6f8"
+    },
+    {
+      "task_id": "ClassEval_37",
+      "repeat": 1,
+      "side": "harbor",
+      "trial_id": "e3854e97-d168-43c1-a82d-cd23919e1897",
+      "solution_sha256": "709762459759ffb591b705dc14cb845744e80cd67dc7b143d60030e065a5c219",
+      "starter_sha256": "21e65a01987d2d380a5716c78be9b47bf10513d975af44f98d3863b67d56ecdc"
+    },
+    {
+      "task_id": "ClassEval_37",
+      "repeat": 1,
+      "side": "original",
+      "trial_id": "d7575909-26f5-4998-986f-8eb7bd0f89ef",
+      "solution_sha256": "fbf3cb779b422e205dfc78894fa6182082783536b6100b482184b7e204933440",
+      "starter_sha256": "21e65a01987d2d380a5716c78be9b47bf10513d975af44f98d3863b67d56ecdc"
+    },
+    {
+      "task_id": "ClassEval_59",
+      "repeat": 1,
+      "side": "original",
+      "trial_id": "86e00d59-9fe4-4068-9c75-68844095e15e",
+      "solution_sha256": "e8a8157b74c88cee46df5c6f33d4f431fb4d119674ad5ffba2170be41454755f",
+      "starter_sha256": "aa90a95702ace84387d7629d113d4ae9442386b5bd0315139bb9019f3c86ec0d"
+    },
+    {
+      "task_id": "ClassEval_59",
+      "repeat": 1,
+      "side": "harbor",
+      "trial_id": "92306358-8d98-41da-9793-12356a75d3fc",
+      "solution_sha256": "e07af90fdd5b1a714142f78ab57ed78aa8858536652c63b367a6534e2dd63110",
+      "starter_sha256": "aa90a95702ace84387d7629d113d4ae9442386b5bd0315139bb9019f3c86ec0d"
+    },
+    {
+      "task_id": "ClassEval_84",
+      "repeat": 1,
+      "side": "harbor",
+      "trial_id": "cdf44fa3-2762-4bdc-a604-2292c0fd2cc5",
+      "solution_sha256": "5b990e066e42f708e4e404a1944cd4a550298117001e7648b6af5fe9955c3cbf",
+      "starter_sha256": "e2e300112ca33ddabb75e53e34b0792561f8523373cb88b33d231d6b53cec332"
+    },
+    {
+      "task_id": "ClassEval_84",
+      "repeat": 1,
+      "side": "original",
+      "trial_id": "b687e2c2-4116-4d30-90f3-4ca0647cec45",
+      "solution_sha256": "74be9ceb03e0a3bac128eb0cd7c104612c14abac487ad92286e4de01c3fdbddc",
+      "starter_sha256": "e2e300112ca33ddabb75e53e34b0792561f8523373cb88b33d231d6b53cec332"
+    },
+    {
+      "task_id": "ClassEval_34",
+      "repeat": 1,
+      "side": "original",
+      "trial_id": "8d5c3ef4-f74c-4cdb-915a-d12dad2af196",
+      "solution_sha256": "fd906b6aabb55585e0c7ad1d4608f656cff75cb99e5980b9fbebcdfa02759eaf",
+      "starter_sha256": "13694a9832e00d835a023e19b95933fefd39bd5d83b5c6bbc07c977f73a60e20"
+    },
+    {
+      "task_id": "ClassEval_34",
+      "repeat": 1,
+      "side": "harbor",
+      "trial_id": "89182638-5db9-41e9-9099-5b1d6b1a9d49",
+      "solution_sha256": "e42cbacd5953cedf66ae07a52fd6ab005dff476a476c1ac17c5a6520a8353b19",
+      "starter_sha256": "13694a9832e00d835a023e19b95933fefd39bd5d83b5c6bbc07c977f73a60e20"
+    },
+    {
+      "task_id": "ClassEval_46",
+      "repeat": 1,
+      "side": "harbor",
+      "trial_id": "d160fa32-a0c4-4a2f-9953-31abae6860b2",
+      "solution_sha256": "5b3fcdb7da4198d030a52d5a99b836a37927098039112fad2f9273c58e4131af",
+      "starter_sha256": "f321a907ea87a97b392b774c269147bd93f1253af04e8c0ab44f4df72d06ba2c"
+    },
+    {
+      "task_id": "ClassEval_46",
+      "repeat": 1,
+      "side": "original",
+      "trial_id": "02b5aae0-ac1a-4123-aebb-9605b3371265",
+      "solution_sha256": "9e6e937f911019c5400547325c67598f34939d8a5b74e35f8ebf4a6fb31b8a42",
+      "starter_sha256": "f321a907ea87a97b392b774c269147bd93f1253af04e8c0ab44f4df72d06ba2c"
+    },
+    {
+      "task_id": "ClassEval_90",
+      "repeat": 1,
+      "side": "original",
+      "trial_id": "4944a469-5cda-4ff9-9d40-6e182c721616",
+      "solution_sha256": "f4809742b3bf6570673be48028c1c0a2eca034a246947f8ab6304ac07c453456",
+      "starter_sha256": "994594b791343438206a5c509f63bf7a14ca93e73f40b7c5a9ab651fb59c96b3"
+    },
+    {
+      "task_id": "ClassEval_90",
+      "repeat": 1,
+      "side": "harbor",
+      "trial_id": "d8ce5a21-3a8a-457c-905e-7dba1beed2ab",
+      "solution_sha256": "2e9a9a5ef306070aae54f288374824fe9f71a42a4fe14d08195a1277de487f93",
+      "starter_sha256": "994594b791343438206a5c509f63bf7a14ca93e73f40b7c5a9ab651fb59c96b3"
+    },
+    {
+      "task_id": "ClassEval_81",
+      "repeat": 1,
+      "side": "harbor",
+      "trial_id": "f00c8c53-6840-4696-a7ea-6a2300e1abb5",
+      "solution_sha256": "aff6b434e9384b0b802aa5e0d216146ee8c6f759192a6eaa9b9de64650aa784f",
+      "starter_sha256": "dabcfa1464fe39266119339bf80528585cecc3e72005e594a8cf1beaefbd0ffd"
+    },
+    {
+      "task_id": "ClassEval_81",
+      "repeat": 1,
+      "side": "original",
+      "trial_id": "90ef0feb-b630-4b4d-92c7-3926e6ab6b0b",
+      "solution_sha256": "39496747286d40a0d47903d2533c689d13da1170e84b520b3dfa6041572050ee",
+      "starter_sha256": "dabcfa1464fe39266119339bf80528585cecc3e72005e594a8cf1beaefbd0ffd"
+    },
+    {
+      "task_id": "ClassEval_95",
+      "repeat": 1,
+      "side": "harbor",
+      "trial_id": "a4efac0c-1dd6-4bd7-8169-b8de05d65895",
+      "solution_sha256": "f46784fa919c02e3865cff4510eb7fe3a8d10336ef8c9a7fbb341e8741cd914e",
+      "starter_sha256": "94ff1ae08d447949bfaa0a8f54a260526182eb83efea5b385c7068e7690c4c72"
+    },
+    {
+      "task_id": "ClassEval_95",
+      "repeat": 1,
+      "side": "original",
+      "trial_id": "129d6c76-9a26-48cb-b0ec-da44c1337064",
+      "solution_sha256": "38692eb2ca2b7470c1f83fcc4e0ced2b3eac4330fb93abbab161b3a9c544daab",
+      "starter_sha256": "94ff1ae08d447949bfaa0a8f54a260526182eb83efea5b385c7068e7690c4c72"
+    },
+    {
+      "task_id": "ClassEval_43",
+      "repeat": 1,
+      "side": "original",
+      "trial_id": "04ea0433-4df7-4574-a920-ca9583d2153f",
+      "solution_sha256": "af112bc3ecd5dbf6e66b0c3689baf17d2a67cccc57334ddfb19586a6a4be03be",
+      "starter_sha256": "853c59802d16d34305998dc12cb90a991addaecfb7138b01aa7b11f37acbd139"
+    },
+    {
+      "task_id": "ClassEval_43",
+      "repeat": 1,
+      "side": "harbor",
+      "trial_id": "37692ea7-4879-4333-a725-355bb8105a59",
+      "solution_sha256": "f4b36c34410e23feec314d9c717933ffc6395f627c1c8d28471d847acec9e8ed",
+      "starter_sha256": "853c59802d16d34305998dc12cb90a991addaecfb7138b01aa7b11f37acbd139"
+    },
+    {
+      "task_id": "ClassEval_29",
+      "repeat": 1,
+      "side": "harbor",
+      "trial_id": "bd053f08-6f82-4cc0-b4c4-28ebb48d22ae",
+      "solution_sha256": "68717ddc1ef5c0182bba946ba6cb3feb8dd27100dca7deb7d0bfdc54e6e32b17",
+      "starter_sha256": "335e380d45b59505aa2fabf607f0e6ee02e20cda22901f5ecc4dd7f62684a1ff"
+    },
+    {
+      "task_id": "ClassEval_29",
+      "repeat": 1,
+      "side": "original",
+      "trial_id": "c95e0ae8-3cbc-4ee4-aa17-3869401fef84",
+      "solution_sha256": "dc22e219900fa3ed6787db55520b915cc05efc96e2eee42f6fd6ec121f7dae30",
+      "starter_sha256": "335e380d45b59505aa2fabf607f0e6ee02e20cda22901f5ecc4dd7f62684a1ff"
+    },
+    {
+      "task_id": "ClassEval_13",
+      "repeat": 1,
+      "side": "harbor",
+      "trial_id": "619eace4-b4e1-4e9e-b451-265672f345e6",
+      "solution_sha256": "44a7131f26e0435f0002b97f307561f932815c66190a08e6cb860e89548a0c8a",
+      "starter_sha256": "3dcec731e0722d020f80fd3f5576d17a9ac4f60bb6a47522eec5d4ce9de6bd77"
+    },
+    {
+      "task_id": "ClassEval_13",
+      "repeat": 1,
+      "side": "original",
+      "trial_id": "0beb334c-a060-4e45-a592-2379920b220d",
+      "solution_sha256": "a7d288445ec78a6129183967f66c428a3b3db1e4fda255ef02623b82e3ae3eee",
+      "starter_sha256": "3dcec731e0722d020f80fd3f5576d17a9ac4f60bb6a47522eec5d4ce9de6bd77"
+    },
+    {
+      "task_id": "ClassEval_74",
+      "repeat": 1,
+      "side": "harbor",
+      "trial_id": "90d1bc25-95b6-49b7-abef-29183eb6c817",
+      "solution_sha256": "ba43f6ad5bab2982a9d51a2f1846efab6113c2fe5c17e977712aa19ca120730e",
+      "starter_sha256": "36ce8aae4e4c281c7db487c5249028ad126179210b326a52b065c93faa156135"
+    },
+    {
+      "task_id": "ClassEval_74",
+      "repeat": 1,
+      "side": "original",
+      "trial_id": "e2ba1059-a9ef-4bee-acce-1558dc7f569a",
+      "solution_sha256": "95d00130b1b17c6164d25c2eb0d26c796dee5b4b5691b3f0c6bd3b9109c6cb1c",
+      "starter_sha256": "36ce8aae4e4c281c7db487c5249028ad126179210b326a52b065c93faa156135"
+    },
+    {
+      "task_id": "ClassEval_98",
+      "repeat": 1,
+      "side": "original",
+      "trial_id": "d6232bc3-1add-4aa0-94cc-3a6ed538d8b0",
+      "solution_sha256": "e2991cf72d21f8e4f2b8ab459b40d14c7e32a0cd4eda2c6ecd31137827ea311a",
+      "starter_sha256": "cfe511424bef9ba45f59bcf70e4c51395a1c828cfe1829f79e0dbbdb5d3be277"
+    },
+    {
+      "task_id": "ClassEval_98",
+      "repeat": 1,
+      "side": "harbor",
+      "trial_id": "59964f99-096b-47f5-9781-90a962bf8392",
+      "solution_sha256": "b74003f67deaab50485ac8bd23f67da6924087ab1457a888575fe84f2363d1f8",
+      "starter_sha256": "cfe511424bef9ba45f59bcf70e4c51395a1c828cfe1829f79e0dbbdb5d3be277"
+    },
+    {
+      "task_id": "ClassEval_75",
+      "repeat": 1,
+      "side": "harbor",
+      "trial_id": "b35d747c-95a6-40f0-a043-a187ffad5aad",
+      "solution_sha256": "973deca9d91dc003d2abda0ea9aa22379afa1fd5033b3be1e3ccd27d2b951aba",
+      "starter_sha256": "b0f6dc13cebe7ee30945071fcfe62584b80326f5fae13e6674ef8bc1e61185f6"
+    },
+    {
+      "task_id": "ClassEval_75",
+      "repeat": 1,
+      "side": "original",
+      "trial_id": "855a2cb5-f8fe-4295-b86f-af5bd87f0ece",
+      "solution_sha256": "ca06874e12a3e421bdde43523e1f0fcc2e668aef20c8586113671b24820c05eb",
+      "starter_sha256": "b0f6dc13cebe7ee30945071fcfe62584b80326f5fae13e6674ef8bc1e61185f6"
+    },
+    {
+      "task_id": "ClassEval_62",
+      "repeat": 1,
+      "side": "original",
+      "trial_id": "c391e787-07a8-4d7d-aee4-f5fde686f05e",
+      "solution_sha256": "2890d1f05ff77a5f6c51d3f5aefbc7bce4279be5fa65bff665d4dcd7c4864da6",
+      "starter_sha256": "810b1234bebec29e3bcc25c47dccc7a2c7b7a5b143b81d446fd2e7143f9f3c37"
+    },
+    {
+      "task_id": "ClassEval_62",
+      "repeat": 1,
+      "side": "harbor",
+      "trial_id": "4585c3ab-f73d-4727-b6b9-8a14c7825b30",
+      "solution_sha256": "2890d1f05ff77a5f6c51d3f5aefbc7bce4279be5fa65bff665d4dcd7c4864da6",
+      "starter_sha256": "810b1234bebec29e3bcc25c47dccc7a2c7b7a5b143b81d446fd2e7143f9f3c37"
+    },
+    {
+      "task_id": "ClassEval_22",
+      "repeat": 1,
+      "side": "original",
+      "trial_id": "53cb8010-728c-49a0-892e-75090eaf8a0f",
+      "solution_sha256": "c10f1b18c142bd24d3389e9c66f25f6df78001770c9f53e7d118ec4051195ad2",
+      "starter_sha256": "d2179ac52d82be02d866e54b077fa10efaa1a14948f7704e0100fde84541346f"
+    },
+    {
+      "task_id": "ClassEval_22",
+      "repeat": 1,
+      "side": "harbor",
+      "trial_id": "80989ed9-bca4-4a13-b6e5-13456057eec8",
+      "solution_sha256": "6322e9498e214afeb20a870737fbd1e56e3f40859c6bf3a486f8a55615ca51d2",
+      "starter_sha256": "d2179ac52d82be02d866e54b077fa10efaa1a14948f7704e0100fde84541346f"
+    },
+    {
+      "task_id": "ClassEval_92",
+      "repeat": 1,
+      "side": "original",
+      "trial_id": "92f22a8c-1cb7-424e-916c-e0daa57d1a5e",
+      "solution_sha256": "72924cc896c69a496aee799de2a0cb842099cb62f481b129e5a467067706b2d6",
+      "starter_sha256": "01c7c65afd8697c074d08062ddc721c99589a1526c5e737de9621fe87a80cd99"
+    },
+    {
+      "task_id": "ClassEval_92",
+      "repeat": 1,
+      "side": "harbor",
+      "trial_id": "8e636c1e-c3dc-4d51-af4a-4e8561276633",
+      "solution_sha256": "1792188baa05acb7b5f33d4b623b229d9fb706088e1b9740a32711e17544328f",
+      "starter_sha256": "01c7c65afd8697c074d08062ddc721c99589a1526c5e737de9621fe87a80cd99"
+    },
+    {
+      "task_id": "ClassEval_32",
+      "repeat": 1,
+      "side": "original",
+      "trial_id": "7bbaf043-bae7-4442-a5cb-adb8848b7303",
+      "solution_sha256": "05487fefafda94e33590ec0d2da694e03051a9b5eef9585a5989f2cdc84e0f3f",
+      "starter_sha256": "2bdb104431b3da0245398b9ed775c8af147b1093ed2d4564f4615e27dd921e53"
+    },
+    {
+      "task_id": "ClassEval_32",
+      "repeat": 1,
+      "side": "harbor",
+      "trial_id": "091001d7-3294-4910-8c50-aa205e698de2",
+      "solution_sha256": "3e5657deb635ed80a43729dad88826fd16a3bcc5033bb0cd9eae5e22e538f459",
+      "starter_sha256": "2bdb104431b3da0245398b9ed775c8af147b1093ed2d4564f4615e27dd921e53"
+    },
+    {
+      "task_id": "ClassEval_93",
+      "repeat": 1,
+      "side": "harbor",
+      "trial_id": "b1bdadc2-0bfe-48e0-8569-bdfe5c4de69c",
+      "solution_sha256": "ba3874533545c266716069bf0937d4118ec63ec8284109882bdf6f3a76099b10",
+      "starter_sha256": "0653fe2b83e9a15e35d1025b38329babf5a67ede8de1d0c28c1ccef33e44e407"
+    },
+    {
+      "task_id": "ClassEval_93",
+      "repeat": 1,
+      "side": "original",
+      "trial_id": "220fa28b-8fb2-431e-bdfb-02cae9decfaa",
+      "solution_sha256": "6359b778b782f9eabb6774024278564071ad728b4f67777558d53ec29d2130f7",
+      "starter_sha256": "0653fe2b83e9a15e35d1025b38329babf5a67ede8de1d0c28c1ccef33e44e407"
+    },
+    {
+      "task_id": "ClassEval_76",
+      "repeat": 1,
+      "side": "harbor",
+      "trial_id": "85ab4c4c-99a8-41e1-b352-906702b56441",
+      "solution_sha256": "5b1b8800ba811d811e89a84b1e02a57472f84b206550f26133d9bdfa3167df50",
+      "starter_sha256": "b5f1d73121a7534a165754e87b9e0f5ab81d078ae76e048ecdc56d54cf3e2bc1"
+    },
+    {
+      "task_id": "ClassEval_76",
+      "repeat": 1,
+      "side": "original",
+      "trial_id": "b5b37ed1-788d-4cd2-93d5-2fca6873870e",
+      "solution_sha256": "5b1b8800ba811d811e89a84b1e02a57472f84b206550f26133d9bdfa3167df50",
+      "starter_sha256": "b5f1d73121a7534a165754e87b9e0f5ab81d078ae76e048ecdc56d54cf3e2bc1"
+    },
+    {
+      "task_id": "ClassEval_25",
+      "repeat": 1,
+      "side": "harbor",
+      "trial_id": "f3e8541d-00b5-406e-9f64-869141ec1eb6",
+      "solution_sha256": "6121344916b7f55eef21b525a1a4c2be90c2240d85cb377ff539908f2b2d1f83",
+      "starter_sha256": "974be46e89f4e80a6d84864e7aea941cf03860e322a68b93186b71443226333e"
+    },
+    {
+      "task_id": "ClassEval_25",
+      "repeat": 1,
+      "side": "original",
+      "trial_id": "1012556c-db56-4983-8f83-f829a7275a4b",
+      "solution_sha256": "f4c1bf9c72972ba6557d15ef3bfdb4daa56328c26b372b7b7169dc917b4a926b",
+      "starter_sha256": "974be46e89f4e80a6d84864e7aea941cf03860e322a68b93186b71443226333e"
+    },
+    {
+      "task_id": "ClassEval_99",
+      "repeat": 1,
+      "side": "harbor",
+      "trial_id": "be8a85a5-ff32-4ae4-b6e0-c75dd6b20577",
+      "solution_sha256": "81307cfd8c8dd3be1a5032bd658906c43d2a55454945941001192173378fe36a",
+      "starter_sha256": "a35cd03bbb8f793cdeddf9061be2128bd9a096d44a8459c6d0117564e338ee23"
+    },
+    {
+      "task_id": "ClassEval_99",
+      "repeat": 1,
+      "side": "original",
+      "trial_id": "81ac0231-9ec8-40cb-9988-d6407f7db0b3",
+      "solution_sha256": "5a3d93b0a133a12abcab296f86b97a785bb7cdc616a900312560dbf8b09469b2",
+      "starter_sha256": "a35cd03bbb8f793cdeddf9061be2128bd9a096d44a8459c6d0117564e338ee23"
+    },
+    {
+      "task_id": "ClassEval_7",
+      "repeat": 2,
+      "side": "harbor",
+      "trial_id": "ecf1a6f3-e765-4558-a53d-fb43f560d8f4",
+      "solution_sha256": "d2eac766126a6454937e2f5f036d4095c9f61f8b32f032f19ac2d412d4aa1984",
+      "starter_sha256": "7625a8e46b0daf8fbd42faaa3eb26248bad28650beee172212e6543269eb838e"
+    },
+    {
+      "task_id": "ClassEval_7",
+      "repeat": 2,
+      "side": "original",
+      "trial_id": "17067fa5-2754-4390-a886-ccaca70b007c",
+      "solution_sha256": "4fb3e38b11f22fd073774f1696c9e6e78711d09ce9e01f6fda94a1057af08b35",
+      "starter_sha256": "7625a8e46b0daf8fbd42faaa3eb26248bad28650beee172212e6543269eb838e"
+    },
+    {
+      "task_id": "ClassEval_68",
+      "repeat": 2,
+      "side": "original",
+      "trial_id": "d5a8297c-2885-43db-a252-1baf6681a70b",
+      "solution_sha256": "2a7660c24b117cf45e842a98a8cca1738050259edf35232d5a9a5efaf6a2b402",
+      "starter_sha256": "987b83791bc65980f392adb22951d5dffc3048b895f212f33cf32590953c3b7a"
+    },
+    {
+      "task_id": "ClassEval_68",
+      "repeat": 2,
+      "side": "harbor",
+      "trial_id": "94f8f5c2-37fe-4ec8-9b55-47d0faa54cb1",
+      "solution_sha256": "3dbc108cf8991d8e42525f3f7b94364e3f03f6888c61ccc6e507a001fc404328",
+      "starter_sha256": "987b83791bc65980f392adb22951d5dffc3048b895f212f33cf32590953c3b7a"
+    },
+    {
+      "task_id": "ClassEval_12",
+      "repeat": 2,
+      "side": "harbor",
+      "trial_id": "8e24e155-a19b-4f16-8aca-50626ed007b5",
+      "solution_sha256": "5d40dc253f47a882c0617fe4623f47a0c32b9c15733be2ab68414285db905f70",
+      "starter_sha256": "d97b0f081ae3f32758319642f7476e483bab21079d9f6d0f4ddc99a703f5b454"
+    },
+    {
+      "task_id": "ClassEval_12",
+      "repeat": 2,
+      "side": "original",
+      "trial_id": "2626cf6a-26cb-4897-83e8-ad6cb784b34c",
+      "solution_sha256": "6ecd448bfc5e9e7293c76fd71659f1b4a9cf3e8d5e57baee9a395a827ecdb79f",
+      "starter_sha256": "d97b0f081ae3f32758319642f7476e483bab21079d9f6d0f4ddc99a703f5b454"
+    },
+    {
+      "task_id": "ClassEval_23",
+      "repeat": 2,
+      "side": "harbor",
+      "trial_id": "602a3cb7-6712-43db-98f0-36b9f1ce3d82",
+      "solution_sha256": "c2fd4e6ae144d18e1d7da4db79fcb9e1f84b14de8fac92c19b7176042f2e80a7",
+      "starter_sha256": "99e44f27ddb172e53c9ef1d555bd06635bcc4d4c1886d96588916630a674e564"
+    },
+    {
+      "task_id": "ClassEval_23",
+      "repeat": 2,
+      "side": "original",
+      "trial_id": "6a43363f-0fd8-427c-895f-2795bc8ee5c0",
+      "solution_sha256": "b032020ee2f82964b0fa4db2e075b8653cd4c8d7336d591ff4758d93e6f6b9ec",
+      "starter_sha256": "99e44f27ddb172e53c9ef1d555bd06635bcc4d4c1886d96588916630a674e564"
+    },
+    {
+      "task_id": "ClassEval_31",
+      "repeat": 2,
+      "side": "original",
+      "trial_id": "cf3d7776-33cf-4ed7-b052-fc5ce4818649",
+      "solution_sha256": "83212a6a257ab25ad322c6eb2068d96ed9b8ae40ef1a426dfec219c346468303",
+      "starter_sha256": "cfd24b7fac036b04761662e6c328528acedfbea70e89fef3376369ff70741877"
+    },
+    {
+      "task_id": "ClassEval_31",
+      "repeat": 2,
+      "side": "harbor",
+      "trial_id": "bde99501-22e6-4e19-a684-45e616b7a02c",
+      "solution_sha256": "674de96e72611c6dcd27345c23eeb7855eeccb705406b6fc425d7f9a1cff2ec7",
+      "starter_sha256": "cfd24b7fac036b04761662e6c328528acedfbea70e89fef3376369ff70741877"
+    },
+    {
+      "task_id": "ClassEval_90",
+      "repeat": 2,
+      "side": "original",
+      "trial_id": "8eb8f5af-618d-4321-8fff-6b237985baae",
+      "solution_sha256": "6033b7bebbcf515a0e1139f3ab37cb1bd7973080a7a034027c4ec9d9c9048c98",
+      "starter_sha256": "994594b791343438206a5c509f63bf7a14ca93e73f40b7c5a9ab651fb59c96b3"
+    },
+    {
+      "task_id": "ClassEval_90",
+      "repeat": 2,
+      "side": "harbor",
+      "trial_id": "6682b813-f552-46c5-833d-42282191ee7c",
+      "solution_sha256": "68de30eff57544a2eb3b236bd1791a76adaa9717bc8d1e29691dde87c5ca09cb",
+      "starter_sha256": "994594b791343438206a5c509f63bf7a14ca93e73f40b7c5a9ab651fb59c96b3"
+    },
+    {
+      "task_id": "ClassEval_5",
+      "repeat": 2,
+      "side": "original",
+      "trial_id": "4d942d47-901a-4eca-af5b-7383eaa8d0b7",
+      "solution_sha256": "438065b16cb5b683edb5bc9085fe933c25a83e6603b4f5010169672c6bfd5d1b",
+      "starter_sha256": "1456d1f723e6ce10049a16f5b80a0aee797b814e20af879ded2132da73ac3b83"
+    },
+    {
+      "task_id": "ClassEval_5",
+      "repeat": 2,
+      "side": "harbor",
+      "trial_id": "be09cceb-4122-4ac2-9fae-0bd9498c95f6",
+      "solution_sha256": "95e57edab3059d5aee125a0f3c2f0d0ddc0b51a3a2cad78a51ddaba271d42383",
+      "starter_sha256": "1456d1f723e6ce10049a16f5b80a0aee797b814e20af879ded2132da73ac3b83"
+    },
+    {
+      "task_id": "ClassEval_3",
+      "repeat": 2,
+      "side": "original",
+      "trial_id": "a46984ba-7f84-4207-9de9-6c298d98ac9a",
+      "solution_sha256": "e4840caa96dc80f5db43860202efc381b01f1673ec10c65af0ba61c69f357695",
+      "starter_sha256": "ba94cb7d9daed10394e90bc5c2482f9c02e1549037755250964d729b675d99af"
+    },
+    {
+      "task_id": "ClassEval_3",
+      "repeat": 2,
+      "side": "harbor",
+      "trial_id": "90ac3758-a69d-41dc-8e6f-61c10a44560f",
+      "solution_sha256": "1142b8709a4892544b7b7dbda769da63c4c13727f7957a3132832d9a04560be0",
+      "starter_sha256": "ba94cb7d9daed10394e90bc5c2482f9c02e1549037755250964d729b675d99af"
+    },
+    {
+      "task_id": "ClassEval_16",
+      "repeat": 2,
+      "side": "original",
+      "trial_id": "b7f2d03b-f868-460c-8a6b-57f4150661c8",
+      "solution_sha256": "56107cd1d7d0ff8791803a1db96d3fc6b6c7a2b1a5db1fa20be8ab45e36a7cda",
+      "starter_sha256": "9173210c9dc2618b189f9e6a3950b55478653e5106acc8ead9c843ac97f8a647"
+    },
+    {
+      "task_id": "ClassEval_16",
+      "repeat": 2,
+      "side": "harbor",
+      "trial_id": "33939cf0-2f70-4305-8c61-8a4a971bbd5f",
+      "solution_sha256": "fe23ff496eb4b8cdd6e5f1adcc2cd3438f4edcfc2d28a913ab88deecea005474",
+      "starter_sha256": "9173210c9dc2618b189f9e6a3950b55478653e5106acc8ead9c843ac97f8a647"
+    },
+    {
+      "task_id": "ClassEval_96",
+      "repeat": 2,
+      "side": "original",
+      "trial_id": "c4be364b-89d1-430a-b74e-945b4f35fa94",
+      "solution_sha256": "a183789827f6dcd5d9fcfe68a6484272fe5f83b049b9c3ec5818dd1be7e06b83",
+      "starter_sha256": "dc5c75155949836a91e7962bb4811277f9645f21293fc836bdb21a8729a4bd4f"
+    },
+    {
+      "task_id": "ClassEval_96",
+      "repeat": 2,
+      "side": "harbor",
+      "trial_id": "b747a91d-f30c-4b4f-af1b-8760e8e59dfb",
+      "solution_sha256": "92b7a39ce737bde27ec5a06a99798a1bd33c904630c9c82aeac01c5241174fc4",
+      "starter_sha256": "dc5c75155949836a91e7962bb4811277f9645f21293fc836bdb21a8729a4bd4f"
+    },
+    {
+      "task_id": "ClassEval_33",
+      "repeat": 2,
+      "side": "original",
+      "trial_id": "5adbfc96-50be-4167-a471-20dfb180b617",
+      "solution_sha256": "9f450c3f88cb7ee9f11ae44877fbd197a558004e6f39128db2f9e969f0711695",
+      "starter_sha256": "eb0f073407db70b59cc01ace24c4078e189b2680c60257023c8ab6163d412645"
+    },
+    {
+      "task_id": "ClassEval_33",
+      "repeat": 2,
+      "side": "harbor",
+      "trial_id": "453a8cbb-eb0c-4ee4-aa6f-f76b250f0dd9",
+      "solution_sha256": "38cd12184c971717419c32181db8a68f0b0d2259520711c98f70982c0ac906e4",
+      "starter_sha256": "eb0f073407db70b59cc01ace24c4078e189b2680c60257023c8ab6163d412645"
+    },
+    {
+      "task_id": "ClassEval_30",
+      "repeat": 2,
+      "side": "original",
+      "trial_id": "f60c0d10-51c6-40aa-8590-eea21c585e83",
+      "solution_sha256": "8c865daafee96a36f6e813b898f54bb3a236e236065a305c100f9e066f2405bc",
+      "starter_sha256": "c4a95e5019d3329e7e8328f956b2edbe0bc0ec49c0639cd9729f877cbd408ffd"
+    },
+    {
+      "task_id": "ClassEval_30",
+      "repeat": 2,
+      "side": "harbor",
+      "trial_id": "e8405049-b371-4b34-a756-9970d9ee52f2",
+      "solution_sha256": "c2b0bf6bcad50d975a595a0e63d8c7f381d4fc766e74dfd194324bbed1adbe4f",
+      "starter_sha256": "c4a95e5019d3329e7e8328f956b2edbe0bc0ec49c0639cd9729f877cbd408ffd"
+    },
+    {
+      "task_id": "ClassEval_24",
+      "repeat": 2,
+      "side": "original",
+      "trial_id": "db0437cb-e01e-42bb-8c0d-3e21d4b089a5",
+      "solution_sha256": "e0cf2a946160dc5a3a6497f14546b67a70acdb8ec993c9892caf22abeddeda30",
+      "starter_sha256": "4b1335d9dd93045752eed0b632172ca83d4ab9cb4a6f50d7b6e5e8172c2f386f"
+    },
+    {
+      "task_id": "ClassEval_24",
+      "repeat": 2,
+      "side": "harbor",
+      "trial_id": "7951f443-cd73-4383-939a-26bcde0cbf5a",
+      "solution_sha256": "3359401815938ba7c665a1735abd9bb3abab9ab06c0900abad425f462dbed252",
+      "starter_sha256": "4b1335d9dd93045752eed0b632172ca83d4ab9cb4a6f50d7b6e5e8172c2f386f"
+    },
+    {
+      "task_id": "ClassEval_35",
+      "repeat": 2,
+      "side": "original",
+      "trial_id": "d35f3213-0a23-4ec8-b624-c8759df8e5ea",
+      "solution_sha256": "95d968b46ce99436dd2524c93af4d609881f7a16b9c6d2eaf02c37f55c48b201",
+      "starter_sha256": "f53f37c276191eff38b73e978adbe2c5b4d9bdd9562785b15803ade9a11f1b24"
+    },
+    {
+      "task_id": "ClassEval_35",
+      "repeat": 2,
+      "side": "harbor",
+      "trial_id": "09fc0520-dcb3-416f-bfb9-01f4d430423b",
+      "solution_sha256": "ae9f6fe2cc7acfda85de91adddceacbd9479ea1c911f53d693298ef00480e767",
+      "starter_sha256": "f53f37c276191eff38b73e978adbe2c5b4d9bdd9562785b15803ade9a11f1b24"
+    },
+    {
+      "task_id": "ClassEval_0",
+      "repeat": 2,
+      "side": "original",
+      "trial_id": "2dbce33c-e6a4-4c35-9a55-b7666b58f3f8",
+      "solution_sha256": "c2292638543c75fe9fe843675dd14956d7daf35b0578b921ad41eea1174d9d8b",
+      "starter_sha256": "5d76e9ad4bdc817edda357892ade53f273f947f97b5a8f0183639171183b6100"
+    },
+    {
+      "task_id": "ClassEval_0",
+      "repeat": 2,
+      "side": "harbor",
+      "trial_id": "cf85c74e-c05f-4684-b14e-0c689a962115",
+      "solution_sha256": "ecb2abe197969afd2b248286d2ae40e46e06eea41ab22e42e367a3249e0937a5",
+      "starter_sha256": "5d76e9ad4bdc817edda357892ade53f273f947f97b5a8f0183639171183b6100"
+    },
+    {
+      "task_id": "ClassEval_82",
+      "repeat": 2,
+      "side": "harbor",
+      "trial_id": "9ace2940-d77a-4e4d-a2b8-75837ce79e75",
+      "solution_sha256": "a5dbed66aa46629c7ebef9da220f3325571c6118b85e26a107a1c8d54a4f3f9b",
+      "starter_sha256": "a2884a8ee1f1744dd8fca5e407927e99066e5fe3d5fc4ae53b6e2c5566a72b3e"
+    },
+    {
+      "task_id": "ClassEval_82",
+      "repeat": 2,
+      "side": "original",
+      "trial_id": "fe3882dd-03dd-48fa-ae09-c882f2e9ccda",
+      "solution_sha256": "0aee2983e8e164bf903858e06c383988c17f3dd900cc866a8f93b9196030dbdf",
+      "starter_sha256": "a2884a8ee1f1744dd8fca5e407927e99066e5fe3d5fc4ae53b6e2c5566a72b3e"
+    },
+    {
+      "task_id": "ClassEval_99",
+      "repeat": 2,
+      "side": "original",
+      "trial_id": "d74330ed-f439-4dfc-a65f-6883ca3df225",
+      "solution_sha256": "c953a1a547375a3037852072c94ebccfab23f439887e66ca09c779cbebf16568",
+      "starter_sha256": "a35cd03bbb8f793cdeddf9061be2128bd9a096d44a8459c6d0117564e338ee23"
+    },
+    {
+      "task_id": "ClassEval_99",
+      "repeat": 2,
+      "side": "harbor",
+      "trial_id": "db3d6d2f-358b-4322-987a-622a9937fcec",
+      "solution_sha256": "9f70ec3399fb225cc1b862daf482dd4cece26cd20cf466b2defd5c72d3428d93",
+      "starter_sha256": "a35cd03bbb8f793cdeddf9061be2128bd9a096d44a8459c6d0117564e338ee23"
+    },
+    {
+      "task_id": "ClassEval_44",
+      "repeat": 2,
+      "side": "original",
+      "trial_id": "a7cb03ac-ca35-4c00-9ab5-e084fea4435c",
+      "solution_sha256": "22b8805fec91b6a6060133e20581d70d7d4b529bed8a40b17a0b06b266dff4de",
+      "starter_sha256": "c0128fda32486bbb9be3cff4cb7a7e1ac645483982f3d6da0f9eb5a2c52abfb6"
+    },
+    {
+      "task_id": "ClassEval_44",
+      "repeat": 2,
+      "side": "harbor",
+      "trial_id": "54520d52-c875-4eec-bd02-96d6b46cbf26",
+      "solution_sha256": "af4d7a418c8348decc44551f33d1047d8996921ead2758f86af4efcb4ac56e7a",
+      "starter_sha256": "c0128fda32486bbb9be3cff4cb7a7e1ac645483982f3d6da0f9eb5a2c52abfb6"
+    },
+    {
+      "task_id": "ClassEval_86",
+      "repeat": 2,
+      "side": "harbor",
+      "trial_id": "97da77f2-c7cf-46a2-bc52-5b1ed2fb0389",
+      "solution_sha256": "f16ce6b0ff4a6a8c7f084538a6eef0389eba0bdb44f3d706b308164d35c46764",
+      "starter_sha256": "de3f8acb0fd618608ff0069db5f72f331fbe9b50dd841c04897e2a364f857dec"
+    },
+    {
+      "task_id": "ClassEval_86",
+      "repeat": 2,
+      "side": "original",
+      "trial_id": "62423ec2-c98d-4b9d-b55e-2ebea32a4916",
+      "solution_sha256": "1a6835056d5b630107cfaa5cf7ee66eaf5c9de2b0e8b2c05bc23b5c4538f474d",
+      "starter_sha256": "de3f8acb0fd618608ff0069db5f72f331fbe9b50dd841c04897e2a364f857dec"
+    },
+    {
+      "task_id": "ClassEval_62",
+      "repeat": 2,
+      "side": "original",
+      "trial_id": "8f9946e1-73c0-447b-86b3-5a94d795c9f1",
+      "solution_sha256": "bcc0021e30824ce913b8950cd6e4a52ddfd64f4b71a8ad89b193ad82cf9f35f7",
+      "starter_sha256": "810b1234bebec29e3bcc25c47dccc7a2c7b7a5b143b81d446fd2e7143f9f3c37"
+    },
+    {
+      "task_id": "ClassEval_62",
+      "repeat": 2,
+      "side": "harbor",
+      "trial_id": "6b592793-28a5-4a97-9297-1fb590128798",
+      "solution_sha256": "4941c4350350088857f2bacf40a5330bf47f2d2c21ca793ceeab59be6571eaf4",
+      "starter_sha256": "810b1234bebec29e3bcc25c47dccc7a2c7b7a5b143b81d446fd2e7143f9f3c37"
+    },
+    {
+      "task_id": "ClassEval_13",
+      "repeat": 2,
+      "side": "original",
+      "trial_id": "0a60f5ab-5300-4a54-818e-0996368545c2",
+      "solution_sha256": "6faae544f51773d1a6fbd51d6de091eeb24c966f68df49b0a0d19fd4424e84fb",
+      "starter_sha256": "3dcec731e0722d020f80fd3f5576d17a9ac4f60bb6a47522eec5d4ce9de6bd77"
+    },
+    {
+      "task_id": "ClassEval_13",
+      "repeat": 2,
+      "side": "harbor",
+      "trial_id": "924cc015-d1e2-47b1-8738-4f146812cfdb",
+      "solution_sha256": "e4846e80488a943da8c58502f053fa5fc23ec8a7d5bccc4a9b763c8222e10d1a",
+      "starter_sha256": "3dcec731e0722d020f80fd3f5576d17a9ac4f60bb6a47522eec5d4ce9de6bd77"
+    },
+    {
+      "task_id": "ClassEval_65",
+      "repeat": 2,
+      "side": "harbor",
+      "trial_id": "7cc9e9ef-2b79-4aa1-b2a9-838d5691dc21",
+      "solution_sha256": "0a4273a5e74b5aa756612ab4930be76999f5244b28b91c936a2cf963d9f2dfb2",
+      "starter_sha256": "0a4273a5e74b5aa756612ab4930be76999f5244b28b91c936a2cf963d9f2dfb2"
+    },
+    {
+      "task_id": "ClassEval_65",
+      "repeat": 2,
+      "side": "original",
+      "trial_id": "2b75d54a-0f78-44be-9dcc-4b404d358856",
+      "solution_sha256": "ce3daa77f9bdc1a16666f4f7e713b579c4db4a586e708fd6d31b0897ba07cabb",
+      "starter_sha256": "0a4273a5e74b5aa756612ab4930be76999f5244b28b91c936a2cf963d9f2dfb2"
+    },
+    {
+      "task_id": "ClassEval_22",
+      "repeat": 2,
+      "side": "original",
+      "trial_id": "91e86d81-3cb4-4784-9306-a6b09fa70929",
+      "solution_sha256": "b69dde1ac97802ea00825330804d9a668f8856d73bc90d474427783f6473f551",
+      "starter_sha256": "d2179ac52d82be02d866e54b077fa10efaa1a14948f7704e0100fde84541346f"
+    },
+    {
+      "task_id": "ClassEval_22",
+      "repeat": 2,
+      "side": "harbor",
+      "trial_id": "39fdc772-ec83-42ba-ad6c-53f4dd63b35c",
+      "solution_sha256": "5af59a0e10cda8fde0ee2768b9caeebfc6e0f87671a352fcd6cbecf37699b66f",
+      "starter_sha256": "d2179ac52d82be02d866e54b077fa10efaa1a14948f7704e0100fde84541346f"
+    },
+    {
+      "task_id": "ClassEval_10",
+      "repeat": 2,
+      "side": "original",
+      "trial_id": "75b43383-ab63-476e-af52-15f071118081",
+      "solution_sha256": "afb53816dad74c71bbea3c4290277602c9d44d51c116ca281285f7f0b30cf043",
+      "starter_sha256": "91866503100d9a0e63d233983efdb90612e7b57ed3fb721d68bcd76ec750ba86"
+    },
+    {
+      "task_id": "ClassEval_10",
+      "repeat": 2,
+      "side": "harbor",
+      "trial_id": "efa495cb-bc6e-4e7a-8752-0db504b79705",
+      "solution_sha256": "cdf7d202f83ca181e2b5f5fb023ada82573faf919d7fb0cf70bda443c3b730ba",
+      "starter_sha256": "91866503100d9a0e63d233983efdb90612e7b57ed3fb721d68bcd76ec750ba86"
+    },
+    {
+      "task_id": "ClassEval_36",
+      "repeat": 2,
+      "side": "harbor",
+      "trial_id": "680a8f93-07d3-4d8a-be01-4b79eec2eca6",
+      "solution_sha256": "74d124f25642a22e59cd2a5dfbd2620ba78a81dba0d4fa25eef8194ddd8775c4",
+      "starter_sha256": "062f583e653aea33e720d54540ba2c567a5e3b1d8e6841e54f762c895d7de167"
+    },
+    {
+      "task_id": "ClassEval_36",
+      "repeat": 2,
+      "side": "original",
+      "trial_id": "5c5abb0f-9c98-42f2-9ffd-95139698a9f3",
+      "solution_sha256": "723c0de26a38b74bc5e2f397b2c38b4569cbaa005fad48565ccc93302036271a",
+      "starter_sha256": "062f583e653aea33e720d54540ba2c567a5e3b1d8e6841e54f762c895d7de167"
+    },
+    {
+      "task_id": "ClassEval_91",
+      "repeat": 2,
+      "side": "harbor",
+      "trial_id": "e29a9cb6-33d0-487b-9098-f1e1de821cdb",
+      "solution_sha256": "ec779f196229c74bcc0c39fed9d9f54e967b6b5c04175cb5b7e7bac0f2f308d8",
+      "starter_sha256": "2efd36bdfd86e1236a5fd1cfe7711ae1f2b1ad6aa1edc584eefde92fd67e424d"
+    },
+    {
+      "task_id": "ClassEval_91",
+      "repeat": 2,
+      "side": "original",
+      "trial_id": "4992f87d-2b1c-4687-ba03-6c54dfb6f155",
+      "solution_sha256": "8d0c8498882c76e573f693f2bedefd6e25ce96df4af46d2c6d303c84baa8c7e9",
+      "starter_sha256": "2efd36bdfd86e1236a5fd1cfe7711ae1f2b1ad6aa1edc584eefde92fd67e424d"
+    },
+    {
+      "task_id": "ClassEval_4",
+      "repeat": 2,
+      "side": "harbor",
+      "trial_id": "f318972e-5be3-4c70-9119-80775c840e07",
+      "solution_sha256": "328624ed2c1d275f9c55a65782df582548227f07bcb1685df79301bc27d00f26",
+      "starter_sha256": "6ad256fef637da0a75db8d474e90c779b0294cd309c62eaa20f971d13597dad5"
+    },
+    {
+      "task_id": "ClassEval_4",
+      "repeat": 2,
+      "side": "original",
+      "trial_id": "b6dea8df-adfe-4aab-a28b-22b7e642f0b8",
+      "solution_sha256": "a1071320ab1b6a00c1bfa05676a2eeb1ee6386f495a7b7901ba930877d2fe047",
+      "starter_sha256": "6ad256fef637da0a75db8d474e90c779b0294cd309c62eaa20f971d13597dad5"
+    },
+    {
+      "task_id": "ClassEval_15",
+      "repeat": 2,
+      "side": "harbor",
+      "trial_id": "54604571-6182-4b6f-9b79-a317b95087e4",
+      "solution_sha256": "4bdec33ee98d7f5a66b4265f793b85ffccb0eb019f857cd8c321b4d23f0aba6c",
+      "starter_sha256": "c9e599c8186aceb25b4cbb61d0b1a213e9e61e419b5b15d9d913bd5fd86b8267"
+    },
+    {
+      "task_id": "ClassEval_15",
+      "repeat": 2,
+      "side": "original",
+      "trial_id": "b524b51a-acfa-4482-b885-f6518dc0f15a",
+      "solution_sha256": "62053d4121d20f0bb1b87e3019df5d83bcdfca85e9036b6d04b0637bea631071",
+      "starter_sha256": "c9e599c8186aceb25b4cbb61d0b1a213e9e61e419b5b15d9d913bd5fd86b8267"
+    },
+    {
+      "task_id": "ClassEval_92",
+      "repeat": 2,
+      "side": "harbor",
+      "trial_id": "b776ede0-be0f-49d4-bb87-894d70b8e115",
+      "solution_sha256": "4d3c952d1736919645e811131a8de7d0030a9deb776b261f38a89a93b85fabb9",
+      "starter_sha256": "01c7c65afd8697c074d08062ddc721c99589a1526c5e737de9621fe87a80cd99"
+    },
+    {
+      "task_id": "ClassEval_92",
+      "repeat": 2,
+      "side": "original",
+      "trial_id": "39909af2-2631-437a-ad67-45943fd64267",
+      "solution_sha256": "608bdc198deb6b6a3ae4bdabcf847a8730a16a841ba351c8ed50a50f5366a95d",
+      "starter_sha256": "01c7c65afd8697c074d08062ddc721c99589a1526c5e737de9621fe87a80cd99"
+    },
+    {
+      "task_id": "ClassEval_25",
+      "repeat": 2,
+      "side": "harbor",
+      "trial_id": "26e6912d-3f54-410d-8fbc-05cbb94d3fea",
+      "solution_sha256": "f609f387b200b2dc9fec8abe2906ea1eb2b50a8785ca007202244d6e4b0bc402",
+      "starter_sha256": "974be46e89f4e80a6d84864e7aea941cf03860e322a68b93186b71443226333e"
+    },
+    {
+      "task_id": "ClassEval_25",
+      "repeat": 2,
+      "side": "original",
+      "trial_id": "8b556d52-5ad5-4160-86a1-07852c066a82",
+      "solution_sha256": "a745290270a077318456d156e9b9993e437c176e74f61044c463133c41e14543",
+      "starter_sha256": "974be46e89f4e80a6d84864e7aea941cf03860e322a68b93186b71443226333e"
+    },
+    {
+      "task_id": "ClassEval_41",
+      "repeat": 2,
+      "side": "original",
+      "trial_id": "0a7bf506-beb4-4efe-8a97-5cefe987e99c",
+      "solution_sha256": "2b8150be50f02b681f5de9562f4974ed47f9af977c8a6106fc22c016eca3671b",
+      "starter_sha256": "ff9a4c70f42933e9bf2a07ea3982968ac6b21b2d26cc4f64cd6e85575a64993a"
+    },
+    {
+      "task_id": "ClassEval_41",
+      "repeat": 2,
+      "side": "harbor",
+      "trial_id": "eebbb0a7-ad43-4df5-ab6d-519ae73a6b29",
+      "solution_sha256": "6b8c5919c0034216ce0c25262e2d91f0a0ca1b755c09ca647636fbb10e1dc6a9",
+      "starter_sha256": "ff9a4c70f42933e9bf2a07ea3982968ac6b21b2d26cc4f64cd6e85575a64993a"
+    },
+    {
+      "task_id": "ClassEval_47",
+      "repeat": 2,
+      "side": "harbor",
+      "trial_id": "ef1d18f9-fff0-4d56-9cfa-fc5c0b1f12bd",
+      "solution_sha256": "4d12dd086708d31e3ff6db0b58dbbccc7a355255d501122539bef4802d9ac251",
+      "starter_sha256": "f5291aef0985cce85c044e70c7731ebdee27e2b9247388cae4692d135c358008"
+    },
+    {
+      "task_id": "ClassEval_47",
+      "repeat": 2,
+      "side": "original",
+      "trial_id": "189c030e-dae8-4fc6-bf92-8591c0c78aeb",
+      "solution_sha256": "3755bbea7584c99e1101c611656f0a35428742b76f8d138a8f35a124a05787f8",
+      "starter_sha256": "f5291aef0985cce85c044e70c7731ebdee27e2b9247388cae4692d135c358008"
+    },
+    {
+      "task_id": "ClassEval_74",
+      "repeat": 2,
+      "side": "original",
+      "trial_id": "f2223ed4-ad3a-45a5-bc57-2885b4057a31",
+      "solution_sha256": "ac3d039c5d7bc041c568d4c80cb5390f52cf92cb61cb8409f9efb9de17101dc0",
+      "starter_sha256": "36ce8aae4e4c281c7db487c5249028ad126179210b326a52b065c93faa156135"
+    },
+    {
+      "task_id": "ClassEval_74",
+      "repeat": 2,
+      "side": "harbor",
+      "trial_id": "c3256aa7-dcdc-44d5-b6a1-63bd66971708",
+      "solution_sha256": "f7fe519174a85fd12f786f785b2ef3bf5b55c6ada07df2bab24921d9f6bdc941",
+      "starter_sha256": "36ce8aae4e4c281c7db487c5249028ad126179210b326a52b065c93faa156135"
+    },
+    {
+      "task_id": "ClassEval_20",
+      "repeat": 2,
+      "side": "original",
+      "trial_id": "42c79677-9957-41b5-b303-3cc3b9eb5ba4",
+      "solution_sha256": "fdee2853581bf23e3af242f437845f6d959c2ec058c334320ecf33333be886c6",
+      "starter_sha256": "438ea7c3f868cc6f519d4a611aa6ba802564243e392177e7976ea98b6a813645"
+    },
+    {
+      "task_id": "ClassEval_20",
+      "repeat": 2,
+      "side": "harbor",
+      "trial_id": "641479de-7a8f-41ea-9e1d-08d76da09527",
+      "solution_sha256": "62f5ce776cf95d18c05583ace8de830e33199064d2360745d1b9d09cee418090",
+      "starter_sha256": "438ea7c3f868cc6f519d4a611aa6ba802564243e392177e7976ea98b6a813645"
+    },
+    {
+      "task_id": "ClassEval_88",
+      "repeat": 2,
+      "side": "original",
+      "trial_id": "65786737-4408-448e-9e3c-a3e8806f9913",
+      "solution_sha256": "458aaa6da04b2a1ea3c9e519b57ab585590b9febf8cb21c3e72a730ee223fad8",
+      "starter_sha256": "08def120551834feb3ebdb280c7c0a7c69988d2c0891a39b3b9e15cf09f66880"
+    },
+    {
+      "task_id": "ClassEval_88",
+      "repeat": 2,
+      "side": "harbor",
+      "trial_id": "5a6e17d9-9703-437b-a10d-6edfda94d2d1",
+      "solution_sha256": "906c9449a702d9853630d3a4086cb90422c76f682042022361a6072606d8dddb",
+      "starter_sha256": "08def120551834feb3ebdb280c7c0a7c69988d2c0891a39b3b9e15cf09f66880"
+    },
+    {
+      "task_id": "ClassEval_21",
+      "repeat": 2,
+      "side": "harbor",
+      "trial_id": "59525c2f-def9-4e0e-bc7f-91792fb78bc0",
+      "solution_sha256": "3905dda89a13986d15b52bfc524967f5d1b7f2696443a3eb0c8d9a1b24fff66c",
+      "starter_sha256": "ab23af344758b19851fdcef1484770a9a24c1df8766fb1c7f6799a92fbbfad9f"
+    },
+    {
+      "task_id": "ClassEval_21",
+      "repeat": 2,
+      "side": "original",
+      "trial_id": "cb82f36c-8de1-40b2-9959-0ec70c59f4ed",
+      "solution_sha256": "1d0f2b8a400fe39dcf38a473fdfa46985e6d6aed110855a15cda725431228415",
+      "starter_sha256": "ab23af344758b19851fdcef1484770a9a24c1df8766fb1c7f6799a92fbbfad9f"
+    },
+    {
+      "task_id": "ClassEval_72",
+      "repeat": 2,
+      "side": "harbor",
+      "trial_id": "f5d3762a-c9d0-41c5-a581-88960e61abb6",
+      "solution_sha256": "3b21c44b2898c28ce14cd113e38878eb146ba185567126f739a3c4e7d6d1f2d2",
+      "starter_sha256": "b49d511fbb1304b82a5e3f519acf38e27fc4bcae5af80bd414a09dc0ee6de1a0"
+    },
+    {
+      "task_id": "ClassEval_72",
+      "repeat": 2,
+      "side": "original",
+      "trial_id": "153929a2-15d8-4c18-90c6-b16ed685d1da",
+      "solution_sha256": "d2a2919c2837a652e9d2623dd365a01f85228774e69e0dade9d07bafc098c51f",
+      "starter_sha256": "b49d511fbb1304b82a5e3f519acf38e27fc4bcae5af80bd414a09dc0ee6de1a0"
+    },
+    {
+      "task_id": "ClassEval_93",
+      "repeat": 2,
+      "side": "original",
+      "trial_id": "92662024-33d2-4459-8c75-1b6d24df7ba2",
+      "solution_sha256": "21a2df41e6972b858e95028d020129665750a41ba76638e8f9dfaa8728beb039",
+      "starter_sha256": "0653fe2b83e9a15e35d1025b38329babf5a67ede8de1d0c28c1ccef33e44e407"
+    },
+    {
+      "task_id": "ClassEval_93",
+      "repeat": 2,
+      "side": "harbor",
+      "trial_id": "c9448dc7-11cd-4679-aa88-46be897bb0a6",
+      "solution_sha256": "eec1ae96de57170d8cf719189c97a89b7b9865c4cef09adf8ca383011f03f7d8",
+      "starter_sha256": "0653fe2b83e9a15e35d1025b38329babf5a67ede8de1d0c28c1ccef33e44e407"
+    },
+    {
+      "task_id": "ClassEval_8",
+      "repeat": 2,
+      "side": "harbor",
+      "trial_id": "3b762975-47f4-417e-b209-9cb5ea7f04f6",
+      "solution_sha256": "b4cb3f63b179ca4138fef90e863a97baabe6b07d90dac0c541a7124c55d675cc",
+      "starter_sha256": "59be60e9bb56d7dc33649b28c216ad2ddc82ceef6cbb21e53e9e38f3ab1fd91c"
+    },
+    {
+      "task_id": "ClassEval_8",
+      "repeat": 2,
+      "side": "original",
+      "trial_id": "0c5d496c-261d-49a7-8d35-a000ac4a299e",
+      "solution_sha256": "e48560c58b9132862fe42d75825f514c800ccc3dc89e3c9921a98829d042d3d8",
+      "starter_sha256": "59be60e9bb56d7dc33649b28c216ad2ddc82ceef6cbb21e53e9e38f3ab1fd91c"
+    },
+    {
+      "task_id": "ClassEval_27",
+      "repeat": 2,
+      "side": "harbor",
+      "trial_id": "11854a08-b0be-4e35-93b4-0d934204e51e",
+      "solution_sha256": "b8ca12b1a2255b92af6f87068338ae38efc2a8acee0834c62690174fb6c3d4f5",
+      "starter_sha256": "70af2505bcf61eb97e2cb0c251dc5a70999a7765edfc48baf23270e94260922e"
+    },
+    {
+      "task_id": "ClassEval_27",
+      "repeat": 2,
+      "side": "original",
+      "trial_id": "30c9e773-0490-4df4-9893-3452d24ef016",
+      "solution_sha256": "47953d3cc615ad5c20d30bc631eb49e726a06065a82994c9f38240f8fc54cd46",
+      "starter_sha256": "70af2505bcf61eb97e2cb0c251dc5a70999a7765edfc48baf23270e94260922e"
+    },
+    {
+      "task_id": "ClassEval_59",
+      "repeat": 2,
+      "side": "original",
+      "trial_id": "b07e73ab-7da7-43e1-8d26-6ef92107d896",
+      "solution_sha256": "d3360d7fe585878667d90f455f96793c018a0f2868265935ee0aa2a360215c1f",
+      "starter_sha256": "aa90a95702ace84387d7629d113d4ae9442386b5bd0315139bb9019f3c86ec0d"
+    },
+    {
+      "task_id": "ClassEval_59",
+      "repeat": 2,
+      "side": "harbor",
+      "trial_id": "f167348d-5a77-45b1-8915-6d1eacdfab9f",
+      "solution_sha256": "417c2748a463918b44bdc23c304011605b937bb346a961d76afe2cfbb471572b",
+      "starter_sha256": "aa90a95702ace84387d7629d113d4ae9442386b5bd0315139bb9019f3c86ec0d"
+    },
+    {
+      "task_id": "ClassEval_26",
+      "repeat": 2,
+      "side": "original",
+      "trial_id": "02f194f0-08bb-4609-9abe-a0a099527a36",
+      "solution_sha256": "5c7d361af634bc15feea99a57087c279c899fd0d485c6192a92148e446a7a5f4",
+      "starter_sha256": "66452cfdf9d46b33632c0f68ed111de5e70b13bffdd4575ba44c04214b203f7a"
+    },
+    {
+      "task_id": "ClassEval_26",
+      "repeat": 2,
+      "side": "harbor",
+      "trial_id": "dbefcf75-2177-4959-baac-2a8e95b5bd5d",
+      "solution_sha256": "d78a85b63cfc7e53597b1de0c0a8ced5b1984e42c79f39fd88a779d547299a86",
+      "starter_sha256": "66452cfdf9d46b33632c0f68ed111de5e70b13bffdd4575ba44c04214b203f7a"
+    },
+    {
+      "task_id": "ClassEval_46",
+      "repeat": 2,
+      "side": "harbor",
+      "trial_id": "e26c93e8-d692-4194-8e7b-4662e94917aa",
+      "solution_sha256": "26284eb430727ff9cf10ebf78ce75648fe065b01e403bca5bb18e18ec4185fdb",
+      "starter_sha256": "f321a907ea87a97b392b774c269147bd93f1253af04e8c0ab44f4df72d06ba2c"
+    },
+    {
+      "task_id": "ClassEval_46",
+      "repeat": 2,
+      "side": "original",
+      "trial_id": "947b7fb6-7b85-402b-8e8d-9e483d1aa723",
+      "solution_sha256": "357b548944154b93eac0f80333d83c5aca2c695a8fbfa969e85793329ab35f07",
+      "starter_sha256": "f321a907ea87a97b392b774c269147bd93f1253af04e8c0ab44f4df72d06ba2c"
+    },
+    {
+      "task_id": "ClassEval_50",
+      "repeat": 2,
+      "side": "harbor",
+      "trial_id": "1ac46cc2-8734-48c6-a638-77ea1718d6ce",
+      "solution_sha256": "9cc44116447c8b35ac13dc1330f1984919cd72a97d27c98d4a9f115024201cb2",
+      "starter_sha256": "18a6874ec6eaa1f0df3734b0f1c3955808d1e1d1012e064c849fe46add3c6f36"
+    },
+    {
+      "task_id": "ClassEval_50",
+      "repeat": 2,
+      "side": "original",
+      "trial_id": "bdce7c41-a43a-463d-a244-db6ea9bd073d",
+      "solution_sha256": "66a64032e6e80b9ef68a89c2f253b7005850df890422b4c4f38c248f1708d786",
+      "starter_sha256": "18a6874ec6eaa1f0df3734b0f1c3955808d1e1d1012e064c849fe46add3c6f36"
+    },
+    {
+      "task_id": "ClassEval_79",
+      "repeat": 2,
+      "side": "harbor",
+      "trial_id": "b7df27fc-4a87-4164-83c4-9ed5ea0c81ee",
+      "solution_sha256": "8f548427bcef29cd684e5f50a5d5ada1b70a8a558da1364c0c5b13abee8b18bb",
+      "starter_sha256": "7ba6e8cdd24a0689aaa27ee3ff8c42850b76335964c828468cd1648f3858f7e4"
+    },
+    {
+      "task_id": "ClassEval_79",
+      "repeat": 2,
+      "side": "original",
+      "trial_id": "f828c036-b4d4-419d-9928-0575e8a821b7",
+      "solution_sha256": "5fb0449dcf95d240cb163a1a615c9e42dcafde53eedb200c5d4d840ab665127b",
+      "starter_sha256": "7ba6e8cdd24a0689aaa27ee3ff8c42850b76335964c828468cd1648f3858f7e4"
+    },
+    {
+      "task_id": "ClassEval_6",
+      "repeat": 2,
+      "side": "harbor",
+      "trial_id": "73f95d5e-b716-4d5e-ab87-3c0ef9371330",
+      "solution_sha256": "45c893aedaf32192eac7e554841f460fc727847195f20a82954bae5ae761316f",
+      "starter_sha256": "d6398a909b818871f7e6876798e5929a58eb880d5f572b2cdd64aba947f52811"
+    },
+    {
+      "task_id": "ClassEval_6",
+      "repeat": 2,
+      "side": "original",
+      "trial_id": "9ffa25b4-9b59-426a-943b-9e29ab83f82b",
+      "solution_sha256": "c4d566436a285aff5262c46e37c628fea38f9110a5d819204c2a03d5fad004b0",
+      "starter_sha256": "d6398a909b818871f7e6876798e5929a58eb880d5f572b2cdd64aba947f52811"
+    },
+    {
+      "task_id": "ClassEval_45",
+      "repeat": 2,
+      "side": "harbor",
+      "trial_id": "543e3a53-66c9-48a4-b0fe-269516c3c20a",
+      "solution_sha256": "70c40136ac75872d02615ffb3b6517df140aff9de5acabb38d27e2dcadb82282",
+      "starter_sha256": "00ddfc814ec7943c1265508f2748ee9ce057c5b5fc17b7edddbd8c99b2daa424"
+    },
+    {
+      "task_id": "ClassEval_45",
+      "repeat": 2,
+      "side": "original",
+      "trial_id": "cbdbf55f-fe16-4cdc-92ca-7fe670f66fae",
+      "solution_sha256": "70c40136ac75872d02615ffb3b6517df140aff9de5acabb38d27e2dcadb82282",
+      "starter_sha256": "00ddfc814ec7943c1265508f2748ee9ce057c5b5fc17b7edddbd8c99b2daa424"
+    },
+    {
+      "task_id": "ClassEval_81",
+      "repeat": 2,
+      "side": "original",
+      "trial_id": "010ae0c0-001c-46d5-becb-7f663fb7f03f",
+      "solution_sha256": "1ce46e672bd9c6cfe912432b7403f8453ef2ec7bbae8bdfc3fed24857b280fb7",
+      "starter_sha256": "dabcfa1464fe39266119339bf80528585cecc3e72005e594a8cf1beaefbd0ffd"
+    },
+    {
+      "task_id": "ClassEval_81",
+      "repeat": 2,
+      "side": "harbor",
+      "trial_id": "f5ff2aba-c540-41c2-8bcf-5323593912eb",
+      "solution_sha256": "aa5e05442e10e0ad14e1ee928d1587ae07816213f4a5615630950c2ffa1996f9",
+      "starter_sha256": "dabcfa1464fe39266119339bf80528585cecc3e72005e594a8cf1beaefbd0ffd"
+    },
+    {
+      "task_id": "ClassEval_43",
+      "repeat": 2,
+      "side": "original",
+      "trial_id": "d1f43a2b-5794-489f-9d6e-702b2cf535fe",
+      "solution_sha256": "eeeadf14407235c39b363181d2af405fd33833c43a0198cb39e0721c17702dfd",
+      "starter_sha256": "853c59802d16d34305998dc12cb90a991addaecfb7138b01aa7b11f37acbd139"
+    },
+    {
+      "task_id": "ClassEval_43",
+      "repeat": 2,
+      "side": "harbor",
+      "trial_id": "04496651-cccd-4e4b-b141-5c615bcb98ea",
+      "solution_sha256": "4d778c1a472ce8a809d593a0597eb0a34a2962c8590acefd44b8e345b6196da5",
+      "starter_sha256": "853c59802d16d34305998dc12cb90a991addaecfb7138b01aa7b11f37acbd139"
+    },
+    {
+      "task_id": "ClassEval_85",
+      "repeat": 2,
+      "side": "harbor",
+      "trial_id": "df0832df-be07-4b79-85d4-9da6e686460a",
+      "solution_sha256": "8ed69146cbcb1b8a0fe98213643fa5de626d9ebe7a76eed1bd568a4debc597fc",
+      "starter_sha256": "1d29426cf09c25fd4c2e5b3ed9f2f1c5f72825fbda14cf80c75d52d635bc304a"
+    },
+    {
+      "task_id": "ClassEval_85",
+      "repeat": 2,
+      "side": "original",
+      "trial_id": "d4aabe9f-b3d7-40f9-8926-000a3d87a9e0",
+      "solution_sha256": "e94fa354f021e2a96447edffc15bbccc1905e37bdcbfc76d05f2c328cb027ca8",
+      "starter_sha256": "1d29426cf09c25fd4c2e5b3ed9f2f1c5f72825fbda14cf80c75d52d635bc304a"
+    },
+    {
+      "task_id": "ClassEval_28",
+      "repeat": 2,
+      "side": "original",
+      "trial_id": "ee22727b-daea-4577-9d38-290fed777e2d",
+      "solution_sha256": "493eec32c8e54f7e2ec88eb2e99d398fe3006b2fb3d2a4a88fe755f31601f256",
+      "starter_sha256": "52b677f7ff8567fc335b6db4c7827e2adf0f877ab66da3ad897c8b5e678198e6"
+    },
+    {
+      "task_id": "ClassEval_28",
+      "repeat": 2,
+      "side": "harbor",
+      "trial_id": "1bdbf0e7-4884-4350-937a-09175ce89e3d",
+      "solution_sha256": "596e93ae20d649bc565fcfa9b1f00af6addc9551c6da64492232a9de2c218c6d",
+      "starter_sha256": "52b677f7ff8567fc335b6db4c7827e2adf0f877ab66da3ad897c8b5e678198e6"
+    },
+    {
+      "task_id": "ClassEval_49",
+      "repeat": 2,
+      "side": "original",
+      "trial_id": "b284735e-76a3-4e2c-8869-52a549825ba5",
+      "solution_sha256": "b07ada44dd10c912993d51c2e4b7c24b6186caf84576c38c4e0d648e3d43cf16",
+      "starter_sha256": "94611d32881187c2f2a65481bb77f3786c97e839acc1425863d5b63ae321e445"
+    },
+    {
+      "task_id": "ClassEval_49",
+      "repeat": 2,
+      "side": "harbor",
+      "trial_id": "c5e88edb-b785-4a01-a110-a9481b481bac",
+      "solution_sha256": "ff0a50e3aca9ef0700571395271f371df60ba5e5d8c6998d3b6c79021e71568e",
+      "starter_sha256": "94611d32881187c2f2a65481bb77f3786c97e839acc1425863d5b63ae321e445"
+    },
+    {
+      "task_id": "ClassEval_52",
+      "repeat": 2,
+      "side": "original",
+      "trial_id": "fe1e9109-33ab-4e5a-a23d-379dc0e8078f",
+      "solution_sha256": "f21eb883a9c5ddd080d6d0224efd3702d2d63f3ca455a5206b03cfb846ff2a02",
+      "starter_sha256": "695489724d147152851f4a72237780f59376508bfada4f58499096551ce23a87"
+    },
+    {
+      "task_id": "ClassEval_52",
+      "repeat": 2,
+      "side": "harbor",
+      "trial_id": "13355592-83fe-4f98-8e1c-e634bea38dd1",
+      "solution_sha256": "1c0bfa61bbcd7171792a2f7badea8cd3a37dfcd3590c70e978532a193769a9f6",
+      "starter_sha256": "695489724d147152851f4a72237780f59376508bfada4f58499096551ce23a87"
+    },
+    {
+      "task_id": "ClassEval_71",
+      "repeat": 2,
+      "side": "original",
+      "trial_id": "47e6a8a7-be70-4479-b08e-5ebb3bd6a089",
+      "solution_sha256": "c46610b74146ac4b80f67eb7cac6640a46d01186d25dc17e0a35b1395d3bfbce",
+      "starter_sha256": "85d21f375d6cbe239f74800775746a1b5a9e744b0d9ff16daf7864446e944a62"
+    },
+    {
+      "task_id": "ClassEval_71",
+      "repeat": 2,
+      "side": "harbor",
+      "trial_id": "d347bc99-15c5-4f75-8c17-157de1aa7dfd",
+      "solution_sha256": "b16c94ccf4904ccb5652649c2d6c20504a994d3177dfc44353921e7e8153d33a",
+      "starter_sha256": "85d21f375d6cbe239f74800775746a1b5a9e744b0d9ff16daf7864446e944a62"
+    },
+    {
+      "task_id": "ClassEval_42",
+      "repeat": 2,
+      "side": "harbor",
+      "trial_id": "069d36f5-1c71-421c-8256-b72f074ff8ca",
+      "solution_sha256": "d44c52da352befa14d3568165a8d229125d70b7cab1569db8cf6a1a6a99ca16e",
+      "starter_sha256": "74ffb43ccd3a6a09725d1688b70fd99863b6d92e6dcbce9ba84cc48aec6657f1"
+    },
+    {
+      "task_id": "ClassEval_42",
+      "repeat": 2,
+      "side": "original",
+      "trial_id": "4ba5b0a8-b7ff-4811-a466-1b0f67f9afcd",
+      "solution_sha256": "5f4a640d95887012b48f2712e18c5ece28bbf44069e3844268f9bca933f7e002",
+      "starter_sha256": "74ffb43ccd3a6a09725d1688b70fd99863b6d92e6dcbce9ba84cc48aec6657f1"
+    },
+    {
+      "task_id": "ClassEval_37",
+      "repeat": 2,
+      "side": "original",
+      "trial_id": "59ef9ed7-b4fc-4b94-abc1-eeb339f3192c",
+      "solution_sha256": "f1428210202bb25b7215d798f96f5466697cb6ce8332a125f1f5dabdca54f1e3",
+      "starter_sha256": "21e65a01987d2d380a5716c78be9b47bf10513d975af44f98d3863b67d56ecdc"
+    },
+    {
+      "task_id": "ClassEval_37",
+      "repeat": 2,
+      "side": "harbor",
+      "trial_id": "8a34bb0a-3bd9-4e9a-bc57-7abea4cf0446",
+      "solution_sha256": "74121c00175b2b4a60a7b284210017542c93fffcc6543c4b98aeda5ccb98ea9b",
+      "starter_sha256": "21e65a01987d2d380a5716c78be9b47bf10513d975af44f98d3863b67d56ecdc"
+    },
+    {
+      "task_id": "ClassEval_60",
+      "repeat": 2,
+      "side": "original",
+      "trial_id": "7bcfaa4e-4c1c-42f4-9ae6-eb99ea9aa250",
+      "solution_sha256": "24e5f8ada11de8202871fb9c48560b103fbc760d2c57ef2e502d2212fa0d9a25",
+      "starter_sha256": "919b77c2b021c43266165d8619a5b346b8217257b1fd78452290e39fe5d8fe69"
+    },
+    {
+      "task_id": "ClassEval_60",
+      "repeat": 2,
+      "side": "harbor",
+      "trial_id": "418ed66a-f2f0-41e1-a07f-613808294d71",
+      "solution_sha256": "b1e6963aac3f988d04365980dd06642a6e63fb9a2fb6ea4cdb6d98f984eb7cbc",
+      "starter_sha256": "919b77c2b021c43266165d8619a5b346b8217257b1fd78452290e39fe5d8fe69"
+    },
+    {
+      "task_id": "ClassEval_73",
+      "repeat": 2,
+      "side": "harbor",
+      "trial_id": "d025dda1-ad8f-4ffc-8861-5d8a8dff2df1",
+      "solution_sha256": "936adf4d9b8a8d9a9053c52a2faf59a23826f45c5e48ffa7777a9f92a3bf35c3",
+      "starter_sha256": "4dbe1d6c315f5fa99efd46d893c3c1e1206d2d09debe190825ffac1d338399b9"
+    },
+    {
+      "task_id": "ClassEval_73",
+      "repeat": 2,
+      "side": "original",
+      "trial_id": "1365a1db-aaf4-466f-a0df-678d36d4eb62",
+      "solution_sha256": "1e94e496d5738ed4834d1be5d21f4af1d8b1341482c8233f893760336c5a002b",
+      "starter_sha256": "4dbe1d6c315f5fa99efd46d893c3c1e1206d2d09debe190825ffac1d338399b9"
+    },
+    {
+      "task_id": "ClassEval_56",
+      "repeat": 2,
+      "side": "harbor",
+      "trial_id": "d4d328c7-cda8-4602-8948-ec9e3ed10bbc",
+      "solution_sha256": "934bb71cf25da060855c4f5a6b8b56897dfcecc874ff0d2a74a7e4727f69e986",
+      "starter_sha256": "126d6dd39986be62ba005c957550c0a6a3d409233b06ad644c448d3ce03c8769"
+    },
+    {
+      "task_id": "ClassEval_56",
+      "repeat": 2,
+      "side": "original",
+      "trial_id": "12ac60f9-b9b2-4af5-ad97-31d825d8ddb8",
+      "solution_sha256": "84be12f59c05a7672fb93dd7a034164d2748cfd304095ff6b318bcebf84edb6d",
+      "starter_sha256": "126d6dd39986be62ba005c957550c0a6a3d409233b06ad644c448d3ce03c8769"
+    },
+    {
+      "task_id": "ClassEval_14",
+      "repeat": 2,
+      "side": "harbor",
+      "trial_id": "0d751bca-69ac-4c20-be75-232c09c803af",
+      "solution_sha256": "927b7226a14b57bfda38c06f61eb0010fd01f1dcbdf5bbf995437f5e996a50da",
+      "starter_sha256": "825ac2ecc9866922aecdc9bc1822c0bee1bfd40b5b766c9645a178c52a4113c6"
+    },
+    {
+      "task_id": "ClassEval_14",
+      "repeat": 2,
+      "side": "original",
+      "trial_id": "2f1b3d9d-5ff9-4ecb-9a3c-9bf10cda6383",
+      "solution_sha256": "59345143cfb513a5b00f98b27089d63409cc5204d64d2c533645c2a9cb2fcb5e",
+      "starter_sha256": "825ac2ecc9866922aecdc9bc1822c0bee1bfd40b5b766c9645a178c52a4113c6"
+    },
+    {
+      "task_id": "ClassEval_66",
+      "repeat": 2,
+      "side": "original",
+      "trial_id": "c90d43d6-d6de-4cfd-a079-185118860fe6",
+      "solution_sha256": "eec3474f0c9a4e7b373eda8c68bbe9819a688cff088b4b445db281f05fa5867c",
+      "starter_sha256": "06b9e636e77ce3233b35cd63e487bff5a8251f19b760ef6033af688a4b3d9e26"
+    },
+    {
+      "task_id": "ClassEval_66",
+      "repeat": 2,
+      "side": "harbor",
+      "trial_id": "8bf54ee8-2b3e-4602-8f26-9d8b78344287",
+      "solution_sha256": "e3b07b002a521ef8fb8db5d055041abc9ba99516451d8346a98405888d21a7a0",
+      "starter_sha256": "06b9e636e77ce3233b35cd63e487bff5a8251f19b760ef6033af688a4b3d9e26"
+    },
+    {
+      "task_id": "ClassEval_29",
+      "repeat": 2,
+      "side": "original",
+      "trial_id": "94cc143a-b365-4fc3-bf26-fd86571233a6",
+      "solution_sha256": "5887d672d4810496ffc8ffe2e96046b3d3e87a82e810a9074497173de945a9c3",
+      "starter_sha256": "335e380d45b59505aa2fabf607f0e6ee02e20cda22901f5ecc4dd7f62684a1ff"
+    },
+    {
+      "task_id": "ClassEval_29",
+      "repeat": 2,
+      "side": "harbor",
+      "trial_id": "8f75b1ce-3211-4d0b-9d51-fea44261d9af",
+      "solution_sha256": "e287517469faad0922b339239d3d0f15cb52e6b95b7fb190808b857a8ef0db2a",
+      "starter_sha256": "335e380d45b59505aa2fabf607f0e6ee02e20cda22901f5ecc4dd7f62684a1ff"
+    },
+    {
+      "task_id": "ClassEval_98",
+      "repeat": 2,
+      "side": "original",
+      "trial_id": "d020ae05-7fa7-4c56-bd36-1f8032875edc",
+      "solution_sha256": "e36ec045bfdef2c7d94d705d59ddba603a6077eec1ce671e7ec846a6a05b2f31",
+      "starter_sha256": "cfe511424bef9ba45f59bcf70e4c51395a1c828cfe1829f79e0dbbdb5d3be277"
+    },
+    {
+      "task_id": "ClassEval_98",
+      "repeat": 2,
+      "side": "harbor",
+      "trial_id": "141aed34-0f2b-4ee1-9671-39e5d8c5a17c",
+      "solution_sha256": "d58466df74962077f253158fd8cda1b0fca3a2e34c3ffd99dc5b1e77ad550dcc",
+      "starter_sha256": "cfe511424bef9ba45f59bcf70e4c51395a1c828cfe1829f79e0dbbdb5d3be277"
+    },
+    {
+      "task_id": "ClassEval_40",
+      "repeat": 2,
+      "side": "original",
+      "trial_id": "dcd3c5cc-cc7d-4c93-afd5-5c8d92cf0ca9",
+      "solution_sha256": "e3fcc88e9c932afd5baeab8243ff122576aadeee45dca450e36d51aaf74b18a7",
+      "starter_sha256": "e3fcc88e9c932afd5baeab8243ff122576aadeee45dca450e36d51aaf74b18a7"
+    },
+    {
+      "task_id": "ClassEval_40",
+      "repeat": 2,
+      "side": "harbor",
+      "trial_id": "4d449647-8b34-4b1b-bcfa-6161f9f6ebf8",
+      "solution_sha256": "7a3491708a0c3fb484681d8e62d2360091fa74fbcc5d0ee96e49ad8ef50d06f6",
+      "starter_sha256": "e3fcc88e9c932afd5baeab8243ff122576aadeee45dca450e36d51aaf74b18a7"
+    },
+    {
+      "task_id": "ClassEval_54",
+      "repeat": 2,
+      "side": "original",
+      "trial_id": "408bd49e-6fc7-4f6f-b979-23115e6a5fd3",
+      "solution_sha256": "d23d981d715c4b18752471c5630de5aa0b2d5fbc945bbc1654e5ad95ea764472",
+      "starter_sha256": "8ff45c0a508a6a2a812751ec285811aaac6ce95bdf2c5065dea693a595efd999"
+    },
+    {
+      "task_id": "ClassEval_54",
+      "repeat": 2,
+      "side": "harbor",
+      "trial_id": "75ce29e0-e411-4e1d-84ab-26ddd79e93f3",
+      "solution_sha256": "62455d404096319d1cfdbc437cbb80cb45d0894f67f5acec3d6e51567ff84c1b",
+      "starter_sha256": "8ff45c0a508a6a2a812751ec285811aaac6ce95bdf2c5065dea693a595efd999"
+    },
+    {
+      "task_id": "ClassEval_57",
+      "repeat": 2,
+      "side": "harbor",
+      "trial_id": "24d2c132-980f-4b35-ad59-8bcd03be32be",
+      "solution_sha256": "1100fa7d8ca84ac280e7c54cbf53565497d3461d136f8b7dace18695cb6237de",
+      "starter_sha256": "ac8a6c3aee0609be8d5cd98cad23caee5af7af6d620f0b7c8bc9615a38220452"
+    },
+    {
+      "task_id": "ClassEval_57",
+      "repeat": 2,
+      "side": "original",
+      "trial_id": "a57dcc4a-d91b-4134-9369-95ecef029851",
+      "solution_sha256": "ed1740d664e2e828bdb0f1436620849e4ee1d22caf4e44813bb535fc871a31bf",
+      "starter_sha256": "ac8a6c3aee0609be8d5cd98cad23caee5af7af6d620f0b7c8bc9615a38220452"
+    },
+    {
+      "task_id": "ClassEval_80",
+      "repeat": 2,
+      "side": "original",
+      "trial_id": "c1e6dfcb-f523-4bc7-900a-b20cf93860a7",
+      "solution_sha256": "ac9c28e61aef5836b8313276ce5444df9efdf1c0bf0a0142eabc02e0f87fbbc5",
+      "starter_sha256": "8763c7ce747c53c574a3c55d73a381f445f2d187b1b5e058c60d991d31817f21"
+    },
+    {
+      "task_id": "ClassEval_80",
+      "repeat": 2,
+      "side": "harbor",
+      "trial_id": "0360bfc0-121f-4e44-805b-ac1115b22c79",
+      "solution_sha256": "cdf98ec8a3584a54b32319cc40aaece52dbe39f47301853c71029afa62badf67",
+      "starter_sha256": "8763c7ce747c53c574a3c55d73a381f445f2d187b1b5e058c60d991d31817f21"
+    },
+    {
+      "task_id": "ClassEval_94",
+      "repeat": 2,
+      "side": "harbor",
+      "trial_id": "0d69f4b8-6d04-4c38-a8a1-a10ae91a57b3",
+      "solution_sha256": "d8340c99c76495b685c20c3bc834a2d4f813c19fb1e849c8451d1ec25d2e31ff",
+      "starter_sha256": "871e7376439df12d51b86be2ab73cd618b3d3886ff83e11f39068241cf193a1a"
+    },
+    {
+      "task_id": "ClassEval_94",
+      "repeat": 2,
+      "side": "original",
+      "trial_id": "c6583000-c5f2-4794-bc51-c64c64117768",
+      "solution_sha256": "ff0f190ef3376f22e70c761a5e3f8548dea293250247079672d443e947b9fe49",
+      "starter_sha256": "871e7376439df12d51b86be2ab73cd618b3d3886ff83e11f39068241cf193a1a"
+    },
+    {
+      "task_id": "ClassEval_9",
+      "repeat": 2,
+      "side": "harbor",
+      "trial_id": "ed78db8e-53d5-44b0-a4fb-aa8672e3e099",
+      "solution_sha256": "c83ea01f22ee28ee0d64e6d1d073daa0d19d80a75b8241b9d071d97e858c0fca",
+      "starter_sha256": "50e41f78375593fae01c9ed8fb26ba367e66e764d8f312979e32d177374eaaa6"
+    },
+    {
+      "task_id": "ClassEval_9",
+      "repeat": 2,
+      "side": "original",
+      "trial_id": "b64540f0-0a49-4447-bd6d-8299826c4ce7",
+      "solution_sha256": "50d16a4eb903f6ea6a8db0f502934ddc95576320d9766320dc339e713e992c8c",
+      "starter_sha256": "50e41f78375593fae01c9ed8fb26ba367e66e764d8f312979e32d177374eaaa6"
+    },
+    {
+      "task_id": "ClassEval_55",
+      "repeat": 2,
+      "side": "original",
+      "trial_id": "65fd2135-cff2-41d9-83e6-08e794558009",
+      "solution_sha256": "66920832c0c8039d0f5c40266a4ae088f127ce31acda499cca41c7fe8a8ad601",
+      "starter_sha256": "e6fcfbe27f4e2acf935bc4afc8ae58aa30d70a333ab4cd21e1a9ee556e5063e2"
+    },
+    {
+      "task_id": "ClassEval_55",
+      "repeat": 2,
+      "side": "harbor",
+      "trial_id": "929ff248-2a26-41a4-99f3-ede83195bb58",
+      "solution_sha256": "173e9ba7b2a7859d78fb09ea1008b1ba70c3cd51d2a7ea1d89d50baab0b563a2",
+      "starter_sha256": "e6fcfbe27f4e2acf935bc4afc8ae58aa30d70a333ab4cd21e1a9ee556e5063e2"
+    },
+    {
+      "task_id": "ClassEval_1",
+      "repeat": 2,
+      "side": "harbor",
+      "trial_id": "b5e168dc-5226-40d6-bec0-8b618c5e1d34",
+      "solution_sha256": "fb4e0d85366d9cc5b38e9aeb7e7f90818c1cfacf1472dd1ef4f0f2508fd5dc18",
+      "starter_sha256": "8e8cdf3f8551d1e91d068f8f2e2c989b86a7779cccad41533744f768cae3afd7"
+    },
+    {
+      "task_id": "ClassEval_1",
+      "repeat": 2,
+      "side": "original",
+      "trial_id": "cd76ee15-15dd-4f02-887a-471dbe6828bd",
+      "solution_sha256": "9d9feb6a22e724ab2b250eeb89d7a9d5f1f289636515b265c4429b4c7e7a7342",
+      "starter_sha256": "8e8cdf3f8551d1e91d068f8f2e2c989b86a7779cccad41533744f768cae3afd7"
+    },
+    {
+      "task_id": "ClassEval_19",
+      "repeat": 2,
+      "side": "harbor",
+      "trial_id": "5aacf79c-8fe8-4473-b801-f91286f01b35",
+      "solution_sha256": "7a709fd6f5458acf5c14795365e44eb29e5a51d6f7dac74de3c776aa827ce3f2",
+      "starter_sha256": "de302e772af1e77071e9cbcf09e23c3b057f62cc24bf073bde414157d20cbf85"
+    },
+    {
+      "task_id": "ClassEval_19",
+      "repeat": 2,
+      "side": "original",
+      "trial_id": "6868dbbb-46e8-473f-a26c-3559337e56ab",
+      "solution_sha256": "179327b562fd6742f8d6bd05a2dcb0c3306f41ee7a927fbde7470fe3ff0933ef",
+      "starter_sha256": "de302e772af1e77071e9cbcf09e23c3b057f62cc24bf073bde414157d20cbf85"
+    },
+    {
+      "task_id": "ClassEval_38",
+      "repeat": 2,
+      "side": "original",
+      "trial_id": "1830b387-6941-4111-b5e0-1ee63913be23",
+      "solution_sha256": "40d66046c4a521c5d428a7c0e4b26b1559279cd402fb6377ac8d2d5c44bb8f3e",
+      "starter_sha256": "7e1ea653b366916b24e4b8a3bb2c5e7e95a44ff669c1a2669ebfb1d5d237c608"
+    },
+    {
+      "task_id": "ClassEval_38",
+      "repeat": 2,
+      "side": "harbor",
+      "trial_id": "11275a56-bd79-4809-9352-8b4542f86866",
+      "solution_sha256": "8540fd40e7a9391127bd1d278bda554db9107ef3b5a1f33b86942b2fa342ac87",
+      "starter_sha256": "7e1ea653b366916b24e4b8a3bb2c5e7e95a44ff669c1a2669ebfb1d5d237c608"
+    },
+    {
+      "task_id": "ClassEval_61",
+      "repeat": 2,
+      "side": "harbor",
+      "trial_id": "b109d540-2033-4a08-bc27-b4c2d30e205c",
+      "solution_sha256": "1f49d2f02048515740b6deb904be15ce9aeafc9f9c0bd88cfbe8d95877223e58",
+      "starter_sha256": "141ee1076ec0a9fe0148dbb673aa4227f7512b303ba35f52e6fa9b70083a0e8e"
+    },
+    {
+      "task_id": "ClassEval_61",
+      "repeat": 2,
+      "side": "original",
+      "trial_id": "dbad1460-1089-481e-bd01-e9b84cb726c7",
+      "solution_sha256": "4e21e58adb16146c2c2355a6e7197ad4e18db2e6ee6559b433ff2bfef326f0ac",
+      "starter_sha256": "141ee1076ec0a9fe0148dbb673aa4227f7512b303ba35f52e6fa9b70083a0e8e"
+    },
+    {
+      "task_id": "ClassEval_63",
+      "repeat": 2,
+      "side": "harbor",
+      "trial_id": "3f12d78f-81c9-4db9-a5fa-a1062446d7a5",
+      "solution_sha256": "fb5905a06d13de5b8902d329196a331e9b42f08c6300a4a92cf2651bd5ef075e",
+      "starter_sha256": "756a684698abe4fd5ea0970f9bc8e91f3008fa54d3e3dacc800ee26565fdf6f8"
+    },
+    {
+      "task_id": "ClassEval_63",
+      "repeat": 2,
+      "side": "original",
+      "trial_id": "71add8c1-4a76-4945-ae2c-9d97f949ef5a",
+      "solution_sha256": "214fc4fccfb632c675e0599f3dcca4002fefd0853913e2b7ffcf8fd720cd508a",
+      "starter_sha256": "756a684698abe4fd5ea0970f9bc8e91f3008fa54d3e3dacc800ee26565fdf6f8"
+    },
+    {
+      "task_id": "ClassEval_39",
+      "repeat": 2,
+      "side": "original",
+      "trial_id": "8c1e234b-e8af-42d0-b5a1-78197b6190f7",
+      "solution_sha256": "5ee9a5e827e273d3012f91f2aa812758ac6270b3865497d88a83d9e618921fde",
+      "starter_sha256": "aa210978787718e64522af669bcc6dd0ac50e67a691708aa66c52275a496cacd"
+    },
+    {
+      "task_id": "ClassEval_39",
+      "repeat": 2,
+      "side": "harbor",
+      "trial_id": "47dd88da-35ec-4c3d-ab0e-6e2b718bdf9e",
+      "solution_sha256": "b92f33392de1fd4bfb3190f561340b4547331c7adec2fcdcded5d6631b79779b",
+      "starter_sha256": "aa210978787718e64522af669bcc6dd0ac50e67a691708aa66c52275a496cacd"
+    },
+    {
+      "task_id": "ClassEval_53",
+      "repeat": 2,
+      "side": "original",
+      "trial_id": "14ea5f0d-8a78-4c36-b0a4-8a2882fe87c0",
+      "solution_sha256": "7543e335252f9caff0d78f0b1a899f80e98aa8239c6636e72891d27ff428ab0a",
+      "starter_sha256": "e75aa2fc7782043d515f06fbe41266fc1a1e406a65366517256dd603581e6779"
+    },
+    {
+      "task_id": "ClassEval_53",
+      "repeat": 2,
+      "side": "harbor",
+      "trial_id": "918fa5a1-3a55-4457-be5a-e4ca47f4dc73",
+      "solution_sha256": "ae3b69e6d33fdc7d0df97da5a374b230b1ad8dc8ed855f0898779c8aba7cb1bf",
+      "starter_sha256": "e75aa2fc7782043d515f06fbe41266fc1a1e406a65366517256dd603581e6779"
+    },
+    {
+      "task_id": "ClassEval_11",
+      "repeat": 2,
+      "side": "harbor",
+      "trial_id": "547fc631-f14e-4af4-be5a-c8c328f0d1c1",
+      "solution_sha256": "727aff24237b48b0ba2f6b79985210ad6b7b9dbb18818f2055464d457537d40d",
+      "starter_sha256": "0d43ebc7609ca2cb9b470347bf57c63271a162204b129ae480a6941155f013f3"
+    },
+    {
+      "task_id": "ClassEval_11",
+      "repeat": 2,
+      "side": "original",
+      "trial_id": "0ee0e9e7-597c-4bec-a830-e2917204e232",
+      "solution_sha256": "4b1e1759a9bd692bce77226aea30ef23481db868b5a743e87c9be8f48845a124",
+      "starter_sha256": "0d43ebc7609ca2cb9b470347bf57c63271a162204b129ae480a6941155f013f3"
+    },
+    {
+      "task_id": "ClassEval_77",
+      "repeat": 2,
+      "side": "original",
+      "trial_id": "8e5b3c22-6759-41ea-b87e-f65a05e20e48",
+      "solution_sha256": "918577156271b03dfccec0f00476d9d15d4272927e589e62d2a90f20aab60dea",
+      "starter_sha256": "79940996a02143cd477dee91e8b7f1fc73446159007e78cc15aab0fbfc89d46a"
+    },
+    {
+      "task_id": "ClassEval_77",
+      "repeat": 2,
+      "side": "harbor",
+      "trial_id": "e72e54d2-069a-4c22-8a76-ca284251aaff",
+      "solution_sha256": "79940996a02143cd477dee91e8b7f1fc73446159007e78cc15aab0fbfc89d46a",
+      "starter_sha256": "79940996a02143cd477dee91e8b7f1fc73446159007e78cc15aab0fbfc89d46a"
+    },
+    {
+      "task_id": "ClassEval_87",
+      "repeat": 2,
+      "side": "harbor",
+      "trial_id": "780d883e-3564-41b8-89b4-abfcb8033de3",
+      "solution_sha256": "1a83e43126879ff8a496dc4a25fcdf52593218654c21d5ea7ce99a80f22f82f3",
+      "starter_sha256": "8bbe249bc191950b200da0fbf424e73a11c002be94ef140c75d9b0ba9a1b754a"
+    },
+    {
+      "task_id": "ClassEval_87",
+      "repeat": 2,
+      "side": "original",
+      "trial_id": "6fca3af8-1161-4c74-9c16-c68a283e6c6d",
+      "solution_sha256": "8cf2bdce8afa2357fde79c84ade89bc019118d729bb0b95bd6be3f970e09e68c",
+      "starter_sha256": "8bbe249bc191950b200da0fbf424e73a11c002be94ef140c75d9b0ba9a1b754a"
+    },
+    {
+      "task_id": "ClassEval_18",
+      "repeat": 2,
+      "side": "original",
+      "trial_id": "d551dec9-6e3f-4fb9-9129-06c67f6766f8",
+      "solution_sha256": "1cf42b9383197eb972819e469f48ee919fb1e34eab909f5897eae731502d1410",
+      "starter_sha256": "b67032e6b348b9633efc792f140336aad64d3bbfd7bc201d07ff93835d2a460b"
+    },
+    {
+      "task_id": "ClassEval_18",
+      "repeat": 2,
+      "side": "harbor",
+      "trial_id": "802bc267-1740-466e-b348-d15f842c2c6a",
+      "solution_sha256": "c1bd4878f143cc00d06151c78b3e21b6ab05cdc636740f2ed320e664ede6de4e",
+      "starter_sha256": "b67032e6b348b9633efc792f140336aad64d3bbfd7bc201d07ff93835d2a460b"
+    },
+    {
+      "task_id": "ClassEval_95",
+      "repeat": 2,
+      "side": "original",
+      "trial_id": "0ca64803-7b6c-4733-b1d5-7ec52c8c8ff1",
+      "solution_sha256": "bbdf611cf0286ea636b61939fc95bd95233063094b1b21e1e08d0cb9ce232f01",
+      "starter_sha256": "94ff1ae08d447949bfaa0a8f54a260526182eb83efea5b385c7068e7690c4c72"
+    },
+    {
+      "task_id": "ClassEval_95",
+      "repeat": 2,
+      "side": "harbor",
+      "trial_id": "3947d39b-b0b3-49e4-8c53-fdcc00115219",
+      "solution_sha256": "5a9d442a1b2b9631efe35d531f0034b0ab0a05166743bcc9e401e3c73e6c68c5",
+      "starter_sha256": "94ff1ae08d447949bfaa0a8f54a260526182eb83efea5b385c7068e7690c4c72"
+    },
+    {
+      "task_id": "ClassEval_89",
+      "repeat": 2,
+      "side": "harbor",
+      "trial_id": "1c3f38c7-cd5d-47e5-869b-58771274ff22",
+      "solution_sha256": "ba14279fd4e3e8514c390e81fdae3d7d559748a090071751322df812c68a0463",
+      "starter_sha256": "816b97a95615ef432a04ead483d9163d89ca2347aef85e95c4976363a7a539d2"
+    },
+    {
+      "task_id": "ClassEval_89",
+      "repeat": 2,
+      "side": "original",
+      "trial_id": "28797f47-62fa-456f-85f9-c189cd6d92ae",
+      "solution_sha256": "ee20e5f3045c205c411e01495f90680d126564d19856c3a4e9241b147065447c",
+      "starter_sha256": "816b97a95615ef432a04ead483d9163d89ca2347aef85e95c4976363a7a539d2"
+    },
+    {
+      "task_id": "ClassEval_83",
+      "repeat": 2,
+      "side": "harbor",
+      "trial_id": "4217d2b8-8dd2-43c0-b09f-bd31842b23a0",
+      "solution_sha256": "f8ea807e04041c480ff47bfcd0e591ab499c0fb4a1f8440bd8f06ee77f35ea0a",
+      "starter_sha256": "ad9ea8638663796a304d977842eee3da30adb2dfda60488032c0785cf7238d8a"
+    },
+    {
+      "task_id": "ClassEval_83",
+      "repeat": 2,
+      "side": "original",
+      "trial_id": "d5aa1a17-a496-4f0a-b52d-3479787e1c39",
+      "solution_sha256": "d41cf5600894c851e9182b352c1515f958c5b1c27409eb2be77ef1bb02097812",
+      "starter_sha256": "ad9ea8638663796a304d977842eee3da30adb2dfda60488032c0785cf7238d8a"
+    },
+    {
+      "task_id": "ClassEval_34",
+      "repeat": 2,
+      "side": "original",
+      "trial_id": "ea612127-b529-445e-a8af-f984daa0cdce",
+      "solution_sha256": "efc97d83c0c02fd68ec67f052c7faaa20311f2629a68068bab5c4a16d29816cd",
+      "starter_sha256": "13694a9832e00d835a023e19b95933fefd39bd5d83b5c6bbc07c977f73a60e20"
+    },
+    {
+      "task_id": "ClassEval_34",
+      "repeat": 2,
+      "side": "harbor",
+      "trial_id": "6934c342-3f72-4169-831e-60da5bc32279",
+      "solution_sha256": "894db8fce712364c0c71586cd34851869af19f47cb721ff9bc9f6e9128a919c0",
+      "starter_sha256": "13694a9832e00d835a023e19b95933fefd39bd5d83b5c6bbc07c977f73a60e20"
+    },
+    {
+      "task_id": "ClassEval_32",
+      "repeat": 2,
+      "side": "harbor",
+      "trial_id": "df717abd-c1d5-45d2-a2d1-827108ddedad",
+      "solution_sha256": "718d8b72d7b8784ddd429667cb74c66ba3c2454d08a25e3ce395f4a93483b8b1",
+      "starter_sha256": "2bdb104431b3da0245398b9ed775c8af147b1093ed2d4564f4615e27dd921e53"
+    },
+    {
+      "task_id": "ClassEval_32",
+      "repeat": 2,
+      "side": "original",
+      "trial_id": "d79a3ab3-afb5-45b2-8657-cb7bdd8a87ab",
+      "solution_sha256": "7ecff5c512f4b5be5593a71bc568ff29d9bdcafc558815dbfafbdcea24f9c409",
+      "starter_sha256": "2bdb104431b3da0245398b9ed775c8af147b1093ed2d4564f4615e27dd921e53"
+    },
+    {
+      "task_id": "ClassEval_67",
+      "repeat": 2,
+      "side": "harbor",
+      "trial_id": "4b57f64e-9fa3-4d68-91e1-325908ca35f9",
+      "solution_sha256": "bce5f1bbf2e5c73368e6b7a9d61e75f7a958ecb2a709de6e592837e98a231611",
+      "starter_sha256": "e79262b1fa40d419f08295f593e5d43c94376095adf815fc128e283c8adfd863"
+    },
+    {
+      "task_id": "ClassEval_67",
+      "repeat": 2,
+      "side": "original",
+      "trial_id": "9c32b750-4a53-4770-873e-176aee726967",
+      "solution_sha256": "1a12ecc6a0a1ba7b52695993d02e5174d3fa0fe7c18353dc375c959e53e25e5e",
+      "starter_sha256": "e79262b1fa40d419f08295f593e5d43c94376095adf815fc128e283c8adfd863"
+    },
+    {
+      "task_id": "ClassEval_75",
+      "repeat": 2,
+      "side": "harbor",
+      "trial_id": "d9abf340-b9ef-4fb1-b339-356489f7e0cf",
+      "solution_sha256": "a8e7d0bb59bdb86b7569ced67b59be57e69e539052548d49213d555a0ac43c80",
+      "starter_sha256": "b0f6dc13cebe7ee30945071fcfe62584b80326f5fae13e6674ef8bc1e61185f6"
+    },
+    {
+      "task_id": "ClassEval_75",
+      "repeat": 2,
+      "side": "original",
+      "trial_id": "30b21775-d29c-4d8d-9023-a2befaa95077",
+      "solution_sha256": "c19b9a2651975ff16f965a07e652bf22800f9d4d9957512469e8654292418558",
+      "starter_sha256": "b0f6dc13cebe7ee30945071fcfe62584b80326f5fae13e6674ef8bc1e61185f6"
+    },
+    {
+      "task_id": "ClassEval_64",
+      "repeat": 2,
+      "side": "harbor",
+      "trial_id": "0cf03b51-624c-4e96-a32d-1eef122a4a59",
+      "solution_sha256": "62b004727e4ef370c195e78e98d45a60363049ee24a1feb767c4651cea67bcc8",
+      "starter_sha256": "cf7b23a674a018e847f6e7c3dce354481cdda364d896b1a590226b4e44011307"
+    },
+    {
+      "task_id": "ClassEval_64",
+      "repeat": 2,
+      "side": "original",
+      "trial_id": "f91d50cc-15c1-43cf-9e75-8ebc62bab647",
+      "solution_sha256": "0ee9fa6b5eb88ec38aeb37eaac7240a0cd06448b33e9d20b75f029134d48de88",
+      "starter_sha256": "cf7b23a674a018e847f6e7c3dce354481cdda364d896b1a590226b4e44011307"
+    },
+    {
+      "task_id": "ClassEval_70",
+      "repeat": 2,
+      "side": "harbor",
+      "trial_id": "bf0547ad-8bcf-4be8-91dc-2650a63749c6",
+      "solution_sha256": "c998f6caa0b9525c4fdb8d028dff4504b3635ea65fcbd8db4bf80b87e8f5dd9f",
+      "starter_sha256": "802c792138118762c37f9326aead26e45886ee5ca5f3df4eb200678d0f0c36c9"
+    },
+    {
+      "task_id": "ClassEval_70",
+      "repeat": 2,
+      "side": "original",
+      "trial_id": "52ba56e3-6046-4f7c-ba3a-cc319a8cca90",
+      "solution_sha256": "c998f6caa0b9525c4fdb8d028dff4504b3635ea65fcbd8db4bf80b87e8f5dd9f",
+      "starter_sha256": "802c792138118762c37f9326aead26e45886ee5ca5f3df4eb200678d0f0c36c9"
+    },
+    {
+      "task_id": "ClassEval_78",
+      "repeat": 2,
+      "side": "original",
+      "trial_id": "26dc0880-eafd-47ca-a694-7c229d8eb456",
+      "solution_sha256": "af42186f3d0afbc3438292893e477e8a82c478e21d5285eaa13c1aadfa7c017d",
+      "starter_sha256": "9f6d7f4bdf4c09f2dd8165196bb6ddcd1c66302148d36ddf71af73baf4fcb7f6"
+    },
+    {
+      "task_id": "ClassEval_78",
+      "repeat": 2,
+      "side": "harbor",
+      "trial_id": "79458a8d-6c92-42b1-9627-e49bfc4d9e89",
+      "solution_sha256": "e6519377faf569809bbad97c0fb7140d0de5407bd97bd2a1fe6df159dab7a918",
+      "starter_sha256": "9f6d7f4bdf4c09f2dd8165196bb6ddcd1c66302148d36ddf71af73baf4fcb7f6"
+    },
+    {
+      "task_id": "ClassEval_2",
+      "repeat": 2,
+      "side": "harbor",
+      "trial_id": "52b7f254-35a6-4906-96d1-f18139c3fa08",
+      "solution_sha256": "2ba4a7cfb00c103e79dcdc0cd93c23ee5d35cb4bafe36996e2624e1dd6ba0d84",
+      "starter_sha256": "03120d8d284f038b7379f586567eaec409e6fa7bfb95a4a982225c2205b42b25"
+    },
+    {
+      "task_id": "ClassEval_2",
+      "repeat": 2,
+      "side": "original",
+      "trial_id": "f61b4a65-57e8-4784-b7d4-0cf5cefa1f0a",
+      "solution_sha256": "9e0ca720a7d656c747a11c7af91c21f043acf74e8bb5ada6d83fa7e674702a08",
+      "starter_sha256": "03120d8d284f038b7379f586567eaec409e6fa7bfb95a4a982225c2205b42b25"
+    },
+    {
+      "task_id": "ClassEval_84",
+      "repeat": 2,
+      "side": "harbor",
+      "trial_id": "895fe576-e9b7-4458-acd8-631ef62fa9d9",
+      "solution_sha256": "5b990e066e42f708e4e404a1944cd4a550298117001e7648b6af5fe9955c3cbf",
+      "starter_sha256": "e2e300112ca33ddabb75e53e34b0792561f8523373cb88b33d231d6b53cec332"
+    },
+    {
+      "task_id": "ClassEval_84",
+      "repeat": 2,
+      "side": "original",
+      "trial_id": "b1d84eef-86b1-48a3-8a57-766149ec8493",
+      "solution_sha256": "3c4bb62601009c5a94584aa86e1b6e21b90e263e1953fabcf9f5e8aa81592bf5",
+      "starter_sha256": "e2e300112ca33ddabb75e53e34b0792561f8523373cb88b33d231d6b53cec332"
+    },
+    {
+      "task_id": "ClassEval_76",
+      "repeat": 2,
+      "side": "original",
+      "trial_id": "47c9510d-c388-45f0-b91e-98f94dbc382b",
+      "solution_sha256": "5b1b8800ba811d811e89a84b1e02a57472f84b206550f26133d9bdfa3167df50",
+      "starter_sha256": "b5f1d73121a7534a165754e87b9e0f5ab81d078ae76e048ecdc56d54cf3e2bc1"
+    },
+    {
+      "task_id": "ClassEval_76",
+      "repeat": 2,
+      "side": "harbor",
+      "trial_id": "9245b8da-a1a3-4913-97f6-c323ed453338",
+      "solution_sha256": "5b1b8800ba811d811e89a84b1e02a57472f84b206550f26133d9bdfa3167df50",
+      "starter_sha256": "b5f1d73121a7534a165754e87b9e0f5ab81d078ae76e048ecdc56d54cf3e2bc1"
+    },
+    {
+      "task_id": "ClassEval_15",
+      "repeat": 3,
+      "side": "original",
+      "trial_id": "32d820b4-f70d-40e8-9580-11a4725f0852",
+      "solution_sha256": "9be94877910d492e584976dbcd2cd2c42950751910e3fda894a632722d16205a",
+      "starter_sha256": "c9e599c8186aceb25b4cbb61d0b1a213e9e61e419b5b15d9d913bd5fd86b8267"
+    },
+    {
+      "task_id": "ClassEval_15",
+      "repeat": 3,
+      "side": "harbor",
+      "trial_id": "a9f4dae7-f7b2-4570-bec8-bb9f2c00e01f",
+      "solution_sha256": "934a5e8f953a7682313d4a644a204f0741662407f447210c6d89b997f4720d74",
+      "starter_sha256": "c9e599c8186aceb25b4cbb61d0b1a213e9e61e419b5b15d9d913bd5fd86b8267"
+    },
+    {
+      "task_id": "ClassEval_93",
+      "repeat": 3,
+      "side": "original",
+      "trial_id": "3c7dafa3-31fd-491a-b73d-cc497e3ff9cc",
+      "solution_sha256": "bd090ca5a40ab936b1d90f3141a606fe4a89c9fec2161de12b9c4fb0850e54aa",
+      "starter_sha256": "0653fe2b83e9a15e35d1025b38329babf5a67ede8de1d0c28c1ccef33e44e407"
+    },
+    {
+      "task_id": "ClassEval_93",
+      "repeat": 3,
+      "side": "harbor",
+      "trial_id": "08a5e1a8-17e8-4c38-9663-6c450a219cf1",
+      "solution_sha256": "96bc76edb5c08f2d8c709f4916a12cb9ca04db8cc9c76a2692fc73f02b67921c",
+      "starter_sha256": "0653fe2b83e9a15e35d1025b38329babf5a67ede8de1d0c28c1ccef33e44e407"
+    },
+    {
+      "task_id": "ClassEval_84",
+      "repeat": 3,
+      "side": "harbor",
+      "trial_id": "9a43dd2a-0827-40c6-bea5-a6bcf2bb0359",
+      "solution_sha256": "f4e33919274fc7bb546421815a1b2882d4f1b93899b28dc9603b472d306c2dfb",
+      "starter_sha256": "e2e300112ca33ddabb75e53e34b0792561f8523373cb88b33d231d6b53cec332"
+    },
+    {
+      "task_id": "ClassEval_84",
+      "repeat": 3,
+      "side": "original",
+      "trial_id": "6e52d9fb-b431-40b7-bdec-ce39e10ebaa4",
+      "solution_sha256": "e3fc96dfbe557a6f625563416c3fe3f05d0c1da0b5ddbb680c7f60f36d839233",
+      "starter_sha256": "e2e300112ca33ddabb75e53e34b0792561f8523373cb88b33d231d6b53cec332"
+    },
+    {
+      "task_id": "ClassEval_52",
+      "repeat": 3,
+      "side": "original",
+      "trial_id": "5e02b483-4db2-4c91-92e0-08eff487c41d",
+      "solution_sha256": "974bf82d9208c1d91ed5125087c66406173079060a88b8ac47849bf7db9ea660",
+      "starter_sha256": "695489724d147152851f4a72237780f59376508bfada4f58499096551ce23a87"
+    },
+    {
+      "task_id": "ClassEval_52",
+      "repeat": 3,
+      "side": "harbor",
+      "trial_id": "9e82349d-8d2e-497d-9f83-49376e311e9d",
+      "solution_sha256": "243b4303f956b112117705c8ae1113611af8dae9349f791986f73df4b60430b9",
+      "starter_sha256": "695489724d147152851f4a72237780f59376508bfada4f58499096551ce23a87"
+    },
+    {
+      "task_id": "ClassEval_73",
+      "repeat": 3,
+      "side": "original",
+      "trial_id": "d2af04a9-8170-4684-94e1-d17dbc56341d",
+      "solution_sha256": "0e27e73e33cdf5508647eb577be6971be8da7a1930da74c7c1f92a58ae112d74",
+      "starter_sha256": "4dbe1d6c315f5fa99efd46d893c3c1e1206d2d09debe190825ffac1d338399b9"
+    },
+    {
+      "task_id": "ClassEval_73",
+      "repeat": 3,
+      "side": "harbor",
+      "trial_id": "fa905235-7ca1-4238-9610-c912a137881f",
+      "solution_sha256": "0e27e73e33cdf5508647eb577be6971be8da7a1930da74c7c1f92a58ae112d74",
+      "starter_sha256": "4dbe1d6c315f5fa99efd46d893c3c1e1206d2d09debe190825ffac1d338399b9"
+    },
+    {
+      "task_id": "ClassEval_45",
+      "repeat": 3,
+      "side": "original",
+      "trial_id": "48afb4de-ee7b-47dd-b11e-d872031b0a5e",
+      "solution_sha256": "70c40136ac75872d02615ffb3b6517df140aff9de5acabb38d27e2dcadb82282",
+      "starter_sha256": "00ddfc814ec7943c1265508f2748ee9ce057c5b5fc17b7edddbd8c99b2daa424"
+    },
+    {
+      "task_id": "ClassEval_45",
+      "repeat": 3,
+      "side": "harbor",
+      "trial_id": "d9d0dfb8-7133-49ae-a4dc-a8866811ecc3",
+      "solution_sha256": "70c40136ac75872d02615ffb3b6517df140aff9de5acabb38d27e2dcadb82282",
+      "starter_sha256": "00ddfc814ec7943c1265508f2748ee9ce057c5b5fc17b7edddbd8c99b2daa424"
+    },
+    {
+      "task_id": "ClassEval_60",
+      "repeat": 3,
+      "side": "original",
+      "trial_id": "caeef92c-8282-44c3-b90a-34c05e745728",
+      "solution_sha256": "24e5f8ada11de8202871fb9c48560b103fbc760d2c57ef2e502d2212fa0d9a25",
+      "starter_sha256": "919b77c2b021c43266165d8619a5b346b8217257b1fd78452290e39fe5d8fe69"
+    },
+    {
+      "task_id": "ClassEval_60",
+      "repeat": 3,
+      "side": "harbor",
+      "trial_id": "174f2d87-a0e2-49a4-920b-b1ce83de6438",
+      "solution_sha256": "f259263f88fe37f8ec72511c78bb3e8a95396c87ca70d928e076e3c19ed49589",
+      "starter_sha256": "919b77c2b021c43266165d8619a5b346b8217257b1fd78452290e39fe5d8fe69"
+    },
+    {
+      "task_id": "ClassEval_79",
+      "repeat": 3,
+      "side": "harbor",
+      "trial_id": "e3c170e6-aede-4b71-ba45-454fc7e8f071",
+      "solution_sha256": "5a601d1c84781337d588c1fdb8a230647ba067f079b8db83357e1d6d32c9e98c",
+      "starter_sha256": "7ba6e8cdd24a0689aaa27ee3ff8c42850b76335964c828468cd1648f3858f7e4"
+    },
+    {
+      "task_id": "ClassEval_79",
+      "repeat": 3,
+      "side": "original",
+      "trial_id": "2d55b720-674f-4256-8d6e-ebb0b3e4a339",
+      "solution_sha256": "859e7047555791ca6d07ef1d2f70d49a55883525bd16076960c534969d406072",
+      "starter_sha256": "7ba6e8cdd24a0689aaa27ee3ff8c42850b76335964c828468cd1648f3858f7e4"
+    },
+    {
+      "task_id": "ClassEval_57",
+      "repeat": 3,
+      "side": "harbor",
+      "trial_id": "1d2c600b-5343-4be3-a7f4-c90691f2812f",
+      "solution_sha256": "916004b625583d3f89a72c4260502b016a58a16b8f5978c6fa219224db20f8f0",
+      "starter_sha256": "ac8a6c3aee0609be8d5cd98cad23caee5af7af6d620f0b7c8bc9615a38220452"
+    },
+    {
+      "task_id": "ClassEval_57",
+      "repeat": 3,
+      "side": "original",
+      "trial_id": "85e12421-69a5-4c4f-adc2-7f6d9252c8a8",
+      "solution_sha256": "c05da1d49299d3480c48a2d61c014ebca9f0de35db63e285e1f8525d8fb1fbe8",
+      "starter_sha256": "ac8a6c3aee0609be8d5cd98cad23caee5af7af6d620f0b7c8bc9615a38220452"
+    },
+    {
+      "task_id": "ClassEval_55",
+      "repeat": 3,
+      "side": "harbor",
+      "trial_id": "bb5dfccc-9a3a-45bc-92a7-28d53bc3848a",
+      "solution_sha256": "9c17d5c5e680b88d8ce2297e83f519a03369d9c4deeaa7584a1c7d723f5c394f",
+      "starter_sha256": "e6fcfbe27f4e2acf935bc4afc8ae58aa30d70a333ab4cd21e1a9ee556e5063e2"
+    },
+    {
+      "task_id": "ClassEval_55",
+      "repeat": 3,
+      "side": "original",
+      "trial_id": "2321959b-498c-4600-9390-4d0ba1ea0e43",
+      "solution_sha256": "bfa91034f4be5253a290e118f222511a1544089ad768989a3741f8b1cbdc4cfa",
+      "starter_sha256": "e6fcfbe27f4e2acf935bc4afc8ae58aa30d70a333ab4cd21e1a9ee556e5063e2"
+    },
+    {
+      "task_id": "ClassEval_63",
+      "repeat": 3,
+      "side": "original",
+      "trial_id": "5659d233-0c60-400b-8d7d-48c33f8b75cf",
+      "solution_sha256": "4a10a533b508ea66275de7623c22b06ff97474be0b81851ed93fb30250f11805",
+      "starter_sha256": "756a684698abe4fd5ea0970f9bc8e91f3008fa54d3e3dacc800ee26565fdf6f8"
+    },
+    {
+      "task_id": "ClassEval_63",
+      "repeat": 3,
+      "side": "harbor",
+      "trial_id": "64a3a2f3-33e8-4106-94e0-ad6266eb1001",
+      "solution_sha256": "c125ee83da776b75a746392b95f50077c6a84b633f7a1c70e607b0af3465cd3e",
+      "starter_sha256": "756a684698abe4fd5ea0970f9bc8e91f3008fa54d3e3dacc800ee26565fdf6f8"
+    },
+    {
+      "task_id": "ClassEval_10",
+      "repeat": 3,
+      "side": "harbor",
+      "trial_id": "e853d9ec-109a-48b6-8112-9c4896585f68",
+      "solution_sha256": "41e3dd2cb69c0e60f758bc40d4b9534a2550f8f31a9510bb30abda9a53a7b0d1",
+      "starter_sha256": "91866503100d9a0e63d233983efdb90612e7b57ed3fb721d68bcd76ec750ba86"
+    },
+    {
+      "task_id": "ClassEval_10",
+      "repeat": 3,
+      "side": "original",
+      "trial_id": "0cea5611-9e38-4628-95dd-bca6929e9af2",
+      "solution_sha256": "7d2c3993b7b147c8316013e6902c887f56ae39023272907df3ff5f227fd66cd9",
+      "starter_sha256": "91866503100d9a0e63d233983efdb90612e7b57ed3fb721d68bcd76ec750ba86"
+    },
+    {
+      "task_id": "ClassEval_54",
+      "repeat": 3,
+      "side": "harbor",
+      "trial_id": "ee089d4f-8ee6-41e6-876c-93b6cac191e5",
+      "solution_sha256": "2cee7a8083c4287e5ee8697f14ca8a38d9431121de44ab7ef46aea76c547832c",
+      "starter_sha256": "8ff45c0a508a6a2a812751ec285811aaac6ce95bdf2c5065dea693a595efd999"
+    },
+    {
+      "task_id": "ClassEval_54",
+      "repeat": 3,
+      "side": "original",
+      "trial_id": "18676319-395e-456b-9f6b-34fbed4a138b",
+      "solution_sha256": "98ecc0a39c1c292e236fce7a5ab7419feca22a86e9a8be16317a56af96d3036f",
+      "starter_sha256": "8ff45c0a508a6a2a812751ec285811aaac6ce95bdf2c5065dea693a595efd999"
+    },
+    {
+      "task_id": "ClassEval_92",
+      "repeat": 3,
+      "side": "harbor",
+      "trial_id": "337c34ab-e57a-4991-bc3d-5fa5cc254915",
+      "solution_sha256": "608bdc198deb6b6a3ae4bdabcf847a8730a16a841ba351c8ed50a50f5366a95d",
+      "starter_sha256": "01c7c65afd8697c074d08062ddc721c99589a1526c5e737de9621fe87a80cd99"
+    },
+    {
+      "task_id": "ClassEval_92",
+      "repeat": 3,
+      "side": "original",
+      "trial_id": "9fc40989-a5ce-467c-a914-77f012ff153b",
+      "solution_sha256": "608bdc198deb6b6a3ae4bdabcf847a8730a16a841ba351c8ed50a50f5366a95d",
+      "starter_sha256": "01c7c65afd8697c074d08062ddc721c99589a1526c5e737de9621fe87a80cd99"
+    },
+    {
+      "task_id": "ClassEval_75",
+      "repeat": 3,
+      "side": "original",
+      "trial_id": "ded4a158-93f7-4283-a00b-037af430629e",
+      "solution_sha256": "2bbcbd780057ce8bbf811602df7e492567eb92c8177c95d968d6869abb1d5131",
+      "starter_sha256": "b0f6dc13cebe7ee30945071fcfe62584b80326f5fae13e6674ef8bc1e61185f6"
+    },
+    {
+      "task_id": "ClassEval_75",
+      "repeat": 3,
+      "side": "harbor",
+      "trial_id": "f63148ac-e35b-4e4a-b6cf-348a08ec1523",
+      "solution_sha256": "20064a6bf6cfd2edf96ad37877d7539e3e561ad9e5b0c05457d11f0fc2da7948",
+      "starter_sha256": "b0f6dc13cebe7ee30945071fcfe62584b80326f5fae13e6674ef8bc1e61185f6"
+    },
+    {
+      "task_id": "ClassEval_99",
+      "repeat": 3,
+      "side": "harbor",
+      "trial_id": "a9b64351-503a-4449-bfc6-6b777bf3f868",
+      "solution_sha256": "555c4e8a18e226436c3ebb1a736e7027a2f3b45a3cc85559c7385064d0d75fd0",
+      "starter_sha256": "a35cd03bbb8f793cdeddf9061be2128bd9a096d44a8459c6d0117564e338ee23"
+    },
+    {
+      "task_id": "ClassEval_99",
+      "repeat": 3,
+      "side": "original",
+      "trial_id": "d5d41f6d-7518-4d42-9164-34a33ed1b3cb",
+      "solution_sha256": "5da4cb422abc47f10bd43c404bffa3e4bee7c3cd7586ff02b9c52bf718b2c9e3",
+      "starter_sha256": "a35cd03bbb8f793cdeddf9061be2128bd9a096d44a8459c6d0117564e338ee23"
+    },
+    {
+      "task_id": "ClassEval_27",
+      "repeat": 3,
+      "side": "original",
+      "trial_id": "ef547185-84b7-4d0a-8f14-fad09415ae05",
+      "solution_sha256": "73ca5beeb1a70666b7f91c3dd1d2f5503ad0a11e1ba896c34ca6408b53cf5eb2",
+      "starter_sha256": "70af2505bcf61eb97e2cb0c251dc5a70999a7765edfc48baf23270e94260922e"
+    },
+    {
+      "task_id": "ClassEval_27",
+      "repeat": 3,
+      "side": "harbor",
+      "trial_id": "8f712aaf-d0c1-4254-8f8e-bc2efd7ebe54",
+      "solution_sha256": "bd9eb8525dc23d8bcd9cd0d21774b94cc0a643684471a5d26d2309c01e8498c5",
+      "starter_sha256": "70af2505bcf61eb97e2cb0c251dc5a70999a7765edfc48baf23270e94260922e"
+    },
+    {
+      "task_id": "ClassEval_46",
+      "repeat": 3,
+      "side": "original",
+      "trial_id": "1dc27862-6c09-4644-b6c1-f7ed8ca4d88e",
+      "solution_sha256": "b00b2ca34a116d61e09ae2997a715ed7d76377d3b926af2c58e51f7700a10b18",
+      "starter_sha256": "f321a907ea87a97b392b774c269147bd93f1253af04e8c0ab44f4df72d06ba2c"
+    },
+    {
+      "task_id": "ClassEval_46",
+      "repeat": 3,
+      "side": "harbor",
+      "trial_id": "8f01f418-743c-49e3-80c9-e9963f46d1ac",
+      "solution_sha256": "0c3947fc29aa19541679f3bd263a2b750597169b4e3d780abb8fb60e0d7fc58f",
+      "starter_sha256": "f321a907ea87a97b392b774c269147bd93f1253af04e8c0ab44f4df72d06ba2c"
+    },
+    {
+      "task_id": "ClassEval_83",
+      "repeat": 3,
+      "side": "harbor",
+      "trial_id": "c1d48291-f364-4710-9a95-e0389297de4f",
+      "solution_sha256": "9f34f597a0dd1601f6ebd023e5d4e11986b4139ba25dfd15cdad85e1dfc82c9c",
+      "starter_sha256": "ad9ea8638663796a304d977842eee3da30adb2dfda60488032c0785cf7238d8a"
+    },
+    {
+      "task_id": "ClassEval_83",
+      "repeat": 3,
+      "side": "original",
+      "trial_id": "5751ca46-8976-42d9-a5d4-0bcd771db9da",
+      "solution_sha256": "83ef97b5b97451088fba0d511ecbf93f79bf8970483e5291f7b14cfe4d996228",
+      "starter_sha256": "ad9ea8638663796a304d977842eee3da30adb2dfda60488032c0785cf7238d8a"
+    },
+    {
+      "task_id": "ClassEval_81",
+      "repeat": 3,
+      "side": "harbor",
+      "trial_id": "28ddaced-a54f-4b05-a615-eb8f7944baf4",
+      "solution_sha256": "6861b83149da045234667175328321d12a1a621418f57256e0261579c755f661",
+      "starter_sha256": "dabcfa1464fe39266119339bf80528585cecc3e72005e594a8cf1beaefbd0ffd"
+    },
+    {
+      "task_id": "ClassEval_81",
+      "repeat": 3,
+      "side": "original",
+      "trial_id": "0967efd7-4074-4490-af4c-a72ad9f679fb",
+      "solution_sha256": "0703bc152fb818775d821ff117d731538ea2b5851049ca0bb7ece6df03490d87",
+      "starter_sha256": "dabcfa1464fe39266119339bf80528585cecc3e72005e594a8cf1beaefbd0ffd"
+    },
+    {
+      "task_id": "ClassEval_65",
+      "repeat": 3,
+      "side": "harbor",
+      "trial_id": "3f42538b-aa7e-40a9-b1cd-210fc1484e05",
+      "solution_sha256": "c6565445c803eb22e83631786e17fb5edf39980eb3d8db187434a9a89d61f9b8",
+      "starter_sha256": "0a4273a5e74b5aa756612ab4930be76999f5244b28b91c936a2cf963d9f2dfb2"
+    },
+    {
+      "task_id": "ClassEval_65",
+      "repeat": 3,
+      "side": "original",
+      "trial_id": "44b9f072-6a87-4fac-ba1b-94cc208a65fe",
+      "solution_sha256": "0f669ff313d907a0d0bb3db0d9b5324ba4bc8810c9c8331e8c381c35f9b955f0",
+      "starter_sha256": "0a4273a5e74b5aa756612ab4930be76999f5244b28b91c936a2cf963d9f2dfb2"
+    },
+    {
+      "task_id": "ClassEval_6",
+      "repeat": 3,
+      "side": "harbor",
+      "trial_id": "ea44abee-58e9-4c75-844d-a9c8452f6817",
+      "solution_sha256": "8e18a3e8009be5dcae4ccb3426f8c36edbde58f5ea79e81736bec1ee956b13fa",
+      "starter_sha256": "d6398a909b818871f7e6876798e5929a58eb880d5f572b2cdd64aba947f52811"
+    },
+    {
+      "task_id": "ClassEval_6",
+      "repeat": 3,
+      "side": "original",
+      "trial_id": "d7603fdb-ff70-430e-a02b-2408ad8269ef",
+      "solution_sha256": "b291837e0b5bf7db17dfb97dc24f3ca03a33a7b13f653f374630226870a8d061",
+      "starter_sha256": "d6398a909b818871f7e6876798e5929a58eb880d5f572b2cdd64aba947f52811"
+    },
+    {
+      "task_id": "ClassEval_30",
+      "repeat": 3,
+      "side": "original",
+      "trial_id": "e2366219-711a-45f4-8868-cb6f1369c72c",
+      "solution_sha256": "c16e99e3fbc06233542c2605cbb9c388ac0ea4483bf6718617c167cfa9a1766e",
+      "starter_sha256": "c4a95e5019d3329e7e8328f956b2edbe0bc0ec49c0639cd9729f877cbd408ffd"
+    },
+    {
+      "task_id": "ClassEval_30",
+      "repeat": 3,
+      "side": "harbor",
+      "trial_id": "279b476f-1968-4ec8-a820-a4b7c3073cd3",
+      "solution_sha256": "c3e238aff5f4f65c5ca7fd241260184ed866c984dbaf1788bcc29a39700957bf",
+      "starter_sha256": "c4a95e5019d3329e7e8328f956b2edbe0bc0ec49c0639cd9729f877cbd408ffd"
+    },
+    {
+      "task_id": "ClassEval_32",
+      "repeat": 3,
+      "side": "original",
+      "trial_id": "0c5a99a0-c3db-4b14-b3d6-c318de1ad241",
+      "solution_sha256": "b5a13049769c300cc5495eb49fc89aa3ebfb2874df9ff83bc80ad808b54a8847",
+      "starter_sha256": "2bdb104431b3da0245398b9ed775c8af147b1093ed2d4564f4615e27dd921e53"
+    },
+    {
+      "task_id": "ClassEval_32",
+      "repeat": 3,
+      "side": "harbor",
+      "trial_id": "fa68516e-a998-4e0b-b651-b9671fd2e2c0",
+      "solution_sha256": "9f38f944acdcacf5486abb788e8d6d48bd594f255ea08b6c417c188aaf483329",
+      "starter_sha256": "2bdb104431b3da0245398b9ed775c8af147b1093ed2d4564f4615e27dd921e53"
+    },
+    {
+      "task_id": "ClassEval_95",
+      "repeat": 3,
+      "side": "original",
+      "trial_id": "e5d7bbd5-37b6-4e51-bff9-c4f4cc349e65",
+      "solution_sha256": "017de28dc039b3f3524bbb02ee41b3f0621ca43b279ca28cc782f5c167e667ef",
+      "starter_sha256": "94ff1ae08d447949bfaa0a8f54a260526182eb83efea5b385c7068e7690c4c72"
+    },
+    {
+      "task_id": "ClassEval_95",
+      "repeat": 3,
+      "side": "harbor",
+      "trial_id": "4f196230-b96e-4312-a08c-aa4490c9fc5c",
+      "solution_sha256": "17b144d9a217727a573476aa81934d1ca6525186f24c02cb67dd8bbe6f1709a0",
+      "starter_sha256": "94ff1ae08d447949bfaa0a8f54a260526182eb83efea5b385c7068e7690c4c72"
+    },
+    {
+      "task_id": "ClassEval_66",
+      "repeat": 3,
+      "side": "original",
+      "trial_id": "3e0debff-8297-449b-bffa-58ae6829b98e",
+      "solution_sha256": "715a26f3cda5bde86cd1e0989761d718bda23b6204f2193a258663edceb7d90c",
+      "starter_sha256": "06b9e636e77ce3233b35cd63e487bff5a8251f19b760ef6033af688a4b3d9e26"
+    },
+    {
+      "task_id": "ClassEval_66",
+      "repeat": 3,
+      "side": "harbor",
+      "trial_id": "1a0ee93f-9005-40d5-aeec-a63570b66781",
+      "solution_sha256": "5c5b7ff3bbce08e0b720a64f0bc468126a8a29f04569dc1ac23a41e6513d7572",
+      "starter_sha256": "06b9e636e77ce3233b35cd63e487bff5a8251f19b760ef6033af688a4b3d9e26"
+    },
+    {
+      "task_id": "ClassEval_1",
+      "repeat": 3,
+      "side": "harbor",
+      "trial_id": "cd5cb8b6-4a17-42ea-9533-c9f40078443b",
+      "solution_sha256": "cbe2a6ba53f178ddcaa5ee7c163c928a1355dcfdcd028d05717db4802edacb46",
+      "starter_sha256": "8e8cdf3f8551d1e91d068f8f2e2c989b86a7779cccad41533744f768cae3afd7"
+    },
+    {
+      "task_id": "ClassEval_1",
+      "repeat": 3,
+      "side": "original",
+      "trial_id": "d1f1b846-5ff1-4209-9a68-422e38c1a311",
+      "solution_sha256": "8cf0fdc640ca648a3a069bfdeab23b81f62ad35893c63426c8f18b7b92e09f8e",
+      "starter_sha256": "8e8cdf3f8551d1e91d068f8f2e2c989b86a7779cccad41533744f768cae3afd7"
+    },
+    {
+      "task_id": "ClassEval_89",
+      "repeat": 3,
+      "side": "original",
+      "trial_id": "6ecefaa7-6125-4702-ba22-b8f3a7dc3f2c",
+      "solution_sha256": "203393178adab954a0db73a9d30250345726fc68ed9db4a837d4706c1b2f6d39",
+      "starter_sha256": "816b97a95615ef432a04ead483d9163d89ca2347aef85e95c4976363a7a539d2"
+    },
+    {
+      "task_id": "ClassEval_89",
+      "repeat": 3,
+      "side": "harbor",
+      "trial_id": "ec115e12-0517-48ee-b113-edde38913230",
+      "solution_sha256": "64741be5bfa414d6a788ad3059e784319d2c1b27d3991157b56088246608d32e",
+      "starter_sha256": "816b97a95615ef432a04ead483d9163d89ca2347aef85e95c4976363a7a539d2"
+    },
+    {
+      "task_id": "ClassEval_11",
+      "repeat": 3,
+      "side": "original",
+      "trial_id": "fd76119d-49e4-4059-a04a-f5b712761854",
+      "solution_sha256": "4b1e1759a9bd692bce77226aea30ef23481db868b5a743e87c9be8f48845a124",
+      "starter_sha256": "0d43ebc7609ca2cb9b470347bf57c63271a162204b129ae480a6941155f013f3"
+    },
+    {
+      "task_id": "ClassEval_11",
+      "repeat": 3,
+      "side": "harbor",
+      "trial_id": "7250cfdd-0013-438f-adc5-a032cb909bcc",
+      "solution_sha256": "727aff24237b48b0ba2f6b79985210ad6b7b9dbb18818f2055464d457537d40d",
+      "starter_sha256": "0d43ebc7609ca2cb9b470347bf57c63271a162204b129ae480a6941155f013f3"
+    },
+    {
+      "task_id": "ClassEval_25",
+      "repeat": 3,
+      "side": "harbor",
+      "trial_id": "2ace6333-f670-4808-9b33-587fc2e5a1c9",
+      "solution_sha256": "f4c1bf9c72972ba6557d15ef3bfdb4daa56328c26b372b7b7169dc917b4a926b",
+      "starter_sha256": "974be46e89f4e80a6d84864e7aea941cf03860e322a68b93186b71443226333e"
+    },
+    {
+      "task_id": "ClassEval_25",
+      "repeat": 3,
+      "side": "original",
+      "trial_id": "dde98967-a3b6-49ab-967c-f445b261fe02",
+      "solution_sha256": "d8ed01f61c06323c861d6118cc305e285ae0bd68be119d6c78cffbc470f56f87",
+      "starter_sha256": "974be46e89f4e80a6d84864e7aea941cf03860e322a68b93186b71443226333e"
+    },
+    {
+      "task_id": "ClassEval_8",
+      "repeat": 3,
+      "side": "harbor",
+      "trial_id": "ed2ec3d9-ee34-4fe8-8ce1-e42eb3caa0e7",
+      "solution_sha256": "0da72294394879bca03382ef8f3abfe72513403f39d13dbe107eb28ee3eb3015",
+      "starter_sha256": "59be60e9bb56d7dc33649b28c216ad2ddc82ceef6cbb21e53e9e38f3ab1fd91c"
+    },
+    {
+      "task_id": "ClassEval_8",
+      "repeat": 3,
+      "side": "original",
+      "trial_id": "9ac56fe2-41f7-4090-9e22-e8b086f2e0e0",
+      "solution_sha256": "b4cb3f63b179ca4138fef90e863a97baabe6b07d90dac0c541a7124c55d675cc",
+      "starter_sha256": "59be60e9bb56d7dc33649b28c216ad2ddc82ceef6cbb21e53e9e38f3ab1fd91c"
+    },
+    {
+      "task_id": "ClassEval_13",
+      "repeat": 3,
+      "side": "harbor",
+      "trial_id": "660ddd6f-efa2-4c26-aab7-859ce167287c",
+      "solution_sha256": "fd1e69de6b28c82dba65d202a381bbc717023a696a6d625a06d57870ae144177",
+      "starter_sha256": "3dcec731e0722d020f80fd3f5576d17a9ac4f60bb6a47522eec5d4ce9de6bd77"
+    },
+    {
+      "task_id": "ClassEval_13",
+      "repeat": 3,
+      "side": "original",
+      "trial_id": "47e701cc-d99e-4c27-b632-3de712cc7f37",
+      "solution_sha256": "1ccde0ea01a2bee849134fd081fd33334c1ad1a22e4effdc2f744d75fb0b00ec",
+      "starter_sha256": "3dcec731e0722d020f80fd3f5576d17a9ac4f60bb6a47522eec5d4ce9de6bd77"
+    },
+    {
+      "task_id": "ClassEval_28",
+      "repeat": 3,
+      "side": "original",
+      "trial_id": "5a61990c-529d-43c5-87cc-56cbb10fc438",
+      "solution_sha256": "e9d04ca2a49c368bab9e5b1b680a52d12a0868f11633725faa60744e1c1e3e13",
+      "starter_sha256": "52b677f7ff8567fc335b6db4c7827e2adf0f877ab66da3ad897c8b5e678198e6"
+    },
+    {
+      "task_id": "ClassEval_28",
+      "repeat": 3,
+      "side": "harbor",
+      "trial_id": "2df7c2d0-8cf0-4bda-8984-6493841aa3d1",
+      "solution_sha256": "33303d70705551d06742d63524d6e5def475521416f54f85df24c45805030609",
+      "starter_sha256": "52b677f7ff8567fc335b6db4c7827e2adf0f877ab66da3ad897c8b5e678198e6"
+    },
+    {
+      "task_id": "ClassEval_24",
+      "repeat": 3,
+      "side": "original",
+      "trial_id": "b564e439-bf24-473e-87e7-c07b7ca7571b",
+      "solution_sha256": "e0cf2a946160dc5a3a6497f14546b67a70acdb8ec993c9892caf22abeddeda30",
+      "starter_sha256": "4b1335d9dd93045752eed0b632172ca83d4ab9cb4a6f50d7b6e5e8172c2f386f"
+    },
+    {
+      "task_id": "ClassEval_24",
+      "repeat": 3,
+      "side": "harbor",
+      "trial_id": "4c1c0277-9554-4029-815b-3a3b8a3ded24",
+      "solution_sha256": "e0cf2a946160dc5a3a6497f14546b67a70acdb8ec993c9892caf22abeddeda30",
+      "starter_sha256": "4b1335d9dd93045752eed0b632172ca83d4ab9cb4a6f50d7b6e5e8172c2f386f"
+    },
+    {
+      "task_id": "ClassEval_85",
+      "repeat": 3,
+      "side": "original",
+      "trial_id": "dd5aca00-73f4-459e-98aa-62e36227b875",
+      "solution_sha256": "b02b5a4525cd84e53576bb49485283f1e5004e6aef7b95c6f0a320c1a58cb560",
+      "starter_sha256": "1d29426cf09c25fd4c2e5b3ed9f2f1c5f72825fbda14cf80c75d52d635bc304a"
+    },
+    {
+      "task_id": "ClassEval_85",
+      "repeat": 3,
+      "side": "harbor",
+      "trial_id": "a5478177-78cf-4c94-8fd9-602082578828",
+      "solution_sha256": "a97ee2af8c57c17b4e8d7790eabb650b04e28e900fb5869163eee2cec6ea6af6",
+      "starter_sha256": "1d29426cf09c25fd4c2e5b3ed9f2f1c5f72825fbda14cf80c75d52d635bc304a"
+    },
+    {
+      "task_id": "ClassEval_26",
+      "repeat": 3,
+      "side": "harbor",
+      "trial_id": "065779ca-4696-4ae4-b96d-917006c9e56c",
+      "solution_sha256": "5a86855ce0052c673761e8c8fb7f8fc321797960b5485f9423e7925fc515d815",
+      "starter_sha256": "66452cfdf9d46b33632c0f68ed111de5e70b13bffdd4575ba44c04214b203f7a"
+    },
+    {
+      "task_id": "ClassEval_26",
+      "repeat": 3,
+      "side": "original",
+      "trial_id": "224a79ad-b932-46e0-aa3a-c44deb8eeaf5",
+      "solution_sha256": "e68ac12674ddc8df1797e3eb4e67605ac14743eca3dee4ca2052ae9cf04c5e61",
+      "starter_sha256": "66452cfdf9d46b33632c0f68ed111de5e70b13bffdd4575ba44c04214b203f7a"
+    },
+    {
+      "task_id": "ClassEval_90",
+      "repeat": 3,
+      "side": "original",
+      "trial_id": "40ae7199-114d-479b-b565-a0364290a675",
+      "solution_sha256": "b027704c81db26785ed2a999c48335d4ebf7adafa3fc31c6309a350d910a321e",
+      "starter_sha256": "994594b791343438206a5c509f63bf7a14ca93e73f40b7c5a9ab651fb59c96b3"
+    },
+    {
+      "task_id": "ClassEval_90",
+      "repeat": 3,
+      "side": "harbor",
+      "trial_id": "e937e0ba-6ebd-49c7-8153-fd36f8ac44ab",
+      "solution_sha256": "25da396f9ae9ca15dfbfa33b35276ccf9bbf7f86abb3a2432d858712c80fa075",
+      "starter_sha256": "994594b791343438206a5c509f63bf7a14ca93e73f40b7c5a9ab651fb59c96b3"
+    },
+    {
+      "task_id": "ClassEval_7",
+      "repeat": 3,
+      "side": "original",
+      "trial_id": "156f5ee0-0b8b-4b35-8c9b-d915c3c76728",
+      "solution_sha256": "7b8ddeae017e2381e75e617d979029fe68bef7dc4a6577819388f17052545be0",
+      "starter_sha256": "7625a8e46b0daf8fbd42faaa3eb26248bad28650beee172212e6543269eb838e"
+    },
+    {
+      "task_id": "ClassEval_7",
+      "repeat": 3,
+      "side": "harbor",
+      "trial_id": "614bc8c8-2e0f-490a-abd5-e4ec71939c55",
+      "solution_sha256": "e215c18991c903c9bb2df77ed521f0bfcb44b8e83ba5ff95da568da66d344ff4",
+      "starter_sha256": "7625a8e46b0daf8fbd42faaa3eb26248bad28650beee172212e6543269eb838e"
+    },
+    {
+      "task_id": "ClassEval_87",
+      "repeat": 3,
+      "side": "harbor",
+      "trial_id": "32a098cb-5413-442a-933a-0bdb35b390ed",
+      "solution_sha256": "1463090e6ec50a76c4a1635255abded125cb460e5b257a2abc1d59ee7a301b86",
+      "starter_sha256": "8bbe249bc191950b200da0fbf424e73a11c002be94ef140c75d9b0ba9a1b754a"
+    },
+    {
+      "task_id": "ClassEval_87",
+      "repeat": 3,
+      "side": "original",
+      "trial_id": "9d8148d5-2035-413f-b652-05affa653cbd",
+      "solution_sha256": "58dfb4b3389bdce8c8b60a93dde206783f3de064097053bceab73b948a3b7766",
+      "starter_sha256": "8bbe249bc191950b200da0fbf424e73a11c002be94ef140c75d9b0ba9a1b754a"
+    },
+    {
+      "task_id": "ClassEval_42",
+      "repeat": 3,
+      "side": "original",
+      "trial_id": "d8d4a0db-b878-4efb-88c7-a200fd4da59a",
+      "solution_sha256": "2a08e6acd2e98ec53e1a3adec72cfa56f44f4c332f5bdc76b56b8599d7bc50d5",
+      "starter_sha256": "74ffb43ccd3a6a09725d1688b70fd99863b6d92e6dcbce9ba84cc48aec6657f1"
+    },
+    {
+      "task_id": "ClassEval_42",
+      "repeat": 3,
+      "side": "harbor",
+      "trial_id": "4bee2bdd-ecf1-47ca-91bf-a74b23f591c1",
+      "solution_sha256": "8123b190fe5e4930986b405c62ba2ce22a96f4e6771e6e473c0022421796fea7",
+      "starter_sha256": "74ffb43ccd3a6a09725d1688b70fd99863b6d92e6dcbce9ba84cc48aec6657f1"
+    },
+    {
+      "task_id": "ClassEval_53",
+      "repeat": 3,
+      "side": "original",
+      "trial_id": "6f3896b0-2314-4996-bbfa-365e3257515b",
+      "solution_sha256": "888be67dba142a1098e99336e2b388543dc1aa4c97c26819af6e5502ead245ed",
+      "starter_sha256": "e75aa2fc7782043d515f06fbe41266fc1a1e406a65366517256dd603581e6779"
+    },
+    {
+      "task_id": "ClassEval_53",
+      "repeat": 3,
+      "side": "harbor",
+      "trial_id": "bcf3cb4d-6778-4a48-9e1a-0a5ea7de0a2d",
+      "solution_sha256": "87cd143789ccbd052e45c5b74276e9044a0fc6871e4b824e3df92ffce9380151",
+      "starter_sha256": "e75aa2fc7782043d515f06fbe41266fc1a1e406a65366517256dd603581e6779"
+    },
+    {
+      "task_id": "ClassEval_0",
+      "repeat": 3,
+      "side": "original",
+      "trial_id": "a796d30a-88b1-42e6-b670-2de1e6c49c41",
+      "solution_sha256": "676f8077a9bc8918fc25a60aa7e921a248f89e7a4934b43379bef1f5f2de9f27",
+      "starter_sha256": "5d76e9ad4bdc817edda357892ade53f273f947f97b5a8f0183639171183b6100"
+    },
+    {
+      "task_id": "ClassEval_0",
+      "repeat": 3,
+      "side": "harbor",
+      "trial_id": "543ea80e-c86e-48d7-93a5-5b97590c604f",
+      "solution_sha256": "bb273966533c823411299e74037ce51e364a0532a8c1637c9d76d3e09bf78161",
+      "starter_sha256": "5d76e9ad4bdc817edda357892ade53f273f947f97b5a8f0183639171183b6100"
+    },
+    {
+      "task_id": "ClassEval_19",
+      "repeat": 3,
+      "side": "harbor",
+      "trial_id": "faf99443-64b5-48ef-9e90-507b1f0f0b5b",
+      "solution_sha256": "3e6b53df08bd90afa6b0b317a59f45661e51576400c5ee8a61cf9e2630aaf30f",
+      "starter_sha256": "de302e772af1e77071e9cbcf09e23c3b057f62cc24bf073bde414157d20cbf85"
+    },
+    {
+      "task_id": "ClassEval_19",
+      "repeat": 3,
+      "side": "original",
+      "trial_id": "82999b3b-4c04-48d4-b4d1-e3210022116b",
+      "solution_sha256": "0917cd0fb0f84a6d6eb319bc18ee4d2d49e104502da75ce82d3ac4af53a1ce6c",
+      "starter_sha256": "de302e772af1e77071e9cbcf09e23c3b057f62cc24bf073bde414157d20cbf85"
+    },
+    {
+      "task_id": "ClassEval_94",
+      "repeat": 3,
+      "side": "harbor",
+      "trial_id": "8e0b3430-bf2d-49f9-bce4-9cd51a904802",
+      "solution_sha256": "198473cff7ff8880da27490cf5a767013dc937afe4166bada58cc0acc074094c",
+      "starter_sha256": "871e7376439df12d51b86be2ab73cd618b3d3886ff83e11f39068241cf193a1a"
+    },
+    {
+      "task_id": "ClassEval_94",
+      "repeat": 3,
+      "side": "original",
+      "trial_id": "7367802a-c62f-4556-a255-421187f1f9fe",
+      "solution_sha256": "1f3a5c7b4096191db5e36412bb29a9a1e56129984acf6a5c7e701f83cc66ee14",
+      "starter_sha256": "871e7376439df12d51b86be2ab73cd618b3d3886ff83e11f39068241cf193a1a"
+    },
+    {
+      "task_id": "ClassEval_37",
+      "repeat": 3,
+      "side": "original",
+      "trial_id": "8c7f9483-11b1-4fa0-9ee4-f89c8e4ca004",
+      "solution_sha256": "6b95658bc9a0011fc9235ae5b332eda9316579166a6ebe6016eb443a70ede05a",
+      "starter_sha256": "21e65a01987d2d380a5716c78be9b47bf10513d975af44f98d3863b67d56ecdc"
+    },
+    {
+      "task_id": "ClassEval_37",
+      "repeat": 3,
+      "side": "harbor",
+      "trial_id": "82c2ce82-e684-48f3-9459-0d01f4048758",
+      "solution_sha256": "13b181eb7c35ddebef5bf0e4e010a3a3d9f195a32d15d73da9986782d19d2309",
+      "starter_sha256": "21e65a01987d2d380a5716c78be9b47bf10513d975af44f98d3863b67d56ecdc"
+    },
+    {
+      "task_id": "ClassEval_78",
+      "repeat": 3,
+      "side": "original",
+      "trial_id": "5109a6ed-3964-406e-b83f-f00085619a49",
+      "solution_sha256": "3fc75de29fc82117d9eca0b13ac3f42f423767a54d0edf63cec9b90f16f3620f",
+      "starter_sha256": "9f6d7f4bdf4c09f2dd8165196bb6ddcd1c66302148d36ddf71af73baf4fcb7f6"
+    },
+    {
+      "task_id": "ClassEval_78",
+      "repeat": 3,
+      "side": "harbor",
+      "trial_id": "50535f49-e061-4772-865f-2b2e165ad3ae",
+      "solution_sha256": "2bf3a28a057f53aacfa05b348f3d189a20dccd16ecb9fe508987b34d0e9de021",
+      "starter_sha256": "9f6d7f4bdf4c09f2dd8165196bb6ddcd1c66302148d36ddf71af73baf4fcb7f6"
+    },
+    {
+      "task_id": "ClassEval_88",
+      "repeat": 3,
+      "side": "original",
+      "trial_id": "9bfc45a8-be02-42a9-8488-2c77db3df793",
+      "solution_sha256": "029db5cb30423d91fac1976d54d528ee37fe4eb0e260c9066948f5870b3bae34",
+      "starter_sha256": "08def120551834feb3ebdb280c7c0a7c69988d2c0891a39b3b9e15cf09f66880"
+    },
+    {
+      "task_id": "ClassEval_88",
+      "repeat": 3,
+      "side": "harbor",
+      "trial_id": "eb350857-9458-4fc1-8dd6-b658672b9c9d",
+      "solution_sha256": "787ce8a191f3a456db4c84052ff8a6bd1b9eddda8abd1818b1df273a5f9377a9",
+      "starter_sha256": "08def120551834feb3ebdb280c7c0a7c69988d2c0891a39b3b9e15cf09f66880"
+    },
+    {
+      "task_id": "ClassEval_56",
+      "repeat": 3,
+      "side": "original",
+      "trial_id": "732b6b34-ebc4-4097-b0dd-75f411a5a42a",
+      "solution_sha256": "7a7170b0f00f72d9c71fb4b62d7730c415e337e54465a428886d955777087948",
+      "starter_sha256": "126d6dd39986be62ba005c957550c0a6a3d409233b06ad644c448d3ce03c8769"
+    },
+    {
+      "task_id": "ClassEval_56",
+      "repeat": 3,
+      "side": "harbor",
+      "trial_id": "4ed8e4c9-e606-41e3-ab6f-ee50e6262f10",
+      "solution_sha256": "1d287506ceb20143ccf0c2d95150b680f72b557000c9fc7d1f4b555da88bf937",
+      "starter_sha256": "126d6dd39986be62ba005c957550c0a6a3d409233b06ad644c448d3ce03c8769"
+    },
+    {
+      "task_id": "ClassEval_80",
+      "repeat": 3,
+      "side": "harbor",
+      "trial_id": "5a9fc533-b3a2-48ad-aceb-06cce1133360",
+      "solution_sha256": "2a86099ef2149e916cc91359e4b39a2df69b89499b0f18272bf1ce84acf911ea",
+      "starter_sha256": "8763c7ce747c53c574a3c55d73a381f445f2d187b1b5e058c60d991d31817f21"
+    },
+    {
+      "task_id": "ClassEval_80",
+      "repeat": 3,
+      "side": "original",
+      "trial_id": "2b24dd4b-7b23-4670-883e-1c36597081f8",
+      "solution_sha256": "1743de13ce5ea5884ee057e7c531d5c2f800d59395ea677a8d0c419fafc4abfb",
+      "starter_sha256": "8763c7ce747c53c574a3c55d73a381f445f2d187b1b5e058c60d991d31817f21"
+    },
+    {
+      "task_id": "ClassEval_41",
+      "repeat": 3,
+      "side": "original",
+      "trial_id": "5d6d5314-46bf-4ec6-abb1-ee2434d7f470",
+      "solution_sha256": "aa24e3387f35978bb3eb0b4bc9f9b1c8f177c50547ba71c30ba292869430f045",
+      "starter_sha256": "ff9a4c70f42933e9bf2a07ea3982968ac6b21b2d26cc4f64cd6e85575a64993a"
+    },
+    {
+      "task_id": "ClassEval_41",
+      "repeat": 3,
+      "side": "harbor",
+      "trial_id": "1a1eb1d6-52be-4787-b8cd-487fcb171d85",
+      "solution_sha256": "6b8c5919c0034216ce0c25262e2d91f0a0ca1b755c09ca647636fbb10e1dc6a9",
+      "starter_sha256": "ff9a4c70f42933e9bf2a07ea3982968ac6b21b2d26cc4f64cd6e85575a64993a"
+    },
+    {
+      "task_id": "ClassEval_38",
+      "repeat": 3,
+      "side": "harbor",
+      "trial_id": "ca87c823-d330-4d01-8769-8c790b2b3e4f",
+      "solution_sha256": "c8a33e822a23264b45a5aec954a100ebd577dbb9ddcf7e90838449fa80ada700",
+      "starter_sha256": "7e1ea653b366916b24e4b8a3bb2c5e7e95a44ff669c1a2669ebfb1d5d237c608"
+    },
+    {
+      "task_id": "ClassEval_38",
+      "repeat": 3,
+      "side": "original",
+      "trial_id": "ce52bd22-2e0a-40eb-a0b0-f67e7f34f24a",
+      "solution_sha256": "45c18a8a4cc5441f81d4fa472345b6703d0b4ecf01f35c6e64fdfc20b8446eca",
+      "starter_sha256": "7e1ea653b366916b24e4b8a3bb2c5e7e95a44ff669c1a2669ebfb1d5d237c608"
+    },
+    {
+      "task_id": "ClassEval_22",
+      "repeat": 3,
+      "side": "harbor",
+      "trial_id": "29082cc1-0f99-4196-bb31-6080ad810c6e",
+      "solution_sha256": "f82e0997a4643dca919f94a1b0a93284cd3ad99b3ee93a1df6846ce433ae4321",
+      "starter_sha256": "d2179ac52d82be02d866e54b077fa10efaa1a14948f7704e0100fde84541346f"
+    },
+    {
+      "task_id": "ClassEval_22",
+      "repeat": 3,
+      "side": "original",
+      "trial_id": "d5beaffa-b080-4b0f-99f7-9497d218bc4b",
+      "solution_sha256": "b0bd3ab24bc7040af6c41a1c33d52bed3ea6d91f24ceff5c66dff65a61c282dd",
+      "starter_sha256": "d2179ac52d82be02d866e54b077fa10efaa1a14948f7704e0100fde84541346f"
+    },
+    {
+      "task_id": "ClassEval_43",
+      "repeat": 3,
+      "side": "harbor",
+      "trial_id": "181c323b-72b0-47e7-82ad-5212b90a871e",
+      "solution_sha256": "4d778c1a472ce8a809d593a0597eb0a34a2962c8590acefd44b8e345b6196da5",
+      "starter_sha256": "853c59802d16d34305998dc12cb90a991addaecfb7138b01aa7b11f37acbd139"
+    },
+    {
+      "task_id": "ClassEval_43",
+      "repeat": 3,
+      "side": "original",
+      "trial_id": "9c628560-4122-42a8-8f09-0d63b867d376",
+      "solution_sha256": "4d778c1a472ce8a809d593a0597eb0a34a2962c8590acefd44b8e345b6196da5",
+      "starter_sha256": "853c59802d16d34305998dc12cb90a991addaecfb7138b01aa7b11f37acbd139"
+    },
+    {
+      "task_id": "ClassEval_47",
+      "repeat": 3,
+      "side": "harbor",
+      "trial_id": "7f916ebf-8c0e-4100-b577-2907f6a83ebe",
+      "solution_sha256": "163470273220e82fe5a3d9fe83c21a226aceceeffe3ed9ad747b2d9e3aee228e",
+      "starter_sha256": "f5291aef0985cce85c044e70c7731ebdee27e2b9247388cae4692d135c358008"
+    },
+    {
+      "task_id": "ClassEval_47",
+      "repeat": 3,
+      "side": "original",
+      "trial_id": "3a0cc4b3-4682-4016-8085-2652495feea4",
+      "solution_sha256": "a8e2556c9dc1f9a9b7b9178feab423584ca7897753d97c55e287b5dc31c65a83",
+      "starter_sha256": "f5291aef0985cce85c044e70c7731ebdee27e2b9247388cae4692d135c358008"
+    },
+    {
+      "task_id": "ClassEval_5",
+      "repeat": 3,
+      "side": "original",
+      "trial_id": "5bbac096-90e8-48cd-b907-c794fafb2e02",
+      "solution_sha256": "946a32169c355f6178f6c7ce0e020f19e4d983a144c5f830443b940b4c1f6de9",
+      "starter_sha256": "1456d1f723e6ce10049a16f5b80a0aee797b814e20af879ded2132da73ac3b83"
+    },
+    {
+      "task_id": "ClassEval_5",
+      "repeat": 3,
+      "side": "harbor",
+      "trial_id": "5c1c6262-bd10-476f-9acb-28c7b76fc88e",
+      "solution_sha256": "88c6131d1ba2d0f2c79728ea3019cfbda96b6fb1859844303afa66736402ba64",
+      "starter_sha256": "1456d1f723e6ce10049a16f5b80a0aee797b814e20af879ded2132da73ac3b83"
+    },
+    {
+      "task_id": "ClassEval_62",
+      "repeat": 3,
+      "side": "harbor",
+      "trial_id": "0b07b76c-8687-47de-a44a-7b103e7a9f1a",
+      "solution_sha256": "4941c4350350088857f2bacf40a5330bf47f2d2c21ca793ceeab59be6571eaf4",
+      "starter_sha256": "810b1234bebec29e3bcc25c47dccc7a2c7b7a5b143b81d446fd2e7143f9f3c37"
+    },
+    {
+      "task_id": "ClassEval_62",
+      "repeat": 3,
+      "side": "original",
+      "trial_id": "723ab7af-44c1-4a76-9389-200e6b96e348",
+      "solution_sha256": "7c7806d343abe172facfeef5b80df13b892aa7b90c6a5fd7d9606c990e3d42dc",
+      "starter_sha256": "810b1234bebec29e3bcc25c47dccc7a2c7b7a5b143b81d446fd2e7143f9f3c37"
+    },
+    {
+      "task_id": "ClassEval_50",
+      "repeat": 3,
+      "side": "original",
+      "trial_id": "6572ba7f-f6ea-426c-8f79-b5c0ad620d1b",
+      "solution_sha256": "02138847e7cabe3e509717058b0103de460a745ba1b222ee6c31c543c83c8cf9",
+      "starter_sha256": "18a6874ec6eaa1f0df3734b0f1c3955808d1e1d1012e064c849fe46add3c6f36"
+    },
+    {
+      "task_id": "ClassEval_50",
+      "repeat": 3,
+      "side": "harbor",
+      "trial_id": "180cc2ab-511d-46b9-a887-14b703ef11a9",
+      "solution_sha256": "7dc19e70e12faff15e895c621e79c41e0c4a79ec247c1cee7d9fc7762085a72e",
+      "starter_sha256": "18a6874ec6eaa1f0df3734b0f1c3955808d1e1d1012e064c849fe46add3c6f36"
+    },
+    {
+      "task_id": "ClassEval_2",
+      "repeat": 3,
+      "side": "original",
+      "trial_id": "f29e2db4-7ef2-4ea7-bcdc-3decdd614d23",
+      "solution_sha256": "015329e478bfee7e4fd19fb377ea56f6bf75228596b32558a9cc14bc380319e0",
+      "starter_sha256": "03120d8d284f038b7379f586567eaec409e6fa7bfb95a4a982225c2205b42b25"
+    },
+    {
+      "task_id": "ClassEval_2",
+      "repeat": 3,
+      "side": "harbor",
+      "trial_id": "c762d98a-ab7b-43c8-89f9-56e52348d9f1",
+      "solution_sha256": "3a98184ce8501c0509605cf553870c30ed938294fbae1b922145159f406161f8",
+      "starter_sha256": "03120d8d284f038b7379f586567eaec409e6fa7bfb95a4a982225c2205b42b25"
+    },
+    {
+      "task_id": "ClassEval_59",
+      "repeat": 3,
+      "side": "harbor",
+      "trial_id": "ad0c0129-8c99-4db1-9fba-3bff416ec8aa",
+      "solution_sha256": "b82f4883d5d2e9695f1b339334ba44f49b27ccab4f5d97b1e1b07dd4bf1e5403",
+      "starter_sha256": "aa90a95702ace84387d7629d113d4ae9442386b5bd0315139bb9019f3c86ec0d"
+    },
+    {
+      "task_id": "ClassEval_59",
+      "repeat": 3,
+      "side": "original",
+      "trial_id": "4241355d-65a6-4017-aeeb-63333432ffe4",
+      "solution_sha256": "67a947e583569c2e05eab5d9cacdd198752b5c5c70b2e284df97fc8d6ed1a30a",
+      "starter_sha256": "aa90a95702ace84387d7629d113d4ae9442386b5bd0315139bb9019f3c86ec0d"
+    },
+    {
+      "task_id": "ClassEval_33",
+      "repeat": 3,
+      "side": "harbor",
+      "trial_id": "445e298d-07ea-47ee-9ff4-d1f3589837a7",
+      "solution_sha256": "7acab7c9807330cd6520e2b89124a7508f5c98be09e9bb110a4980196eedd790",
+      "starter_sha256": "eb0f073407db70b59cc01ace24c4078e189b2680c60257023c8ab6163d412645"
+    },
+    {
+      "task_id": "ClassEval_33",
+      "repeat": 3,
+      "side": "original",
+      "trial_id": "bf5491bf-8496-4ce5-b5da-5ba163407725",
+      "solution_sha256": "a6acea9a9cbdc96321fb278fafc9aa6b18a6d35b99803207917aa41504797127",
+      "starter_sha256": "eb0f073407db70b59cc01ace24c4078e189b2680c60257023c8ab6163d412645"
+    },
+    {
+      "task_id": "ClassEval_16",
+      "repeat": 3,
+      "side": "harbor",
+      "trial_id": "82cdb891-f2cc-4bb0-9dd1-aed2f1a71fa9",
+      "solution_sha256": "f0cfa909ed3b0bbc8123871e4899bbcff0846f2c9d60427108cc57348c889c06",
+      "starter_sha256": "9173210c9dc2618b189f9e6a3950b55478653e5106acc8ead9c843ac97f8a647"
+    },
+    {
+      "task_id": "ClassEval_16",
+      "repeat": 3,
+      "side": "original",
+      "trial_id": "e3646751-d524-4905-aad6-0c6d82de71cc",
+      "solution_sha256": "9173210c9dc2618b189f9e6a3950b55478653e5106acc8ead9c843ac97f8a647",
+      "starter_sha256": "9173210c9dc2618b189f9e6a3950b55478653e5106acc8ead9c843ac97f8a647"
+    },
+    {
+      "task_id": "ClassEval_86",
+      "repeat": 3,
+      "side": "original",
+      "trial_id": "bc7237ce-7b7e-4ffa-8c47-fd395be22745",
+      "solution_sha256": "54307b1b5e87c7e1aea7490637ca501e3d60aeb23554aa58a962c06d01460d2b",
+      "starter_sha256": "de3f8acb0fd618608ff0069db5f72f331fbe9b50dd841c04897e2a364f857dec"
+    },
+    {
+      "task_id": "ClassEval_86",
+      "repeat": 3,
+      "side": "harbor",
+      "trial_id": "0c2d8f5e-85e9-4521-997f-f137ca41cf57",
+      "solution_sha256": "8b0cbd90483dfc1d7ff8872ffafa1e68361e50cca23f87f885da6e91aa4d8493",
+      "starter_sha256": "de3f8acb0fd618608ff0069db5f72f331fbe9b50dd841c04897e2a364f857dec"
+    },
+    {
+      "task_id": "ClassEval_74",
+      "repeat": 3,
+      "side": "original",
+      "trial_id": "dff17908-73b5-449c-b595-3d49303a676b",
+      "solution_sha256": "f3a14f3f8576f73b64d09b1cd0855a669521312a983de89c0e6de790ada0159f",
+      "starter_sha256": "36ce8aae4e4c281c7db487c5249028ad126179210b326a52b065c93faa156135"
+    },
+    {
+      "task_id": "ClassEval_74",
+      "repeat": 3,
+      "side": "harbor",
+      "trial_id": "d04191e1-9865-4f74-afaf-503dc6dfc30c",
+      "solution_sha256": "854bf13c81322b3b1c03b0584317eb3e884bf64fa3e8a4b1fc1bcc1aa49d3aea",
+      "starter_sha256": "36ce8aae4e4c281c7db487c5249028ad126179210b326a52b065c93faa156135"
+    },
+    {
+      "task_id": "ClassEval_49",
+      "repeat": 3,
+      "side": "harbor",
+      "trial_id": "ce911428-a76f-47e1-86a8-907f7217b0e9",
+      "solution_sha256": "c10aefaf326d1f5a5a1e06e6577572d98cf8aa64b8be2726ed696a56aa64e175",
+      "starter_sha256": "94611d32881187c2f2a65481bb77f3786c97e839acc1425863d5b63ae321e445"
+    },
+    {
+      "task_id": "ClassEval_49",
+      "repeat": 3,
+      "side": "original",
+      "trial_id": "06718ddf-f70f-477e-9fcb-195e31783e96",
+      "solution_sha256": "b64d7790c16873605bb488772e4e4fe6a1df6ae2388fce33b6b09d972689d365",
+      "starter_sha256": "94611d32881187c2f2a65481bb77f3786c97e839acc1425863d5b63ae321e445"
+    },
+    {
+      "task_id": "ClassEval_3",
+      "repeat": 3,
+      "side": "harbor",
+      "trial_id": "ab7e897e-ab1b-4e23-8116-cc74f0dc1623",
+      "solution_sha256": "739f1dc8ce8fc383eba2e5fd71f5ab4a8c6f81e27ed861e8697338c02e918db1",
+      "starter_sha256": "ba94cb7d9daed10394e90bc5c2482f9c02e1549037755250964d729b675d99af"
+    },
+    {
+      "task_id": "ClassEval_3",
+      "repeat": 3,
+      "side": "original",
+      "trial_id": "b6e92930-594f-4c43-b5f8-a649e061e34f",
+      "solution_sha256": "c1ce6638279b1dbd197802e5b3ce43ef09b5ac7325fefef4978b25cd65412407",
+      "starter_sha256": "ba94cb7d9daed10394e90bc5c2482f9c02e1549037755250964d729b675d99af"
+    },
+    {
+      "task_id": "ClassEval_91",
+      "repeat": 3,
+      "side": "original",
+      "trial_id": "a8132e4d-c173-4350-bd80-d772124a83d8",
+      "solution_sha256": "3099ea8f383869e20e35b97fd8fa93bbfcda8abafae0e5a9a447ba1d0cb473a2",
+      "starter_sha256": "2efd36bdfd86e1236a5fd1cfe7711ae1f2b1ad6aa1edc584eefde92fd67e424d"
+    },
+    {
+      "task_id": "ClassEval_91",
+      "repeat": 3,
+      "side": "harbor",
+      "trial_id": "26a802c6-e9a1-413a-bf31-9c52e2eb6b0d",
+      "solution_sha256": "d55d4c31f25d3bc80374e1cfc85a5b9f629495c853b553633d51af540f1070b2",
+      "starter_sha256": "2efd36bdfd86e1236a5fd1cfe7711ae1f2b1ad6aa1edc584eefde92fd67e424d"
+    },
+    {
+      "task_id": "ClassEval_12",
+      "repeat": 3,
+      "side": "harbor",
+      "trial_id": "5b0e3bd2-a3b0-4297-9db2-a8cb64e9f21f",
+      "solution_sha256": "29df84eac78e0be4f0242c9b274e46ce63c3b3d593b8853dcba5bcd9e310a07e",
+      "starter_sha256": "d97b0f081ae3f32758319642f7476e483bab21079d9f6d0f4ddc99a703f5b454"
+    },
+    {
+      "task_id": "ClassEval_12",
+      "repeat": 3,
+      "side": "original",
+      "trial_id": "66a593dd-15fa-4abd-9d54-cc25cf9c81d7",
+      "solution_sha256": "26aaeacb54ca7b5bf807ffcfd671dc39f6b93cafdc683c23f5c8545e845d0952",
+      "starter_sha256": "d97b0f081ae3f32758319642f7476e483bab21079d9f6d0f4ddc99a703f5b454"
+    },
+    {
+      "task_id": "ClassEval_44",
+      "repeat": 3,
+      "side": "original",
+      "trial_id": "dd8adf81-1b1c-46aa-ac14-7ce330d06379",
+      "solution_sha256": "27f59b7e205cb4dea85f679fe26762316f707d8f2c0440ed8df6eca46572939a",
+      "starter_sha256": "c0128fda32486bbb9be3cff4cb7a7e1ac645483982f3d6da0f9eb5a2c52abfb6"
+    },
+    {
+      "task_id": "ClassEval_44",
+      "repeat": 3,
+      "side": "harbor",
+      "trial_id": "70570f50-0956-40ab-808c-d47ab7019ed7",
+      "solution_sha256": "efdd64b6c5a38f8faf8faa2187129a8497370ac3e15bdbd03fa8869ed973f967",
+      "starter_sha256": "c0128fda32486bbb9be3cff4cb7a7e1ac645483982f3d6da0f9eb5a2c52abfb6"
+    },
+    {
+      "task_id": "ClassEval_18",
+      "repeat": 3,
+      "side": "original",
+      "trial_id": "318aa214-dbcb-4d44-a0ba-6e0946c71be1",
+      "solution_sha256": "a940c194c1147675ffc3cd952bb9e3fb38381cdddd85e3271eeec33de56cfdad",
+      "starter_sha256": "b67032e6b348b9633efc792f140336aad64d3bbfd7bc201d07ff93835d2a460b"
+    },
+    {
+      "task_id": "ClassEval_18",
+      "repeat": 3,
+      "side": "harbor",
+      "trial_id": "c24ac880-3212-4c06-961b-4333c6155188",
+      "solution_sha256": "4c209bf813636d863cf0e0588540cb4d47d5568ab59600ba8920e1cf1320c0e1",
+      "starter_sha256": "b67032e6b348b9633efc792f140336aad64d3bbfd7bc201d07ff93835d2a460b"
+    },
+    {
+      "task_id": "ClassEval_39",
+      "repeat": 3,
+      "side": "harbor",
+      "trial_id": "3dcfbf89-5966-45ed-9273-11abe6eea916",
+      "solution_sha256": "10e95c2fc458e2e0eaeee5b26dd82e7dccd69944808ff5ffc8d70b0bfd46a10e",
+      "starter_sha256": "aa210978787718e64522af669bcc6dd0ac50e67a691708aa66c52275a496cacd"
+    },
+    {
+      "task_id": "ClassEval_39",
+      "repeat": 3,
+      "side": "original",
+      "trial_id": "f0cb9988-73a4-4bd3-823e-5d22bb662211",
+      "solution_sha256": "06c0524acd8767287b1f17dbdc21cbf847d1965f9ef7c22a77cc7f84d1c3b1c4",
+      "starter_sha256": "aa210978787718e64522af669bcc6dd0ac50e67a691708aa66c52275a496cacd"
+    },
+    {
+      "task_id": "ClassEval_64",
+      "repeat": 3,
+      "side": "harbor",
+      "trial_id": "02358f03-1e03-44f2-bf61-25d40f32d75c",
+      "solution_sha256": "9be9fab21b7e217bc6409cf0f1d3f24d42c4ee63fd2d7f4cd0a367abc8aa85b3",
+      "starter_sha256": "cf7b23a674a018e847f6e7c3dce354481cdda364d896b1a590226b4e44011307"
+    },
+    {
+      "task_id": "ClassEval_64",
+      "repeat": 3,
+      "side": "original",
+      "trial_id": "706cead9-d760-4943-b477-fbe8ecff6135",
+      "solution_sha256": "16b45ab7b4246e1d0ee4f70da17cd97e172c54411617b740f25dff7a917032da",
+      "starter_sha256": "cf7b23a674a018e847f6e7c3dce354481cdda364d896b1a590226b4e44011307"
+    },
+    {
+      "task_id": "ClassEval_82",
+      "repeat": 3,
+      "side": "harbor",
+      "trial_id": "5799dc40-40a4-45dc-9d9a-47e29a7e4171",
+      "solution_sha256": "7bb4fed46261265c196227c7e8b740549cd5a69c9d2df271808e663d51921eea",
+      "starter_sha256": "a2884a8ee1f1744dd8fca5e407927e99066e5fe3d5fc4ae53b6e2c5566a72b3e"
+    },
+    {
+      "task_id": "ClassEval_82",
+      "repeat": 3,
+      "side": "original",
+      "trial_id": "22050dcd-4a64-4890-b318-5b31d79d646b",
+      "solution_sha256": "c5f7b06abe5a7e77131e15d16ba1ee497c8a1ce2cdd7062ce130e845cd25a6a4",
+      "starter_sha256": "a2884a8ee1f1744dd8fca5e407927e99066e5fe3d5fc4ae53b6e2c5566a72b3e"
+    },
+    {
+      "task_id": "ClassEval_29",
+      "repeat": 3,
+      "side": "original",
+      "trial_id": "768e543a-626e-4e9e-86eb-d07a1206ee65",
+      "solution_sha256": "81730ca35204dd1b0f9d965066e4fceb19718518e3f83b0b12a196fb7baf5b6c",
+      "starter_sha256": "335e380d45b59505aa2fabf607f0e6ee02e20cda22901f5ecc4dd7f62684a1ff"
+    },
+    {
+      "task_id": "ClassEval_29",
+      "repeat": 3,
+      "side": "harbor",
+      "trial_id": "582d7faa-2906-4681-ad14-82e8ed42245a",
+      "solution_sha256": "8b124d3e921f45747a639f49f1e88d19f6f4ca2742b5d7dda7219a190cdf1989",
+      "starter_sha256": "335e380d45b59505aa2fabf607f0e6ee02e20cda22901f5ecc4dd7f62684a1ff"
+    },
+    {
+      "task_id": "ClassEval_70",
+      "repeat": 3,
+      "side": "original",
+      "trial_id": "45e38026-f98d-42cd-b271-48df29509a4f",
+      "solution_sha256": "c998f6caa0b9525c4fdb8d028dff4504b3635ea65fcbd8db4bf80b87e8f5dd9f",
+      "starter_sha256": "802c792138118762c37f9326aead26e45886ee5ca5f3df4eb200678d0f0c36c9"
+    },
+    {
+      "task_id": "ClassEval_70",
+      "repeat": 3,
+      "side": "harbor",
+      "trial_id": "b5053898-36ea-4988-a629-717af079e08e",
+      "solution_sha256": "c998f6caa0b9525c4fdb8d028dff4504b3635ea65fcbd8db4bf80b87e8f5dd9f",
+      "starter_sha256": "802c792138118762c37f9326aead26e45886ee5ca5f3df4eb200678d0f0c36c9"
+    },
+    {
+      "task_id": "ClassEval_72",
+      "repeat": 3,
+      "side": "original",
+      "trial_id": "b3623a6a-a4b7-4660-b8bc-e1be859b94fc",
+      "solution_sha256": "ac55cde6fc889e649f977f128772107992de42a6d46105c08320456c2b05dcc7",
+      "starter_sha256": "b49d511fbb1304b82a5e3f519acf38e27fc4bcae5af80bd414a09dc0ee6de1a0"
+    },
+    {
+      "task_id": "ClassEval_72",
+      "repeat": 3,
+      "side": "harbor",
+      "trial_id": "ff849627-2c53-4df2-908b-9e47675d6009",
+      "solution_sha256": "e520ab32cb845ab3f7ea30d3850c89b4bdd64e5efa882d68cca330e5453b45e6",
+      "starter_sha256": "b49d511fbb1304b82a5e3f519acf38e27fc4bcae5af80bd414a09dc0ee6de1a0"
+    },
+    {
+      "task_id": "ClassEval_36",
+      "repeat": 3,
+      "side": "original",
+      "trial_id": "09b95e4a-221f-415d-9475-376ca0677702",
+      "solution_sha256": "3c92e2853f6257b138d49404fb86fddca3d6174336483af3ba4264460cfc2ed1",
+      "starter_sha256": "062f583e653aea33e720d54540ba2c567a5e3b1d8e6841e54f762c895d7de167"
+    },
+    {
+      "task_id": "ClassEval_36",
+      "repeat": 3,
+      "side": "harbor",
+      "trial_id": "a00e17ef-099f-4ac2-9f1a-7459a382b665",
+      "solution_sha256": "f655ef2881b843f62b337005a3b75c4bfadd86a29a0ebe7abc839bdb412c31ae",
+      "starter_sha256": "062f583e653aea33e720d54540ba2c567a5e3b1d8e6841e54f762c895d7de167"
+    },
+    {
+      "task_id": "ClassEval_61",
+      "repeat": 3,
+      "side": "original",
+      "trial_id": "2f94dbd5-b579-457e-80b9-80c9d6ee5a0f",
+      "solution_sha256": "189435452f1836984785ed405ffa02d088781bdc70972994620797dfa48fe865",
+      "starter_sha256": "141ee1076ec0a9fe0148dbb673aa4227f7512b303ba35f52e6fa9b70083a0e8e"
+    },
+    {
+      "task_id": "ClassEval_61",
+      "repeat": 3,
+      "side": "harbor",
+      "trial_id": "5b42d647-fab8-4544-be33-e7672cf12ff9",
+      "solution_sha256": "7a0200d9a3739f38566f407b6f350a63dd5492d3271ee8eec7678d5c54e83661",
+      "starter_sha256": "141ee1076ec0a9fe0148dbb673aa4227f7512b303ba35f52e6fa9b70083a0e8e"
+    },
+    {
+      "task_id": "ClassEval_21",
+      "repeat": 3,
+      "side": "harbor",
+      "trial_id": "6c96c761-4fa8-4537-90da-a35fc26ea6ec",
+      "solution_sha256": "872e0fea93c5ceade1211ed6cb7916a53a9323126b8403d8ca9f944ef4d99473",
+      "starter_sha256": "ab23af344758b19851fdcef1484770a9a24c1df8766fb1c7f6799a92fbbfad9f"
+    },
+    {
+      "task_id": "ClassEval_21",
+      "repeat": 3,
+      "side": "original",
+      "trial_id": "66ba9668-3952-44df-a153-38ab470319aa",
+      "solution_sha256": "3905dda89a13986d15b52bfc524967f5d1b7f2696443a3eb0c8d9a1b24fff66c",
+      "starter_sha256": "ab23af344758b19851fdcef1484770a9a24c1df8766fb1c7f6799a92fbbfad9f"
+    },
+    {
+      "task_id": "ClassEval_34",
+      "repeat": 3,
+      "side": "harbor",
+      "trial_id": "077c8a5e-8d92-4378-9214-06dc7fb7f615",
+      "solution_sha256": "4b1b4f7d38cbe0cbdc10d5c9c5de210ef3a6070d5d3d6fff3cd797d076cd2e2d",
+      "starter_sha256": "13694a9832e00d835a023e19b95933fefd39bd5d83b5c6bbc07c977f73a60e20"
+    },
+    {
+      "task_id": "ClassEval_34",
+      "repeat": 3,
+      "side": "original",
+      "trial_id": "feafab93-a046-423e-a26d-8b1c29fed7ac",
+      "solution_sha256": "c35e0ecd1d957807f327bda6c3f8c985b156e53efa16903ad69bcfba752fcd73",
+      "starter_sha256": "13694a9832e00d835a023e19b95933fefd39bd5d83b5c6bbc07c977f73a60e20"
+    },
+    {
+      "task_id": "ClassEval_76",
+      "repeat": 3,
+      "side": "harbor",
+      "trial_id": "dbadc4c2-172a-4936-81cf-0af6399dbc54",
+      "solution_sha256": "3f13b8b7066b59bcf2ac8cf94f8914634ac5ac401de078841648d4e370a96502",
+      "starter_sha256": "b5f1d73121a7534a165754e87b9e0f5ab81d078ae76e048ecdc56d54cf3e2bc1"
+    },
+    {
+      "task_id": "ClassEval_76",
+      "repeat": 3,
+      "side": "original",
+      "trial_id": "8eb1ff4b-db14-4d07-ae69-110b390a6d2c",
+      "solution_sha256": "5b1b8800ba811d811e89a84b1e02a57472f84b206550f26133d9bdfa3167df50",
+      "starter_sha256": "b5f1d73121a7534a165754e87b9e0f5ab81d078ae76e048ecdc56d54cf3e2bc1"
+    },
+    {
+      "task_id": "ClassEval_31",
+      "repeat": 3,
+      "side": "harbor",
+      "trial_id": "d7afc201-335e-47f3-81ca-63709039cc1f",
+      "solution_sha256": "0c592401aa7965631471e6ef5f12db517ed01edb6d6ccaba38d9a577ff903602",
+      "starter_sha256": "cfd24b7fac036b04761662e6c328528acedfbea70e89fef3376369ff70741877"
+    },
+    {
+      "task_id": "ClassEval_31",
+      "repeat": 3,
+      "side": "original",
+      "trial_id": "e42af063-1525-4650-9541-7ba79881da56",
+      "solution_sha256": "76bbec3687a59e3dcd5daf775d85662f19e5d587768fe488f8f375a637e9764f",
+      "starter_sha256": "cfd24b7fac036b04761662e6c328528acedfbea70e89fef3376369ff70741877"
+    },
+    {
+      "task_id": "ClassEval_9",
+      "repeat": 3,
+      "side": "harbor",
+      "trial_id": "a8010f19-2ce1-40e2-94ab-fbf502773ead",
+      "solution_sha256": "eb56a3efdf8f0e0282ad308f3f1fd5f4e185625f3ea288c90d1f7037084075e4",
+      "starter_sha256": "50e41f78375593fae01c9ed8fb26ba367e66e764d8f312979e32d177374eaaa6"
+    },
+    {
+      "task_id": "ClassEval_9",
+      "repeat": 3,
+      "side": "original",
+      "trial_id": "eff68b55-39a2-431b-ad48-e9f0bdd42bd7",
+      "solution_sha256": "5171cbb0bfb80c7edd6b38d41e3e3b724162f511ba191adfdcd6855c4b5575ca",
+      "starter_sha256": "50e41f78375593fae01c9ed8fb26ba367e66e764d8f312979e32d177374eaaa6"
+    },
+    {
+      "task_id": "ClassEval_68",
+      "repeat": 3,
+      "side": "harbor",
+      "trial_id": "85a3a0b2-6fac-4184-897f-b3fd29c315b3",
+      "solution_sha256": "311bc4c299bc609e205f3f756a3d5262e7db84102d8ed1c93242a874ab46151e",
+      "starter_sha256": "987b83791bc65980f392adb22951d5dffc3048b895f212f33cf32590953c3b7a"
+    },
+    {
+      "task_id": "ClassEval_68",
+      "repeat": 3,
+      "side": "original",
+      "trial_id": "8efc50ed-af86-4245-92a7-2cfa70828b79",
+      "solution_sha256": "9f935a540eae235362d78fbe0174dfdf313e3f2df0bc1bc5b08aab34f038ad17",
+      "starter_sha256": "987b83791bc65980f392adb22951d5dffc3048b895f212f33cf32590953c3b7a"
+    },
+    {
+      "task_id": "ClassEval_20",
+      "repeat": 3,
+      "side": "original",
+      "trial_id": "2626fd52-5009-42b2-85f1-80866a0dc0e0",
+      "solution_sha256": "9dffe848ecc3192c8a07a66228e42a60bcbc36e7ec9308908b7a2f6ce14ef66a",
+      "starter_sha256": "438ea7c3f868cc6f519d4a611aa6ba802564243e392177e7976ea98b6a813645"
+    },
+    {
+      "task_id": "ClassEval_20",
+      "repeat": 3,
+      "side": "harbor",
+      "trial_id": "342fcb7a-d827-4978-aeaa-8d23e5940d1e",
+      "solution_sha256": "b0cd46798f6729cf3c046757c20027e6bcb5efd80650c283a30dc41bbba63108",
+      "starter_sha256": "438ea7c3f868cc6f519d4a611aa6ba802564243e392177e7976ea98b6a813645"
+    },
+    {
+      "task_id": "ClassEval_40",
+      "repeat": 3,
+      "side": "harbor",
+      "trial_id": "2abfbf29-c41c-4b12-9a1c-570728dd7932",
+      "solution_sha256": "994d2ec553c0f36f17804585abc9748f86ddf6a7ba6faee78972caeba6a236fe",
+      "starter_sha256": "e3fcc88e9c932afd5baeab8243ff122576aadeee45dca450e36d51aaf74b18a7"
+    },
+    {
+      "task_id": "ClassEval_40",
+      "repeat": 3,
+      "side": "original",
+      "trial_id": "22205a13-6b11-4dbc-b25b-a6ea28ddbae8",
+      "solution_sha256": "f7c757cb07262018e329781fb1d971a6208a26ccfb2b8afce22bdf3542424587",
+      "starter_sha256": "e3fcc88e9c932afd5baeab8243ff122576aadeee45dca450e36d51aaf74b18a7"
+    },
+    {
+      "task_id": "ClassEval_4",
+      "repeat": 3,
+      "side": "harbor",
+      "trial_id": "a60cb3c5-192a-4b02-b410-51ecb87709ad",
+      "solution_sha256": "c6c1c5ee01462a59c3fcf41673f55ed69e09adc8d91cf955206da5c3b08446d0",
+      "starter_sha256": "6ad256fef637da0a75db8d474e90c779b0294cd309c62eaa20f971d13597dad5"
+    },
+    {
+      "task_id": "ClassEval_4",
+      "repeat": 3,
+      "side": "original",
+      "trial_id": "0232ed7e-77e6-4b6f-b180-b54a6bea9fd2",
+      "solution_sha256": "3b759ac0bed0245716df321456c3a5f441913bdacd02c3ab86e145bf47441953",
+      "starter_sha256": "6ad256fef637da0a75db8d474e90c779b0294cd309c62eaa20f971d13597dad5"
+    },
+    {
+      "task_id": "ClassEval_96",
+      "repeat": 3,
+      "side": "original",
+      "trial_id": "3bd9a645-fb6a-4729-ab69-825b09712e12",
+      "solution_sha256": "c1b0949d028e3315f28e523f4efbfccabb4898dd88bab0d3b244989d0cccd760",
+      "starter_sha256": "dc5c75155949836a91e7962bb4811277f9645f21293fc836bdb21a8729a4bd4f"
+    },
+    {
+      "task_id": "ClassEval_96",
+      "repeat": 3,
+      "side": "harbor",
+      "trial_id": "90dc6378-560b-4de8-a5c6-9828a4f300ce",
+      "solution_sha256": "0aece5194d7dd6c570d38665e3f1a1dddd03121f851a65d85b42132c4a1e4d1e",
+      "starter_sha256": "dc5c75155949836a91e7962bb4811277f9645f21293fc836bdb21a8729a4bd4f"
+    },
+    {
+      "task_id": "ClassEval_77",
+      "repeat": 3,
+      "side": "harbor",
+      "trial_id": "62c1f688-2e0b-4b3e-b570-6c421e1be15b",
+      "solution_sha256": "253342136e2854097ab3520ca8010f9cde425ffa3687f54944f35a65f6ce53f8",
+      "starter_sha256": "79940996a02143cd477dee91e8b7f1fc73446159007e78cc15aab0fbfc89d46a"
+    },
+    {
+      "task_id": "ClassEval_77",
+      "repeat": 3,
+      "side": "original",
+      "trial_id": "3e147071-0ac2-432b-aa15-1a03ad0bbf0d",
+      "solution_sha256": "4f6f2b10e5dcf55d20c720f807640b9e45873d72d2056ec7265b0cbe05940ffd",
+      "starter_sha256": "79940996a02143cd477dee91e8b7f1fc73446159007e78cc15aab0fbfc89d46a"
+    },
+    {
+      "task_id": "ClassEval_71",
+      "repeat": 3,
+      "side": "original",
+      "trial_id": "f066dc18-02f2-4724-bc0d-932c19403838",
+      "solution_sha256": "fe4de7ef9bdbc352726c8399618fc0776dff8f4a28c1195a94492823c319eef2",
+      "starter_sha256": "85d21f375d6cbe239f74800775746a1b5a9e744b0d9ff16daf7864446e944a62"
+    },
+    {
+      "task_id": "ClassEval_71",
+      "repeat": 3,
+      "side": "harbor",
+      "trial_id": "01c173dd-cbda-42e9-982b-2f63d1e306fc",
+      "solution_sha256": "3dc4fb19158d48aadf7405d453159f0c8489a67888ae3e040e7635ea7cedb5fe",
+      "starter_sha256": "85d21f375d6cbe239f74800775746a1b5a9e744b0d9ff16daf7864446e944a62"
+    },
+    {
+      "task_id": "ClassEval_35",
+      "repeat": 3,
+      "side": "original",
+      "trial_id": "d343ff8e-6b1e-4278-9621-4fb2284bdad6",
+      "solution_sha256": "292614e64a2c18cbb05139380848f46bbf15638d552e1050acd648fed4dae0a7",
+      "starter_sha256": "f53f37c276191eff38b73e978adbe2c5b4d9bdd9562785b15803ade9a11f1b24"
+    },
+    {
+      "task_id": "ClassEval_35",
+      "repeat": 3,
+      "side": "harbor",
+      "trial_id": "fd5a090b-556c-499e-8b87-41fcda1b8278",
+      "solution_sha256": "ac4445288775072ce9254a4160d2288a5c92331e243a0dcdea7cf3d6bead4aed",
+      "starter_sha256": "f53f37c276191eff38b73e978adbe2c5b4d9bdd9562785b15803ade9a11f1b24"
+    },
+    {
+      "task_id": "ClassEval_23",
+      "repeat": 3,
+      "side": "harbor",
+      "trial_id": "a12e81cf-e823-4e7a-bc36-8c54cc793fc4",
+      "solution_sha256": "de0be78e572b9b522bfd253ec0a7838e98db42f2928c9ac46d4ca6fb74662394",
+      "starter_sha256": "99e44f27ddb172e53c9ef1d555bd06635bcc4d4c1886d96588916630a674e564"
+    },
+    {
+      "task_id": "ClassEval_23",
+      "repeat": 3,
+      "side": "original",
+      "trial_id": "1ea861b4-37f5-49dc-8428-e6b77f073a7a",
+      "solution_sha256": "a2746778d395bbb1a2a5e0bd6008791c58063540238a131f3fa7e055b368a620",
+      "starter_sha256": "99e44f27ddb172e53c9ef1d555bd06635bcc4d4c1886d96588916630a674e564"
+    },
+    {
+      "task_id": "ClassEval_67",
+      "repeat": 3,
+      "side": "original",
+      "trial_id": "77a5d815-928c-438f-bf57-78075e507476",
+      "solution_sha256": "31c856f4d4ba026bb191e62e419b10bbadb4024f7783d88c7c54cbd096178b60",
+      "starter_sha256": "e79262b1fa40d419f08295f593e5d43c94376095adf815fc128e283c8adfd863"
+    },
+    {
+      "task_id": "ClassEval_67",
+      "repeat": 3,
+      "side": "harbor",
+      "trial_id": "7ffb452f-896f-465c-bb96-10b831ccb3f4",
+      "solution_sha256": "a85f467590ed32e5c956680080a22a6aaa5e6558fdfaed40bd6c9f30a6c6b5ef",
+      "starter_sha256": "e79262b1fa40d419f08295f593e5d43c94376095adf815fc128e283c8adfd863"
+    },
+    {
+      "task_id": "ClassEval_98",
+      "repeat": 3,
+      "side": "original",
+      "trial_id": "e3baa9fd-264c-4d6e-9f3c-c39c9be80440",
+      "solution_sha256": "1364322a7cd12cde11d2ac7d14886348b220ad1462e9f6aaba11ea8e2a52f5a9",
+      "starter_sha256": "cfe511424bef9ba45f59bcf70e4c51395a1c828cfe1829f79e0dbbdb5d3be277"
+    },
+    {
+      "task_id": "ClassEval_98",
+      "repeat": 3,
+      "side": "harbor",
+      "trial_id": "9cd49271-547c-4935-a73e-52e10f26aea7",
+      "solution_sha256": "3eef65add89ccf9c2d294f294ca0360350ff4e54145db1158ec9fedff2a6437b",
+      "starter_sha256": "cfe511424bef9ba45f59bcf70e4c51395a1c828cfe1829f79e0dbbdb5d3be277"
+    },
+    {
+      "task_id": "ClassEval_14",
+      "repeat": 3,
+      "side": "original",
+      "trial_id": "d56cbae1-bb77-4939-a7a0-a60099c13477",
+      "solution_sha256": "59345143cfb513a5b00f98b27089d63409cc5204d64d2c533645c2a9cb2fcb5e",
+      "starter_sha256": "825ac2ecc9866922aecdc9bc1822c0bee1bfd40b5b766c9645a178c52a4113c6"
+    },
+    {
+      "task_id": "ClassEval_14",
+      "repeat": 3,
+      "side": "harbor",
+      "trial_id": "36e8843a-df0f-46e8-b3d7-45bec838cc45",
+      "solution_sha256": "59345143cfb513a5b00f98b27089d63409cc5204d64d2c533645c2a9cb2fcb5e",
+      "starter_sha256": "825ac2ecc9866922aecdc9bc1822c0bee1bfd40b5b766c9645a178c52a4113c6"
+    }
+  ],
+  "invalid_replaced_attempts": [
+    {
+      "task_id": "ClassEval_53",
+      "repeat": 1,
+      "side": "harbor",
+      "attempt": 1,
+      "reason_category": "provider_http_401",
+      "accounted_http_requests": 2
+    },
+    {
+      "task_id": "ClassEval_30",
+      "repeat": 1,
+      "side": "harbor",
+      "attempt": 1,
+      "reason_category": "provider_tls_eof",
+      "accounted_http_requests": 2
+    },
+    {
+      "task_id": "ClassEval_40",
+      "repeat": 1,
+      "side": "harbor",
+      "attempt": 1,
+      "reason_category": "provider_read_timeout",
+      "accounted_http_requests": 13
+    },
+    {
+      "task_id": "ClassEval_40",
+      "repeat": 1,
+      "side": "harbor",
+      "attempt": 2,
+      "reason_category": "provider_read_timeout",
+      "accounted_http_requests": 7
+    },
+    {
+      "task_id": "ClassEval_95",
+      "repeat": 1,
+      "side": "original",
+      "attempt": 1,
+      "reason_category": "provider_tls_eof",
+      "accounted_http_requests": 3
+    },
+    {
+      "task_id": "ClassEval_90",
+      "repeat": 2,
+      "side": "original",
+      "attempt": 1,
+      "reason_category": "provider_tls_eof",
+      "accounted_http_requests": 3
+    },
+    {
+      "task_id": "ClassEval_82",
+      "repeat": 2,
+      "side": "harbor",
+      "attempt": 1,
+      "reason_category": "provider_read_timeout",
+      "accounted_http_requests": 4
+    },
+    {
+      "task_id": "ClassEval_82",
+      "repeat": 2,
+      "side": "harbor",
+      "attempt": 2,
+      "reason_category": "provider_tls_eof",
+      "accounted_http_requests": 2
+    },
+    {
+      "task_id": "ClassEval_82",
+      "repeat": 2,
+      "side": "harbor",
+      "attempt": 3,
+      "reason_category": "provider_tls_eof",
+      "accounted_http_requests": 2
+    },
+    {
+      "task_id": "ClassEval_91",
+      "repeat": 2,
+      "side": "original",
+      "attempt": 1,
+      "reason_category": "provider_http_500",
+      "accounted_http_requests": 4
+    },
+    {
+      "task_id": "ClassEval_15",
+      "repeat": 3,
+      "side": "original",
+      "attempt": 1,
+      "reason_category": "local_runtime_interruption",
+      "accounted_http_requests": 5
+    },
+    {
+      "task_id": "ClassEval_15",
+      "repeat": 3,
+      "side": "original",
+      "attempt": 2,
+      "reason_category": "provider_tls_eof",
+      "accounted_http_requests": 6
+    },
+    {
+      "task_id": "ClassEval_15",
+      "repeat": 3,
+      "side": "original",
+      "attempt": 3,
+      "reason_category": "provider_tls_eof",
+      "accounted_http_requests": 2
+    },
+    {
+      "task_id": "ClassEval_8",
+      "repeat": 3,
+      "side": "original",
+      "attempt": 1,
+      "reason_category": "provider_tls_eof",
+      "accounted_http_requests": 3
+    }
+  ],
+  "separate_scored_agent_timeouts": [
+    {
+      "task_id": "ClassEval_40",
+      "repeat": 1,
+      "side": "harbor",
+      "valid_reward": 0,
+      "exception": "AgentTimeoutError"
+    },
+    {
+      "task_id": "ClassEval_65",
+      "repeat": 2,
+      "side": "harbor",
+      "valid_reward": 0,
+      "exception": "AgentTimeoutError"
+    },
+    {
+      "task_id": "ClassEval_40",
+      "repeat": 3,
+      "side": "harbor",
+      "valid_reward": 1,
+      "exception": "AgentTimeoutError"
+    }
+  ],
+  "descriptive_caveat_stratum_rates": {
+    "documented_contradiction_or_under_specification": {
+      "tasks": 26,
+      "valid_trials": 156,
+      "passes": 11,
+      "by_side": {
+        "original": {
+          "valid_trials": 78,
+          "passes": 6
+        },
+        "harbor": {
+          "valid_trials": 78,
+          "passes": 5
+        }
+      }
+    },
+    "other_verified_tasks": {
+      "tasks": 68,
+      "valid_trials": 408,
+      "passes": 308,
+      "by_side": {
+        "original": {
+          "valid_trials": 204,
+          "passes": 154
+        },
+        "harbor": {
+          "valid_trials": 204,
+          "passes": 154
+        }
+      }
+    }
+  },
+  "notes": "UUID trial identifiers and exact solution/starter SHA-256 digests only; no source, raw logs, paths, prompts, tests or credentials. Artifact hash equality is independently checked against the frozen derived unchanged_starter flags. Invalid attempts are outside the score denominator; scored agent timeouts remain inside. Caveat-stratum rates are descriptive, not causal."
+}
