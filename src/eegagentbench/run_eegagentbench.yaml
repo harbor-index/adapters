@@ -1,0 +1,24 @@
+jobs_dir: jobs
+n_attempts: 1
+timeout_multiplier: 1.0
+
+orchestrator:
+  type: local
+  n_concurrent_trials: 4
+  quiet: false
+
+environment:
+  type: docker
+  delete: true
+
+agents:
+  - name: oracle
+  # Any agent with MCP support works, for example:
+  # - name: claude-code
+  #   model_name: anthropic/claude-sonnet-4-5
+  # - name: codex
+  #   model_name: openai/gpt-5.4
+  # The README has the command for the parity runs.
+
+datasets:
+  - path: datasets/eegagentbench
