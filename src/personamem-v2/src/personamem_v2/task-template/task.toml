@@ -1,0 +1,33 @@
+# Refer to https://harborframework.com/docs/task-format for more details.
+
+schema_version = "1.0"
+
+[task]
+name = "{task_name}"
+description = "PersonaMem-v2 (benchmark_text, {history_size} history): pick the personalized response to one user query (persona {persona_id}, query {query_index})."
+# The benchmark has 16 authors; only the first author is listed (contact address from the HF dataset card).
+authors = [
+    { name = "Bowen Jiang", email = "bwjiang@seas.upenn.edu" },
+]
+keywords = ["personamem-v2", "personalization", "implicit-preferences", "long-context", "memory", "multiple-choice"]
+
+[metadata]
+difficulty = "hard"
+category = "personalization"
+persona_id = "{persona_id}"
+query_index = {query_index}
+pref_type = {pref_type}
+topic_query = {topic_query}
+hf_revision = "{hf_revision}"
+
+[verifier]
+timeout_sec = 120.0
+
+[agent]
+timeout_sec = 1800.0
+
+[environment]
+build_timeout_sec = 600.0
+cpus = 1
+memory_mb = 2048
+storage_mb = 10240

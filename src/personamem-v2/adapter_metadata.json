@@ -1,0 +1,82 @@
+[
+  {
+    "adapter_name": "personamem-v2",
+    "adapter_builders": ["Xu Han (hanxu2017@gmail.com)"],
+    "original_benchmark": [
+      {
+        "split": "benchmark_text",
+        "size": 5000,
+        "harness": "llm",
+        "supported_agents": ["None"],
+        "adaptable": true,
+        "notes": "PersonaMem-v2 benchmark_text split: 5,000 MCQ queries over 200 personas (6-42 per persona), each persona with one 32k-token and one 128k-token chat history (HF bowen-upenn/PersonaMem-v2, revision ed956dea41521fc4499acbc63f966e0fd3c053ba). Upstream inference.py makes one LLM call per query (history as chat messages, then the query with a recall suffix, then a system message with 4 shuffled options) and scores pooled MCQ accuracy. Adapted: MCQ mode with both history sizes, as two Harbor datasets. Left out of this version: upstream's open-ended mode, which is scored by an LLM judge (gpt-5-chat) against the persona's preference."
+      },
+      {
+        "split": "benchmark_multimodal",
+        "size": 5000,
+        "harness": "llm",
+        "supported_agents": ["None"],
+        "adaptable": true,
+        "notes": "Same columns as benchmark_text: 5,000 queries over 195 personas. 4,895 (persona, query, correct answer) rows are identical to benchmark_text, and 96 queries reveal the preference only through a photo. 95 of its 195 32k histories embed 183 base64 JPEG photos; the other 100 are identical to benchmark_text's. All 11 of upstream's inference scripts evaluate this split. The photos are MS COCO train2014 images (via PhotoBook). COCO's terms say the COCO Consortium does not own their copyright and their use must follow the Flickr Terms of Use, so the dataset's CC-BY-4.0 does not cover them. Not adapted for that reason: the adapter does not redistribute the photos."
+      },
+      {
+        "split": "train_text",
+        "size": 18500,
+        "harness": "None",
+        "supported_agents": ["None"],
+        "adaptable": true,
+        "notes": "Training data (dataset card: 'our training data'), same structure as benchmark_text, with personas that don't overlap the benchmark. Used by upstream's RL fine-tuning code (verl_custom/data_preprocess_rft.py), not by its evaluation scripts. Not adapted."
+      },
+      {
+        "split": "val_text",
+        "size": 2600,
+        "harness": "None",
+        "supported_agents": ["None"],
+        "adaptable": true,
+        "notes": "Validation data for training, same structure as benchmark_text, with personas that don't overlap the benchmark. Used by upstream's RL fine-tuning code, not by its evaluation scripts. Not adapted."
+      },
+      {
+        "split": "train_multimodal",
+        "size": 19200,
+        "harness": "None",
+        "supported_agents": ["None"],
+        "adaptable": true,
+        "notes": "Training data, same structure as benchmark_multimodal (histories may embed MS COCO photos), with personas that don't overlap the benchmark. Used by upstream's RL fine-tuning code, not by its evaluation scripts. Not adapted."
+      },
+      {
+        "split": "val_multimodal",
+        "size": 2110,
+        "harness": "None",
+        "supported_agents": ["None"],
+        "adaptable": true,
+        "notes": "Validation data for training, same structure as benchmark_multimodal, with personas that don't overlap the benchmark. Used by upstream's RL fine-tuning code, not by its evaluation scripts. Not adapted."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "benchmark_text-32k",
+        "adapted_benchmark_size": 5000,
+        "parity_benchmark_size": 250,
+        "parity_sampling_rate": 0.05,
+        "registry_benchmark_size": 5000,
+        "added_agents": ["None"],
+        "parity_matching_agents": [],
+        "parity_unmatching_agents": [],
+        "parity_costs": null,
+        "notes": "One task per query, like upstream's one call per query: the persona's history as /app/chat_history.md, the query with upstream's recall suffix, and upstream's MCQ instruction verbatim; the agent writes its response to /workspace/answer.txt. The verifier re-implements upstream's extract_final_answer and check_mcq_correctness; reward is 0/1, so the mean reward equals upstream's pooled accuracy. Parity NOT run yet: the planned subset is --split parity (250 tasks, stratified by pref_type x who), and agents/model/runs await confirmation with the Harbor team, so the parity fields are placeholders."
+      },
+      {
+        "split": "benchmark_text-128k",
+        "adapted_benchmark_size": 5000,
+        "parity_benchmark_size": 0,
+        "parity_sampling_rate": 0.0,
+        "registry_benchmark_size": 5000,
+        "added_agents": ["None"],
+        "parity_matching_agents": [],
+        "parity_unmatching_agents": [],
+        "parity_costs": null,
+        "notes": "Dataset personamem-v2-128k (--size 128k): the same 5,000 tasks as benchmark_text-32k, with the same instructions, option order, oracle and ground truth, but each persona's 128k-token history (68k-128k tokens; every 32k message plus unrelated filler) in /app/chat_history.md. Proposed: no separate parity runs for this dataset, since its tasks differ from the 32k ones only in the history file; parity is run on benchmark_text-32k (pending confirmation with the Harbor team). --split parity --size 128k generates the same 250 queries with 128k histories if 128k parity runs are wanted later."
+      }
+    ]
+  }
+]
