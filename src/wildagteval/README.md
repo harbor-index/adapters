@@ -53,10 +53,9 @@ WildAGTEval comes from "Beyond Perfect APIs: A Comprehensive Evaluation of LLM A
   - no upstream files or gold data on disk;
   - no shared volumes or Docker socket;
   - the sidecar returns 404 for anything that is not one of its endpoints.
-- **Scoring.** `tests/test.sh` asks the sidecar for upstream's verdict. The sidecar ends any turn left open, writes upstream's result file and runs `unified_analyzer.py --batch --ad_hoc --config configs` exactly as `scripts/run_isolated_eval_analysis.sh` does. Reward is 1 if the file passes, otherwise 0. The verifier:
-  - finds the sidecar through Docker's embedded DNS (not `/etc/hosts`);
+- **Scoring.** After the agent's container has stopped, a `[[verifier.collect]]` hook runs `runtime/settle.py` in the sidecar. It ends any turn left open, writes upstream's result file and runs `unified_analyzer.py --batch --ad_hoc --config configs` exactly as `scripts/run_isolated_eval_analysis.sh` does. Harbor collects that verdict from the sidecar's own filesystem as an artifact. The verifier runs in a **separate, clean container** (`environment_mode = "separate"`, built from `tests/Dockerfile`) that receives only the verdict and `tests/`. Reward is 1 if the file passes, otherwise 0. The verifier:
   - accepts only a verdict about this task's target point (`tests/expected.json`);
-  - writes no reward if there is no valid verdict, which is an infrastructure error rather than a score of 0.
+  - writes no reward if there is no valid verdict (missing, malformed, or about another target point), which is an infrastructure error rather than a score of 0.
   - The full upstream result, the analyzer report and the agent's actions are saved under `/logs/verifier/`.
 - **Oracle.** `solution/oracle.py` replays the gold calls of the target turn and, when upstream runs one, of the next turn through `wildagt`.
 - **Generation.** `main.py` clones upstream at the pinned commit (or uses `--upstream-dir`), lists target points with upstream's rules, drops the excluded ones, and supports `--split parity`.
@@ -75,14 +74,16 @@ datasets/wildagteval/
 │   │   ├── wildagt               # CLI client
 │   │   └── runtime/
 │   │       ├── Dockerfile        # upstream WildAGTEval @ d5f5c156, Python 3.10
-│   │       └── server.py         # bridge between upstream's evaluator and the agent
+│   │       ├── server.py         # bridge between upstream's evaluator and the agent
+│   │       └── settle.py         # collect hook: settles upstream's verdict after the agent stops
 │   ├── solution/
 │   │   ├── solve.sh
 │   │   ├── oracle.py
 │   │   └── gold.json             # gold calls of the target turn and the next turn
-│   └── tests/
+│   └── tests/                    # the separate verifier's container (build context)
+│       ├── Dockerfile
 │       ├── test.sh
-│       ├── score.py              # fetches upstream's verdict, writes the reward
+│       ├── score.py              # checks the collected verdict; test.sh writes the reward
 │       └── expected.json         # which target point this task is (no answers)
 ```
 
@@ -183,7 +184,8 @@ Oracle: all 1,617 tasks are expected to reach reward 1.0 (full run in progress).
   - `wildagt show` prints upstream's transcript text verbatim. This includes upstream's quirk of showing the next turn's user message twice when the follow-up turn starts.
   - Each `wildagt call` or `end-turn` is one model step for upstream. An agent's own reasoning or shell commands don't use steps. A call that isn't a JSON object with `api` and `params` is rejected by `wildagt` without using a step; in upstream, an unparseable response still uses a step.
   - As in upstream, the 15-step limit is not mentioned to the agent; `wildagt` reports when a turn has ended at the limit.
-- **Agent stops early.** If the agent finishes without ending its turns, the verifier ends them before scoring, so whatever calls it made are scored.
+- **Agent stops early.** If the agent finishes without ending its turns, the runtime ends them before scoring, so whatever calls it made are scored.
+- **Upstream evaluation errors.** If upstream's evaluator raises an error for a target point, it saves an error record, and upstream's analyzer scores that record as a pass (it has no expected calls to miss). The adapter writes no reward instead, so the trial counts as invalid rather than as a pass or a fail. This never happened in the oracle run or in a do-nothing run over all 1,617 tasks. Parity reports planned, valid and errored trials for each side and leaves errored trials out of both sides' scores.
 - **Not adapted:**
   - the complexity-absent control columns of Table 3 (✕);
   - the cumulative setting (Figure 4);
@@ -209,7 +211,7 @@ Oracle: all 1,617 tasks are expected to reach reward 1.0 (full run in progress).
 
 ## Troubleshooting
 
-- **The verifier reports "no verdict" or "could not reach the wildagt runtime".** This is an infrastructure error, so no reward is written. Check the sidecar's log (`docker compose logs wildagt-runtime` in the trial's environment); upstream's evaluator prints its progress there.
+- **The verifier reports "no verdict was collected", "no verdict" or "does not match this test point".** This is an infrastructure or integrity error, so no reward is written. Check the collected verdict under the trial's `artifacts/var/lib/wildagt/verdict/` and the sidecar's log (`docker compose logs wildagt-runtime` in the trial's environment); upstream's evaluator prints its progress there.
 - **The runtime never becomes healthy.** The sidecar loads upstream's seven API environments and replays the gold prefix at start, which takes a few seconds. The compose healthcheck allows about two minutes.
 - **The image build fails while cloning or downloading from GitHub.** Retry, or pre-build the images. Both builds fetch from `github.com` / `raw.githubusercontent.com`.
 

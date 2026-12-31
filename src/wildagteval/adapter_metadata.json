@@ -68,7 +68,7 @@
         ],
         "parity_matching_agents": [],
         "parity_unmatching_agents": [],
-        "parity_costs": null,
+        "parity_costs": "$10",
         "notes": "One task per upstream target point. Upstream's own turn-level teacher-forcing evaluator runs in a wildagt-runtime sidecar with the model call replaced by the agent's wildagt actions; reward = upstream unified_analyzer.py verdict (1/0), so mean reward equals upstream's API call accuracy. 63 of the 1,680 target points are excluded because their gold calls fail in upstream itself (the gold turn needs more than upstream's 15 steps per turn); 1,617 tasks (361 / 653 / 376 / 227). Parity NOT run yet: the planned subset is --split parity (81 tasks (5%) from the paper's 50 conversations, stratified by setting); agents, model and runs await confirmation with the Harbor team, so the parity fields are placeholders."
       }
     ]
