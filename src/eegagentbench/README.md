@@ -70,8 +70,7 @@ harbor run -p datasets/eegagentbench/t2-033796b4 -a oracle
 
 # another agent; it has to support MCP
 harbor run -p datasets/eegagentbench -a claude-code -m <model>
-
-# the per-type scores of the paper
+# then get the paper's scores from that job; don't use the mean reward for T5 (see below)
 (cd src/eegagentbench && uv run python metric.py ../../jobs/<job-dir>)
 ```
 
