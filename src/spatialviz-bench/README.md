@@ -125,9 +125,11 @@ uv run --extra parity harbor run -p ../../datasets/spatialviz-bench \
 ```
 
 If a Harbor-side trial ends with a verifier timeout or another verifier infrastructure error, it would be missing
-only from the Harbor side. Such a run is rescored from the saved replies, without new model calls, with
-`uv run --extra parity harbor job regrade <job dir> -p ../../datasets/spatialviz-bench`, which runs the verifiers of
-every trial again into a new job directory; the original job and the count of regraded trials are reported.
+only from the Harbor side. Only those trials are rescored from their saved replies, without new model calls, one at a
+time with `uv run --extra parity harbor trial regrade <trial dir> -p ../../datasets/spatialviz-bench/<task-id>`;
+every other trial keeps its reward from the original job. `harbor job regrade` is not used: it fails on trials that
+have no answer file, which leaves them out of the mean instead of scoring 0 (reproduced in review on Harbor 0.32.0,
+PR #153). The regraded trials are reported with the run.
 
 ## Notes & Caveats
 
@@ -208,6 +210,11 @@ on the changed one (`evidence/logs/negative-verifier-20261224-112803.log`).
   string.
 - **Grading time limit.** The original has no limit on grading, so a reply that takes minutes to grade is still
   scored there, normally as wrong. Here it scores 0 after 30 s of CPU time (see above).
+- **Reply size limit.** A reply file over 10 MiB scores 0 without being read (status `reply_too_large`). A very
+  large file can make the grader run out of the verifier's 1 GB of memory and write no reward: in the verifier image,
+  600 MiB of 4-byte characters did this before the limit and scores 0 with it
+  (`evidence/logs/reply-size-linux-20261230-164606.log`). The original receives replies from the API and has no such
+  limit.
 - **Never-correct option (from the original data).** 373 of the 1,180 questions offer "All three other options are
   incorrect", and it is never the answer. Guessing among the other three options on those questions raises chance
   accuracy from 25% to 27.6% (`evidence/logs/never-correct-option-20261229-053056.log` from

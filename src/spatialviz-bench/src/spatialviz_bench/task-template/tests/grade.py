@@ -26,6 +26,9 @@ TAIL_FALLBACK = False
 # paused container does not turn a correct reply into a 0. The kernel enforces it on a child process, because
 # some of the regex engine's inner loops never check for Python signal handlers.
 REPLY_CPU_LIMIT_SEC = 30
+# A reply file this large is read into memory several times over and can exhaust the verifier's 1 GB, which would
+# also leave the trial out of the score. Real replies are a few kilobytes.
+REPLY_SIZE_LIMIT_BYTES = 10 * 1024 * 1024
 
 
 def result_record(question: dict, response: str) -> dict:
@@ -100,11 +103,15 @@ def main() -> None:
     question = json.loads(question_file.read_text(encoding="utf-8"))
     result = None
     answer_present = args.answer.is_file()
-    if answer_present:
+    answer_too_large = answer_present and args.answer.stat().st_size > REPLY_SIZE_LIMIT_BYTES
+    if answer_present and not answer_too_large:
         result = score_within_limit(question, args.answer.read_text(encoding="utf-8", errors="replace"))
     if not answer_present:
         reward = 0
         report = {"status": "missing_answer", "gold": question["Answer"], "reward": reward}
+    elif answer_too_large:
+        reward = 0
+        report = {"status": "reply_too_large", "gold": question["Answer"], "final_answer": None, "reward": reward}
     elif result is None:
         reward = 0
         report = {"status": "reply_too_slow", "gold": question["Answer"], "final_answer": None, "reward": reward}

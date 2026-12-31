@@ -132,6 +132,17 @@ def test_the_original_failed_call_marker_scores_0(questions, tmp_path, grade):
     assert run_grade(tmp_path, record, marker) == ("0\n", "failed_call_marker")
 
 
+def test_a_reply_file_over_10_mb_scores_0(questions, tmp_path, grade):
+    record = questions[0].record
+    reply = oracle_reply(record["Answer"])
+    at_limit = tmp_path / "at_limit.txt"
+    at_limit.write_text(reply + " " * (grade.REPLY_SIZE_LIMIT_BYTES - len(reply)), encoding="utf-8")
+    assert run_grade(tmp_path, record, at_limit) == ("1\n", "scored")
+    over_limit = tmp_path / "over_limit.txt"
+    over_limit.write_text(reply + " " * (grade.REPLY_SIZE_LIMIT_BYTES + 1 - len(reply)), encoding="utf-8")
+    assert run_grade(tmp_path, record, over_limit) == ("0\n", "reply_too_large")
+
+
 def score_with_one_second_limit(record, reply):
     # A fresh single-threaded interpreter, since grade.py forks; the subprocess timeout catches a hang.
     script = (

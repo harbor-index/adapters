@@ -1,0 +1,10 @@
+verifier image from task-template/tests/Dockerfile (FROM python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76); docker 29.8.0 aarch64; --network none --cpus 1 --memory 1024m
+grade_old.py = grade.py at 212aec1 sha256 5e51e6f196a063d6d719c92c2504f4371e0dabce7ac55cc1e1665d1700b9e00d; grade.py = working tree sha256 3e3b1850236794e9ec4173178f1824ec863918a884cb8420d1b81c1af276cb9b
+big = 1200 MiB file of NUL bytes; right = <answer>{gold}</answer>
+grade_old.py big exit=0 reward=0 status=reply_too_slow wall=39s last_error=
+grade_old.py right exit=0 reward=1 status=scored wall=1s last_error=
+grade.py big exit=0 reward=0 status=reply_too_large wall=0s last_error=
+grade.py right exit=0 reward=1 status=scored wall=1s last_error=
+--- appended 2026-12-30T16:48:02Z: big_emoji = 600 MiB of U+1F600 (4 bytes each in UTF-8, 4 bytes each in a Python str)
+grade_old.py big_emoji exit=1 reward=none status=none wall=27s last_error=RuntimeError: Grading process exited with -9
+grade.py big_emoji exit=0 reward=0 status=reply_too_large wall=0s last_error=
