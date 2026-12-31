@@ -10,19 +10,29 @@
 
 import json
 import os
+import socket
 import sys
 import time
 import urllib.error
 import urllib.request
 
 URL = os.environ.get("WILDAGT_URL", "http://wildagt-runtime:8000").rstrip("/")
+# When every service shares one network namespace (Harbor's restricted-network
+# mode), the runtime's service name does not resolve but it listens on localhost.
+LOCAL_URL = "http://127.0.0.1:8000"
+
+
+def not_sent(e):
+    """True if the request certainly never reached the runtime."""
+    reason = getattr(e, "reason", None)
+    return isinstance(e, urllib.error.URLError) and isinstance(reason, (ConnectionRefusedError, socket.gaierror))
 
 
 def request(method, path, payload=None, timeout=600):
     data = None if payload is None else json.dumps(payload).encode()
-    req = urllib.request.Request(URL + path, data=data, method=method, headers={"Content-Type": "application/json"})
-    last = None
+    base, last = URL, None
     for _ in range(60):  # the runtime may still be starting
+        req = urllib.request.Request(base + path, data=data, method=method, headers={"Content-Type": "application/json"})
         try:
             with urllib.request.urlopen(req, timeout=timeout) as r:
                 return json.loads(r.read())
@@ -32,9 +42,17 @@ def request(method, path, payload=None, timeout=600):
             except Exception:
                 raise SystemExit("wildagt: runtime error (HTTP %d)" % e.code)
         except (urllib.error.URLError, ConnectionError, TimeoutError) as e:
+            # A call or end-turn whose request may have arrived is never resent:
+            # the runtime would count it as a second action.
+            if method != "GET" and not not_sent(e):
+                raise SystemExit("wildagt: lost the runtime's answer (%s); run `wildagt show` to see the conversation" % e)
             last = e
+            if isinstance(getattr(e, "reason", None), socket.gaierror) and base == URL:
+                base = LOCAL_URL  # try localhost right away
+                continue
+            base = URL
             time.sleep(2)
-    raise SystemExit("wildagt: cannot reach the API runtime at %s (%s)" % (URL, last))
+    raise SystemExit("wildagt: cannot reach the API runtime at %s (%s)" % (base, last))
 
 
 def main(argv):

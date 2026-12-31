@@ -14,8 +14,6 @@ services:
       - WILDAGT_SETTING={setting}
       - WILDAGT_CONVERSATION={conversation}
       - WILDAGT_TARGET={target}
-    expose:
-      - "8000"
     healthcheck:
       test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=2)"]
       interval: 2s
