@@ -32,7 +32,7 @@ PersonaMem-v2 (Jiang et al., 2025) is a benchmark for LLM personalization. Its 1
 - **No answer leakage.** The environment image contains only `/app/chat_history.md`. The ground truth and the oracle live in `tests/` and `solution/`, which Harbor provides only at verification time and to the oracle agent.
 - **History size.** `--size 32k` (default) or `--size 128k` picks upstream's 32k or 128k history for every task.
 - **Parity subset.** `--split parity` generates a fixed 250-task subset, stratified by preference type and by whose preference it is, with the same 250 queries at both sizes (see [Parity](#comparison-with-original-benchmark-parity)).
-- **Tests.** `tests/` has 62 offline pytest tests covering generation (both sizes, option seeds) and the verifier.
+- **Tests.** `tests/` has 65 offline pytest tests covering generation (both sizes, option seeds) and the verifier.
 
 ## Generated Task Structure
 
@@ -151,7 +151,7 @@ uv run personamem-v2 --limit 5 --output-dir /tmp/personamem-v2
 Available flags:
 - `--output-dir`: where to write tasks (default `datasets/personamem-v2`, or `datasets/personamem-v2-128k` with `--size 128k`, at the repository root).
 - `--limit`: generate only the first N tasks (sorted by persona id, then query position) after filtering.
-- `--overwrite`: replace existing task directories (otherwise existing ones are skipped).
+- `--overwrite`: replace existing task directories. Without it, an existing task is skipped if it is identical to the one this run would write; if any differs (for example, generated with another `--option-seed`), generation stops with an error before writing anything.
 - `--task-ids`: only these tasks. `persona-10-q0`, `10-q0` or `personamem-v2__persona-10-q0` select one query; `persona-10` or `10` selects all of a persona's queries.
 - `--split`: `full` (default, 5,000 tasks) or `parity` (the fixed 250-task subset; pass its own `--output-dir`).
 - `--size`: `32k` (default) or `128k`, the chat history each task gets.
@@ -180,9 +180,10 @@ The oracle and the verifier take about 4 s per trial; most of the runtime is Doc
 - **128k:** parity runs on the 32k dataset only (proposed). The 128k tasks are the same 5,000 queries with the same instruction, option order, verifier and oracle; only `/app/chat_history.md` differs, and every 128k history contains its 32k history verbatim (see [Notes & Caveats](#notes--caveats)). The oracle passes on all 5,000 128k tasks. `--split parity --size 128k` generates the same 250 queries with 128k histories, if 128k parity runs are wanted later.
 - **Agent and model (proposed):** `terminus-2@2.0.0` (bundled with `harbor==0.27.0`) with DeepSeek 4.1 Flash, the model the Harbor team asked for, with default settings, identical on both sides. Harbor's `codex` agent only uses OpenAI's Responses API, and it is not known whether the parity API serves DeepSeek models in that format; `terminus-2` also uses Chat Completions.
 - **Original side:** upstream's own code at commit `d29d91d`, with the LLM call replaced by a run of the same agent in the same task image, given the same instruction. The agent's `/workspace/answer.txt` becomes the response that upstream's own `extract_final_answer` and `check_mcq_correctness` score. This code lives in a separate parity repo, linked from `parity_experiment.json` as `original_parity_repo`, which uses an unmodified checkout of upstream pinned at `d29d91d`; none of it is part of this adapter.
-- **Runs:** 3 full runs per side, all on the same 250 tasks. Order: a 10-task sanity check on both sides, then run 1 on both sides, then runs 2 and 3 on both sides. Run k uses `--option-seed k` on both sides, so each run has its own reproducible option order, like upstream's one random order per run.
-- **Metric:** MCQ accuracy per run, reported as mean ± sample SEM. A match means the two sides' run ranges overlap. The MSE between paired runs, mean over k of (original_k − harbor_k)², is reported too.
-- **Environment (proposed):** Daytona on both sides, with the same task image and concurrency.
+- **Runs:** 3 full runs per side, all on the same 250 tasks. Order: a 10-task sanity check on both sides, then run 1 on both sides, then runs 2 and 3 on both sides. After the sanity check we report the measured cost and how much of `/app/chat_history.md` the agent reads, from its trajectories. Run k uses `--option-seed k` on both sides, so each run has its own reproducible option order, like upstream's one random order per run.
+- **Metric:** MCQ accuracy per run, reported as mean ± sample SEM. A match means the two sides' run ranges overlap. The MSE between paired runs, mean over k of (original_k − harbor_k)², is reported too, as are accuracy per `pref_type` (26–52 tasks each in the subset, so those numbers are noisy) and, for each side, the number of trials with no extractable answer (an empty `extracted_letter`: for example `Final Answer: [B]` or `**Final Answer:** B` matches none of upstream's answer patterns and scores 0 on both sides).
+- **Longest-option baseline:** always picking the longest option (by characters, ties split evenly), without reading the history, scores 45.6% on all 5,000 tasks and 48.0% on the parity subset, within the 37–48% the paper reports for frontier models. By preference type (full split) it is 58–62% for five of the seven types, 34% for `therapy_background` and 6% for `ask_to_forget`. The parity report gives this baseline next to both sides' scores.
+- **Environment (proposed):** Daytona on both sides, with the same task image and concurrency. Network access stays at Harbor's default on both sides, and the agent's commands are checked for web lookups (see [Notes & Caveats](#notes--caveats)).
 
 Harbor side, from the repository root (agent, version and model to be filled in once agreed):
 
@@ -196,7 +197,7 @@ Original-benchmark side: the runner and its commands will be added here once the
 
 ## Notes & Caveats
 
-- **History as a file (main adaptation).** Upstream sends the history as API chat messages, then the query as a user message, then the MCQ instruction as a system message. An agent cannot take chat messages, and the history (about 175 KB at 32k, up to 545 KB at 128k) is too long for the instruction itself, which agents receive as a single command-line argument (128 KiB limit on Linux). So the history is rendered as markdown at `/app/chat_history.md` (`### Message <n> (<role>)` headers, content unchanged apart from trimmed outer whitespace), and the instruction points to it. The persona system message upstream includes is kept as Message 1. Generation fails if any message contains a line that looks like a header, so the rendering stays unambiguous (none of the 200 histories at either size do).
+- **History as a file (main adaptation).** Upstream sends the history as API chat messages, then the query as a user message, then the MCQ instruction as a system message. An agent cannot take chat messages, and the history (about 175 KB at 32k, up to 545 KB at 128k) is too long for the instruction itself, which agents receive as a single command-line argument (128 KiB limit on Linux). So the history is rendered as markdown at `/app/chat_history.md` (`### Message <n> (<role>)` headers, content unchanged apart from trimmed outer whitespace), and the instruction points to it. The persona system message upstream includes is kept as Message 1. Generation fails if any message contains a line that looks like a header, so the rendering stays unambiguous (none of the 200 histories at either size do). An agent therefore reads the file through its tools rather than seeing it all at once; `terminus-2`, for example, sees at most 10 KB of command output per step (`harbor==0.27.0`). Parity cannot measure this difference, since both sides run the same agent.
 - **Instruction text: upstream vs adapter-added.** Everything the model is asked comes from upstream. The adapter adds only the sentences needed for the file-based format. Whether they change model behavior has not been measured; they will be reviewed against the parity results and adjusted if needed.
 
   | Instruction text | Source |
@@ -210,6 +211,7 @@ Original-benchmark side: the runner and its commands will be added here once the
 - **Option order.** Upstream seeds the shuffle with Python's `hash()`, which is salted per process, so its option order changes between runs and is not reproducible. The adapter uses the same shuffle with an md5 seed over the same key (`"{persona_id}_{query with suffix}"`), so the order is fixed per task. Given the same seed, upstream's `create_mcq_options` produces the identical options and text. Correct letters are balanced: A 1245, B 1271, C 1240, D 1244. Both sizes use the same order, as upstream does within one run (its seed depends only on persona and query).
 - **Option seed for repeated runs.** Upstream's order changes from run to run, while a Harbor dataset is fixed. `--option-seed N` (N > 0) salts the md5 key (`"{N}:{persona_id}_{query with suffix}"`), so each seed is one reproducible order. Running seed k as run k mimics upstream's one random order per run. The default (0) is the published dataset.
 - **Upstream's context-length fallback is not reproduced.** When the API rejects a request with `context_length_exceeded`, upstream deletes randomly chosen message pairs that mention "code", "python" or "buggy" until the request fits under 128,000 tokens, then retries (`_query_with_retry`, `_reduce_context_length` in `inference.py`). That can happen at 128k with a model whose context window is near 128k tokens. Agents read the history from a file, so nothing is removed here.
+- **Internet access.** `task.toml` does not set `network_mode`, so tasks get Harbor's default, `public`: the agent can reach the internet, and the dataset, correct answers included, is public on Hugging Face. The network is left on because `terminus-2` installs `tmux` and `asciinema` inside the task when it starts (via apt-get or pip, or by building tmux from its GitHub source), and turning the network off would block that install. Instead, the commands the agent runs on both parity sides are searched for web access (for example `curl`, `wget`, `pip`, `huggingface`, `hf.co`, `github` or `PersonaMem`), and the parity report gives the number of trials with any.
 - **128k histories.** Each 128k history (68k–128k tokens) contains every message of the persona's 32k history verbatim, with the same system prompt, plus unrelated filler (checked for all 200 personas). Upstream puts the whole history in the model's context; an agent can search the file instead, so the filler may affect agents differently. That hasn't been measured.
 - **Scope.** This version adapts the `benchmark_text` split with both history sizes (32k and 128k), in MCQ mode. Not adapted:
   - **Open-ended mode (left out of this version).** Upstream scores it with an LLM judge (gpt-5-chat; one judge call per reply in the code, three in the paper), which rates each reply from 0 to 1 against the persona's preference. A Harbor verifier would need a judge API key, every run (oracle runs included) would pay for judge calls, and the oracle's score would depend on the judge.
@@ -228,7 +230,7 @@ Original-benchmark side: the runner and its commands will be added here once the
   ```bash
   cd src/personamem-v2
   uv sync
-  uv run pytest -q tests      # 52 offline tests
+  uv run pytest -q tests      # 65 offline tests
   ```
 - Network access to huggingface.co the first time tasks are generated. No credentials are needed; the dataset is not gated.
 - About 1 GB of disk for the generated tasks.
@@ -237,6 +239,7 @@ Original-benchmark side: the runner and its commands will be added here once the
 ## Troubleshooting
 
 - **Reward 0 although the agent answered.** Check `trials/<trial>/verifier/grading_details.json`. `answer_status` is `missing` or `empty` when `/workspace/answer.txt` was not written. An empty `extracted_letter` means no upstream answer pattern matched, for example a bare `B` without `Final Answer:`.
+- **`FileExistsError: … exists but differs from the task this run would write`.** The output directory holds tasks from another option seed, history size or adapter version, or tasks edited by hand. Use `--overwrite`, or a fresh `--output-dir` (one per option seed for parity runs).
 - **Download errors during generation.** Re-run the same command. Completed downloads are cached, and partial files are discarded. Use `--cache-dir` to point at a pre-filled cache when offline.
 - **Job runtime far above the trial times.** On a laptop, sleep pauses the Docker VM. Keep the machine awake during long runs (e.g. `caffeinate -i harbor run ...` on macOS, with the lid open).
 

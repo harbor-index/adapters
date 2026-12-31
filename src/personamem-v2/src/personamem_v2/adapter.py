@@ -32,9 +32,11 @@ import ast
 import csv
 import hashlib
 import json
+import os
 import random
 import re
 import shutil
+import tempfile
 import time
 import urllib.request
 from dataclasses import dataclass
@@ -130,11 +132,14 @@ def fetch(path: str, cache_dir: Path, retries: int = 3) -> Path:
     if dest.exists():
         return dest
     dest.parent.mkdir(parents=True, exist_ok=True)
-    tmp = dest.with_name(dest.name + ".part")
     for attempt in range(1, retries + 1):
+        # Each download gets its own temporary file, published by an atomic
+        # rename, so generators sharing a cache never write to the same file.
+        fd, tmp_name = tempfile.mkstemp(dir=dest.parent, prefix=f".{dest.name}.", suffix=".part")
+        tmp = Path(tmp_name)
         try:
-            with urllib.request.urlopen(hf_url(path), timeout=120) as resp:
-                tmp.write_bytes(resp.read())
+            with os.fdopen(fd, "wb") as out, urllib.request.urlopen(hf_url(path), timeout=120) as resp:
+                out.write(resp.read())
             tmp.replace(dest)
             return dest
         except OSError:
@@ -143,6 +148,15 @@ def fetch(path: str, cache_dir: Path, retries: int = 3) -> Path:
                 raise
             time.sleep(2**attempt)
     raise AssertionError("unreachable")
+
+
+def tree_bytes(root: Path) -> dict[str, bytes]:
+    """Every file under root, keyed by its relative path, with its contents."""
+    return {
+        p.relative_to(root).as_posix(): p.read_bytes()
+        for p in sorted(root.rglob("*"))
+        if p.is_file()
+    }
 
 
 def default_cache_dir() -> Path:
@@ -480,8 +494,35 @@ class PersonaMemV2Adapter:
             build_queries(read_benchmark_rows(csv_path), self.size, self.option_seed)
         )
 
-        self.output_dir.mkdir(parents=True, exist_ok=True)
         histories: dict[str, str] = {}  # history path -> rendered markdown
+
+        def history_md(query: Query) -> str:
+            if query.history_path not in histories:
+                history_file = fetch(query.history_path, self.cache_dir)
+                histories[query.history_path] = render_history(
+                    load_history_messages(history_file)
+                )
+            return histories[query.history_path]
+
+        # Without --overwrite, an existing task is skipped only if it is
+        # identical to the one this run would write. Anything else (another
+        # option seed or adapter version, or a hand edit) is an error, raised
+        # before any task is written, so one dataset never mixes versions.
+        if not self.overwrite:
+            for query in queries:
+                if not (self.output_dir / query.dir_name).exists():
+                    continue
+                with tempfile.TemporaryDirectory() as tmp:
+                    fresh = Path(tmp) / query.dir_name
+                    self.write_task(query, fresh, history_md(query))
+                    if tree_bytes(fresh) != tree_bytes(self.output_dir / query.dir_name):
+                        raise FileExistsError(
+                            f"{self.output_dir / query.dir_name} exists but differs from the "
+                            f"task this run would write (option seed {self.option_seed}, "
+                            f"{self.size} history); use --overwrite or another --output-dir"
+                        )
+
+        self.output_dir.mkdir(parents=True, exist_ok=True)
         written = skipped = 0
         for query in queries:
             task_dir = self.output_dir / query.dir_name
@@ -490,12 +531,7 @@ class PersonaMemV2Adapter:
                     skipped += 1
                     continue
                 shutil.rmtree(task_dir)
-            if query.history_path not in histories:
-                history_file = fetch(query.history_path, self.cache_dir)
-                histories[query.history_path] = render_history(
-                    load_history_messages(history_file)
-                )
-            self.write_task(query, task_dir, histories[query.history_path])
+            self.write_task(query, task_dir, history_md(query))
             written += 1
         n_personas = len({q.persona_id for q in queries})
         print(

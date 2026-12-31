@@ -4,6 +4,7 @@ import os
 import re
 import subprocess
 import sys
+import threading
 import tomllib
 from pathlib import Path
 
@@ -303,13 +304,83 @@ def test_task_id_selection_limit_and_errors(cache_dir, tmp_path):
 
 def test_skip_and_overwrite(cache_dir, tmp_path, capsys):
     out = _generate(cache_dir, tmp_path / "out")
+    _generate(cache_dir, out)
+    assert "wrote 0 task(s), skipped 3 existing" in capsys.readouterr().out
     marker = out / TASK_DIRS[0] / "instruction.md"
     marker.write_text("edited")
-    _generate(cache_dir, out)
+    with pytest.raises(FileExistsError, match=TASK_DIRS[0]):
+        _generate(cache_dir, out)
     assert marker.read_text() == "edited"
-    assert "skipped 3 existing" in capsys.readouterr().out
     _generate(cache_dir, out, overwrite=True)
     assert marker.read_text() != "edited"
+
+
+def test_existing_tasks_from_another_option_seed_are_rejected(cache_dir, tmp_path, capsys):
+    # Resuming into a folder with another --option-seed used to keep the old
+    # tasks silently, mixing seeds in one dataset (PR #69 review).
+    out = _generate(cache_dir, tmp_path / "out", option_seed=1, limit=1)
+    _generate(cache_dir, out, option_seed=1, limit=2)
+    assert "wrote 1 task(s), skipped 1 existing" in capsys.readouterr().out
+    before = _tree(out)
+    with pytest.raises(FileExistsError, match="option seed 2"):
+        _generate(cache_dir, out, option_seed=2, limit=3)
+    assert _tree(out) == before  # nothing written
+    _generate(cache_dir, out, option_seed=2, limit=3, overwrite=True)
+    seeds = [json.loads((out / d / "tests/ground_truth.json").read_text())["option_seed"] for d in TASK_DIRS]
+    assert seeds == [2, 2, 2]
+
+
+class _FakeResponse:
+    def __init__(self, data: bytes, barrier: threading.Barrier | None = None):
+        self.data, self.barrier = data, barrier
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+    def read(self) -> bytes:
+        if self.barrier:
+            self.barrier.wait(timeout=5)  # both downloads in flight at once
+        return self.data
+
+
+def test_fetch_is_safe_when_two_generators_share_a_cache(tmp_path, monkeypatch):
+    barrier = threading.Barrier(2)
+    monkeypatch.setattr(A.urllib.request, "urlopen", lambda url, timeout: _FakeResponse(b"history", barrier))
+    results, errors = [], []
+
+    def download():
+        try:
+            results.append(A.fetch("data/h1.json", tmp_path))
+        except BaseException as e:  # noqa: BLE001 - report any failure from the thread
+            errors.append(e)
+
+    threads = [threading.Thread(target=download) for _ in range(2)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    assert errors == [] and len(results) == 2 and results[0] == results[1]
+    assert results[0].read_bytes() == b"history"
+    assert [p.name for p in results[0].parent.iterdir()] == ["h1.json"]  # no temp files left
+
+
+def test_fetch_failure_removes_only_its_own_temp_file(tmp_path, monkeypatch):
+    dest_dir = tmp_path / A.HF_REVISION / "data"
+    dest_dir.mkdir(parents=True)
+    other = dest_dir / "h1.json.part"  # e.g. another generator's download in progress
+    other.write_bytes(b"partial")
+
+    def fail(url, timeout):
+        raise OSError("network down")
+
+    monkeypatch.setattr(A.urllib.request, "urlopen", fail)
+    with pytest.raises(OSError, match="network down"):
+        A.fetch("data/h1.json", tmp_path, retries=1)
+    assert [p.name for p in dest_dir.iterdir()] == ["h1.json.part"]
+    assert other.read_bytes() == b"partial"
 
 
 def _tree(root: Path) -> dict[str, bytes]:
