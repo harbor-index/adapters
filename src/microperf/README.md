@@ -98,7 +98,7 @@ Per-run means: original 0.7746, 0.9716, 0.8977; Harbor 0.7512, 0.9578, 0.6601. T
 
 **Oracle / nop on all 18 tasks:** oracle 0.9497, nop 0.0261, no verifier errors. Nine oracle scores were below 1, including hotel-h at 0.7463. See Notes & Caveats for the measured variation.
 
-**Post-review oracle rerun (December 21, 2026, Pacific time).** With project-scoped builds, all 18 tasks completed without verifier exceptions. The mean was 0.9493, with 9 tasks scoring 1.0. The 162 measurement logs showed nine distinct Compose projects per task. This rerun is separate from the published parity experiment. The compose guard became an allow-list after this rerun; the final Compose configuration of all 36 degraded and reference definitions is unchanged by that. The rerun trials, build logs and summaries are in [`oracle-rerun/`](https://huggingface.co/datasets/yingxichen15/microperf-parity-experiments/tree/48dd3d61ffa48064e4aa628239d38818790f522e/adapters/microperf/oracle-rerun) in the mirror; the published oracle stays in `oracle/`.
+**Post-review oracle rerun (December 21, 2026, Pacific time).** With project-scoped builds, all 18 tasks completed without verifier exceptions. The mean was 0.9493, with 9 tasks scoring 1.0. The 162 measurement logs showed nine distinct Compose projects per task. This rerun is separate from the published parity experiment. The compose guard became an allow-list after this rerun; the final Compose configuration of all 36 degraded and reference definitions is unchanged by that. The rerun trials, build logs and summaries are in [`oracle-rerun/`](https://huggingface.co/datasets/harbor-index/parity-experiments-1/tree/39bbc2ad6df3d72c71de7245c801dabdf55df66b/adapters/microperf/oracle-rerun) of the parity PR; the published oracle stays in `oracle/`.
 
 ### Reproduction
 
@@ -137,7 +137,7 @@ The standalone parity YAML runs only the Harbor side. The loop above reproduces 
 **Links:**
 - Adapter PR: https://github.com/harbor-index/adapters/pull/115
 - Dataset PR: https://github.com/harbor-framework/harbor-datasets/pull/396
-- Parity experiments (Hugging Face): https://huggingface.co/datasets/harborframework/parity-experiments/discussions/392. The shared dataset is over Hugging Face's file limit, so the files are in a public mirror pinned at commit `48dd3d6`: https://huggingface.co/datasets/yingxichen15/microperf-parity-experiments/tree/48dd3d61ffa48064e4aa628239d38818790f522e/adapters/microperf. It holds the published parity, oracle and nop results unchanged from the first mirror commit `6d6a650`, plus the post-review oracle rerun in `oracle-rerun/`
+- Parity experiments (Hugging Face): https://huggingface.co/datasets/harbor-index/parity-experiments-1/discussions/19 ([files](https://huggingface.co/datasets/harbor-index/parity-experiments-1/tree/39bbc2ad6df3d72c71de7245c801dabdf55df66b/adapters/microperf)). It holds the published parity, oracle and nop results, plus the post-review oracle rerun in `oracle-rerun/`. The same files remain in the earlier [public mirror](https://huggingface.co/datasets/yingxichen15/microperf-parity-experiments/tree/48dd3d61ffa48064e4aa628239d38818790f522e/adapters/microperf) (commit `48dd3d6`), which was linked from [harborframework/parity-experiments #392](https://huggingface.co/datasets/harborframework/parity-experiments/discussions/392)
 
 ## Notes & Caveats
 

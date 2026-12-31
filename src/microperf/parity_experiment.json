@@ -11,7 +11,7 @@
     "original_parity_repo": "https://github.com/yc8272/microperf/tree/b668a6ef2a167bb93b423bb41152f27bb1aa0e8a",
     "adapter_pr": ["https://github.com/harbor-index/adapters/pull/115"],
     "dataset_pr": ["https://github.com/harbor-framework/harbor-datasets/pull/396"],
-    "parity_pr": ["https://huggingface.co/datasets/harborframework/parity-experiments/discussions/392"],
+    "parity_pr": ["https://huggingface.co/datasets/harbor-index/parity-experiments-1/discussions/19"],
     "metrics": [
       {
         "benchmark_name": "MicroPerf-Bench",
