@@ -11,8 +11,10 @@ from pathlib import Path
 
 from .adapter import WildAGTEvalAdapter
 
-# Default output dir: <repo>/datasets/<adapter_id>
+# Default output dir: <repo>/datasets/<adapter_id> (the parity split gets its own,
+# so it never shares a directory with the full dataset)
 DEFAULT_OUTPUT_DIR = Path(__file__).resolve().parents[4] / "datasets" / "wildagteval"
+DEFAULT_PARITY_OUTPUT_DIR = DEFAULT_OUTPUT_DIR.with_name("wildagteval-parity")
 
 
 def main() -> None:
@@ -20,8 +22,8 @@ def main() -> None:
     parser.add_argument(
         "--output-dir",
         type=Path,
-        default=DEFAULT_OUTPUT_DIR,
-        help="Directory to write generated tasks",
+        default=None,
+        help="Directory to write generated tasks (default: datasets/wildagteval, or datasets/wildagteval-parity with --split parity)",
     )
     parser.add_argument(
         "--limit",
@@ -60,8 +62,9 @@ def main() -> None:
     )
     args = parser.parse_args()
 
+    output_dir = args.output_dir or (DEFAULT_PARITY_OUTPUT_DIR if args.split == "parity" else DEFAULT_OUTPUT_DIR)
     adapter = WildAGTEvalAdapter(
-        args.output_dir,
+        output_dir,
         overwrite=args.overwrite,
         limit=args.limit,
         task_ids=args.task_ids,

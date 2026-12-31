@@ -253,6 +253,16 @@ class WildAGTEvalAdapter:
 
     def run(self) -> None:
         points = self.selected_points()
+        if self.split == "parity" and self.output_dir.is_dir():
+            # A dataset directory is run as a whole, so the parity split must not
+            # land next to tasks from another split or an earlier generation.
+            wanted = {p.task_id for p in points}
+            others = sorted(d.name for d in self.output_dir.iterdir() if d.name.startswith(DATASET + "__") and d.name not in wanted)
+            if others:
+                raise SystemExit(
+                    f"{self.output_dir} holds {len(others)} tasks outside the parity split (e.g. {others[0]}); "
+                    "use an empty or parity-only --output-dir"
+                )
         self.output_dir.mkdir(parents=True, exist_ok=True)
         for p in points:
             self.generate(p)

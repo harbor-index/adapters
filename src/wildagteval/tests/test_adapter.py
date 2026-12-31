@@ -131,6 +131,24 @@ def test_parity_split_comes_from_paper50_and_is_stable(fake_upstream, tmp_path, 
     assert all(p.conversation == "Conv_user1_A" for p in a)
 
 
+def test_parity_split_refuses_a_directory_with_other_tasks(fake_upstream, tmp_path, monkeypatch):
+    monkeypatch.setattr(A, "PARITY_FRACTION", 0.5)
+    out = tmp_path / "out"
+    A.WildAGTEvalAdapter(out, upstream_dir=fake_upstream).run()  # full split: 5 tasks
+    with pytest.raises(SystemExit, match="outside the parity split"):
+        A.WildAGTEvalAdapter(out, upstream_dir=fake_upstream, split="parity").run()
+    par = tmp_path / "parity"
+    A.WildAGTEvalAdapter(par, upstream_dir=fake_upstream, split="parity").run()
+    A.WildAGTEvalAdapter(par, upstream_dir=fake_upstream, split="parity").run()  # re-running in place is fine
+    assert len(list(par.iterdir())) == 2
+
+
+def test_parity_split_has_its_own_default_directory():
+    from wildagteval import main as M
+    assert M.DEFAULT_PARITY_OUTPUT_DIR != M.DEFAULT_OUTPUT_DIR
+    assert M.DEFAULT_PARITY_OUTPUT_DIR.parent == M.DEFAULT_OUTPUT_DIR.parent
+
+
 def test_real_exclusion_file_is_well_formed():
     data = json.loads(Path(A.__file__).with_name("excluded_test_points.json").read_text())
     assert data["upstream_commit"] == A.UPSTREAM_COMMIT

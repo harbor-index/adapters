@@ -153,7 +153,7 @@ uv run wildagteval --output-dir ../../datasets/wildagteval
 ```
 
 Flags:
-- `--output-dir`: where to write tasks (default `datasets/wildagteval` at the repository root).
+- `--output-dir`: where to write tasks (default `datasets/wildagteval` at the repository root; `datasets/wildagteval-parity` with `--split parity`). The parity split refuses a directory that holds other tasks, because Harbor runs a dataset directory as a whole.
 - `--limit N`: only the first N tasks (sorted by task id).
 - `--overwrite`: replace existing task directories.
 - `--task-ids ID ...`: only these tasks (with or without the `wildagteval__` prefix).
