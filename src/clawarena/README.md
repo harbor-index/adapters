@@ -201,7 +201,9 @@ Oracle: 12/12 tasks at reward 1.0 (331/331 scored rounds) with `harbor run -c sr
   in five scenarios update files land in the workspace root while stale copies stay in `message_logs/`; the
   pre-seeded sessions mention OpenClaw tools (`sessions_history`) that Claude Code does not have.
 - **Environment.** Upstream runs on the host. Here the agent works in `/app` (a Docker volume) and the checks run in
-  the sidecar on the same files with Python 3.12. Upstream runs checks as the agent's own user with the whole
+  the sidecar on the same files with Python 3.12; the sidecar mounts the volume at `/app` too (as well as at upstream's
+  own workspace path), so agent code that uses absolute `/app` paths behaves the same when a check runs it, as it does
+  upstream, where the agent and the checks share one path. Upstream runs checks as the agent's own user with the whole
   repository readable; here they run as a separate unprivileged user (see Adapter Features). Across the oracle's 337
   rounds this changed no check result, exit code or output (apart from the order of printed Python sets and pytest
   timings). `hil_s1` installs its workspace's pinned `requirements.txt`

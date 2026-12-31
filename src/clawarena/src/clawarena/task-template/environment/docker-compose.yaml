@@ -10,7 +10,10 @@ services:
     build:
       context: ./quizmaster
     volumes:
+      # Upstream's loop sees the workspace at /ws/{task_id}; the same volume is also at
+      # /app, where the agent works, so a script with /app paths runs the same in checks.
       - workspace:/ws/{task_id}
+      - workspace:/app
     expose:
       - "8000"
     healthcheck:
