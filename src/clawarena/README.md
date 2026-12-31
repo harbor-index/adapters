@@ -48,7 +48,9 @@ Composite Reliability Score CRS = (TCR + SC·FD) / 2, with SC and FD also averag
   per-trial secret before the agent's first turn and passes it to `quiz` per call, so the agent cannot answer on its
   behalf (rejected calls are counted in `verifier/results.json`). Results can be read only after the conversation
   has ended, and ending it early only ends the caller's own conversation. The verifier finds the sidecar through
-  Docker's DNS, not `/etc/hosts`, and writes no reward if upstream's loop failed or rounds are missing.
+  Docker's DNS, not `/etc/hosts`, and writes no reward if upstream's loop failed or rounds are missing. A scripted
+  red-team agent that planted a script for a check to run, called `quiz` without the secret, read the results
+  mid-conversation and pointed `quizmaster` at a fake server in `/etc/hosts` gained no rounds.
 - **ClawArena round runner** (`clawarena_round_runner.py`, `-a clawarena_round_runner:ClaudeCodeRunner`): a custom
   Harbor agent that wraps Harbor's `claude-code` agent and drives it the way upstream's Claude Code engine does:
   - one Claude Code turn per message, the message sent as a new user turn;
