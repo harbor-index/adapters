@@ -22,14 +22,14 @@
         "adapted_benchmark_size": 12,
         "parity_benchmark_size": null,
         "parity_sampling_rate": null,
-        "registry_benchmark_size": 12,
+        "registry_benchmark_size": 0,
         "added_agents": [
-          "clawarena-round-runner@0.2"
+          "clawarena-round-runner@0.3"
         ],
         "parity_matching_agents": [],
         "parity_unmatching_agents": [],
         "parity_costs": null,
-        "notes": "Reward = pass rate over a scenario's scored rounds (331 of 337; 6 rounds with broken upstream checks run as upstream but are not scored, see README). The round runner wraps Harbor's claude-code agent and reproduces upstream's Claude Code engine (session per scenario type, pre-seeded session, /compact after round 25, empty system prompt). Parity plan pending confirmation with the Harbor team."
+        "notes": "Reward = pass rate over a scenario's scored rounds (331 of 337; 6 rounds with broken upstream checks run as upstream but are not scored, see README). The round runner wraps Harbor's claude-code agent and reproduces upstream's Claude Code engine (session per scenario type, pre-seeded session, /compact after round 25, empty system prompt, WebFetch/WebSearch disallowed). registry_benchmark_size stays 0 until the dataset is published. Parity plan pending confirmation with the Harbor team."
       }
     ]
   }

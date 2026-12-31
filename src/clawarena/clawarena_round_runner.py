@@ -101,7 +101,7 @@ class RoundRunner(BaseAgent):
         return "clawarena-round-runner"
 
     def version(self) -> str:
-        return f"0.2+{self.inner_name}"
+        return f"0.3+{self.inner_name}"
 
     async def setup(self, environment: BaseEnvironment) -> None:
         await self.inner.setup(environment)
