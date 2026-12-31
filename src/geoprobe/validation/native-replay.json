@@ -1,0 +1,473 @@
+{
+  "purpose": "Offline replay of Harbor replies on original Arena",
+  "paid_calls": 0,
+  "records": [
+    {
+      "round": "round-1",
+      "task": "vlm_depth__depth0000",
+      "valid": true,
+      "all_request_hashes_matched": true,
+      "matched_rewards": true,
+      "requests": 2,
+      "format_errors": 0
+    },
+    {
+      "round": "round-1",
+      "task": "vlm_focal__intr0013",
+      "valid": true,
+      "all_request_hashes_matched": true,
+      "matched_rewards": true,
+      "requests": 2,
+      "format_errors": 1
+    },
+    {
+      "round": "round-1",
+      "task": "vlm_intrinsics__intr0001",
+      "valid": false,
+      "all_request_hashes_matched": true,
+      "matched_rewards": true,
+      "requests": 12,
+      "format_errors": 12
+    },
+    {
+      "round": "round-1",
+      "task": "vlm_motion_camera__pair0008",
+      "valid": false,
+      "all_request_hashes_matched": true,
+      "matched_rewards": true,
+      "requests": 12,
+      "format_errors": 10
+    },
+    {
+      "round": "round-1",
+      "task": "vlm_motion_camera_large__pair0003",
+      "valid": true,
+      "all_request_hashes_matched": true,
+      "matched_rewards": true,
+      "requests": 2,
+      "format_errors": 1
+    },
+    {
+      "round": "round-1",
+      "task": "vlm_motion_fixed__pair0000",
+      "valid": false,
+      "all_request_hashes_matched": true,
+      "matched_rewards": true,
+      "requests": 12,
+      "format_errors": 11
+    },
+    {
+      "round": "round-1",
+      "task": "vlm_motion_real__real0003",
+      "valid": false,
+      "all_request_hashes_matched": true,
+      "matched_rewards": true,
+      "requests": 12,
+      "format_errors": 11
+    },
+    {
+      "round": "round-1",
+      "task": "vlm_pose__rt0006",
+      "valid": true,
+      "all_request_hashes_matched": true,
+      "matched_rewards": true,
+      "requests": 6,
+      "format_errors": 4
+    },
+    {
+      "round": "round-1",
+      "task": "vlm_pose__rt0008",
+      "valid": false,
+      "all_request_hashes_matched": true,
+      "matched_rewards": true,
+      "requests": 9,
+      "format_errors": 9
+    },
+    {
+      "round": "round-1",
+      "task": "vlm_pose__rt0022",
+      "valid": true,
+      "all_request_hashes_matched": true,
+      "matched_rewards": true,
+      "requests": 5,
+      "format_errors": 2
+    },
+    {
+      "round": "round-1",
+      "task": "vlm_pose__rt0023",
+      "valid": false,
+      "all_request_hashes_matched": true,
+      "matched_rewards": true,
+      "requests": 12,
+      "format_errors": 11
+    },
+    {
+      "round": "round-1",
+      "task": "vlm_reference__g0000_base_size_change",
+      "valid": false,
+      "all_request_hashes_matched": true,
+      "matched_rewards": true,
+      "requests": 12,
+      "format_errors": 10
+    },
+    {
+      "round": "round-1",
+      "task": "vlm_reference__g0000_camera_change_height_cm",
+      "valid": true,
+      "all_request_hashes_matched": true,
+      "matched_rewards": true,
+      "requests": 2,
+      "format_errors": 0
+    },
+    {
+      "round": "round-1",
+      "task": "vlm_reference__g0000_camera_change_height_ratio",
+      "valid": false,
+      "all_request_hashes_matched": true,
+      "matched_rewards": true,
+      "requests": 12,
+      "format_errors": 11
+    },
+    {
+      "round": "round-1",
+      "task": "vlm_reference__g0001_camera_change_taller",
+      "valid": true,
+      "all_request_hashes_matched": true,
+      "matched_rewards": true,
+      "requests": 2,
+      "format_errors": 0
+    },
+    {
+      "round": "round-1",
+      "task": "vlm_reference__g0002_base_size_invariance",
+      "valid": true,
+      "all_request_hashes_matched": true,
+      "matched_rewards": true,
+      "requests": 2,
+      "format_errors": 0
+    },
+    {
+      "round": "round-1",
+      "task": "vlm_size__desk0000_camera_change",
+      "valid": true,
+      "all_request_hashes_matched": true,
+      "matched_rewards": true,
+      "requests": 2,
+      "format_errors": 0
+    },
+    {
+      "round": "round-2",
+      "task": "vlm_depth__depth0000",
+      "valid": true,
+      "all_request_hashes_matched": true,
+      "matched_rewards": true,
+      "requests": 2,
+      "format_errors": 0
+    },
+    {
+      "round": "round-2",
+      "task": "vlm_focal__intr0013",
+      "valid": true,
+      "all_request_hashes_matched": true,
+      "matched_rewards": true,
+      "requests": 2,
+      "format_errors": 0
+    },
+    {
+      "round": "round-2",
+      "task": "vlm_intrinsics__intr0001",
+      "valid": false,
+      "all_request_hashes_matched": true,
+      "matched_rewards": true,
+      "requests": 12,
+      "format_errors": 12
+    },
+    {
+      "round": "round-2",
+      "task": "vlm_motion_camera__pair0008",
+      "valid": true,
+      "all_request_hashes_matched": true,
+      "matched_rewards": true,
+      "requests": 2,
+      "format_errors": 0
+    },
+    {
+      "round": "round-2",
+      "task": "vlm_motion_camera_large__pair0003",
+      "valid": false,
+      "all_request_hashes_matched": true,
+      "matched_rewards": true,
+      "requests": 12,
+      "format_errors": 10
+    },
+    {
+      "round": "round-2",
+      "task": "vlm_motion_fixed__pair0000",
+      "valid": false,
+      "all_request_hashes_matched": true,
+      "matched_rewards": true,
+      "requests": 12,
+      "format_errors": 12
+    },
+    {
+      "round": "round-2",
+      "task": "vlm_motion_real__real0003",
+      "valid": false,
+      "all_request_hashes_matched": true,
+      "matched_rewards": true,
+      "requests": 12,
+      "format_errors": 3
+    },
+    {
+      "round": "round-2",
+      "task": "vlm_pose__rt0006",
+      "valid": false,
+      "all_request_hashes_matched": true,
+      "matched_rewards": true,
+      "requests": 12,
+      "format_errors": 11
+    },
+    {
+      "round": "round-2",
+      "task": "vlm_pose__rt0008",
+      "valid": true,
+      "all_request_hashes_matched": true,
+      "matched_rewards": true,
+      "requests": 2,
+      "format_errors": 0
+    },
+    {
+      "round": "round-2",
+      "task": "vlm_pose__rt0022",
+      "valid": true,
+      "all_request_hashes_matched": true,
+      "matched_rewards": true,
+      "requests": 2,
+      "format_errors": 1
+    },
+    {
+      "round": "round-2",
+      "task": "vlm_pose__rt0023",
+      "valid": false,
+      "all_request_hashes_matched": true,
+      "matched_rewards": true,
+      "requests": 12,
+      "format_errors": 11
+    },
+    {
+      "round": "round-2",
+      "task": "vlm_reference__g0000_base_size_change",
+      "valid": true,
+      "all_request_hashes_matched": true,
+      "matched_rewards": true,
+      "requests": 11,
+      "format_errors": 8
+    },
+    {
+      "round": "round-2",
+      "task": "vlm_reference__g0000_camera_change_height_cm",
+      "valid": true,
+      "all_request_hashes_matched": true,
+      "matched_rewards": true,
+      "requests": 2,
+      "format_errors": 0
+    },
+    {
+      "round": "round-2",
+      "task": "vlm_reference__g0000_camera_change_height_ratio",
+      "valid": false,
+      "all_request_hashes_matched": true,
+      "matched_rewards": true,
+      "requests": 12,
+      "format_errors": 11
+    },
+    {
+      "round": "round-2",
+      "task": "vlm_reference__g0001_camera_change_taller",
+      "valid": false,
+      "all_request_hashes_matched": true,
+      "matched_rewards": true,
+      "requests": 12,
+      "format_errors": 12
+    },
+    {
+      "round": "round-2",
+      "task": "vlm_reference__g0002_base_size_invariance",
+      "valid": true,
+      "all_request_hashes_matched": true,
+      "matched_rewards": true,
+      "requests": 2,
+      "format_errors": 0
+    },
+    {
+      "round": "round-2",
+      "task": "vlm_size__desk0000_camera_change",
+      "valid": true,
+      "all_request_hashes_matched": true,
+      "matched_rewards": true,
+      "requests": 2,
+      "format_errors": 0
+    },
+    {
+      "round": "round-3",
+      "task": "vlm_depth__depth0000",
+      "valid": true,
+      "all_request_hashes_matched": true,
+      "matched_rewards": true,
+      "requests": 2,
+      "format_errors": 0
+    },
+    {
+      "round": "round-3",
+      "task": "vlm_focal__intr0013",
+      "valid": false,
+      "all_request_hashes_matched": true,
+      "matched_rewards": true,
+      "requests": 12,
+      "format_errors": 11
+    },
+    {
+      "round": "round-3",
+      "task": "vlm_intrinsics__intr0001",
+      "valid": false,
+      "all_request_hashes_matched": true,
+      "matched_rewards": true,
+      "requests": 11,
+      "format_errors": 11
+    },
+    {
+      "round": "round-3",
+      "task": "vlm_motion_camera__pair0008",
+      "valid": false,
+      "all_request_hashes_matched": true,
+      "matched_rewards": true,
+      "requests": 12,
+      "format_errors": 10
+    },
+    {
+      "round": "round-3",
+      "task": "vlm_motion_camera_large__pair0003",
+      "valid": true,
+      "all_request_hashes_matched": true,
+      "matched_rewards": true,
+      "requests": 10,
+      "format_errors": 7
+    },
+    {
+      "round": "round-3",
+      "task": "vlm_motion_fixed__pair0000",
+      "valid": false,
+      "all_request_hashes_matched": true,
+      "matched_rewards": true,
+      "requests": 12,
+      "format_errors": 11
+    },
+    {
+      "round": "round-3",
+      "task": "vlm_motion_real__real0003",
+      "valid": false,
+      "all_request_hashes_matched": true,
+      "matched_rewards": true,
+      "requests": 12,
+      "format_errors": 11
+    },
+    {
+      "round": "round-3",
+      "task": "vlm_pose__rt0006",
+      "valid": true,
+      "all_request_hashes_matched": true,
+      "matched_rewards": true,
+      "requests": 3,
+      "format_errors": 1
+    },
+    {
+      "round": "round-3",
+      "task": "vlm_pose__rt0008",
+      "valid": false,
+      "all_request_hashes_matched": true,
+      "matched_rewards": true,
+      "requests": 9,
+      "format_errors": 9
+    },
+    {
+      "round": "round-3",
+      "task": "vlm_pose__rt0022",
+      "valid": true,
+      "all_request_hashes_matched": true,
+      "matched_rewards": true,
+      "requests": 2,
+      "format_errors": 0
+    },
+    {
+      "round": "round-3",
+      "task": "vlm_pose__rt0023",
+      "valid": false,
+      "all_request_hashes_matched": true,
+      "matched_rewards": true,
+      "requests": 12,
+      "format_errors": 10
+    },
+    {
+      "round": "round-3",
+      "task": "vlm_reference__g0000_base_size_change",
+      "valid": false,
+      "all_request_hashes_matched": true,
+      "matched_rewards": true,
+      "requests": 12,
+      "format_errors": 11
+    },
+    {
+      "round": "round-3",
+      "task": "vlm_reference__g0000_camera_change_height_cm",
+      "valid": true,
+      "all_request_hashes_matched": true,
+      "matched_rewards": true,
+      "requests": 2,
+      "format_errors": 0
+    },
+    {
+      "round": "round-3",
+      "task": "vlm_reference__g0000_camera_change_height_ratio",
+      "valid": false,
+      "all_request_hashes_matched": true,
+      "matched_rewards": true,
+      "requests": 12,
+      "format_errors": 11
+    },
+    {
+      "round": "round-3",
+      "task": "vlm_reference__g0001_camera_change_taller",
+      "valid": false,
+      "all_request_hashes_matched": true,
+      "matched_rewards": true,
+      "requests": 12,
+      "format_errors": 12
+    },
+    {
+      "round": "round-3",
+      "task": "vlm_reference__g0002_base_size_invariance",
+      "valid": true,
+      "all_request_hashes_matched": true,
+      "matched_rewards": true,
+      "requests": 2,
+      "format_errors": 1
+    },
+    {
+      "round": "round-3",
+      "task": "vlm_size__desk0000_camera_change",
+      "valid": true,
+      "all_request_hashes_matched": true,
+      "matched_rewards": true,
+      "requests": 2,
+      "format_errors": 0
+    }
+  ],
+  "intrinsics_both_sides": {
+    "episodes": 6,
+    "responses": 68,
+    "parser_rejections": {
+      "ambiguous_python": 6,
+      "no_python": 62
+    }
+  }
+}

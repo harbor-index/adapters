@@ -1,0 +1,14 @@
+# Proposed cohort; default oracle uses no model/API credentials.
+# Native model execution requires approval of parity_plan.json.
+datasets:
+  - path: datasets/geoprobe-parity
+agents:
+  - name: oracle
+metrics:
+  - type: uv-script
+    kwargs:
+      script_path: datasets/geoprobe-parity/metric.py
+environment:
+  type: docker
+  delete: true
+n_concurrent_trials: 1

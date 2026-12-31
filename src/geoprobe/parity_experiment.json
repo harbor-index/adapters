@@ -1,0 +1,244 @@
+[
+  {
+    "adapter_name": "geoprobe",
+    "agent": "arena-native@ce298e7952b9138fd05796e33a2b8de63a0e404c",
+    "model": "claude-haiku-4-5",
+    "date": "2026-12-29",
+    "adapted_benchmark_size": 168,
+    "parity_benchmark_size": 17,
+    "number_of_runs": 3,
+    "notes": "Overall parity is inconclusive. The numeric table includes the four primary metrics and ten coverage rates with all three paired values. Seven additional primary metrics lack one or more run scores. See validation/native-summary.json for all values and field counts, including nulls. No missing error was imputed. Of 51 episodes per side, 31 original and 25 Harbor submissions were valid. All 46 exhausted attempts remain in coverage. Selection was frozen before inference, one task per protocol and family stratum. The five-task pilot is excluded. Both sides used the pinned Arena loop, original prompts and JPEGs, temperature 0, 4096 response tokens, 120000 total tokens, 12 turns, 900 seconds per episode, one attempt and zero retries. Original ran first in each pair on Linux Docker with non-root execution, required bubblewrap, a TLS relay and the same 2077AI model ID without a dated snapshot. Harbor used a separate offline verifier. Dataset and artifact PR links are pending.",
+    "original_parity_repo": "https://github.com/Yizhao111/geoprobe-parity/tree/c99ed5a46e311ef0681dd4ce07ca13e488641166",
+    "adapter_pr": [
+      "https://github.com/harbor-index/adapters/pull/63"
+    ],
+    "dataset_pr": null,
+    "parity_pr": null,
+    "metrics": [
+      {
+        "benchmark_name": "GeoProbe",
+        "metric": "vlm_depth__abs_rel",
+        "original": "0.228182 ± 0.057429",
+        "original_runs": [
+          0.16083609706397858,
+          0.18127886426255987,
+          0.3424311972074849
+        ],
+        "harbor": "0.218914 ± 0.063496",
+        "harbor_runs": [
+          0.1524451727426425,
+          0.15843871194570133,
+          0.34585949199326366
+        ]
+      },
+      {
+        "benchmark_name": "GeoProbe",
+        "metric": "vlm_pose__rotation_error_deg",
+        "original": "5.514941 ± 1.219435",
+        "original_runs": [
+          5.288095791183854,
+          3.525397194122569,
+          7.7313307329707115
+        ],
+        "harbor": "4.972369 ± 1.232635",
+        "harbor_runs": [
+          3.2866829310483094,
+          4.257322463207741,
+          7.373100576488164
+        ]
+      },
+      {
+        "benchmark_name": "GeoProbe",
+        "metric": "vlm_reference__mape_pct",
+        "original": "1.435237 ± 0.800502",
+        "original_runs": [
+          0.0,
+          1.5384615384615397,
+          2.767248854205379
+        ],
+        "harbor": "1.611952 ± 0.979377",
+        "harbor_runs": [
+          0.0,
+          1.4542124542124555,
+          3.3816425120772986
+        ]
+      },
+      {
+        "benchmark_name": "GeoProbe",
+        "metric": "vlm_size__mape_pct",
+        "original": "11.524972 ± 0.000000",
+        "original_runs": [
+          11.524972342030575,
+          11.524972342030575,
+          11.524972342030575
+        ],
+        "harbor": "11.524972 ± 0.000000",
+        "harbor_runs": [
+          11.524972342030575,
+          11.524972342030575,
+          11.524972342030575
+        ]
+      },
+      {
+        "benchmark_name": "GeoProbe",
+        "metric": "vlm_depth__valid_fraction",
+        "original": "1.000000 ± 0.000000",
+        "original_runs": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "harbor": "1.000000 ± 0.000000",
+        "harbor_runs": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "benchmark_name": "GeoProbe",
+        "metric": "vlm_focal__valid_fraction",
+        "original": "1.000000 ± 0.000000",
+        "original_runs": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "harbor": "0.666667 ± 0.333333",
+        "harbor_runs": [
+          1.0,
+          1.0,
+          0.0
+        ]
+      },
+      {
+        "benchmark_name": "GeoProbe",
+        "metric": "vlm_intrinsics__valid_fraction",
+        "original": "0.000000 ± 0.000000",
+        "original_runs": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "harbor": "0.000000 ± 0.000000",
+        "harbor_runs": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "benchmark_name": "GeoProbe",
+        "metric": "vlm_motion_camera__valid_fraction",
+        "original": "0.666667 ± 0.333333",
+        "original_runs": [
+          1.0,
+          1.0,
+          0.0
+        ],
+        "harbor": "0.333333 ± 0.333333",
+        "harbor_runs": [
+          0.0,
+          1.0,
+          0.0
+        ]
+      },
+      {
+        "benchmark_name": "GeoProbe",
+        "metric": "vlm_motion_camera_large__valid_fraction",
+        "original": "1.000000 ± 0.000000",
+        "original_runs": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "harbor": "0.666667 ± 0.333333",
+        "harbor_runs": [
+          1.0,
+          0.0,
+          1.0
+        ]
+      },
+      {
+        "benchmark_name": "GeoProbe",
+        "metric": "vlm_motion_fixed__valid_fraction",
+        "original": "0.333333 ± 0.333333",
+        "original_runs": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "harbor": "0.000000 ± 0.000000",
+        "harbor_runs": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "benchmark_name": "GeoProbe",
+        "metric": "vlm_motion_real__valid_fraction",
+        "original": "0.333333 ± 0.333333",
+        "original_runs": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "harbor": "0.000000 ± 0.000000",
+        "harbor_runs": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "benchmark_name": "GeoProbe",
+        "metric": "vlm_pose__valid_fraction",
+        "original": "0.583333 ± 0.083333",
+        "original_runs": [
+          0.5,
+          0.75,
+          0.5
+        ],
+        "harbor": "0.500000 ± 0.000000",
+        "harbor_runs": [
+          0.5,
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "benchmark_name": "GeoProbe",
+        "metric": "vlm_reference__valid_fraction",
+        "original": "0.533333 ± 0.066667",
+        "original_runs": [
+          0.6,
+          0.4,
+          0.6
+        ],
+        "harbor": "0.533333 ± 0.066667",
+        "harbor_runs": [
+          0.6,
+          0.6,
+          0.4
+        ]
+      },
+      {
+        "benchmark_name": "GeoProbe",
+        "metric": "vlm_size__valid_fraction",
+        "original": "1.000000 ± 0.000000",
+        "original_runs": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "harbor": "1.000000 ± 0.000000",
+        "harbor_runs": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    ]
+  }
+]

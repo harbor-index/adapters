@@ -1,0 +1,752 @@
+{
+  "config": {
+    "model": "claude-haiku-4-5",
+    "fixture": false,
+    "arena_commit": "ce298e7952b9138fd05796e33a2b8de63a0e404c",
+    "dataset_commit": "5f729375eb35163a024625dd8ea72ac57a427a24",
+    "harbor_commit": "99218a4611e3bd76e49ce3b5f977e8c8134ad3ac",
+    "task_ids": [
+      "vlm_depth__depth0000",
+      "vlm_focal__intr0013",
+      "vlm_intrinsics__intr0001",
+      "vlm_motion_camera__pair0008",
+      "vlm_motion_camera_large__pair0003",
+      "vlm_motion_fixed__pair0000",
+      "vlm_motion_real__real0003",
+      "vlm_pose__rt0006",
+      "vlm_pose__rt0008",
+      "vlm_pose__rt0022",
+      "vlm_pose__rt0023",
+      "vlm_reference__g0000_base_size_change",
+      "vlm_reference__g0000_camera_change_height_cm",
+      "vlm_reference__g0000_camera_change_height_ratio",
+      "vlm_reference__g0001_camera_change_taller",
+      "vlm_reference__g0002_base_size_invariance",
+      "vlm_size__desk0000_camera_change"
+    ],
+    "settings": {
+      "LLM_TEMPERATURE": "0",
+      "LLM_MAX_TOKENS": "4096",
+      "LLM_REQUEST_TIMEOUT_SECONDS": "120"
+    },
+    "repl_sandbox": "required",
+    "primary_metrics": [
+      "vlm_depth__abs_rel",
+      "vlm_focal__focal_ape_pct",
+      "vlm_intrinsics__focal_mape_pct",
+      "vlm_motion_camera__absolute_error_cm",
+      "vlm_motion_camera_large__absolute_error_cm",
+      "vlm_motion_fixed__absolute_error_cm",
+      "vlm_motion_real__absolute_error_cm",
+      "vlm_pose__rotation_error_deg",
+      "vlm_reference__exact_match",
+      "vlm_reference__mape_pct",
+      "vlm_size__mape_pct"
+    ],
+    "docker_network": null,
+    "docker_subnet": null,
+    "endpoint": "https://app.ppapi.ai/v1",
+    "rates_usd_per_million": {
+      "LLM_INPUT_COST_PER_MILLION": 1.0,
+      "LLM_OUTPUT_COST_PER_MILLION": 5.0
+    },
+    "transport": "per-episode TLS relay",
+    "isolation": "Linux Docker, non-root, required bubblewrap"
+  },
+  "formal_cost_usd": 4.447944,
+  "comparisons": {
+    "vlm_depth__abs_rel": {
+      "runs": {
+        "original": [
+          0.16083609706397858,
+          0.18127886426255987,
+          0.3424311972074849
+        ],
+        "harbor": [
+          0.1524451727426425,
+          0.15843871194570133,
+          0.34585949199326366
+        ]
+      },
+      "valid_counts": {
+        "original": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "harbor": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "mean": {
+        "original": 0.22818205284467444,
+        "harbor": 0.21891445889386915
+      },
+      "sample_sem": {
+        "original": 0.057428584414063275,
+        "harbor": 0.06349609357931511
+      },
+      "ranges_overlap": true,
+      "paired_run_mse": 0.00020127779132062868
+    },
+    "vlm_depth__valid_fraction": {
+      "runs": {
+        "original": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "harbor": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "valid_counts": {
+        "original": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "harbor": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "mean": {
+        "original": 1.0,
+        "harbor": 1.0
+      },
+      "sample_sem": {
+        "original": 0.0,
+        "harbor": 0.0
+      },
+      "ranges_overlap": true,
+      "paired_run_mse": 0.0
+    },
+    "vlm_focal__focal_ape_pct": {
+      "runs": {
+        "original": [
+          1.4285714285714346,
+          25.942857142857147,
+          1.4285714285714346
+        ],
+        "harbor": [
+          14.28571428571429,
+          28.57142857142856,
+          null
+        ]
+      },
+      "valid_counts": {
+        "original": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "harbor": [
+          1.0,
+          1.0,
+          0
+        ]
+      },
+      "ranges_overlap": null
+    },
+    "vlm_focal__valid_fraction": {
+      "runs": {
+        "original": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "harbor": [
+          1.0,
+          1.0,
+          0.0
+        ]
+      },
+      "valid_counts": {
+        "original": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "harbor": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "mean": {
+        "original": 1.0,
+        "harbor": 0.6666666666666666
+      },
+      "sample_sem": {
+        "original": 0.0,
+        "harbor": 0.3333333333333333
+      },
+      "ranges_overlap": true,
+      "paired_run_mse": 0.3333333333333333
+    },
+    "vlm_intrinsics__focal_mape_pct": {
+      "runs": {
+        "original": [
+          null,
+          null,
+          null
+        ],
+        "harbor": [
+          null,
+          null,
+          null
+        ]
+      },
+      "valid_counts": {
+        "original": [
+          0,
+          0,
+          0
+        ],
+        "harbor": [
+          0,
+          0,
+          0
+        ]
+      },
+      "ranges_overlap": null
+    },
+    "vlm_intrinsics__valid_fraction": {
+      "runs": {
+        "original": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "harbor": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "valid_counts": {
+        "original": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "harbor": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "mean": {
+        "original": 0.0,
+        "harbor": 0.0
+      },
+      "sample_sem": {
+        "original": 0.0,
+        "harbor": 0.0
+      },
+      "ranges_overlap": true,
+      "paired_run_mse": 0.0
+    },
+    "vlm_motion_camera__absolute_error_cm": {
+      "runs": {
+        "original": [
+          1.000000500412864,
+          1.000000500412864,
+          null
+        ],
+        "harbor": [
+          null,
+          1.000000500412864,
+          null
+        ]
+      },
+      "valid_counts": {
+        "original": [
+          1.0,
+          1.0,
+          0
+        ],
+        "harbor": [
+          0,
+          1.0,
+          0
+        ]
+      },
+      "ranges_overlap": null
+    },
+    "vlm_motion_camera__valid_fraction": {
+      "runs": {
+        "original": [
+          1.0,
+          1.0,
+          0.0
+        ],
+        "harbor": [
+          0.0,
+          1.0,
+          0.0
+        ]
+      },
+      "valid_counts": {
+        "original": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "harbor": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "mean": {
+        "original": 0.6666666666666666,
+        "harbor": 0.3333333333333333
+      },
+      "sample_sem": {
+        "original": 0.3333333333333333,
+        "harbor": 0.3333333333333333
+      },
+      "ranges_overlap": true,
+      "paired_run_mse": 0.3333333333333333
+    },
+    "vlm_motion_camera_large__absolute_error_cm": {
+      "runs": {
+        "original": [
+          2.999999655207102,
+          2.999999655207102,
+          2.999999655207102
+        ],
+        "harbor": [
+          5.000000344792898,
+          null,
+          5.000000344792898
+        ]
+      },
+      "valid_counts": {
+        "original": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "harbor": [
+          1.0,
+          0,
+          1.0
+        ]
+      },
+      "ranges_overlap": null
+    },
+    "vlm_motion_camera_large__valid_fraction": {
+      "runs": {
+        "original": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "harbor": [
+          1.0,
+          0.0,
+          1.0
+        ]
+      },
+      "valid_counts": {
+        "original": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "harbor": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "mean": {
+        "original": 1.0,
+        "harbor": 0.6666666666666666
+      },
+      "sample_sem": {
+        "original": 0.0,
+        "harbor": 0.3333333333333333
+      },
+      "ranges_overlap": true,
+      "paired_run_mse": 0.3333333333333333
+    },
+    "vlm_motion_fixed__absolute_error_cm": {
+      "runs": {
+        "original": [
+          1.0000001833662187,
+          null,
+          null
+        ],
+        "harbor": [
+          null,
+          null,
+          null
+        ]
+      },
+      "valid_counts": {
+        "original": [
+          1.0,
+          0,
+          0
+        ],
+        "harbor": [
+          0,
+          0,
+          0
+        ]
+      },
+      "ranges_overlap": null
+    },
+    "vlm_motion_fixed__valid_fraction": {
+      "runs": {
+        "original": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "harbor": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "valid_counts": {
+        "original": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "harbor": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "mean": {
+        "original": 0.3333333333333333,
+        "harbor": 0.0
+      },
+      "sample_sem": {
+        "original": 0.3333333333333333,
+        "harbor": 0.0
+      },
+      "ranges_overlap": true,
+      "paired_run_mse": 0.3333333333333333
+    },
+    "vlm_motion_real__absolute_error_cm": {
+      "runs": {
+        "original": [
+          4.0,
+          null,
+          null
+        ],
+        "harbor": [
+          null,
+          null,
+          null
+        ]
+      },
+      "valid_counts": {
+        "original": [
+          1.0,
+          0,
+          0
+        ],
+        "harbor": [
+          0,
+          0,
+          0
+        ]
+      },
+      "ranges_overlap": null
+    },
+    "vlm_motion_real__valid_fraction": {
+      "runs": {
+        "original": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "harbor": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "valid_counts": {
+        "original": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "harbor": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "mean": {
+        "original": 0.3333333333333333,
+        "harbor": 0.0
+      },
+      "sample_sem": {
+        "original": 0.3333333333333333,
+        "harbor": 0.0
+      },
+      "ranges_overlap": true,
+      "paired_run_mse": 0.3333333333333333
+    },
+    "vlm_pose__rotation_error_deg": {
+      "runs": {
+        "original": [
+          5.288095791183854,
+          3.525397194122569,
+          7.7313307329707115
+        ],
+        "harbor": [
+          3.2866829310483094,
+          4.257322463207741,
+          7.373100576488164
+        ]
+      },
+      "valid_counts": {
+        "original": [
+          2.0,
+          3.0,
+          2.0
+        ],
+        "harbor": [
+          2.0,
+          2.0,
+          2.0
+        ]
+      },
+      "mean": {
+        "original": 5.514941239425712,
+        "harbor": 4.972368656914738
+      },
+      "sample_sem": {
+        "original": 1.2194347565358512,
+        "harbor": 1.2326354675506868
+      },
+      "ranges_overlap": true,
+      "paired_run_mse": 1.5565656270849504
+    },
+    "vlm_pose__valid_fraction": {
+      "runs": {
+        "original": [
+          0.5,
+          0.75,
+          0.5
+        ],
+        "harbor": [
+          0.5,
+          0.5,
+          0.5
+        ]
+      },
+      "valid_counts": {
+        "original": [
+          4.0,
+          4.0,
+          4.0
+        ],
+        "harbor": [
+          4.0,
+          4.0,
+          4.0
+        ]
+      },
+      "mean": {
+        "original": 0.5833333333333334,
+        "harbor": 0.5
+      },
+      "sample_sem": {
+        "original": 0.08333333333333333,
+        "harbor": 0.0
+      },
+      "ranges_overlap": true,
+      "paired_run_mse": 0.020833333333333332
+    },
+    "vlm_reference__exact_match": {
+      "runs": {
+        "original": [
+          1.0,
+          null,
+          null
+        ],
+        "harbor": [
+          1.0,
+          null,
+          null
+        ]
+      },
+      "valid_counts": {
+        "original": [
+          1.0,
+          0,
+          0
+        ],
+        "harbor": [
+          1.0,
+          0,
+          0
+        ]
+      },
+      "ranges_overlap": null
+    },
+    "vlm_reference__mape_pct": {
+      "runs": {
+        "original": [
+          0.0,
+          1.5384615384615397,
+          2.767248854205379
+        ],
+        "harbor": [
+          0.0,
+          1.4542124542124555,
+          3.3816425120772986
+        ]
+      },
+      "valid_counts": {
+        "original": [
+          2.0,
+          2.0,
+          3.0
+        ],
+        "harbor": [
+          2.0,
+          3.0,
+          2.0
+        ]
+      },
+      "mean": {
+        "original": 1.4352367975556395,
+        "harbor": 1.611951655429918
+      },
+      "sample_sem": {
+        "original": 0.8005015231354577,
+        "harbor": 0.9793769722928719
+      },
+      "ranges_overlap": true,
+      "paired_run_mse": 0.1281924916766823
+    },
+    "vlm_reference__valid_fraction": {
+      "runs": {
+        "original": [
+          0.6,
+          0.4,
+          0.6
+        ],
+        "harbor": [
+          0.6,
+          0.6,
+          0.4
+        ]
+      },
+      "valid_counts": {
+        "original": [
+          5.0,
+          5.0,
+          5.0
+        ],
+        "harbor": [
+          5.0,
+          5.0,
+          5.0
+        ]
+      },
+      "mean": {
+        "original": 0.5333333333333333,
+        "harbor": 0.5333333333333333
+      },
+      "sample_sem": {
+        "original": 0.06666666666666665,
+        "harbor": 0.06666666666666665
+      },
+      "ranges_overlap": true,
+      "paired_run_mse": 0.026666666666666655
+    },
+    "vlm_size__mape_pct": {
+      "runs": {
+        "original": [
+          11.524972342030575,
+          11.524972342030575,
+          11.524972342030575
+        ],
+        "harbor": [
+          11.524972342030575,
+          11.524972342030575,
+          11.524972342030575
+        ]
+      },
+      "valid_counts": {
+        "original": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "harbor": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "mean": {
+        "original": 11.524972342030575,
+        "harbor": 11.524972342030575
+      },
+      "sample_sem": {
+        "original": 0.0,
+        "harbor": 0.0
+      },
+      "ranges_overlap": true,
+      "paired_run_mse": 0.0
+    },
+    "vlm_size__valid_fraction": {
+      "runs": {
+        "original": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "harbor": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "valid_counts": {
+        "original": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "harbor": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "mean": {
+        "original": 1.0,
+        "harbor": 1.0
+      },
+      "sample_sem": {
+        "original": 0.0,
+        "harbor": 0.0
+      },
+      "ranges_overlap": true,
+      "paired_run_mse": 0.0
+    }
+  }
+}

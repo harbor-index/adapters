@@ -1,0 +1,14 @@
+GeoProbe  /  Harbor Docker oracle audit                   2026-12-27 07:32:51 UTC
+
+Rechecking retained jobs, including one infrastructure recovery.
+No new model calls or oracle trials.
+
+$ .venv/bin/python scripts/check_oracle.py \
+  --job-dir jobs/geoprobe-oracle-168-offline-verifier \
+  --recovery-job jobs/geoprobe-oracle-daemon-recovery \
+  --data-root geoprobe-data --output results/oracle-check.json
+{"expected_tasks": 168, "completed_tasks": 168, "failures": [], "missing_samples": [], "task_identity": {"checked_tasks": 168, "matching_tasks": 168, "mismatched_tasks": 0}, "reward_consistency": {"checked_tasks": 168, "matching_tasks": 168, "mismatched_tasks": 0, "relative_tolerance": 1e-09, "absolute_tolerance": 1e-12}}
+
+PASS    168/168 (100%)   Native oracle checks
+        0 failed   0 missing   1 prior infrastructure error retained
+        Maximum pose rotation error: 1.71e-06 degrees
