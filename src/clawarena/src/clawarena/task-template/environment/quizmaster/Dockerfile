@@ -9,11 +9,11 @@ RUN pip install --no-cache-dir -r /tmp/requirements.txt jsonschema==4.23.0 \
     && useradd --system --no-create-home --shell /usr/sbin/nologin checker
 COPY clawarena_src/ /opt/clawarena/src/clawarena/
 COPY data/ /opt/clawarena/data/
-COPY server.py verifier_token /opt/clawarena/
+COPY server.py /opt/clawarena/
 # Checks run as `checker` (they may execute agent-written code): nothing under
-# /opt/clawarena (questions, answer keys, updates, upstream code, results, token) is
+# /opt/clawarena (questions, answer keys, updates, upstream code, results) is
 # readable by it; server.py stages each check's own eval files in a temporary directory.
-RUN chmod 700 /opt/clawarena && chmod 600 /opt/clawarena/verifier_token
+RUN chmod 700 /opt/clawarena
 ENV PYTHONPATH=/opt/clawarena/src PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 \
     CLAWARENA_SCENARIO={task_id} CLAWARENA_WORKSPACE_ROOT=/ws
 CMD ["python", "/opt/clawarena/server.py"]

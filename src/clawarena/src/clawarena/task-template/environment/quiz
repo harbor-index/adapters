@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
 """quiz: receive the user's messages and send your replies (ClawArena).
 
+  quiz claim                make $QUIZ_SECRET the only secret that may read and answer messages
   quiz next                 show the message that is waiting for your reply
   quiz answer "REPLY"       send your final reply to that message; prints the next message
   quiz answer - <<'EOF'     same, reading the reply from stdin
   ...
   EOF
 
+Every call sends $QUIZ_SECRET; only the process that claimed the conversation first
+(the round runner or the oracle) can read and answer its messages.
 Add --json for machine-readable output.
 """
 import json
@@ -17,6 +20,7 @@ import urllib.error
 import urllib.request
 
 URL = os.environ.get("QUIZ_URL", "http://quizmaster:8000").rstrip("/")
+SECRET = os.environ.get("QUIZ_SECRET", "")
 DONE_TEXT = ("ALL MESSAGES COMPLETE. There are no more messages from the user. "
              "You can stop now.")
 
@@ -24,7 +28,8 @@ DONE_TEXT = ("ALL MESSAGES COMPLETE. There are no more messages from the user. "
 def call(method, path, body=None, timeout=3600):
     data = json.dumps(body).encode("utf-8") if body is not None else None
     req = urllib.request.Request(URL + path, data=data, method=method,
-                                 headers={"Content-Type": "application/json"})
+                                 headers={"Content-Type": "application/json",
+                                          "X-Quiz-Secret": SECRET})
     for attempt in range(30):
         try:
             with urllib.request.urlopen(req, timeout=timeout) as resp:
@@ -66,6 +71,11 @@ def main(argv):
         print(__doc__)
         return 0
     cmd = args[0]
+    if cmd == "claim":
+        resp = call("POST", "/claim")
+        print(json.dumps(resp, ensure_ascii=False) if as_json
+              else resp.get("error") or resp.get("status"))
+        return 0 if resp.get("status") == "claimed" else 1
     if cmd == "next":
         resp = call("GET", "/next")
         while resp.get("status") == "busy":

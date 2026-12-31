@@ -83,7 +83,7 @@ def fail(msg: str) -> None:
 
 
 def call(method: str, path: str, timeout: float = 3600) -> dict:
-    headers = {"Content-Type": "application/json", "X-Verifier-Token": CFG["verifier_token"]}
+    headers = {"Content-Type": "application/json"}
     for attempt in range(30):
         try:
             url = f"http://{quizmaster_address()}:{PORT}{path}"

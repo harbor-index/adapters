@@ -16,7 +16,6 @@ Only the original 12-scenario dataset (``data/clawarena``) is used.
 
 from __future__ import annotations
 
-import hashlib
 import json
 import re
 import shutil
@@ -174,18 +173,10 @@ class ClawArenaAdapter:
                                                        encoding="utf-8")
         shutil.copytree(ORACLE_DIR / sid, out / "solution" / "rounds", ignore=COPY_IGNORE)
 
-        # Verifier: which rounds are scored, and the token for the quizmaster's verifier-only
-        # endpoints (/results, /finish). tests/ is uploaded only for verification, and the
-        # sidecar keeps its copy root-only, so the agent cannot read it. Derived from the
-        # hidden questions file so regenerating the task gives the same files.
-        questions_bytes = (self.data / "eval" / sid / "questions.json").read_bytes()
-        token = hashlib.sha256(b"clawarena-verifier\0" + sid.encode() + b"\0"
-                               + questions_bytes).hexdigest()[:32]
-        (qm / "verifier_token").write_text(token + "\n", encoding="utf-8")
+        # Verifier: which rounds are scored.
         (out / "tests" / "config.json").write_text(json.dumps({
             "scenario": sid, "round_ids": [r["id"] for r in rounds],
-            "excluded_rounds": EXCLUDED_ROUNDS.get(sid, []),
-            "verifier_token": token}, indent=1), encoding="utf-8")
+            "excluded_rounds": EXCLUDED_ROUNDS.get(sid, [])}, indent=1), encoding="utf-8")
 
         for rel in ("solution/solve.sh", "tests/test.sh", "environment/quiz"):
             (out / rel).chmod(0o755)

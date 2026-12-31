@@ -35,6 +35,7 @@ there is one small subclass per inner agent carrying that agent's connection spe
 from __future__ import annotations
 
 import json
+import secrets
 import traceback
 from pathlib import Path
 from typing import ClassVar
@@ -101,11 +102,20 @@ class RoundRunner(BaseAgent):
 
     # --- quiz protocol ------------------------------------------------------
     async def _quiz(self, environment, args: str, reply: str | None = None) -> dict:
-        env = {"QUIZ_REPLY": reply} if reply is not None else None
+        # The per-trial secret goes to `quiz` in this call's environment only: it is never
+        # written into the agent's container, so the agent cannot answer for the runner.
+        env = {"QUIZ_SECRET": self._secret}
+        if reply is not None:
+            env["QUIZ_REPLY"] = reply
         cmd = (f'printf "%s" "$QUIZ_REPLY" | quiz --json {args} -' if reply is not None
                else f"quiz --json {args}")
         r = await environment.exec(cmd, env=env, timeout_sec=3600)
-        return json.loads((r.stdout or "").strip().splitlines()[-1])
+        resp = json.loads((r.stdout or "").strip().splitlines()[-1])
+        if resp.get("error") and resp.get("status") != "done":
+            # The quizmaster refused the runner's own request (e.g. a stale seq): the
+            # conversation is no longer the one being graded, so stop loudly.
+            raise RuntimeError(f"quizmaster refused `quiz {args}`: {resp['error']}")
+        return resp
 
     # --- reading the inner agent's reply --------------------------------------
     async def _sync_logs(self, environment: BaseEnvironment) -> None:
@@ -156,6 +166,10 @@ class RoundRunner(BaseAgent):
                      seeded: bool) -> None:
         transcript: list[dict] = []
         started = False  # has the continuing session been started (seeded scenarios)?
+        # Claim the conversation before the agent's first turn: from now on only this
+        # secret can read or answer messages.
+        self._secret = secrets.token_hex(16)
+        await self._quiz(environment, "claim")
         msg = await self._quiz(environment, "next")
         n = 0
         while msg.get("status") == "message":

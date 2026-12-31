@@ -43,9 +43,12 @@ Composite Reliability Score CRS = (TCR + SC·FD) / 2, with SC and FD also averag
   sidecar. Questions, answer keys, check scripts, future updates and recorded results stay in the sidecar, readable
   by root only. Some of upstream's checks run code the agent wrote, so every check command runs in the sidecar as an
   unprivileged user with only the eval files its own command uses (staged in a temporary directory, removed
-  afterwards); the command, its timeout and how its result is judged are upstream's. The verifier-only endpoints
-  (`/results`, `/finish`) need a token that ships in `tests/`, which Harbor uploads only for verification. A scripted
-  red-team agent that planted a script for a check to execute and called those endpoints gained no rounds.
+  afterwards); the command, its timeout and how its result is judged are upstream's. Only the process that claimed
+  the conversation first can read and answer messages: the round runner (or the oracle) claims it with a random
+  per-trial secret before the agent's first turn and passes it to `quiz` per call, so the agent cannot answer on its
+  behalf (rejected calls are counted in `verifier/results.json`). Results can be read only after the conversation
+  has ended, and ending it early only ends the caller's own conversation. The verifier finds the sidecar through
+  Docker's DNS, not `/etc/hosts`, and writes no reward if upstream's loop failed or rounds are missing.
 - **ClawArena round runner** (`clawarena_round_runner.py`, `-a clawarena_round_runner:ClaudeCodeRunner`): a custom
   Harbor agent that wraps Harbor's `claude-code` agent and drives it the way upstream's Claude Code engine does:
   - one Claude Code turn per message, the message sent as a new user turn;
@@ -233,7 +236,12 @@ Oracle: 12/12 tasks at reward 1.0 (331/331 scored rounds) with `harbor run -c sr
   workspace is in place (a few seconds); see `docker compose logs quizmaster`.
 - **A round's check fails unexpectedly:** each trial's `verifier/results.json` has upstream's per-round record,
   including the check's exit code and output.
-- **`/results` returns 403:** it is verifier-only by design; `tests/score.py` sends the token.
+- **`quiz` returns "driven by the process that claimed it":** only the round runner (or the oracle) that claimed the
+  conversation can read and answer its messages, by design.
+- **`/results` returns 409:** results are available once the conversation has ended (`tests/score.py` calls
+  `/finish` first).
+- **A trial has no reward:** `verifier/summary.json` shows why (quizmaster error or missing rounds); this is an
+  infrastructure failure, not a score, so rerun the trial.
 
 ## Citation
 

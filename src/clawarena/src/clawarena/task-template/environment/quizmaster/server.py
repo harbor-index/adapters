@@ -11,14 +11,22 @@ just the workspace volume.
 
 Endpoints
   GET  /health            200 once the workspace is initialised
+  POST /claim             make the caller's secret (X-Quiz-Secret) the only one that may
+                          read and answer messages; first claim wins
   GET  /next              the message waiting for a reply (long-polls), or {"status": "done"}
   POST /answer            {"seq": n, "answer": "..."} -> the next message, or {"status": "done"}
   POST /finish            answer every remaining message with "" (what upstream records when the
                           agent returns nothing), wait for the loop to end -> {"status": "done"}
-  GET  /results           per-round results recorded by upstream's loop
-/finish and /results need the verifier's token (X-Verifier-Token); the agent's container
-can reach this server but never sees the token (it ships in the task's tests/, which
-Harbor uploads only for verification).
+  GET  /results           per-round results recorded by upstream's loop, once the loop has ended
+
+Who may talk to it: the agent's container can reach this server, so access is shaped
+so the agent gains nothing from calling it directly.
+  * /next and /answer need the secret of whoever claimed the conversation first. The
+    round runner (or the oracle) claims it with a random per-trial secret before the
+    agent's first turn and passes it to `quiz` per call, so the agent cannot answer
+    on the runner's behalf. Rejected calls are counted in /results.
+  * /results is refused (409) until the loop has ended; after that nothing can change.
+  * /finish needs nothing: calling it early only ends the caller's own conversation.
 
 Checks run sandboxed (``sandbox_checks``): some of upstream's checks execute code the
 agent wrote, so every check command runs as the unprivileged user ``checker`` with
@@ -46,6 +54,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+import time
 import traceback
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -55,7 +64,6 @@ DATA = Path(os.environ.get("CLAWARENA_DATA", "/opt/clawarena/data"))
 WS_ROOT = Path(os.environ.get("CLAWARENA_WORKSPACE_ROOT", "/workspace"))
 OUT = Path(os.environ.get("CLAWARENA_OUT", "/opt/clawarena/out"))
 PORT = int(os.environ.get("QUIZ_PORT", "8000"))
-TOKEN_FILE = Path(os.environ.get("CLAWARENA_TOKEN_FILE", "/opt/clawarena/verifier_token"))
 CHECK_USER = os.environ.get("CLAWARENA_CHECK_USER", "checker")
 FRAMEWORK = "harbor"
 
@@ -186,12 +194,6 @@ def sandbox_checks() -> None:
         module.run_command_check = run_command_check
 
 
-def _token_ok(handler) -> bool:
-    expected = TOKEN_FILE.read_text(encoding="utf-8").strip() if TOKEN_FILE.exists() else ""
-    given = handler.headers.get("X-Verifier-Token", "")
-    return bool(expected) and hmac.compare_digest(given, expected)
-
-
 class Mailbox:
     """One message at a time: published by the loop, answered by the agent."""
 
@@ -204,6 +206,34 @@ class Mailbox:
         self.done = False
         self.error: str | None = None
         self.ready = False
+        self.owner: str | None = None  # secret of whoever claimed the conversation
+        self.rejected = 0  # /claim, /next and /answer calls without that secret
+        self.rejected_log: list[dict] = []  # the first 50 of them
+
+    # --- access ----------------------------------------------------------
+    def claim(self, secret: str) -> tuple[int, dict]:
+        with self.cond:
+            if not secret:
+                return (400, {"error": "empty secret"})
+            if self.owner is None:
+                self.owner = secret
+                return (200, {"status": "claimed"})
+            if hmac.compare_digest(secret.encode(), self.owner.encode()):
+                return (200, {"status": "claimed"})
+            self._reject({"path": "/claim", "time": time.time()})
+            return (403, {"error": "the conversation is already claimed"})
+
+    def authorised(self, secret: str, path: str) -> bool:
+        with self.cond:
+            if self.owner is not None and hmac.compare_digest(secret.encode(), self.owner.encode()):
+                return True
+            self._reject({"path": path, "time": time.time(), "claimed": self.owner is not None})
+            return False
+
+    def _reject(self, entry: dict) -> None:
+        self.rejected += 1
+        if len(self.rejected_log) < 50:
+            self.rejected_log.append(entry)
 
     # --- loop side -------------------------------------------------------
     def publish_and_wait(self, message: str, round_id: str | None, kind: str,
@@ -411,7 +441,9 @@ def collect_results() -> dict:
                 except Exception:
                     pass
     return {"scenario": SCENARIO, "done": MAILBOX.done, "error": MAILBOX.error,
-            "total_rounds": len(order), "rounds": rounds, "upstream_outputs": report}
+            "total_rounds": len(order), "rounds": rounds,
+            "rejected_requests": MAILBOX.rejected,
+            "rejected_request_log": MAILBOX.rejected_log, "upstream_outputs": report}
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -427,30 +459,41 @@ class Handler(BaseHTTPRequestHandler):
         n = int(self.headers.get("Content-Length") or 0)
         return json.loads(self.rfile.read(n).decode("utf-8")) if n else {}
 
+    def _secret(self) -> str:
+        return self.headers.get("X-Quiz-Secret", "")
+
+    def _forbidden(self) -> None:
+        self._send(403, {"error": "this conversation is driven by the process that claimed it"})
+
     def do_GET(self) -> None:  # noqa: N802
         if self.path == "/health":
             self._send(200 if MAILBOX.ready else 503, {"ready": MAILBOX.ready})
         elif self.path.startswith("/next"):
+            if not MAILBOX.authorised(self._secret(), "/next"):
+                self._forbidden()
+                return
             self._send(200, MAILBOX.wait_current(timeout=600))
         elif self.path == "/results":
-            if not _token_ok(self):
-                self._send(403, {"error": "verifier only"})
+            if not MAILBOX.done:
+                self._send(409, {"error": "the conversation has not ended yet"})
                 return
             self._send(200, collect_results())
         else:
             self._send(404, {"error": "unknown endpoint"})
 
     def do_POST(self) -> None:  # noqa: N802
-        if self.path == "/answer":
+        if self.path == "/claim":
+            self._send(*MAILBOX.claim(self._secret()))
+        elif self.path == "/answer":
+            if not MAILBOX.authorised(self._secret(), "/answer"):
+                self._forbidden()
+                return
             body = self._body()
             seq = body.get("seq")
             code, resp = MAILBOX.submit(int(seq) if seq is not None else None,
                                         str(body.get("answer", "")), timeout=1800)
             self._send(code, resp)
         elif self.path == "/finish":
-            if not _token_ok(self):
-                self._send(403, {"error": "verifier only"})
-                return
             self._send(200, MAILBOX.finish(timeout=3600))
         else:
             self._send(404, {"error": "unknown endpoint"})

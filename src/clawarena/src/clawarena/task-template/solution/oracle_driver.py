@@ -1,6 +1,7 @@
 """Oracle driver: per round, run the reference solution, then reply via `quiz`."""
 import json
 import os
+import secrets
 import subprocess
 from pathlib import Path
 
@@ -15,6 +16,9 @@ def quiz(*args, stdin=None):
     return json.loads(out)
 
 
+# Claim the conversation, as the round runner does, so only this driver can answer.
+os.environ["QUIZ_SECRET"] = secrets.token_hex(16)
+quiz("claim")
 msg = quiz("next")
 while msg.get("status") == "message":
     rid = msg.get("round_id")
