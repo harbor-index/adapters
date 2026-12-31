@@ -2,7 +2,8 @@
 # Checks run here, on the shared workspace, so it carries the same Python stack as the agent.
 # Upstream's loop, scoring and report need only the standard library; jsonschema is used
 # by hil_s1's schema check when present (stricter validation).
-FROM python:3.12-slim
+# python:3.12-slim, pinned (multi-arch index digest, 2026-12-30)
+FROM python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76
 COPY requirements.txt /tmp/requirements.txt
 RUN pip install --no-cache-dir -r /tmp/requirements.txt jsonschema==4.23.0 \
     && rm /tmp/requirements.txt \
