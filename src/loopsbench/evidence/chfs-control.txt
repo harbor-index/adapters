@@ -1,0 +1,8 @@
+PASSED ../tests/test_outputs.py::test_phase1_lab1_block_layer
+PASSED ../tests/test_outputs.py::test_phase2_lab2_metadata_filesystem_rpc
+PASSED ../tests/test_outputs.py::test_phase3_lab3_distributed_and_raft
+=================== 3 passed, 1 warning in 60.75s (0:01:00) ====================
+all Total Tests: 18
+phase 1 Total Tests: 0
+phase 2 Total Tests: 0
+phase 3 Total Tests: 0

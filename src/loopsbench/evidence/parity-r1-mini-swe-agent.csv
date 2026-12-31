@@ -1,0 +1,11 @@
+task,timeout_sec,upstream_resolved,upstream_cases_passed,upstream_cases_total,upstream_agent_sec,upstream_test_sec,upstream_calls,upstream_input_tokens,upstream_cached_tokens,upstream_output_tokens,upstream_est_usd,harbor_resolved,harbor_cases_passed,harbor_cases_total,harbor_agent_sec,harbor_ver_sec,harbor_exception,harbor_calls,harbor_input_tokens,harbor_cached_tokens,harbor_output_tokens,harbor_est_usd,match
+distributed-fs-chfs,14400,False,1,3,2915.5,57.5,232,37608458,36864675,156017,3.9078,True,3,3,3135.5,631.5,,255,47826736,47109895,193703,4.7973,False
+architecture-riscv-labs,10800,True,61,61,1853.7,118.6,182,22263005,21756324,95297,2.3691,True,61,61,1232.5,236.3,,155,13803541,13389186,76616,1.6023,True
+evosuite-test-generation,7200,False,3,4,1346.3,72.3,106,9945049,9623278,122104,1.421,False,3,4,1314.2,132.3,,112,10227375,9879017,151065,1.5687,True
+boogie-dafny,7200,True,9,9,1215.9,16.0,130,13137107,12744547,154689,1.8303,True,9,9,1423.1,93.0,,82,6285787,6011145,132055,1.152,True
+navidrome-seg02,1800,False,24,45,2487.3,269.7,448,85771827,84640484,159684,7.7954,False,11,45,1807.6,389.2,AgentTimeoutError,341,49434350,48572045,104996,4.6834,True
+echarts-seg05,2971,False,0,34,4502.1,14.2,582,159862273,158125951,230617,14.0265,False,0,34,2975.4,74.9,AgentTimeoutError,458,105002750,103829617,148125,9.2225,True
+numpy-dl-aics-style,3600,True,56,56,1320.6,8.1,173,25758871,25235719,131453,2.778,True,56,56,1427.3,118.6,,178,20946290,20423598,136322,2.435,True
+cocos2dx-physics2d-medium,5400,False,3,4,1251.8,28.7,195,23334290,22800771,141709,2.6416,False,3,4,1260.9,86.0,,210,26495986,25917738,138091,2.8954,True
+deep-learning-three-assignments,7200,True,58,58,1363.4,25.3,174,18431367,17769154,97208,2.1939,True,58,58,1124.5,60.3,,143,13976644,13571409,97010,1.6856,True
+ligra-graph-evolution,3600,True,11,11,1310.5,30.1,160,15911440,15455657,127953,1.9808,True,11,11,1352.3,71.1,,152,17759725,17315292,134003,2.1345,True
