@@ -1,0 +1,12 @@
+job jobs/nop-20261225-174151
+trials 1180 exceptions {'RuntimeError': 1}
+rewards {0.0: 1179, 'no valid reward': 1}
+verifier/report.json status {'missing_answer': 1179, 'no-report': 1}
+job jobs/nop-rerun-20261226-021319
+trials 1 exceptions {}
+rewards {0.0: 1}
+verifier/report.json status {'missing_answer': 1}
+combined: nop-20261225-174151 with its 1 failed trials replaced by nop-rerun-20261226-021319
+trials 1180 exceptions {}
+rewards {0.0: 1180}
+verifier/report.json status {'missing_answer': 1180}

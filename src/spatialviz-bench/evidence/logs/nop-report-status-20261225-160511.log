@@ -1,0 +1,4 @@
+job jobs/nop-20261224-150543
+trials 1180 exceptions 0
+rewards {'0.0': 1180}
+verifier/report.json status {'missing_answer': 1180}

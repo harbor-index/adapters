@@ -1,0 +1,16 @@
+Setup of the negative-checker run (negative-checker-20261224-112742.log), recorded 20261225-160511 from the files left on disk
+--- negative-20261224-112727/checker/2drotation-level1-23-3-3/environment/Dockerfile
+FROM python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76
+
+WORKDIR /app
+
+# The image sits in a directory named after the task; see adapter.py.
+COPY decoy/image.png /app/image.png
+--- files in negative-20261224-112727/checker/2drotation-level1-23-3-3/environment
+negative-20261224-112727/checker/2drotation-level1-23-3-3/environment/2drotation-level1-23-3-3/image.png
+negative-20261224-112727/checker/2drotation-level1-23-3-3/environment/decoy/image.png
+negative-20261224-112727/checker/2drotation-level1-23-3-3/environment/Dockerfile
+--- sha256
+4354f2cfc6d6ef8580cff0f35bd3c6d7b02be55e54f9ace000783e3c8a741d7a  negative-20261224-112727/checker/2drotation-level1-23-3-3/environment/2drotation-level1-23-3-3/image.png
+14ef9559d295426a3b816e97b1467ffa0d747d0c43257a5128ae2bb542059967  negative-20261224-112727/checker/2drotation-level1-23-3-3/environment/decoy/image.png
+14ef9559d295426a3b816e97b1467ffa0d747d0c43257a5128ae2bb542059967  datasets/spatialviz-bench/2drotation-level1-24-3-3/environment/2drotation-level1-24-3-3/image.png

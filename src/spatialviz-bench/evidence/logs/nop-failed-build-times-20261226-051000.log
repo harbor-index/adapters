@@ -1,0 +1,22 @@
+verifier_started verifier_finished trial_started task exception
+- - 2026-12-25T21:16:37.732771Z spatialviz-bench/spatialviz-bench__paperfolding-level2-26-5-5-3-3 RuntimeError: Docker compose command failed for environment spatialviz-bench__paperfolding-level2-26-5-5-3-3. Command: docker compose --project-name paperfolding-level2-26-5-5-3-3__bnpwvnl__env --project-directory /home/ruoke/sv/datasets/spatialviz-bench/paperfolding-level2-26-5-5-3-3/environment -f /tmp/tmpmdvvw0at/paperfolding-level2-26-5-5-3-3__bnpWvnL__env-docker-compose-resources.json -f /home/ruoke/.local/share/uv/tools/harbor/lib/python3.12/site-packages/harbor/environments/docker/docker-compose-build.yaml -f /tmp/tmpe9uz12j6/docker-compose-environment.json -f /tmp/tmpxyya4hm_/docker-compose-mounts.json -f /home/ruoke/.local/share/uv/tools/harbor/lib/python3.12/site-packages/harbor/environments/docker/docker-compose-egress-control.yaml -f /tmp/tmphashonhf/docker-compose-egress-control-services.json build. Return code: 1. Stdout:  Image paperfolding-level2-26-5-5-3-3__bnpwvnl__env-main Building 
+trials 1 with exception 1
+--- file modification times (UTC)
+2026-12-25 23:53:56.209488828 +0000 logs/check-images-20261225-174151.log
+2026-12-25 21:20:51.179641195 +0000 logs/nop-20261225-174151.log
+2026-12-25 23:53:56.215488869 +0000 logs/after-review-fixes-20261225-174151.done
+--- run script order
+#!/bin/bash
+# Pre-registered: oracle on all 1180 (expect 1180 reward 1, 0 exceptions) and check_built_images (expect 0 mismatches in 2360)
+# run at the same time; then nop on all 1180 (expect 1180 reward 0, all missing_answer, 0 exceptions).
+export PATH=$HOME/.local/bin:$PATH
+set -o noclobber
+cd ~/sv
+harbor run -p datasets/spatialviz-bench -a oracle -n 16 -o jobs --job-name oracle-20261225-174151 > logs/oracle-20261225-174151.log 2>&1 < /dev/null &
+oracle_pid=$!
+(cd spatialviz-bench && uv run python3 -u scripts/check_built_images.py ~/sv/datasets/spatialviz-bench > ~/sv/logs/check-images-20261225-174151.log 2>&1; echo "exit $?" >> ~/sv/logs/check-images-20261225-174151.log) &
+check_pid=$!
+wait $oracle_pid
+harbor run -p datasets/spatialviz-bench -a nop -n 16 -o jobs --job-name nop-20261225-174151 > logs/nop-20261225-174151.log 2>&1 < /dev/null
+wait $check_pid
+echo "all done $(date -u +%Y%m%dT%H%M%SZ)" > logs/after-review-fixes-20261225-174151.done

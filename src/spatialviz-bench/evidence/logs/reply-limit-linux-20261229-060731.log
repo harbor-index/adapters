@@ -1,0 +1,5 @@
+grade.py sha256 5e51e6f196a063d6d719c92c2504f4371e0dabce7ac55cc1e1665d1700b9e00d; verifier image built from task-template/tests/Dockerfile (FROM python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76); docker 29.8.0 aarch64; run with --network none --cpus 1 --memory 1024m
+replies: right = <answer>{gold}</answer>; slow = <answer> + 8000 newlines; huge = <answer>x + 25165824 newlines
+right exit=0 reward=1 status=scored wall=0s
+slow exit=0 reward=0 status=reply_too_slow wall=31s
+huge exit=0 reward=0 status=reply_too_slow wall=31s

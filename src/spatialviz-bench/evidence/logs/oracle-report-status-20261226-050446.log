@@ -1,0 +1,12 @@
+job jobs/oracle-20261226-021239
+trials 1180 exceptions {'VerifierTimeoutError': 16}
+rewards {1.0: 1164, 'no valid reward': 16}
+verifier/report.json status {'scored': 1164, 'no-report': 16}
+job jobs/oracle-rerun-20261226-044526
+trials 16 exceptions {}
+rewards {1.0: 16}
+verifier/report.json status {'scored': 16}
+combined: oracle-20261226-021239 with its 16 failed trials replaced by oracle-rerun-20261226-044526
+trials 1180 exceptions {}
+rewards {1.0: 1180}
+verifier/report.json status {'scored': 1180}
