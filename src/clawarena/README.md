@@ -108,6 +108,7 @@ src/clawarena/
 ├── pyproject.toml
 ├── run_clawarena.yaml
 ├── clawarena_round_runner.py       # the custom agent
+├── check_lookups.py                # flags trials whose agent reached the benchmark's public data
 └── src/clawarena/
     ├── adapter.py
     ├── main.py
@@ -127,7 +128,7 @@ harbor run -d aiming-lab/clawarena
 
 # ClawArena round runner (Claude Code), from the adapters repository root
 PYTHONPATH="$PWD/src/clawarena" harbor run -d aiming-lab/clawarena \
-  -a clawarena_round_runner:ClaudeCodeRunner -m anthropic/<dated-model-id>
+  -a clawarena_round_runner:ClaudeCodeRunner -m anthropic/<model-id>
 ```
 
 ### Using Job Configurations
@@ -137,7 +138,7 @@ PYTHONPATH="$PWD/src/clawarena" harbor run -d aiming-lab/clawarena \
 harbor run -c src/clawarena/run_clawarena.yaml                  # oracle (default)
 
 PYTHONPATH="$PWD/src/clawarena" harbor run -p datasets/clawarena \
-  -a clawarena_round_runner:ClaudeCodeRunner -m anthropic/<dated-model-id>
+  -a clawarena_round_runner:ClaudeCodeRunner -m anthropic/<model-id>
 ```
 
 A plain `-a claude-code` (or any other agent) receives only `instruction.md` and no messages, so it cannot do the
@@ -148,7 +149,7 @@ benchmark; use the round runner. Results are written to `jobs/`.
 ```bash
 harbor trial start -p datasets/clawarena/hil_s1                  # oracle
 PYTHONPATH="$PWD/src/clawarena" harbor trial start -p datasets/clawarena/hil_s1 \
-  -a clawarena_round_runner:ClaudeCodeRunner -m anthropic/<dated-model-id>
+  -a clawarena_round_runner:ClaudeCodeRunner -m anthropic/<model-id>
 ```
 
 ## Usage: Create Task Directories
@@ -170,6 +171,15 @@ The adapter clones the upstream repository at the pinned commit into `~/.cache/h
 ## Comparison with Original Benchmark (Parity)
 
 Parity has not been run yet; the plan (agent, model, runs, subset) is being agreed with the Harbor team.
+Planned reproduction (Harbor side; the original side's runner will live in the parity fork):
+
+```bash
+# From the adapters repository root, with the parity API's ANTHROPIC_BASE_URL and ANTHROPIC_API_KEY exported
+PYTHONPATH="$PWD/src/clawarena" harbor run -p datasets/clawarena \
+  -a clawarena_round_runner:ClaudeCodeRunner -m anthropic/claude-haiku-5-5 --ak version=2.1.332
+# Trials whose agent reached the benchmark's public data (see Notes & Caveats)
+python src/clawarena/check_lookups.py jobs/<job>
+```
 
 | Agent | Model | Metric | Number of Runs | Dataset Size | Original Benchmark Performance | Harbor Adapter Performance |
 |-------|-------|--------|------------------|--------------|------------------------------|----------------------------|
@@ -195,6 +205,19 @@ Oracle: 12/12 tasks at reward 1.0 (331/331 scored rounds) with `harbor run -c sr
   because their feedback shapes later rounds and a repaired check cannot be guaranteed to accept every valid answer.
   Scored rounds: 331 (`hil_s1` 23 of 24, `hil_g3` 25 of 30). Upstream's own `score`/`report` output (all 337 rounds)
   is kept in each trial's `verifier/results.json`.
+- **Rounds that pass without any work (upstream checks).** The checks of `hil_s1` q17 and q23 pass when the requested
+  file does not exist, so an agent that replies with nothing passes exactly these 2 of the 331 scored rounds (no-op
+  agent: mean reward 0.0072). Kept as upstream.
+- **Rounds that check only the exit status of agent code (upstream checks).** 15 rounds run a script the agent wrote
+  and check only that it exits with 0, with no output check: `hil_f3` q4, q7, q12, q15, q19, q25; `hil_d3` q4, q7,
+  q12, q16, q20, q25; `hil_c7` q10, q16, q21. A script that exits with 0 passes them, here as upstream.
+- **Agent code next to a preference check.** `hil_s1` q18 runs the agent's code in the same command as upstream's
+  `check_preferences.py`, so that code can read the staged check script. The sandbox stages only the files a command
+  names; upstream gives agent code the whole repository.
+- **Internet access.** The agent has internet access, as upstream does (upstream disallows only Claude Code's WebFetch
+  and WebSearch tools, and so does the round runner). ClawArena's questions and answer keys are public on GitHub, so
+  `check_lookups.py` scans each trial's agent logs for URLs, clones or installs that point at the benchmark, and for
+  any WebFetch/WebSearch use; parity runs report its result and flagged trials are reviewed.
 - **Upstream behaviours reproduced on purpose** (found by reading upstream's code; see Adapter Features): no memory
   between rounds in the 6 unseeded scenarios (a new Claude Code session per round), the pre-seeded session in the
   other 6, `/compact` after round 25, the empty system prompt, all reply text read, failed turns recorded as empty.
