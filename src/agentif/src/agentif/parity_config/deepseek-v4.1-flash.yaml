@@ -1,0 +1,30 @@
+# DeepSeek-V4.1-Flash (API, reasoning model): proposed parity solver for both sides.
+# Overlay for THU-KEG/AgentIF@1a117691 configs/ (agentif-parity prepare-upstream copies it in;
+# the Harbor side passes this same file to agentif-direct). The pinned upstream ships no Flash
+# config, so this follows its deepseek-v4-pro.yaml (the vendor's agent-benchmark setting:
+# reasoning_effort=max, T=1.0, top_p=0.95) with only the model name and id changed.
+# DeepSeek ignores temperature in thinking mode and treats top_p below 0.95 as 0.95.
+# `deepseek-flash` is a floating alias (served by DeepSeek-V4.1-Flash-1214 since 2026-12-14,
+# no dated id). Confirm what it resolves to before every paid run (see the adapter README).
+# One mode only, so upstream `run.sh --models deepseek-v4.1-flash` runs exactly one mode.
+backend: api
+model_name: deepseek-v4.1-flash
+enabled: false                     # only runs when named with --models
+prediction_num_workers: 4          # same as the other upstream API configs
+max_parallel_jobs: 3
+
+api:
+  base_url: https://api.deepseek.com/v1
+  base_url_env: MODEL_BASE_URL
+  api_key: ""
+  api_key_env: MODEL_API_KEY
+  model: deepseek-flash
+
+model_type: thinking_only
+default_mode: thinking
+modes:
+  thinking:
+    temperature: 1.0
+    top_p: 0.95
+    max_tokens: 32768
+    extra_body: {"reasoning_effort": "max"}

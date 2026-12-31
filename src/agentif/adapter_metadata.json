@@ -1,0 +1,36 @@
+[
+  {
+    "adapter_name": "agentif",
+    "adapter_builders": [
+      "Bardia Koopah"
+    ],
+    "original_benchmark": [
+      {
+        "split": "full",
+        "size": 707,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "THU-KEG/AgentIF @ 1a117691c518b88376dddf80e227ea8a4b3ec0b3, data/eval.json (sha256 bab4bb09...). Single chat-completion per instruction; constraints scored by code checks and an LLM judge (gpt-5.6-luna, temperature 1, reasoning_effort medium). Metrics: pooled CSR and ISR."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "full",
+        "adapted_benchmark_size": 707,
+        "parity_benchmark_size": 50,
+        "parity_sampling_rate": 0.0707,
+        "registry_benchmark_size": 707,
+        "added_agents": [
+          "agentif-direct@1.1.0"
+        ],
+        "parity_matching_agents": [],
+        "parity_unmatching_agents": null,
+        "parity_costs": null,
+        "notes": "WIP: parity not run yet (plan awaiting approval; no paid calls made). Parity sample: 50 of 707 tasks, fixed seed 20261220 (sha256 rank, see README), 3 runs per side, solver deepseek-flash (DeepSeek-V4.1-Flash-1214, a floating alias), judge gpt-5.6-luna. Verifier equivalence on frozen replies with a mocked judge: 707/707 instructions, 0 per-constraint mismatches over 8,561 constraints. Oracle replies exist for all 66 code-checked tasks (66/66 in Harbor, Docker); the 641 LLM-judged tasks have no oracle yet and their solve.sh is refused by the verifier, so they never count as passes."
+      }
+    ]
+  }
+]

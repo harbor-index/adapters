@@ -1,0 +1,55 @@
+version = "1.0"
+# The verifier runs in a separate container, so the agent's reply must be declared
+# here to be copied in. A missing reply is skipped and scored as the empty reply, as upstream
+# does. The second file only exists when solve.sh had no oracle reply: the verifier then refuses
+# to score the trial, so a missing oracle never passes.
+artifacts = ["/workspace/response.txt", "{{ORACLE_MISSING_MARKER}}"]
+
+[task]
+name = "{{TASK_NAME}}"
+authors = [
+    { name = "Yunjia Qi" },
+    { name = "Hao Peng" },
+    { name = "Xiaozhi Wang" },
+    { name = "Amy Xin" },
+    { name = "Youfeng Liu" },
+    { name = "Bin Xu" },
+    { name = "Lei Hou" },
+    { name = "Juanzi Li" },
+]
+keywords = ["agentif", "instruction-following", "llm-judge"]
+
+[metadata]
+difficulty = "hard"
+category = "instruction-following"
+tags = ["agentif"]
+upstream_index = {{UPSTREAM_INDEX}}
+upstream_agent_name = {{AGENT_NAME}}
+num_constraints = {{NUM_CONSTRAINTS}}
+num_llm_judge_steps = {{NUM_LLM_STEPS}}
+num_code_steps = {{NUM_CODE_STEPS}}
+
+[verifier]
+environment_mode = "separate"
+# Upstream judges a reply's constraints one after another. 300 s for code-only tasks; otherwise
+# 120 s + 60 s per declared LLM step + one fully stalled judge attempt (3 SDK requests x 600 s)
+# + upstream's 135 s of retry back-off. See verifier_timeout_sec in adapter.py.
+timeout_sec = {{VERIFIER_TIMEOUT}}
+
+[verifier.env]
+# Judge credentials (gpt-5.6-luna). Tasks whose constraints are all code-checked need no key;
+# for any other task a missing key is an evaluation error, never a score.
+OPENAI_API_KEY = "${OPENAI_API_KEY:-}"
+OPENAI_BASE_URL = "${OPENAI_BASE_URL:-https://api.openai.com/v1}"
+
+[agent]
+timeout_sec = 1800.0
+# The agent only writes /workspace/response.txt. agentif-direct runs on the Harbor host, and
+# Harbor still allows an installed CLI agent's model endpoint under no-network.
+network_mode = "no-network"
+
+[environment]
+build_timeout_sec = 600.0
+cpus = 1
+memory_mb = 2048
+storage_mb = 4096

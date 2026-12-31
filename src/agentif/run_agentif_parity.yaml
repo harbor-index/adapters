@@ -1,0 +1,33 @@
+# Harbor side of AgentIF parity: agentif-direct with the shared solver config, one run per job.
+#
+#   cd src/agentif && uv run agentif --split parity --output-dir ../../datasets/agentif-parity && cd ../..
+#   export MODEL_API_KEY=... OPENAI_API_KEY=...      # model under test, judge (verifier only)
+#   PYTHONPATH=src/agentif/src uv run --project src/agentif \
+#     harbor run -y -c src/agentif/run_agentif_parity.yaml --job-name agentif-parity-run1
+#   uv run --project src/agentif agentif-aggregate jobs/agentif-parity-run1 --split parity \
+#     --json jobs/agentif-parity-run1/agentif_summary.json
+#
+# Run 1, 2 and 3 are separate jobs (n_attempts: 1), each aggregated on its own. For the sanity
+# stage use datasets/agentif-sanity (--split sanity) and aggregate with --split sanity.
+jobs_dir: jobs
+n_attempts: 1
+timeout_multiplier: 1.0
+n_concurrent_trials: 4
+quiet: false
+environment:
+  type: docker
+  force_build: false
+  delete: true
+# A usage-limit failure (billing / quota) has no valid reward under Harbor's policy; also skip
+# grading it, so no judge call is spent on it, and do not retry it.
+override_error_policy:
+  ApiUsageLimitError:
+    should_retry: false
+    should_grade: false
+agents:
+  - import_path: agentif.direct_agent:AgentIFDirectAgent
+    kwargs:
+      model_config: src/agentif/src/agentif/parity_config/deepseek-v4.1-flash.yaml
+      mode: thinking
+datasets:
+  - path: datasets/agentif-parity

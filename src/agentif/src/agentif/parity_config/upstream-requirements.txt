@@ -1,0 +1,10 @@
+# Original side of AgentIF parity: upstream code4eval/ with the same pins as the adapter
+# (pyproject.toml) and the verifier image (task-template/tests/Dockerfile). Upstream's own
+# requirements.txt leaves these unpinned.
+openai==3.52.0
+httpx==0.28.1
+requests==2.34.2
+tqdm==4.70.1
+filelock==4.2.10
+pyyaml==6.0.3
+regex==2026.11.15

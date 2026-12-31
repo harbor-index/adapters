@@ -1,0 +1,77 @@
+{
+  "tasks": 707,
+  "constraints": 8561,
+  "upstream_CSR": {
+    "accuracy": 0.5277993276441686,
+    "correct": 4082,
+    "total": 7734
+  },
+  "upstream_ISR": {
+    "accuracy": 0.026874115983026876,
+    "correct": 19,
+    "total": 707
+  },
+  "harbor_CSR": {
+    "accuracy": 0.5277993276441686,
+    "correct": 4082,
+    "total": 7734
+  },
+  "harbor_ISR": {
+    "accuracy": 0.026874115983026876,
+    "correct": 19,
+    "total": 707
+  },
+  "per_constraint_mismatches": 0,
+  "judge_requests": 15802,
+  "reconciliation": {
+    "note": "Counts for these frozen replies and the mocked YES/NO judge; exclusions depend on the reply and the judge's condition answers, so they differ for real runs.",
+    "total_constraints": 8561,
+    "scored": 7734,
+    "excluded_by_reason": {
+      "code_error": 10,
+      "condition_not_met": 813,
+      "judge_unparsed (condition-only constraint, data-driven)": 4
+    },
+    "code_error_constraints": [
+      "agentif-570#3",
+      "agentif-571#3",
+      "agentif-572#3",
+      "agentif-573#3",
+      "agentif-574#3",
+      "agentif-575#3",
+      "agentif-576#3",
+      "agentif-577#3",
+      "agentif-578#3",
+      "agentif-579#3"
+    ],
+    "upstream_failure_stats": {
+      "total_instructions": 707,
+      "total_constraints": 8561,
+      "prediction_null": {
+        "note": "instructions with no model output; evaluated as empty response '' (code/llm/condition checks all see ''). constraint_outcomes = how their constraints ended up",
+        "null_instructions": 176,
+        "null_instruction_rate": 0.24893917963224893,
+        "constraints_in_null_instructions": 2285,
+        "constraint_outcomes": {
+          "pass": 1079,
+          "fail": 937,
+          "condition_not_met": 265,
+          "code_error": 4
+        }
+      },
+      "judge_null": {
+        "note": "constraints the judge failed to score; excluded from both numerator and denominator",
+        "null_constraints": 4,
+        "rate_over_judged_constraints": 0.0004672351360822334,
+        "no_response": 0,
+        "unparsed": 4,
+        "not_evaluated": 0
+      },
+      "other_excluded": {
+        "condition_not_met": 813,
+        "code_error": 10,
+        "prediction_null_unscored": 0
+      }
+    }
+  }
+}
