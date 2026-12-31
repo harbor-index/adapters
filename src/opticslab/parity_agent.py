@@ -19,6 +19,7 @@ from types import FunctionType
 
 from harbor.agents.base import BaseAgent
 from harbor.agents.capabilities import AgentCapabilities
+from harbor.agents.installed.base import ApiError, ApiRateLimitError
 from harbor.environments.base import BaseEnvironment
 from harbor.models.agent.context import AgentContext
 
@@ -97,7 +98,9 @@ class LabTransport:
             # In stdio the native service finalizes on submit. Preserve HTTP's
             # short acknowledgement. The model never sees the scoring summary.
             content = reply["result"]["content"]
-            self.summary = json.loads(content[0]["text"])["score_summary"]
+            # The lab finalizes only once, even if a turn contains two submits.
+            if not self.summary.get("submitted"):
+                self.summary = json.loads(content[0]["text"])["score_summary"]
             content[0]["text"] = json.dumps({"ok": True, "submitted": True})
         return reply
 
@@ -170,8 +173,15 @@ class OpticsLabAgent(BaseAgent):
                 )
             finally:
                 state.stop.set()
-        if result["status"] != "scored":
-            raise RuntimeError(f"OpticsLab episode failed ({result['status']})")
+        status = result["status"]
+        if status != "scored":
+            # Harbor classifies rewards by exception type. Only upstream's
+            # pre-submission provider failures invalidate the attempt.
+            error = {
+                "rate_limited": ApiRateLimitError,
+                "discarded": ApiError,
+            }.get(status, RuntimeError)
+            raise error(f"OpticsLab episode failed ({status})")
         usage = transport.finish["usage"]
         context.n_input_tokens = usage["prompt_tokens"]
         context.n_output_tokens = usage["completion_tokens"]
