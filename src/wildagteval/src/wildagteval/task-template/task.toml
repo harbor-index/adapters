@@ -34,6 +34,15 @@ upstream_commit = "{upstream_commit}"
 
 [verifier]
 timeout_sec = 300.0
+# The verdict is settled inside the runtime after the agent's container has
+# stopped, collected from the runtime's own filesystem, and checked in a clean
+# container built from tests/Dockerfile that the agent never touched.
+environment_mode = "separate"
+
+[[verifier.collect]]
+service = "wildagt-runtime"
+command = "python3 /opt/wildagt/settle.py"
+timeout_sec = 300.0
 
 [agent]
 timeout_sec = 1800.0
@@ -43,3 +52,7 @@ build_timeout_sec = 900.0
 cpus = 1
 memory_mb = 2048
 storage_mb = 10240
+
+[[artifacts]]
+source = "/var/lib/wildagt/verdict"
+service = "wildagt-runtime"

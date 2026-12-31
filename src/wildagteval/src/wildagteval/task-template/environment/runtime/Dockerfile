@@ -23,6 +23,6 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     WILDAGT_UPSTREAM=/opt/wildagteval/API_Complexity
 
-COPY server.py /opt/wildagt/server.py
+COPY server.py settle.py /opt/wildagt/
 EXPOSE 8000
 CMD ["python3", "/opt/wildagt/server.py"]

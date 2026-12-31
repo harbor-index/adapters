@@ -9,7 +9,9 @@ response. Everything else (gold-prefix replay, complexity injection, the
 15-step-per-turn limit, the cross-turn phase, result files) is upstream code.
 
 After the conversation ends, `/score` runs upstream's analyzer exactly as
-`scripts/run_isolated_eval_analysis.sh` does and returns the verdict.
+`scripts/run_isolated_eval_analysis.sh` does and returns the verdict. Harbor
+calls it through settle.py (a collect hook, after the agent's container has
+stopped) and hands the result to the separate verifier.
 
 The agent's container can only reach this process over HTTP; upstream's code,
 data and the gold answers stay in this container.
