@@ -76,6 +76,11 @@ class RoundRunner(BaseAgent):
 
     # Extra CLI flags for every call of the inner agent (appended to its own flags).
     INNER_FLAGS: ClassVar[str] = ""
+    # Tools the inner agent may never use (merged into its own disallowed_tools option).
+    INNER_DISALLOWED_TOOLS: ClassVar[tuple[str, ...]] = ()
+    # A file in the task container copied to the inner agent's config dir as settings.json
+    # before the first turn (claude-code: $CLAUDE_CONFIG_DIR/settings.json).
+    INNER_SETTINGS_FROM: ClassVar[str] = ""
 
     def __init__(self, logs_dir: Path, **kwargs):
         super().__init__(logs_dir=logs_dir, **kwargs)
@@ -86,6 +91,10 @@ class RoundRunner(BaseAgent):
             inner_cls = _with_flags(inner_cls, self.INNER_FLAGS)
         self.inner = inner_cls(logs_dir=logs_dir, **kwargs)
         self.inner_name = self.INNER
+        if self.INNER_DISALLOWED_TOOLS:
+            current = [t for t in (self.inner.options.disallowed_tools or "").split(",") if t]
+            extra = [t for t in self.INNER_DISALLOWED_TOOLS if t not in current]
+            self.inner.options.disallowed_tools = ",".join([*current, *extra])
 
     @staticmethod
     def name() -> str:
@@ -96,6 +105,14 @@ class RoundRunner(BaseAgent):
 
     async def setup(self, environment: BaseEnvironment) -> None:
         await self.inner.setup(environment)
+        if self.INNER_SETTINGS_FROM:
+            # Before the agent's first turn, so the copy is the task's own file.
+            src = self.INNER_SETTINGS_FROM
+            dst = (self.inner.environment_logs_dir / "sessions").as_posix()
+            r = await environment.exec(
+                f'if [ -f "{src}" ]; then mkdir -p "{dst}" && cp "{src}" "{dst}/settings.json"; fi')
+            if r.return_code != 0:
+                raise RuntimeError(f"could not install {src} as the agent's settings: {r.stderr}")
 
     def populate_context_post_run(self, context: AgentContext) -> None:
         self.inner.populate_context_post_run(context)
@@ -212,13 +229,22 @@ def _with_flags(inner_cls: type, flags: str) -> type:
                                                    "__module__": inner_cls.__module__})
 
 
-def _runner_for(agent: AgentName, inner_flags: str = "") -> type[RoundRunner]:
+def _runner_for(agent: AgentName, **attrs) -> type[RoundRunner]:
     inner_cls = AgentFactory.get_agent_class(agent)
     return type(f"{inner_cls.__name__}Runner", (RoundRunner,), {
         "INNER": agent.value, "MODEL_CONNECTION": inner_cls.MODEL_CONNECTION,
-        "INNER_FLAGS": inner_flags, "__module__": __name__})
+        "__module__": __name__, **attrs})
 
 
-# Upstream's Claude Code system prompt: claude-agent-sdk's --system-prompt "" (user decision 2026-12-03).
-ClaudeCodeRunner = _runner_for(AgentName.CLAUDE_CODE, "--system-prompt ''")
+# Upstream's Claude Code setup (claude_config.json and engine.py):
+#  * no system prompt set, so claude-agent-sdk passes --system-prompt "";
+#  * disallowed_tools WebFetch and WebSearch, passed to the CLI on every call;
+#  * its settings.json copied into the workspace's .claude/ (the quizmaster does that)
+#    and into CLAUDE_CONFIG_DIR (data_handlers/claude_code/work_copy.py).
+ClaudeCodeRunner = _runner_for(
+    AgentName.CLAUDE_CODE,
+    INNER_FLAGS="--system-prompt ''",
+    INNER_DISALLOWED_TOOLS=("WebFetch", "WebSearch"),
+    INNER_SETTINGS_FROM="/app/.claude/settings.json",
+)
 CodexRunner = _runner_for(AgentName.CODEX)
