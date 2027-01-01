@@ -1,0 +1,39 @@
+[
+  {
+    "adapter_name": "commerce-agent-bench",
+    "adapter_builders": [
+      "Junwei He (hithejunwei@gmail.com)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "full",
+        "size": 107,
+        "harness": "agent",
+        "supported_agents": [
+          "openclaw@2026.5.22",
+          "pi"
+        ],
+        "adaptable": true,
+        "notes": "107 domain_v1 tasks across 29 <interface>/<platform> groups spanning 24 distinct platforms (53 CLI, 28 browser, 16 file, 10 API/MCP; capability collections: text_only=65, browser_textcapable=20, vision=22). 85 tasks run stateful mock services (51 CLI, 24 browser, 0 file, 10 API/MCP; 22 tasks have no mock services: 2 CLI, 4 live-web browser, 16 file) and 6 tasks combine rubric-based LLM-judge checks (gemini-3.1-pro-preview) with deterministic checks."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "full",
+        "adapted_benchmark_size": 107,
+        "parity_benchmark_size": 107,
+        "parity_sampling_rate": 1.0,
+        "registry_benchmark_size": 107,
+        "added_agents": [
+          "None"
+        ],
+        "parity_matching_agents": [],
+        "parity_unmatching_agents": [
+          "None"
+        ],
+        "parity_costs": null,
+        "notes": "All 107 tasks adapted from Accio-org/CommerceAgentBench v1.3.1 (commit d38bd1711aa3926653452458a1be02c1efd12930) on Harbor 0.29.0 using two-container Docker Compose mock isolation (main + mock sidecar), separate verifier containers ([verifier] environment_mode = 'separate'), mock sidecar evidence collection ([[verifier.collect]] service = 'mock'), agent network allowlists on all 103 non-web tasks, and strict real LLM-judge enforcement on the 6 rubric tasks. Scenario 1 OpenClaw 2026.5.22 parity configuration and prompt template included; paid parity runs pending maintainer sign-off."
+      }
+    ]
+  }
+]
