@@ -1,0 +1,25 @@
+[
+  {
+    "adapter_name": "realswe",
+    "agent": "terminus-2",
+    "model": null,
+    "date": "2027-01-01",
+    "adapted_benchmark_size": 381,
+    "parity_benchmark_size": 19,
+    "number_of_runs": 0,
+    "original_parity_repo": "https://github.com/gyuhyeong-k/RealSWE",
+    "adapter_pr": null,
+    "dataset_pr": null,
+    "parity_pr": null,
+    "notes": "Proposed parity plan only. Do not read this file as an experimental result. No runs yet; nulls are not scores. Planned: stratified 19-task subset (5.0% of 381; covering all 8 source x issue_type x composition cells via --split parity), k=3 runs per side after Daytona oracle verification and maintainer confirmation of model/agent/budget.",
+    "metrics": [
+      {
+        "benchmark_name": "RealSWE",
+        "metric": "Resolved Rate (%)",
+        "original": null,
+        "harbor": null,
+        "notes": "No runs yet. Nulls are not scores."
+      }
+    ]
+  }
+]

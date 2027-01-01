@@ -1,0 +1,40 @@
+[
+  {
+    "adapter_name": "realswe",
+    "adapter_builders": [
+      "Hyunjun Kim (hyunjun1121@kaist.ac.kr)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "full",
+        "size": 381,
+        "harness": "parent SWE-bench Verified / SWE-bench Pro harnesses (prebuilt per-instance images)",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "RealSWE (arXiv:2608.27831) compositional realistic-request benchmark spanning 381 SWE-bench Verified (121, 10 Python repos) and SWE-bench Pro (260, 11 Go/Python/JS/TS repos) tasks: 192 bug fixes + 189 feature requests across 21 repositories. Upstream gyuhyeong-k/RealSWE is MIT-licensed (pinned at 24bdd4af6b11a1fa1325c1e30f0fc8e607bac29e)."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "full",
+        "adapted_benchmark_size": 381,
+        "parity_benchmark_size": 19,
+        "parity_sampling_rate": 0.05,
+        "registry_benchmark_size": 381,
+        "added_agents": [
+          "None"
+        ],
+        "parity_matching_agents": [
+          "None"
+        ],
+        "parity_unmatching_agents": [
+          "None"
+        ],
+        "parity_costs": null,
+        "notes": "WIP adapter with 381/381 digest-pinned Docker Hub refs, 381/381 parent gold/test wiring, offline stdlib Verified test runner/parsers + official ScaleAI SWE-bench Pro scripts. Container oracle verification (Daytona) and parity runs are pending API keys & maintainer plan confirmation."
+      }
+    ]
+  }
+]
