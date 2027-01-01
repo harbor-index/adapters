@@ -1,20 +1,16 @@
 # From the adapters repo root, after generating datasets/opticslab.
 jobs_dir: jobs
 n_attempts: 1
-orchestrator:
-  type: local
-  n_concurrent_trials: 3
+n_concurrent_trials: 3
+retry:
+  max_retries: 0
+  include_exceptions: [ApiError, ApiRateLimitError]
 environment:
   type: docker
   force_build: true
   delete: true
 agents:
   - name: oracle
-# For paired runs, replace the oracle entry with the following agent.
-# Add src/opticslab and the pinned upstream checkout to host PYTHONPATH.
-# Use the same approved model ID as the native API harness and change
-# the dataset path to the output of --split parity.
-#  - import_path: parity_agent:OpticsLabAgent
-#    model_name: <approved-model-id>
+# For paid comparisons use parity_config.py after team confirmation.
 datasets:
   - path: datasets/opticslab

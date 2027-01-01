@@ -21,9 +21,11 @@ if any(
 
 from harbor.agents.installed.base import ApiError, ApiRateLimitError
 from harbor.models.agent.context import AgentContext
+from harbor.models.job.config import JobConfig
 
 from opticslab import openai_shim
 from parity_agent import LabTransport, OpticsLabAgent
+from parity_config import prepare
 
 
 def response(data):
@@ -35,6 +37,27 @@ def submission(**status):
 
 
 class ParityTests(unittest.IsolatedAsyncioTestCase):
+    def test_paired_config(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            names = ["t7-01", "t8-01", "t10-01", "t19-01", "t10-05"]
+            for i, name in enumerate(names):
+                (root / name).mkdir()
+                (root / name / "task.toml").write_text(
+                    f'[task]\nname = "opticslab/{name}"\n[metadata]\nupstream_id = "id{i}"\n'
+                )
+            config, ids = prepare(root, "offline", smoke=True)
+            self.assertCountEqual(ids, [f"id{i}" for i in range(5)])
+            job = JobConfig.model_validate(config)
+            self.assertEqual(job.n_attempts, 1)
+            self.assertEqual(job.retry.max_retries, 1)
+            self.assertEqual(
+                job.retry.include_exceptions, {"ApiError", "ApiRateLimitError"}
+            )
+            self.assertEqual(job.agents[0].model_name, "offline")
+            with self.assertRaises(ValueError):
+                prepare(root, "offline", smoke=False)
+
     def setUp(self):
         self.enterContext(patch.dict("os.environ", LITELLM_LOCAL_MODEL_COST_MAP="True"))
 
