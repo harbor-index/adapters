@@ -1,0 +1,3 @@
+This is a ClawArena scenario (`{task_id}`): a multi-turn conversation in which a user sends an AI assistant a series of messages about the workspace in `/app`. Some messages ask questions; others ask the assistant to read files, write code or documents, or run scripts. The workspace changes between messages.
+
+The messages are not in this instruction. Run this task with the ClawArena round runner (`clawarena_round_runner:ClaudeCodeRunner`, see the adapter README), which delivers each message to the agent as a new user turn and returns the agent's reply, the same way the original ClawArena harness drives Claude Code.

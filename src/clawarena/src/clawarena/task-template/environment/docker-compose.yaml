@@ -1,0 +1,27 @@
+services:
+  main:
+    volumes:
+      - workspace:/app
+    depends_on:
+      quizmaster:
+        condition: service_healthy
+
+  quizmaster:
+    build:
+      context: ./quizmaster
+    volumes:
+      # Upstream's loop sees the workspace at /ws/{task_id}; the same volume is also at
+      # /app, where the agent works, so a script with /app paths runs the same in checks.
+      - workspace:/ws/{task_id}
+      - workspace:/app
+    expose:
+      - "8000"
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=2)"]
+      interval: 2s
+      timeout: 5s
+      retries: 60
+      start_period: 5s
+
+volumes:
+  workspace:
