@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 import sys
 import tempfile
@@ -64,9 +65,17 @@ EXPECTED_SCREENSHOT_COUNTS: dict[str, int] = {
 
 
 def _resolve_upstream_dir() -> Path:
-    cached = Path("/Users/jweihe/Documents/modelbest/code/research/benchmark/harbor-adaptor-v2/.cache/commerce-upstream")
-    if (cached / "datasets_domain_v1").is_dir():
-        return cached
+    env_dir = os.environ.get("CAB_UPSTREAM_DIR", "").strip()
+    if env_dir:
+        cand = Path(env_dir).expanduser().resolve()
+        if (cand / "datasets_domain_v1").is_dir():
+            return cand
+    for cand in (
+        REPO_ROOT / ".cache" / "commerce-upstream",
+        REPO_ROOT.parent / ".cache" / "commerce-upstream",
+    ):
+        if (cand / "datasets_domain_v1").is_dir():
+            return cand
     return ensure_upstream_checkout(cache_dir=REPO_ROOT / ".cache" / "commerce-agent-bench")
 
 
@@ -264,7 +273,7 @@ class TestCommerceAgentBenchIntegrity(unittest.TestCase):
             self.assertNotIn("160090010000", u)
             self.assertIn("en.alibaba.com", u)
 
-    def test_openclaw_prompt_template_matches_upstream_runner_byte_for_byte(self) -> None:
+    def test_openclaw_prompt_template_matches_upstream_runner_structure(self) -> None:
         try:
             from jinja2 import StrictUndefined
             from jinja2.sandbox import SandboxedEnvironment
@@ -291,6 +300,35 @@ class TestCommerceAgentBenchIntegrity(unittest.TestCase):
                     rendered.index("## 操作规范（重要）"),
                     rendered.index("## OpenClaw 工具速查"),
                 )
+
+    def test_openclaw_parity_runtime_and_docs_alignment(self) -> None:
+        # 1. Every generated main Dockerfile patches OpenClaw local-roots for /task
+        #    and provides the nvm + setup --baseline compatibility shim.
+        sample_df = (
+            self.generated_root
+            / "file-commerce-ops-lc-eco-tote-discrepancy-audit"
+            / "environment"
+            / "Dockerfile"
+        ).read_text(encoding="utf-8")
+        self.assertIn("local-roots-*.js", sample_df)
+        self.assertIn('/task', sample_df)
+        self.assertIn("/root/.nvm/nvm.sh", sample_df)
+        self.assertIn("--baseline", sample_df)
+
+        # 2. README uses unambiguous --openclaw-model for upstream CLI and records
+        #    both the upload-path wording difference and failure-accounting rule.
+        readme = (ADAPTER_DIR / "README.md").read_text(encoding="utf-8")
+        self.assertIn("--openclaw-model", readme)
+        self.assertNotIn("commerce-agent-bench run --config configs/openclaw.yaml --model ", readme)
+        self.assertIn("/tmp/openclaw/uploads/workspace/", readme)
+        self.assertIn("/tmp/openclaw/uploads/<task_id>/", readme)
+        self.assertIn("raw_reward.json", readme)
+
+        # 3. Reference job config declares imageModel and browser plugin enablement.
+        job_yaml = (ADAPTER_DIR / "run_commerce-agent-bench.yaml").read_text(encoding="utf-8")
+        self.assertIn("imageModel:", job_yaml)
+        self.assertIn("plugins:", job_yaml)
+        self.assertIn('thinking: "medium"', job_yaml)
 
 
 if __name__ == "__main__":

@@ -1020,6 +1020,10 @@ def main() -> int:
             srv.shutdown()
 
     if not raw_reward_path.is_file():
+        # Missing raw_reward.json raises a verifier error so infrastructure causes
+        # (judge, sidecar collect, mock startup) surface loudly. During parity runs,
+        # inspect verifier.log and rerun ONLY on confirmed infrastructure causes; if
+        # a grader crashed on the agent's own output, score it 0.0 on both sides.
         raise RuntimeError(
             f"Grader for {task_id} exited with code {proc.returncode} without writing {raw_reward_path}"
         )

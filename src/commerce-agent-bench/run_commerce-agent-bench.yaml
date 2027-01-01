@@ -11,6 +11,10 @@ environment:
 agents:
   - name: oracle
   # Scenario 1 OpenClaw 2026.5.22 parity configuration (uncomment and set agreed model_name):
+  # - `agents.defaults.imageModel.primary` matches upstream `openclaw models set-image <model>`.
+  # - `environment/Dockerfile` patches OpenClaw's `local-roots-*.js` media allowlist to include `/task`.
+  # - OpenClaw 2026.5.22 natively sends `"reasoning": {"effort": "medium"}` on OpenRouter
+  #   `/v1/chat/completions`, so upstream's caller-wins `openrouter_shim.py` is a pass-through no-op.
   # - name: openclaw
   #   model_name: openrouter/<agreed-dated-multimodal-model>
   #   kwargs:
@@ -19,8 +23,13 @@ agents:
   #     thinking: "medium"
   #     prompt_template_path: src/commerce-agent-bench/openclaw_parity_prompt.j2
   #     openclaw_config:
+  #       plugins:
+  #         entries:
+  #           browser:
+  #             enabled: true
   #       gateway:
   #         mode: local
+  #         bind: loopback
   #         port: 18789
   #       browser:
   #         enabled: true
@@ -36,6 +45,10 @@ agents:
   #             color: "#FF4500"
   #       agents:
   #         defaults:
+  #           workspace: /task
+  #           thinkingDefault: medium
+  #           imageModel:
+  #             primary: openrouter/<agreed-dated-multimodal-model>
   #           sandbox:
   #             browser:
   #               enabled: false
