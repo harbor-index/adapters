@@ -56,7 +56,7 @@
   "harbor": {
     "repository": "https://github.com/harbor-framework/harbor.git",
     "commit": "956fcb575dcc0cc21810c18445f68f38a4efb22a",
-    "version": "0.28.0"
+    "version": "0.28.0+36"
   },
   "isaac_sim": {
     "version": "5.1.0",

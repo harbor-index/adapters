@@ -32,8 +32,8 @@
         "parity_unmatching_agents": [
           "None"
         ],
-        "parity_costs": "$4.01",
-        "notes": "Five public training instances with six retrospective paired repetitions and overlapping observed score ranges. Reported usage covers ten checks, 60 scored sessions and two attempts without outcomes. Registry publication is pending."
+        "parity_costs": "$5.43",
+        "notes": "Five public training instances fixed before three paired rounds on r4. One paired timeout repeat after the 15 initial pairs. The observed round ranges overlap. Cost covers reported usage for the earlier six-run comparison and all 32 fresh sessions at reference rates. Actual billing is unavailable. Registry publication is pending."
       }
     ]
   }
