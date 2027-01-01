@@ -1,0 +1,36 @@
+[
+  {
+    "adapter_name": "cme-spectrumbench",
+    "adapter_builders": [
+      "Godel-Infinity-Machine (360038622+Godel-Infinity-Machine@users.noreply.github.com)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "full",
+        "size": 190,
+        "harness": "agent",
+        "supported_agents": [
+          "upstream-code-interpreter@93bfc26"
+        ],
+        "adaptable": true,
+        "notes": "Python tool use, tabular data, default resolution and example settings. The version identifies the upstream server/query.py revision, not the Qwen-Agent package."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "full",
+        "adapted_benchmark_size": 190,
+        "parity_benchmark_size": 19,
+        "parity_sampling_rate": 0.1,
+        "registry_benchmark_size": 0,
+        "added_agents": [
+          "None"
+        ],
+        "parity_matching_agents": [],
+        "parity_unmatching_agents": [],
+        "parity_costs": "$1.34",
+        "notes": "The 19-task split and cost estimate describe the December 25 pilot only. All 114 pilot trials and 10 smoke trials reached the 12-call cap with a forced final turn. Neither run counts toward formal parity. Full coverage (190 tasks) is proposed, pending confirmation. The adapter preserves signed values and scientific notation and explicitly requests zero for missing bands. B4 and C scores are not directly comparable with published results."
+      }
+    ]
+  }
+]
