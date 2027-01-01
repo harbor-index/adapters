@@ -1,0 +1,37 @@
+version = "1.0"
+
+[task]
+name = "opticslab/@TASK_NAME@"
+authors = [
+    { name = "Hongjin Qian" }, { name = "Jingsong Gao" },
+    { name = "Lei Xiong" }, { name = "Yuyang Hu" },
+    { name = "Guanting Dong" }, { name = "Yutao Zhu" },
+    { name = "Zhicheng Dou" }, { name = "Zheng Liu" },
+]
+
+[metadata]
+category = "physics"
+tags = ["optics", "measurement", "uncertainty", "mcp"]
+difficulty = "@DIFFICULTY@"
+upstream_id = "@TASK_ID@"
+upstream_revision = "@REVISION@"
+
+[agent]
+user = "scientist"
+timeout_sec = 3600.0
+
+[verifier]
+user = "root"
+timeout_sec = 120.0
+
+[environment]
+network_mode = "no-network"
+build_timeout_sec = 900.0
+cpus = 1
+memory_mb = 2048
+storage_mb = 4096
+
+[[environment.mcp_servers]]
+name = "opticslab"
+transport = "stdio"
+command = "/usr/local/bin/opticslab-client"

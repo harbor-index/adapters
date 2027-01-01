@@ -1,0 +1,16 @@
+# From the adapters repo root, after generating datasets/opticslab.
+jobs_dir: jobs
+n_attempts: 1
+n_concurrent_trials: 3
+retry:
+  max_retries: 0
+  include_exceptions: [ApiError, ApiRateLimitError]
+environment:
+  type: docker
+  force_build: true
+  delete: true
+agents:
+  - name: oracle
+# For paid comparisons use parity_config.py after team confirmation.
+datasets:
+  - path: datasets/opticslab
