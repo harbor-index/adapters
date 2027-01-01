@@ -7,6 +7,12 @@ one user message, the model's recorded per-question settings from
 `inference/profiles.json`, streaming with the upstream answer controller, and at
 most one same-model answer-completion request. See run_cavebench_llm.py.
 
+The tasks cut the agent phase off from the network ([agent] network_mode =
+"no-network"). The agent reports its endpoint to Harbor, which then allows that
+one host, so the runner can reach the model and nothing else. A run that yields
+no measurement (see run_cavebench_llm.py) is reported as Harbor's ApiError: the
+reward is marked invalid and the trial is retried if the job allows retries.
+
 Usage (from the adapters repo root):
     set -a; . ~/.your-openrouter.env; set +a     # exports OPENROUTER_API_KEY
     PYTHONPATH=src/cavebench harbor run -p datasets/cavebench-parity \
@@ -21,11 +27,17 @@ import shlex
 from pathlib import Path
 from typing import Any
 
-from harbor.agents.installed.base import BaseInstalledAgent
+from harbor.agents.agent_auth_resolution import ResolvedModelConnection
+from harbor.agents.installed.base import (
+    AgentAuthenticationError,
+    ApiError,
+    BaseInstalledAgent,
+    ErrorPattern,
+)
 from harbor.environments.base import BaseEnvironment
 from harbor.models.agent.context import AgentContext
 
-UPSTREAM_COMMIT = "6a47ef73eb237d992c26cfa0f216d83034eabc43"
+UPSTREAM_COMMIT = "c75766e37d676ec2b012c8eab0aa234a4a0345c0"
 UPSTREAM_RAW = f"https://raw.githubusercontent.com/PIER-Lab/CaveBench/{UPSTREAM_COMMIT}"
 UPSTREAM_DIR = "/opt/cavebench-upstream"
 # Files the protocol imports, pinned by SHA-256 at UPSTREAM_COMMIT.
@@ -47,19 +59,35 @@ QUESTION_PATH = "/opt/cavebench/question.json"
 TRACE_FILENAME = "cavebench-llm-trace.json"
 DEFAULT_ENDPOINT = "https://openrouter.ai/api/v1/chat/completions"
 HARBOR_IO_SEPARATOR = "\n\n---\n\n## Harbor task I/O\n"
+# Printed by the runner (with exit code 75) when a run yields no measurement.
+NO_MEASUREMENT_MARKER = "cavebench-llm: no measurement"
 
 
 class CaveBenchLLMAgent(BaseInstalledAgent):
+    # Only the runner's own marker classifies a failed run; generic patterns could
+    # match model text echoed in the output.
+    ERROR_PATTERNS = [ErrorPattern(NO_MEASUREMENT_MARKER, ApiError)]
+
     def __init__(self, *args: Any, endpoint: str = DEFAULT_ENDPOINT, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
         self._endpoint = endpoint
+
+    @property
+    def model_connection(self) -> ResolvedModelConnection:
+        # The runner sends every request to this endpoint. Harbor allows its host
+        # when the agent phase has no network, and scrubs the key from logs.
+        return ResolvedModelConnection(
+            api_key=self._get_env("CAVEBENCH_API_KEY", "OPENROUTER_API_KEY"),
+            model_id=self.model_name,
+            resolved_base_url=self._endpoint,
+        )
 
     @staticmethod
     def name() -> str:
         return "cavebench-llm"
 
     def version(self) -> str | None:
-        return self._version or f"1.0+upstream.{UPSTREAM_COMMIT[:7]}"
+        return self._version or f"1.1+upstream.{UPSTREAM_COMMIT[:7]}"
 
     async def install(self, environment: BaseEnvironment) -> None:
         fetch = " && ".join(
@@ -88,7 +116,9 @@ class CaveBenchLLMAgent(BaseInstalledAgent):
         model = self.model_name.removeprefix("openrouter/")
         key = self._get_env("CAVEBENCH_API_KEY", "OPENROUTER_API_KEY")
         if not key:
-            raise ValueError("set OPENROUTER_API_KEY (or CAVEBENCH_API_KEY) in the host environment")
+            raise AgentAuthenticationError(
+                "set OPENROUTER_API_KEY (or CAVEBENCH_API_KEY) in the host environment"
+            )
 
         # The archived prompt is the part of the instruction before the Harbor
         # I/O note; the runner sends the upstream question's prompt and checks

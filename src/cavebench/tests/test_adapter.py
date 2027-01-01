@@ -1,4 +1,5 @@
-"""Tests for task selection, reuse of existing task folders and parity scoring.
+"""Tests for task selection, reuse of existing task folders, parity scoring and the
+parity runner's failure classification.
 
 They run on a small synthetic release (the pinned checksums are patched to match it),
 so no download is needed. The last test checks the frozen parity list against the
@@ -7,6 +8,7 @@ real pinned data and is skipped when that data is not cached.
 
 from __future__ import annotations
 
+import importlib.util
 import json
 from pathlib import Path
 
@@ -155,7 +157,8 @@ def test_original_scoring_and_coverage(release, tmp_path):
     preds = tmp_path / "preds.jsonl"
     rows = [
         {"id": wanted[0], "response": json.dumps({"operations": [["Up"]]})},
-        {"id": wanted[1], "response": ""},
+        {"id": wanted[1], "response": "", "outcome": "no_legal_answer",
+         "error": f"RuntimeError: {wanted[1]}: finalization_still_missing_or_invalid"},
     ]
     preds.write_text("".join(json.dumps(r) + "\n" for r in rows))
     results = P.score_original(preds, wanted, expected)
@@ -170,12 +173,28 @@ def test_original_scoring_and_coverage(release, tmp_path):
         P.score_original(preds, wanted, expected)
 
 
-def _trial(job: Path, name: str, answer: str | None, rewards: dict | None):
+def test_original_rejects_unscored_failures(release, tmp_path):
+    src, questions = release
+    wanted = [questions[0]["id"]]
+    preds = tmp_path / "preds.jsonl"
+    # A row from the old run.py, which wrote infrastructure failures as empty responses.
+    preds.write_text(json.dumps({"id": wanted[0], "response": "", "error": "RuntimeError: HTTP 500"}) + "\n")
+    with pytest.raises(ValueError, match="not a scored outcome"):
+        P.score_original(preds, wanted, _expected(src))
+
+
+def _trial(job: Path, name: str, answer: str | None, rewards: dict | None,
+           reward_valid: bool | None = None, exception: str | None = None):
     trial = job / f"{name}__abc"
     (trial / "artifacts" / "workspace").mkdir(parents=True)
     if answer is not None:
         (trial / "artifacts" / "workspace" / "answer.json").write_text(answer)
-    result = {"task_name": f"cavebench/{name}", "verifier_result": {"rewards": rewards} if rewards else None}
+    result = {
+        "task_name": f"cavebench/{name}",
+        "verifier_result": {"rewards": rewards} if rewards else None,
+        "exception_info": {"exception_type": exception} if exception else None,
+        "reward_valid": bool(rewards) and not exception if reward_valid is None else reward_valid,
+    }
     (trial / "result.json").write_text(json.dumps(result))
 
 
@@ -188,18 +207,76 @@ def test_harbor_scoring_checks_rewards(release, tmp_path):
 
     job = tmp_path / "job1"
     _trial(job, name, json.dumps({"operations": [["Up"]]}), good)
-    assert P.score_harbor(job, wanted, expected, False)[q["id"]] == good
+    assert P.score_harbor(job, wanted, expected)[q["id"]] == good
 
     job = tmp_path / "job2"
     _trial(job, name, json.dumps({"operations": [["Down"]]}), good)  # verifier disagrees with rescoring
     with pytest.raises(ValueError, match="differs from rescoring"):
-        P.score_harbor(job, wanted, expected, False)
+        P.score_harbor(job, wanted, expected)
 
-    job = tmp_path / "job3"
-    _trial(job, name, None, None)
-    with pytest.raises(ValueError, match="no verifier reward"):
-        P.score_harbor(job, wanted, expected, False)
-    assert P.score_harbor(job, wanted, expected, True)[q["id"]]["reward"] == 0.0
+
+@pytest.mark.parametrize(
+    "rewards, reward_valid, exception, reason",
+    [
+        (None, None, None, "no verifier reward"),
+        # A reward Harbor marked invalid, even though it matches the rescored answer.
+        ({"reward": 0.0, "event_accuracy": 0.0, "format_valid": 0.0}, False, None, "reward marked invalid"),
+        # The parity agent's "no measurement": graded, but the reward is invalid.
+        ({"reward": 0.0, "event_accuracy": 0.0, "format_valid": 0.0}, False, "ApiError", "ApiError"),
+        # Any exception disqualifies a parity trial, even with a valid reward.
+        ({"reward": 0.0, "event_accuracy": 0.0, "format_valid": 0.0}, True, "AgentTimeoutError", "AgentTimeoutError"),
+    ],
+)
+def test_harbor_trials_without_a_measurement_fail(release, tmp_path, rewards, reward_valid, exception, reason):
+    src, questions = release
+    q = questions[0]
+    job = tmp_path / "job"
+    _trial(job, A.task_dir_name(q), None, rewards, reward_valid, exception)
+    with pytest.raises(ValueError, match=rf"1 trial\(s\) are not measurements: .*\({reason}\).*never counted"):
+        P.score_harbor(job, [q["id"]], _expected(src))
+
+
+def _runner():
+    path = Path(__file__).resolve().parents[1] / "run_cavebench_llm.py"
+    spec = importlib.util.spec_from_file_location("run_cavebench_llm", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def _stage(stage, reason, action="hold", status=200, finish="stop", completed=True, **extra):
+    return {"stage": stage, "http_status": status, "decision": {"action": action, "reason": reason},
+            "finish_reason": finish, "http_stream_completed": completed, "error_type": None,
+            "provider_error": False, **extra}
+
+
+NO_ANSWER = [_stage("primary", "ended_without_legal_answer", "close_then_finalize"),
+             _stage("finalization", "finalization_still_missing_or_invalid")]
+
+
+@pytest.mark.parametrize(
+    "stages, scored",
+    [
+        (NO_ANSWER, True),
+        ([_stage("primary", "output_limit", "close_then_finalize", finish=None, completed=False),
+          NO_ANSWER[1]], True),
+        ([NO_ANSWER[0]], False),  # no answer-completion request
+        ([_stage("primary", "http_500", status=500)], False),
+        ([_stage("primary", "model_identity_mismatch")], False),
+        ([_stage("primary", "transport_or_provider_failure", "close_then_finalize"), NO_ANSWER[1]], False),
+        ([_stage("primary", "ended_without_legal_answer", "close_then_finalize", finish=None),
+          NO_ANSWER[1]], False),  # cut-off primary stream
+        ([NO_ANSWER[0], _stage("finalization", "finalization_still_missing_or_invalid",
+                               finish=None, completed=False)], False),  # cut-off completion
+        ([NO_ANSWER[0], _stage("finalization", "finalization_still_missing_or_invalid",
+                               error_type="WorkerExited")], False),
+        ([NO_ANSWER[0], _stage("finalization", "finalization_still_missing_or_invalid",
+                               provider_error=True)], False),
+        ([NO_ANSWER[0], _stage("finalization", "finalization_model_identity_mismatch")], False),
+    ],
+)
+def test_runner_scores_only_a_completed_protocol(stages, scored):
+    assert _runner().no_legal_answer(stages) is scored
 
 
 def test_frozen_parity_list_matches_pinned_data():

@@ -1,13 +1,17 @@
 """Score CaveBench parity runs on both sides against the frozen parity ID list.
 
-Original side: prediction files written by upstream `run.py --paper-settings --ids
-parity_ids.txt` (rows {"id", "response", ...}), scored with the upstream scorer
+Original side: prediction files written by the parity fork's `run.py --paper-settings
+--ids parity_ids.txt` (rows {"id", "response", ...}), scored with the upstream scorer
 (tests/contracts.py, vendored verbatim) through the same grade() the Harbor verifier
 uses. Upstream score.py cannot be used on a subset: it scores every question in the
-dataset and counts the missing ones as wrong.
+dataset and counts the missing ones as wrong. The fork writes a row only for a scored
+outcome (an answer, or "no_legal_answer" with an empty response); infrastructure
+failures are left out, so such a file fails the coverage check until `--resume` fills it.
 
-Harbor side: job directories. Each trial's verifier reward is used, and checked
-against a rescore of the trial's collected /workspace/answer.json.
+Harbor side: job directories. A trial counts only if it finished without an exception
+and Harbor marked its reward valid; its reward is checked against a rescore of the
+trial's collected /workspace/answer.json. Any other trial is not a measurement: the
+script fails and lists it, and it must be rerun. It is never counted as a zero.
 
 Both sides must cover exactly the frozen IDs, once each, or the script fails.
 Reports exact match (the paper's metric) and event accuracy per run, mean +/- sample
@@ -84,12 +88,29 @@ def score_original(path: Path, wanted: list[str], expected: dict[str, dict]) -> 
     for row in rows:
         if row.get("prompt_style") not in (None, "original"):
             raise ValueError(f"{path}: {row['id']} used prompt style {row['prompt_style']!r}; parity uses 'original'")
+        if "error" in row and row.get("outcome") != "no_legal_answer":
+            raise ValueError(
+                f"{path}: {row['id']} records a failure that is not a scored outcome ({row['error']}); "
+                "regenerate the file with the parity fork's run.py"
+            )
         rewards, _ = grade(row.get("response") or "", expected[row["id"]])
         results[row["id"]] = rewards
     return results
 
 
-def score_harbor(job: Path, wanted: list[str], expected: dict[str, dict], missing_as_zero: bool) -> dict[str, dict]:
+def not_measured(result: dict) -> str | None:
+    """Why a trial is not a measurement, or None if it is one."""
+    exception = (result.get("exception_info") or {}).get("exception_type")
+    if exception:
+        return exception
+    if not (result.get("verifier_result") or {}).get("rewards"):
+        return "no verifier reward"
+    if result.get("reward_valid") is not True:
+        return "reward marked invalid"
+    return None
+
+
+def score_harbor(job: Path, wanted: list[str], expected: dict[str, dict]) -> dict[str, dict]:
     by_name = {e["harbor_name"]: i for i, e in expected.items()}
     trials = sorted(p.parent for p in job.glob("*/result.json"))
     ids, results, failed = [], {}, []
@@ -100,12 +121,11 @@ def score_harbor(job: Path, wanted: list[str], expected: dict[str, dict], missin
             raise CoverageError(f"{trial}: task {result['task_name']} is not a CaveBench task")
         qid = by_name[name]
         ids.append(qid)
-        rewards = (result.get("verifier_result") or {}).get("rewards")
-        if rewards is None:
-            failed.append(f"{trial.name} ({(result.get('exception_info') or {}).get('exception_type', 'no reward')})")
-            if missing_as_zero:
-                results[qid] = {"reward": 0.0, "event_accuracy": 0.0, "format_valid": 0.0}
+        reason = not_measured(result)
+        if reason:
+            failed.append(f"{trial.name} ({reason})")
             continue
+        rewards = result["verifier_result"]["rewards"]
         answer = trial / "artifacts" / "workspace" / "answer.json"
         text = answer.read_text(encoding="utf-8", errors="replace") if answer.is_file() else ""
         rescored, _ = grade(text, expected[qid])
@@ -113,10 +133,10 @@ def score_harbor(job: Path, wanted: list[str], expected: dict[str, dict], missin
             raise ValueError(f"{trial}: verifier reward {rewards} differs from rescoring the answer {rescored}")
         results[qid] = rewards
     check_coverage(str(job), ids, wanted)
-    if failed and not missing_as_zero:
+    if failed:
         raise ValueError(
-            f"{job}: {len(failed)} trial(s) have no verifier reward: {', '.join(failed[:5])}. "
-            "Rerun them, or pass --missing-as-zero to count them as wrong."
+            f"{job}: {len(failed)} trial(s) are not measurements: {', '.join(failed[:5])}. "
+            f"Rerun them (harbor jobs resume -p {job} -f <error type>); they are never counted as wrong."
         )
     return results
 
@@ -152,7 +172,6 @@ def _main() -> None:
     cli.add_argument("--original", type=Path, nargs="*", default=[], help="Original-side prediction files, one per run")
     cli.add_argument("--harbor", type=Path, nargs="*", default=[], help="Harbor job directories, one per run")
     cli.add_argument("--data", type=Path, default=CACHE_DIR, help="Pinned questions.jsonl and labels.jsonl")
-    cli.add_argument("--missing-as-zero", action="store_true", help="Count Harbor trials without a reward as wrong")
     cli.add_argument("--json", type=Path, help="Also write the full report as JSON")
     args = cli.parse_args()
     if not args.original and not args.harbor:
@@ -169,7 +188,7 @@ def _main() -> None:
     report: dict = {"ids_file": str(args.ids), "n_ids": len(wanted), "sides": {}}
     for side, paths, scorer in (
         ("original", args.original, lambda p: score_original(p, wanted, expected)),
-        ("harbor", args.harbor, lambda p: score_harbor(p, wanted, expected, args.missing_as_zero)),
+        ("harbor", args.harbor, lambda p: score_harbor(p, wanted, expected)),
     ):
         if not paths:
             continue

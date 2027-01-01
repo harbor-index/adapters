@@ -26,7 +26,7 @@ from pathlib import Path
 HF_REPO = "linguanxin/CaveBench"
 HF_REVISION = "df3c19c4cf2fe0ff08aef1d5e47f7ac7a8f22733"
 UPSTREAM_REPO = "https://github.com/PIER-Lab/CaveBench"
-UPSTREAM_COMMIT = "6a47ef73eb237d992c26cfa0f216d83034eabc43"
+UPSTREAM_COMMIT = "c75766e37d676ec2b012c8eab0aa234a4a0345c0"
 
 # Pinned inputs from the HF dataset at HF_REVISION.
 SOURCE_FILES = {
