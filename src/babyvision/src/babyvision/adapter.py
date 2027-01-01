@@ -33,12 +33,17 @@ def parse_task_id(text: str) -> int:
 
 
 def parity_ids(questions: Iterable[Question]) -> set[int]:
-    """Draw 10% of every subtype, at least one question each."""
+    """Draw 10% of every subtype, at least one question each, and add the mislabeled images.
+
+    Only for these does upstream's request differ from the Harbor side's (see parity.py).
+    """
     by_subtype: dict[str, list[int]] = defaultdict(list)
+    chosen: set[int] = set()
     for question in questions:
         by_subtype[question.subtype].append(question.task_id)
+        if question.mislabeled:
+            chosen.add(question.task_id)
     rng = random.Random(PARITY_SEED)
-    chosen: set[int] = set()
     for subtype in sorted(by_subtype):
         ids = sorted(by_subtype[subtype])
         chosen.update(rng.sample(ids, max(1, round(len(ids) * PARITY_RATE))))

@@ -3,7 +3,7 @@
 #   (cd src/babyvision && uv run babyvision --output-dir ../../datasets/babyvision)
 #   PYTHONPATH=src/babyvision/src harbor run -c src/babyvision/run_babyvision_parity.yaml
 #   (cd src/babyvision && uv run babyvision-parity metrics ../../jobs/<job>)
-# For a first check on 39 questions, generate them and add -p datasets/babyvision-parity:
+# For the first check on 49 questions, generate them and add -p datasets/babyvision-parity:
 #   (cd src/babyvision && uv run babyvision --split parity --output-dir ../../datasets/babyvision-parity)
 # MODEL_API_KEY and MODEL_BASE_URL are for the model. Without them it uses the judge's
 # OPENAI_API_KEY and OPENAI_BASE_URL. If the judge runs on OpenRouter, it needs JUDGE_MODEL

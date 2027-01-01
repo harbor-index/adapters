@@ -16,7 +16,7 @@ import os
 import urllib.request
 import zipfile
 from dataclasses import dataclass
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 COMMIT = "7f92fd4b1dc1c68b7b936a9bc09c68b4a944a55a"
 RAW_URL = f"https://raw.githubusercontent.com/UniPat-AI/BabyVision/{COMMIT}"
@@ -39,6 +39,7 @@ class Question:
     answer: str  # the reference upstream gives the judge
     image: bytes
     image_suffix: str
+    mislabeled: bool  # the file's extension names another image type
 
 
 def git_blob_id(data: bytes) -> str:
@@ -98,6 +99,7 @@ def build_question(row: dict, image: bytes) -> Question:
         raise ValueError(f"task {row['taskId']}: unknown answer type {row['ansType']!r}")
     if not answer:
         raise ValueError(f"task {row['taskId']}: no reference answer")
+    suffix = image_suffix(image)
     return Question(
         task_id=int(row["taskId"]),
         answer_type=row["ansType"],
@@ -106,7 +108,8 @@ def build_question(row: dict, image: bytes) -> Question:
         prompt=question + ANSWER_FORMAT,
         answer=answer,
         image=image,
-        image_suffix=image_suffix(image),
+        image_suffix=suffix,
+        mislabeled=suffix != PurePosixPath(row["image"]).suffix.lower().replace(".jpeg", ".jpg"),
     )
 
 

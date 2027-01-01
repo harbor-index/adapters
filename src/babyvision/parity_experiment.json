@@ -7,7 +7,7 @@
     "adapted_benchmark_size": 388,
     "parity_benchmark_size": 388,
     "number_of_runs": null,
-    "notes": "Parity is pending; the model is agreed with the Harbor team first. Planned: 3 runs per side on all 388 questions, after a first check on the 39 of --split parity, and one run of a standard CLI agent on the 39.",
+    "notes": "Parity is pending; the model is agreed with the Harbor team first. Planned, on both sides each time: the 49 questions of --split parity, then one full run on all 388, then two more. Also one run of a standard CLI agent on the 49.",
     "original_parity_repo": "https://github.com/UniPat-AI/BabyVision/tree/7f92fd4b1dc1c68b7b936a9bc09c68b4a944a55a",
     "adapter_pr": ["https://github.com/harbor-index/adapters/pull/156"],
     "dataset_pr": null,

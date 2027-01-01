@@ -25,7 +25,8 @@ def main() -> None:
         "--split",
         choices=["full", "parity"],
         default="full",
-        help="full (default): all 388 questions; parity: 10%% of each subtype (39 questions), for a first check",
+        help="full (default): all 388 questions; parity: 49 for a first check, 10%% of each subtype "
+        "and the 10 images with a wrong file extension",
     )
     parser.add_argument(
         "--agent-network",

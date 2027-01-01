@@ -5,6 +5,7 @@ import tomllib
 import unittest
 import zipfile
 from contextlib import redirect_stderr, redirect_stdout
+from dataclasses import replace
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -217,6 +218,14 @@ class AdapterTest(unittest.TestCase):
         self.assertEqual((len(chosen & set(range(30))), len(chosen & set(range(30, 34)))), (3, 1))
         self.assertEqual(set(self.generate(split="parity")), {task_name(i) for i in chosen})
 
+    def test_parity_has_every_mislabeled_image(self):
+        images = {"a.png": PNG, "b.jpg": JPEG, "c.JPEG": JPEG, "d.png": JPEG, "e.jpg": WEBP}
+        self.use([blank(i) for i in range(30)] + [blank(30 + i, image=name) for i, name in enumerate(images)], images)
+        questions = upstream.load_questions(self.checkout)
+        self.assertEqual([q.task_id for q in questions if q.mislabeled], [33, 34])
+        labeled = [replace(q, mislabeled=False) for q in questions]
+        self.assertEqual(parity_ids(questions), parity_ids(labeled) | {33, 34})
+
     def test_parity_request_is_upstreams(self):
         tricky = "Two parts.\n\nSave your final answer to `/app/answer.txt`, written as `\\boxed{Answer}`.\n\nWhich?"
         self.use([blank(1), blank(2, image="b.jpg", question=tricky)])
@@ -290,9 +299,14 @@ class MetricsTest(unittest.TestCase):
         code, output = run_command(parity.main, "metrics", self.job)
         self.assertEqual(code, 0, output)
         changed = {"changed_by_recheck": [{"task": "babyvision-0002", "reference": "8−5=3", "answer": "3"}]}
-        self.assertEqual(json.loads(output), {"questions": 4, "upstream_rules": 0.5, "with_recheck": 0.25, **changed})
+        scores = {"questions": 4, "upstream_rules": 0.5, "with_recheck": 0.25, "served_models": []}
+        self.assertEqual(json.loads(output), {**scores, **changed})
         self.finish_job({**right, "recheck_enabled": False}, right, right, right)
-        self.assertNotIn("with_recheck", json.loads(run_command(parity.main, "metrics", self.job)[1]))
+        for i in (1, 2, 3):
+            self.write(f"trial__{i}/agent/response.json", {"model": f"m-{i % 2}"})
+        result = json.loads(run_command(parity.main, "metrics", self.job)[1])
+        self.assertNotIn("with_recheck", result)
+        self.assertEqual(result["served_models"], ["m-0", "m-1"])
 
     def test_unfinished_job_is_refused(self):
         self.finish_job({"reward": 1, "upstream_score": 1}, {"reward": 1, "upstream_score": 1})
