@@ -1,0 +1,25 @@
+[project]
+name = "harbor-realswe-adapter"
+version = "0.1.0"
+description = "RealSWE benchmark adapter for Harbor (381 compositional realistic-request SWE tasks)"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "pyarrow>=17.0.0",
+    "pyyaml>=6.0.2",
+]
+
+[project.scripts]
+realswe = "realswe.main:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/realswe"]

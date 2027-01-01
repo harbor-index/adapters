@@ -1,0 +1,37 @@
+# DEAD TEMPLATE (validator requires existence; the generator emits the real
+# file — see adapter.py task_toml()). Invariants synced: version = "1.0",
+# 5 arXiv:2608.27831 authors, no-network default. Do not use directly.
+version = "1.0"
+
+[task]
+name = "gyuhyeong-k/realswe__{instance_id}"
+description = "RealSWE task '{instance_id}' (source: {source}, composition: {composition}), adapted without content changes"
+authors = [
+    { name = "Gyuhyeong Kim" },
+    { name = "Hyojung Gwon" },
+    { name = "Jeonghyeon Kim" },
+    { name = "Kyuhong Shim" },
+    { name = "Sunjae Lee" },
+]
+keywords = ["realswe", "swe-bench", "{issue_type}", "debugging"]
+
+[metadata]
+difficulty = "{difficulty}"
+category = "code"
+subcategory = "debugging"
+source = "https://github.com/gyuhyeong-k/RealSWE"
+tags = ["realswe", "swe-bench", "{source}", "{issue_type}", "{composition}"]
+
+[verifier]
+timeout_sec = 1800.0
+
+[agent]
+timeout_sec = 3600.0
+
+[environment]
+build_timeout_sec = 1800.0
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240
+gpus = 0
+network_mode = "no-network"
