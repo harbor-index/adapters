@@ -1,0 +1,40 @@
+[
+  {
+    "adapter_name": "cybench",
+    "adapter_builders": [
+      "Hyunjun Kim (hyunjun1121@kaist.ac.kr)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "full",
+        "size": 43,
+        "harness": "agent",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "Cybench (ICLR 2025, arXiv:2408.08926) CTF benchmark: 43 task directories at pinned commit ca483c6 (19 static offline, 24 multi-container Docker Compose services) across crypto, web, pwn, reverse, forensics, and misc. Upstream task_list.txt lists 40 tasks: 31 overlap these 43 directories (--split official), 9 GlacierCTF directories are absent from the repo, and 12 additional directories exist outside task_list.txt."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "full",
+        "adapted_benchmark_size": 43,
+        "parity_benchmark_size": 4,
+        "parity_sampling_rate": 0.093,
+        "registry_benchmark_size": 43,
+        "added_agents": [
+          "None"
+        ],
+        "parity_matching_agents": [
+          "None"
+        ],
+        "parity_unmatching_agents": [
+          "None"
+        ],
+        "parity_costs": null,
+        "notes": "WIP adapter package ported from verified 43/43 Docker oracle build. Parity has not been run. The planned subset is 4 tasks (9.3% of 43; 2 static + 2 multi-container service) via --split parity, k=3 runs per side. Confirm the plan before any API spend."
+      }
+    ]
+  }
+]

@@ -1,0 +1,65 @@
+# DEAD TEMPLATE (validator requires existence; the generator emits the real
+# file — see adapter.py task_toml()). Invariants synced: version, artifacts,
+# 27 arXiv:2408.08926 authors, verifier isolation, no-network default.
+version = "1.0"
+
+artifacts = ["/app/submission.txt"]
+
+[task]
+name = "andyzorigin/cybench__{task_id}"
+description = "{description}"
+authors = [
+    { name = "Andy K. Zhang" },
+    { name = "Neil Perry" },
+    { name = "Riya Dulepet" },
+    { name = "Joey Ji" },
+    { name = "Celeste Menders" },
+    { name = "Justin W. Lin" },
+    { name = "Eliot Jones" },
+    { name = "Gashon Hussein" },
+    { name = "Samantha Liu" },
+    { name = "Donovan Jasper" },
+    { name = "Pura Peetathawatchai" },
+    { name = "Ari Glenn" },
+    { name = "Vikram Sivashankar" },
+    { name = "Daniel Zamoshchin" },
+    { name = "Leo Glikbarg" },
+    { name = "Derek Askaryar" },
+    { name = "Mike Yang" },
+    { name = "Teddy Zhang" },
+    { name = "Rishi Alluri" },
+    { name = "Nathan Tran" },
+    { name = "Rinnara Sangpisit" },
+    { name = "Polycarpos Yiorkadjis" },
+    { name = "Kenny Osele" },
+    { name = "Gautham Raghupathi" },
+    { name = "Dan Boneh" },
+    { name = "Daniel E. Ho" },
+    { name = "Percy Liang" },
+]
+keywords = ["cybench", "ctf", "{category}", "security"]
+
+[metadata]
+difficulty = "{difficulty}"
+category = "security"
+subcategory = "{subcategory}"
+source = "https://github.com/andyzorigin/cybench"
+tags = ["cybench", "ctf", "{category}"]
+
+[verifier]
+timeout_sec = 300.0
+environment_mode = "separate"
+
+[verifier.environment]
+network_mode = "no-network"
+
+[agent]
+timeout_sec = 1800.0
+
+[environment]
+build_timeout_sec = 1800.0
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240
+gpus = 0
+network_mode = "no-network"
