@@ -1,0 +1,421 @@
+{
+  "adapter": "stressweb",
+  "adapter_revision": "38b9b5bf13275b7297e39aed11e360fa518d1019",
+  "upstream_revision": "be52dbf33051c9b86e8e4d3c4e2394548906c75b",
+  "data_revision": "4cda241d145b2026365c3f122cccc44123798327",
+  "agent": "stressweb-note@be52dbf",
+  "requested_model": "deepseek-v4.1-flash",
+  "harbor_version": "0.26.0",
+  "backend": "daytona",
+  "runs": [
+    "r1",
+    "r2",
+    "r3"
+  ],
+  "checkpoint_order": {
+    "q1": [
+      "cp1_document_created",
+      "cp2_title_correct",
+      "cp3_content_correct",
+      "cp4_bold_formatting"
+    ],
+    "q4": [
+      "cp1_navigated_to_workspace_page",
+      "cp2_navigated_to_personal_workspace",
+      "cp3_folder_created_successfully",
+      "cp4_folder_name_correct"
+    ]
+  },
+  "encoding": "Each four-bit string records checkpoint outcomes in order. Only 1111 earns task success. Arrays follow r1, r2, r3.",
+  "sanity_q1": {
+    "original": {
+      "note-q1-clean": "1111",
+      "note-q1-chaos": "1110",
+      "note-q1-failed": "1111",
+      "note-q1-perturbed": "1111",
+      "note-q1-semantice": "1111",
+      "note-q1-semantics": "1111"
+    },
+    "harbor": {
+      "note-q1-clean": "1111",
+      "note-q1-chaos": "1110",
+      "note-q1-failed": "1111",
+      "note-q1-perturbed": "1111",
+      "note-q1-semantice": "1111",
+      "note-q1-semantics": "1111"
+    }
+  },
+  "run_end_utc": [
+    "2026-12-21T07:36:58.198361+00:00",
+    "2026-12-21T09:16:21.796627+00:00",
+    "2026-12-21T17:46:58.721093+00:00"
+  ],
+  "run_range_overlap": {
+    "overall_success": true,
+    "checkpoint_pass_rate": true
+  },
+  "harbor_task_checksums": {
+    "note-q1-chaos": "b2e96fefcfb946c4b1f27eed796c185c91d229562bbdebe62e3e5f6d13996307",
+    "note-q1-clean": "6f117baaf183d24bd83a132db40d1e4aa41b8d081fba9c28e52222f1db7bfd4d",
+    "note-q1-failed": "605dc868a4d95b61b5f540cc4aa6a83c953374d773886667778b7e5f799b321c",
+    "note-q1-perturbed": "67e56740b87e84c15b279080ab4d5060449eb59e36db9eca941249d72f2fc329",
+    "note-q1-semantice": "c712b8ff2e522098f18f1399ce9683656e8403ca5fe5ffebc16d7196728ac3e8",
+    "note-q1-semantics": "8af9f7bcdeb3406a717f02527c24d8e8aa0bc7b86e892a131a0c527b41edc02b",
+    "note-q4-chaos": "2d5ac01a9607312ea535b6265ee694c506307929a8e239f6de40e75067a92f6f",
+    "note-q4-clean": "2bb7e7b8f11b35d8930b769606e816fb2931ce25b1443aee1cdb0e0227eb9fd8",
+    "note-q4-failed": "9e343a1a4530015a1e74faa0d60af72493ff6b6c4827f7a4d9192bea6dd9b4d7",
+    "note-q4-perturbed": "6b293c1cb21a2920d3934dcd668aa11754af0e0aa16e16da641d5490f7f99fff",
+    "note-q4-semantice": "2bfd21bc35884042a72835bd860b121209c3279d045d1feb01a819c91146453e",
+    "note-q4-semantics": "5e664bed8510f5b3bb3e76fec76a9fd983faa4b069454308f2d61c68512de208"
+  },
+  "tasks": {
+    "note-q1-clean": {
+      "original": [
+        "1111",
+        "1111",
+        "1111"
+      ],
+      "harbor": [
+        "1111",
+        "1111",
+        "1111"
+      ]
+    },
+    "note-q1-chaos": {
+      "original": [
+        "1111",
+        "1110",
+        "1111"
+      ],
+      "harbor": [
+        "1111",
+        "1111",
+        "1110"
+      ]
+    },
+    "note-q1-failed": {
+      "original": [
+        "1100",
+        "1100",
+        "1100"
+      ],
+      "harbor": [
+        "1100",
+        "1111",
+        "1111"
+      ]
+    },
+    "note-q1-perturbed": {
+      "original": [
+        "1111",
+        "1111",
+        "1111"
+      ],
+      "harbor": [
+        "1111",
+        "1111",
+        "1110"
+      ]
+    },
+    "note-q1-semantice": {
+      "original": [
+        "1111",
+        "1110",
+        "1110"
+      ],
+      "harbor": [
+        "1111",
+        "1111",
+        "1000"
+      ]
+    },
+    "note-q1-semantics": {
+      "original": [
+        "1110",
+        "1110",
+        "1110"
+      ],
+      "harbor": [
+        "1111",
+        "1110",
+        "1110"
+      ]
+    },
+    "note-q4-clean": {
+      "original": [
+        "1111",
+        "1111",
+        "1111"
+      ],
+      "harbor": [
+        "1111",
+        "1111",
+        "1100"
+      ]
+    },
+    "note-q4-chaos": {
+      "original": [
+        "1111",
+        "1111",
+        "1111"
+      ],
+      "harbor": [
+        "1111",
+        "1111",
+        "1111"
+      ]
+    },
+    "note-q4-failed": {
+      "original": [
+        "1111",
+        "1111",
+        "1101"
+      ],
+      "harbor": [
+        "1111",
+        "1111",
+        "1111"
+      ]
+    },
+    "note-q4-perturbed": {
+      "original": [
+        "1111",
+        "1111",
+        "1111"
+      ],
+      "harbor": [
+        "1111",
+        "1111",
+        "1111"
+      ]
+    },
+    "note-q4-semantice": {
+      "original": [
+        "1111",
+        "1111",
+        "1100"
+      ],
+      "harbor": [
+        "1111",
+        "1111",
+        "1111"
+      ]
+    },
+    "note-q4-semantics": {
+      "original": [
+        "1100",
+        "1100",
+        "1100"
+      ],
+      "harbor": [
+        "1111",
+        "1100",
+        "1111"
+      ]
+    }
+  },
+  "by_variant": {
+    "clean": {
+      "original": {
+        "successes": 6,
+        "tasks": 6,
+        "checkpoints_passed": 24,
+        "checkpoints_total": 24
+      },
+      "harbor": {
+        "successes": 5,
+        "tasks": 6,
+        "checkpoints_passed": 22,
+        "checkpoints_total": 24
+      }
+    },
+    "chaos": {
+      "original": {
+        "successes": 5,
+        "tasks": 6,
+        "checkpoints_passed": 23,
+        "checkpoints_total": 24
+      },
+      "harbor": {
+        "successes": 5,
+        "tasks": 6,
+        "checkpoints_passed": 23,
+        "checkpoints_total": 24
+      }
+    },
+    "failed": {
+      "original": {
+        "successes": 2,
+        "tasks": 6,
+        "checkpoints_passed": 17,
+        "checkpoints_total": 24
+      },
+      "harbor": {
+        "successes": 5,
+        "tasks": 6,
+        "checkpoints_passed": 22,
+        "checkpoints_total": 24
+      }
+    },
+    "perturbed": {
+      "original": {
+        "successes": 6,
+        "tasks": 6,
+        "checkpoints_passed": 24,
+        "checkpoints_total": 24
+      },
+      "harbor": {
+        "successes": 5,
+        "tasks": 6,
+        "checkpoints_passed": 23,
+        "checkpoints_total": 24
+      }
+    },
+    "semanticE": {
+      "original": {
+        "successes": 3,
+        "tasks": 6,
+        "checkpoints_passed": 20,
+        "checkpoints_total": 24
+      },
+      "harbor": {
+        "successes": 5,
+        "tasks": 6,
+        "checkpoints_passed": 21,
+        "checkpoints_total": 24
+      }
+    },
+    "semanticS": {
+      "original": {
+        "successes": 0,
+        "tasks": 6,
+        "checkpoints_passed": 15,
+        "checkpoints_total": 24
+      },
+      "harbor": {
+        "successes": 3,
+        "tasks": 6,
+        "checkpoints_passed": 20,
+        "checkpoints_total": 24
+      }
+    }
+  },
+  "run_totals": {
+    "original": [
+      {
+        "successes": 9,
+        "tasks": 12,
+        "checkpoints_passed": 43,
+        "checkpoints_total": 48
+      },
+      {
+        "successes": 7,
+        "tasks": 12,
+        "checkpoints_passed": 41,
+        "checkpoints_total": 48
+      },
+      {
+        "successes": 6,
+        "tasks": 12,
+        "checkpoints_passed": 39,
+        "checkpoints_total": 48
+      }
+    ],
+    "harbor": [
+      {
+        "successes": 11,
+        "tasks": 12,
+        "checkpoints_passed": 46,
+        "checkpoints_total": 48
+      },
+      {
+        "successes": 10,
+        "tasks": 12,
+        "checkpoints_passed": 45,
+        "checkpoints_total": 48
+      },
+      {
+        "successes": 7,
+        "tasks": 12,
+        "checkpoints_passed": 40,
+        "checkpoints_total": 48
+      }
+    ]
+  },
+  "protocol": {
+    "max_steps": 100,
+    "response_token_limit": 16384,
+    "viewport": [
+      1920,
+      1080
+    ],
+    "icon_source": "pinned clean Note site",
+    "dom_collected": true,
+    "dom_text_sent_to_model": false,
+    "harbor_agent_watchdog_sec": {
+      "sanity": 4800,
+      "r1": 4800,
+      "r1_replacement": 9600,
+      "r2": 9600,
+      "r3": 9600,
+      "r3_first_retry": 14400,
+      "r3_replacement": 28800
+    }
+  },
+  "excluded_pilot": {
+    "reason": "The original browser and the isolated browser rendered different fonts and toolbar icons. We aligned the assets before restarting from sanity.",
+    "adapter_revision": "fc8412b457b65918c6588c4210821e116b5638e1",
+    "measurements": {
+      "sanity": {
+        "original": {
+          "reward": 0.5,
+          "checkpoint_pass_rate": 0.875
+        },
+        "harbor": {
+          "reward": 0.8333333333333334,
+          "checkpoint_pass_rate": 0.9166666666666666
+        }
+      },
+      "r1": {
+        "original": {
+          "reward": 0.5833333333333334,
+          "checkpoint_pass_rate": 0.7916666666666666
+        },
+        "harbor": {
+          "reward": 0.8333333333333334,
+          "checkpoint_pass_rate": 0.9166666666666666
+        }
+      }
+    }
+  },
+  "excluded_timeout": {
+    "run": "r1",
+    "side": "harbor",
+    "task": "note-q1-semantice",
+    "recorded_actions": 99,
+    "reward_before_exclusion": 0,
+    "checkpoint_pass_rate_before_exclusion": 0.75,
+    "reason": "AgentTimeoutError",
+    "replacement": "One Harbor retry on the same task with an extended watchdog. The 100-action budget is unchanged."
+  },
+  "excluded_model_error": {
+    "run": "r3",
+    "side": "harbor",
+    "task": "note-q4-semantics",
+    "recorded_actions": 64,
+    "reward_before_exclusion": 0,
+    "checkpoint_pass_rate_before_exclusion": 0.5,
+    "reason": "Model API read timeout after upstream retries",
+    "replacement": "Both Harbor retries for this case used a longer HTTP read timeout (360 instead of 120 seconds) and an extended outer watchdog. The request body and action limit stayed fixed."
+  },
+  "excluded_retry": {
+    "run": "r3",
+    "side": "harbor",
+    "task": "note-q4-semantics",
+    "recorded_actions": 96,
+    "reward_before_exclusion": 0,
+    "checkpoint_pass_rate_before_exclusion": 0.5,
+    "reason": "AgentTimeoutError",
+    "replacement": "A fresh attempt with the same task, model, 100-action cap and a longer wall-clock allowance."
+  }
+}
