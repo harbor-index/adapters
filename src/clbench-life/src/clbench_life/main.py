@@ -8,7 +8,7 @@ uv run clbench-life --task-ids clbench-life-39160f2f --output-dir /tmp/clbench-l
 import argparse
 from pathlib import Path
 
-from .adapter import CLBenchLifeAdapter
+from .adapter import EXCLUDED_TASKS, CLBenchLifeAdapter
 
 DEFAULT_OUTPUT_DIR = Path(__file__).resolve().parents[4] / "datasets" / "clbench-life"
 
@@ -25,8 +25,8 @@ def main() -> None:
         "--split",
         choices=["full", "parity", "upstream"],
         default="full",
-        help="full (default): the 397 tasks whose rubrics can all be met; parity: 5 of them from each of the "
-        "9 subcategories (45 tasks); upstream: all 405, with the 8 in EXCLUDED_TASKS (adapter.py)",
+        help=f"full (default): all but the {len(EXCLUDED_TASKS)} tasks with wrong rubrics in EXCLUDED_TASKS "
+        "(adapter.py); parity: 5 of these from each of the 9 subcategories (45 tasks); upstream: all 405",
     )
     parser.add_argument(
         "--agent-network",
@@ -57,6 +57,9 @@ def main() -> None:
     except (OSError, ValueError) as error:  # download and file errors, bad arguments
         parser.exit(1, f"clbench-life: {error}\n")
     print(f"Wrote {len(written)} tasks to {args.output_dir}")
+    if adapter.others:
+        print(f"The folder also has {len(adapter.others)} tasks that are not in the {args.split} split, for example")
+        print(f"{adapter.others[0]}. Harbor would run them too, so delete them or use an empty folder.")
 
 
 if __name__ == "__main__":

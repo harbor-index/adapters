@@ -19,17 +19,17 @@
     "harbor_adapter": [
       {
         "split": "full",
-        "adapted_benchmark_size": 405,
+        "adapted_benchmark_size": 386,
         "parity_benchmark_size": 45,
-        "parity_sampling_rate": 0.1111,
-        "registry_benchmark_size": 397,
+        "parity_sampling_rate": 0.1166,
+        "registry_benchmark_size": 386,
         "added_agents": [
           "clbench-life-llm@1.0.0"
         ],
         "parity_matching_agents": [],
         "parity_unmatching_agents": [],
-        "parity_costs": null,
-        "notes": "The dataset to be published leaves out 8 tasks whose rubrics contradict the conversation or each other (EXCLUDED_TASKS in adapter.py); --split upstream generates all 405. Parity is pending. Its 45 tasks are 5 of the others from each of the 9 subcategories (seed 42, --split parity). Upstream has no reference replies, so a language model wrote the oracle's; 13 of the 397 failed a check with upstream's judge prompt and are marked in reference_replies.jsonl."
+        "parity_costs": "$27",
+        "notes": "19 of upstream's 405 tasks are left out, because their rubrics contradict the conversation, a source or each other (EXCLUDED_TASKS in adapter.py); --split upstream generates all 405. Parity is pending. Its 45 tasks (--split parity) are 5 from each of the 9 subcategories, the first ones in the order of a hash of seed 42 and the task ID. Upstream has no reference replies, so a language model wrote the oracle's; 11 of the 386 failed a check with upstream's judge prompt and are marked in reference_replies.jsonl. parity_costs is an estimate for DeepSeek V4.1 Flash with GPT-5.1 as judge."
       }
     ]
   }

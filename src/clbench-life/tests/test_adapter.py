@@ -246,6 +246,21 @@ class AdapterTest(unittest.TestCase):
         self.assertEqual(chosen, parity_ids(reversed(tasks)))
         self.assertEqual([len(chosen & {uuid(i) for i in part}) for part in (range(30), range(30, 60))], [5, 5])
         self.assertEqual(set(self.generate(split="parity")), {task_name(i) for i in chosen})
+        # One more excluded task is replaced by one other, and the rest stay.
+        gone = min(chosen)
+        with patch.object(adapter, "EXCLUDED_TASKS", {gone}):
+            now = parity_ids(tasks)
+        self.assertEqual((chosen - now, len(now)), ({gone}, 10))
+
+    def test_tasks_from_another_split_or_version_are_reported(self):
+        self.use([row(1), row(2), row(3)])
+        self.generate()
+        common = ["--output-dir", self.root / "tasks", "--upstream-dir", self.upstream, "--limit", 1]
+        self.assertEqual(run_command(main, *common)[1].count("\n"), 1)
+        with patch.object(adapter, "EXCLUDED_TASKS", {uuid(2), uuid(3)}):
+            code, output = run_command(main, *common)
+        self.assertEqual(code, 0)
+        self.assertIn("has 2 tasks that are not in the full split, for example\nclbench-life-00000002.", output)
 
     def test_original_side_gets_the_same_tasks(self):
         rows = [row(i) for i in range(30)]
@@ -287,12 +302,24 @@ class MetricsTest(unittest.TestCase):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(value))
 
-    def finish_job(self, *details):
+    def finish_job(self, *details, replay=None):
         """Write the files of a job with one trial for each of these details."""
+        self.write("config.json", {"agents": [{"kwargs": {"replay": replay} if replay else {}}]})
         self.write("result.json", {"n_total_trials": len(details)})
         for i, d in enumerate(details, 1):
-            self.write(f"trial__{i}/result.json", {"exception_info": None})
+            self.write_trial(i)
             self.write(f"trial__{i}/verifier/details.json", {"task_id": uuid(i), "tampering_check": True, **d})
+
+    def write_trial(self, i, exception=None):
+        name = f"tencent/{task_name(uuid(i))}"
+        self.write(f"trial__{i}/result.json", {"task_name": name, "exception_info": exception})
+
+    def graded(self, name, scores):
+        """Write an output file of eval.py with these scores by task number."""
+        path = self.root / name
+        rows = [{"score": score, "metadata": {"task_id": uuid(i)}} for i, score in scores.items()]
+        path.write_text("".join(json.dumps(r) + "\n" for r in rows))
+        return path
 
     def run_metrics(self, *options):
         return run_command(parity.main, "metrics", self.root / "job", *options)
@@ -304,16 +331,17 @@ class MetricsTest(unittest.TestCase):
         self.assertEqual(code, 0, output)
         changed = {"changed_by_tampering_check": ["clbench-life-00000002"]}
         self.assertEqual(
-            json.loads(output), {"tasks": 4, "upstream_rules": 0.5, "with_tampering_check": 0.25, **changed}
+            json.loads(output),
+            {"tasks": 4, "upstream_rules": 0.5, "with_tampering_check": 0.25, "served_models": [], **changed},
         )
         self.finish_job({**solved, "tampering_check": False}, solved, solved, solved)
         self.assertNotIn("with_tampering_check", json.loads(self.run_metrics()[1]))
 
     def test_unfinished_job_is_refused(self):
         self.finish_job({"reward": 1, "upstream_score": 1}, {"reward": 1, "upstream_score": 1})
-        self.write("trial__2/result.json", {"exception_info": {"exception_type": "ApiError"}})
+        self.write_trial(2, {"exception_type": "ApiError"})
         self.assertRegex(self.run_metrics()[1], "1 trials ended in an error.*: trial__2")
-        self.write("trial__2/result.json", {"exception_info": None})
+        self.write_trial(2)
         (self.root / "job/trial__2/verifier/details.json").unlink()
         self.assertRegex(self.run_metrics()[1], "1 trials ended in an error.*: trial__2")
         (self.root / "job/trial__2/result.json").unlink()
@@ -321,21 +349,44 @@ class MetricsTest(unittest.TestCase):
         self.finish_job()
         self.assertEqual(self.run_metrics()[0], 1)
 
+    def test_tasks_without_an_original_score_are_left_out(self):
+        self.finish_job({"reward": 1, "upstream_score": 1}, {"reward": 0, "upstream_score": 0}, {"reward": 0})
+        self.write_trial(3, {"exception_type": "ApiError"})  # the model's API refuses this conversation
+        self.assertRegex(self.run_metrics()[1], "1 trials ended in an error")
+        saved = self.root / "job/trial__1/agent/response.json"
+        saved.parent.mkdir()
+        saved.write_text('{"model": "m"}')
+        code, output = self.run_metrics("--original", self.graded("run1_graded.jsonl", {1: 1, 2: 1}))
+        self.assertEqual(code, 0, output)
+        expected = {"tasks": 2, "upstream_rules": 0.5, "with_tampering_check": 0.5, "changed_by_tampering_check": [],
+                    "served_models": ["m"], "original_side": 1.0, "left_out": ["clbench-life-00000003"]}  # fmt: skip
+        self.assertEqual(json.loads(output), expected)
+        # A trial that failed here only is not left out, and neither is a task that the job lacks.
+        self.assertRegex(self.run_metrics("--original", self.graded("b.jsonl", {1: 1, 2: 1, 3: 0}))[1], ": trial__3")
+        self.write_trial(3)
+        code, output = self.run_metrics("--original", self.graded("c.jsonl", {1: 1, 2: 1, 3: 0, 4: 1}))
+        self.assertRegex(output, "no trial for 1 tasks of the original side: clbench-life-00000004")
+        self.assertRegex(self.run_metrics("--original", self.graded("d.jsonl", {4: 1}))[1], "no score to report")
+
     def test_replayed_scores_are_compared_task_by_task(self):
         # The verifier's own rule refuses the first reply, but the judge accepted it on both sides.
-        self.finish_job({"reward": 0, "upstream_score": 1}, {"reward": 1, "upstream_score": 1}, {"reward": 0})
-        graded = self.root / "run1_graded.jsonl"
-        rows = [{"score": s, "metadata": {"task_id": uuid(i)}} for i, s in ((1, 1), (2, 0), (3, 0), (4, 1))]
-        graded.write_text("".join(json.dumps(r) + "\n" for r in rows))
-        self.write("config.json", {"agents": [{"kwargs": {}}]})
-        self.assertRegex(self.run_metrics("--original", graded)[1], "did not replay saved replies")
-        self.write("config.json", {"agents": [{"kwargs": {"replay": "run1.jsonl"}}]})
-        code, output = self.run_metrics("--original", graded)
-        self.assertEqual(code, 0, output)
-        different = [{"task": "clbench-life-00000002", "original": 0}]
-        self.assertEqual(
-            json.loads(output)["original_scores"], {"compared_tasks": 3, "same_score": 2, "different": different}
-        )
+        details = ({"reward": 0, "upstream_score": 1}, {"reward": 1, "upstream_score": 1}, {"reward": 0})
+        self.finish_job(*details, replay="run1.jsonl")
+        first, second = self.graded("1.jsonl", {1: 1, 2: 0, 3: 0}), self.graded("2.jsonl", {1: 1, 2: 1, 3: 1})
+        for files, different in (
+            ([first], [{"task": "clbench-life-00000002", "harbor": 1, "original": [0]}]),
+            (
+                [first, second],
+                [
+                    {"task": "clbench-life-00000002", "harbor": 1, "original": [0, 1]},
+                    {"task": "clbench-life-00000003", "harbor": 0, "original": [0, 1]},
+                ],
+            ),
+        ):
+            code, output = self.run_metrics("--original", *files)
+            self.assertEqual(code, 0, output)
+            same = {"same_score": 3 - len(different), "different": different}
+            self.assertEqual(json.loads(output)["same_replies"], same)
 
 
 class PackagedFilesTest(unittest.TestCase):
@@ -345,7 +396,7 @@ class PackagedFilesTest(unittest.TestCase):
         digest = "1c86242eacabd2f135ed80a74009b86220b8a2a09b079e660506b4affb782b92"
         self.assertEqual(hashlib.sha256("\n".join(sorted(replies)).encode()).hexdigest(), digest)
         self.assertEqual([i for i, reply in replies.items() if not reply.strip()], [])
-        self.assertEqual((len(EXCLUDED_TASKS), EXCLUDED_TASKS - replies.keys()), (8, set()))
+        self.assertEqual(EXCLUDED_TASKS - replies.keys(), set())
 
 
 if __name__ == "__main__":

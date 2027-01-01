@@ -8,20 +8,27 @@ files:
 
 This prints the solving rate by upstream's rules, for the comparison with the original side,
 and with the verifier's second question, as the published tasks are scored. Both come from
-the same verdicts.
+the same verdicts. It also prints the model IDs that the endpoint reported.
 
 Original side: CL-bench's infer.py and eval.py run unchanged on the parity tasks:
 
     uv run clbench-life-parity subset parity.jsonl
     python infer.py --input parity.jsonl --output outputs/run1.jsonl --model <model>
     python eval.py --input outputs/run1.jsonl --judge-model gpt-5.1-2025-11-13 --reasoning-effort high
+    uv run clbench-life-parity metrics jobs/<job> --original outputs/run1_graded.jsonl
+
+With --original, both rates are printed for the tasks that have a score on the original side,
+and the others are named. infer.py leaves out a conversation that the model's API refuses; on
+the Harbor side its trial ends in an error, however often it is run.
 
 The verifier alone: the parity agent can save the original side's replies instead of asking
-the model. Then both judges grade the same replies, and the scores can be compared task by
-task:
+the model. Then both judges grade the same replies, and metrics also compares the scores task
+by task. The judge doesn't always give the same verdict, so grade the replies a second time
+with eval.py. Where its own two scores differ, a difference from the verifier means nothing:
 
+    python eval.py --input outputs/run1.jsonl --output outputs/run1_again.jsonl --judge-model ... (as above)
     harbor run -c run_clbench-life_parity.yaml --ak replay=outputs/run1.jsonl
-    uv run clbench-life-parity metrics jobs/<job> --original outputs/run1_graded.jsonl
+    uv run clbench-life-parity metrics jobs/<job> --original outputs/run1_graded.jsonl outputs/run1_again.jsonl
 """
 
 from __future__ import annotations
@@ -68,25 +75,37 @@ def write_original_subset(path: Path, upstream_dir: Path | None = None) -> int:
     return len(lines)
 
 
-def read_details(job: Path) -> list[dict]:
-    """Return the verifier's details for every trial of a finished job.
+def original_scores(graded: Path) -> dict[str, int]:
+    """Return the scores in eval.py's output by task name."""
+    return {task_name(row["metadata"]["task_id"]): int(row["score"] == 1) for row in read_rows(graded)}
+
+
+def read_details(job: Path, original: dict[str, int] | None = None) -> tuple[list[dict], list[str]]:
+    """Return the verifier's details for every trial of a finished job, and the tasks left out.
 
     A trial that ended in an error says nothing about the model, so it must not be counted.
+    Tasks without a score on the original side are left out if its scores are given.
     """
     total = json.loads((job / "result.json").read_text(encoding="utf-8"))["n_total_trials"]
-    details, failed = [], []
+    details, failed, left_out = [], [], []
     for file in sorted(job.glob("*/result.json")):
         trial = json.loads(file.read_text(encoding="utf-8"))
+        name = trial["task_name"].rpartition("/")[2]
         path = file.parent / "verifier" / "details.json"
-        if trial.get("exception_info") or not path.is_file():
+        if original is not None and name not in original:
+            left_out.append(name)
+        elif trial.get("exception_info") or not path.is_file():
             failed.append(file.parent.name)
         else:
             details.append(json.loads(path.read_text(encoding="utf-8")))
     if failed:
         raise ValueError(f"{len(failed)} trials ended in an error, resume the job first: {', '.join(failed)}")
-    if not details or len(details) != total:
-        raise ValueError(f"{len(details)} of {total} trials are finished, resume the job first")
-    return details
+    finished = len(details) + len(left_out)
+    if finished != total:
+        raise ValueError(f"{finished} of {total} trials are finished, resume the job first")
+    if not details:
+        raise ValueError("there is no score to report")
+    return details, left_out
 
 
 def upstream_score(details: dict) -> int:
@@ -105,20 +124,32 @@ def report(details: list[dict]) -> dict:
     return result
 
 
-def compare_scores(job: Path, details: list[dict], graded: Path) -> dict:
-    """Compare the scores of a replay with those that eval.py gave to the same replies."""
+def served_models(job: Path) -> list[str]:
+    """Return the model IDs in the replies that parity_agent.py saved."""
+    replies = (json.loads(path.read_text(encoding="utf-8")) for path in job.glob("*/agent/response.json"))
+    return sorted({str(reply.get("model")) for reply in replies})
+
+
+def is_replay(job: Path) -> bool:
     agents = json.loads((job / "config.json").read_text(encoding="utf-8"))["agents"]
-    if not all((agent.get("kwargs") or {}).get("replay") for agent in agents):
-        raise ValueError("the job did not replay saved replies, so its scores are about other ones")
-    original = {row["metadata"]["task_id"]: int(row["score"] == 1) for row in read_rows(graded)}
-    harbor = {d["task_id"]: upstream_score(d) for d in details}
-    both = sorted(original.keys() & harbor.keys())
-    different = [task_id for task_id in both if original[task_id] != harbor[task_id]]
-    return {
-        "compared_tasks": len(both),
-        "same_score": len(both) - len(different),
-        "different": [{"task": task_name(task_id), "original": original[task_id]} for task_id in different],
-    }
+    return all((agent.get("kwargs") or {}).get("replay") for agent in agents)
+
+
+def compare(job: Path, details: list[dict], originals: list[dict[str, int]]) -> dict:
+    """Return the original side's solving rate and, for a replay, the scores that are not the same."""
+    harbor = {task_name(d["task_id"]): upstream_score(d) for d in details}
+    first = originals[0]
+    if unknown := sorted(first.keys() - harbor.keys()):
+        raise ValueError(f"the job has no trial for {len(unknown)} tasks of the original side: {', '.join(unknown)}")
+    result: dict = {"original_side": sum(first.values()) / len(first)}
+    if is_replay(job):
+        rows = [
+            {"task": task, "harbor": harbor[task], "original": [scores.get(task) for scores in originals]}
+            for task in sorted(first)
+        ]
+        different = [row for row in rows if {row["harbor"], *row["original"]} != {row["harbor"]}]
+        result["same_replies"] = {"same_score": len(rows) - len(different), "different": different}
+    return result
 
 
 def main() -> None:
@@ -132,18 +163,21 @@ def main() -> None:
     summary.add_argument(
         "--original",
         type=Path,
+        nargs="+",
+        default=[],
         metavar="FILE",
-        help="eval.py's output, to compare its scores with those of a job that replayed the same replies",
+        help="eval.py's output for the original side, and for a replay a second one for the same replies",
     )
     args = parser.parse_args()
     try:
         if args.command == "subset":
             print(f"Wrote {write_original_subset(args.output, args.upstream_dir)} tasks to {args.output}")
             return
-        details = read_details(args.job)
-        result = report(details)
-        if args.original:
-            result["original_scores"] = compare_scores(args.job, details, args.original)
+        originals = [original_scores(path) for path in args.original]
+        details, left_out = read_details(args.job, originals[0] if originals else None)
+        result = report(details) | {"served_models": served_models(args.job)}
+        if originals:
+            result |= compare(args.job, details, originals) | {"left_out": left_out}
         print(json.dumps(result, indent=2))
     except (OSError, ValueError) as error:
         parser.exit(1, f"clbench-life-parity: {error}\n")

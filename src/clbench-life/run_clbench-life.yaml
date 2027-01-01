@@ -1,4 +1,4 @@
-# CL-bench Life without the 8 tasks whose rubrics no correct reply can meet: 397 tasks.
+# All tasks of CL-bench Life but the ones with wrong rubrics, see EXCLUDED_TASKS in adapter.py.
 # Run from the repository root:
 #   (cd src/clbench-life && uv run clbench-life --output-dir ../../datasets/clbench-life)
 #   OPENAI_API_KEY=... harbor run -c src/clbench-life/run_clbench-life.yaml
