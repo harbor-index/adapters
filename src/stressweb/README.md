@@ -12,6 +12,8 @@ StressWeb measures whether a web agent can finish the same task when the interfa
 
 The agent uses the `browser` command to inspect the upstream Playwright DOM observation, view screenshots and perform the original actions. A separate browser service owns the upstream Node API, React application, browser context and trajectory. Its website and backend listen on loopback. The browser service connects only to an internal Compose network shared with the agent. The agent also connects to the default network for model access. The only network interface offered to the agent by this service accepts browser actions and observations. Grading runs in a fresh verifier environment and reads the browser service's artifact directly.
 
+For paired runs, [StressWebNoteAgent](scripts/parity/harbor_note.py) runs the pinned NoteWebsiteAgent policy on the host. It reads screenshots and page observations through `browser snapshot` and executes actions through `browser act`. The [native driver](scripts/parity/original.py) loads the same policy and calls Playwright directly.
+
 Each reference solution interacts with visible controls and checks the rendered outcome. Note Q1 creates and saves a bold document. Note Q4 creates a folder in Personal Workspace. The original evaluator produces a checkpoint vector, a checkpoint fraction and a binary `overall_success`. The verifier writes the binary task reward to `/logs/verifier/reward.txt` and includes the same `reward` alongside `checkpoint_pass_rate` in `/logs/verifier/reward.json`. It saves the detailed upstream result in `/logs/verifier/checkpoints.json`. For checkpoint comparisons across queries, sum passed checkpoints and divide by total checkpoints.
 
 ## Generated Task Structure
@@ -82,9 +84,9 @@ Each variant contributes two tasks per run. Counts below pool the three full run
 
 [Upstream](https://github.com/inclusionAI/AWorld-RL/tree/be52dbf33051c9b86e8e4d3c4e2394548906c75b/StressWeb) · [Historical drivers](https://github.com/HaoyueBai98/adapters/tree/38b9b5bf13275b7297e39aed11e360fa518d1019/src/stressweb/scripts/parity) · [Adapter PR](https://github.com/harbor-index/adapters/pull/30) · [Run scores](parity_experiment.json) · [Per-task checkpoints](evidence/parity.json)
 
-[Dataset PR](https://github.com/harbor-framework/harbor-datasets/pull/400) · [Hugging Face experiment PR](https://huggingface.co/datasets/harborframework/parity-experiments/discussions/395) · [Archived results](https://github.com/HaoyueBai98/harbor-datasets/tree/c6aa0d2914993254be78087968fddbd7c854d385/adapters/stressweb)
+[Dataset PR](https://github.com/harbor-framework/harbor-datasets/pull/400) · [Hugging Face experiment PR](https://huggingface.co/datasets/harbor-index/parity-experiments-1/discussions/23) · [Archived results](https://github.com/HaoyueBai98/harbor-datasets/tree/c6aa0d2914993254be78087968fddbd7c854d385/adapters/stressweb)
 
-The [trial audit](https://github.com/HaoyueBai98/harbor-datasets/tree/71a48753bccdd959459d1d8eed4387ae8de33b37/adapters/stressweb/audit) adds action outcomes, steps and timing for 72 scored trials, 12 sanity trials and three interrupted attempts. The shared Hugging Face repository reached its file limit, so the HF PR links to a checksum-verified public archive. The provider listed `deepseek-v4.1-flash`. A separate probe returned `deepseek-v4-1-flash-261214`. The earlier drivers did not retain per-call model IDs or usage, so the served snapshot for those scores is unknown. The estimated $6.46 is the change in API usage over the formal window, including retries and the separate CLI run.
+The [trial audit](https://github.com/HaoyueBai98/harbor-datasets/tree/71a48753bccdd959459d1d8eed4387ae8de33b37/adapters/stressweb/audit) adds action outcomes, steps and timing for 72 scored trials, 12 sanity trials and three interrupted attempts. The [Hugging Face files](https://huggingface.co/datasets/harbor-index/parity-experiments-1/tree/eea43b63734d15a041433b11cc82bb73c5dc7d6f/adapters/stressweb) include the audit, both versions of the oracle results and SHA-256 checksums. The provider listed `deepseek-v4.1-flash`. A separate probe returned `deepseek-v4-1-flash-261214`. The earlier drivers did not retain per-call model IDs or usage, so the served snapshot for those scores is unknown. The estimated $6.46 is the change in API usage over the formal window, including retries and the separate CLI run.
 
 **Historical timeouts and sensitivity.** The upstream policy could continue after a time warning. The original launcher added a 9,600 s process limit in runs 2 and 3. Harbor enforced the following outer limits on the 2,400 s task budget. The last two attempts used a local HTTP timeout override. All attempts allowed 100 actions.
 
@@ -97,18 +99,18 @@ The [trial audit](https://github.com/HaoyueBai98/harbor-datasets/tree/71a48753bc
 
 Only Harbor repeated Q1 semanticE in run 1 (watchdog at 99 actions) and Q4 semanticS in run 3 (HTTP timeout at 64, then watchdog at 96). Both replacements passed. This may favor Harbor. Using the partial scores at 99 and 96 actions in place of the replacements would give Harbor 26/36 successes (0.722222 ± 0.111111) and 128/144 checkpoints (0.888889 ± 0.048611). The uninterrupted outcomes are unknown. [Sensitivity calculation](https://github.com/HaoyueBai98/harbor-datasets/tree/71a48753bccdd959459d1d8eed4387ae8de33b37/adapters/stressweb/audit/sensitivity.json)
 
-**Running a new pair.** From `src/stressweb/`, set `STRESSWEB_UPSTREAM` to the pinned checkout’s `StressWeb` directory. Set `STRESSWEB_MODEL_BASE_URL` and `STRESSWEB_MODEL_API_KEY` on the host for both drivers. Use a dated model accepted by the provider. If only the alias is routable, set `STRESSWEB_MODEL=deepseek-v4.1-flash` on both sides and keep the dated response check. Direct access to the example snapshot has not been established.
+**Running a new pair.** Generate `./parity-tasks` once and reuse it across runs. From `src/stressweb/`, set `STRESSWEB_UPSTREAM` to the pinned checkout’s `StressWeb` directory. Set `STRESSWEB_MODEL_BASE_URL` and `STRESSWEB_MODEL_API_KEY` on the host for both drivers. Use a dated model accepted by the provider. If only the alias is routable, set `STRESSWEB_MODEL=deepseek-v4.1-flash` on both sides and keep the dated response check. Direct access to the example snapshot has not been established.
 
 ```bash
-uv run stressweb --split parity --output-dir ./tasks
+uv run stressweb --split parity --output-dir ./parity-tasks --cache-dir ./inputs
 export STRESSWEB_EXPECTED_MODEL=deepseek-v4-1-flash-261214
 export STRESSWEB_MODEL="$STRESSWEB_EXPECTED_MODEL"
 export STRESSWEB_HTTP_TIMEOUT_SEC=360
 export STRESSWEB_TRIAL_TIMEOUT_SEC=28800
 export PYTHONPATH="$PWD/scripts/parity${PYTHONPATH:+:$PYTHONPATH}"
 task=note-q1-clean
-python scripts/parity/original.py "./tasks/$task" "./original-r1/$task"
-harbor run -c scripts/parity/harbor.yaml -e daytona -p "./tasks/$task" \
+python scripts/parity/original.py "./parity-tasks/$task" "./original-r1/$task"
+harbor run -c scripts/parity/harbor.yaml -e daytona -p "./parity-tasks/$task" \
   -a harbor_note:StressWebNoteAgent -m "$STRESSWEB_MODEL" -k 1 -r 0 \
   --override-cpus 1 --override-memory-mb 2048 --override-storage-mb 6144 \
   --agent-timeout-multiplier 13 --environment-build-timeout-multiplier 3
@@ -123,6 +125,8 @@ Keep `trial.json` and `model_calls.jsonl` from the native `original/` and Harbor
 **Supplementary CLI check.** [Codex CLI 0.118.0](evidence/cli.json) completed six Q1 trials on Harbor with `gpt-5.4-mini`, low reasoning effort and web search disabled. It passed 2/6 tasks and 16/24 checkpoints. We allowed 48 responses per trial and up to 2,048 output tokens per response. This check used a separate image with Codex and a scoped inference relay. It covers Harbor only and is excluded from all paired scores.
 
 ## Notes & Caveats
+
+Both drivers apply the same [compatibility fixes](scripts/parity/pinned.py) to the pinned upstream policy. They escape literal JSON braces in two prompt examples, use Linux keyboard hints on every host and await model calls so the trial deadline applies during inference. The historical comparison predates the current timeout controls. The parity section above reports the original limits and sensitivity analysis.
 
 This initial adapter deliberately limits its scope to two Note workflows with implemented browser-only reference solutions: the first document-creation query (Q1) and first in-workspace folder-creation query (Q4). Each is paired with all six published Note website variants: `clean`, `chaos`, `failed`, `perturbed`, `semanticE` and `semanticS`. Each task uses its own variant's backend fixture, frontend entry point and npm lockfiles. This yields 12 of the full release's 1,043 query-condition instances. The exclusions below account for all remaining instances. We chose the scope before the model runs.
 
