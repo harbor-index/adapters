@@ -1,0 +1,3 @@
+ARX X5 robot description
+X5A.urdf defines the links, joints and limits used by the local kinematics tools.
+The geometry definition is distributed under Apache-2.0.
