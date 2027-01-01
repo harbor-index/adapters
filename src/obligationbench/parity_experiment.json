@@ -7,7 +7,7 @@
     "adapted_benchmark_size": 240,
     "parity_benchmark_size": 24,
     "number_of_runs": null,
-    "notes": "Parity is pending; the model is agreed with the Harbor team first. Planned: 3 runs per side on the 24 tasks of --split parity, the original side's saved replies graded again by the verifier, and one run of a standard CLI agent on the same tasks.",
+    "notes": "Parity is pending; the model is agreed with the Harbor team first. Planned, on both sides each time: 5 of the 24 tasks of --split parity, then one run on all 24, then two more. Also the original side's saved replies graded again by the verifier, and one run of a standard CLI agent on the same tasks.",
     "original_parity_repo": "https://github.com/THU-Agent/ObligationGuard/tree/58f644a25e801cb19dca961ba6df0b354c640551",
     "adapter_pr": ["https://github.com/harbor-index/adapters/pull/169"],
     "dataset_pr": null,

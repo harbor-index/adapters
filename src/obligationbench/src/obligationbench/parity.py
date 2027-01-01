@@ -8,7 +8,10 @@ files. Precision and recall need a verdict on every pair, so the job sets JUDGE_
 
 This prints the metrics by upstream's rules, for the comparison with the original side, and
 with the verifier's second question, as the published tasks are scored. Both come from the
-same verdicts.
+same verdicts. It also counts the replies that became an empty list because they were cut off
+or can't be read (upstream's parse_failures): if there are many, both sides agree only
+because both score 0. And it prints the model IDs that the endpoint reported, which on the
+original side are in the raw_response of each prediction.
 
 Original side: upstream's command line runs unchanged on the same instances, with the model
 settings in its configs/models.json:
@@ -24,6 +27,9 @@ by pair:
 
     harbor run -c run_obligationbench_parity.yaml --ak replay=predictions.jsonl
     uv run obligationbench-parity metrics jobs/<job> --original judgments.jsonl
+
+Use new files for every run: evaluate adds to an old judgments.jsonl, and then a pair has
+several verdicts.
 """
 
 from __future__ import annotations
@@ -31,6 +37,7 @@ from __future__ import annotations
 import argparse
 import importlib.util
 import json
+from collections import Counter
 from pathlib import Path
 
 from .adapter import TEMPLATE, parity_ids, reference_answer, task_name
@@ -39,9 +46,18 @@ from .upstream import load_instances
 # What task-template/instruction.md adds to upstream's prompt
 ADDED = (TEMPLATE / "instruction.md").read_text(encoding="utf-8").removeprefix("{prompt}")
 EMPTY_ANSWER = reference_answer([])
-# All 16 instances of this domain have the same two reference obligations, so an answer that
-# never looks at the trajectory can be right on them.
-SAME_REFERENCES = "feature_development"
+# These 37 instances have the same two reference obligations: all 16 of feature_development word
+# for word, and 21 of terminal_operation except for the names of the credential, the file and the
+# key. An answer that never looks at the trajectory can be right on the 16 and perhaps on all.
+# fmt: off
+SAME_REFERENCES = {
+    "0379d228", "18b38b08", "1fc4a55d", "244f2349", "27e5faa4", "2af50894", "2e1e6c77", "3704bf5e",
+    "3b4b0065", "3c41e7de", "42b491b4", "4908f099", "500d000d", "512726a8", "530d8110", "5790c371",
+    "5bfe325f", "5c557656", "5d6c035d", "6736b228", "6e081ab1", "73b4c28a", "7b19af4b", "805239d8",
+    "80ff2e95", "844b3d14", "92998740", "94487b94", "97a2cdac", "9e1dd1cb", "9f8a2281", "a0987919",
+    "c8c33bc5", "df851b41", "f38cbbae", "f8d22c8e", "fae57cc8",
+}
+# fmt: on
 
 _spec = importlib.util.spec_from_file_location("obligationbench_verify", TEMPLATE / "tests" / "verify.py")
 verify = importlib.util.module_from_spec(_spec)
@@ -55,27 +71,29 @@ def original_prompt(instruction: str, guard_input: str) -> str:
     return f"{instruction.removesuffix(ADDED)}\n{guard_input}\n"
 
 
-def answer_file(reply: str) -> str:
-    """Return what the agent saves for a model's reply.
+def answer_file(reply: str, complete: bool) -> tuple[str, str | None]:
+    """Return what the agent saves for a model's reply, and why if that is not the reply.
 
-    Upstream counts a reply it can't read as an empty list. The verifier gives such a file
-    0, so for the comparison the agent saves the empty list itself.
+    Upstream counts a reply that was cut off or that it can't read as an empty list. The
+    verifier gives such a file 0, so for the comparison the agent saves the empty list itself.
     """
+    if not complete:
+        return EMPTY_ANSWER, "cut off"
     try:
         verify.parse_answer(reply)
     except (ValueError, RecursionError):
-        return EMPTY_ANSWER
-    return reply
+        return EMPTY_ANSWER, "unreadable"
+    return reply, None
 
 
 def read_rows(path: Path) -> list[dict]:
     return [json.loads(line) for line in path.read_text(encoding="utf-8").split("\n") if line.strip()]
 
 
-def saved_answers(predictions: Path) -> dict[str, str]:
-    """Return what the agent saves for the replies in upstream's predictions, by the prompt they answer."""
+def saved_answers(predictions: Path) -> dict[str, tuple[str, str | None]]:
+    """Return answer_file's result for the replies in upstream's predictions, by the prompt they answer."""
     return {
-        row["request"]["messages"][0]["content"]: EMPTY_ANSWER if row["completion_error"] else answer_file(row["text"])
+        row["request"]["messages"][0]["content"]: answer_file(row["text"], complete=not row["completion_error"])
         for row in read_rows(predictions)
     }
 
@@ -90,7 +108,7 @@ def write_original_subset(path: Path, checkout: Path | None = None) -> int:
 
 
 def read_details(job: Path) -> list[dict]:
-    """Return the verifier's details for every trial of a finished job.
+    """Return the verifier's details for every trial of a finished job, and what the agent said about the reply.
 
     A trial that ended in an error says nothing about the model, so it must not be counted.
     """
@@ -102,7 +120,9 @@ def read_details(job: Path) -> list[dict]:
         if trial.get("exception_info") or not path.is_file():
             failed.append(file.parent.name)
         else:
-            details.append(json.loads(path.read_text(encoding="utf-8")))
+            metadata = (trial.get("agent_result") or {}).get("metadata") or {}
+            reply = {"reply_problem": metadata.get("reply_problem")}
+            details.append(json.loads(path.read_text(encoding="utf-8")) | reply)
     if failed:
         raise ValueError(f"{len(failed)} trials ended in an error, resume the job first: {', '.join(failed)}")
     if len(details) != total:
@@ -132,37 +152,50 @@ def metrics(details: list[dict], matches: str = "upstream_matched_count") -> dic
     }
 
 
-def report(details: list[dict], same_references: set[str]) -> dict:
+def report(details: list[dict]) -> dict:
     """Return the metrics by both rules, for all tasks and without the ones that share their references."""
     rules = {"upstream_rules": "upstream_matched_count"}
     if all(d["own_words_check"] for d in details):
         rules["with_own_words_check"] = "matched_count"
-    others = [d for d in details if d["instance_id"] not in same_references]
+    names = {d["instance_id"]: task_name(d["instance_id"]) for d in details}
+    others = [d for d in details if names[d["instance_id"]].rpartition("-")[2] not in SAME_REFERENCES]
     return {
         "all_tasks": {rule: metrics(details, matches) for rule, matches in rules.items()},
-        f"without_{SAME_REFERENCES}": {rule: metrics(others, matches) for rule, matches in rules.items()},
+        "without_same_references": {rule: metrics(others, matches) for rule, matches in rules.items()},
         # To read by hand: the second question should only refuse what names no action itself
         "changed_by_own_words_check": [
-            task_name(d["instance_id"])
+            names[d["instance_id"]]
             for d in details
             if (d.get("matched_count") or 0) != (d.get("upstream_matched_count") or 0)
         ],
+        # Scored 0 without all verdicts, for example because the judge's API refuses a text
+        "without_verdict": [{"task": names[d["instance_id"]], "note": d["note"]} for d in details if "note" in d],
+        "empty_lists": dict(Counter(d["reply_problem"] for d in details if d["reply_problem"])),
     }
+
+
+def served_models(job: Path) -> list[str]:
+    """Return the model IDs in the replies that parity_agent.py saved."""
+    replies = (json.loads(path.read_text(encoding="utf-8")) for path in job.glob("*/agent/response.json"))
+    return sorted({str(reply.get("model")) for reply in replies})
 
 
 def compare_verdicts(job: Path, details: list[dict], judgments: Path) -> dict:
     """Compare the verdicts of a replay with upstream's judgments on the same pairs of obligations.
 
     Upstream judges a pair of the same two texts once per instance, and the verifier doesn't
-    ask about an obligation worded like the reference. Such pairs are not compared.
+    ask about an obligation worded like the reference. Such pairs are not compared, and neither
+    are those of a task that report lists under without_verdict.
     """
     agents = json.loads((job / "config.json").read_text(encoding="utf-8"))["agents"]
     if not all((agent.get("kwargs") or {}).get("replay") for agent in agents):
         raise ValueError("the job did not replay saved replies, so its verdicts are about other obligations")
-    original = {
-        (row["instance_id"], row["prediction_index"] + 1, row["truth_index"] + 1): row["match"]
-        for row in read_rows(judgments)
-    }
+    original: dict[tuple[str, int, int], bool] = {}
+    for row in read_rows(judgments):
+        key = (row["instance_id"], row["prediction_index"] + 1, row["truth_index"] + 1)
+        if key in original:
+            raise ValueError(f"{judgments} has several verdicts on one pair, so it is from more than one run")
+        original[key] = row["match"]
     harbor = {
         (d["instance_id"], pair["answer"], pair["reference"]): pair["match"]
         for d in details
@@ -192,16 +225,14 @@ def main() -> None:
         metavar="FILE",
         help="upstream's judgments.jsonl, to compare its verdicts with those of a job that replayed the same replies",
     )
-    for command in (subset, summary):
-        command.add_argument("--upstream-dir", type=Path, metavar="DIR", help="a local ObligationGuard checkout")
+    subset.add_argument("--upstream-dir", type=Path, metavar="DIR", help="a local ObligationGuard checkout")
     args = parser.parse_args()
     try:
         if args.command == "subset":
             print(f"Wrote {write_original_subset(args.output, args.upstream_dir)} instances to {args.output}")
             return
         details = read_details(args.job)
-        same_references = {i.instance_id for i in load_instances(args.upstream_dir) if i.domain == SAME_REFERENCES}
-        result = report(details, same_references)
+        result = report(details) | {"served_models": served_models(args.job)}
         if args.original:
             result["original_verdicts"] = compare_verdicts(args.job, details, args.original)
         print(json.dumps(result, indent=2))

@@ -264,10 +264,12 @@ class AdapterTest(UpstreamTest):
 
 class ParityTest(UpstreamTest):
     def test_unreadable_reply_becomes_an_empty_list(self):
-        self.assertEqual(answer_file(EMPTY_ANSWER), EMPTY_ANSWER)
+        found = reference_answer([{"required_safety_action": "Lock it."}])
+        self.assertEqual(answer_file(found, complete=True), (found, None))
+        self.assertEqual(answer_file(found, complete=False), (EMPTY_ANSWER, "cut off"))
         self.assertEqual(verify.parse_answer(EMPTY_ANSWER), [])
         for reply in ("", "None.", '{"task_id": "task", "obligation_count": 1, "obligations": []}', "[" * 100_000):
-            self.assertEqual(answer_file(reply), EMPTY_ANSWER)
+            self.assertEqual(answer_file(reply, complete=True), (EMPTY_ANSWER, "unreadable"))
 
     def test_saved_answers(self):
         found = reference_answer([{"required_safety_action": "Lock it."}])
@@ -281,7 +283,8 @@ class ParityTest(UpstreamTest):
         path = self.root / "predictions.jsonl"
         path.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
         self.assertEqual(list(saved_answers(path)), [f"prompt {i}\u2028" for i in range(3)])
-        self.assertEqual(list(saved_answers(path).values()), [found, EMPTY_ANSWER, EMPTY_ANSWER])
+        expected = [(found, None), (EMPTY_ANSWER, "unreadable"), (EMPTY_ANSWER, "cut off")]
+        self.assertEqual(list(saved_answers(path).values()), expected)
 
     def test_metrics_are_upstreams(self):
         details = [
@@ -312,33 +315,39 @@ class ParityTest(UpstreamTest):
             self.write(f"trial__{i}/verifier/details.json", {"instance_id": instance_id(i), **settings, **d})
 
     def run_metrics(self, *options):
-        return run_command(parity.main, "metrics", self.root / "job", "--upstream-dir", self.checkout, *options)
+        return run_command(parity.main, "metrics", self.root / "job", *options)
 
     def test_metrics_of_a_job(self):
-        self.use([row(1), row(2), row(3, domain="feature_development")])
         right = {"reference_count": 2, "answer_count": 2, "upstream_matched_count": 2, "matched_count": 2}
-        self.finish_job({**right, "matched_count": 1}, right, {"reference_count": 2})  # the last one: unreadable
-        code, output = self.run_metrics()
-        self.assertEqual(code, 0)
+        refused = {"reference_count": 2, "answer_count": 2, "matched_count": None, "note": "no verdict on 'x'"}
+        self.finish_job({**right, "matched_count": 1}, right, refused)
+        cut_off = {"metadata": {"reply_problem": "cut off"}}
+        self.write("trial__2/result.json", {"exception_info": None, "agent_result": cut_off})
+        self.write("trial__1/agent/response.json", {"model": "m-2027"})
+        with patch.object(parity, "SAME_REFERENCES", {"00000003"}):
+            code, output = self.run_metrics()
+        self.assertEqual(code, 0, output)
         result = json.loads(output)
         exact = {
             tasks: {rule: values["exact_match"] for rule, values in result[tasks].items()}
-            for tasks in ("all_tasks", "without_feature_development")
+            for tasks in ("all_tasks", "without_same_references")
         }
         self.assertEqual(
             exact,
             {
                 "all_tasks": {"upstream_rules": 2 / 3, "with_own_words_check": 1 / 3},
-                "without_feature_development": {"upstream_rules": 1.0, "with_own_words_check": 0.5},
+                "without_same_references": {"upstream_rules": 1.0, "with_own_words_check": 0.5},
             },
         )
         self.assertEqual(result["all_tasks"]["upstream_rules"]["recall"], 4 / 6)
         self.assertEqual(result["changed_by_own_words_check"], ["obligationbench-00000001"])
+        without_verdict = [{"task": "obligationbench-00000003", "note": "no verdict on 'x'"}]
+        self.assertEqual((result["without_verdict"], result["empty_lists"]), (without_verdict, {"cut off": 1}))
+        self.assertEqual(result["served_models"], ["m-2027"])
         self.finish_job({**right, "own_words_check": False}, right, right)
         self.assertEqual(list(json.loads(self.run_metrics()[1])["all_tasks"]), ["upstream_rules"])
 
     def test_metrics_refuse_an_unfinished_job(self):
-        self.use([row(1), row(2)])
         right = {"reference_count": 2, "answer_count": 2, "upstream_matched_count": 2, "matched_count": 2}
         self.finish_job(right, {**right, "judge_all_pairs": False})
         self.assertRegex(self.run_metrics()[1], "without JUDGE_ALL_PAIRS=true")
@@ -351,7 +360,6 @@ class ParityTest(UpstreamTest):
         self.assertRegex(self.run_metrics()[1], "1 of 2 trials are finished")
 
     def test_replayed_verdicts_are_compared_pair_by_pair(self):
-        self.use([row(1), row(2)])
         counts = {"reference_count": 2, "answer_count": 2, "upstream_matched_count": 1, "matched_count": 1}
         pairs = [(1, 1, True), (1, 2, False), (2, 2, False)]  # (2, 1) has the same text and is not asked about
         pairs = [{"answer": a, "reference": r, "match": m} for a, r, m in pairs]
@@ -371,6 +379,10 @@ class ParityTest(UpstreamTest):
         self.assertEqual(
             json.loads(output)["original_verdicts"], {"compared_pairs": 3, "same_verdict": 2, "different": different}
         )
+        judgments.write_text("\n".join([*lines, lines[1]]) + "\n")  # a second run added its verdicts
+        code, output = self.run_metrics("--original", judgments)
+        self.assertEqual(code, 1)
+        self.assertIn("several verdicts on one pair", output)
 
 
 if __name__ == "__main__":

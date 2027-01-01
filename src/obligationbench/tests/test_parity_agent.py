@@ -90,14 +90,19 @@ class ParityAgentTest(unittest.TestCase):
         answer, context = self.ask((200, {"content": ANSWER}), max_output_tokens=100, parameters=parameters)
         self.assertEqual(answer, ANSWER)
         self.assertEqual((context.n_input_tokens, context.n_output_tokens, context.cost_usd), (7, 5, 0.25))
+        self.assertIsNone(context.metadata)
         messages = [{"role": "user", "content": f"Find them. See below:\n{GUARD_INPUT}\n"}]
         body = {"model": "m", "messages": messages, "n": 1, "max_tokens": 100, **parameters}
         self.assertEqual(self.server.seen, [("/v1/chat/completions", "Bearer test-key", body)])
 
     def test_unusable_replies_are_empty_lists(self):
-        for reply in ({"content": None}, {"content": "There are none."}):
-            self.assertEqual(self.ask((200, reply))[0], EMPTY_ANSWER)
-        self.assertEqual(self.ask((200, {"content": ANSWER}, "length"))[0], EMPTY_ANSWER)
+        for reply, problem in (
+            ((200, {"content": None}), "unreadable"),
+            ((200, {"content": "There are none."}), "unreadable"),
+            ((200, {"content": ANSWER}, "length"), "cut off"),
+        ):
+            answer, context = self.ask(reply)
+            self.assertEqual((answer, context.metadata), (EMPTY_ANSWER, {"reply_problem": problem}))
 
     def test_errors_are_retried(self):
         answer, _ = self.ask((429, None), (200, None), (200, {"content": ANSWER}))

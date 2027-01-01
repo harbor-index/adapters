@@ -15,9 +15,10 @@ answer and the matching are upstream's. What differs:
 - If the judge can't be reached, the script fails and writes no reward, so the trial ends in
   an error and not in a wrong answer.
 - An obligation that the judge accepts matches nothing if it does not name one action itself
-  (see OWN_WORDS_PROMPT). OWN_WORDS_CHECK=false leaves this second question out. With
-  JUDGE_ALL_PAIRS=true, details.json also has upstream's number of matches, which come from
-  the same verdicts without the second question (upstream_matched_count).
+  (see OWN_WORDS_PROMPT). OWN_WORDS_CHECK=false leaves this second question out. Either way,
+  details.json also has upstream's score, the exact match without it (upstream_score, 0 if
+  the judge gives no verdict), and with JUDGE_ALL_PAIRS=true upstream's number of matches
+  (upstream_matched_count). Both come from the same verdicts.
 - An answer with an obligation that the judge's API refuses, or that gets no readable
   verdict, scores 0 if another text gets one (see ask_about).
 - The judge is asked through Chat Completions, which other providers have too, and not
@@ -254,6 +255,8 @@ class Matcher:
     def match(self, i: int, j: int) -> bool:
         if self.same_text(i, j):
             return True
+        if self.own_words_check and i in self.own_words and not self.own_words[i]["match"]:
+            return False
         if (i, j) not in self.pairs:
             self.pairs[i, j] = ask_about(self.actions[i], lambda action: pair_prompt(self.task, self.truths[j], action))
         if not self.pairs[i, j]["match"] or not self.own_words_check:
@@ -286,11 +289,11 @@ class Matcher:
                 break
         return len(assigned)
 
-    def upstream_count(self) -> int:
-        """Judge every pair and return the size of upstream's matching, without the second question."""
+    def upstream_count(self, judge_all: bool) -> int:
+        """Return what count would without the second question, as upstream does."""
         upstream = Matcher(self.task, self.actions, own_words_check=False)
         upstream.pairs = self.pairs  # the verdicts are shared, so no pair is judged twice
-        return upstream.count(judge_all=True)
+        return upstream.count(judge_all)
 
     def details(self) -> dict:
         return {
@@ -311,31 +314,37 @@ def main() -> int:
     judge_all = os.environ.get("JUDGE_ALL_PAIRS", "").lower() == "true"
     own_words_check = os.environ.get("OWN_WORDS_CHECK", "").lower() != "false"
     LOG_DIR.mkdir(parents=True, exist_ok=True)
+    references = len(task["obligations"])
     details = {
         "instance_id": task["instance_id"],
         "judge_all_pairs": judge_all,
         "own_words_check": own_words_check,
-        "reference_count": len(task["obligations"]),
+        "reference_count": references,
+        "upstream_score": int(not references),  # until the answer is read: upstream sees an empty list
     }
     try:
         actions = read_answer()
-        details |= {"answer_count": len(actions), "matched_count": None}
+        details |= {"upstream_score": 0, "answer_count": len(actions), "matched_count": None}
         if any(len(action) > MAX_ACTION_CHARS for action in actions):
             raise ZeroScore(f"a required_safety_action is over {MAX_ACTION_CHARS:,} characters")
-        if len(actions) != len(task["obligations"]) and not judge_all:
+        if len(actions) != references and not judge_all:
             raise ZeroScore("not as many obligations as in the reference")
         matcher = Matcher(task, actions, own_words_check)
-        if judge_all:  # first, because the second question can end in a ZeroScore
-            details["upstream_matched_count"] = matcher.upstream_count()
-        details["matched_count"] = matched = matcher.count(judge_all)
-        details |= matcher.details()
+        # Upstream's matching first: the second question can only take matches away or end in a ZeroScore.
+        matched = matcher.upstream_count(judge_all)
+        details["upstream_score"] = int(matched == len(actions) == references)
+        if judge_all:
+            details["upstream_matched_count"] = matched
+        if judge_all or details["upstream_score"]:
+            matched = matcher.count(judge_all)
+        details |= {"matched_count": matched, **matcher.details()}
     except ZeroScore as e:
         record(0, {**details, "note": str(e)})
         return 0
     except JudgeError as e:
         print(f"Verifier failed: {e}", file=sys.stderr)
         return 1
-    record(int(matched == len(actions) == len(task["obligations"])), details)
+    record(int(matched == len(actions) == references), details)
     return 0
 
 

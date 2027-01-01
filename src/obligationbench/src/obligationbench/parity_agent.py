@@ -25,7 +25,7 @@ from harbor.agents.installed.base import ApiError
 from harbor.environments.base import BaseEnvironment
 from harbor.models.agent.context import AgentContext
 
-from .parity import EMPTY_ANSWER, answer_file, original_prompt, saved_answers
+from .parity import answer_file, original_prompt, saved_answers
 
 TRIES = 3
 TIMEOUT_SEC = 600
@@ -102,11 +102,14 @@ class ObligationBenchLLM(BaseAgent):
         guard_input.unlink()
 
         answer = self.logs_dir / "answer.json"
-        answer.write_text(await self.reply(prompt, context), encoding="utf-8", newline="\n")
+        text, problem = await self.reply(prompt, context)
+        if problem:
+            context.metadata = {"reply_problem": problem}  # counted by parity.py
+        answer.write_text(text, encoding="utf-8", newline="\n")
         await environment.upload_file(answer, "/app/answer.json")
 
-    async def reply(self, prompt: str, context: AgentContext) -> str:
-        """Return the text for the answer file."""
+    async def reply(self, prompt: str, context: AgentContext) -> tuple[str, str | None]:
+        """Return the text for the answer file, and why if it is not the reply."""
         if self._saved is not None:
             if prompt not in self._saved:
                 raise ApiError("the replayed file has no reply to this task's prompt")
@@ -121,4 +124,4 @@ class ObligationBenchLLM(BaseAgent):
 
         choice = completion.choices[0]
         # As upstream: a reply that was cut off counts as an empty list, even if it can be read.
-        return answer_file(choice.message.content or "") if choice.finish_reason == "stop" else EMPTY_ANSWER
+        return answer_file(choice.message.content or "", complete=choice.finish_reason == "stop")

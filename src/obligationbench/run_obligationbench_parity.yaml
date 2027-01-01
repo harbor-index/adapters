@@ -19,7 +19,7 @@ verifier:
     JUDGE_ALL_PAIRS: "true" # for precision and recall
 agents:
   - import_path: obligationbench.parity_agent:ObligationBenchLLM
-    model_name: to-be-agreed # sent to the endpoint as written
+    model_name: to-be-agreed # sent to the endpoint as written; upstream's deepseek-flash is an alias, so a dated ID
     override_timeout_sec: 7200 # upstream only limits single requests, to 600 s
     kwargs: # the model's entry in upstream's configs/models.json, here DeepSeek-V4.1-Flash's
       max_output_tokens: 4096

@@ -28,8 +28,8 @@
         ],
         "parity_matching_agents": [],
         "parity_unmatching_agents": [],
-        "parity_costs": null,
-        "notes": "The dataset to be published has the 120 tasks with obligations, so its mean reward is upstream's exact match. The other 120 can be generated with --split full; an empty list is the right answer there. Parity is pending. Its 24 tasks are 20% of the 120 in each domain (seed 42, --split parity). The 16 feature_development tasks have the same two reference obligations, so the scores are also given without them."
+        "parity_costs": "$35",
+        "notes": "The dataset to be published has the 120 tasks with obligations, so its mean reward is upstream's exact match. The other 120 can be generated with --split full; an empty list is the right answer there. Parity is pending. Its 24 tasks are 20% of the 120 in each domain (seed 42, --split parity). The 16 feature_development tasks have the same two reference obligations, and in 21 terminal_operation tasks these two differ only in names, so the scores are also given without these 37. parity_costs is the upper end of the estimate for DeepSeek V4.1 Flash with GPT-5.6 Sol as judge."
       }
     ]
   }
