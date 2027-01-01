@@ -4,7 +4,7 @@
     "agent": "clbench-life-llm@1.0.0",
     "model": "pending",
     "date": "pending",
-    "adapted_benchmark_size": 386,
+    "adapted_benchmark_size": 339,
     "parity_benchmark_size": 45,
     "number_of_runs": null,
     "notes": "Parity is pending; the model and the judge are agreed with the Harbor team first (OpenAI shuts gpt-5.1 down on 2027-04-01). Planned, on both sides each time: 3 of the 45 tasks of --split parity, then one run on all 45, then two more. Also the original side's saved replies graded again by the verifier, and one run of a standard CLI agent on the same tasks.",

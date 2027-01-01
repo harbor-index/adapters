@@ -1,4 +1,4 @@
-# All tasks of CL-bench Life but the ones with wrong rubrics, see EXCLUDED_TASKS in adapter.py.
+# All tasks of CL-bench Life but the ones with wrong rubrics, see src/clbench_life/excluded_tasks.json.
 # Run from the repository root:
 #   (cd src/clbench-life && uv run clbench-life --output-dir ../../datasets/clbench-life)
 #   OPENAI_API_KEY=... harbor run -c src/clbench-life/run_clbench-life.yaml

@@ -396,7 +396,21 @@ class PackagedFilesTest(unittest.TestCase):
         digest = "1c86242eacabd2f135ed80a74009b86220b8a2a09b079e660506b4affb782b92"
         self.assertEqual(hashlib.sha256("\n".join(sorted(replies)).encode()).hexdigest(), digest)
         self.assertEqual([i for i, reply in replies.items() if not reply.strip()], [])
-        self.assertEqual(EXCLUDED_TASKS - replies.keys(), set())
+        self.assertEqual(EXCLUDED_TASKS.keys() - replies.keys(), set())
+
+    def test_metadata_counts_the_tasks_that_are_left(self):
+        kept = 405 - len(EXCLUDED_TASKS)
+        root = Path(__file__).parents[1]
+        metadata, parity_experiment = (
+            json.loads((root / name).read_text(encoding="utf-8"))[0]
+            for name in ("adapter_metadata.json", "parity_experiment.json")
+        )
+        sizes = metadata["harbor_adapter"][0]
+        self.assertEqual(
+            [sizes["adapted_benchmark_size"], sizes["registry_benchmark_size"], sizes["parity_sampling_rate"]],
+            [kept, kept, round(45 / kept, 4)],
+        )
+        self.assertEqual(parity_experiment["adapted_benchmark_size"], kept)
 
 
 if __name__ == "__main__":
