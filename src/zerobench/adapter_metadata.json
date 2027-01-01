@@ -1,0 +1,40 @@
+[
+  {
+    "adapter_name": "zerobench",
+    "adapter_builders": [
+      "sankalpjajee (211570531+sankalpjajee@users.noreply.github.com)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "zerobench",
+        "size": 100,
+        "harness": "llm",
+        "supported_agents": ["None"],
+        "adaptable": true,
+        "notes": "The 100 main questions, each with one or more images and a short exact answer. Upstream sends one chat completion per question and sample."
+      },
+      {
+        "split": "zerobench_subquestions",
+        "size": 334,
+        "harness": "llm",
+        "supported_agents": ["None"],
+        "adaptable": true,
+        "notes": "Easier steps of the main questions, with the same images."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "zerobench",
+        "adapted_benchmark_size": 100,
+        "parity_benchmark_size": 100,
+        "parity_sampling_rate": 1.0,
+        "registry_benchmark_size": 100,
+        "added_agents": ["None"],
+        "parity_matching_agents": [],
+        "parity_unmatching_agents": [],
+        "parity_costs": null,
+        "notes": "Parity has not been run. Its agent, model and number of runs are to be agreed with the Harbor team; parity_benchmark_size is the proposed size. Nothing is in the registry: the dataset's terms do not allow publishing the answers, so that needs the authors' permission. registry_benchmark_size is the size it would have. The adapter also generates the 334 subquestions, with --split zerobench_subquestions; they are not proposed for parity or the registry."
+      }
+    ]
+  }
+]
