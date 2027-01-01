@@ -1,0 +1,37 @@
+schema_version = "1.3"
+artifacts = ["/app/travel_plan.txt"]
+
+[task]
+name = "prefertripplan/{task_id}"
+description = "PreferTripPlan {split} #{row_id}: preference-aware travel planning over a travel database"
+authors = [
+    { name = "Md Imbesat Hassan Rizvi" },
+    { name = "Subhabrata Dutta" },
+    { name = "Xiaodan Zhu" },
+    { name = "Iryna Gurevych" },
+]
+keywords = ["planning", "travel", "preferences", "tool-use"]
+
+[metadata]
+source = "PreferTripPlan"
+split = "{split}"
+row_id = {row_id}
+source_id = {source_id}
+difficulty = "{level}"
+category = "planning"
+days = {days}
+
+[agent]
+timeout_sec = 1800.0
+
+# Graded in a fresh copy of the environment image: only the plan file crosses over,
+# so nothing the agent changes in its own container can reach the evaluator.
+[verifier]
+timeout_sec = 300.0
+environment_mode = "separate"
+
+[environment]
+build_timeout_sec = 1800.0
+cpus = 1
+memory_mb = 2048
+storage_mb = 10240

@@ -1,0 +1,18 @@
+# Generate the tasks first:  uv run prefertripplan --output-dir datasets/prefertripplan
+# Then, from this directory: harbor run -c run_prefertripplan.yaml
+jobs_dir: jobs
+n_attempts: 1
+n_concurrent_trials: 4
+
+environment:
+  type: docker
+  delete: true
+
+agents:
+  - name: oracle
+  # - name: nop
+  # - name: terminus-2
+  #   model_name: <provider>/<model>
+
+datasets:
+  - path: datasets/prefertripplan

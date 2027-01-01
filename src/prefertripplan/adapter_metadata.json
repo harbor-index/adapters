@@ -1,0 +1,41 @@
+[
+  {
+    "adapter_name": "prefertripplan",
+    "adapter_builders": [
+      "Jierui Li (jerryli@vt.edu)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "test",
+        "size": 225,
+        "harness": "agent",
+        "supported_agents": [
+          "agentic@2cc9995"
+        ],
+        "adaptable": true,
+        "notes": "75 rows per level (easy, medium, hard), 3, 5 or 7 days. Upstream also has a direct planner that gets the retrieved candidates in the prompt. A second split, test_large, has 1,000 rows and contains every test row; it is not adapted."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "test",
+        "adapted_benchmark_size": 217,
+        "parity_benchmark_size": 18,
+        "parity_sampling_rate": 0.083,
+        "registry_benchmark_size": 217,
+        "added_agents": [
+          "prefertripplan-agentic@2cc9995"
+        ],
+        "parity_matching_agents": [
+          "prefertripplan-agentic@2cc9995+DeepSeek-V4.1-Flash",
+          "codex@0.180.0+gpt-6.1-sol"
+        ],
+        "parity_unmatching_agents": [
+          "None"
+        ],
+        "parity_costs": "$2",
+        "notes": "8 of the 225 rows are excluded because no plan made of real database entries passes the original evaluator on them (ids 2, 79, 111, 119, 157, 165, 175, 188; reasons in infeasible.json, evidence from oracle/infeasible.py). --include-infeasible generates them. Parity: 18 tasks (6 per level, fixed seed), 3 runs per side with the upstream planner and 6 with Codex; the run ranges overlap for both. Preliminary until the maintainers confirm the endpoint and settings. The cost is an estimate for the Codex runs; the endpoint used for the upstream planner was free for the contributor."
+      }
+    ]
+  }
+]
