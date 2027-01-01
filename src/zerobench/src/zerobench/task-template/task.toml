@@ -50,12 +50,10 @@ category = "visual-reasoning"
 zerobench_id = "{question_id}"
 zerobench_split = "{split}"
 image_attribution = {image_attribution}
-# ZeroBench's own canary string, for filtering its questions out of training data.
-zerobench_canary = "{canary}"
 
 [agent]
 timeout_sec = 3600.0
-# The agent works without internet access. Harbor still lets it reach its model's API.
+# The agent works without internet access, except to its model's API.
 network_mode = "no-network"
 
 [verifier]

@@ -198,7 +198,6 @@ class ZeroBenchAdapter:
                 "image_attribution": json.dumps(
                     record["image_attribution"] or "", ensure_ascii=False
                 ),
-                "canary": CANARY,
             },
         )
         fill(
@@ -208,10 +207,7 @@ class ZeroBenchAdapter:
                 "prompt": record["question_text"] + INSTRUCTION,
             },
         )
-        fill(
-            task_dir / "solution" / "solve.sh",
-            {"answer": answer.strip(), "canary": CANARY},
-        )
+        fill(task_dir / "solution" / "solve.sh", {"answer": answer.strip()})
 
         # Files that differ between tasks go in a directory named after the task.
         # When Docker sends a build context, it reuses a file from an earlier build if

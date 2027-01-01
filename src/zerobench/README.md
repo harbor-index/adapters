@@ -151,6 +151,7 @@ Checked so far:
 
 - **Same scores as upstream:** `verify.py` and the code in upstream's README agree on 400,000 random replies.
 - **Made-up questions:** 12 main questions and 3 subquestions in the dataset's format were generated and run with the oracle. All 15 have reward 1.0, without exceptions (Harbor 0.32.0, Docker).
+- **Wrong answers:** a wrong answer, a missing file and an agent that writes its own reward file all score 0.
 - **Not done yet:** generating the real tasks and running the oracle on them. That needs access to the gated dataset.
 
 ## Notes & Caveats
@@ -159,7 +160,7 @@ Checked so far:
 
 The dataset's terms say: "please do not post, repost, redistribute, or disclose ZeroBench answers publicly, and please do not use any part of ZeroBench for training." The usual last step for an adapter, a pull request with the generated tasks to a public repository, would do exactly that. It needs the authors' permission or a private place for the tasks. This repository has only code: no question, image or answer.
 
-ZeroBench marks its data with a canary string so that it can be filtered out of training data. The adapter puts the same string in each task's `task.toml`, `solve.sh` and `task_data.json`.
+ZeroBench marks its data with a canary string so that it can be filtered out of training data. The adapter puts it next to the answer in each task's `task_data.json`. It is not in the template files, because this repository doesn't allow canary strings there.
 
 ### Grading
 
