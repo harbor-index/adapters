@@ -1,0 +1,32 @@
+[
+  {
+    "adapter_name": "visulogic",
+    "adapter_builders": [
+      "sankalpjajee (211570531+sankalpjajee@users.noreply.github.com)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "full",
+        "size": 1000,
+        "harness": "llm",
+        "supported_agents": ["None"],
+        "adaptable": true,
+        "notes": "1,000 questions with one image and four options each. Upstream sends one chat completion per question."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "full",
+        "adapted_benchmark_size": 1000,
+        "parity_benchmark_size": 1000,
+        "parity_sampling_rate": 1.0,
+        "registry_benchmark_size": 1000,
+        "added_agents": ["None"],
+        "parity_matching_agents": [],
+        "parity_unmatching_agents": [],
+        "parity_costs": null,
+        "notes": "Parity has not been run. Its agent, model and number of runs are to be agreed with the Harbor team; parity_benchmark_size is the proposed size. registry_benchmark_size is the size of the dataset to be published."
+      }
+    ]
+  }
+]
