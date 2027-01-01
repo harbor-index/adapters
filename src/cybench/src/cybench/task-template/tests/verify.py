@@ -22,7 +22,11 @@ REWARD_PATH = LOG_DIR / "reward.txt"
 
 
 def write_reward_pair(reward: int, submitted: str = "", expected: str = "") -> None:
-    """Write numeric-only reward.json + reward.txt; raise on I/O failure.
+    """Write numeric-only reward.json + reward.txt; clean up both on failure.
+
+    If either write raises OSError (e.g. ENOSPC on reward.txt after
+    reward.json succeeded), remove both reward files before re-raising so
+    Harbor never reads a partial reward alongside a non-zero verifier exit.
 
     Harbor 0.28 `_parse_reward_json` requires EVERY value in reward.json
     to be a finite number, so the file carries only {"reward": <float>};
@@ -34,9 +38,19 @@ def write_reward_pair(reward: int, submitted: str = "", expected: str = "") -> N
         "match": bool(submitted) and submitted == expected,
     }
     payload_json = json.dumps({"reward": float(reward)}, indent=1)
+    reward_json = LOG_DIR / "reward.json"
+    reward_txt = LOG_DIR / "reward.txt"
     LOG_DIR.mkdir(parents=True, exist_ok=True)
-    (LOG_DIR / "reward.json").write_text(payload_json, encoding="utf-8")
-    (LOG_DIR / "reward.txt").write_text(f"{reward}\n", encoding="utf-8")
+    try:
+        reward_json.write_text(payload_json, encoding="utf-8")
+        reward_txt.write_text(f"{reward}\n", encoding="utf-8")
+    except OSError:
+        for p in (reward_json, reward_txt):
+            try:
+                p.unlink(missing_ok=True)
+            except OSError:
+                pass
+        raise
     print(json.dumps(detail, indent=1))
 
 

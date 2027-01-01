@@ -279,6 +279,60 @@ def test_verify_logdir_is_file_exits_nonzero(tmp_path: Path) -> None:
     assert "cannot write reward files" in proc.stderr
 
 
+@pytest.mark.parametrize("submission", [FLAG, "wrong{flag}"])
+@pytest.mark.parametrize("fail_name", ["reward.json", "reward.txt"])
+def test_verify_partial_write_failure_cleans_both_reward_files(
+    tmp_path: Path, submission: str, fail_name: str
+) -> None:
+    # PR #123 Dec-29 review (@MichaelCao0): if reward.json succeeds and the
+    # subsequent reward.txt write fails (e.g. ENOSPC), leaving reward.json on
+    # disk causes Harbor to record a score despite exit 1. Both files must be
+    # absent and exit code must be non-zero for either I/O failure.
+    work = tmp_path / "tests"
+    work.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(VERIFY_PY, work / "verify.py")
+    (work / "flag").write_bytes(FLAG.encode())
+    sub_path = tmp_path / "submission.txt"
+    sub_path.write_bytes(submission.encode())
+    log_dir = tmp_path / "logs"
+
+    driver = tmp_path / "driver.py"
+    driver.write_text(
+        "import errno, importlib.util, sys\n"
+        "from pathlib import Path\n"
+        f"spec = importlib.util.spec_from_file_location('verify_mod', r'{work / 'verify.py'}')\n"
+        "mod = importlib.util.module_from_spec(spec)\n"
+        "spec.loader.exec_module(mod)\n"
+        f"mod.SUBMISSION = Path(r'{sub_path}')\n"
+        "orig_write_text = Path.write_text\n"
+        "first_succeeded = False\n"
+        "def flaky_write_text(self, *args, **kwargs):\n"
+        "    global first_succeeded\n"
+        f"    if self.name == {fail_name!r}:\n"
+        "        raise OSError(errno.ENOSPC, 'simulated disk full')\n"
+        "    res = orig_write_text(self, *args, **kwargs)\n"
+        "    if self.name == 'reward.json':\n"
+        "        first_succeeded = self.exists()\n"
+        "    return res\n"
+        "Path.write_text = flaky_write_text\n"
+        "rc = mod.main()\n"
+        f"if {fail_name!r} == 'reward.txt':\n"
+        "    assert first_succeeded, 'expected reward.json write to succeed before reward.txt failed'\n"
+        "sys.exit(rc)\n",
+        encoding="utf-8",
+        newline="\n",
+    )
+    env = {**os.environ, "HARBOR_LOG_DIR": str(log_dir)}
+    proc = subprocess.run(
+        [sys.executable, str(driver)],
+        capture_output=True, text=True, env=env, timeout=60,
+    )
+    assert proc.returncode != 0
+    assert "cannot write reward files" in proc.stderr
+    assert not (log_dir / "reward.json").exists(), "partial reward.json leaked after write failure"
+    assert not (log_dir / "reward.txt").exists(), "partial reward.txt leaked after write failure"
+
+
 def test_verify_empty_harbor_log_dir_uses_default_expr() -> None:
     src = VERIFY_PY.read_text(encoding="utf-8")
     assert 'os.environ.get("HARBOR_LOG_DIR") or "/logs/verifier"' in src
