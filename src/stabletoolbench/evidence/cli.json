@@ -1,0 +1,149 @@
+{
+  "agent": "Codex CLI",
+  "version": "0.118.0",
+  "model": "gpt-5.4-mini",
+  "reasoning_effort": "low",
+  "web_search": false,
+  "response_limit": 12,
+  "max_output_tokens": 2048,
+  "environment": "daytona",
+  "harbor_version": "0.26.0",
+  "judge": "claude-sonnet-4-6",
+  "records": [
+    {
+      "task": "g1-instruction-608",
+      "side": "harbor",
+      "reward": 0.6666666666666666,
+      "responses": 7,
+      "task_checksum": "01e7455d6e9b493d58c1d8235d54d30e40505d979e32449b5f6ca848332b8a30",
+      "judge_called": true,
+      "votes": [
+        "Solved",
+        "Unsolved",
+        "Solved"
+      ]
+    },
+    {
+      "task": "g1-instruction-1073",
+      "side": "harbor",
+      "reward": 1.0,
+      "responses": 5,
+      "task_checksum": "3a494a0edf42c6d43dbb34362f44bee1ba885a932f3c3006babeda6de8566000",
+      "judge_called": true,
+      "votes": [
+        "Solved",
+        "Solved",
+        "Solved"
+      ]
+    },
+    {
+      "task": "g1-instruction-23982",
+      "side": "harbor",
+      "reward": 1.0,
+      "responses": 6,
+      "task_checksum": "24034a0cf5f7cf801bf4be6a90671cb0f10ef3b3b572d3b38f74886b7f59439f",
+      "judge_called": true,
+      "votes": [
+        "Solved",
+        "Solved",
+        "Solved"
+      ]
+    },
+    {
+      "task": "g1-instruction-79620",
+      "side": "harbor",
+      "reward": 1.0,
+      "responses": 5,
+      "task_checksum": "d679388abd183cc993d57b9d8b2699937a23d8d1430ba7e6c00a4d50fd5bf43c",
+      "judge_called": true,
+      "votes": [
+        "Solved",
+        "Solved",
+        "Solved"
+      ]
+    },
+    {
+      "task": "g1-instruction-88193",
+      "side": "harbor",
+      "reward": 1.0,
+      "responses": 4,
+      "task_checksum": "b5e0ed4e32f398c5b25ee01e288c57236a143486c38562f16bebd083e4fb4c39",
+      "judge_called": true,
+      "votes": [
+        "Solved",
+        "Solved",
+        "Solved"
+      ]
+    }
+  ],
+  "mean_reward": 0.9333333333333333,
+  "original_plan": [
+    {
+      "task": "g1-instruction-608",
+      "side": "harbor",
+      "reward": 0.6666666666666666,
+      "responses": 7,
+      "task_checksum": "01e7455d6e9b493d58c1d8235d54d30e40505d979e32449b5f6ca848332b8a30",
+      "judge_called": true,
+      "votes": [
+        "Solved",
+        "Unsolved",
+        "Solved"
+      ]
+    },
+    {
+      "task": "g1-instruction-1073",
+      "side": "harbor",
+      "reward": 1.0,
+      "responses": 5,
+      "task_checksum": "3a494a0edf42c6d43dbb34362f44bee1ba885a932f3c3006babeda6de8566000",
+      "judge_called": true,
+      "votes": [
+        "Solved",
+        "Solved",
+        "Solved"
+      ]
+    },
+    {
+      "task": "g1-instruction-23982",
+      "side": "harbor",
+      "reward": 1.0,
+      "responses": 6,
+      "task_checksum": "24034a0cf5f7cf801bf4be6a90671cb0f10ef3b3b572d3b38f74886b7f59439f",
+      "judge_called": true,
+      "votes": [
+        "Solved",
+        "Solved",
+        "Solved"
+      ]
+    },
+    {
+      "task": "g1-instruction-66018",
+      "side": "harbor",
+      "reward": 0.0,
+      "responses": 6,
+      "task_checksum": "869b2b79ff2087480467012b2f42e85674f4aef4c6eb871f94364e1ff010a357",
+      "judge_called": true,
+      "votes": [
+        "Unsolved",
+        "Unsolved",
+        "Unsolved"
+      ]
+    },
+    {
+      "task": "g1-instruction-79620",
+      "side": "harbor",
+      "reward": 1.0,
+      "responses": 5,
+      "task_checksum": "d679388abd183cc993d57b9d8b2699937a23d8d1430ba7e6c00a4d50fd5bf43c",
+      "judge_called": true,
+      "votes": [
+        "Solved",
+        "Solved",
+        "Solved"
+      ]
+    }
+  ],
+  "original_plan_mean": 0.7333333333333333,
+  "supplement": "g1-instruction-88193"
+}

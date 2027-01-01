@@ -1,0 +1,69 @@
+{
+  "benchmark": "StableToolBench",
+  "split": "G1_instruction",
+  "harbor_version": "0.26.0",
+  "environment": "daytona",
+  "adapter_commit": "a820abdb4f04bfda91e9015a1cc95d185365c798",
+  "agent": "oracle",
+  "judge": "claude-sonnet-4-6",
+  "metric": "SoPR",
+  "votes_per_answer": 3,
+  "mean": 0.7333333333333333,
+  "trials": [
+    {
+      "query_id": 608,
+      "task_checksum": "62e58fcf6a2f1d1224f6ad71fbb514ede35c104a007f144ad0c391105ba1ce14",
+      "trace_sha256": "fa78c701e05ce8aeeea073cf74a45698cc8c852a837829a3f2ba659d29e9bcb0",
+      "votes": [
+        "Unsolved",
+        "Solved",
+        "Solved"
+      ],
+      "reward": 0.6666666666666666
+    },
+    {
+      "query_id": 1073,
+      "task_checksum": "b2e2ee8bb59ce3ab32291d1d75a0ab6ce1434129bf444243e5ca84d4a4286255",
+      "trace_sha256": "979d487afe8e0b82ff93340758607e4dc1e102b1e26121bec8dae2693c203763",
+      "votes": [
+        "Solved",
+        "Solved",
+        "Solved"
+      ],
+      "reward": 1.0
+    },
+    {
+      "query_id": 23982,
+      "task_checksum": "7218cca0a41d003bf5baf1347ed46f486f95a969540cfd422bee2a012fa015b9",
+      "trace_sha256": "da0c4ae530a111ce8bd91693d673a6559dd09a2bc46a00017fd18d3eaf3994d8",
+      "votes": [
+        "Solved",
+        "Solved",
+        "Solved"
+      ],
+      "reward": 1.0
+    },
+    {
+      "query_id": 66018,
+      "task_checksum": "d0e183d3dedcc941a07e8bc4e9d8577608ef5055bb4b6824e7224697db8c1664",
+      "trace_sha256": "a681a84e334903d3514f3231f4e2cff8e91dc5ddde59a9303fd788e1b97d0ec1",
+      "votes": [
+        "Unsolved",
+        "Unsolved",
+        "Unsolved"
+      ],
+      "reward": 0.0
+    },
+    {
+      "query_id": 79620,
+      "task_checksum": "1b1d00f65b5c15dc75035c072448ac7b497d870be41cf02dbfb0f3c2b4e593d6",
+      "trace_sha256": "9230e483f71568a9712db87786a509edc88beba05a2d935e9c7531a1383335b4",
+      "votes": [
+        "Solved",
+        "Solved",
+        "Solved"
+      ],
+      "reward": 1.0
+    }
+  ]
+}

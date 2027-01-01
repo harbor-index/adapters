@@ -1,0 +1,41 @@
+{
+  "adapter_revision": "62efd2286b1ec226f06c054a65e6a17a8786ef16",
+  "execution": "Native broker, solve.sh and collector with MirrorAPI-Cache",
+  "judge_called": false,
+  "model_revision": "df8f586d0f8d17bcbbaee11f1e8f9dd178a28c68",
+  "source_revision": "aa4ed9f4737ad98bd706663f01d63623c3427812",
+  "tool_revision": "Adorg/ToolBench@0c25df5e6937aae854c2cc1bb203297600afce8b",
+  "simulator_temperature": 0.1,
+  "traces": [
+    {
+      "query_id": 608,
+      "tool_calls": 2,
+      "final_answer_characters": 1269,
+      "trace_sha256": "a645186739f49194d208ea578ce54121b31c875ffc66c1bd6ffd64c376721e72"
+    },
+    {
+      "query_id": 1073,
+      "tool_calls": 2,
+      "final_answer_characters": 366,
+      "trace_sha256": "57236d4413f74e2206c655f2d1655152a9a4a848e7da7d0e69d956ae9fa49335"
+    },
+    {
+      "query_id": 23982,
+      "tool_calls": 3,
+      "final_answer_characters": 1163,
+      "trace_sha256": "d5e6efc7a0eee0cc7ee2f07922398c9d538ed9dda2d02991862ee38a7b260e00"
+    },
+    {
+      "query_id": 66018,
+      "tool_calls": 3,
+      "final_answer_characters": 2949,
+      "trace_sha256": "d921358f5072467773d253893ab24ffd45b84f82af782e02701b735fd6a70e15"
+    },
+    {
+      "query_id": 79620,
+      "tool_calls": 2,
+      "final_answer_characters": 1051,
+      "trace_sha256": "fd8b8616bfc583ac752e42d2f3f54e072fe12660384827562ec4ed37285ce210"
+    }
+  ]
+}
