@@ -1,0 +1,44 @@
+version = "1.0"
+
+# The program is the only file that is graded. The verifier runs in its own container.
+artifacts = ["/app/src/solution.py"]
+
+[task]
+name = "{task_name}"
+description = "CodeAssay {task_id}: {title}"
+authors = [
+    { name = "Shahbaz Siddeeq" },
+    { name = "Muhammad Waseem" },
+    { name = "Umar Subhan Malhi" },
+    { name = "Jussi Rasku" },
+    { name = "Mika Saari" },
+    { name = "Kai-Kristian Kemell" },
+    { name = "Pekka Abrahamsson" },
+]
+keywords = ["codeassay", "python", "code-generation", "{category_name}"]
+
+[metadata]
+difficulty = "medium"
+category = "programming"
+source = "https://github.com/Code-Assay/CodeAssay"
+codeassay_task_id = "{task_id}"
+codeassay_category = "{category}"
+codeassay_task_set = "{task_set}"
+
+[agent]
+timeout_sec = 1800.0
+# The hidden tests and the reference solutions are public, so the agent has no network.
+# Allow the model API at run time, e.g. --allow-agent-host api.anthropic.com
+network_mode = "no-network"
+
+[verifier]
+# The hidden tests run under the CodeAssay limit of 180 seconds; the rest is staging headroom.
+timeout_sec = 300.0
+environment_mode = "separate"
+network_mode = "no-network"
+
+[environment]
+build_timeout_sec = 600.0
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240

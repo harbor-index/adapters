@@ -1,0 +1,36 @@
+[
+  {
+    "adapter_name": "codeassay",
+    "adapter_builders": [
+      "Dengzhe Hou (dengzhe.hou.a5@tohoku.ac.jp)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "full",
+        "size": 386,
+        "harness": "agent",
+        "supported_agents": [
+          "openrouter_agent@3.2.0"
+        ],
+        "adaptable": true,
+        "notes": "Code-Assay/CodeAssay release 3.2.0 (tag extension-2026, commit 9daf254942962995886a4dff1979045b0e070724): 185 tasks of the conference version and 201 tasks of the extension. The upstream agent (scripts/agents/openrouter_agent.py, started by scripts/ext/r3_run.py) makes one attempt per task and at most one repair after a failed public test."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "full",
+        "adapted_benchmark_size": 386,
+        "parity_benchmark_size": 386,
+        "parity_sampling_rate": 1.0,
+        "registry_benchmark_size": 0,
+        "added_agents": [
+          "codeassay-agent@3.2.0"
+        ],
+        "parity_matching_agents": [],
+        "parity_unmatching_agents": [],
+        "parity_costs": null,
+        "notes": "Parity is planned on all 386 tasks and has not been run. codeassay-agent is a port of the upstream agent. The dataset is not in the registry yet."
+      }
+    ]
+  }
+]

@@ -1,0 +1,28 @@
+[
+  {
+    "adapter_name": "codeassay",
+    "agent": "codeassay-agent@3.2.0",
+    "model": "deepseek/deepseek-v4-flash-0731",
+    "date": "pending",
+    "adapted_benchmark_size": 386,
+    "parity_benchmark_size": 386,
+    "number_of_runs": 0,
+    "notes": "Plan only, no run has been made yet. Proposed: a port of the upstream agent (one attempt, at most one repair after a failed public test) with the settings of the upstream study for this model (OpenRouter with DeepInfra as the provider, temperature 0, top_p 1, seed 0, reasoning off, 16,384 output tokens), all 386 tasks, 5 runs per side. The original side is the unchanged upstream driver scripts/ext/r3_run.py. Require all 386 distinct final task scores per run on both sides. Count exhausted provider failures as zero and reject incomplete runs. Use python -m codeassay.parity for Harbor. Harbor uses the 900 s reissue timeout on every request. The plan has to be agreed with the Harbor team first.",
+    "original_parity_repo": "https://github.com/Code-Assay/CodeAssay/tree/9daf254942962995886a4dff1979045b0e070724",
+    "adapter_pr": [
+      "https://github.com/harbor-index/adapters/pull/145"
+    ],
+    "dataset_pr": null,
+    "parity_pr": null,
+    "metrics": [
+      {
+        "benchmark_name": "CodeAssay",
+        "metric": "hidden-test pass rate (%)",
+        "original": null,
+        "harbor": null,
+        "original_runs": [],
+        "harbor_runs": []
+      }
+    ]
+  }
+]
