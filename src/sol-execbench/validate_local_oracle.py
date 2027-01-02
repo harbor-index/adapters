@@ -16,6 +16,46 @@ def _copytree(src: Path, dst: Path) -> None:
     shutil.copytree(src, dst)
 
 
+def _trace_diagnostics(path: Path) -> dict:
+    """Keep reporting the verifier's reward even if a CLI record is malformed."""
+    observed = 0
+    failures = []
+    invalid = 0
+    with path.open("rb") as stream:
+        for line in stream:
+            if not line.strip():
+                continue
+            try:
+                trace = json.loads(line.decode("utf-8"))
+            except (UnicodeDecodeError, json.JSONDecodeError):
+                invalid += 1
+                continue
+            if not isinstance(trace, dict):
+                invalid += 1
+                continue
+            observed += 1
+            evaluation = trace.get("evaluation")
+            if not isinstance(evaluation, dict):
+                evaluation = {}
+            if evaluation.get("status") == "PASSED":
+                continue
+            workload = trace.get("workload")
+            log = evaluation.get("log")
+            failures.append(
+                {
+                    "uuid": workload.get("uuid")
+                    if isinstance(workload, dict)
+                    else None,
+                    "status": evaluation.get("status") or "MISSING",
+                    "log": log[-2000:] if isinstance(log, str) else "",
+                }
+            )
+    result = {"observed_workloads": observed, "failed_workloads": failures}
+    if invalid:
+        result["trace_error"] = f"{invalid} invalid records in benchmark.jsonl"
+    return result
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(
         description="Validate a Harbor SOL-ExecBench oracle task using a local SOL-ExecBench Python environment."
@@ -30,13 +70,13 @@ def main() -> int:
     parser.add_argument(
         "--benchmark-src",
         type=Path,
-        default=Path(os.environ.get("HARBOR_SOLEXECBENCH_SRC", "")),
+        default=os.environ.get("HARBOR_SOLEXECBENCH_SRC") or None,
         help="Path to the SOL-ExecBench src directory used for PYTHONPATH",
     )
     parser.add_argument(
         "--flashinfer-trace-dir",
         type=Path,
-        default=Path(os.environ.get("FLASHINFER_TRACE_DIR", "")),
+        default=os.environ.get("FLASHINFER_TRACE_DIR") or None,
         help="Path to flashinfer traces for FlashInfer-Bench local oracle validation",
     )
     parser.add_argument(
@@ -50,18 +90,26 @@ def main() -> int:
     python_exe = args.python.absolute()
     if not python_exe.exists():
         raise SystemExit(f"Python executable not found: {python_exe}")
-    benchmark_src = args.benchmark_src.resolve() if str(args.benchmark_src) else None
-    flashinfer_trace_dir = (
-        args.flashinfer_trace_dir.resolve() if str(args.flashinfer_trace_dir) else None
-    )
-    if benchmark_src is None or not benchmark_src.exists():
-        raise SystemExit(
-            "SOL-ExecBench src path is required. Set HARBOR_SOLEXECBENCH_SRC or pass --benchmark-src."
+    benchmark_src = args.benchmark_src or task_dir / "environment/sol_execbench/src"
+    if not (benchmark_src / "sol_execbench").is_dir():
+        parser.error(
+            "Missing evaluator source. Specify --benchmark-src or regenerate tasks."
         )
-    if flashinfer_trace_dir is None or not flashinfer_trace_dir.exists():
-        raise SystemExit(
-            "FLASHINFER_TRACE_DIR is required for local oracle validation. Set the environment variable or pass --flashinfer-trace-dir."
-        )
+    staged = task_dir / "tests/flashinfer-trace"
+    flashinfer_trace_dir = staged if staged.is_dir() else args.flashinfer_trace_dir
+    if flashinfer_trace_dir is None:
+        workloads = task_dir / "tests/problem/workload.jsonl"
+        if any(
+            item.get("type") == "safetensors"
+            for line in workloads.read_text().splitlines()
+            if line.strip()
+            for item in json.loads(line).get("inputs", {}).values()
+        ):
+            parser.error(
+                "This task needs FlashInfer tensors. Supply --flashinfer-trace-dir."
+            )
+    elif not flashinfer_trace_dir.is_dir():
+        parser.error("FlashInfer directory missing.")
 
     tmp_root: tempfile.TemporaryDirectory[str] | None = None
     if args.keep_temp:
@@ -84,8 +132,9 @@ def main() -> int:
         env["HARBOR_VERIFIER_LOGS_DIR"] = str(verifier_logs_dir)
         env["HARBOR_PYTHON_BIN"] = str(python_exe)
         env["HARBOR_SOLEXECBENCH_BIN"] = str(python_exe.parent / "sol-execbench")
-        env["PYTHONPATH"] = str(benchmark_src)
-        env["FLASHINFER_TRACE_DIR"] = str(flashinfer_trace_dir)
+        env["PYTHONPATH"] = str(benchmark_src.resolve())
+        if flashinfer_trace_dir is not None:
+            env["FLASHINFER_TRACE_DIR"] = str(flashinfer_trace_dir.resolve())
         env["PATH"] = f"{python_exe.parent}:{env.get('PATH', '')}"
 
         solve = subprocess.run(
@@ -121,17 +170,14 @@ def main() -> int:
             "test_stderr": test.stderr,
             "verifier_logs_dir": str(verifier_logs_dir),
         }
+        performance_file = verifier_logs_dir / "performance.json"
+        if performance_file.is_file() and reward == "1":
+            result["performance"] = json.loads(performance_file.read_text())
         trace_file = verifier_logs_dir / "benchmark.jsonl"
         if trace_file.is_file():
-            traces = [json.loads(line) for line in trace_file.read_text().splitlines() if line.strip()]
-            result["observed_workloads"] = len(traces)
-            result["failed_workloads"] = [
-                {"uuid": t["workload"]["uuid"], "status": t["evaluation"]["status"],
-                 "log": t["evaluation"].get("log", "")[-2000:]}
-                for t in traces if t.get("evaluation") and t["evaluation"]["status"] != "PASSED"
-            ]
+            result.update(_trace_diagnostics(trace_file))
         print(json.dumps(result, indent=2))
-        return 0 if reward == "1" else 1
+        return 0 if test.returncode == 0 and reward == "1" else 1
     finally:
         if tmp_root is not None:
             tmp_root.cleanup()

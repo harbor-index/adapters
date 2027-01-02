@@ -1,0 +1,6 @@
+# Local generated problems, submissions, and evaluation logs contain licensed data.
+/datasets/
+/jobs/
+/trials/
+/parity-experiments/
+/oracle-results*.json
