@@ -156,6 +156,9 @@ records request hashes, served model IDs and token counts per SOP.
   scored 1.000 in 265 SOPs. The public parser rejected reference plans covering
   22 variants. All five metrics matched the independent offline Docker control
   on all 3,220 variants.
+- The [standard Harbor nop control](validation/standard-nop.json) finished
+  all 650 SOPs and 3,220 variants with zero trial errors. All five metrics
+  were zero across the corpus.
 - The [per-SOP oracle comparison](validation/oracle-comparison.csv) covers the
   same inventory. The mean differed in 95 SOPs. Of those, 94 changed when
   optional nulls were omitted from the reference plan, and one reference plan

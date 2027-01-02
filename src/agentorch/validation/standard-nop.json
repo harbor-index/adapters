@@ -1,0 +1,15 @@
+{
+  "sops": 650,
+  "variants": 3220,
+  "full_reward_variants": 0,
+  "orchestration_accuracy": 0.0,
+  "execution_trace_accuracy": 0.0,
+  "side_effect_accuracy": 0.0,
+  "terminal_output_accuracy": 0.0,
+  "final_accuracy": 0.0,
+  "statuses": {
+    "plan_error": 3220
+  },
+  "errored_trials": 0,
+  "harbor_version": "0.29.0"
+}
