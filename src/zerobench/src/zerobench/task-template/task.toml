@@ -1,0 +1,68 @@
+version = "1.0"
+
+# The only file that is copied from the agent's container to the verifier's.
+artifacts = ["/app/answer.txt"]
+
+[task]
+name = "zerobench/{task_name}"
+description = "Answer a hard visual reasoning question about one or more images."
+authors = [
+    { name = "Jonathan Roberts", email = "jdr53@cam.ac.uk" },
+    { name = "Mohammad Reza Taesiri" },
+    { name = "Ansh Sharma" },
+    { name = "Akash Gupta" },
+    { name = "Samuel Roberts" },
+    { name = "Ioana Croitoru" },
+    { name = "Simion-Vlad Bogolin" },
+    { name = "Jialu Tang" },
+    { name = "Florian Langer" },
+    { name = "Vyas Raina" },
+    { name = "Vatsal Raina" },
+    { name = "Hanyi Xiong" },
+    { name = "Vishaal Udandarao" },
+    { name = "Jingyi Lu" },
+    { name = "Shiyang Chen" },
+    { name = "Sam Purkis" },
+    { name = "Tianshuo Yan" },
+    { name = "Wenye Lin" },
+    { name = "Gyungin Shin" },
+    { name = "Qiaochu Yang" },
+    { name = "Anh Totti Nguyen" },
+    { name = "David I. Atkinson" },
+    { name = "Aaditya Baranwal" },
+    { name = "Alexandru Coca" },
+    { name = "Mikah Đặng" },
+    { name = "Sebastian Dziadzio" },
+    { name = "Jakob D. Kunz" },
+    { name = "Kaiqu Liang" },
+    { name = "Alexander Lo" },
+    { name = "Brian Pulfer" },
+    { name = "Steven Walton" },
+    { name = "Charig Yang" },
+    { name = "Kai Han" },
+    { name = "Samuel Albanie" },
+]
+keywords = ["zerobench", "multimodal", "visual-reasoning"]
+
+[metadata]
+difficulty = "hard"
+category = "visual-reasoning"
+zerobench_id = "{question_id}"
+zerobench_split = "{split}"
+image_attribution = {image_attribution}
+
+[agent]
+timeout_sec = 3600.0
+# The agent works without internet access, except to its model's API.
+network_mode = "no-network"
+
+[verifier]
+# Grading runs in its own container, built from tests/Dockerfile.
+environment_mode = "separate"
+timeout_sec = 120.0
+
+[environment]
+build_timeout_sec = 600.0
+cpus = 1
+memory_mb = 2048
+storage_mb = 10240
