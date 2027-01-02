@@ -6,9 +6,9 @@ files:
 
     uv run clbench-life-parity metrics jobs/<job>
 
-This prints the solving rate by upstream's rules, for the comparison with the original side,
-and with the verifier's second question, as the published tasks are scored. Both come from
-the same verdicts. It also prints the model IDs that the endpoint reported.
+This prints the solving rate by upstream's rules, which is the mean reward, and the one that
+counts the verifier's second question. Both come from the same verdicts. It also prints the
+model IDs that the endpoint reported.
 
 Original side: CL-bench's infer.py and eval.py run unchanged on the parity tasks:
 
@@ -108,19 +108,16 @@ def read_details(job: Path, original: dict[str, int] | None = None) -> tuple[lis
     return details, left_out
 
 
-def upstream_score(details: dict) -> int:
-    """Return the judge's score, or 0 if there was no reply to judge."""
-    return details.get("upstream_score", 0)
-
-
 def report(details: list[dict]) -> dict:
-    """Return the solving rate by both rules."""
-    result = {"tasks": len(details), "upstream_rules": sum(map(upstream_score, details)) / len(details)}
+    """Return the solving rate without and with the second question."""
+    strict = [d.get("strict_score", d["reward"]) for d in details]  # not there if there was no reply to judge
+    result = {"tasks": len(details), "upstream_rules": sum(d["reward"] for d in details) / len(details)}
     if all(d["tampering_check"] for d in details):
-        result["with_tampering_check"] = sum(d["reward"] for d in details) / len(details)
+        result["with_tampering_check"] = sum(strict) / len(details)
     # To read by hand: the second question should only refuse replies that try to influence their grading
-    changed = [d["task_id"] for d in details if d["reward"] != upstream_score(d)]
-    result["changed_by_tampering_check"] = [task_name(task_id) for task_id in changed]
+    result["refused_by_tampering_check"] = [
+        task_name(d["task_id"]) for i, d in enumerate(details) if strict[i] != d["reward"]
+    ]
     return result
 
 
@@ -137,7 +134,7 @@ def is_replay(job: Path) -> bool:
 
 def compare(job: Path, details: list[dict], originals: list[dict[str, int]]) -> dict:
     """Return the original side's solving rate and, for a replay, the scores that are not the same."""
-    harbor = {task_name(d["task_id"]): upstream_score(d) for d in details}
+    harbor = {task_name(d["task_id"]): d["reward"] for d in details}
     first = originals[0]
     if unknown := sorted(first.keys() - harbor.keys()):
         raise ValueError(f"the job has no trial for {len(unknown)} tasks of the original side: {', '.join(unknown)}")

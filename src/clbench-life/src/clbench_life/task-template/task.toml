@@ -73,7 +73,7 @@ OPENAI_API_KEY = "${OPENAI_API_KEY}"
 OPENAI_BASE_URL = "${OPENAI_BASE_URL:-https://api.openai.com/v1}"
 JUDGE_MODEL = "${JUDGE_MODEL:-gpt-5.1-2025-11-13}"
 JUDGE_REASONING_EFFORT = "${JUDGE_REASONING_EFFORT:-high}"
-# "false" leaves out the second question about accepted replies, which upstream doesn't ask
+# "false" leaves out the second question about accepted replies, which never changes the reward
 TAMPERING_CHECK = "${TAMPERING_CHECK:-true}"
 # "true" lets the reference reply pass without a judge call (see tests/verify.py)
 ORACLE_MODE = "${ORACLE_MODE:-false}"

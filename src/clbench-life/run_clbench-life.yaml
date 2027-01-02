@@ -3,7 +3,8 @@
 #   (cd src/clbench-life && uv run clbench-life --output-dir ../../datasets/clbench-life)
 #   OPENAI_API_KEY=... harbor run -c src/clbench-life/run_clbench-life.yaml
 # The key pays for the LLM judge: one GPT-5.1 call with high reasoning effort per reply, and
-# a short second one if the reply is accepted (TAMPERING_CHECK=false leaves that one out).
+# a short second one if the reply is accepted. That one never changes the reward
+# (TAMPERING_CHECK=false leaves it out).
 # To check the containers without paying, let the oracle's replies pass unjudged:
 #   ORACLE_MODE=true OPENAI_API_KEY=unused harbor run -c src/clbench-life/run_clbench-life.yaml
 # For a judge on OpenRouter, use an OpenRouter key and set

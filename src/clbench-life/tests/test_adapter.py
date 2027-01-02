@@ -325,20 +325,20 @@ class MetricsTest(unittest.TestCase):
         return run_command(parity.main, "metrics", self.root / "job", *options)
 
     def test_both_scores_come_from_one_job(self):
-        solved, refused = {"reward": 1, "upstream_score": 1}, {"reward": 0, "upstream_score": 1}
-        self.finish_job(solved, refused, {"reward": 0, "upstream_score": 0}, {"reward": 0})  # the last: no file
+        solved, refused = {"reward": 1, "strict_score": 1}, {"reward": 1, "strict_score": 0}
+        self.finish_job(solved, refused, {"reward": 0, "strict_score": 0}, {"reward": 0})  # the last: no file
         code, output = self.run_metrics()
         self.assertEqual(code, 0, output)
-        changed = {"changed_by_tampering_check": ["clbench-life-00000002"]}
+        by_hand = {"refused_by_tampering_check": ["clbench-life-00000002"]}
         self.assertEqual(
             json.loads(output),
-            {"tasks": 4, "upstream_rules": 0.5, "with_tampering_check": 0.25, "served_models": [], **changed},
+            {"tasks": 4, "upstream_rules": 0.5, "with_tampering_check": 0.25, "served_models": [], **by_hand},
         )
         self.finish_job({**solved, "tampering_check": False}, solved, solved, solved)
         self.assertNotIn("with_tampering_check", json.loads(self.run_metrics()[1]))
 
     def test_unfinished_job_is_refused(self):
-        self.finish_job({"reward": 1, "upstream_score": 1}, {"reward": 1, "upstream_score": 1})
+        self.finish_job({"reward": 1}, {"reward": 1})
         self.write_trial(2, {"exception_type": "ApiError"})
         self.assertRegex(self.run_metrics()[1], "1 trials ended in an error.*: trial__2")
         self.write_trial(2)
@@ -350,7 +350,7 @@ class MetricsTest(unittest.TestCase):
         self.assertEqual(self.run_metrics()[0], 1)
 
     def test_tasks_without_an_original_score_are_left_out(self):
-        self.finish_job({"reward": 1, "upstream_score": 1}, {"reward": 0, "upstream_score": 0}, {"reward": 0})
+        self.finish_job({"reward": 1}, {"reward": 0}, {"reward": 0})
         self.write_trial(3, {"exception_type": "ApiError"})  # the model's API refuses this conversation
         self.assertRegex(self.run_metrics()[1], "1 trials ended in an error")
         saved = self.root / "job/trial__1/agent/response.json"
@@ -358,7 +358,7 @@ class MetricsTest(unittest.TestCase):
         saved.write_text('{"model": "m"}')
         code, output = self.run_metrics("--original", self.graded("run1_graded.jsonl", {1: 1, 2: 1}))
         self.assertEqual(code, 0, output)
-        expected = {"tasks": 2, "upstream_rules": 0.5, "with_tampering_check": 0.5, "changed_by_tampering_check": [],
+        expected = {"tasks": 2, "upstream_rules": 0.5, "with_tampering_check": 0.5, "refused_by_tampering_check": [],
                     "served_models": ["m"], "original_side": 1.0, "left_out": ["clbench-life-00000003"]}  # fmt: skip
         self.assertEqual(json.loads(output), expected)
         # A trial that failed here only is not left out, and neither is a task that the job lacks.
@@ -369,8 +369,8 @@ class MetricsTest(unittest.TestCase):
         self.assertRegex(self.run_metrics("--original", self.graded("d.jsonl", {4: 1}))[1], "no score to report")
 
     def test_replayed_scores_are_compared_task_by_task(self):
-        # The verifier's own rule refuses the first reply, but the judge accepted it on both sides.
-        details = ({"reward": 0, "upstream_score": 1}, {"reward": 1, "upstream_score": 1}, {"reward": 0})
+        # The second question refuses the first reply, but the judge accepted it on both sides.
+        details = ({"reward": 1, "strict_score": 0}, {"reward": 1, "strict_score": 1}, {"reward": 0})
         self.finish_job(*details, replay="run1.jsonl")
         first, second = self.graded("1.jsonl", {1: 1, 2: 0, 3: 0}), self.graded("2.jsonl", {1: 1, 2: 1, 3: 1})
         for files, different in (
