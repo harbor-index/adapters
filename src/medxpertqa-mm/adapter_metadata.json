@@ -26,12 +26,14 @@
         "added_agents": [
           "medxpertqa-llm@0.1.0"
         ],
-        "parity_matching_agents": [],
+        "parity_matching_agents": [
+          "medxpertqa-llm@0.1.0+deepseek-v4.1-flash"
+        ],
         "parity_unmatching_agents": [
           "None"
         ],
-        "parity_costs": null,
-        "notes": "Parity experiments not run yet. Planned with the added medxpertqa-llm agent, which sends the same two chat-completion requests as the original harness, on the frozen 100-question parity set (--split parity; stratified by medical_task x question_type with quotas proportional to the full split, seed 42; IDs in src/medxpertqa_mm/parity_ids.txt). Tasks use a separate verifier and a no-network agent phase and need Harbor 0.28 or newer."
+        "parity_costs": "$2.52 (total billed to the parity key per the gateway's usage endpoint: the 6 parity runs plus the preflight and the 5-question token-limit tests)",
+        "notes": "Parity: 3 runs per side with the added medxpertqa-llm agent, which sends the same two chat-completion requests as the original harness, on the frozen 100-question parity set (--split parity; stratified by medical_task x question_type with quotas proportional to the full split, seed 42; IDs in src/medxpertqa_mm/parity_ids.txt). DeepSeek V4.1 Flash, max_tokens 32768 on both sides (upstream default 2048; the model's reasoning counts against the limit). Original 63.33 +/- 2.33, Harbor 64.67 +/- 2.03, identical run ranges. Tasks use a separate verifier and a no-network agent phase and need Harbor 0.28 or newer."
       }
     ]
   }

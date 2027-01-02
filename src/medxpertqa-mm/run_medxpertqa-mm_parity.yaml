@@ -32,9 +32,12 @@ environment:
 agents:
   - import_path: medxpertqa_mm.agent:MedXpertQALLMAgent
     model_name: deepseek-v4.1-flash
-    # kwargs:                      # only if the endpoint rejects upstream's parameters or the
-    #   drop_params: logprobs      # model needs a larger token limit; set the same values on
-    #   token_param: max_completion_tokens   # the original side (MEDXPERTQA_PARITY_*)
-    #   max_tokens: 8192
+    # max_tokens 32768 was used for the reported parity runs on both sides (upstream default:
+    # 2048). DeepSeek V4.1 Flash reasons before answering and the reasoning counts against the
+    # limit. Original side: MEDXPERTQA_PARITY_MAX_TOKENS=32768.
+    kwargs:
+      max_tokens: 32768
+    #   drop_params: logprobs      # only if the endpoint rejects upstream's parameters; set the
+    #   token_param: max_completion_tokens   # same values on the original side (MEDXPERTQA_PARITY_*)
 datasets:
   - path: datasets/medxpertqa-mm-parity

@@ -2,12 +2,12 @@
   {
     "adapter_name": "medxpertqa-mm",
     "agent": "medxpertqa-llm@0.1.0",
-    "model": "deepseek-v4.1-flash (exact served ID to be recorded)",
-    "date": "YYYY-MM-DD",
+    "model": "deepseek-v4.1-flash (served as deepseek-v4-1-flash-261214)",
+    "date": "2027-01-02",
     "adapted_benchmark_size": 2000,
     "parity_benchmark_size": 100,
-    "number_of_runs": null,
-    "notes": "PENDING: parity experiments have not been run. Plan confirmed by the Harbor team on 2026-12-07: DeepSeek V4.1 Flash on 100 tasks, 3 runs per side. Tasks: the frozen 100-question parity set (src/medxpertqa_mm/parity_ids.txt, identical to eval/harbor_parity/parity_ids.txt in the fork; sha256 of the sorted IDs b2aa33ed94d321f5401e033658417fc4c2c629e73a223f34130ea397c54b7d39), stratified by medical_task x question_type: 11/7/41/19/21/1. Original side: https://github.com/anas-zafar/MedXpertQA branch harbor-parity at commit a9855c6 (upstream TsinghuaC3I/MedXpertQA at 5f1db16 plus the parity driver), openai==1.65.1. Both sides: dataset HuggingFace TsinghuaC3I/MedXpertQA at commit 7e7c465; upstream request parameters; up to 10 attempts per stage, each re-sent up to twice by the client on transient errors, 600 s per request; a question whose request keeps failing is run again up to twice and otherwise reported without a score.",
+    "number_of_runs": 3,
+    "notes": "Frozen 100-question parity set (src/medxpertqa_mm/parity_ids.txt, identical to eval/harbor_parity/parity_ids.txt in the fork; sha256 of the sorted IDs b2aa33ed94d321f5401e033658417fc4c2c629e73a223f34130ea397c54b7d39), stratified by medical_task x question_type: 11/7/41/19/21/1. 3 runs per side, accuracy in percent, mean +/- sample SEM over runs; the run ranges are identical (61.0 to 68.0 on both sides). Original side: https://github.com/anas-zafar/MedXpertQA branch harbor-parity at commit a9855c6 (upstream TsinghuaC3I/MedXpertQA at 5f1db16 plus the parity driver), openai==1.65.1. Harbor side: adapter commit bceb54f, Harbor 0.30.0, Docker, agent medxpertqa-llm@0.1.0, 8 trials at a time. Both sides: 2077AI gateway https://app.ppapi.ai/v1 (OpenAI-compatible chat completions), model deepseek-v4.1-flash; every one of the 1,200 scored requests was served as deepseek-v4-1-flash-261214 and no question had different served models for its two requests (0 mismatches in every run on both sides). Dataset HuggingFace TsinghuaC3I/MedXpertQA at commit 7e7c465. Upstream request parameters (system role, temperature 0, seed 0, logprobs requested) except max_tokens. Deviation from upstream, identical on both sides: max_tokens = 32768 instead of upstream's 2048. The model reasons before answering and its reasoning tokens count against the limit; on the first 5 parity questions, 2048 left 3 (original) and 2 (Harbor) final answers empty, 8192 left 1 on each side, 32768 left none. In the reported runs every question received a non-empty final answer on both sides (0 unanswered, 0 Harbor trial exceptions, 0 retried trials). On the Harbor side all 200 requests of run 1 ended with finish_reason stop; in runs 2 and 3 one first-turn request each reached the token limit and the second turn still returned an answer. The original harness does not record finish reasons. The two sides gave the same correct/incorrect outcome on 88, 86 and 80 of the 100 questions in runs 1 to 3; the model is not deterministic at temperature 0 (the original side's own runs range from 61.0 to 68.0 with identical requests). Endpoint preflight before the runs: with an image containing a random five-digit number the model returned the number, without the image it answered NONE (253 vs 67 prompt tokens). Retries: up to 10 attempts per request, each re-sent up to twice by the client on transient errors, 600 s per request. Runs on 2027-01-01 and 2027-01-02 (UTC).",
     "original_parity_repo": "https://github.com/anas-zafar/MedXpertQA/tree/a9855c61799e3774899def8d914e0293baeca96d",
     "adapter_pr": [
       "https://github.com/harbor-index/adapters/pull/57"
@@ -17,11 +17,19 @@
     "metrics": [
       {
         "benchmark_name": "MedXpertQA-MM",
-        "metric": "accuracy",
-        "original": "PENDING",
-        "harbor": "PENDING",
-        "original_runs": [],
-        "harbor_runs": []
+        "metric": "accuracy (%)",
+        "original": "63.33 ± 2.33",
+        "harbor": "64.67 ± 2.03",
+        "original_runs": [
+          68.0,
+          61.0,
+          61.0
+        ],
+        "harbor_runs": [
+          68.0,
+          65.0,
+          61.0
+        ]
       }
     ]
   }

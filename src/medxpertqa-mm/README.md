@@ -94,11 +94,17 @@ Generate the parity set into an empty directory. The command stops if the direct
 
 ## Comparison with Original Benchmark (Parity)
 
-**Parity runs are pending.** 
-
 | Agent | Model | Metric | Number of Runs | Dataset Size | Original Benchmark Performance | Harbor Adapter Performance |
 |-------|-------|--------|----------------|--------------|--------------------------------|----------------------------|
-| medxpertqa-llm@0.1.0 | deepseek-v4.1-flash | accuracy (%) | 3 (planned) | 100 (5%) | TBD | TBD |
+| medxpertqa-llm@0.1.0 | deepseek-v4.1-flash | accuracy (%) | 3 | 100 (5%) | 63.33 ± 2.33 | 64.67 ± 2.03 |
+
+| Run | Original | Harbor | Same outcome per question |
+|---|---|---|---|
+| 1 | 68.0 | 68.0 | 88 of 100 |
+| 2 | 61.0 | 65.0 | 86 of 100 |
+| 3 | 61.0 | 61.0 | 80 of 100 |
+
+Mean ± sample SEM over runs. The run ranges are identical (61.0 to 68.0). Every question received a non-empty final answer on both sides in every run; there were no Harbor trial exceptions. All 1,200 requests were served as `deepseek-v4-1-flash-261214` (2077AI gateway, `https://app.ppapi.ai/v1`), with no question served by two different models. The model is not deterministic at temperature 0, which is why individual questions flip between runs and sides.
 
 Oracle: 2,000/2,000 tasks, mean reward 1.000, 0 exceptions (Harbor 0.30.0).
 
@@ -119,7 +125,7 @@ Oracle: 2,000/2,000 tasks, mean reward 1.000, 0 exceptions (Harbor 0.30.0).
    ```bash
    cd MedXpertQA/eval
    pip install -r harbor_parity/requirements.txt
-   export OPENAI_API_KEY=... OPENAI_BASE_URL=...
+   export OPENAI_API_KEY=... OPENAI_BASE_URL=... MEDXPERTQA_PARITY_MAX_TOKENS=32768
    python harbor_parity/run_original.py --model <model id> --run-name run1
    ```
 2. **Harbor adapter**:
@@ -138,6 +144,7 @@ Score: accuracy in percent over answered questions, reported as mean ± sample S
 ## Notes & Caveats
 
 - **Two ways to run a task**: `medxpertqa-llm` reproduces upstream's API calls and is the only setup comparable to published numbers. CLI agents read `instruction.md` and open the images themselves; they need image support.
+- **Token limit in parity**: `max_tokens` was 32768 on both sides instead of upstream's 2048. DeepSeek V4.1 Flash reasons before answering and the reasoning counts against the limit: on the first 5 parity questions, 2048 left 3 (original) and 2 (Harbor) answers empty, 8192 left 1 on each side and 32768 none. In the reported runs one first-turn request in each of Harbor runs 2 and 3 still reached the limit; the second turn returned an answer.
 - **No partial credit**: after upstream's answer cleansing, the first standalone capital A-E must equal the label. A missing or empty `/app/answer.txt` scores 0.
 - **Retries and failed requests**: same retry rules as upstream (10 attempts per request, each re-sent up to twice on transient errors, 600 s per request). A request that still fails raises `ApiError`, so Harbor retries the trial and does not count it as a wrong answer; the fork's driver handles such questions the same way. Run `preflight.py` first: it checks the key, the model and that the endpoint passes images to the model.
 - **Isolation**: the agent phase runs without network and the verifier runs in a separate container that receives only `/app/answer.txt`. This needs Harbor 0.28 or newer and nftables on the Docker host.
