@@ -154,6 +154,9 @@ ranges overlap:
 | 2 | 20.0% (6/30) | 10.0% (3/30) |
 | 3 | 33.3% (10/30) | 16.7% (5/30) |
 
+Harbor's mean is ten points lower. [The gap between the two sides](#the-gap-between-the-two-sides)
+explains why we read this as sampling noise.
+
 Nine attempts failed before the agent started, because the machine was overloaded, and were run again. No
 answer had to be graded again.
 
@@ -193,6 +196,45 @@ The same rules apply to both sides:
   the original with `python3 -m autorlbench.issue_eval`. The agent does not run again.
 - **Missing and unreadable answers.** They count as 0 in the pass rate and in `tiered_score`. The original
   reports an unreadable answer as `unavailable`; it is counted as 0 there too.
+
+### The gap between the two sides
+
+The agent passes 23 of 90 trials on the original side and 14 of 90 on Harbor. We looked for a cause in
+the adapter and found none, and the gap is in line with how much this agent varies from one run to the
+next.
+
+Both sides start from the same place. The prompts, tools, model, Claude Code version, CPU and memory
+limits and judge are the same, and for every task the agent's first request has the same number of tokens
+in all six runs. The one known difference is the environment variables described under Notes & Caveats.
+They can matter in six tasks, and each side passes 2 of 18 trials on those.
+
+After that first request, the agent's own sampling takes over. Within the original's three runs alone, 13
+of the 30 tasks pass in one run and fail in another. The bar for a pass makes this worse: an answer has
+to name every cause and mechanism and must not add an unrelated one, so a single extra guess fails an
+otherwise correct diagnosis. That alone decided 17 trials on the original side and 19 on Harbor. The
+verdict and the faulty components named do not depend on that bar, and there the two sides are level: the
+verdict is right in 80 of 90 trials on each side, and entity recall is 0.59 on the original and 0.58 on
+Harbor.
+
+The original also records `tiered_score`, which gives partial credit. We had planned it as a second
+parity metric, but the original uses it only as a diagnostic, so parity is judged on accuracy. Its run
+ranges do not overlap, though the distance between them is less than 0.01:
+
+| Metric | Original runs | Original (mean ± SEM) | Harbor runs | Harbor (mean ± SEM) |
+|---|---|---|---|---|
+| `tiered_score` (0 to 1) | 0.459, 0.455, 0.439 | 0.451 ± 0.006 | 0.404, 0.378, 0.432 | 0.405 ± 0.016 |
+
+Task by task, `tiered_score` moves by 0.23 on average between two runs of the same side and by 0.22
+between a run of each side. Switching sides therefore changes a task's score no more than running the
+same side again.
+
+With results this variable, three runs of 30 tasks leave room for a gap of this size. If each task's six
+results are shuffled between the two sides at random, the accuracy gap comes out at least as large in
+about 6% of the shuffles, and the `tiered_score` gap in about 23%. The split between tasks is uneven,
+with seven tasks that pass only on the original side and one that passes only on Harbor. None of the
+seven passes in all three original runs, though, and Harbor's answers earn partial credit on six of them.
+Three runs per side cannot exclude a small real difference, but nothing we found points to one in the
+adapter.
 
 ## Notes & Caveats
 
