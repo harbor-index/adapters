@@ -20,10 +20,10 @@
         "parity_sampling_rate": 0.1,
         "registry_benchmark_size": 1180,
         "added_agents": ["cavebench-llm@1.1+upstream.c75766e"],
-        "parity_matching_agents": [],
+        "parity_matching_agents": ["cavebench-llm@1.1+upstream.c75766e+deepseek/deepseek-v4.1-flash-1017"],
         "parity_unmatching_agents": ["None"],
-        "parity_costs": null,
-        "notes": "Parity on a 118-task subset: one question per (apparatus, k), selected deterministically (adapter.py, PARITY_SEED). Parity results pending."
+        "parity_costs": "$3.72",
+        "notes": "Parity on a 118-task subset: one question per (apparatus, k), selected deterministically (adapter.py, PARITY_SEED). 3 runs per side with cavebench-llm + DeepSeek V4.1 Flash over OpenRouter; exact-match run ranges overlap. Cost covers the 10-task sanity check and all six full runs."
       }
     ]
   }
