@@ -1,0 +1,36 @@
+[
+  {
+    "adapter_name": "sol-execbench",
+    "adapter_builders": [
+      "SOL-ExecBench adapter contributors"
+    ],
+    "original_benchmark": [
+      {
+        "split": "full",
+        "size": 235,
+        "harness": "None",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "The NVIDIA CLI evaluates submitted GPU kernels across 235 tasks and 3,957 workloads."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "standard",
+        "adapted_benchmark_size": 216,
+        "parity_benchmark_size": 0,
+        "parity_sampling_rate": 0,
+        "registry_benchmark_size": 0,
+        "added_agents": [
+          "None"
+        ],
+        "parity_matching_agents": [],
+        "parity_unmatching_agents": [],
+        "parity_costs": null,
+        "notes": "Default proposal of 216 tasks and 3,669 workloads for a single GPU. The 19 exclusions cover native NVFP4 (15 tasks, 240 workloads) and high device memory usage (4 tasks, 48 workloads). Use --split full for the overlapping 235-task export. No model parity or registry publication. Generate tasks privately from authorized inputs."
+      }
+    ]
+  }
+]

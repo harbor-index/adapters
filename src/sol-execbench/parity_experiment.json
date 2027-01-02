@@ -1,0 +1,29 @@
+[
+  {
+    "adapter_name": "sol-execbench",
+    "agent": null,
+    "model": null,
+    "date": null,
+    "adapted_benchmark_size": 216,
+    "parity_benchmark_size": 0,
+    "number_of_runs": 0,
+    "parity_between": "Pending matched runs",
+    "notes": "WIP. The proposed standard split has 216 tasks. The optional full export covers all 235. No matched model runs or measured model scores. The README keeps Oracle and reference diagnostics separate.",
+    "original_parity_repo": null,
+    "adapter_pr": [
+      "https://github.com/harbor-index/adapters/pull/49"
+    ],
+    "dataset_pr": null,
+    "parity_pr": null,
+    "metrics": [
+      {
+        "benchmark_name": "SOL-ExecBench",
+        "metric": "Binary correctness pass rate (%)",
+        "original": null,
+        "harbor": null,
+        "original_runs": [],
+        "harbor_runs": []
+      }
+    ]
+  }
+]
