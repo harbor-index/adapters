@@ -40,6 +40,13 @@ network_mode = "no-network"
 environment_mode = "separate"
 timeout_sec = 300.0
 
+[verifier.env]
+# The judge is asked only when the extraction rules find no option in an answer, so a key
+# is needed only then. Upstream uses gpt-4o-mini, which OpenAI shuts down on 2027-01-14.
+JUDGE_MODEL = "gpt-6-luna"
+OPENAI_API_KEY = "${OPENAI_API_KEY:-}"
+OPENAI_BASE_URL = "${OPENAI_BASE_URL:-}"
+
 [environment]
 build_timeout_sec = 600.0
 cpus = 1

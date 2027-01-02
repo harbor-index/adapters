@@ -22,7 +22,7 @@ In the paper, people score 51.4%, random guessing 24.9%, and the best model with
 
 - **Data:** the two data files are downloaded from the pinned revision, checked by SHA-256 and cached in `~/.cache/harbor-visulogic/`. `--data-dir` uses local copies, with the same check.
 - **Prompt:** the question, followed by upstream's chain-of-thought prompt word for word. Around it, the instruction only says where the image is and where to save the answer.
-- **Grading:** `tests/verify.py` treats `/app/answer.txt` as the model's reply and runs upstream's own extraction rules on it. `tests/upstream_extract.py` is a copy of that code. Upstream's third step, which asks a model, is optional (see Notes & Caveats).
+- **Grading:** `tests/verify.py` treats `/app/answer.txt` as the model's reply and takes the option out of it in upstream's three steps. The third step asks a model and needs an API key, but only for answers that don't follow the requested format (see [The judge](#the-judge)). `tests/upstream_extract.py` is a copy of upstream's code for this.
 - **Two containers per task:** the agent's container has the image and nothing else. Grading runs in a container of its own, which only receives `/app/answer.txt`.
 - **No internet for the agent:** the reference answers are public, so `task.toml` sets `network_mode = "no-network"` while the agent works. Harbor still lets the agent reach its model's API.
 - **Oracle:** `solution/solve.sh` writes the reference answer in the format the prompt asks for.
@@ -44,7 +44,7 @@ visulogic/
         ├── Dockerfile              # the verifier's container
         ├── LICENSE-VisuLogic-Eval
         ├── test.sh
-        ├── upstream_extract.py     # upstream's extraction rules
+        ├── upstream_extract.py     # upstream's extraction rules and judge prompt
         ├── verify.py               # writes reward.txt and result.json
         └── visulogic__00012/
             └── task_data.json      # the reference answer
@@ -88,8 +88,11 @@ From the repository root:
 harbor run -c src/visulogic/run_visulogic.yaml
 
 # An agent and a model of your choice
+export OPENAI_API_KEY=...    # for the judge, see Notes & Caveats
 harbor run -p datasets/visulogic -a <agent> -m <model>
 ```
+
+Before a run starts, Harbor asks whether the tasks may read `OPENAI_API_KEY` and `OPENAI_BASE_URL` from your environment. `-y` answers yes. The oracle needs neither.
 
 ### Running Individual Trial
 
@@ -114,13 +117,13 @@ uv run visulogic    # writes to datasets/visulogic in the repository root
 
 ## Comparison with Original Benchmark (Parity)
 
-**Parity has not been run yet.** The agent, the model and the number of runs are agreed with the Harbor team first.
+**Parity has not been run yet.** The agent, the model and the number of runs will be agreed with the Harbor team first.
 
 | Agent | Model | Metric | Number of Runs | Dataset Size | Original Performance | Harbor Performance |
 |-------|-------|--------|----------------|--------------|----------------------|--------------------|
 | pending | pending | Accuracy (%) | pending | 1,000 | pending | pending |
 
-Upstream has no agent: it sends one chat request per question. Its evaluator needs four one-line fixes before it runs (see Notes & Caveats). The scripts for both sides will be added together with the results. The Harbor side is:
+Upstream has no agent: it sends one chat request per question. Its evaluator needs four one-line fixes before it runs (see Notes & Caveats). The judge model is an option there too, so both sides can use the same one. The scripts for both sides will be added together with the results. The Harbor side is:
 
 ```bash
 harbor run -c src/visulogic/run_visulogic.yaml -a <agent> -m <model>
@@ -129,23 +132,29 @@ harbor run -c src/visulogic/run_visulogic.yaml -a <agent> -m <model>
 Checked so far:
 
 - **Oracle:** 1,000 of 1,000 tasks have reward 1.0, without exceptions (Harbor 0.32.0, Docker).
-- **Same scores as upstream:** upstream's evaluator, with the four fixes, ran on all 1,000 questions against a local stand-in for the model and the judge. `verify.py`, with upstream's third step switched on, gave each of the 1,000 replies the same score.
+- **Same scores as upstream:** upstream's evaluator, with the four fixes, ran on all 1,000 questions against a local stand-in for the model and the judge. `verify.py` gave each of the 1,000 replies the same score.
 - **Wrong answers:** a wrong letter, a missing file, an agent that does nothing and one that writes its own reward file all score 0.
+- **Judge:** tested through Harbor with a local stand-in: with a key, without one, and with the key added afterwards. No real model has been asked yet.
 - **Standard agent:** Claude Code 2.1.358 installs in a task's container and reaches its model's API while the rest of the internet is blocked. This used an invalid key, so no model has answered a question yet.
 
 ## Notes & Caveats
 
-### Differences from upstream
+### The judge
 
-- **The step that asks a model is off by default.** Upstream first looks for `\boxed{...}`, then for phrases such as "Answer: C". If both fail, it asks `gpt-4o-mini` which option the reply chose. By default this adapter stops after the first two steps, so that a run needs no extra API key. [VLMEvalKit](https://github.com/open-compass/VLMEvalKit) does the same. An answer file that follows the instruction never needs the third step. To switch it on:
+Upstream takes the option from a reply in three steps. It looks for `\boxed{...}`, then for phrases such as "Answer: C". If both find no option, it asks a model which option the reply chose. The adapter does the same and sends the same messages.
+
+- **When it is needed:** never for an answer in the requested format, and so not for the oracle. An answer such as "I choose option C because the shapes rotate" needs it.
+- **Key:** Harbor passes `OPENAI_API_KEY` from your environment to the verifier, and `OPENAI_BASE_URL` if you use another OpenAI-compatible API. Set the key before you run an agent.
+- **Without a key:** an answer that needs the judge is not graded. The verifier fails with a message, writes no reward, and Harbor reports an exception. The same happens if the API fails four times in a row. This command grades the trials again without running the agent:
 
   ```bash
-  harbor run -p datasets/visulogic -a <agent> -m <model> \
-      --ve VISULOGIC_JUDGE_MODEL=gpt-4o-mini --ve OPENAI_API_KEY="$OPENAI_API_KEY"
+  harbor job regrade <job directory> -p datasets/visulogic
   ```
+- **Model:** upstream uses `gpt-4o-mini`, which [OpenAI shuts down](https://developers.openai.com/api/docs/deprecations) on January 14, 2027. The adapter uses the replacement that OpenAI names, `gpt-6-luna`. `--ve JUDGE_MODEL=<model>` selects another one.
 
-  `--ve OPENAI_BASE_URL=...` selects another OpenAI-compatible API. If the judge can't be reached, the verifier fails and writes no reward, because the answer was not graded.
-- **Three allowances for answers in a file.** White space around the answer is ignored. `\boxed` is recognised if a shell turned its `\b` into a backspace character, which `echo` in `sh` does. And while the third step is off, a lone letter also counts in lower case or with punctuation around it, such as `(c)`.
+### Other differences from upstream
+
+- **Answers in a file.** White space around the answer is ignored, and an empty file scores 0 without asking the judge. `\boxed` is also recognised if a shell turned its `\b` into a backspace character, which `echo` in `sh` does.
 - **Prompt.** The adapter uses the chain-of-thought prompt because the paper's main results (Table 1) use it. Upstream's script has a shorter prompt as its default, which the paper reports separately.
 
 ### Problems in the released evaluator
@@ -157,7 +166,7 @@ At the pinned commit, upstream's `evaluation/eval_model.py` stops before it prin
 3. `get_model_name()` is called and not defined.
 4. The API wrappers save each image as JPEG. That fails for 760 of the 1,000 images, which have transparency or a palette, and the error text is then graded as the model's reply.
 
-None of this affects the adapter, which only copies the extraction rules.
+None of this affects the adapter, which only copies the extraction rules and the judge's messages.
 
 ### Images
 
@@ -175,13 +184,15 @@ None of this affects the adapter, which only copies the extraction rules.
 
 - [Harbor](https://github.com/harbor-framework/harbor): `uv tool install harbor`. The adapter was tested with 0.32.0.
 - Docker, or another environment that can cut off the network while the agent runs.
+- An OpenAI API key for the judge. The oracle doesn't need one.
 - `uv` and Python 3.11 or newer to generate the tasks. The adapter has no other dependencies.
 - A 36 MB download from Hugging Face the first time the tasks are generated.
 
 ## Troubleshooting
 
 - **`SHA-256 is ..., expected ...`:** a data file is damaged or from another revision. Delete it and run again.
-- **Reward 0 for an answer that looks right:** see `verifier/result.json` in the trial's directory. `extracted` is the option that was found, and `step` says which rule found it. `none` means that no rule found an option.
+- **`RewardFileNotFoundError`:** if `verifier/test-stdout.txt` in the trial's directory says `Not graded`, the answer needs the judge and no key is set. See [The judge](#the-judge).
+- **Reward 0 for an answer that looks right:** see `verifier/result.json` in the trial's directory. `extracted` is the option that was found, and `step` says how: `box` and `lang` are upstream's two rules, and `judge` is the model. `no-answer` means that the file is missing, empty or too large.
 - **The environment can't change its network rules:** use Docker, or let the agent use the internet by changing the generated tasks. The agent could then look up the published answers.
 
   ```bash
