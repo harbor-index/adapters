@@ -1,0 +1,12 @@
+schema_version: 2
+datasets:
+  - path: datasets/mindedit-bench
+agents:
+  - name: oracle
+  # For the paper protocol, replace the oracle above with:
+  # - import_path: mindedit_bench.agent:MindEditAgent
+  #   model_name: <approved-vision-model-snapshot>
+environment:
+  type: docker
+  delete: true
+n_concurrent_trials: 5
