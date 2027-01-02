@@ -108,6 +108,8 @@ Mean ± sample SEM over runs. The run ranges are identical (61.0 to 68.0). Every
 
 Oracle: 2,000/2,000 tasks, mean reward 1.000, 0 exceptions (Harbor 0.30.0).
 
+Result files for the parity runs, the oracle and the token-limit tests: [Hugging Face parity PR](https://huggingface.co/datasets/harbor-index/parity-experiments-1/discussions/25) ([files](https://huggingface.co/datasets/harbor-index/parity-experiments-1/tree/f4891553bf861ab98ed269dee5e68d8c5a9781fa/adapters/medxpertqa-mm)). They are in Harbor's overflow dataset because `harborframework/parity-experiments` is over the Hub's 1,000,000-file limit.
+
 **Parity set.** The 100 tasks are drawn inside each `medical_task` × `question_type` group with seed 42, in proportion to the full split, and were frozen before any run. Both sides read the same ID file (sha256 of the sorted IDs: `b2aa33ed94d321f5401e033658417fc4c2c629e73a223f34130ea397c54b7d39`).
 
 | medical_task | question_type | Full (2,000) | Parity set (100) |
