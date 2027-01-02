@@ -111,6 +111,8 @@ Both runners use the same Chat Completions request schema, temperature of
 zero and 4,096 output tokens. Set `AGENTORCH_API_BASE` to the approved API
 root and provide `AGENTORCH_API_KEY` in the host environment. When the provider
 uses a distinct response ID, set `AGENTORCH_SERVED_MODEL` to that approved ID.
+For DeepSeek V4.1 Flash on PP API, set `AGENTORCH_REASONING_EFFORT=none`
+on both sides to reserve the completion budget for the submitted workflow.
 
 Run both sides from `src/agentorch` with a fresh run name for each repetition.
 Start with the sanity split, complete one paired parity round and inspect both

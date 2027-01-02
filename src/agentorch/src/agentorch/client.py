@@ -46,6 +46,7 @@ class GlobalClient:
             )
         self.model = model
         self.expected_model = os.environ.get("AGENTORCH_SERVED_MODEL", model)
+        self.reasoning_effort = os.environ.get("AGENTORCH_REASONING_EFFORT")
         self.url = base + "/chat/completions"
         self.key = key
         self.opener = urllib.request.build_opener(NoRedirect())
@@ -54,12 +55,15 @@ class GlobalClient:
         self.records: list[dict] = []
 
     def request_body(self, system: str, messages: list[dict[str, str]]) -> dict:
-        return {
+        body = {
             "model": self.model,
             "max_completion_tokens": self.max_completion_tokens,
             "temperature": self.temperature,
             "messages": [{"role": "system", "content": system}, *messages],
         }
+        if self.reasoning_effort:
+            body["reasoning_effort"] = self.reasoning_effort
+        return body
 
     def complete(self, system: str, messages: list[dict[str, str]]) -> str:
         data = json.dumps(self.request_body(system, messages)).encode("utf-8")
