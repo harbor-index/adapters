@@ -9,8 +9,8 @@
 # OPENAI_API_KEY and OPENAI_BASE_URL. If the judge runs on OpenRouter, it needs JUDGE_MODEL
 # too, see run_babyvision.yaml. The request has OpenRouter's "reasoning" field, as
 # upstream's does, so the model's endpoint has to accept it.
-# The judge is asked as for the published tasks. metrics prints upstream's score and the
-# published one, from the same verdicts.
+# The judge is asked as for the published tasks. metrics prints the accuracy and the one that
+# counts the second question, from the same verdicts.
 jobs_dir: jobs
 n_concurrent_trials: 8 # upstream's NUM_PROCESSES
 environment:

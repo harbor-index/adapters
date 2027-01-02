@@ -63,7 +63,7 @@ timeout_sec = 900.0
 OPENAI_API_KEY = "${OPENAI_API_KEY}"
 OPENAI_BASE_URL = "${OPENAI_BASE_URL:-https://api.openai.com/v1}"
 JUDGE_MODEL = "${JUDGE_MODEL:-gpt-5.2-2025-12-11}"
-# "false" leaves out the second question about accepted answers, which upstream doesn't ask
+# "false" leaves out the second question about accepted answers, which never changes the reward
 RECHECK = "${RECHECK:-true}"
 
 [environment]

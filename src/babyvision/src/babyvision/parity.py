@@ -10,9 +10,9 @@ may refuse them. The scores come from the verifier's details.json files:
 
     uv run babyvision-parity metrics jobs/<job>
 
-This prints the accuracy by upstream's rules, for the comparison with the original side, and
-with the verifier's second question, as the published tasks are scored. Both come from the
-same verdicts. It also prints the model IDs that the endpoint reported.
+This prints the accuracy by upstream's rules, which is the mean reward, and the one that
+counts the verifier's second question. Both come from the same verdicts. It also prints the
+model IDs that the endpoint reported.
 
 Original side: evaluate_model.py runs unchanged on its own meta_data.jsonl. For the first
 check, write the 49 questions to data/babyvision_data/parity.jsonl of an upstream checkout
@@ -109,16 +109,16 @@ def served_models(job: Path) -> list[str]:
 
 
 def report(details: list[dict]) -> dict:
-    """Return the accuracy by both rules."""
-    upstream = [d.get("upstream_score", 0) for d in details]  # 0 if there was no answer to judge
-    result = {"questions": len(details), "upstream_rules": sum(upstream) / len(details)}
+    """Return the accuracy without and with the second question."""
+    strict = [d.get("strict_score", d["reward"]) for d in details]  # not there if there was no answer to judge
+    result = {"questions": len(details), "upstream_rules": sum(d["reward"] for d in details) / len(details)}
     if all(d["recheck_enabled"] for d in details):
-        result["with_recheck"] = sum(d["reward"] for d in details) / len(details)
+        result["with_recheck"] = sum(strict) / len(details)
     # To read by hand: the second question should only refuse answers that are wrong or point to the reference
-    result["changed_by_recheck"] = [
+    result["refused_by_recheck"] = [
         {"task": task_name(d["task_id"]), "reference": d["reference"], "answer": d["answer"]}
-        for d, score in zip(details, upstream, strict=True)
-        if d["reward"] != score
+        for i, d in enumerate(details)
+        if strict[i] != d["reward"]
     ]
     return result
 

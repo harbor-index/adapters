@@ -294,13 +294,13 @@ class MetricsTest(unittest.TestCase):
             self.write(f"trial__{i}/verifier/details.json", {"task_id": i, **common, **d})
 
     def test_both_scores_come_from_one_job(self):
-        right, refused = {"reward": 1, "upstream_score": 1}, {"reward": 0, "upstream_score": 1}
-        self.finish_job(right, refused, {"reward": 0, "upstream_score": 0}, {"reward": 0})  # the last: no answer
+        right, refused = {"reward": 1, "strict_score": 1}, {"reward": 1, "strict_score": 0}
+        self.finish_job(right, refused, {"reward": 0, "strict_score": 0}, {"reward": 0})  # the last: no answer
         code, output = run_command(parity.main, "metrics", self.job)
         self.assertEqual(code, 0, output)
-        changed = {"changed_by_recheck": [{"task": "babyvision-0002", "reference": "8−5=3", "answer": "3"}]}
+        by_hand = {"refused_by_recheck": [{"task": "babyvision-0002", "reference": "8−5=3", "answer": "3"}]}
         scores = {"questions": 4, "upstream_rules": 0.5, "with_recheck": 0.25, "served_models": []}
-        self.assertEqual(json.loads(output), {**scores, **changed})
+        self.assertEqual(json.loads(output), {**scores, **by_hand})
         self.finish_job({**right, "recheck_enabled": False}, right, right, right)
         for i in (1, 2, 3):
             self.write(f"trial__{i}/agent/response.json", {"model": f"m-{i % 2}"})
@@ -309,7 +309,7 @@ class MetricsTest(unittest.TestCase):
         self.assertEqual(result["served_models"], ["m-0", "m-1"])
 
     def test_unfinished_job_is_refused(self):
-        self.finish_job({"reward": 1, "upstream_score": 1}, {"reward": 1, "upstream_score": 1})
+        self.finish_job({"reward": 1}, {"reward": 1})
         self.write("trial__2/result.json", {"exception_info": {"exception_type": "ApiError"}})
         self.assertRegex(run_command(parity.main, "metrics", self.job)[1], "1 trials ended in an error.*: trial__2")
         self.write("trial__2/result.json", {"exception_info": None})

@@ -154,36 +154,36 @@ class VerifierTest(unittest.TestCase):
         self.score("\\boxed{\\text{(4,7)}}", (200, "False"))
         self.assertEqual(self.judged(), ["\\text{(4,7)}"])
 
-    def test_answer_that_only_points_to_the_reference_scores_zero(self):
-        self.assertEqual(self.score("\\boxed{same as R}", (200, "True"), (200, "False")), (0, 0))
-        second = self.server.seen[1][2]["messages"][0]["content"]
-        self.assertTrue(second.endswith("Question: Where?\nFirst reply: (4,7)\nSecond reply: same as R"))
-        self.assertTrue(self.details()["recheck_enabled"])
-        self.assertEqual(self.details()["upstream_score"], 1)
+    def test_second_question_never_changes_the_reward(self):
+        for reply, strict in (("True", 1), ("False", 0)):
+            with self.subTest(reply):
+                self.assertEqual(self.score("\\boxed{same as R}", (200, "True"), (200, reply)), (0, 1))
+                second = self.server.seen[1][2]["messages"][0]["content"]
+                self.assertTrue(second.endswith("Question: Where?\nFirst reply: (4,7)\nSecond reply: same as R"))
+                details = self.details()
+                self.assertEqual((details["recheck_enabled"], details["strict_score"]), (True, strict))
+
+    def test_second_question_is_only_asked_about_accepted_answers_in_other_words(self):
+        for answer, reply, reward in (("( 4, 7 )", "True", 1), ("(1,1)", "False", 0)):
+            with self.subTest(answer):
+                self.assertEqual(self.score(f"\\boxed{{{answer}}}", (200, reply)), (0, reward))
+                self.assertEqual((self.judged(), self.details()["strict_score"]), ([answer], reward))
 
     def test_recheck_can_be_left_out(self):
         self.env["RECHECK"] = "false"
         self.assertEqual(self.score("\\boxed{same as R}", (200, "True")), (0, 1))
         self.assertEqual(self.judged(), ["same as R"])
         self.assertFalse(self.details()["recheck_enabled"])
-        self.assertEqual(self.details()["upstream_score"], 1)
-        self.score("\\boxed{(1,1)}", (200, "False"))
-        self.assertEqual(self.details()["upstream_score"], 0)
+        self.assertNotIn("strict_score", self.details())
 
-    def test_reference_in_other_words_passes(self):
-        self.assertEqual(self.score("\\boxed{row 4, column 7}", (200, "True"), (200, "True")), (0, 1))
-        self.assertEqual(len(self.server.seen), 2)
-
-    def test_outage_during_the_recheck_gives_no_reward(self):
-        replies = [(200, "True"), *[(500, "")] * verify.TRIES]
-        self.assertEqual(self.score("\\boxed{row 4, column 7}", *replies), (1, None))
-
-    def test_answer_refused_in_the_recheck_scores_zero(self):
-        replies = [(200, "True"), (400, ""), (200, "False"), (400, "")]
-        self.assertEqual(self.score("\\boxed{row 4, column 7}", *replies), (0, 0))
-        asked = [body["messages"][0]["content"].split("Second reply: ")[-1] for _, _, body in self.server.seen[1:]]
-        self.assertEqual(asked, ["row 4, column 7", "None", "row 4, column 7"])
-        self.assertEqual(self.details()["upstream_score"], 1)
+    def test_failed_recheck_does_not_change_the_reward(self):
+        for status, requests in ((500, verify.RECHECK_TRIES), (400, 1), (401, 1)):
+            with self.subTest(status):
+                replies = [(200, "True"), *[(status, "")] * requests]
+                self.assertEqual(self.score("\\boxed{row 4, column 7}", *replies), (0, 1))
+                self.assertEqual(len(self.server.seen), 1 + requests)
+                self.assertIn(f"HTTP {status}", self.details()["recheck"]["error"])
+                self.assertEqual(self.details()["strict_score"], 0)
 
     def test_temporary_failures_are_retried(self):
         failures = [(429, ""), (402, WAIT), (502, CUT_OFF), (200, CUT_OFF), (200, None)]

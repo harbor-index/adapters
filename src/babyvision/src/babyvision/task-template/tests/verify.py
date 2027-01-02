@@ -12,11 +12,13 @@ and the reading of the verdict are upstream's. What differs:
   ends in an error and not in a wrong answer.
 - An empty verdict is asked for again and only counts as wrong on the last try.
 - An answer that the judge's API refuses to process scores 0 (see ask_about).
-- An answer that the judge accepts scores 0 if it only points to the reference answer
-  (see RECHECK_PROMPT). RECHECK=false leaves this second question out. Either way,
-  details.json also has upstream's score, the answer to the first question (upstream_score).
 - A backspace character before "oxed{" is read as "\\b". Shells and Python make
   one out of an unescaped "\\b" when an agent writes the file.
+
+An accepted answer that is not the reference itself gets a second question, which upstream
+doesn't ask: does it only point to the reference (see RECHECK_PROMPT)? This never changes
+the reward. details.json has the judge's reply (recheck) and the score that counts it
+(strict_score). RECHECK=false leaves the question out.
 """
 
 import http.client
@@ -26,7 +28,6 @@ import sys
 import time
 import urllib.error
 import urllib.request
-from collections.abc import Callable
 from pathlib import Path
 
 import regex  # as upstream; on an unclosed \boxed{ Python's re can run for hours
@@ -43,6 +44,7 @@ EXTRACT_SEC = 20
 DEFAULT_BASE_URL = "https://api.openai.com/v1"
 DEFAULT_MODEL = "gpt-5.2-2025-12-11"
 TRIES = 6
+RECHECK_TRIES = 3  # fewer, because the reward doesn't depend on the second question
 TIMEOUT_SEC = 120
 RETRY_STATUS = {408, 409, 425, 429, 500, 502, 503, 504, 529}
 REFUSED_STATUS = {400, 403, 413, 422}
@@ -113,7 +115,7 @@ def error_text(error: urllib.error.HTTPError) -> str:
         return repr(e)
 
 
-def ask_judge(prompt: str) -> dict:
+def ask_judge(prompt: str, tries: int = TRIES) -> dict:
     """Send upstream's single-message request and return the reply."""
     api_key = os.environ.get("OPENAI_API_KEY")
     if not api_key:
@@ -130,12 +132,12 @@ def ask_judge(prompt: str) -> dict:
         },
     )
     error = ""
-    for attempt in range(1, TRIES + 1):
+    for attempt in range(1, tries + 1):
         try:
             with urllib.request.urlopen(request, timeout=TIMEOUT_SEC) as response:
                 body = json.load(response)
             reply = str(body["choices"][0]["message"]["content"] or "").strip()
-            if reply or attempt == TRIES:
+            if reply or attempt == tries:
                 return {
                     "reply": reply,
                     "model": body.get("model") or model,
@@ -152,29 +154,10 @@ def ask_judge(prompt: str) -> dict:
                 break
         except (OSError, ValueError, KeyError, IndexError, TypeError, http.client.HTTPException) as e:
             error = repr(e)
-        print(f"Judge request {attempt}/{TRIES} failed: {error}", file=sys.stderr)
-        if attempt < TRIES:
+        print(f"Judge request {attempt}/{tries} failed: {error}", file=sys.stderr)
+        if attempt < tries:
             time.sleep(2**attempt)
     raise JudgeError(f"no verdict from {model}: {error}")
-
-
-def ask_about(answer: str, build: Callable[[str], str]) -> dict:
-    """Ask the judge one of the two questions about the agent's answer.
-
-    An API can refuse a request because of the answer in it, for example with a content
-    filter. Such a trial would never get a reward, however often it is run, and an agent
-    could avoid a wrong answer that way. So the answer scores 0 if it is refused twice
-    while the same request goes through with "None" in its place.
-    """
-    try:
-        return ask_judge(build(answer))
-    except Refused as e:
-        print(f"Judge request refused: {e}", file=sys.stderr)
-    ask_judge(build("None"))  # refused as well if the answer is not the reason
-    try:
-        return ask_judge(build(answer))
-    except Refused as e:
-        raise ZeroScore(f"the judge's API refuses this answer: {e}") from e
 
 
 def judge_prompt(task: dict, answer: str) -> str:
@@ -183,8 +166,23 @@ def judge_prompt(task: dict, answer: str) -> str:
     return template.format(question=task["question"], groundtruth=task["answer"], modeloutput=answer)
 
 
-def recheck_prompt(task: dict, answer: str) -> str:
-    return RECHECK_PROMPT.format(question=task["question"], reference=task["answer"], answer=answer)
+def ask_about(task: dict, answer: str) -> dict:
+    """Ask the judge whether the agent's answer matches the reference.
+
+    An API can refuse a request because of the answer in it, for example with a content
+    filter. Such a trial would never get a reward, however often it is run, and an agent
+    could avoid a wrong answer that way. So the answer scores 0 if it is refused twice
+    while the same request goes through with "None" in its place.
+    """
+    try:
+        return ask_judge(judge_prompt(task, answer))
+    except Refused as e:
+        print(f"Judge request refused: {e}", file=sys.stderr)
+    ask_judge(judge_prompt(task, "None"))  # refused as well if the answer is not the reason
+    try:
+        return ask_judge(judge_prompt(task, answer))
+    except Refused as e:
+        raise ZeroScore(f"the judge's API refuses this answer: {e}") from e
 
 
 def says_true(judge: dict) -> bool:
@@ -196,6 +194,16 @@ def plain(text: str) -> str:
     return "".join(c for c in text.lower() if c.isalnum())
 
 
+def recheck(task: dict, answer: str) -> dict:
+    """Ask the second question about an accepted answer. A failure is recorded too."""
+    prompt = RECHECK_PROMPT.format(question=task["question"], reference=task["answer"], answer=answer)
+    try:
+        verdict = ask_judge(prompt, RECHECK_TRIES)
+    except JudgeError as e:
+        return {"recheck": {"error": str(e)}, "strict_score": 0}
+    return {"recheck": verdict, "strict_score": int(says_true(verdict))}
+
+
 def record(reward: int, details: dict) -> None:
     result = {"reward": reward, **details}
     (LOG_DIR / "details.json").write_text(json.dumps(result, indent=2, ensure_ascii=False), encoding="utf-8")
@@ -205,24 +213,23 @@ def record(reward: int, details: dict) -> None:
 
 def main() -> int:
     task = json.loads((TESTS_DIR / "task.json").read_text(encoding="utf-8"))
-    recheck = os.environ.get("RECHECK", "").lower() != "false"
+    enabled = os.environ.get("RECHECK", "").lower() != "false"
     LOG_DIR.mkdir(parents=True, exist_ok=True)
-    details = {"task_id": task["task_id"], "reference": task["answer"], "answer": None, "recheck_enabled": recheck}
+    details = {"task_id": task["task_id"], "reference": task["answer"], "answer": None, "recheck_enabled": enabled}
     try:
         details["answer"] = answer = read_answer()
-        details["judge"] = ask_about(answer, lambda text: judge_prompt(task, text))
-        correct = says_true(details["judge"])
-        details["upstream_score"] = int(correct)
-        if correct and recheck and plain(answer) != plain(task["answer"]):
-            details["recheck"] = ask_about(answer, lambda text: recheck_prompt(task, text))
-            correct = says_true(details["recheck"])
+        details["judge"] = ask_about(task, answer)
     except ZeroScore as e:
         record(0, {**details, "note": str(e)})
         return 0
     except JudgeError as e:
         print(f"Verifier failed: {e}", file=sys.stderr)
         return 1
-    record(int(correct), details)
+    reward = int(says_true(details["judge"]))
+    if enabled:
+        asked = reward and plain(answer) != plain(task["answer"])
+        details |= recheck(task, answer) if asked else {"strict_score": reward}
+    record(reward, details)
     return 0
 
 
