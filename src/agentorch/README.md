@@ -100,13 +100,15 @@ SOPs, with at least one from each category. The selected IDs are committed in
 
 | Agent | Model | Metric | Number of Runs | Dataset Size | Original Performance | Harbor Performance |
 | --- | --- | --- | --- | --- | --- | --- |
-| Pending | Pending | Orchestration accuracy | Pending | Pending | Pending | Pending |
+| agentorch-global@0.1.0 | deepseek-v4-1-flash-261214 | Orchestration accuracy | 3 | 40 SOPs / 194 variants | 0.307045 ± 0.020926 | 0.300515 ± 0.026637 |
 
-Parity is pending the approved model and provider settings. The native runner
-calls the pinned AgentOrch Global planner and evaluator directly. The Harbor
-agent sends the generated system and user prompts from the host and saves a
-single returned workflow in `/workspace/plan.json`. Each side makes its own
-request for every SOP and grades one workflow across all its variants.
+The original and Harbor run-score ranges overlap. The
+[per-run results](parity_experiment.json) include the variant-weighted means
+and sample standard errors for all five metrics. The native runner calls the
+pinned AgentOrch Global planner and evaluator. The Harbor agent sends the
+generated system and user prompts from the host and saves the returned
+workflow in `/workspace/plan.json`. Each side makes its own request for every
+SOP and grades the resulting workflow across all its variants.
 Both runners use the same Chat Completions request schema, temperature of
 zero and 4,096 output tokens. Set `AGENTORCH_API_BASE` to the approved API
 root and provide `AGENTORCH_API_KEY` in the host environment. When the provider
@@ -116,7 +118,9 @@ on both sides to reserve the completion budget for the submitted workflow.
 
 Run both sides from `src/agentorch` with a fresh run name for each repetition.
 Start with the sanity split, complete one paired parity round and inspect both
-results before starting the other two rounds.
+results before starting the other two rounds. For the full cohort, replace
+`sanity` with `parity` in the commands and use a distinct job and run name
+for each of the three pairs.
 
 ```bash
 uv run agentorch --benchmark-dir /tmp/AgentOrch --split sanity
@@ -146,11 +150,12 @@ records request hashes, served model IDs and token counts per SOP.
   optional arguments that the simulator treats as missing. The public schema
   rejects those values when supplied as nulls. The oracle uses the same
   submission parser and scorer as a model.
-- The offline Docker oracle finished all 650 SOPs and 3,220 variants. Mean
-  orchestration accuracy was 0.73134 across variants and 0.74450 across SOPs.
-  All variants scored 1.000 in 265 SOPs. The public parser rejected reference
-  plans covering 22 variants. The results matched standard Harbor Docker
-  trials on all five accuracy metrics for all 133 overlapping variants.
+- The [standard Harbor oracle](validation/standard-oracle.json) finished
+  all 650 SOPs and 3,220 variants with zero trial errors. Mean orchestration
+  accuracy was 0.73134 across variants and 0.74450 across SOPs. All variants
+  scored 1.000 in 265 SOPs. The public parser rejected reference plans covering
+  22 variants. All five metrics matched the independent offline Docker control
+  on all 3,220 variants.
 - The [per-SOP oracle comparison](validation/oracle-comparison.csv) covers the
   same inventory. The mean differed in 95 SOPs. Of those, 94 changed when
   optional nulls were omitted from the reference plan, and one reference plan

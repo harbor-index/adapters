@@ -1,0 +1,100 @@
+[
+  {
+    "adapter_name": "agentorch",
+    "agent": "agentorch-global@0.1.0",
+    "model": "deepseek-v4-1-flash-261214",
+    "date": "2027-01-02",
+    "adapted_benchmark_size": 650,
+    "parity_benchmark_size": 40,
+    "number_of_runs": 3,
+    "notes": "AgentOrch Global with native upstream planner and a host-side Harbor agent. Three paired repetitions on the frozen 40-SOP cohort and 194 variants per side. Each side used its own model call per SOP. All 120 paired request bodies matched byte for byte. The PP API model ID was deepseek-v4.1-flash. Both sides enforced the dated response ID, temperature 0, reasoning_effort=none, and max_completion_tokens=4096. Scores are fractions weighted by variant. The orchestration score ranges overlap. The paired orchestration MSE is 0.00017040. The estimated API cost was USD 1.17 at the public provider rates, including sanity and pilot calls. Dataset and parity-data publication are pending confirmation of upstream distribution terms.",
+    "original_parity_repo": "https://github.com/Turquoise-T/adapters/tree/agentorch-adapter/src/agentorch",
+    "adapter_pr": [
+      "https://github.com/harbor-index/adapters/pull/119"
+    ],
+    "dataset_pr": null,
+    "parity_pr": null,
+    "metrics": [
+      {
+        "benchmark_name": "AgentOrch Global",
+        "metric": "orchestration_accuracy",
+        "original": "0.307045 ± 0.020926",
+        "harbor": "0.300515 ± 0.026637",
+        "original_runs": [
+          0.2670103092783505,
+          0.31649484536082473,
+          0.33762886597938147
+        ],
+        "harbor_runs": [
+          0.25463917525773194,
+          0.3,
+          0.34690721649484535
+        ]
+      },
+      {
+        "benchmark_name": "AgentOrch Global",
+        "metric": "execution_trace_accuracy",
+        "original": "0.260137 ± 0.016985",
+        "harbor": "0.255670 ± 0.016365",
+        "original_runs": [
+          0.22989690721649486,
+          0.2618556701030928,
+          0.288659793814433
+        ],
+        "harbor_runs": [
+          0.2309278350515464,
+          0.24948453608247423,
+          0.28659793814432993
+        ]
+      },
+      {
+        "benchmark_name": "AgentOrch Global",
+        "metric": "side_effect_accuracy",
+        "original": "0.353952 ± 0.025311",
+        "harbor": "0.345361 ± 0.037290",
+        "original_runs": [
+          0.30412371134020616,
+          0.3711340206185567,
+          0.3865979381443299
+        ],
+        "harbor_runs": [
+          0.27835051546391754,
+          0.35051546391752575,
+          0.4072164948453608
+        ]
+      },
+      {
+        "benchmark_name": "AgentOrch Global",
+        "metric": "terminal_output_accuracy",
+        "original": "0.359107 ± 0.029810",
+        "harbor": "0.319588 ± 0.012972",
+        "original_runs": [
+          0.31958762886597936,
+          0.4175257731958763,
+          0.3402061855670103
+        ],
+        "harbor_runs": [
+          0.32989690721649484,
+          0.29381443298969073,
+          0.33505154639175255
+        ]
+      },
+      {
+        "benchmark_name": "AgentOrch Global",
+        "metric": "final_accuracy",
+        "original": "0.147766 ± 0.015272",
+        "harbor": "0.156357 ± 0.001718",
+        "original_runs": [
+          0.11855670103092783,
+          0.17010309278350516,
+          0.15463917525773196
+        ],
+        "harbor_runs": [
+          0.15979381443298968,
+          0.15463917525773196,
+          0.15463917525773196
+        ]
+      }
+    ]
+  }
+]

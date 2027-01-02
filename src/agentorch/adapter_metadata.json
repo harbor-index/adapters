@@ -16,14 +16,14 @@
       {
         "split": "global",
         "adapted_benchmark_size": 650,
-        "parity_benchmark_size": 0,
-        "parity_sampling_rate": 0,
+        "parity_benchmark_size": 40,
+        "parity_sampling_rate": 0.06153846153846154,
         "registry_benchmark_size": 0,
-        "added_agents": ["None"],
-        "parity_matching_agents": [],
-        "parity_unmatching_agents": [],
-        "parity_costs": null,
-        "notes": "Local adapter. Model parity and Hub publication are pending."
+        "added_agents": ["agentorch-global@0.1.0"],
+        "parity_matching_agents": ["agentorch-global@0.1.0+deepseek-v4-1-flash-261214"],
+        "parity_unmatching_agents": ["None"],
+        "parity_costs": "$1.17",
+        "notes": "The 40-SOP model parity cohort contains 194 runtime variants. Hub publication remains pending."
       }
     ]
   }

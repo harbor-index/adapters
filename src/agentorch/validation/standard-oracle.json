@@ -1,0 +1,18 @@
+{
+  "sops": 650,
+  "variants": 3220,
+  "full_reward_variants": 1621,
+  "orchestration_accuracy": 0.731335403726708,
+  "execution_trace_accuracy": 0.6511801242236025,
+  "side_effect_accuracy": 0.8114906832298137,
+  "terminal_output_accuracy": 0.7142857142857143,
+  "final_accuracy": 0.5683229813664596,
+  "statuses": {
+    "ok": 3198,
+    "plan_error": 22
+  },
+  "variants_matching_offline_on_all_metrics": 3220,
+  "errored_trials": 0,
+  "harbor_version": "0.29.0",
+  "mean_orchestration_accuracy_per_sop": 0.7444981727171772
+}
