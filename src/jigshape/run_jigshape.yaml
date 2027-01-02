@@ -1,0 +1,12 @@
+schema_version: 2
+datasets:
+  - path: datasets/jigshape
+agents:
+  - name: oracle
+  # For the zero-shot protocol, replace the oracle above with:
+  # - import_path: jigshape.agent:JigShapeAgent
+  #   model_name: <approved-vision-model-snapshot>
+environment:
+  type: docker
+  delete: true
+n_concurrent_trials: 5

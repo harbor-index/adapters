@@ -1,0 +1,24 @@
+{
+  "source": "https://arxiv.org/html/2607.27670v1#A2",
+  "title": "JigShape: Evaluating Visual-Geometric Reasoning in VLMs through Jigsaw Puzzles, Appendix B, Shape-Constrained Prompts",
+  "authors": [
+    "Shawn Li",
+    "Wei Yang",
+    "Jike Zhong",
+    "Jiate Li",
+    "Jiawei Yang",
+    "You Qin",
+    "Ryan Rossi",
+    "Franck Dernoncourt",
+    "Roger Zimmermann",
+    "Yue Wang",
+    "Zhengzhong Tu",
+    "Vicente Ordóñez",
+    "Mohit Bansal",
+    "Yue Zhao"
+  ],
+  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "modification": "Source listings unchanged. At task generation time substitute grid size, piece count, and highest piece ID.",
+  "system": "You are an expert visual puzzle solver. You must carefully analyze the image provided and determine the correct arrangement of puzzle pieces based on:\n1. The visual content of each piece (colors, textures, patterns, objects)\n2. The shape of piece edges (tabs and blanks must match between adjacent pieces)\n3. Corner pieces have 2 flat edges, edge pieces have 1 flat edge\n\nCRITICAL: The pieces are RANDOMLY SHUFFLED with RANDOM labels. The piece labeled \"0\" is NOT necessarily at position [0,0]. The piece labeled \"3\" is NOT necessarily a corner piece. You MUST look at the ACTUAL IMAGE of each piece to determine its correct position. Do NOT assume any relationship between piece numbers and positions.",
+  "user": "This is a NxN jigsaw puzzle with N^2 pieces labeled 0 to N^2-1.\n\nAnalyze the image carefully:\n1. Identify the 4 corner pieces (2 flat edges each)\n2. Identify the edge pieces (1 flat edge each)\n3. Match pieces by their visual content and edge shapes\n\nOutput ONLY a JSON object mapping piece_id to [row, col]:\n{\"0\": [row, col], \"1\": [row, col], ...}\n\nRows and columns are 0-indexed from top-left."
+}

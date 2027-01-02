@@ -1,0 +1,23 @@
+[project]
+name = "harbor-jigshape-adapter"
+version = "0.1.0"
+description = "Convert the public JigShape release into Harbor tasks"
+authors = [{ name = "Keyu Zhu", email = "157494783+KeyuZHU19@users.noreply.github.com" }]
+requires-python = ">=3.12"
+dependencies = ["huggingface-hub>=1.0"]
+
+[project.scripts]
+jigshape = "jigshape.main:main"
+
+[project.optional-dependencies]
+parity = ["harbor==0.31.0", "openai==3.77.0"]
+
+[dependency-groups]
+dev = ["pytest>=8", "pillow>=11"]
+
+[build-system]
+requires = ["uv_build>=0.8.22,<0.10.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "jigshape"
