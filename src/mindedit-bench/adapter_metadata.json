@@ -1,0 +1,30 @@
+[
+  {
+    "adapter_name": "mindedit-bench",
+    "adapter_builders": ["Keyu Zhu (157494783+KeyuZHU19@users.noreply.github.com)"],
+    "original_benchmark": [
+      {
+        "split": "full",
+        "size": 1003,
+        "harness": "llm",
+        "supported_agents": ["None"],
+        "adaptable": true,
+        "notes": "The public dataset provides questions, three ordered views and verified option letters. No original runner was found. The raw-data runner independently implements Appendix E of arXiv:2607.00491v1."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "full",
+        "adapted_benchmark_size": 1003,
+        "parity_benchmark_size": 0,
+        "parity_sampling_rate": 0,
+        "registry_benchmark_size": 0,
+        "added_agents": ["mindedit-vqa@1.0.0"],
+        "parity_matching_agents": ["None"],
+        "parity_unmatching_agents": ["None"],
+        "parity_costs": "$2.17",
+        "notes": "Pending parity approval and registry publication. Cost is a planning estimate for 612 calls at public peak rates, excluding retries. No live runs yet. The proposed --split parity sample contains 100 questions, selected by stable SHA-256 rank within each of the six categories. All three released views are included even when a question refers to fewer. The paper describes final-letter extraction without publishing an exact parser. Both implementations reject ambiguous lists and invalid letters."
+      }
+    ]
+  }
+]
