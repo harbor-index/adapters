@@ -1,0 +1,12 @@
+schema_version: 2
+datasets:
+  - path: datasets/ssi-bench
+agents:
+  - name: oracle
+  # For VLMEvalKit parity, replace the oracle above with:
+  # - import_path: ssi_bench.agent:SSIAgent
+  #   model_name: <approved-vision-model-snapshot>
+environment:
+  type: docker
+  delete: true
+n_concurrent_trials: 5
