@@ -6,6 +6,7 @@ runners. A single pair is a sanity check only. No requests are made here.
 """
 
 import argparse
+import hashlib
 import json
 import math
 import statistics
@@ -29,6 +30,7 @@ def check_pair(original, job, ids, model):
         raise ValueError("Raw questions differ from the selected task set")
 
     results = {}
+    lengths = {"original": 0, "harbor": 0}
     for path in job.glob("*/result.json"):
         trial = read_json(path)
         name = trial["task_name"]
@@ -46,13 +48,30 @@ def check_pair(original, job, ids, model):
         for field in ("served_model", "payload_sha256"):
             if not log[field] or log[field] != source[field]:
                 raise ValueError(f"{field} mismatch: {name}")
+        lengths["original"] += source.get("finish_reason") == "length"
+        lengths["harbor"] += log.get("finish_reason") == "length"
         reward = trial["verifier_result"]["rewards"]["reward"]
         if reward not in (0, 1):
             raise ValueError(f"Invalid reward for {name}")
         results[name] = reward
     if results.keys() != ids.keys():
         raise ValueError("Incomplete Harbor job")
+    groups = {}
+    for name, uid in ids.items():
+        groups.setdefault(uid.split("_")[0], []).append(name)
+    # Pairwise equality alone cannot detect a change made to both paths between runs.
+    requests = sorted((uid, row["payload_sha256"]) for uid, row in raw.items())
     return {
+        "request_set_sha256": hashlib.sha256(json.dumps(requests).encode()).hexdigest(),
+        "length_limited": lengths,
+        "by_category": {
+            level: {
+                "size": len(names),
+                "original": statistics.mean(int(raw[ids[k]]["correct"]) for k in names),
+                "harbor": statistics.mean(results[k] for k in names),
+            }
+            for level, names in sorted(groups.items())
+        },
         "original": statistics.mean(int(r["correct"]) for r in raw.values()),
         "harbor": statistics.mean(results.values()),
         "disagreements": sum(raw[ids[k]]["correct"] != v for k, v in results.items()),
@@ -63,6 +82,8 @@ def check_pair(original, job, ids, model):
 def summarize(pairs):
     if len({s for pair in pairs for s in pair["snapshots"]}) != 1:
         raise ValueError("Multiple model snapshots in the supplied runs")
+    if len({p["request_set_sha256"] for p in pairs}) != 1:
+        raise ValueError("Request payloads changed between runs")
     summary = {"pairs": pairs}
     if len(pairs) >= 2:
         for side in ("original", "harbor"):

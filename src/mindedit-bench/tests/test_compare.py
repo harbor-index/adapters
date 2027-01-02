@@ -6,8 +6,18 @@ from parity.compare import check_pair, summarize
 
 
 def test_ranges_and_sem():
-    first = {"original": 0.4, "harbor": 0.5, "snapshots": ["fixed"]}
-    second = {"original": 0.5, "harbor": 0.7, "snapshots": ["fixed"]}
+    first = {
+        "original": 0.4,
+        "harbor": 0.5,
+        "snapshots": ["fixed"],
+        "request_set_sha256": "same",
+    }
+    second = {
+        "original": 0.5,
+        "harbor": 0.7,
+        "snapshots": ["fixed"],
+        "request_set_sha256": "same",
+    }
     assert "ranges_overlap" not in summarize([first])
     stats = summarize([first, second])
     assert stats["ranges_overlap"]
@@ -45,10 +55,21 @@ def test_incomplete_and_mismatched_requests(tmp_path):
     )
     log = trial / "agent/request.json"
     log.write_text(json.dumps(record))
-    assert check_pair(*args)["disagreements"] == 1
+    pair = check_pair(*args)
+    assert pair["disagreements"] == 1
+    assert pair["by_category"]["L1"] == {"size": 1, "original": 1, "harbor": 0}
+    assert pair["length_limited"] == {"original": 0, "harbor": 0}
+    log.write_text(json.dumps({**record, "finish_reason": "length"}))
+    assert check_pair(*args)["length_limited"] == {"original": 0, "harbor": 1}
     log.write_text(json.dumps({**record, "payload_sha256": "different"}))
     with pytest.raises(ValueError, match="payload_sha256"):
         check_pair(*args)
     raw.write_text(row * 2)
     with pytest.raises(ValueError, match="Duplicate"):
         check_pair(*args)
+
+
+def test_changed_prompts_between_pairs():
+    first = {"snapshots": ["fixed"], "request_set_sha256": "first"}
+    with pytest.raises(ValueError, match="changed between runs"):
+        summarize([first, {**first, "request_set_sha256": "second"}])
