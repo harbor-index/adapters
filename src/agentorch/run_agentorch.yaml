@@ -1,0 +1,9 @@
+schema_version: 2
+jobs_dir: jobs
+n_concurrent_trials: 4
+environment:
+  type: docker
+agents:
+  - name: oracle
+datasets:
+  - path: datasets/agentorch

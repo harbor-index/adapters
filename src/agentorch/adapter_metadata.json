@@ -1,0 +1,30 @@
+[
+  {
+    "adapter_name": "agentorch",
+    "adapter_builders": ["Jiayu Chang (72247488+Turquoise-T@users.noreply.github.com)"],
+    "original_benchmark": [
+      {
+        "split": "global",
+        "size": 650,
+        "harness": "llm",
+        "supported_agents": ["None"],
+        "adaptable": true,
+        "notes": "650 Global SOPs with 3,220 runtime variants."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "global",
+        "adapted_benchmark_size": 650,
+        "parity_benchmark_size": 40,
+        "parity_sampling_rate": 0.06153846153846154,
+        "registry_benchmark_size": 0,
+        "added_agents": ["agentorch-global@0.1.0"],
+        "parity_matching_agents": ["agentorch-global@0.1.0+deepseek-v4-1-flash-261214"],
+        "parity_unmatching_agents": ["None"],
+        "parity_costs": "$1.17",
+        "notes": "The 40-SOP model parity cohort contains 194 runtime variants. Hub publication remains pending."
+      }
+    ]
+  }
+]
