@@ -1,0 +1,30 @@
+[
+  {
+    "adapter_name": "mmsi-bench",
+    "adapter_builders": ["Zhiwei Zheng"],
+    "original_benchmark": [
+      {
+        "split": "full",
+        "size": 1000,
+        "harness": "llm",
+        "supported_agents": ["None"],
+        "adaptable": true,
+        "notes": "Official evaluation: the VLMEvalKit copy in OpenRobotLab/MMSI-Bench (commit 13e58a2b8b30d880d7e8a1e4a6aa1c0feda94cac), one model call per question and a rule-based answer extraction."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "full",
+        "adapted_benchmark_size": 1000,
+        "parity_benchmark_size": 100,
+        "parity_sampling_rate": 0.1,
+        "registry_benchmark_size": 1000,
+        "added_agents": ["mmsi-bench-vlmevalkit@1.1.0"],
+        "parity_matching_agents": ["mmsi-bench-vlmevalkit@1.1.0+deepseek-v4.1-flash"],
+        "parity_unmatching_agents": ["None"],
+        "parity_costs": null,
+        "notes": "Parity: deepseek-v4.1-flash on 100 fixed questions (src/mmsi_bench/parity_subset.txt, generated with --split parity), 3 runs on each side: original 52.33 ± 1.76, Harbor 52.00 ± 2.52, run ranges overlap. claude-code 2.1.358 with claude-haiku-4-5 on the first 10 parity tasks: 3 of 10 correct; 3 were stopped by the agent time limit, then 900 s, now 3,600 s. The parity cost is not known yet: the team's endpoint does not report prices (tokens are in parity_experiment.json). Requests from the parity agent and the official harness are identical for all 1,000 questions with the harness's settings, and for the 100 parity questions with the parity settings (checked against a local stub server). Image files are named by position and a hash of the image, with nothing that names the benchmark or the question; the parity requests rebuilt from the current tasks are identical to the recorded ones. Oracle: 1,000 of 1,000 with 0 exceptions on the current tasks (Harbor 0.31.0)."
+      }
+    ]
+  }
+]
