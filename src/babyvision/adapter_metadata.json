@@ -1,0 +1,36 @@
+[
+  {
+    "adapter_name": "babyvision",
+    "adapter_builders": [
+      "striker-lj (93106126+striker-lj@users.noreply.github.com)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "full",
+        "size": 388,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "388 image questions: 135 multiple-choice, 253 fill-in-the-blank. Upstream sends one chat completion per question and an LLM judge scores the reply."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "full",
+        "adapted_benchmark_size": 388,
+        "parity_benchmark_size": 388,
+        "parity_sampling_rate": 1.0,
+        "registry_benchmark_size": 388,
+        "added_agents": [
+          "babyvision-llm@1.0.0"
+        ],
+        "parity_matching_agents": [],
+        "parity_unmatching_agents": [],
+        "parity_costs": "$17",
+        "notes": "Parity is pending and planned on all 388 questions. For a first check, --split parity has 49 of them: 10% of each of the 22 subtypes, at least one each (seed 42), and the 10 images whose file extension is wrong, because only their requests differ between the two sides. registry_benchmark_size is the size of the dataset to be published. parity_costs is an estimate for DeepSeek V4.1 Flash with GPT-5.2 as judge."
+      }
+    ]
+  }
+]
