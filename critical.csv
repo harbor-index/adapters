@@ -44,7 +44,7 @@ ScreenSpot Pro,Critical,In progress,Working,https://github.com/harbor-framework/
 SEC-bench Pro,Critical,In progress,Working,https://github.com/harbor-framework/adapters/pull/116,https://arxiv.org/abs/2605.26548,bp-000406
 SuperGPQA,Critical,In progress,Working,https://github.com/harbor-framework/adapters/pull/82,https://arxiv.org/abs/2502.14739,bp-000257
 SWE-Bench Multimodal,Critical,In progress,Working,https://github.com/harbor-framework/adapters/pull/19,https://arxiv.org/abs/2410.03859,bp-000108
-ZeroBench,Critical,In progress,Working,,https://github.com/jonathan-roberts1/zerobench,bp-000249
+ZeroBench,Critical,In progress,Working,https://github.com/harbor-index/adapters/pull/180,https://github.com/jonathan-roberts1/zerobench,bp-000249
 CritPt,Critical,On hold,Not adaptable right now,,https://arxiv.org/abs/2509.26574,bp-001192
 FrontierMath,Critical,On hold,Not adaptable right now,,https://arxiv.org/pdf/2411.04872,bp-000191
 MLS-Bench,Critical,On hold,"Already harbor format, analysis only",,https://arxiv.org/abs/2605.08678,bp-000412
