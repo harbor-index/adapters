@@ -1,0 +1,30 @@
+[
+  {
+    "adapter_name": "jigshape",
+    "adapter_builders": ["Keyu Zhu (157494783+KeyuZHU19@users.noreply.github.com)"],
+    "original_benchmark": [
+      {
+        "split": "validation",
+        "size": 1000,
+        "harness": "llm",
+        "supported_agents": ["None"],
+        "adaptable": true,
+        "notes": "Public evaluation split of ShawnLi02/JigShape-Train, 250 puzzles per grid size. No reference runner was linked on the data card. The raw-data script reproduces arXiv:2607.27670v1 Appendices B-D."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "validation",
+        "adapted_benchmark_size": 1000,
+        "parity_benchmark_size": 0,
+        "parity_sampling_rate": 0,
+        "registry_benchmark_size": 0,
+        "added_agents": ["jigshape-vlm@1.0.0"],
+        "parity_matching_agents": ["None"],
+        "parity_unmatching_agents": ["None"],
+        "parity_costs": "$12.41",
+        "notes": "WIP. Estimated 616 calls at public peak rates with 1,600 input and 16,384 output tokens per call, excluding retries. No live parity or registration yet. The proposed sample uses the same 25 source images across the four grid sizes, with one DIV2K, two DIV8K and 22 Unsplash images selected by SHA-256 rank. Reward is piece accuracy. Exact match, adjacency accuracy, shape compatibility and grid validity are reported separately."
+      }
+    ]
+  }
+]
