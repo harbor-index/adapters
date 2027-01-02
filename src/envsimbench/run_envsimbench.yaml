@@ -1,0 +1,38 @@
+datasets:
+  - path: datasets/envsimbench
+
+# Default: oracle agent for verification
+agents:
+  - name: oracle
+
+# Uncomment to run NOP (sanity check: scores 0.0 on all tasks)
+# agents:
+#   - name: nop
+
+# Uncomment to run Scenario-3 single-call parity agent (requires PYTHONPATH=src/envsimbench/src and OPENAI_API_KEY)
+# agents:
+#   - import_path: envsimbench.parity_agent:EnvsimbenchSingleCallAgent
+#     model_name: openai/gpt-5.4-mini-2026-03-17
+#     kwargs:
+#       reasoning_effort: low
+#       max_completion_tokens: 16384
+
+# Uncomment to run with stock CLI agents (generalization eval verified with codex@0.180.0):
+# agents:
+#   - name: codex
+#     model_name: openai/gpt-5.4-mini-2026-03-17
+#     kwargs:
+#       reasoning_effort: low
+#       web_search: disabled
+#
+# agents:
+#   - name: claude-code
+#     model_name: anthropic/claude-sonnet-4-6
+
+environment:
+  type: docker
+  delete: true
+
+orchestrator:
+  type: local
+  n_concurrent_trials: 4

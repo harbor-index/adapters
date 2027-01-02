@@ -1,0 +1,49 @@
+version = "1.0"
+artifacts = ["/logs/artifacts/prediction.json"]
+
+[task]
+name = "envsimbench/{task_id}"
+authors = [
+    { name = "Yi Liu", email = "louie@bupt.edu.cn" },
+    { name = "TingFeng Hui" },
+    { name = "Wei Zhang" },
+    { name = "Li Sun" },
+    { name = "Ningxin Su" },
+    { name = "Jian Wang" },
+    { name = "Sen Su" },
+]
+description = "Predict the exact environment feedback and state-change operations for a tool call given Python environment code and initial config."
+keywords = ["environment-simulation", "state-transition", "tool-use", "{category_tag}"]
+
+[metadata]
+difficulty = "{difficulty}"
+category = "environment-simulation"
+tags = ["environment-simulation", "state-transition", "tool-use", "{category_tag}"]
+env_id = "{env_id}"
+source_task_id = "{source_task_id}"
+has_stringified_float_action = {has_stringified_float_action}
+has_unprompted_nondeterministic_ref = {has_unprompted_nondeterministic_ref}
+
+[agent]
+timeout_sec = 300.0
+user = "agent"
+network_mode = "{agent_network_mode}"
+
+[environment]
+network_mode = "{env_network_mode}"
+build_timeout_sec = 300.0
+cpus = 1
+memory_mb = 1024
+storage_mb = 2048
+
+[verifier]
+timeout_sec = 120.0
+environment_mode = "separate"
+network_mode = "{verifier_network_mode}"
+
+[verifier.environment]
+network_mode = "{verifier_network_mode}"
+build_timeout_sec = 300.0
+cpus = 1
+memory_mb = 1024
+storage_mb = 2048

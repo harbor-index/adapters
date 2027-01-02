@@ -1,0 +1,72 @@
+[
+  {
+    "adapter_name": "envsimbench",
+    "agent": "envsimbench-single-call@0.1.0",
+    "model": "gpt-5.4-mini-2026-03-17",
+    "date": "2026-12-31",
+    "adapted_benchmark_size": 400,
+    "parity_benchmark_size": 40,
+    "number_of_runs": 3,
+    "notes": "Symmetric 3-run parity on Harbor 0.32.0 (separate verifier isolation, harbor lint --select ALL exit 0) over the deterministic 40-task (10%) stratified split (scope-task-ids.txt) with pinned gpt-5.4-mini-2026-03-17 (reasoning_effort=low, max_completion_tokens=16384), following a 10-task symmetric sanity check (10/10 prompt SHA-256 identity, 10/10 cross-scorer agreement). Original arm reproduces upstream Evaluation/10.eval_model.py prompts byte-for-byte via parity fork hansontang/EnvSimBench@fb187f7 and local_checks/run_parity.py. Verified 120/120 byte-identical prompt_sha256 (352,436 input tokens/round), 120/120 cross-scorer agreement, 0/120 Harbor exceptions, and overlapping ranges on all 3 metrics under both symmetrically corrected scoring (reported below; 400/400 Oracle = 100%) and unmodified upstream Evaluation/10.eval_model.py re-scoring (Config Match Original 45.00 ± 0.00 [45.0, 45.0, 45.0] vs Harbor 44.17 ± 0.83 [45.0, 45.0, 42.5]; Joint Match Original 39.17 ± 0.83 [37.5, 40.0, 40.0] vs Harbor 36.67 ± 3.00 [35.0, 42.5, 32.5]; all ranges overlap). Separate standard CLI agent generalization verified with codex@0.180.0 + gpt-5.4-mini-2026-03-17 (10 stratified tasks, 0 exceptions, CM 50.0% / FM 50.0% / JM 40.0%): https://hub.harborframework.com/jobs/471ba1f0-9c5b-40f8-af0e-eb2093925c73 | Full 400/400 Live Docker Oracle (1.000, 0 exceptions): https://hub.harborframework.com/jobs/0b6eade5-8a7c-4ed8-9859-4e1e0befeaf1 | Parity Round 1: https://hub.harborframework.com/jobs/172186fb-26fc-4670-a4bb-65aff8d0e69e | Round 2: https://hub.harborframework.com/jobs/4a64074f-aa5f-4c8a-8c2d-707f91dc2961 | Round 3: https://hub.harborframework.com/jobs/aa54a510-3bd7-4d76-91ad-f90fec4fdfd0",
+    "original_parity_repo": "https://github.com/hansontang/EnvSimBench/tree/parity",
+    "adapter_pr": [
+      "https://github.com/harbor-index/adapters/pull/176"
+    ],
+    "dataset_pr": [
+      "https://github.com/harbor-framework/harbor-datasets/pull/430"
+    ],
+    "parity_pr": [
+      "https://huggingface.co/datasets/harbor-index/parity-experiments-1/discussions/22"
+    ],
+    "metrics": [
+      {
+        "benchmark_name": "EnvSimBench",
+        "metric": "Config Match (%)",
+        "original": "59.17 ± 0.83",
+        "harbor": "55.83 ± 1.67",
+        "original_runs": [
+          57.5,
+          60.0,
+          60.0
+        ],
+        "harbor_runs": [
+          57.5,
+          52.5,
+          57.5
+        ]
+      },
+      {
+        "benchmark_name": "EnvSimBench",
+        "metric": "Feedback Match (%)",
+        "original": "72.50 ± 5.00",
+        "harbor": "68.33 ± 2.20",
+        "original_runs": [
+          62.5,
+          77.5,
+          77.5
+        ],
+        "harbor_runs": [
+          65.0,
+          72.5,
+          67.5
+        ]
+      },
+      {
+        "benchmark_name": "EnvSimBench",
+        "metric": "Joint Match (%)",
+        "original": "50.83 ± 2.20",
+        "harbor": "45.83 ± 1.67",
+        "original_runs": [
+          47.5,
+          55.0,
+          50.0
+        ],
+        "harbor_runs": [
+          42.5,
+          47.5,
+          47.5
+        ]
+      }
+    ]
+  }
+]

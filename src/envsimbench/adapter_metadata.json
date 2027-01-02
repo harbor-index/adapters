@@ -1,0 +1,40 @@
+[
+  {
+    "adapter_name": "envsimbench",
+    "adapter_builders": [
+      "Hanson Tang (1789543777@qq.com)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "full",
+        "size": 400,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "400 executor-verified environment simulation samples across 167 environments from Louie-CookieApril/EnvSimBench (pinned HF commit 58314fba466312c8e192cd55674e7f3c39d06acf, dataset card cc-by-4.0)."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "full",
+        "adapted_benchmark_size": 400,
+        "parity_benchmark_size": 40,
+        "parity_sampling_rate": 0.1,
+        "registry_benchmark_size": 400,
+        "added_agents": [
+          "envsimbench-single-call@0.1.0"
+        ],
+        "parity_matching_agents": [
+          "envsimbench-single-call@0.1.0+gpt-5.4-mini-2026-03-17"
+        ],
+        "parity_unmatching_agents": [
+          "None"
+        ],
+        "parity_costs": "$1.15",
+        "notes": "Full 400-task adapter verified on Harbor 0.32.0 with Python-free non-root Alpine agent container and separate hardened verifier (harbor lint --select ALL exit 0; live 400/400 Docker Oracle 1.000 with 0 exceptions at hub.harborframework.com/jobs/0b6eade5-8a7c-4ed8-9859-4e1e0befeaf1; offline 400/400 Oracle 100% & NOP 0%; live 5/5 NOP 0.000). Stratified 40-task (10%) parity across 3 symmetric runs per side with envsimbench-single-call@0.1.0 + gpt-5.4-mini-2026-03-17 (reasoning_effort=low): Config Match Original 59.17 ± 0.83% vs Harbor 55.83 ± 1.67%; Feedback Match Original 72.50 ± 5.00% vs Harbor 68.33 ± 2.20%; Joint Match Original 50.83 ± 2.20% vs Harbor 45.83 ± 1.67% (all ranges overlap under both symmetrically corrected and unmodified upstream scoring; 120/120 prompt SHA-256 identity, 120/120 cross-scorer agreement, 0/120 Harbor exceptions). Standard CLI agent generalization verified with codex@0.180.0 + gpt-5.4-mini-2026-03-17 on 10 stratified tasks (0 exceptions, CM 50.0% / FM 50.0% / JM 40.0%, $0.16, hub.harborframework.com/jobs/471ba1f0-9c5b-40f8-af0e-eb2093925c73). Total API spend ~$1.15 ($0.9439 parity + $0.0505 sanity + $0.1563 Codex generalization)."
+      }
+    ]
+  }
+]
