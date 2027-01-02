@@ -29,8 +29,9 @@ runs: the model sees reactants and conditions and must predict every intermediat
 A predicted pathway is scored against *checkpoints*, the key intermediates of the reference mechanism.
 The predicted steps must hit every checkpoint in order; a step hits a checkpoint when its products,
 as RDKit-canonical SMILES without atom maps, contain the checkpoint step's required species and nothing
-outside that step's reference products. The metric is the exact-match rate (pass@1). The paper's best
-top-1 result on this task is Gemini-3.0-Pro with 22.3% / 7.8% / 1.0% on Sets A / B / C.
+outside that step's reference products. Products that RDKit cannot parse are dropped before this
+comparison. The metric is the exact-match rate (pass@1). The paper's best top-1 result on this task is
+Gemini-3.0-Pro with 22.3% / 7.8% / 1.0% on Sets A / B / C.
 
 ## Adapter Features
 
@@ -147,9 +148,10 @@ both sides for Set C.
 
 The terminus-2 row is one run of Harbor's terminus-2 agent with the same model, to show that a standard
 agent works on the tasks; the original has no agent, so the row has no original side. It solves 31 of
-the 314 tasks: 23.1 / 9.3 / 0.9 on Sets A / B / C. 151 trials reach the task's 30-minute agent limit
-and score 0. Over its turns terminus-2 writes a median of about 94,000 output tokens per task, where the
-original makes one call of at most 14,000. The
+the 314 tasks: 23.1 / 9.3 / 0.9 on Sets A / B / C. 151 trials reach the task's 30-minute agent limit:
+146 of them score 0, and 5 score 1 with the answer they had written by then. Over its turns terminus-2
+writes a median of about 94,000 output tokens per task, where the original makes one call of at most
+14,000. The
 [job](https://huggingface.co/datasets/wannabeyourfriend-hf/fukuyamabench-parity-experiments/tree/main/adapters/fukuyamabench/standard_agent/terminus2-full)
 holds every trial's trajectory, response and verifier report.
 
@@ -228,9 +230,9 @@ Links:
   C108) one reference "species" is a SMILES of several molecules, such as `[K+].[Br-]`. The original
   splits a `product_smiles` answer on `.`, so the parts never equal that single entry. Where the entry
   is a by-product, an answer passes the step by leaving it out. In B043 and C060 the entry is the
-  required intermediate, and only an answer that uses the `products` list form, which the original's
-  extraction also accepts, can pass that checkpoint. The oracle uses that form for such steps. This is
-  the original's behaviour and is kept.
+  required intermediate, and only an answer that gives the step's products as a list can pass that
+  checkpoint. The original's extraction accepts a list under `product_smiles` or `products`; the oracle
+  uses `products` for such steps. This is the original's behaviour and is kept.
 - **One trial is one sample.** The original draws 8 samples per problem (the first at temperature 0, the
   others at 0.7) and reports pass@1/3/5/8. With one sample per problem, pass@1 is the exact-match rate
   and equals Harbor's mean reward. Over several samples the two can differ: the original's estimator
@@ -242,8 +244,10 @@ Links:
 - **Scorer revision.** The pinned commit matches steps with label-aware rules that are stricter than the
   evaluator behind the paper's tables; the original's `results/README.md` gives both (base
   Qwen3-30B-A3B, Set A top-1: 6.9% then, 5.8% now).
-- **RDKit version.** RDKit decides which SMILES parse and how they canonicalize. The adapter's
+- **RDKit version.** RDKit decides which SMILES parse and how they canonicalize. The generator's
   environment and the verifier image pin 2026.9.3; use the same version on the original side.
+- **No RDKit in the agent image.** The original model answers without tools, so the agent image leaves
+  RDKit out on purpose. An agent that tries to import it gets `ModuleNotFoundError`.
 - **Only the JSON steps are scored.** The prompt asks for a reasoning section before the result; the
   evaluator reads the step list and ignores the rest.
 - **Network.** With an installed agent, Harbor keeps the agent's model endpoint open during the agent
