@@ -14,9 +14,9 @@ METRICS = (
     "final_accuracy",
 )
 
-# The simulator reads these arguments with dict.get(). The reference compiler
-# emits explicit nulls for them, but the public schema requires strings when
-# they are present. Omitting those nulls preserves the simulator input.
+# The public schema permits these fields to be omitted and requires strings
+# when present. The simulator reads them with dict.get(), so an omitted field
+# and an explicit null supply the same value to the connector.
 OPTIONAL_NULL_ARGUMENTS = {
     "workato_db_table.add_record": ("record_id_field",),
     "workato_db_table.update_record": ("record_id_field",),
@@ -25,14 +25,31 @@ OPTIONAL_NULL_ARGUMENTS = {
 }
 
 
-def omit_optional_null_arguments(plan: list[dict]) -> None:
-    for step in plan:
+def adapt_reference_steps(plan: list[dict]) -> None:
+    for index, step in enumerate(plan):
         arguments = step.get("arguments", {})
-        for field in OPTIONAL_NULL_ARGUMENTS.get(step.get("tool"), ()):
+        tool = step.get("tool")
+        for field in OPTIONAL_NULL_ARGUMENTS.get(tool, ()):
             if arguments.get(field) == {"kind": "literal", "value": None}:
                 del arguments[field]
+        if (
+            tool == "google_sheets.add_spreadsheet_row_v4"
+            and "rows" in arguments
+            and "data" not in arguments
+        ):
+            # The native bulk action evaluates its row list before appending
+            # each row. The public connector accepts only one row per call.
+            rows = arguments.pop("rows")
+            binding = f"{step['id']}_row"
+            arguments["data"] = {"kind": "loop_ref", "binding": binding, "path": []}
+            plan[index] = {
+                "kind": "foreach",
+                "items": rows,
+                "item_bind": binding,
+                "body": [step],
+            }
         for branch in ("then", "else", "body", "catch"):
-            omit_optional_null_arguments(step.get(branch, []))
+            adapt_reference_steps(step.get(branch, []))
 
 
 def configure(upstream: Path):
@@ -53,6 +70,8 @@ def generate(upstream: Path, output: Path, recipes: list[str]) -> None:
     # Give the upstream helper an independent state root without loading any
     # provider settings. Only its public prompt files go into the environment.
     root, scorer = configure(upstream)
+    from task.workflow_plan import PlanValidationError, normalize_plan
+
     llm = SimpleNamespace(model="scripted")
     for recipe in recipes:
         prompt = scorer.initial_plan_context(
@@ -63,9 +82,22 @@ def generate(upstream: Path, output: Path, recipes: list[str]) -> None:
         for role in ("system", "user"):
             (target / f"{role}.txt").write_text(prompt[role], encoding="utf-8")
         artifact = scorer._scripted_initial_plan_artifact(recipe, llm.model)
-        omit_optional_null_arguments(artifact["plan"])
+        plan = artifact["plan"]
+        adapt_reference_steps(plan)
+        try:
+            normalize_plan(
+                plan,
+                prompt["allowed_tools"],
+                tool_specs=prompt["tool_specs"],
+                input_schema=prompt["validation_input_schema"],
+                workspace_context=prompt["workspace_context"],
+            )
+        except PlanValidationError as exc:
+            raise ValueError(
+                f"Invalid generated oracle for SOP {recipe}: {exc}"
+            ) from exc
         (target / "plan.json").write_text(
-            json.dumps({"plan": artifact["plan"]}, ensure_ascii=False) + "\n",
+            json.dumps({"plan": plan}, ensure_ascii=False) + "\n",
             encoding="utf-8",
         )
 

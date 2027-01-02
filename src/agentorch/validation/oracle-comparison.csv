@@ -100,7 +100,7 @@ sop_id,variants,upstream_scripted_mean,harbor_model_parser_mean,different_varian
 112419923,5,1.0,1.0,0,False,identical
 112421068,5,1.0,1.0,0,False,identical
 112451583,7,0.1,0.1,0,True,identical
-112639185,22,0.39545454545454545,0.0,22,True,public_parser_rejection
+112639185,22,0.39545454545454545,0.39545454545454545,0,True,identical
 112937955,5,1.0,1.0,0,False,identical
 112938016,5,1.0,1.0,0,False,identical
 113037860,6,0.6,0.6,0,True,identical

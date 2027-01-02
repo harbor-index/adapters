@@ -150,21 +150,21 @@ records request hashes, served model IDs and token counts per SOP.
   optional arguments that the simulator treats as missing. The public schema
   rejects those values when supplied as nulls. The oracle uses the same
   submission parser and scorer as a model.
-- The [standard Harbor oracle](validation/standard-oracle.json) finished
-  all 650 SOPs and 3,220 variants with zero trial errors. Mean orchestration
-  accuracy was 0.73134 across variants and 0.74450 across SOPs. All variants
-  scored 1.000 in 265 SOPs. The public parser rejected reference plans covering
-  22 variants. All five metrics matched the independent offline Docker control
-  on all 3,220 variants.
+- The [standard Harbor oracle comparison](validation/standard-oracle.json)
+  covers 650 SOPs and 3,220 variants. It combines 649 unchanged trials and
+  one retest after converting a bulk Sheets append in SOP `112639185` to a
+  loop over the public single-row tool. All five metrics on that SOP's 22
+  variants match the upstream scripted control. Orchestration accuracy is
+  0.73404 across variants and 0.74511 across SOPs. All 650 generated references
+  pass the public validator, and all variants score 1.000 in 265 SOPs.
 - The [standard Harbor nop control](validation/standard-nop.json) finished
   all 650 SOPs and 3,220 variants with zero trial errors. All five metrics
-  were zero across the corpus.
-- The [per-SOP oracle comparison](validation/oracle-comparison.csv) covers the
-  same inventory. The mean differed in 95 SOPs. Of those, 94 changed when
-  optional nulls were omitted from the reference plan, and one reference plan
-  was rejected by the model-side parser. The upstream Global scripted control
-  fell below 1.0 on 316 SOPs. It is one reference baseline, and does not
-  establish the highest achievable reward.
+  were zero across the corpus. The nop retest of SOP `112639185` also gave
+  zero on every variant.
+- The [per-SOP comparison](validation/oracle-comparison.csv) shows differences
+  from the upstream control in 94 SOPs after omitting optional nulls from the
+  reference plans. The upstream scripted control scores below 1.000 on 316
+  SOPs.
 - The Hugging Face data card lists Apache-2.0. The pinned Workato source
   checkout has no repository-wide license file. This contribution contains
   adapter code only. It leaves dataset publication pending confirmation of

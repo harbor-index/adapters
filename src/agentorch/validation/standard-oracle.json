@@ -2,17 +2,25 @@
   "sops": 650,
   "variants": 3220,
   "full_reward_variants": 1621,
-  "orchestration_accuracy": 0.731335403726708,
-  "execution_trace_accuracy": 0.6511801242236025,
-  "side_effect_accuracy": 0.8114906832298137,
+  "perfect_sops": 265,
+  "orchestration_accuracy": 0.7340372670807453,
+  "execution_trace_accuracy": 0.6525465838509317,
+  "side_effect_accuracy": 0.815527950310559,
   "terminal_output_accuracy": 0.7142857142857143,
   "final_accuracy": 0.5683229813664596,
   "statuses": {
-    "ok": 3198,
-    "plan_error": 22
+    "ok": 3220
   },
-  "variants_matching_offline_on_all_metrics": 3220,
   "errored_trials": 0,
   "harbor_version": "0.29.0",
-  "mean_orchestration_accuracy_per_sop": 0.7444981727171772
+  "mean_orchestration_accuracy_per_sop": 0.7451065643255689,
+  "coverage": {
+    "unchanged_standard_harbor_sops": 649,
+    "unchanged_standard_harbor_variants": 3198,
+    "retested_standard_harbor_sop": "112639185",
+    "retested_standard_harbor_variants": 22,
+    "retested_variants_matching_upstream_on_all_metrics": 22,
+    "retested_nop_variants_scoring_zero_on_all_metrics": 22,
+    "generated_sops_validated_against_public_schema": 650
+  }
 }
