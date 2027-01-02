@@ -1,0 +1,33 @@
+# MedXpertQA-MM: full adapted dataset (2,000 tasks).
+#
+# Generate tasks first (from src/medxpertqa-mm/):
+#   uv run medxpertqa-mm --output-dir ../../datasets/medxpertqa-mm
+#
+# Then, from the repository root:
+#   harbor run -c src/medxpertqa-mm/run_medxpertqa-mm.yaml
+#
+# Needs Harbor 0.28 or newer (separate verifier, per-phase network policy).
+
+schema_version: 2
+jobs_dir: jobs
+n_samples: 1
+timeout_multiplier: 1.0
+n_concurrent_trials: 4
+quiet: false
+environment:
+  type: docker
+  # type: daytona
+  force_build: false
+  delete: true
+  # env:
+  #   ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}
+  #   OPENAI_API_KEY: ${OPENAI_API_KEY}
+  #   DAYTONA_API_KEY: ${DAYTONA_API_KEY}
+agents:
+  # Default: oracle agent for verification
+  - name: oracle
+  # A CLI agent must be able to open image files:
+  # - name: claude-code
+  #   model_name: anthropic/claude-haiku-4-5
+datasets:
+  - path: datasets/medxpertqa-mm
