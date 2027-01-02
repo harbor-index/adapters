@@ -11,7 +11,10 @@
     "original_parity_repo": "https://github.com/wyc0807/CaveBench/tree/3bd31aa16c503e13c5458298901e35d7173b49fa",
     "adapter_pr": ["https://github.com/harbor-index/adapters/pull/56"],
     "dataset_pr": [],
-    "parity_pr": [],
+    "parity_pr": [
+      "https://huggingface.co/datasets/harborframework/parity-experiments/discussions/419",
+      "https://huggingface.co/datasets/harbor-index/parity-experiments-1/discussions/26"
+    ],
     "metrics": [
       {
         "benchmark_name": "CaveBench",
