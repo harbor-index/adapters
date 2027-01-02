@@ -1,0 +1,52 @@
+schema_version = "1.4"
+# The folder of the diagnosis is all that travels from the agent's container to the verifier's. Listing
+# the file instead makes Harbor record it as skipped, and `harbor job regrade` then refuses the trial.
+artifacts = ["{results_dir}"]
+
+[task]
+name = "autorlbench/{task_id}"
+description = "Diagnose a recorded RL post-training run: decide whether it is healthy and name the root cause."
+authors = [{ name = {author} }]
+keywords = ["reinforcement-learning", "llm-post-training", "debugging", "root-cause-analysis"]
+
+[metadata]
+difficulty = "hard"
+category = "machine-learning"
+evaluation_level = "issue"
+upstream_repo = "https://github.com/Thinking-Space/AutoRLBench"
+upstream_commit = "{upstream_commit}"
+
+[agent]
+timeout_sec = 14400.0
+network_mode = "no-network"
+
+[verifier]
+environment_mode = "separate"
+network_mode = "public"
+timeout_sec = 16320.0
+
+[verifier.env]
+OPENAI_BASE_URL = "${OPENAI_BASE_URL:-https://api.openai.com/v1}"
+OPENAI_API_KEY = "${OPENAI_API_KEY}"
+AUTORLBENCH_JUDGE_MODEL = "${AUTORLBENCH_JUDGE_MODEL:-gpt-5.6-terra}"
+AUTORLBENCH_ISSUE_VOTES = "${AUTORLBENCH_ISSUE_VOTES:-3}"
+AUTORLBENCH_JUDGE_TIMEOUT_S = "${AUTORLBENCH_JUDGE_TIMEOUT_S:-300}"
+AUTORLBENCH_RUN_ID = "{task_id}"
+
+[verifier.environment]
+build_timeout_sec = 900.0
+cpus = 1
+memory_mb = 2048
+storage_mb = 4096
+
+# No GPU: the task is a diagnosis of a finished run, and training is not allowed.
+[environment]
+network_mode = "public"
+workdir = "/workspace"
+build_timeout_sec = 14400.0
+cpus = 16
+memory_mb = 65536
+storage_mb = 102400
+
+[environment.env]
+{agent_env}
