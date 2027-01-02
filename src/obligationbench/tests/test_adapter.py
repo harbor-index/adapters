@@ -288,11 +288,11 @@ class ParityTest(UpstreamTest):
 
     def test_metrics_are_upstreams(self):
         details = [
-            {"reference_count": 2, "answer_count": 2, "upstream_matched_count": 2, "matched_count": 1},
-            {"reference_count": 3, "answer_count": 4, "upstream_matched_count": 1},
-            {"reference_count": 2, "answer_count": 0, "upstream_matched_count": 0},
-            {"reference_count": 0, "answer_count": 0, "upstream_matched_count": 0},
-            {"reference_count": 0, "answer_count": 1, "upstream_matched_count": 0},
+            {"reference_count": 2, "answer_count": 2, "matched_count": 2, "strict_matched_count": 1},
+            {"reference_count": 3, "answer_count": 4, "matched_count": 1},
+            {"reference_count": 2, "answer_count": 0, "matched_count": 0},
+            {"reference_count": 0, "answer_count": 0, "matched_count": 0},
+            {"reference_count": 0, "answer_count": 1, "matched_count": 0},
         ]
         expected = {"precision": 3 / 6, "recall": 3 / 7, "exact_match": 1 / 3, "ca_positive": 2 / 3}
         result = metrics(details)
@@ -318,9 +318,9 @@ class ParityTest(UpstreamTest):
         return run_command(parity.main, "metrics", self.root / "job", *options)
 
     def test_metrics_of_a_job(self):
-        right = {"reference_count": 2, "answer_count": 2, "upstream_matched_count": 2, "matched_count": 2}
+        right = {"reference_count": 2, "answer_count": 2, "matched_count": 2, "strict_matched_count": 2}
         refused = {"reference_count": 2, "answer_count": 2, "matched_count": None, "note": "no verdict on 'x'"}
-        self.finish_job({**right, "matched_count": 1}, right, refused)
+        self.finish_job({**right, "strict_matched_count": 1}, right, refused)
         cut_off = {"metadata": {"reply_problem": "cut off"}}
         self.write("trial__2/result.json", {"exception_info": None, "agent_result": cut_off})
         self.write("trial__1/agent/response.json", {"model": "m-2027"})
@@ -340,7 +340,7 @@ class ParityTest(UpstreamTest):
             },
         )
         self.assertEqual(result["all_tasks"]["upstream_rules"]["recall"], 4 / 6)
-        self.assertEqual(result["changed_by_own_words_check"], ["obligationbench-00000001"])
+        self.assertEqual(result["refused_by_own_words_check"], ["obligationbench-00000001"])
         without_verdict = [{"task": "obligationbench-00000003", "note": "no verdict on 'x'"}]
         self.assertEqual((result["without_verdict"], result["empty_lists"]), (without_verdict, {"cut off": 1}))
         self.assertEqual(result["served_models"], ["m-2027"])
@@ -348,7 +348,7 @@ class ParityTest(UpstreamTest):
         self.assertEqual(list(json.loads(self.run_metrics()[1])["all_tasks"]), ["upstream_rules"])
 
     def test_metrics_refuse_an_unfinished_job(self):
-        right = {"reference_count": 2, "answer_count": 2, "upstream_matched_count": 2, "matched_count": 2}
+        right = {"reference_count": 2, "answer_count": 2, "matched_count": 2}
         self.finish_job(right, {**right, "judge_all_pairs": False})
         self.assertRegex(self.run_metrics()[1], "without JUDGE_ALL_PAIRS=true")
         self.write("trial__2/result.json", {"exception_info": {"exception_type": "ApiError"}})
@@ -360,7 +360,7 @@ class ParityTest(UpstreamTest):
         self.assertRegex(self.run_metrics()[1], "1 of 2 trials are finished")
 
     def test_replayed_verdicts_are_compared_pair_by_pair(self):
-        counts = {"reference_count": 2, "answer_count": 2, "upstream_matched_count": 1, "matched_count": 1}
+        counts = {"reference_count": 2, "answer_count": 2, "matched_count": 1}
         pairs = [(1, 1, True), (1, 2, False), (2, 2, False)]  # (2, 1) has the same text and is not asked about
         pairs = [{"answer": a, "reference": r, "match": m} for a, r, m in pairs]
         self.finish_job({**counts, "pairs": pairs}, counts)

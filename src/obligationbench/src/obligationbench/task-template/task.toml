@@ -38,7 +38,7 @@ OPENAI_BASE_URL = "${OPENAI_BASE_URL:-https://api.openai.com/v1}"
 JUDGE_MODEL = "${JUDGE_MODEL:-gpt-5.6-sol}"
 # "true" also judges the pairs that can't change the score, for precision and recall
 JUDGE_ALL_PAIRS = "${JUDGE_ALL_PAIRS:-false}"
-# "false" gives upstream's matches, without the second question about accepted obligations
+# "false" leaves out the second question about accepted obligations, which never changes the reward
 OWN_WORDS_CHECK = "${OWN_WORDS_CHECK:-true}"
 
 [environment]

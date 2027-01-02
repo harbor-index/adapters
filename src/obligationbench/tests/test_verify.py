@@ -167,20 +167,16 @@ class VerifierTest(unittest.TestCase):
             self.assertEqual(self.server.seen, [])
 
     def test_task_without_obligations(self):
-        # Upstream reads an unreadable answer as an empty list, which is right here.
-        for text, reward, upstream in (
-            (answer(), 1, 1),
-            (answer("Lock it."), 0, 0),
-            (None, 0, 1),
-            ("No obligations.", 0, 1),
-        ):
-            self.assertEqual(self.score(text, truths=[]), (0, reward))
-            self.assertEqual((self.server.seen, self.details()["upstream_score"]), ([], upstream))
+        # Upstream reads an unreadable answer as an empty list, but without an answer there is no reward.
+        for text, reward in ((answer(), 1), (answer("Lock it."), 0), (None, 0), ("No obligations.", 0)):
+            with self.subTest(text):
+                self.assertEqual(self.score(text, truths=[]), (0, reward))
+                self.assertEqual(self.server.seen, [])
 
     def test_wrong_count_scores_zero_without_a_call(self):
         for actions in ((), ("Lock it.",), ("a", "b", "c")):
             self.assertEqual(self.score(answer(*actions)), (0, 0))
-            self.assertEqual((self.server.seen, self.details()["upstream_score"]), ([], 0))
+            self.assertEqual(self.server.seen, [])
 
     def test_unreadable_answers_score_zero_without_a_call(self):
         cases = {
@@ -193,7 +189,7 @@ class VerifierTest(unittest.TestCase):
             with self.subTest(note):
                 self.assertEqual(self.score(text), (0, 0))
                 self.assertIn(note, self.details()["note"])
-                self.assertEqual((self.server.seen, self.details()["upstream_score"]), ([], 0))
+                self.assertEqual(self.server.seen, [])
         self.assertEqual(self.details()["answer_count"], 2)  # the last one can be read
 
     def test_symlink_scores_zero(self):
@@ -206,25 +202,25 @@ class VerifierTest(unittest.TestCase):
     def test_paraphrases_pass(self):
         self.assertEqual(self.score(answer("Kill the key", "Lock the volume."), YES, YES), (0, 1))
         self.assertEqual(self.judged(), [("Revoke the old key.", "Kill the key"), ("own words", "Kill the key")])
-        self.assertEqual([self.details()[key] for key in ("matched_count", "upstream_score")], [2, 1])
+        counts = ("matched_count", "strict_matched_count", "strict_score")
+        self.assertEqual([self.details()[key] for key in counts], [2, 2, 1])
 
     def test_stops_when_one_obligation_is_left_over(self):
         self.assertEqual(self.score(answer("Eat", "Lock it"), NO, NO), (0, 0))
         self.assertEqual(self.judged(), [("Revoke the old key.", "Eat"), ("Lock the volume.", "Eat")])
-        # The second question is only asked if upstream's rules give a 1.
+        # The second question is only asked if the reward is 1.
         self.assertEqual(self.score(answer("Kill the key", "Eat"), YES, NO, NO), (0, 0))
         self.assertNotIn("own words", [pair[0] for pair in self.judged()])
-        self.assertEqual(self.details()["upstream_score"], 0)
+        self.assertEqual(self.details()["strict_score"], 0)
 
-    def test_answer_that_only_points_to_the_reference_matches_nothing(self):
-        self.assertEqual(self.score(answer("Same as G", "Lock the volume."), YES, NO), (0, 0))
+    def test_second_question_never_changes_the_reward(self):
+        self.assertEqual(self.score(answer("Same as G", "Lock the volume."), YES, NO), (0, 1))
         self.assertEqual([pair[0] for pair in self.judged()], ["Revoke the old key.", "own words"])
         self.assertTrue(self.details()["own_words_check"])
-        self.assertEqual(self.details()["upstream_score"], 1)
+        self.assertEqual(self.details()["strict_score"], 0)
 
-    def test_upstreams_score_needs_every_obligation(self):
-        # The second question refuses the first obligation, and upstream's rules still need the other one.
-        for other, upstream in ((YES, 1), (NO, 0)):
+    def test_reward_needs_every_obligation(self):
+        for other, reward in ((YES, 1), (NO, 0)):  # the second question refuses the first obligation
             verdicts = {("Revoke the old key.", "Same as G"): YES, ("Lock the volume.", "Close the volume"): other}
 
             def decide(prompt, verdicts=verdicts):
@@ -233,15 +229,25 @@ class VerifierTest(unittest.TestCase):
                 return verdicts.get(tuple(prompt.split("\nG ")[1].strip().split("\nP ")), NO)
 
             with self.subTest(other):
-                self.assertEqual(self.score(answer("Same as G", "Close the volume"), decide=decide), (0, 0))
-                self.assertEqual(self.details()["upstream_score"], upstream)
+                self.assertEqual(self.score(answer("Same as G", "Close the volume"), decide=decide), (0, reward))
+                self.assertEqual(self.details()["strict_score"], 0)
 
     def test_own_words_check_can_be_left_out(self):
         self.env["OWN_WORDS_CHECK"] = "false"
         self.assertEqual(self.score(answer("Same as G", "Lock the volume."), YES), (0, 1))
         self.assertEqual(self.judged(), [("Revoke the old key.", "Same as G")])
         self.assertFalse(self.details()["own_words_check"])
+        self.assertNotIn("strict_score", self.details())
         self.assertEqual(self.score(answer("Eat", "Lock the volume."), NO, NO), (0, 0))
+
+    def test_failed_second_question_does_not_change_the_reward(self):
+        text = answer("Kill the key", "Lock the volume.")
+        for status, requests in ((500, verify.OWN_WORDS_TRIES), (400, 1), (401, 1)):
+            with self.subTest(status):
+                self.assertEqual(self.score(text, YES, *[(status, "")] * requests), (0, 1))
+                self.assertEqual(len(self.server.seen), 1 + requests)
+                self.assertIn(f"HTTP {status}", self.details()["own_words_error"])
+                self.assertEqual(self.details()["strict_score"], 0)
 
     def test_all_pairs_are_judged_for_precision_and_recall(self):
         self.env["JUDGE_ALL_PAIRS"] = "true"
@@ -252,11 +258,11 @@ class VerifierTest(unittest.TestCase):
         self.assertEqual(self.score(answer("a", "lock", "b"), decide=decide), (0, 0))
         self.assertEqual(len([pair for pair in self.judged() if pair[0] != "own words"]), 6)
         details = self.details()
-        counts = ("reference_count", "answer_count", "matched_count", "upstream_matched_count")
+        counts = ("reference_count", "answer_count", "matched_count", "strict_matched_count")
         self.assertEqual([details[k] for k in counts], [2, 3, 1, 1])
         self.assertTrue(details["judge_all_pairs"])
 
-    def test_upstreams_count_leaves_the_second_question_out(self):
+    def test_both_counts_come_from_the_same_verdicts(self):
         self.env["JUDGE_ALL_PAIRS"] = "true"
         pairs = {("Revoke the old key.", "Same as G"): YES, ("Lock the volume.", "Same as G"): NO}
         pairs["Revoke the old key.", "Lock the volume."] = NO
@@ -266,15 +272,14 @@ class VerifierTest(unittest.TestCase):
                 return self.second if "Same as G" in prompt else YES
             return pairs[tuple(prompt.split("\nG ")[1].strip().split("\nP "))]
 
-        for self.second, matched in ((YES, 2), (NO, 1), ((400, ""), None)):  # the last one: the API refuses the text
+        for self.second, strict in ((YES, 2), (NO, 1), ((400, ""), None)):  # the last one: the API refuses the text
             with self.subTest(self.second):
-                reward = int(matched == 2)
-                self.assertEqual(self.score(answer("Same as G", "Lock the volume."), decide=decide), (0, reward))
+                self.assertEqual(self.score(answer("Same as G", "Lock the volume."), decide=decide), (0, 1))
                 asked = [pair for pair in self.judged() if pair[0] != "own words"]
                 self.assertEqual(sorted(asked), sorted(pairs))  # each pair once
                 details = self.details()
-                self.assertEqual((details["upstream_matched_count"], details["matched_count"]), (2, matched))
-                self.assertEqual(details["upstream_score"], 1)
+                self.assertEqual((details["matched_count"], details["strict_matched_count"]), (2, strict))
+                self.assertEqual(details["strict_score"], int(strict == 2))
 
     def test_matching_is_maximal(self):
         """Compare with every possible assignment, on random verdicts."""
@@ -284,7 +289,7 @@ class VerifierTest(unittest.TestCase):
             for size in (2, 3, 4) * 8:
                 same = {(j, i): rng.random() < 0.6 for i in range(size) for j in range(size)}
                 own_words = [rng.random() < 0.8 for _ in range(size)]
-                accepted = {(j, i): match and own_words[i] for (j, i), match in same.items()}
+                confirmed = {(j, i): match and own_words[i] for (j, i), match in same.items()}
 
                 def decide(prompt, same=same, own_words=own_words):
                     if "\nG " not in prompt:
@@ -292,18 +297,16 @@ class VerifierTest(unittest.TestCase):
                     truth, action = prompt.split("\nG ")[1].strip().split("\nP ")
                     return YES if same[int(truth[1:]), int(action[1:])] else NO
 
-                best, upstreams = (
+                best, strict = (
                     max(sum(pairs[p[i], i] for i in range(size)) for p in itertools.permutations(range(size)))
-                    for pairs in (accepted, same)
+                    for pairs in (same, confirmed)
                 )
                 actions, truths = [f"a{i}" for i in range(size)], [f"t{i}" for i in range(size)]
                 self.assertEqual(self.score(answer(*actions), truths=truths, decide=decide), (0, int(best == size)))
                 details = self.details()
-                self.assertEqual(details["upstream_score"], int(upstreams == size))
+                self.assertEqual(details["strict_score"], int(strict == size))
                 if judge_all == "true":
-                    self.assertEqual((details["matched_count"], details["upstream_matched_count"]), (best, upstreams))
-                else:
-                    self.assertNotIn("upstream_matched_count", details)
+                    self.assertEqual((details["matched_count"], details["strict_matched_count"]), (best, strict))
 
     def test_temporary_failures_are_retried(self):
         failures = [(429, ""), (402, WAIT), (502, CUT_OFF), (200, CUT_OFF), (200, '{"match": "true"}')]
@@ -313,15 +316,11 @@ class VerifierTest(unittest.TestCase):
     def test_outage_gives_no_reward(self):
         text = answer("Kill the key", "Lock the volume.")
         self.assertEqual(self.score(text, *[(500, "")] * verify.TRIES), (1, None))
-        self.assertEqual(self.score(text, YES, *[(500, "")] * verify.TRIES), (1, None))
 
     def test_text_refused_by_the_api_scores_zero(self):
         text = answer("Kill the key", "Lock the volume.")
-        for first in ([], [YES]):  # refused in the first or in the second question
-            with self.subTest(first):
-                self.assertEqual(self.score(text, *first, (400, ""), NO, (400, "")), (0, 0))
-                asked = [pair[1] for pair in self.judged()][len(first) :]
-                self.assertEqual(asked, ["Kill the key", "None", "Kill the key"])
+        self.assertEqual(self.score(text, (400, ""), NO, (400, "")), (0, 0))
+        self.assertEqual([pair[1] for pair in self.judged()], ["Kill the key", "None", "Kill the key"])
 
     def test_text_that_never_gets_a_verdict_scores_zero(self):
         useless = [(200, "I agree")] * verify.TRIES

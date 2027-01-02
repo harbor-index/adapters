@@ -6,12 +6,12 @@ files. Precision and recall need a verdict on every pair, so the job sets JUDGE_
 
     uv run obligationbench-parity metrics jobs/<job>
 
-This prints the metrics by upstream's rules, for the comparison with the original side, and
-with the verifier's second question, as the published tasks are scored. Both come from the
-same verdicts. It also counts the replies that became an empty list because they were cut off
-or can't be read (upstream's parse_failures): if there are many, both sides agree only
-because both score 0. And it prints the model IDs that the endpoint reported, which on the
-original side are in the raw_response of each prediction.
+This prints the metrics by upstream's rules, as the reward has them, and the ones that count
+the verifier's second question. Both come from the same verdicts. It also counts the replies
+that became an empty list because they were cut off or can't be read (upstream's
+parse_failures): if there are many, both sides agree only because both score 0. And it prints
+the model IDs that the endpoint reported, which on the original side are in the raw_response
+of each prediction.
 
 Original side: upstream's command line runs unchanged on the same instances, with the model
 settings in its configs/models.json:
@@ -132,7 +132,7 @@ def read_details(job: Path) -> list[dict]:
     return details
 
 
-def metrics(details: list[dict], matches: str = "upstream_matched_count") -> dict:
+def metrics(details: list[dict], matches: str = "matched_count") -> dict:
     """Compute what upstream's metrics.py reports from the verifier's details.
 
     An answer that could not be read counts as an empty list, as upstream does.
@@ -153,20 +153,20 @@ def metrics(details: list[dict], matches: str = "upstream_matched_count") -> dic
 
 
 def report(details: list[dict]) -> dict:
-    """Return the metrics by both rules, for all tasks and without the ones that share their references."""
-    rules = {"upstream_rules": "upstream_matched_count"}
+    """Return the metrics without and with the second question, also without the tasks that share their references."""
+    rules = {"upstream_rules": "matched_count"}
     if all(d["own_words_check"] for d in details):
-        rules["with_own_words_check"] = "matched_count"
+        rules["with_own_words_check"] = "strict_matched_count"
     names = {d["instance_id"]: task_name(d["instance_id"]) for d in details}
     others = [d for d in details if names[d["instance_id"]].rpartition("-")[2] not in SAME_REFERENCES]
     return {
         "all_tasks": {rule: metrics(details, matches) for rule, matches in rules.items()},
         "without_same_references": {rule: metrics(others, matches) for rule, matches in rules.items()},
         # To read by hand: the second question should only refuse what names no action itself
-        "changed_by_own_words_check": [
+        "refused_by_own_words_check": [
             names[d["instance_id"]]
             for d in details
-            if (d.get("matched_count") or 0) != (d.get("upstream_matched_count") or 0)
+            if d.get("strict_matched_count", d.get("matched_count")) != d.get("matched_count")
         ],
         # Scored 0 without all verdicts, for example because the judge's API refuses a text
         "without_verdict": [{"task": names[d["instance_id"]], "note": d["note"]} for d in details if "note" in d],

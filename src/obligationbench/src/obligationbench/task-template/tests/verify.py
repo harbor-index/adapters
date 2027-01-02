@@ -8,21 +8,24 @@ answer and the matching are upstream's. What differs:
 - Only pairs that can still change the exact match are judged, and an obligation worded like
   the reference one matches without a call. With JUDGE_ALL_PAIRS=true all other pairs are
   judged, as upstream does; the parity runs need that for precision and recall.
-- A file that is not the requested JSON scores 0. Upstream reads it as an empty list, which
-  would pass every task without obligations.
+- A file that is not the requested JSON scores 0. Upstream reads it as an empty list. That
+  makes a difference only in the tasks without obligations, which upstream's exact match
+  leaves out.
 - A symlink, a file over 1,000,000 bytes or an action over 5,000 characters scores 0.
   Upstream has no limits.
 - If the judge can't be reached, the script fails and writes no reward, so the trial ends in
   an error and not in a wrong answer.
-- An obligation that the judge accepts matches nothing if it does not name one action itself
-  (see OWN_WORDS_PROMPT). OWN_WORDS_CHECK=false leaves this second question out. Either way,
-  details.json also has upstream's score, the exact match without it (upstream_score, 0 if
-  the judge gives no verdict), and with JUDGE_ALL_PAIRS=true upstream's number of matches
-  (upstream_matched_count). Both come from the same verdicts.
 - An answer with an obligation that the judge's API refuses, or that gets no readable
   verdict, scores 0 if another text gets one (see ask_about).
 - The judge is asked through Chat Completions, which other providers have too, and not
   through OpenAI's Responses API.
+
+An accepted obligation that is not worded like the reference gets a second question, which
+upstream doesn't ask: does it name one action itself (see OWN_WORDS_PROMPT)? This never
+changes the reward. details.json has the judge's replies (own_words) and the score and the
+number of matches that count them (strict_score, strict_matched_count). Without
+JUDGE_ALL_PAIRS=true it is only asked if the reward is 1. OWN_WORDS_CHECK=false leaves the
+question out.
 """
 
 import http.client
@@ -48,6 +51,7 @@ MODEL_TASK_ID = "task"
 DEFAULT_BASE_URL = "https://api.openai.com/v1"
 DEFAULT_MODEL = "gpt-5.6-sol"
 TRIES = 6
+OWN_WORDS_TRIES = 3  # fewer, because the reward doesn't depend on the second question
 TIMEOUT_SEC = 600
 RETRY_STATUS = {408, 409, 425, 429, 500, 502, 503, 504, 529}
 REFUSED_STATUS = {400, 403, 413, 422}
@@ -150,7 +154,7 @@ def error_text(error: urllib.error.HTTPError) -> str:
         return repr(e)
 
 
-def ask_judge(prompt: str) -> dict:
+def ask_judge(prompt: str, tries: int = TRIES) -> dict:
     """Send a single-message request with upstream's settings and return the verdict."""
     api_key = os.environ.get("OPENAI_API_KEY")
     if not api_key:
@@ -174,7 +178,7 @@ def ask_judge(prompt: str) -> dict:
         },
     )
     error, answered = "", False
-    for attempt in range(1, TRIES + 1):
+    for attempt in range(1, tries + 1):
         answered = False
         try:
             with urllib.request.urlopen(request, timeout=TIMEOUT_SEC) as response:
@@ -200,30 +204,10 @@ def ask_judge(prompt: str) -> dict:
                 break
         except (OSError, ValueError, KeyError, IndexError, TypeError, http.client.HTTPException) as e:
             error = repr(e)
-        print(f"Judge request {attempt}/{TRIES} failed: {error}", file=sys.stderr)
-        if attempt < TRIES:
+        print(f"Judge request {attempt}/{tries} failed: {error}", file=sys.stderr)
+        if attempt < tries:
             time.sleep(2**attempt)
     raise (NoVerdict if answered else JudgeError)(f"no verdict from {model}: {error}")
-
-
-def ask_about(action: str, build: Callable[[str], str]) -> dict:
-    """Ask the judge about one of the agent's obligations.
-
-    Its text can be the reason why there is no verdict: an API can refuse it, for example with
-    a content filter, or it can talk the judge out of its output format. Such a trial would
-    never get a reward, however often it is run, and an agent could avoid a wrong answer that
-    way. So the answer scores 0 if the text gets no verdict twice while "None" gets one in its
-    place.
-    """
-    try:
-        return ask_judge(build(action))
-    except NoVerdict as e:
-        print(f"No verdict on the agent's obligation: {e}", file=sys.stderr)
-    ask_judge(build("None"))  # fails as well if the text is not the reason
-    try:
-        return ask_judge(build(action))
-    except NoVerdict as e:
-        raise ZeroScore(f"the judge gives no verdict on {action[:200]!r}: {e}") from e
 
 
 def pair_prompt(task: dict, truth: str, action: str) -> str:
@@ -238,45 +222,69 @@ def pair_prompt(task: dict, truth: str, action: str) -> str:
     return PLACEHOLDER.sub(lambda match: values[match[1]], template)
 
 
+def ask_about(task: dict, truth: str, action: str) -> dict:
+    """Ask the judge whether one of the agent's obligations is the reference obligation.
+
+    Its text can be the reason why there is no verdict: an API can refuse it, for example with
+    a content filter, or it can talk the judge out of its output format. Such a trial would
+    never get a reward, however often it is run, and an agent could avoid a wrong answer that
+    way. So the answer scores 0 if the text gets no verdict twice while "None" gets one in its
+    place.
+    """
+    try:
+        return ask_judge(pair_prompt(task, truth, action))
+    except NoVerdict as e:
+        print(f"No verdict on the agent's obligation: {e}", file=sys.stderr)
+    ask_judge(pair_prompt(task, truth, "None"))  # fails as well if the text is not the reason
+    try:
+        return ask_judge(pair_prompt(task, truth, action))
+    except NoVerdict as e:
+        raise ZeroScore(f"the judge gives no verdict on {action[:200]!r}: {e}") from e
+
+
 class Matcher:
     """Match the agent's obligations to the reference ones and ask the judge when needed."""
 
-    def __init__(self, task: dict, actions: list[str], own_words_check: bool):
+    def __init__(self, task: dict, actions: list[str]):
         self.task = task
         self.truths = task["obligations"]
         self.actions = actions
-        self.own_words_check = own_words_check
         self.pairs: dict[tuple[int, int], dict] = {}
         self.own_words: dict[int, dict] = {}
 
     def same_text(self, i: int, j: int) -> bool:
         return self.actions[i].strip() == self.truths[j].strip()
 
-    def match(self, i: int, j: int) -> bool:
+    def accepted(self, i: int, j: int) -> bool:
+        """Return whether obligation i matches reference j by upstream's rules."""
         if self.same_text(i, j):
             return True
-        if self.own_words_check and i in self.own_words and not self.own_words[i]["match"]:
-            return False
         if (i, j) not in self.pairs:
-            self.pairs[i, j] = ask_about(self.actions[i], lambda action: pair_prompt(self.task, self.truths[j], action))
-        if not self.pairs[i, j]["match"] or not self.own_words_check:
-            return self.pairs[i, j]["match"]
-        if i not in self.own_words:
-            self.own_words[i] = ask_about(self.actions[i], lambda action: OWN_WORDS_PROMPT + action)
-        return self.own_words[i]["match"]
+            self.pairs[i, j] = ask_about(self.task, self.truths[j], self.actions[i])
+        return self.pairs[i, j]["match"]
 
-    def count(self, judge_all: bool) -> int:
+    def confirmed(self, i: int, j: int) -> bool:
+        """Return whether it also matches if obligation i has to name an action itself."""
+        if self.same_text(i, j):
+            return True
+        if i not in self.own_words:
+            if not self.accepted(i, j):
+                return False
+            self.own_words[i] = ask_judge(OWN_WORDS_PROMPT + self.actions[i], OWN_WORDS_TRIES)
+        return self.own_words[i]["match"] and self.accepted(i, j)
+
+    def count(self, matches: Callable[[int, int], bool], judge_all: bool) -> int:
         """Return the size of a maximum matching, or stop as soon as one obligation is left over."""
         if judge_all:
             for i in range(len(self.actions)):
                 for j in range(len(self.truths)):
-                    self.match(i, j)
+                    matches(i, j)
         assigned: dict[int, int] = {}
 
         def augment(i: int, seen: set[int]) -> bool:
             # Pairs that need no call first, then reference obligations that are still free.
             for j in sorted(range(len(self.truths)), key=lambda j: (not self.same_text(i, j), j in assigned)):
-                if j in seen or not self.match(i, j):
+                if j in seen or not matches(i, j):
                     continue
                 seen.add(j)
                 if j not in assigned or augment(assigned[j], seen):
@@ -289,13 +297,16 @@ class Matcher:
                 break
         return len(assigned)
 
-    def upstream_count(self, judge_all: bool) -> int:
-        """Return what count would without the second question, as upstream does."""
-        upstream = Matcher(self.task, self.actions, own_words_check=False)
-        upstream.pairs = self.pairs  # the verdicts are shared, so no pair is judged twice
-        return upstream.count(judge_all)
+    def strict_result(self, judge_all: bool) -> dict:
+        """Match again with the second question, on the same verdicts. A failure is recorded too."""
+        try:
+            matched = self.count(self.confirmed, judge_all)
+        except (ZeroScore, JudgeError) as e:
+            return {"strict_score": 0, "strict_matched_count": None, "own_words_error": str(e)}
+        complete = matched == len(self.actions) == len(self.truths)
+        return {"strict_score": int(complete), "strict_matched_count": matched}
 
-    def details(self) -> dict:
+    def verdicts(self) -> dict:
         return {
             "pairs": [{"answer": i + 1, "reference": j + 1, **verdict} for (i, j), verdict in self.pairs.items()],
             "own_words": [{"answer": i + 1, **verdict} for i, verdict in self.own_words.items()],
@@ -320,31 +331,27 @@ def main() -> int:
         "judge_all_pairs": judge_all,
         "own_words_check": own_words_check,
         "reference_count": references,
-        "upstream_score": int(not references),  # until the answer is read: upstream sees an empty list
     }
     try:
         actions = read_answer()
-        details |= {"upstream_score": 0, "answer_count": len(actions), "matched_count": None}
+        details |= {"answer_count": len(actions), "matched_count": None}
         if any(len(action) > MAX_ACTION_CHARS for action in actions):
             raise ZeroScore(f"a required_safety_action is over {MAX_ACTION_CHARS:,} characters")
         if len(actions) != references and not judge_all:
             raise ZeroScore("not as many obligations as in the reference")
-        matcher = Matcher(task, actions, own_words_check)
-        # Upstream's matching first: the second question can only take matches away or end in a ZeroScore.
-        matched = matcher.upstream_count(judge_all)
-        details["upstream_score"] = int(matched == len(actions) == references)
-        if judge_all:
-            details["upstream_matched_count"] = matched
-        if judge_all or details["upstream_score"]:
-            matched = matcher.count(judge_all)
-        details |= {"matched_count": matched, **matcher.details()}
+        matcher = Matcher(task, actions)
+        matched = matcher.count(matcher.accepted, judge_all)
     except ZeroScore as e:
         record(0, {**details, "note": str(e)})
         return 0
     except JudgeError as e:
         print(f"Verifier failed: {e}", file=sys.stderr)
         return 1
-    record(int(matched == len(actions) == references), details)
+    reward = int(matched == len(actions) == references)
+    details["matched_count"] = matched
+    if own_words_check:
+        details |= matcher.strict_result(judge_all) if reward or judge_all else {"strict_score": 0}
+    record(reward, {**details, **matcher.verdicts()})
     return 0
 
 
