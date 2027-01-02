@@ -1,0 +1,30 @@
+[
+  {
+    "adapter_name": "ssi-bench",
+    "adapter_builders": ["Keyu Zhu (157494783+KeyuZHU19@users.noreply.github.com)"],
+    "original_benchmark": [
+      {
+        "split": "test",
+        "size": 1000,
+        "harness": "llm",
+        "supported_agents": ["None"],
+        "adaptable": true,
+        "notes": "The authors' VLMEvalKit fork at PIER-Lab/SSI-Bench@c996dccb94ad422c1994d9fb90e3eb67e251e463 evaluates SSI_Bench.tsv with a single multimodal request. It reports exact order accuracy and pairwise accuracy."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "test",
+        "adapted_benchmark_size": 1000,
+        "parity_benchmark_size": 0,
+        "parity_sampling_rate": 0,
+        "registry_benchmark_size": 0,
+        "added_agents": ["ssi-ranking@1.0.0"],
+        "parity_matching_agents": ["None"],
+        "parity_unmatching_agents": ["None"],
+        "parity_costs": "$2.57",
+        "notes": "WIP. No paid experiment or registration yet. The estimate covers 620 calls at public peak rates excluding retries. The proposed parity split uses the largest remainder method to allocate 100 questions across ten task types, then samples by SHA-256 rank. Binary reward is exact order accuracy. Pairwise accuracy is logged separately for each trial."
+      }
+    ]
+  }
+]
