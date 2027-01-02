@@ -53,6 +53,7 @@ class AgentOrchAdapter:
         limit: int | None = None,
         overwrite: bool = False,
         task_ids: list[str] | None = None,
+        split: str = "full",
     ) -> None:
         self.checkout = benchmark_dir.resolve()
         self.benchmark = self.checkout / "benchmark"
@@ -60,6 +61,7 @@ class AgentOrchAdapter:
         self.limit = limit
         self.overwrite = overwrite
         self.task_ids = task_ids
+        self.split = split
 
     def run(self) -> int:
         revision = subprocess.check_output(
@@ -84,8 +86,13 @@ class AgentOrchAdapter:
                     f"Invalid recipe or variant ID in AgentOrch manifest: {recipe}"
                 )
             recipes[f"agentorch-{recipe}"] = (recipe, variants)
+        if self.split == "full":
+            cohort = list(recipes)
+        else:
+            cohorts = json.loads(Path(__file__).with_name("cohorts.json").read_text())
+            cohort = [f"agentorch-{recipe}" for recipe in cohorts[self.split]]
         if self.task_ids is None:
-            selected = list(recipes)
+            selected = cohort
         else:
             selected = list(
                 dict.fromkeys(
@@ -95,7 +102,7 @@ class AgentOrchAdapter:
                     for identifier in self.task_ids
                 )
             )
-        unknown = set(selected) - recipes.keys()
+        unknown = set(selected) - (recipes.keys() & set(cohort))
         if unknown:
             raise ValueError(f"Unknown AgentOrch tasks: {', '.join(sorted(unknown))}")
         selected = selected[: self.limit]

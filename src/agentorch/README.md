@@ -63,7 +63,8 @@ Harbor job to reproduce the paper's aggregation.
 
 ```bash
 cd src/agentorch
-uv run python -m agentorch.summarize /absolute/path/to/harbor/job
+uv run python -m agentorch.summarize /absolute/path/to/harbor/job \
+  --dataset-dir /absolute/path/to/generated/dataset
 ```
 
 ## Usage: Create Task Directories
@@ -88,6 +89,12 @@ uv run agentorch --benchmark-dir /tmp/AgentOrch --output-dir ../../datasets/agen
 Use `--limit N` for a smoke set, `--task-ids` followed by space-separated
 recipe IDs for a fixed selection, and `--overwrite` to regenerate existing
 tasks. The generator accepts only the pinned upstream Git revision.
+`--split parity` selects 40 SOPs and their 194 variants. Selection is
+proportional across the five upstream workflow structure categories, using
+largest-remainder allocation and SHA-256 ordering with the
+`agentorch-global-parity-v1` prefix. `--split sanity` takes eight of those
+SOPs, with at least one from each category. The selected IDs are committed in
+`cohorts.json`.
 
 ## Comparison with Original Benchmark (Parity)
 
@@ -95,21 +102,37 @@ tasks. The generator accepts only the pinned upstream Git revision.
 | --- | --- | --- | --- | --- | --- | --- |
 | Pending | Pending | Orchestration accuracy | Pending | Pending | Pending | Pending |
 
-Parity is pending maintainers' confirmation of model access and run settings.
-Use the same SOP IDs, model, and decoding settings on both sides. The Harbor
-parity agent should send the generated `system.txt` and `user.txt` as one
-model request and save the response as `plan.json`. Run the canonical Global
-harness from the pinned upstream checkout.
+Parity is pending the approved model and provider settings. The native runner
+calls the pinned AgentOrch Global planner and evaluator directly. The Harbor
+agent sends the generated system and user prompts from the host and saves a
+single returned workflow in `/workspace/plan.json`. Each side makes its own
+request for every SOP and grades one workflow across all its variants.
+Both runners use the same Chat Completions request schema, temperature of
+zero and 4,096 output tokens. Set `AGENTORCH_API_BASE` to the approved API
+root and provide `AGENTORCH_API_KEY` in the host environment. When the provider
+uses a distinct response ID, set `AGENTORCH_SERVED_MODEL` to that approved ID.
+
+Run both sides from `src/agentorch` with a fresh run name for each repetition.
+Start with the sanity split, complete one paired parity round and inspect both
+results before starting the other two rounds.
 
 ```bash
-export PYTHONPATH=benchmark
-uv run --python 3.12 --with jsonschema==4.26.0 python -m evaluation.full_eval \
-  --run-name harbor-parity --backend simulated --model "compat:$MODEL_ID" \
-  --modes plan_execute --variants all --ids $PARITY_RECIPE_IDS
+uv run agentorch --benchmark-dir /tmp/AgentOrch --split sanity
+uv run python -m agentorch.original --benchmark-dir /tmp/AgentOrch \
+  --split sanity --model "$MODEL_ID" --run-name agentorch-sanity-native \
+  --output ../../jobs/agentorch-sanity-native
+uv run --with harbor==0.29.0 harbor run -p ../../datasets/agentorch-sanity \
+  -a agentorch.parity_agent:AgentOrchGlobalAgent -m "$MODEL_ID" \
+  --jobs-dir ../../jobs --job-name agentorch-sanity-harbor -n 2
+uv run python -m agentorch.summarize ../../jobs/agentorch-sanity-harbor \
+  --dataset-dir ../../datasets/agentorch-sanity
 ```
 
-The endpoint and credential come from upstream's `LOCAL_LLM_BASE_URL` and
-`LOCAL_LLM_API_KEY` settings. Keep each repetition in a fresh run directory.
+An invalid workflow contributes a zero on both sides. Preserve provider or
+grader infrastructure failures in the attempt ledger and recover missing
+slots before comparing complete run means. Report the raw run arrays and
+sample standard error of the variant-weighted scores. The native runner
+records request hashes, served model IDs and token counts per SOP.
 
 ## Notes & Caveats
 
@@ -126,12 +149,20 @@ The endpoint and credential come from upstream's `LOCAL_LLM_BASE_URL` and
   All variants scored 1.000 in 265 SOPs. The public parser rejected reference
   plans covering 22 variants. The results matched standard Harbor Docker
   trials on all five accuracy metrics for all 133 overlapping variants.
+- The [per-SOP oracle comparison](validation/oracle-comparison.csv) covers the
+  same inventory. The mean differed in 95 SOPs. Of those, 94 changed when
+  optional nulls were omitted from the reference plan, and one reference plan
+  was rejected by the model-side parser. The upstream Global scripted control
+  fell below 1.0 on 316 SOPs. It is one reference baseline, and does not
+  establish the highest achievable reward.
 - The Hugging Face data card lists Apache-2.0. The pinned Workato source
   checkout has no repository-wide license file. This contribution contains
   adapter code only. It leaves dataset publication pending confirmation of
   redistribution terms.
 - The verifier allows up to ten minutes per SOP. AgentOrch's runtime order
   diagnostics can take several minutes to evaluate a long reference trace.
+- Harbor runs the verifier in a separate, offline container. Only
+  `/workspace/plan.json` is transferred from the agent workspace.
 
 ## Installation / Prerequisites
 

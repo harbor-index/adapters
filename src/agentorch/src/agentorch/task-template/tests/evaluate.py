@@ -46,6 +46,10 @@ def configure(upstream: Path):
 
 
 def generate(upstream: Path, output: Path, recipes: list[str]) -> None:
+    sys.path.insert(0, str(upstream))
+    from evaluation.full_eval import _validate_data
+
+    _validate_data(["--ids", *recipes, "--variants", "all"])
     # Give the upstream helper an independent state root without loading any
     # provider settings. Only its public prompt files go into the environment.
     root, scorer = configure(upstream)
@@ -66,6 +70,32 @@ def generate(upstream: Path, output: Path, recipes: list[str]) -> None:
         )
 
 
+def prepare_submission(scorer, recipe: str, llm, root: Path, raw: str) -> dict:
+    try:
+        return scorer.prepare_initial_plan(
+            recipe,
+            llm,
+            root,
+            model_id=llm.model,
+            enriched_tool_docs=True,
+            raw_override=raw,
+        )
+    except (
+        TypeError,
+        ValueError,
+        KeyError,
+        IndexError,
+        AttributeError,
+        RecursionError,
+    ) as exc:
+        # The native Global entry point converts parser failures to invalid plans.
+        # Let fixture I/O and missing dependencies surface as infrastructure errors.
+        return {
+            "status": "invalid_plan",
+            "error": f"Malformed plan: {type(exc).__name__}",
+        }
+
+
 def evaluate(upstream: Path, submission: Path, task_file: Path, logs: Path) -> None:
     task = json.loads(task_file.read_text())
     llm = SimpleNamespace(model="harbor")
@@ -76,14 +106,7 @@ def evaluate(upstream: Path, submission: Path, task_file: Path, logs: Path) -> N
             content = file.read(2_000_001)
         if len(content) <= 2_000_000:
             raw = content.decode("utf-8", errors="replace")
-    artifact = scorer.prepare_initial_plan(
-        task["recipe"],
-        llm,
-        root,
-        model_id=llm.model,
-        enriched_tool_docs=True,
-        raw_override=raw,
-    )
+    artifact = prepare_submission(scorer, task["recipe"], llm, root, raw)
     rows = []
     for variant in task["variants"]:
         result = scorer.run_one(
@@ -96,16 +119,18 @@ def evaluate(upstream: Path, submission: Path, task_file: Path, logs: Path) -> N
             tool_surface="broad",
             initial_plan_artifact=artifact,
         )
+        row = {"task_id": result["task_id"], "status": result["status"]}
         if result["status"] == "infra_error":
-            raise RuntimeError(f"{result['task_id']}: {result.get('error')}")
-        rows.append(
-            {
-                "task_id": result["task_id"],
-                "status": result["status"],
-                **{metric: result.get(metric, 0.0) for metric in METRICS},
-            }
-        )
+            row["error"] = result.get("error")
+        else:
+            row.update({metric: result.get(metric, 0.0) for metric in METRICS})
+        rows.append(row)
     (logs / "variants.json").write_text(json.dumps(rows, indent=2) + "\n")
+    # These rows are available for recovery/diagnostics but do not constitute a
+    # complete scored trial.
+    failed = [row["task_id"] for row in rows if row["status"] == "infra_error"]
+    if failed:
+        raise RuntimeError(f"Infrastructure errors for variants: {', '.join(failed)}")
     reward = {metric: mean(row[metric] for row in rows) for metric in METRICS}
     reward["reward"] = reward["orchestration_accuracy"]
     (logs / "reward.json").write_text(json.dumps(reward) + "\n")

@@ -14,15 +14,17 @@ def main() -> None:
         required=True,
         help="Pinned AgentOrch checkout with benchmark fixtures downloaded",
     )
-    parser.add_argument(
-        "--output-dir", type=Path, default=Path("../../datasets/agentorch")
-    )
+    parser.add_argument("--output-dir", type=Path)
+    parser.add_argument("--split", choices=("full", "parity", "sanity"), default="full")
     parser.add_argument("--limit", type=int)
     parser.add_argument("--overwrite", action="store_true")
     parser.add_argument(
         "--task-ids", nargs="+", metavar="ID", help="Recipe IDs or generated task names"
     )
     args = parser.parse_args()
+    if args.output_dir is None:
+        suffix = "" if args.split == "full" else f"-{args.split}"
+        args.output_dir = Path(f"../../datasets/agentorch{suffix}")
     if args.limit is not None and args.limit < 1:
         parser.error("--limit must be positive")
     try:
