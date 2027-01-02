@@ -230,11 +230,7 @@ same side again.
 
 With results this variable, three runs of 30 tasks leave room for a gap of this size. If each task's six
 results are shuffled between the two sides at random, the accuracy gap comes out at least as large in
-about 6% of the shuffles, and the `tiered_score` gap in about 23%. The split between tasks is uneven,
-with seven tasks that pass only on the original side and one that passes only on Harbor. None of the
-seven passes in all three original runs, though, and Harbor's answers earn partial credit on six of them.
-Three runs per side cannot exclude a small real difference, but nothing we found points to one in the
-adapter.
+about 6% of the shuffles, and the `tiered_score` gap in about 23%.
 
 ## Notes & Caveats
 
