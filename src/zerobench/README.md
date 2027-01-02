@@ -135,7 +135,7 @@ uv run zerobench --split zerobench_subquestions    # 334 tasks in datasets/zerob
 
 ## Comparison with Original Benchmark (Parity)
 
-**Parity has not been run yet.** The agent, the model and the number of runs are agreed with the Harbor team first.
+**Parity has not been run yet.** The agent, the model and the number of runs will be agreed with the Harbor team first.
 
 | Agent | Model | Metric | Number of Runs | Dataset Size | Original Performance | Harbor Performance |
 |-------|-------|--------|----------------|--------------|----------------------|--------------------|
@@ -149,10 +149,10 @@ harbor run -p datasets/zerobench -a <agent> -m <model> -k 5
 
 Checked so far:
 
+- **Oracle:** all 100 main questions and all 334 subquestions have reward 1.0, without exceptions (Harbor 0.32.0, Docker).
+- **Same data:** the question, prompt, images and answer of every generated task match the dataset.
 - **Same scores as upstream:** `verify.py` and the code in upstream's README agree on 400,000 random replies.
-- **Made-up questions:** 12 main questions and 3 subquestions in the dataset's format were generated and run with the oracle. All 15 have reward 1.0, without exceptions (Harbor 0.32.0, Docker).
 - **Wrong answers:** a wrong answer, a missing file and an agent that writes its own reward file all score 0.
-- **Not done yet:** generating the real tasks and running the oracle on them. That needs access to the gated dataset.
 
 ## Notes & Caveats
 
@@ -171,7 +171,7 @@ ZeroBench marks its data with a canary string so that it can be filtered out of 
 ### Differences from upstream
 
 - Upstream sets a temperature and other sampling options per model. An agent uses its own settings.
-- Upstream's results use the images at full resolution. Some agents shrink large images when they open them.
+- Upstream's results use the images at full resolution. Some agents shrink large images when they open them. Of the 108 images in the main questions, 73 are more than 1,568 pixels wide or high, and the largest has 5,559 × 4,070 pixels.
 
 ### Limits
 

@@ -207,6 +207,8 @@ class ZeroBenchAdapter:
                 "prompt": record["question_text"] + INSTRUCTION,
             },
         )
+        # Three subquestion answers end in a space or a line break. Upstream compares a
+        # reply with the stripped answer, so that is what the oracle writes.
         fill(task_dir / "solution" / "solve.sh", {"answer": answer.strip()})
 
         # Files that differ between tasks go in a directory named after the task.
