@@ -1,0 +1,26 @@
+[
+  {
+    "adapter_name": "visulogic",
+    "agent": "pending",
+    "model": "pending",
+    "date": "pending",
+    "adapted_benchmark_size": 1000,
+    "parity_benchmark_size": 1000,
+    "number_of_runs": null,
+    "notes": "Parity has not been run. Its agent, model and number of runs are to be agreed with the Harbor team; parity_benchmark_size is the proposed size.",
+    "original_parity_repo": "https://github.com/VisuLogic-Benchmark/VisuLogic-Eval/tree/00fba6ddafdc0d6805a4b9455c8df36502aeda2a",
+    "adapter_pr": ["https://github.com/harbor-index/adapters/pull/179"],
+    "dataset_pr": null,
+    "parity_pr": null,
+    "metrics": [
+      {
+        "benchmark_name": "VisuLogic",
+        "metric": "Accuracy (%)",
+        "original": "pending",
+        "harbor": "pending",
+        "original_runs": null,
+        "harbor_runs": null
+      }
+    ]
+  }
+]

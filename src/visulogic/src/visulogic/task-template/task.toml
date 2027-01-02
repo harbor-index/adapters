@@ -1,0 +1,54 @@
+version = "1.0"
+
+# The only file that is copied from the agent's container to the verifier's.
+artifacts = ["/app/answer.txt"]
+
+[task]
+name = "visulogic/{task_name}"
+description = "Answer a four-option visual logic question about an image."
+authors = [
+    { name = "Weiye Xu", email = "ustcxwy0271@mail.ustc.edu.cn" },
+    { name = "Jiahao Wang", email = "wjhwdscience@stu.xjtu.edu.cn" },
+    { name = "Weiyun Wang" },
+    { name = "Zhe Chen" },
+    { name = "Wengang Zhou" },
+    { name = "Aijun Yang" },
+    { name = "Lewei Lu" },
+    { name = "Houqiang Li" },
+    { name = "Xiaohua Wang" },
+    { name = "Xizhou Zhu" },
+    { name = "Wenhai Wang" },
+    { name = "Jifeng Dai" },
+    { name = "Jinguo Zhu" },
+]
+keywords = ["visulogic", "multimodal", "visual-reasoning", "{category_slug}"]
+
+[metadata]
+difficulty = "hard"
+category = "visual-reasoning"
+visulogic_id = "{question_id}"
+visulogic_category = "{category}"
+
+[agent]
+timeout_sec = 1800.0
+# The reference answers are public, so the agent works without internet access, except to its
+# model's API.
+network_mode = "no-network"
+
+[verifier]
+# Grading runs in its own container, built from tests/Dockerfile.
+environment_mode = "separate"
+timeout_sec = 300.0
+
+[verifier.env]
+# The judge is asked only when the extraction rules find no option in an answer, so a key
+# is needed only then. Upstream uses gpt-4o-mini, which OpenAI shuts down on 2027-01-14.
+JUDGE_MODEL = "gpt-6-luna"
+OPENAI_API_KEY = "${OPENAI_API_KEY:-}"
+OPENAI_BASE_URL = "${OPENAI_BASE_URL:-}"
+
+[environment]
+build_timeout_sec = 600.0
+cpus = 1
+memory_mb = 2048
+storage_mb = 10240
