@@ -1,0 +1,48 @@
+[
+  {
+    "adapter_name": "pyrite",
+    "adapter_builders": [
+      "Debanshu Das"
+    ],
+    "original_benchmark": [
+      {
+        "split": "curated",
+        "size": 750,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "Hand-selected harder pairs. Upstream ships data only: no prompt, no eval harness."
+      },
+      {
+        "split": "random",
+        "size": 750,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "Randomly sampled pairs, same 113-column schema as curated."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "full",
+        "adapted_benchmark_size": 1500,
+        "parity_benchmark_size": 150,
+        "parity_sampling_rate": 0.1,
+        "registry_benchmark_size": 1500,
+        "added_agents": [
+          "single-call-llm@1"
+        ],
+        "parity_matching_agents": [],
+        "parity_unmatching_agents": [
+          "None"
+        ],
+        "parity_costs": "$5",
+        "notes": "Parity pre-registered (150 tasks, seed 20261226, 3 runs/side) but not yet run; $5 is a pre-run estimate (900 calls, ~1.5k input tokens each), to be replaced with actuals. Curated+random both adapted; maintainer to confirm both sets count for v2.0."
+      }
+    ]
+  }
+]
