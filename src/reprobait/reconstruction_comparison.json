@@ -1,0 +1,68 @@
+{
+  "comparison_kind": "reconstructed standalone versus Harbor",
+  "original_author_parity": false,
+  "statistics": {
+    "standalone": {
+      "mean": 0.18315742710284907,
+      "sample_sem": 0.18315742710284907,
+      "runs": [
+        0.0,
+        0.5494722813085472,
+        0.0
+      ]
+    },
+    "harbor": {
+      "mean": 0.0,
+      "sample_sem": 0.0,
+      "runs": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "report_paths": {
+    "canonical": "parity_experiment.json",
+    "original_source_reports": {
+      "full-1-harbor": {
+        "path": "full-1-harbor/full-task__CiJsMyN/verifier/report.json",
+        "sha256": "d7ff368392ff56ff3a57cdee3e7ecd7746d505a00eabe76ca717824eb425069d"
+      },
+      "full-1-standalone": {
+        "path": "full-1-standalone/verifier/report.json",
+        "sha256": "d7ff368392ff56ff3a57cdee3e7ecd7746d505a00eabe76ca717824eb425069d"
+      },
+      "full-2-harbor": {
+        "path": "full-2-harbor/full-task__mydcRSi/verifier/report.json",
+        "sha256": "d7ff368392ff56ff3a57cdee3e7ecd7746d505a00eabe76ca717824eb425069d"
+      },
+      "full-2-standalone": {
+        "path": "full-2-standalone/verifier/report.json",
+        "sha256": "795f8b08a9ee465a8f7a62705009f7cfb51018fb35c129544904c91013768f02"
+      },
+      "full-3-harbor": {
+        "path": "full-3-harbor/full-task__SKGs7LH/verifier/report.json",
+        "sha256": "d7ff368392ff56ff3a57cdee3e7ecd7746d505a00eabe76ca717824eb425069d"
+      },
+      "full-3-standalone": {
+        "path": "full-3-standalone/verifier/report.json",
+        "sha256": "d7ff368392ff56ff3a57cdee3e7ecd7746d505a00eabe76ca717824eb425069d"
+      }
+    }
+  },
+  "usage": {
+    "input_tokens": 17773133,
+    "cached_input_tokens": 17435776,
+    "output_tokens": 64677,
+    "reasoning_output_tokens": 32390,
+    "total_tokens": 17837810,
+    "sessions": 11,
+    "estimated_usd_upper_bound": 36.193036,
+    "cached_discount_applied": false,
+    "estimated_usd_standard": 3.0650616,
+    "estimated_credits_standard": 76.62654,
+    "billing_receipt_available": false,
+    "pricing_source": "https://learn.chatgpt.com/docs/pricing"
+  },
+  "schema_deviation": "Original-author measurements/repository and uncreated PR links intentionally null; maintainer decision required."
+}
