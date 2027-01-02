@@ -1,0 +1,36 @@
+[
+  {
+    "adapter_name": "clbench-life",
+    "adapter_builders": [
+      "striker-lj (93106126+striker-lj@users.noreply.github.com)"
+    ],
+    "original_benchmark": [
+      {
+        "split": "full",
+        "size": 405,
+        "harness": "llm",
+        "supported_agents": [
+          "None"
+        ],
+        "adaptable": true,
+        "notes": "405 conversations about messy everyday context (chats, notes, logs), 45 in each of 9 subcategories. Upstream sends one chat completion per conversation, and an LLM judge checks the reply against the task's 2 to 40 rubrics, all or nothing."
+      }
+    ],
+    "harbor_adapter": [
+      {
+        "split": "full",
+        "adapted_benchmark_size": 339,
+        "parity_benchmark_size": 45,
+        "parity_sampling_rate": 0.1327,
+        "registry_benchmark_size": 339,
+        "added_agents": [
+          "clbench-life-llm@1.0.0"
+        ],
+        "parity_matching_agents": [],
+        "parity_unmatching_agents": [],
+        "parity_costs": "$27",
+        "notes": "66 of upstream's 405 tasks are left out, because their rubrics contradict the conversation, a source or each other (see excluded_tasks.json); --split upstream generates all 405. Parity is pending. Its 45 tasks (--split parity) are 5 from each of the 9 subcategories, the first ones in the order of a hash of seed 42 and the task ID. Upstream has no reference replies, so a language model wrote the oracle's; 10 of the 339 failed a check with upstream's judge prompt and are marked in reference_replies.jsonl. parity_costs is an estimate for DeepSeek V4.1 Flash with GPT-5.1 as judge."
+      }
+    ]
+  }
+]
