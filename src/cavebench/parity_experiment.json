@@ -10,7 +10,7 @@
     "notes": "Scenario 3: upstream evaluates models directly with run.py --paper-settings, and the Harbor agent cavebench-llm runs that same pinned upstream code (c75766e, SHA-256 checked) inside the task container. Original side: run.py --paper-settings on the fork below (runner robustness only). Both sides: OpenRouter chat completions (the upstream default endpoint), per-question max_tokens, reasoning and time limits from upstream inference/profiles.json, 4 questions at a time; Harbor 0.27.0 with Docker. Order: 10-task sanity check (2/10 exact on both sides, the same two questions), then 1 full run, then 3 runs, both sides together. All 708 questions gave a measurement (0 exceptions, 0 retries); one original question in run 3 ended with no legal answer after a completed protocol and scores 0, as in the paper. Per task, no question is solved 3/3 on one side and 0/3 on the other; 91 of 118 have equal solve counts, 15 lean Harbor and 12 lean original. For context, the paper's recorded run of this model scores 16.53% exact on all 1,180 questions and 11.02% on these 118. Metrics are percentages; event accuracy is secondary.",
     "original_parity_repo": "https://github.com/wyc0807/CaveBench/tree/3bd31aa16c503e13c5458298901e35d7173b49fa",
     "adapter_pr": ["https://github.com/harbor-index/adapters/pull/56"],
-    "dataset_pr": [],
+    "dataset_pr": ["https://github.com/harbor-framework/harbor-datasets/pull/431"],
     "parity_pr": [
       "https://huggingface.co/datasets/harborframework/parity-experiments/discussions/419",
       "https://huggingface.co/datasets/harbor-index/parity-experiments-1/discussions/26"
