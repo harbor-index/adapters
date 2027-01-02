@@ -9,7 +9,7 @@
     "number_of_runs": null,
     "notes": "Parity has not been run. Its agent, model and number of runs are to be agreed with the Harbor team; parity_benchmark_size is the proposed size.",
     "original_parity_repo": "https://github.com/jonathan-roberts1/zerobench/tree/0debbe43deddfe54f9965a6fdfd4f70a20d8ab62",
-    "adapter_pr": null,
+    "adapter_pr": ["https://github.com/harbor-index/adapters/pull/180"],
     "dataset_pr": null,
     "parity_pr": null,
     "metrics": [
