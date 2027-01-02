@@ -20,7 +20,7 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 
 class GlobalClient:
     temperature = 0.0
-    max_tokens = 4096
+    max_completion_tokens = 4096
 
     def __init__(self, model: str) -> None:
         base = os.environ.get("AGENTORCH_API_BASE", "").rstrip("/")
@@ -56,7 +56,7 @@ class GlobalClient:
     def request_body(self, system: str, messages: list[dict[str, str]]) -> dict:
         return {
             "model": self.model,
-            "max_tokens": self.max_tokens,
+            "max_completion_tokens": self.max_completion_tokens,
             "temperature": self.temperature,
             "messages": [{"role": "system", "content": system}, *messages],
         }
@@ -112,12 +112,15 @@ class GlobalClient:
         except (KeyError, IndexError, TypeError):
             record["status"] = "invalid_response"
             raise ProviderError("Provider did not return a chat completion") from None
-        usage = payload.get("usage") or {}
+        usage = payload.get("usage")
+        if usage is not None and not isinstance(usage, dict):
+            record["status"] = "invalid_response"
+            raise ProviderError("Provider returned invalid token usage")
         record.update(
             status="ok",
             served_model=returned_model,
             finish_reason=choice.get("finish_reason"),
-            usage={k: v for k, v in usage.items() if type(v) is int},
+            usage={k: v for k, v in (usage or {}).items() if type(v) is int},
         )
         self.total_tokens += record["usage"].get("total_tokens", 0)
         if returned_model != self.expected_model:
