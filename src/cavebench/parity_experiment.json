@@ -1,0 +1,37 @@
+[
+  {
+    "adapter_name": "cavebench",
+    "agent": "cavebench-llm@1.1+upstream.c75766e",
+    "model": "deepseek/deepseek-v4.1-flash-1017",
+    "date": "2027-01-01",
+    "adapted_benchmark_size": 1180,
+    "parity_benchmark_size": 118,
+    "number_of_runs": 3,
+    "notes": "Scenario 3: upstream evaluates models directly with run.py --paper-settings, and the Harbor agent cavebench-llm runs that same pinned upstream code (c75766e, SHA-256 checked) inside the task container. Original side: run.py --paper-settings on the fork below (runner robustness only). Both sides: OpenRouter chat completions (the upstream default endpoint), per-question max_tokens, reasoning and time limits from upstream inference/profiles.json, 4 questions at a time; Harbor 0.27.0 with Docker. Order: 10-task sanity check (2/10 exact on both sides, the same two questions), then 1 full run, then 3 runs, both sides together. All 708 questions gave a measurement (0 exceptions, 0 retries); one original question in run 3 ended with no legal answer after a completed protocol and scores 0, as in the paper. Per task, no question is solved 3/3 on one side and 0/3 on the other; 91 of 118 have equal solve counts, 15 lean Harbor and 12 lean original. For context, the paper's recorded run of this model scores 16.53% exact on all 1,180 questions and 11.02% on these 118. Metrics are percentages; event accuracy is secondary.",
+    "original_parity_repo": "https://github.com/wyc0807/CaveBench/tree/c58fe416dbaced5fabff0c4224ecb637fd776a7f",
+    "adapter_pr": ["https://github.com/harbor-index/adapters/pull/56"],
+    "dataset_pr": ["https://github.com/harbor-framework/harbor-datasets/pull/431"],
+    "parity_pr": [
+      "https://huggingface.co/datasets/harborframework/parity-experiments/discussions/419",
+      "https://huggingface.co/datasets/harbor-index/parity-experiments-1/discussions/26"
+    ],
+    "metrics": [
+      {
+        "benchmark_name": "CaveBench",
+        "metric": "exact_match",
+        "original": "16.38 ± 1.2313",
+        "harbor": "17.80 ± 1.2945",
+        "original_runs": [16.1, 14.41, 18.64],
+        "harbor_runs": [16.95, 16.1, 20.34]
+      },
+      {
+        "benchmark_name": "CaveBench",
+        "metric": "event_accuracy",
+        "original": "31.54 ± 2.0529",
+        "harbor": "34.69 ± 1.9275",
+        "original_runs": [30.35, 28.73, 35.54],
+        "harbor_runs": [34.28, 31.58, 38.22]
+      }
+    ]
+  }
+]

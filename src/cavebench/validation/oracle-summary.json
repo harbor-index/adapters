@@ -1,0 +1,14 @@
+{
+  "job": "cavebench-oracle-full-nonet",
+  "harbor": "0.27.0",
+  "environment": "docker",
+  "n_concurrent_trials": 4,
+  "started_at": "2027-01-01T01:50:14.493115",
+  "finished_at": "2027-01-01T04:50:21.953791",
+  "n_total_trials": 1180,
+  "trials_with_result": 1180,
+  "exceptions": 0,
+  "reward_counts": {
+    "reward=1.0,event_accuracy=1.0,format_valid=1.0": 1180
+  }
+}

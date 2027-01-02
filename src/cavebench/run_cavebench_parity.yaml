@@ -1,0 +1,36 @@
+# Parity run: the cavebench-llm agent (upstream run.py --paper-settings protocol)
+# on the 118-task parity subset.
+#   uv run --project src/cavebench cavebench --split parity --output-dir datasets/cavebench-parity
+#   export OPENROUTER_API_KEY=...            # never commit it
+#   PYTHONPATH=src/cavebench harbor run -c src/cavebench/run_cavebench_parity.yaml
+# A trial that yields no measurement (HTTP error, lost stream, wrong model, ...) ends
+# in ApiError with an invalid reward and is retried below. If any remain, rerun them:
+#   PYTHONPATH=src/cavebench harbor jobs resume -p jobs/<job> -f ApiError
+# Original side, with the parity fork of run.py, on the same frozen IDs
+# (src/cavebench/src/cavebench/parity_ids.txt); it exits non-zero if questions hit
+# infrastructure failures, and rerunning it with --resume retries only those:
+#   python run.py --data ./dataset --model deepseek/deepseek-v4.1-flash-1017 --paper-settings \
+#     --endpoint <chat/completions URL> --ids <path>/parity_ids.txt --output original-1.jsonl [--resume]
+# Score both sides (both must cover exactly the frozen IDs with a measurement each;
+# reports exact match by k):
+#   uv run --project src/cavebench cavebench-parity-score \
+#     --original original-1.jsonl ... --harbor jobs/<job-1> ...
+jobs_dir: jobs
+n_attempts: 1
+timeout_multiplier: 1.0
+n_concurrent_trials: 4
+quiet: false
+retry:
+  max_retries: 3
+  include_exceptions: [ApiError]
+  min_wait_sec: 10
+  max_wait_sec: 120
+environment:
+  type: docker
+  force_build: true
+  delete: true
+agents:
+  - import_path: cavebench_llm_agent:CaveBenchLLMAgent
+    model_name: deepseek/deepseek-v4.1-flash-1017
+datasets:
+  - path: datasets/cavebench-parity
